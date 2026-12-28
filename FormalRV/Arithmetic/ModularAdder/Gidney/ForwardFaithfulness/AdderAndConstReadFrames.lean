@@ -19,8 +19,8 @@ out-of-band flag dirty, decodes its target to `(x + c) % N`. It is the first par
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- `forward_faithful_full w` preserves positions `≥ 3 * w`. -/
 theorem gidney_adder_forward_faithful_full_preserves_above

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.NamedQuarterAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisPin

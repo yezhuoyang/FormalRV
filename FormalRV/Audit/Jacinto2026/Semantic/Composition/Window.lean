@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (Layout Sep OffRegs)
 open FormalRV.Audit.Shared.LookupAdd (LAGeom UnlOff TYOff LAClean laRecs laOut la_mix la_xcov)
@@ -201,7 +201,7 @@ theorem jcWin_geom (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
 
 /-- **One lookup addition of a window, as lowered**, is a measuring relabelling: on clean labels
 it adds the entry at the address into the target -/
-theorem jc_window_mix (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat)
+theorem jc_window_mix (aenv : FormalRV.QParam.GateLang.ArrEnv) (tOff : Nat)
     (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) :
     MixAct (jcLaCom aenv dim W tB E eB cB jL (E + Du) Du sB yB tOff cb)
       (LAClean W tB cB jL (cb + 2 ^ (E + Du + 1) - 2) cB (E + Du) cbRec cb
@@ -217,7 +217,7 @@ theorem jc_window_mix (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat
     (fun ρ ↦ jcLa_eval aenv dim W tB E eB cB jL (E + Du) Du sB yB tOff cb ρ)
 
 /-- the window does not see an `X` on a wire between the scratch and its records -/
-theorem jcWin_xcov (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tOff : Nat)
+theorem jcWin_xcov (aenv : FormalRV.QParam.GateLang.ArrEnv) (tOff : Nat)
     (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {w : Nat} (h1 : tB + W ≤ w) (h2 : w < cb) :
     XCov dim w (jcLaCom aenv dim W tB E eB cB jL (E + Du) Du sB yB tOff cb) := by
   win_facts Wn

@@ -35,9 +35,8 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceB
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 /-! ## §1 The file, as a parse -/

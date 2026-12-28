@@ -19,14 +19,14 @@ output is the post word: the records read the exponent word with probability `1`
 `c[cb − (expWire + n), cb + n − (expWire + n))` is read from the row's record base, the gadget's
 declared width `expWire + n`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- a valid state on every cell of a word is that word -/
@@ -58,4 +58,4 @@ theorem bandReadsProb_word {dim : Nat} (b n x w : Nat) (hb : b + n ≤ dim)
       omega)]
   exact ite_eq_left ⟨hc, rfl⟩
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -14,16 +14,17 @@ ideal family's inverse QFT reads such an outcome with probability at least `1 �
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPureEventDistance
-open FormalRV.Audit.GidneyEkera2021
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 
 /-- **the parsed inverse QFT on the actual runway family reads a recoverable outcome with
@@ -108,14 +109,14 @@ theorem rw_pure_selected_ge_recoverableJ
     rw [hdiag ((U * actual) * (U * actual).conjTranspose),
       hdiag ((U * reference) * (U * reference).conjTranspose)]
     exact herror
-  have hrefpost : FormalRV.Framework.BaseCom.c_eval
+  have hrefpost : FormalRV.Core.BaseCom.c_eval
       (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
       (reference * reference.conjTranspose) =
       (U * reference) * (U * reference).conjTranspose := by
     rw [SemanticProof.c_eval_giqftCom]
     simp only [U, Matrix.conjTranspose_mul, Matrix.mul_assoc]
   have hin' : (∑ i, Complex.normSq (reference i 0)) = 1 := by rw [← hreference]; exact hin
-  have htrace : (Matrix.trace (FormalRV.Framework.BaseCom.c_eval
+  have htrace : (Matrix.trace (FormalRV.Core.BaseCom.c_eval
       (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
       (reference * reference.conjTranspose))).re = 1 := by
     have hpure : ∀ (ψ : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) (i : Fin (2 ^ dim)),
@@ -135,7 +136,7 @@ theorem rw_pure_selected_ge_recoverableJ
   change 1 - ehTail ℓ m A r₀ ≤ ∑ v ∈ Finset.range (2 ^ width),
     if good v then
       (bandReadsProb dim ((List.range width).map (fun i ↦ xw + i)) v
-        (FormalRV.Framework.BaseCom.c_eval (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
+        (FormalRV.Core.BaseCom.c_eval (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
           (reference * reference.conjTranspose))).re else 0
     at hideal
   rw [hrefpost] at hideal
@@ -181,7 +182,7 @@ theorem rw_pure_selected_ge_recoverable
     B 1 T hL hP hG hGL hL2 hN1 hpp hqq hpq hNpq hodd hD hg hInv hcap (by rwa [Nat.one_mul]) hcover
     hT hpw hwx hxc hcd hℓ hexp hsum hguard hℓm hA hr0 hr hbudget
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_pure_selected_ge_recoverableJ
-#verify_clean GERunway.rw_pure_selected_ge_recoverable
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_pure_selected_ge_recoverableJ
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_pure_selected_ge_recoverable

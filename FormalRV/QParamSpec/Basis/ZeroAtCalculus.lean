@@ -17,9 +17,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisZeroAt
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 

@@ -5,7 +5,7 @@ Both outcomes reserve the extra slot; only the taken branch replaces the active 
 namespace FormalRV.CompilerExportTests.GeneratedGuardedCallReturn
 
 open FormalRV.Compile FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (idxVar)
+open FormalRV.QParam.GateLang (idxVar)
 open GeneratedCallEntry (cfg offset compiledPrefix args)
 open GeneratedCallContinuation (initial)
 open CallReturnCorrect (env context before)

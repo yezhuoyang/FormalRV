@@ -36,8 +36,8 @@ namespace FormalRV.Compile.Passes.Layout
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Symbolic (NExpr Poly)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (NExpr Poly)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase
   toffPorts toffRecords toffVLeaves toffV leavesV)
 open FormalRV.Compile.Passes.QecSemantics (surgeryBlock parentBlocks Env)
@@ -220,7 +220,7 @@ def cCursors (c : Cursors) : Cursors := ⟨ce c.syn, ce c.phys, ce c.logical, ce
 /-- Two expressions have one value at every point, by the normal forms of their canonical
 forms: a trip's raw stop cursors and a canonical pitch can differ on clamp atoms otherwise. -/
 def sameValue (a b : IdxExpr) : Bool :=
-  decide (FormalRV.Symbolic.norm (ce a) = FormalRV.Symbolic.norm (ce b))
+  decide (FormalRV.Core.Symbolic.norm (ce a) = FormalRV.Core.Symbolic.norm (ce b))
 
 /-- The stop cursors lie exactly one pitch past the start, by normal forms. -/
 def pitchOK (start stop W : Cursors) : Bool :=
@@ -602,7 +602,7 @@ def deriveDown (v : String) (hi : IdxExpr) (b : VProg) (rb : Rec) (F : List Fact
 /-- The call's rank lies below the ceiling at every parameter point: as polynomials, the
 ceiling covers the rank and one more. -/
 def rankOK (sg : GSum) (args : List IdxExpr) (δ : IdxExpr) : Bool :=
-  Poly.le? (FormalRV.Symbolic.norm (.add (sg.callRank args δ) (.lit 1))) (FormalRV.Symbolic.norm C)
+  Poly.le? (Core.Symbolic.norm (.add (sg.callRank args δ) (.lit 1))) (FormalRV.Core.Symbolic.norm C)
 
 /-- The facts show a rank formal nonzero: one of them is, up to normal form, the bracket of the
 arm `r ≠ 0` or of the else arm of `r = 0`. -/
@@ -694,7 +694,7 @@ theorem ce_lit_eval {e : IdxExpr} {c : Nat} (h : ce e = .lit c) (σ : VarEnv) (a
 theorem rankOK_sound {sg : GSum} {args : List IdxExpr} {δ : IdxExpr}
     (h : rankOK C sg args δ = true) (env : Env) : env.eval (sg.callRank args δ) < env.eval C := by
   have := Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ h
-  rw [FormalRV.Symbolic.norm_eval, FormalRV.Symbolic.norm_eval] at this
+  rw [FormalRV.Core.Symbolic.norm_eval, FormalRV.Core.Symbolic.norm_eval] at this
   simp only [NExpr.eval] at this
   show (sg.callRank args δ).eval (env.vars ++ env.globals) env.arrays <
     C.eval (env.vars ++ env.globals) env.arrays

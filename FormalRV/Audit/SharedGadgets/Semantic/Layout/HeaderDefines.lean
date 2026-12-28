@@ -17,9 +17,9 @@ width of one lookup zone, which `CainXu2026.prog` defines identically (GidneyEke
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- The parsed body of `regWidth` in the `pieceCount(bits, gSep)*(2*pieceLen + 1)` form that
 `CainXu2026.prog` declares. A row that reads the runway layout pins its define table to these bodies
@@ -41,11 +41,11 @@ def gePieceCountBody : SExpr := SExpr.app "ceilDiv" [.var "bits", .var "gSep"]
 /-- The parsed body of `ceilDiv(x, y) = (x + y - 1)//y`. -/
 def geCeilDivBody : SExpr := (((SExpr.var "x").add (.var "y")).sub (.lit 1)).fdiv (.var "y")
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- The parsed body of `zoneStride(wExp, wMul)`. -/
 def zsBody : SExpr :=
@@ -53,4 +53,4 @@ def zsBody : SExpr :=
     (.app "halfLo" [(SExpr.var "wExp").add (.var "wMul")]))).add ((SExpr.lit 2).pow
       (.app "halfHi" [(SExpr.var "wExp").add (.var "wMul")]))
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

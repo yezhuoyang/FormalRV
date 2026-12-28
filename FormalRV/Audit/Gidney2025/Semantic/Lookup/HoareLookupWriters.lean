@@ -23,13 +23,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupWriters
 
 open scoped BigOperators Classical
-open FormalRV.Framework Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.BasisTransport
-open LookupPP AnfFold
+open FormalRV.Audit.Gidney2025.LookupPP AnfFold
 open ResourceProof (gDefs)
 
 def names : List String := ["a", "W", "addrBase", "ppBase", "posBase", "posStride", "tOff",

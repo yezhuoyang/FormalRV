@@ -25,7 +25,8 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Jacinto2026.PaperPointRequires
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.GidneyEkera2021
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Audit.Jacinto2026.Driver (jc_requires_of_req)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Shor.Witness (witnessCtx_var)
@@ -35,7 +36,7 @@ noncomputable section
 
 /-- **The bound at the point is at least `0.9841`.** -/
 theorem compl_bound_at_point :
-    (9841 / 10000 : ℝ) ≤ GERunway.rwComplBound (ehTail 1003 1023 (2 ^ 1030) (2 ^ 1006))
+    (9841 / 10000 : ℝ) ≤ Runway.rwComplBound (ehTail 1003 1023 (2 ^ 1030) (2 ^ 1006))
       (2 * 606 * (416 + 2)) 28 := by
   have ht : ehTail 1003 1023 (2 ^ 1030) (2 ^ 1006) ≤ 4144 / 1000000 := by
     simp only [ehTail]
@@ -47,13 +48,13 @@ theorem compl_bound_at_point :
   have h10 := Real.sqrt_nonneg (ehTail 1003 1023 (2 ^ 1030) (2 ^ 1006))
   have h20 := Real.sqrt_nonneg (2 * (((2 * 606 * (416 + 2) : ℕ) : ℝ) / (2 : ℝ) ^ 28))
   have hs := pow_le_pow_left₀ (add_nonneg h10 h20) (add_le_add h1 h2) 2
-  unfold GERunway.rwComplBound
+  unfold FormalRV.Audit.GidneyEkera2021.Runway.rwComplBound
   linarith [show ((6438 / 100000 + 6144 / 100000 : ℝ)) ^ 2 ≤ 1 - 9841 / 10000 by norm_num]
 
 /-- **The parsed program at the monolithic point reads a recoverable outcome with probability
 at least `0.9841`**, with both gadget contracts discharged. -/
 theorem source_recoverable_at_point (F fuel : Nat) :
-    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+    ∃ B : FormalRV.Core.BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
           (fuel + (40 + 184) + 13) env
           FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧

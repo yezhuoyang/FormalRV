@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ReservedCostFold
 
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
 open FormalRV.QParamSpecPPM.ResourceUsage
 
 /-- The reservation counter with no outcome-choice argument or growing choice-path closures. -/

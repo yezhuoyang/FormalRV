@@ -16,17 +16,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.QclaGCRoundsRow
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (gLevelGate gInvLevelGate cLevelGate
   qclaGRounds_lower qclaGRoundsInv_lower qclaCRounds_lower qclaCRoundsInv_lower cxGadgets)
 open FormalRV.Audit.CainXu2026.QclaTreeWords
 open FormalRV.Audit.CainXu2026.QclaPLevelRow
-open FormalRV.Audit.CainXu2026.QclaPRoundsRow (CellStep.downGate)
+open FormalRV.Audit.CainXu2026.QclaPRoundsRow.CellStep (downGate)
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (pzxWin GRowCtx gTreeBitB_wire0 gTreeBitB_init)
 
 /-! ## §1 Layout and contexts -/

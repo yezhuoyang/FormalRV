@@ -14,7 +14,7 @@ are not shifted a second time.
 namespace FormalRV.Compile.CallBodyReturn
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr idxVar)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)

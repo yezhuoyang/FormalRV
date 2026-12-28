@@ -17,9 +17,9 @@ set_option exponentiation.threshold 512
 
 namespace FormalRV.Audit.GidneyEkera2021.TableContractRegression
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 /-- Generated multiplication coefficients, ordered by exponent window and arithmetic pass. -/

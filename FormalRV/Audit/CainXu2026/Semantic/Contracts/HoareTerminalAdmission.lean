@@ -22,11 +22,11 @@ lifting rule and the measurement-row consumer are the shared ones.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareTerminalAdmission
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame (satCells)
-open FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)
+open FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires (measurementBase)
 open HoareModExpInputLayout
 open ProgramProof (cxDefs cxTopReq cxExpMeasureReq)
 
@@ -40,7 +40,7 @@ structure BandGeometry (v : String → Nat) : Prop where
   work_exponent : v "wBase" + (2 * v "bits" + 1) ≤ v "expWire"
   exponent_copy : v "expWire" + v "numMults" * v "wExp" ≤ v "recBase"
   copy_control : v "recBase" + v "numMults" * v "wExp" ≤ v "ctrl"
-  records_fit : v "ctrl" + 1 + GidneyEkera2021.ResourceProof.measLaChainN (v "wExp") (v "wMul")
+  records_fit : v "ctrl" + 1 + SharedGadgets.ResourceProof.measLaChainN (v "wExp") (v "wMul")
     (v "W") (v "numMults") (v "numWinMul") + (v "nA" + v "ehL") + (2 * v "bits" + 1) ≤
       v "dim"
 
@@ -50,7 +50,7 @@ def terminalValues (v : String → Nat) (name : String) : Nat :=
 
 theorem chain_records_eq (we wm W nm nwm : Nat) :
     ResourceProof.measLaChainN we wm W nm nwm =
-      GidneyEkera2021.ResourceProof.measLaChainN we wm W nm nwm := rfl
+      SharedGadgets.ResourceProof.measLaChainN we wm W nm nwm := rfl
 
 theorem terminal_geometry_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))

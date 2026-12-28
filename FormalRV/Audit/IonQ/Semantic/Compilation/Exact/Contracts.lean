@@ -29,12 +29,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec (WState WRun exec)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqXw iqAnc iqCtl addCall IqModel)
 open FormalRV.Audit.Shared.Semiclassical (blkWord)
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 
 /-- **The first lookup on words**: wire `w` of the word the first lookup leaves from the word
 `z` at the address `a`, its records holding the outcomes `o`.  The register `[nb + 1, 2·nb + 1)`

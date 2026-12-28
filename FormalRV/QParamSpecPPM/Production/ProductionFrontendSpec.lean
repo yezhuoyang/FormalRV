@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ProductionFrontend
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ProductionDraft
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RegionComposition (pool)

@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GenericTSupport
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
 open FormalRV.QParamSpecPPM.FrameDictionary FormalRV.QParamSpecPPM.GenericFrameCapsule

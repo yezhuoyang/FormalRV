@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.OutcomeErrorSurface
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec FormalRV.QParamSpec.Parser
 
 def marker : String := "within probability <="
 

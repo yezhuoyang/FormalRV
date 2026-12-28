@@ -15,7 +15,7 @@ under the one-semantics norm (`FormalRV/QParam/NORM.md`), and nothing on the can
 (`FormalRV/QParam/CANONICAL.md`) replaces them.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 
@@ -155,4 +155,4 @@ q))`. -/
     guard is not merely reporting "this program contains an `mz`". -/
 #guard Circ.cifSlotSafe (Circ.mz (.lit 7)) [] [] = true
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

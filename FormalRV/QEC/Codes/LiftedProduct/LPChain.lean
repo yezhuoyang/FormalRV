@@ -23,7 +23,7 @@ namespace FormalRV.QEC.Codes.LP
 
 open FormalRV.QEC FormalRV.QEC.Circuit FormalRV.QEC.LogicalFinder
 open FormalRV.QEC.Algebraic
-open FormalRV.Framework FormalRV.Framework.LDPC FormalRV.Framework.PPMOp
+open FormalRV.Core FormalRV.QEC.LDPC FormalRV.PPM.PPMOp
 open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 
 /-! ## 1. The code -/
@@ -86,8 +86,8 @@ theorem lpTiny_circuit_measures_merged :
         (lpTinyXSurgery.merged_n + lpTinyXSurgery.merged_hx.length
           + lpTinyXSurgery.merged_hz.length)
         lpTinyXSurgery.merged_n (SurgeryGadget.extractionRound lpTinyXSurgery)
-      = FormalRV.Framework.SurgeryReadout.merged_stabilizers_X lpTinyXSurgery
-        ++ FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z lpTinyXSurgery :=
+      = FormalRV.QEC.SurgeryReadout.merged_stabilizers_X lpTinyXSurgery
+        ++ FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z lpTinyXSurgery :=
   extractionRound_measures_merged lpTinyXSurgery (by decide) (by decide)
 
 theorem lpTiny_circuit_readout (signs : List Bool)
@@ -98,11 +98,11 @@ theorem lpTiny_circuit_readout (signs : List Bool)
         lpTinyXSurgery.merged_n
         (SurgeryGadget.extractionRound lpTinyXSurgery)).take
           lpTinyXSurgery.merged_hx.length
-      = FormalRV.Framework.SurgeryReadout.merged_stabilizers_X lpTinyXSurgery)
-    ∧ FormalRV.Framework.SurgeryCorrect.selectedSignedProduct
+      = FormalRV.QEC.SurgeryReadout.merged_stabilizers_X lpTinyXSurgery)
+    ∧ FormalRV.QEC.SurgeryCorrect.selectedSignedProduct
         lpTinyXSurgery.span_witness lpTinyXSurgery.merged_hx signs
-      = FormalRV.Framework.SurgeryCorrect.signedXRow
-          (FormalRV.Framework.SurgeryCorrect.selectedParity
+      = FormalRV.QEC.SurgeryCorrect.signedXRow
+          (FormalRV.QEC.SurgeryCorrect.selectedParity
             lpTinyXSurgery.span_witness signs)
           lpTinyXSurgery.target_pauli :=
   extraction_measures_readout lpTinyXSurgery (by decide) signs

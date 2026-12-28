@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.CostEnvCongr (litE_eval_congr)
 
 theorem toBaseCom_env_congr (c : Circ) (hg : isGround c = true) (dim : Nat)

@@ -12,15 +12,15 @@ and `not_mWin`. No program is read.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.CainXu2026.RelocUmaRow
+namespace FormalRV.Audit.SharedGadgets.RelocUmaRow
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.Audit.CainXu2026.RelocWords
-open FormalRV.Audit.CainXu2026.RelocMajRow
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
+open FormalRV.Audit.SharedGadgets.RelocWords
+open FormalRV.Audit.SharedGadgets.RelocMajRow
 
 /-! ## §0 The output writer -/
 
@@ -82,4 +82,4 @@ theorem not_mWin (n accBase addBase q : Nat) (hv : accBase + n ≤ addBase)
   have h3 : q ≠ addBase + n := fun h => hq (Or.inr (Or.inr h))
   omega
 
-end FormalRV.Audit.CainXu2026.RelocUmaRow
+end FormalRV.Audit.SharedGadgets.RelocUmaRow

@@ -18,14 +18,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepValue
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open AnfFold
 open HoareLoop3Address (copied)
 open HoareCascadeFamily (packed)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 
 def addressExpr : SExpr := .app "bitXor" [.mul (.lit 2) (.var "w3"), .var "addr",
   .add (.var "y") (.mul (.pow (.lit 2) (.var "w3")) (.var "x"))]

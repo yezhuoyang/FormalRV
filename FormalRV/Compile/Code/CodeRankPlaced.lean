@@ -11,7 +11,7 @@ row-correspondence premise. Multiple logical factors at one virtual block still 
 
 namespace FormalRV.Compile.CodeRankPlaced
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamQEC.Syntax
 open CodeInterpretation CodeRankCertificate CodeRankAddressed AddressedPauliMatrix SignedPauliMatrix
 

@@ -16,7 +16,9 @@ analysis (Monte Carlo, analytic ansatz, decoder model). The framework does not d
 and `d`, which would presuppose a code family and a subthreshold formula.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.QEC
+
+open FormalRV.Framework
 
 /-! ## Concrete QEC code instances -/
 
@@ -77,4 +79,4 @@ def steane_713_with_parity : QECCode :=
           , [false, true,  true,  false, false, true,  true ]
           , [true,  false, true,  false, true,  false, true ] ] }
 
-end FormalRV.Framework
+end FormalRV.QEC

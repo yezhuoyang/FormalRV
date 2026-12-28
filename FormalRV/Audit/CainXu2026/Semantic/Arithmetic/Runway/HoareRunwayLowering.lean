@@ -16,9 +16,9 @@ set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.CainXu2026.HoareRunwayLowering
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
-open SemanticProof
+open FormalRV.Audit.CainXu2026.SemanticProof
 
 def call (bits sep n lg rb anc : Nat) : Circ :=
   .call "qclaRunwayAddC" [.lit bits, .lit sep, .lit n, .lit lg, .lit rb, .lit anc] .idM

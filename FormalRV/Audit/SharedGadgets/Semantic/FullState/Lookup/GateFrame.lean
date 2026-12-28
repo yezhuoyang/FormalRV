@@ -20,14 +20,14 @@ a record band it does not touch (`bandFrame_gateWord`). So it can follow rows wh
 already forgotten: `gate_afterS` is `MargAction.afterS` for a gate tree, the superposition before
 and after named by their words and the gates checked bit by bit on the words before. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame (gIn WindowLocal)
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open GEWordContract
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -101,4 +101,4 @@ theorem gate_afterS {dim lo hi : Nat} (g : Gate) (hwt : Gate.WellTyped dim g) (h
 #verify_clean bandFrame_gateWord
 #verify_clean gate_afterS
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

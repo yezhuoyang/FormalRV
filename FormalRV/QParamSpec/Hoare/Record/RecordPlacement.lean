@@ -14,11 +14,10 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPlacement
 
 open scoped Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires)
-open FormalRV.Shor.Program.GateLang (VarEnv)
+open FormalRV.QParam.GateLang (VarEnv)
 
 theorem range_record_wires (de : DefEnv) (fuel : Nat) (c : Ctx) (lo hi : SExpr)
     (a b : Nat) (ha : toN (SExpr.evalF de fuel c lo) = a)

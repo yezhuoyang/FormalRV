@@ -17,14 +17,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3TableAgreement
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoareDlogTables (Tables)
 open HoareLoop3RecordGuard (loopRow)
 open HoareLoop3Layout (tableOffset values)
 open AnfFold
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 def fuel (F : Nat) (v : String → Nat) :=

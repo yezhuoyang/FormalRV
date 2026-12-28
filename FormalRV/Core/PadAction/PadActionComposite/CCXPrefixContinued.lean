@@ -9,7 +9,7 @@ This module continues the basis-state computation of the Toffoli decomposition w
 (`T c`). `CCXToffoliComplete` adds the final `H c` and the phase cancellation.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -239,4 +239,4 @@ theorem f_to_vec_CCX_prefix_14 (dim a b c : Nat)
     ring
 
 
-end FormalRV.Framework
+end FormalRV.Core

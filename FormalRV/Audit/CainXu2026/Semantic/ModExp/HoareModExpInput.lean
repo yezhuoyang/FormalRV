@@ -19,20 +19,21 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpInput
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters
-  (familyKet familyKet_density writerFamily familyContext familyValues family_lookup familyIndices)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpContractUse
-  (amplitudeContext sourceIndex sourceIndex_injective)
-open FormalRV.Audit.GidneyEkera2021.HoareModExpPreparationHandoff
-  (PreparationIndex preparationKey preparation_key_admitted)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation (preparedVector)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization (twoCosetBasis)
-open FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters (rangeValue_at rangeZero_at)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters (familyKet familyKet_density writerFamily
+  familyContext familyValues family_lookup familyIndices)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpContractUse (amplitudeContext sourceIndex
+  sourceIndex_injective)
+open FormalRV.Audit.SharedGadgets.HoareModExpPreparationHandoff (PreparationIndex preparationKey
+  preparation_key_admitted)
+open FormalRV.Audit.SharedGadgets.HoareLoadedPreparation (preparedVector)
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization (twoCosetBasis)
+open FormalRV.Audit.Shared.HoareLookupAddWriters (rangeValue_at)
+open FormalRV.Audit.SharedGadgets.HoareLookupAddWriters (rangeZero_at)
 open ProgramProof (cxDefs)
 
 private def width : SExpr := .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]

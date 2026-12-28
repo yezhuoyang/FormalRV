@@ -20,14 +20,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisMulConst
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisCascade
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §1 The masked flip, as a basis map on an arbitrary state
 

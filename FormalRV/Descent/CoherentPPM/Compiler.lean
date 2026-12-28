@@ -23,12 +23,12 @@ namespace FormalRV.QParamPPM
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.AngleDepth
 open FormalRV.Descent.LowerRotN
 open FormalRV.Descent.ExactQFTInPPM
 open FormalRV.Descent
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 
 set_option autoImplicit false
 
@@ -541,7 +541,7 @@ theorem loopFootprint_not_free {v : String} {hi raw pitch : GExpr}
   obtain ⟨bound, hb, rfl⟩ := h
   unfold loopPitch
   split
-  · simp [FormalRV.Symbolic.NExpr.freeVars]
+  · simp [FormalRV.Core.Symbolic.NExpr.freeVars]
   · exact FormalRV.QParam.ExprBounds.upperBound_not_free hb
 
 /-- Every iteration's counted footprint fits the selected pitch. -/

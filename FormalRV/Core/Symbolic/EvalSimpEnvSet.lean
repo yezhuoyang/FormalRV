@@ -15,7 +15,7 @@ read past a binding in front) and `NExpr.eval_var_unbound` (an unbound name read
 not members of the set.
 -/
 
-namespace FormalRV.Symbolic
+namespace FormalRV.Core.Symbolic
 
 -- a `VarEnv` read is `ScalarEnv.get env s`, unfolded by `nexpr_eval` to the association-list
 -- lookup; these reduce that lookup on a literal binding list
@@ -52,7 +52,7 @@ theorem NExpr.eval_var_unbound (nv : String) (env : VarEnv) (aenv : ArrEnv)
     NExpr.eval ([] : VarEnv) aenv (.var nv) = 0 := by
   simp [NExpr.eval]
 
-end FormalRV.Symbolic
+end FormalRV.Core.Symbolic
 
 attribute [nexpr_env] List.find?_cons List.find?_nil Option.map_some Option.map_none
   Option.getD_some Option.getD_none beq_self_eq_true

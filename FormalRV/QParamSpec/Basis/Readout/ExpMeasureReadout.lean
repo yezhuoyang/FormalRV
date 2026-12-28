@@ -20,9 +20,9 @@ namespace FormalRV.QParamSpec.BasisExpMeasureReadout
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMeasBasis
 open FormalRV.QParamSpec.BasisFourierReadout

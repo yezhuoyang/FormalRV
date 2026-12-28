@@ -20,13 +20,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Primer.MzCompilerCertificate
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamSpecPPM FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.PendingCertificate FormalRV.QParamSpecPPM.StructuralCertificate
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.DJTransport
 open FormalRV.QParamSpecPPM.PendingApproximation FormalRV.QParamSpecPPM.ExactChannelBounds
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CorpusPrimer
 open FormalRV.Examples.Primer.ArtifactIsTheCompilation (primerQppm)
 open scoped Matrix.Norms.L2Operator

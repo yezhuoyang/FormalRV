@@ -20,7 +20,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.ArtifactIsTheCompilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 

@@ -20,7 +20,7 @@ theorem addressed_matrix (width extra n : Nat) (source target : Nat → Nat)
     (σ : Equiv.Perm (Fin (width + extra)))
     (matching : ∀ i : Fin n, target i.val =
       (σ ((⟨source i.val, bounded _ i.isLt⟩ : Fin width).castAdd extra)).val)
-    (p : FormalRV.Framework.PauliSem.PauliString) :
+    (p : FormalRV.PPM.PauliSem.PauliString) :
     Matrix.reindex (basisPerm σ) (basisPerm σ)
         (embed width extra (signedMatrix width (ambient width n source p))) =
       signedMatrix (width + extra) (ambient (width + extra) n target p) := by
@@ -84,7 +84,7 @@ theorem padded_intertwines
     PlacedBlockEncoding.physicalIndex, Equiv.coe_trans, Function.comp_def] using! hr
 
 theorem signed_cast {left right : Nat} (h : left = right) (n : Nat) (place : Nat → Nat)
-    (p : FormalRV.Framework.PauliSem.PauliString) :
+    (p : FormalRV.PPM.PauliSem.PauliString) :
     (signedMatrix left (ambient left n place p)).submatrix
         (finCongr (congrArg (2 ^ ·) h)).symm (finCongr (congrArg (2 ^ ·) h)).symm =
       signedMatrix right (ambient right n place p) := by

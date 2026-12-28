@@ -10,7 +10,7 @@ is `norm_eval`, `canon_eval` and `le_of_norm_le`, and prints the canonical struc
 `main`). It imports only `FormalRV.Core.Symbolic.Poly`.
 -/
 
-open FormalRV.Symbolic
+open FormalRV.Core.Symbolic
 
 namespace FormalRV.Tools.NExprCanon
 

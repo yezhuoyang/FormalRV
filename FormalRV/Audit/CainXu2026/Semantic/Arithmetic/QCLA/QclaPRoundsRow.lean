@@ -15,11 +15,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.QclaPRoundsRow
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pLevelGate pInvLevelGate qclaPRounds_lower
   qclaPRoundsInv_lower cxGadgets)
@@ -99,7 +99,7 @@ theorem CellStep.downGate {dim : Nat} (gt : Nat → Gate) (L : Nat → List (Nat
     ∀ (m : Nat) (seed : Gate) (L0 : List (Nat × Bool)),
       CellStep dim (gateCom dim seed) L0 (L m) →
       (∀ k, k < m → CellStep dim (gateCom dim (gt k)) (L (k + 1)) (L k)) →
-      CellStep dim (gateCom dim (downGate gt seed m)) L0 (L 0)
+      CellStep dim (gateCom dim (BasisRail.downGate gt seed m)) L0 (L 0)
   | 0, _, _, hseed, _ => hseed
   | m + 1, seed, L0, hseed, h =>
       CellStep.downGate gt L m (Gate.seq seed (gt m)) L0

@@ -30,8 +30,8 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Hygiene
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr GPred MapExpr VarEnv ArrEnv idxVar)
-open FormalRV.Symbolic (NExpr ScalarEnv)
+open FormalRV.QParam.GateLang (GExpr GPred MapExpr VarEnv ArrEnv idxVar)
+open FormalRV.Core.Symbolic (NExpr ScalarEnv)
 
 /-! ## §1. Renaming -/
 
@@ -633,7 +633,7 @@ theorem Rel.pred {σ : Ren} {D : List String} {c c' : Context} (h : Rel σ D c c
 
 theorem Rel.mapAt {σ : Ren} {D : List String} {c c' : Context} (h : Rel σ D c c')
     (hk : keysOK σ = true) (m : MapExpr) (hm : ∀ x ∈ mapFree [] m, x ∈ D) (i : Nat) :
-    mapAt c' (renM σ m) i = mapAt c m i := by
+    Instrument.mapAt c' (renM σ m) i = Instrument.mapAt c m i := by
   cases m with
   | gen e =>
       simp only [renM, Instrument.mapAt, Option.some.injEq]

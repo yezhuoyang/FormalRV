@@ -19,13 +19,15 @@ set_option autoImplicit false
 
 /-! ## `gMultiplicationRwLoaded` with runways: the parsed row and its words' values -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwMul from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gMultiplicationRwLoaded"
@@ -236,7 +238,7 @@ theorem rmQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
 
 end RMValues
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rmPW_value
-#verify_clean GERunway.rmQE_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rmPW_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rmQE_value

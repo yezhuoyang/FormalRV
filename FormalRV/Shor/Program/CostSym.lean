@@ -21,7 +21,7 @@ decide. Because the soundness theorems tie the two walkers together rule for rul
 count is not a second cost model that could drift from `costN?`.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ## §1. The symbolic cost expression -/
 
@@ -343,4 +343,4 @@ def CostExpr.evalFast (env : VarEnv) (aenv : ArrEnv) : CostExpr → Cost
         ((List.range n).reverse).foldl (fun acc k => acc + b.evalFast ((v, k) :: env) aenv) {}
       else Cost.scale n (b.evalFast ((v, 0) :: env) aenv)
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

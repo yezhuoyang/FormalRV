@@ -13,7 +13,7 @@ it to whole files. This is a source/resource pass, not another lowering compiler
 
 namespace FormalRV.Compile.SourceLoopNormalization
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 abbrev Aliases := List (String × String)
 

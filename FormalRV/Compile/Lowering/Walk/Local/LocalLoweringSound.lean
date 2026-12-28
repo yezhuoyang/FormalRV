@@ -73,7 +73,7 @@ theorem pair_fresh (valid : Invariant cfg env ctx state cursor) (rounds : 0 < cf
     (SurgeryComposition.width cfg.code target) env cursor.records rounds valid.recordCeiling
 
 theorem prepare_match (valid : Invariant cfg env ctx state cursor) (positive : 0 < cfg.code.k)
-    (species : MagicSpecies) (source : FormalRV.Shor.Program.GateLang.GExpr) (index : IdxExpr)
+    (species : MagicSpecies) (source : FormalRV.QParam.GateLang.GExpr) (index : IdxExpr)
     (accepted : SourceIndex.lower source = some index) :
     DynamicPreparationMatch.Matched cfg.code decls (.leaf ctx (.prepMagic species source))
       (action cfg env state (.prepare species index)) cursor
@@ -115,7 +115,7 @@ theorem measP_match (valid : Invariant cfg env ctx state cursor)
 
 theorem meas_match (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
-    (qubit destination : FormalRV.Shor.Program.GateLang.GExpr)
+    (qubit destination : FormalRV.QParam.GateLang.GExpr)
     (lowered : factors cfg state (ExecutionMatch.ordinaryFactors qubit) = .ok target)
     (indexed : SourceIndex.lower destination = some index)
     (conditions : LocalConditions cfg env decls (.measure target .c index)) :

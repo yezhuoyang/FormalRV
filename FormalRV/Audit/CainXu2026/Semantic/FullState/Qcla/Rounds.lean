@@ -26,16 +26,17 @@ Each trip's command is known only through the parsed `qclaPLevel` row: its word
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (pxWin sel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN pTreeWordN_zero PTreeDefs pTreeWord_value)
 open FormalRV.Audit.CainXu2026.QclaPRoundsRow (pRoundsWordBody)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sPRounds from
@@ -277,14 +278,15 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallPLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-! ### The rows' words -/
@@ -505,11 +507,12 @@ four facts. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (sel)
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (pzxWin gTreeBitB_wire0 gTreeBitB_init)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN gTreeBitB)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 
 section Frame
 
@@ -726,15 +729,16 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN GCTreeDefs
   gTreeWord_value cTreeWord_value)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sGRounds from
@@ -935,15 +939,16 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qcCallGLevel qcCallCLevel)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN
   gTreeWord_value cTreeWord_value)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 theorem fuel_cast {de : DefEnv} {a b : Nat} {c : Ctx} {e : SExpr} {v : ℂ}

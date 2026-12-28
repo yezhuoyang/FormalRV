@@ -18,10 +18,10 @@ the general theorems, the code-independent base that the lattice-surgery readout
 with `simp` and `omega`.
 -/
 
-namespace FormalRV.Framework.PPMUpdate
+namespace FormalRV.PPM.PPMUpdate
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
 
 /-! ## Pointwise structure of `PauliString.mul` -/
 
@@ -406,4 +406,4 @@ theorem apply_PPM_pos_inserts_P (s : StabilizerState) (P : PauliString)
   · rw [List.mk_mem_zipIdx_iff_getElem?]; exact hg
   · simp
 
-end FormalRV.Framework.PPMUpdate
+end FormalRV.PPM.PPMUpdate

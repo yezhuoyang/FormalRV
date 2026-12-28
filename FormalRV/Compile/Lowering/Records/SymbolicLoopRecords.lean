@@ -14,6 +14,7 @@ with arbitrary runtime outcomes.
 
 namespace FormalRV.Compile.SymbolicLoopRecords
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamPPM
 open SymbolicRecordLookup (Entry)
@@ -24,7 +25,7 @@ structure Context where
   count : Nat
   pitch : Nat
   vars : String → Nat
-  tables : FormalRV.Symbolic.ArrEnv
+  tables : FormalRV.Core.Symbolic.ArrEnv
 
 def stride (ctx : Context) (source : Entry) : Nat :=
   (SymbolicLoopAffine.step ctx.binder source.index).getD 0

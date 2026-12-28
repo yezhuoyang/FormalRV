@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerFamilyStep
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3InnerFamily (evolve)
 open HoareLoop3A2InnerInvariant (accumulator)

@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParam.GateLang FormalRV.QParamSpec
 
 /-- Agreement is exact, not agreement after rounding a specification value. -/
 structure IndexContext (env : VarEnv) (ae : ArrEnv) (c : Ctx) : Prop where

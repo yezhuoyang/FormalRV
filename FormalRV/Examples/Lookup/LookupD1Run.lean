@@ -29,12 +29,11 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.LookupD1
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open Matrix
 
@@ -334,15 +333,15 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
       (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
-  rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [SegCohGeneric.blockComg, FormalRV.Core.BaseCom.c_eval_useq]
+  rw [c_eval_embedU_pure, FormalRV.Core.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 n an, hP0, hP1, c_eval_embedU_pure,
-    FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
+    FormalRV.Core.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [BaseCom.c_eval_meas_pure2 n r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, SegCohGeneric.bodyComg_pure, Matrix.mul_smul, hbody]
+  rw [FormalRV.Core.BaseCom.c_eval_skip, SegCohGeneric.bodyComg_pure, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 /-! ## §I The whole channel — `lkupC` is this term -/
@@ -382,8 +381,8 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
     simp only [vU2, Matrix.mul_assoc]
   rw [lkupCom, show FormalRV.Arithmetic.Gate.toUCom 6 (Gate.CCX 4 0 1)
     = (BaseUCom.CCX 4 0 1 : BaseUCom 6) from rfl]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_skip]
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
     c_eval_embedU_pure, c_eval_embedU_pure, hv]
   rw [block_run 6 1 4 0 3 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)

@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2b
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.Descent.CtrlGadget
 open FormalRV.Descent.Passes

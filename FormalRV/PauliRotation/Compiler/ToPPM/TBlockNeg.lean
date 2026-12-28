@@ -16,7 +16,7 @@ a negated rotation and on `[c + 1]` otherwise.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-- **Neg-block branch (a=0, b=0)**: no correction (parity 0). -/

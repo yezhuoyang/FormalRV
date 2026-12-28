@@ -19,7 +19,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.Basis
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- `|−⟩` on wire `c`, `|f⟩` everywhere else.  `f c` is ignored (both branches overwrite it),
     which is what makes the update lemmas below unconditional. -/

@@ -27,13 +27,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.Gidney2025.PPRelease
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.PPRelease
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
@@ -56,7 +57,8 @@ theorem parsed_call_lower (dim k ab pp cb fuel : Nat) (aenv : ArrEnv) (env venv 
   rw [show fuel + 10 = fuel + 9 + 1 from rfl,
     elab_call_idM ResourceProof.geGadgets aenv (fuel + 9) env hfind
       [.lit k, .lit ab, .lit pp, .lit cb] rfl, hsub]
-  exact Gidney2025.PPRelease.rel_body_lower ResourceProof.geGadgets dim k ab pp cb fuel _ _ _ _ aenv env venv
+  exact SharedGadgets.PPRelease.rel_body_lower ResourceProof.geGadgets dim k ab pp cb fuel _ _ _ _
+      aenv env venv
     rfl rfl (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
     (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 

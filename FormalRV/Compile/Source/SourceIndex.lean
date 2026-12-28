@@ -11,7 +11,7 @@ record values are refused as static resource indices.
 
 namespace FormalRV.Compile.SourceIndex
 
-open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GExpr VarEnv ArrEnv)
 open FormalRV.QEC.Parametric (IdxExpr)
 
 def choose (x y a b : IdxExpr) : IdxExpr :=
@@ -69,7 +69,7 @@ theorem sound (source : GExpr) (target : IdxExpr) (vars : VarEnv) (arrays : ArrE
           simp only [nexpr_eval, ih result he]
           -- the program layer spells the table as `tableOf` (a `match` on the lookup), the `.qec`
           -- layer as the lookup's `getD`: split the lookup and both reduce to the same table
-          cases h : arrays.find? (fun pair ↦ pair.1 == name) <;> simp [FormalRV.Symbolic.tableOf, h]
+          cases h : arrays.find? (fun pair ↦ pair.1 == name) <;> simp [Core.Symbolic.tableOf, h]
   | add a b ia ib | sub a b ia ib | mul a b ia ib
   | pow a b ia ib | div a b ia ib | mod a b ia ib =>
       cases ha : lower a with

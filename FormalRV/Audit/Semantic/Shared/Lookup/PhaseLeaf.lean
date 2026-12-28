@@ -17,7 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.QParam.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
@@ -157,7 +158,6 @@ end PhaseLeaf
 
 /-! ### The phase leaf as written: `for j < nU: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(c, uB + j)` -/
 
-open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
 /-- the phase leaf's loop, elaborated at any argument expressions whose values are as stated,
 lowers to `phaseLeaf` -/

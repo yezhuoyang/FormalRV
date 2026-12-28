@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env geSourceGadgets from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 prog_def geSourceProgram from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"

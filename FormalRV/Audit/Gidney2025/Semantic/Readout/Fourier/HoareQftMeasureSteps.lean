@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureSteps
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channel cifKappa cifSem)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)

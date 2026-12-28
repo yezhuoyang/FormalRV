@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair)
 open FormalRV.QParam.ExE (comAsc)
@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisCZ (czCom)
 open FormalRV.QParamSpec.Hoare (XCov_czCom XCov_comAsc)
 open FormalRV.Audit.Shared.MeasAdder (relCZ_pair XCov_relCell)
-open GEWordContract (relCell)
+open FormalRV.Audit.Shared.WordContract (relCell)
 
 section Register
 

@@ -31,13 +31,13 @@ through the expression evaluator.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePreparationRequires
+namespace FormalRV.Audit.SharedGadgets.HoarePreparationRequires
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- The numeric input conditions consumed by the existing exact preparation theorem. -/
 structure Conditions (dim bits cm N Ninv pb wb ab db EW expBits ctrl : Nat) : Prop where
@@ -54,4 +54,4 @@ structure Conditions (dim bits cm N Ninv pb wb ab db EW expBits ctrl : Nat) : Pr
   control_fits : ctrl < dim
   coset_capacity : N * 2 ^ cm ≤ 2 ^ bits
 
-end FormalRV.Audit.GidneyEkera2021.HoarePreparationRequires
+end FormalRV.Audit.SharedGadgets.HoarePreparationRequires

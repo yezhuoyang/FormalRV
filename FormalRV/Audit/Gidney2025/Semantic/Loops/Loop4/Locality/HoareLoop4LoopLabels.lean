@@ -16,7 +16,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopLabels
 
 open HoareDlogTables (Tables)
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4Family (Index indices mem_indices)

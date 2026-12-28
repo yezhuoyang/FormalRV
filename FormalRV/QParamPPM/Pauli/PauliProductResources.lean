@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliProductResources
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisConjugation
 open FormalRV.QParamSpecPPM.GateDictionary FormalRV.QParamSpecPPM.Junk

@@ -19,10 +19,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth opSupports)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
@@ -65,7 +65,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf dRev_pair_channel
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (dRev dFrag dSem dSafeB dSafe_of_dSafeB
   dFrag_channel_dSem)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (mzChan)
-open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
+open FormalRV.Core.BaseCom (c_eval_add c_eval_smul)
 
 /-- `FormalRV.QParamSpec.Programs.lookup` with the Z-basis release: the same `X(ctrl)` and the same
 ten arguments, calling `unaryQROM` instead of `unaryQROMCoh`. The last argument, the record base, is
@@ -174,7 +174,7 @@ theorem demoComOLD_splits (ρ : DensityMat 5) :
     c_eval demoComOLD ρ = c_eval (mzChan 5 1) (c_eval demoPreComOLD ρ) := by
   simp only [demoComOLD, demoPreComOLD, mzChan,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell,
-    FormalRV.Framework.BaseCom.c_eval_useq]
+    FormalRV.Core.BaseCom.c_eval_useq]
 
 /-- **Bit-level injectivity of `pureOf`, below the width.**  The contrapositive of the shipped
 `RecordedRelease.pureOf_ne_of_bit`, which is why it is four lines and not a re-proof.  ⇒ a `c_eval`
@@ -449,7 +449,7 @@ theorem constComOLD_splits (ρ : DensityMat 5) :
     c_eval constComOLD ρ = c_eval (mzChan 5 1) (c_eval constPreComOLD ρ) := by
   simp only [constComOLD, constPreComOLD, mzChan,
     FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell,
-    FormalRV.Framework.BaseCom.c_eval_useq]
+    FormalRV.Core.BaseCom.c_eval_useq]
 
 /-- The constant-table prefix's channel, with its output label on the RHS — the `constTbl` twin of
 `demoPreOLD_channel`, and the only `dSem` occurrence on this arm. -/

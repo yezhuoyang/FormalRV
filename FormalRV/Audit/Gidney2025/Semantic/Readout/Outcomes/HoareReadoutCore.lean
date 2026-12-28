@@ -20,9 +20,9 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareReadoutContracts
 
 open scoped Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
@@ -214,7 +214,7 @@ theorem mx_lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv :=
     change unrollAsc _ (W - 0) = _
     congr 1
     funext k
-    simp [Circ.mzInto, Circ.instantiate, Circ.substE, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [Circ.mzInto, Circ.instantiate, Circ.substE, Symbolic.NExpr.subst, nexpr_eval]
   rw [h]
   apply FormalRV.QParam.ExE.toBaseCom_unrollAsc aenv env 0 _ (mxCell dim base stride cb)
   intro k

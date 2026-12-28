@@ -19,9 +19,9 @@ instance.
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisRail
 

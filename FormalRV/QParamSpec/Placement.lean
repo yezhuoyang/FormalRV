@@ -41,8 +41,8 @@ with a gadget contract) is not proved here.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 namespace FormalRV.QParamSpec.Placement
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.EmbedMap
 open FormalRV.QParamSpec.Oracles (exerciseGadgets)

@@ -17,15 +17,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets qclaSumIn_lower_gate)
-open FormalRV.QParamSpec.CorpusShor (val_var)
-open GEWordContract CxLevelWords
+open FormalRV.Arithmetic.Corpus (val_var)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 def callSumIn (m qb st qz : Nat) : Circ := Circ.call "qclaSumIn"
@@ -160,14 +161,15 @@ carry (`cPG_eq_carryAtB_below`) and the complemented sum (`carryAtB_congr_of_com
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets lgIn lgIn_bounds ipW testBit_ipW
   testBit_clear_low testBit_clear_low_zero)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sInPlace from
@@ -432,13 +434,14 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets lgIn lgIn_bounds ipW)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-- a shaped word stays inside the machine -/
@@ -688,13 +691,14 @@ At stride `1` the strided registers are plain ones, so the in-place row's
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sPiece from

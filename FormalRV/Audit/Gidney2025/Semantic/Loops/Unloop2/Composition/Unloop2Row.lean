@@ -31,13 +31,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Unloop2Row
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisMxLCFold
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (Frames Frames_comp)
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExE (comAsc toBaseCom_unrollAsc_lt elab_forRange_at)
 open FormalRV.Arithmetic (shiftGate)

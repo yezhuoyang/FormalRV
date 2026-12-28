@@ -28,10 +28,10 @@ namespace FormalRV.Audit.CainXu2026.ResourceProof
 --   `autoImplicit` and the whole file type-checks about nothing.  That is why
 --   `autoImplicit` is off above — the same guard `FormalRV/Examples/MeasAdder/Gadgets.lean` sets,
 --   for the same reason.
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 
 /-! ## §4 The columns — the parsed `resource` block holds of the cost

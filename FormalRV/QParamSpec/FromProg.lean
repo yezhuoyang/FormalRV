@@ -8,7 +8,7 @@ import FormalRV.Core.Symbolic.ToExpr
 
 This module defines the commands `prog_def`, `prog_env` and `spec_def` (`elabProgDef`,
 `elabProgEnv`, `elabSpecDef`). Each reads a `.prog` file at elaboration time, parses and checks it
-with `Exercise.Parser.parseChecked`, so that a declaration error fails the build, reflects the
+with `QParamSpec.ProgParser.parseChecked`, so that a declaration error fails the build, reflects the
 result back into a Lean term (`circToExpr`, `gadgetDefToExpr`, `spropToExpr`) and declares the
 constant to be that term. The constant is the parse of the file, so there is no second copy to
 drift.
@@ -19,8 +19,9 @@ environment `G` at the arguments `aᵢ`, so a proof can name the body without pr
 
 namespace FormalRV.QParamSpec.FromProg
 
+open FormalRV.QParamSpec.Core
 open Lean Lean.Elab
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl)
 
 /-! ## §1. Reflection — the parsed AST, back into a Lean term.
@@ -93,17 +94,17 @@ instance : ToExpr GadgetDef where
 above rather than through a second expression reflector.  That reuse is why adding the spec column
 costs two instances and not five. -/
 
-private def cmpOpToExpr : CmpOp → Expr
-  | .eq => mkConst ``CmpOp.eq
-  | .ne => mkConst ``CmpOp.ne
-  | .lt => mkConst ``CmpOp.lt
-  | .le => mkConst ``CmpOp.le
-  | .gt => mkConst ``CmpOp.gt
-  | .ge => mkConst ``CmpOp.ge
+private def cmpOpToExpr : Core.CmpOp → Expr
+  | .eq => mkConst ``Core.CmpOp.eq
+  | .ne => mkConst ``Core.CmpOp.ne
+  | .lt => mkConst ``Core.CmpOp.lt
+  | .le => mkConst ``Core.CmpOp.le
+  | .gt => mkConst ``Core.CmpOp.gt
+  | .ge => mkConst ``Core.CmpOp.ge
 
-instance : ToExpr CmpOp where
+instance : ToExpr Core.CmpOp where
   toExpr := cmpOpToExpr
-  toTypeExpr := mkConst ``CmpOp
+  toTypeExpr := mkConst ``Core.CmpOp
 
 private def spropToExpr : SProp → Expr
   | .tt          => mkConst ``SProp.tt
@@ -137,7 +138,7 @@ def elabProgDef : CommandElab := fun stx => do
   | `(prog_def $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match Exercise.Parser.parseChecked src with
+      match FormalRV.QParamSpec.ProgParser.parseChecked src with
       | .error e => throwError s!"prog_def: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.prog
@@ -169,7 +170,7 @@ def elabProgEnv : CommandElab := fun stx => do
   | `(prog_env $nm:ident from $path:str) => do
       let p := path.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match Exercise.Parser.parseChecked src with
+      match FormalRV.QParamSpec.ProgParser.parseChecked src with
       | .error e => throwError s!"prog_env: {p} REFUSED — {e}"
       | .ok f =>
           let val := toExpr f.env
@@ -216,7 +217,7 @@ def elabSpecDef : CommandElab := fun stx => do
       let p := path.getString
       let unitName := u.getString
       let src ← liftM (m := IO) (FormalRV.QParamSpec.Core.SourceLoad.loadProg p)
-      match Exercise.Parser.parseChecked src with
+      match FormalRV.QParamSpec.ProgParser.parseChecked src with
       | .error e => throwError s!"spec_def: {p} REFUSED — {e}"
       | .ok f =>
           match f.specs.find? (fun s => s.unit == unitName) with
@@ -248,7 +249,7 @@ variable `s`, except where a loop binds `s` again. The identity placement is wri
 `MapExpr.idM`. -/
 private partial def instantiateParams (σ : List (String × Expr)) (e : Expr) : Expr :=
   match e.getAppFn, e.getAppArgs with
-  | .const ``FormalRV.Symbolic.NExpr.var _, #[s] =>
+  | .const ``FormalRV.Core.Symbolic.NExpr.var _, #[s] =>
       ((strLit? s).bind fun s ↦ σ.lookup s).getD e
   | .const ``MapExpr.gen _, _ =>
       if e == toExpr MapExpr.idM then mkConst ``MapExpr.idM else descend σ e

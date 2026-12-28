@@ -52,7 +52,7 @@ fully expanded proposition, which keeps consumers' `Iff.rfl` pins working. A rec
 
 namespace FormalRV.QParamSpec.Core
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

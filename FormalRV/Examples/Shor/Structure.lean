@@ -51,8 +51,8 @@ namespace FormalRV.Examples.Shor.Structure
 
 open FormalRV.QParamSpec
 open FormalRV.Examples.Shor.Slots
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Core.Symbolic.NExpr FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt isGround unitaryFrag)
 
 /-!
@@ -715,7 +715,7 @@ theorem nparH_elab_shape (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : G
   show elabAt shorGenv aenv (f + 2 + 1) eenv (Circ.call "nparH" [nE, baseE] MapExpr.idM) = _
   rw [FormalRV.QParam.elab_call_idM shorGenv aenv (f + 2) eenv hfind [nE, baseE] rfl,
     hparams, hbody, show f + 2 = f+1+1 from rfl]
-  simp [v, n0, Circ.substE, FormalRV.Symbolic.NExpr.subst, FormalRV.QParam.elab_forRange,
+  simp [v, n0, Circ.substE, FormalRV.Core.Symbolic.NExpr.subst, FormalRV.QParam.elab_forRange,
     FormalRV.QParam.elab_H, nexpr_eval]
 
 theorem nparH_elab_GA (aenv : ArrEnv) (eenv : VarEnv) (f : Nat) (nE baseE : GExpr) :

@@ -19,8 +19,8 @@ generic lemmas `f_to_vec_congr` and `funbool_to_nat_agree`.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## CCX (Toffoli) classical-state action
 
@@ -171,7 +171,7 @@ behaviour `Gate.applyNat g` is known can be promoted directly to the
 /-- Boolean-function semantics of a `Gate` IR term as a transformation
 on `Nat → Bool` (the function-form parallel of
 `Framework.Semantics.apply` on `Fin n → Bool`). Uses the project's
-local `Framework.update`, matching `gate_*_acts_on_basis` exactly. -/
+local `Core.update`, matching `gate_*_acts_on_basis` exactly. -/
 def Gate.applyNat : Gate → (Nat → Bool) → (Nat → Bool)
   | Gate.I,         f => f
   | Gate.X q,       f => update f q (!f q)
@@ -354,4 +354,4 @@ theorem applyNat_CX_involution (c t : Nat) (h : c ≠ t) (f : Nat → Bool) :
 
 end FormalRV.Arithmetic
 
-#verify_clean FormalRV.Framework.funbool_to_nat_agree
+#verify_clean FormalRV.Core.funbool_to_nat_agree

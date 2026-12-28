@@ -14,7 +14,7 @@ eigenstate (`φ_j = |coset(a^j mod N)⟩`) are instances.
 
 namespace FormalRV.SQIRPort
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- **The Fourier eigenstate over an arbitrary orbit basis** `φ : Fin r → QState d`:
     the `k`-th character-weighted superposition `Σ_j character_vector(r,k,j) · φ_j`.

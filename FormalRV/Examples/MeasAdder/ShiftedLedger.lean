@@ -23,13 +23,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1 The fixup and the release, at a base
 
@@ -39,7 +38,7 @@ takes the offset, so this is its instantiation. -/
 
 noncomputable def mlrFixAt (dim off I : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X (off + (3 * I + 1))))
-    (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+    (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
         (off + (3 * I)) (off + (3 * I + 1)) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
       (Com.embedU (BaseUCom.X (off + (3 * I + 1)))))
 

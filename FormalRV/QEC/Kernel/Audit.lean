@@ -40,6 +40,7 @@ The audit of a Shor-scale program therefore costs what its source costs, not wha
 
 namespace FormalRV.QEC.Kernel.Audit
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Parametric.CycleModel

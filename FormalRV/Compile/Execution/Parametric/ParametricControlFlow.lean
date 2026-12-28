@@ -12,7 +12,7 @@ namespace FormalRV.Compile.ParametricControlFlow
 
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open GuardedPreparationCursor (Cursor)
 open DynamicReplay (Plan)
 

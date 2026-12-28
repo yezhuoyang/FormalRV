@@ -15,7 +15,7 @@ stabilizers. A second member, `lp25` with lift size 5, is checked valid and its 
 namespace FormalRV.QEC.Codes.LP
 
 open FormalRV.QEC FormalRV.QEC.Circuit FormalRV.QEC.Algebraic
-open FormalRV.Framework.LDPC FormalRV.Framework.PauliSem
+open FormalRV.QEC.LDPC FormalRV.PPM.PauliSem
 
 /-! ## The arbitrary-parameter generator and its review artifacts -/
 

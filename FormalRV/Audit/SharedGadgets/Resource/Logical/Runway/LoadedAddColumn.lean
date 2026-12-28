@@ -20,17 +20,16 @@ The `gLaRwAtLoaded` copies the exponent window (`copyWindowTo`) and the multipli
 of the folded register (`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies.
 Its `clifford` line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
+open FormalRV.Audit.Shared.WordContract
 
 /-- one loaded lookup-addition: the lookup-add plus the four copies -/
 def laRwCost (weV wmV Wv b g p k tOffv : Nat) (tT : Nat → Nat) : Cost :=
@@ -39,4 +38,4 @@ def laRwCost (weV wmV Wv b g p k tOffv : Nat) (tT : Nat → Nat) : Cost :=
       + cliffLookupAddN (weV + wmV) Wv b g p tOffv tT,
     meas := measLookupAddN (weV + wmV) Wv }
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

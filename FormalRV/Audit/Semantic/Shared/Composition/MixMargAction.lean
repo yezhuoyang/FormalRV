@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open GEWordContract (MargAction word outer_label_word)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.Audit.Shared.WordContract (MargAction word outer_label_word)
 
 /-- **A measuring relabelling is a marginal action** on the words it admits -/
 theorem MixAct.margAction {dim : Nat} {C : BaseCom dim} {P : (Nat → Bool) → Prop} {R : List Nat}

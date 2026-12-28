@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission

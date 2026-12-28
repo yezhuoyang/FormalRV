@@ -25,7 +25,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.AnfFold
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.QParamSpec.BasisRail
   (bitN xorNN bit_value_gen valN_var valN_sub valN_xor valN_pow valN_iteCmp_eq valN_toN)

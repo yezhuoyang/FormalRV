@@ -15,9 +15,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ArithmeticFrame
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoareLoop4Admission (StepGuard step_guard_iff)
 open HoareLoop4Window (callEnv)
 open HoareLoop4AdderReadout (recordBase nextBase inputCells future)

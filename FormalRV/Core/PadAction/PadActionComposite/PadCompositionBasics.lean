@@ -13,7 +13,7 @@ and inverse pairs `S_SDAG_eq_id` and `SDAG_S_eq_id`, together with their `f_to_v
 (`f_to_vec_T_T_T_T`, `f_to_vec_TDAG_then_T`, ...).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -548,4 +548,4 @@ theorem f_to_vec_H_H (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   rw [rotation_H, pad_u_mul_pad_u, hMatrix_mul_hMatrix, pad_u_id h, Matrix.one_mul]
 
 
-end FormalRV.Framework
+end FormalRV.Core

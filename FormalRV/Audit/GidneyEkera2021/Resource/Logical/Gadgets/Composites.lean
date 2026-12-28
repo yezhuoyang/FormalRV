@@ -28,10 +28,10 @@ namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 -- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
 --   whole file type-checks about nothing.  That is why `autoImplicit` is off above.
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ## §8 The `gRunwayAdd` deviation

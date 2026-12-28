@@ -58,12 +58,12 @@ theorem rotOf_half (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (neg : Bool) :
   cases neg <;> simp [Real.cos_pi_div_two, Real.sin_pi_div_two, smul_sub]; module
 
 theorem axis_x1 {q : Fin n} :
-    axisMat n [⟨(q : Nat), .x⟩] = wireOp n q (FormalRV.BQCode.Pauli.X).toMatrix := by
+    axisMat n [⟨(q : Nat), .x⟩] = wireOp n q (FormalRV.PPM.Pauli.X).toMatrix := by
   rw [axisMat_single]; rfl
 
 /-- `X` on a wire. -/
 noncomputable abbrev xW (w : Fin n) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
-  wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix
+  wireOp n w (FormalRV.PPM.Pauli.X).toMatrix
 
 /-- The phase the window carries. -/
 noncomputable def winPhase (fneg : Bool) : ℂ :=
@@ -125,7 +125,7 @@ theorem winPhase_norm (fneg : Bool) : winPhase fneg * star (winPhase fneg) = 1 :
 
 open FormalRV.QParamSpecPPM.PendingApproximation (idealRotations)
 open FormalRV.QParamPPM (cczRotsSym RotSym PFactorS)
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 
 /-- `CCX` on padded wires: the CCZ form with the target's axis `X`. -/
 noncomputable abbrev ccxPad {dim : Nat} (q r s : Fin dim) :
@@ -133,12 +133,12 @@ noncomputable abbrev ccxPad {dim : Nat} (q r s : Fin dim) :
   ccz3 (pad_u dim q σz) (pad_u dim r σz) (pad_u dim s σx)
 
 /-- **The ideal semantics of the Toffoli window is `CCX`.** -/
-theorem ccx_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (off : Nat)
-    (a b c : FormalRV.Shor.Program.GateLang.GExpr) (q r s : Fin dim)
+theorem ccx_ideal {dim : Nat} (env : FormalRV.QParam.GateLang.VarEnv)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) (off : Nat)
+    (a b c : FormalRV.QParam.GateLang.GExpr) (q r s : Fin dim)
     (hq : off + a.eval env aenv = q) (hr : off + b.eval env aenv = r)
     (hs : off + c.eval env aenv = s) (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s)
-    (e₁ e₂ e₃ e₄ e₅ : FormalRV.Shor.Program.GateLang.GExpr) (fneg : Bool)
+    (e₁ e₂ e₃ e₄ e₅ : FormalRV.QParam.GateLang.GExpr) (fneg : Bool)
     (h₁ : e₁.eval env aenv = 2) (h₂ : e₂.eval env aenv = 2) (h₃ : e₃.eval env aenv = 1)
     (h₄ : e₄.eval env aenv = 2) (h₅ : e₅.eval env aenv = 2) (ρ : DensityMat dim) :
     idealRotations dim env aenv off
@@ -159,7 +159,7 @@ theorem ccx_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
     rw [← denote_ccxWindow hqr hqs hrs fneg]
     simp only [cczRotsSym, List.map_cons, List.map_nil, List.cons_append, List.nil_append,
       RotSym.eval, FormalRV.QParamPPM.PReg.offset, hq, hr, hs, h₁, h₂, h₃, h₄, h₅,
-      FormalRV.Symbolic.NExpr.eval]
+      FormalRV.Core.Symbolic.NExpr.eval]
     simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta]
     repeat rw [FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _
       (by simp [nqr, nqs, nrs])]

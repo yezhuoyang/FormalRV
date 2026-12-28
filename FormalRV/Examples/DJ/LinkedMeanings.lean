@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.DJ.LinkedMeanings
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument
 open FormalRV.Descent.Passes FormalRV.Compile FormalRV.Compile.Passes.Link
 open FormalRV.QParamSpecPPM

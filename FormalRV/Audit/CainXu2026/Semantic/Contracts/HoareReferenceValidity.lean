@@ -18,14 +18,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareReferenceValidity
 open scoped BigOperators Classical ComplexOrder
-open FormalRV.Framework Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisUniformSupport FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisRecordStateValidity FormalRV.QParamSpec.BasisForget
 open HoareArithmeticReference HoareFourierReference HoarePreparationModExp
 open HoareStraddledModExp
-open GidneyEkera2021.HoareModExpError GidneyEkera2021.HoareLoadedNormalization
+open FormalRV.Audit.SharedGadgets.HoareModExpError
+  FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 open ProgramProof (cxDefs cxTopReq)
 
 theorem arithmetic_normalized_of_top (F : Nat) (c : Ctx) (v : String → Nat)
@@ -77,10 +78,10 @@ theorem fourier_validState_of_top (F : Nat) (c : Ctx) (v : String → Nat)
     (htop : SProp'.holds cxDefs (F + 5) c cxTopReq.requires) :
     ValidState (fourierDensity v T) := by
   have hq := HoareIQFTRequires.conditions_of_top (F + 4) c v hv htop
-  let U := GidneyEkera2021.SemanticProof.giqftMat
+  let U := SharedGadgets.SemanticProof.giqftMat
     (v "dim") 1 (v "expWire") (v "nA" + v "ehL") (v "nA")
   let a : Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ := arithmeticVector v T
-  have hU := GidneyEkera2021.HoareIQFTIsometry.giqftMat_isometry
+  have hU := SharedGadgets.HoareIQFTIsometry.giqftMat_isometry
     (v "dim") 1 (v "expWire") (v "nA" + v "ehL") (v "nA") Nat.one_pos hq.nA_pos
     (Nat.mod_one _) (by have := hq.ehL_pos; omega) (by have := hq.ehL_le; omega)
     (by have := hq.cover; have := hq.band_fits; omega)

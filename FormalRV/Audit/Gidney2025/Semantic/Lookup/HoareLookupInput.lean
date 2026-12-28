@@ -18,15 +18,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupInput
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude sum_collectAmplitude)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open ResourceProof (gDefs)
-open HoareLookupWriters HoareLookupContract HoareLookupCells HoareLookupCoherentUse LookupPP
+open HoareLookupWriters HoareLookupContract HoareLookupCells HoareLookupCoherentUse
+  FormalRV.Audit.Gidney2025.LookupPP
 
 /-- The source writer with the caller's actual spectator assignment restored. -/
 noncomputable def restore (v : String → Nat) (f : BasisFn) (addr y : Nat) : BasisFn :=

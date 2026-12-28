@@ -29,7 +29,7 @@ when its guard is false (§3). A branch that is false at every declared point is
 checked at all, and a file should declare enough witness points to reach each branch. -/
 
 /-- `live → decl-at-the-point → tables → environment → the named refusal, if any`. -/
-abbrev ObTest := List RangeE → QecDecl → FormalRV.Symbolic.ArrEnv → (String → Nat) → Option String
+abbrev ObTest := List RangeE → QecDecl → Core.Symbolic.ArrEnv → (String → Nat) → Option String
 
 /-- One deferred arithmetic check. -/
 structure Oblig where
@@ -54,7 +54,7 @@ def envCap : Nat := 4096
 
 The width is summed **before** the level is built.  Testing the built list's length instead would
 mean building it, which is the blow-up this cap exists to prevent. -/
-def envsUnder (aenv : FormalRV.Symbolic.ArrEnv) :
+def envsUnder (aenv : FormalRV.Core.Symbolic.ArrEnv) :
     List (String × IdxExpr × IdxExpr) → List (String → Nat) → Option (List (String → Nat))
   | [], envs => some envs
   | (v, lo, hi) :: rest, envs =>
@@ -62,7 +62,7 @@ def envsUnder (aenv : FormalRV.Symbolic.ArrEnv) :
       if ws.sum > envCap then none
       else
         let step := (envs.zip ws).flatMap (fun p =>
-          (List.range p.2).map (fun k => Symbolic.Env.update p.1 v (lo.eval p.1 aenv + k)))
+          (List.range p.2).map (fun k => Core.Symbolic.Env.update p.1 v (lo.eval p.1 aenv + k)))
         envsUnder aenv rest step
 
 /-- One obligation at one point. -/
@@ -114,7 +114,7 @@ def obRange (ln : Nat) (bs : List (String × IdxExpr × IdxExpr)) (tag : String)
       else some s!"`{tag}[{lo},{hi})` is empty or inverted" }
 
 /-- The distinct `(family, block)` pairs a list of addresses names, grounded. -/
-def groundPatches (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) (as : List AddrE) :
+def groundPatches (aenv : FormalRV.Core.Symbolic.ArrEnv) (env : String → Nat) (as : List AddrE) :
     List (String × Nat) :=
   (as.map (fun a => (a.family, a.block.eval env aenv))).eraseDups
 
@@ -158,7 +158,7 @@ type differs from the one the gadget declares. -/
 abbrev BlockKey := String × Nat
 
 /-- One target's physical support: `(family, block) ↦ mask`, masks OR-ed per block. -/
-def targetSupport (fs : List FamilyE) (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat)
+def targetSupport (fs : List FamilyE) (aenv : FormalRV.Core.Symbolic.ArrEnv) (env : String → Nat)
     (t : List (PKind × AddrE)) : Except String (List (BlockKey × Nat)) :=
   t.foldl (fun acc ka =>
     match acc with

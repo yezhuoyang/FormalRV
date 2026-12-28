@@ -21,12 +21,12 @@ inverse Fourier transform; the pass chain replaces each by three synthesised rot
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.Audit.Vanilla.ErrorBudget (rowApproxError)
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.Audit.Textbook.ErrorBudget (rowApproxError)
 open FormalRV.Descent.Passes.CliffordT (ctEps ctDepthEps ctEps_le_depth)
 
 /-- The gadgets that request no synthesis: all but the inverse Fourier transform. -/
@@ -124,4 +124,4 @@ theorem qftWeight_eq (m : Nat) : qftWeight ctDepthEps m = rowApproxError m := by
 #verify_clean qftBound_ge_weight
 #verify_clean qftWeight_eq
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

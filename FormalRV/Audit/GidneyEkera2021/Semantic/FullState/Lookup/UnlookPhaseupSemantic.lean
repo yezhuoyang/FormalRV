@@ -21,18 +21,21 @@ word maps have the same fibres (`upp_fibres`), so the output has trace one and e
 `1` with probability `1/2` (`bandReadsProb_mix_mem`). The `ensures` comes from the row's own
 `Block`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets posOf tripOff)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff)
 open FormalRV.QParamSpec.Basis (mix mix_add mix_smul)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.WordContract FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 theorem upp_outcomes :
@@ -239,4 +242,4 @@ theorem upp_parsedCall (F G dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat
 #verify_clean upp_semantic
 #verify_clean upp_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

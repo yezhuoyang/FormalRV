@@ -21,9 +21,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareTailWindow
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)

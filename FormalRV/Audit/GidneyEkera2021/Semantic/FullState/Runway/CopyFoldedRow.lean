@@ -14,16 +14,18 @@ set_option autoImplicit false
 
 /-! ## `geCopyFoldedWindow`: the parsed row -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 /-! ### The defines, as the parser reads them -/
@@ -287,6 +289,6 @@ theorem cf_rowAction (F dim bits G L R W k addr : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs (F + 7) dim _ cfE (hc.get "dim" dim))
     (fun g ↦ cf_req (F + 4) _ (hc.amp g) Gc) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.cf_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.cf_parsedCall

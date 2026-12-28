@@ -14,8 +14,8 @@ the repository's own definitions and proves the composition equals `SQIRPort.QPE
 
 namespace FormalRV.Shor.Program
 
-open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
-open GExpr Circ
+open FormalRV.QParam.GateLang FormalRV.Shor.Program.Gadgets
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-- The exponent at phase qubit `j` under the LSB-first convention: `revIndex m j = m-1-j`. -/
 def revIdx : GExpr := sub (sub (var "m") (lit 1)) (var "j")

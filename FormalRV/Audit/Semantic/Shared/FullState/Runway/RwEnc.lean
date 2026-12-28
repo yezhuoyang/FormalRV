@@ -14,7 +14,7 @@ lemmas the decoder uses (`rwUpper_step`, `rwPieces_lt`, `rwPart_step`, `rwPart_z
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 /-- runway digit `q` of the packed digits `t` -/
 def rwDigitN (cm t q : Nat) : Nat := (t >>> (q * cm)) % 2 ^ cm
@@ -85,9 +85,9 @@ theorem rwDigitN_new {cm t d k : Nat} (ht : t < 2 ^ (k * cm)) (hd : d < 2 ^ cm) 
   rw [Nat.shiftRight_eq_div_pow, Nat.add_mul_div_left _ _ (Nat.two_pow_pos _),
     show k * cm = k * cm by rfl, Nat.div_eq_of_lt ht, Nat.zero_add, Nat.mod_eq_of_lt hd]
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 /-- two lifts of the same signed difference agree modulo `M` -/
 theorem lift_mod_eq {M x y c c' : Nat} (hc : y ≤ x + c) (hc' : y ≤ x + c') (hd : M ∣ c)
@@ -121,9 +121,9 @@ theorem lift_mod_mod {M x y z c c' : Nat} (hM : 0 < M) (hc : y ≤ x + c) (hc' :
       Int.add_mul_emod_self_left]
   exact_mod_cast h
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 theorem rwDsumN_extend {G cm t d k : Nat} (ht : t < 2 ^ (k * cm)) :
     ∀ n, n ≤ k → rwDsumN G cm (t + 2 ^ (k * cm) * d) n = rwDsumN G cm t n := by
@@ -167,9 +167,9 @@ theorem rwUpper_step {G cm P g t d k : Nat} (hk : k + 1 < P) (ht : t < 2 ^ (k * 
   rw [hD', hlift, Nat.shiftRight_eq_div_pow, sub_shift hXlt, Nat.shiftRight_eq_div_pow,
     Nat.div_div_eq_div_mul, ← pow_add, show k * G + G = a by rw [ha]; ring]
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 theorem rwUpper_lt (G cm P g t k : Nat) :
     rwUpperN G cm P g t k < 2 ^ (P * G + cm - k * G) := by
@@ -268,9 +268,9 @@ theorem rwPart_top {G cm P g t : Nat} (hP : 0 < P) :
   unfold rwPieceN
   rw [ite_eq_right (by omega)]
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 theorem rwPart_lt {G cm P g t k : Nat} (hk : k + 1 ≤ P) (hkG : k * G ≤ P * G + cm) :
     rwPartN G cm P g t k < 2 ^ (k * (G + cm) + (P * G + cm - k * G)) := by
@@ -286,7 +286,7 @@ theorem rwPart_lt {G cm P g t k : Nat} (hk : k + 1 ≤ P) (hkG : k * G ≤ P * G
   rw [Nat.mul_comm (2 ^ (k * (G + cm)))]
   omega
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.rwUpper_step
-#verify_clean GERunway.rwPart_step
+#verify_clean FormalRV.Audit.Shared.Runway.rwUpper_step
+#verify_clean FormalRV.Audit.Shared.Runway.rwPart_step

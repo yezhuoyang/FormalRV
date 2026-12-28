@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail FormalRV.Arithmetic
 
 /-- the basis state a cell list names (seed `false` everywhere else) -/

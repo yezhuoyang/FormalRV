@@ -13,7 +13,7 @@ statevector nor assumes unsigned spectators. OCaml array correspondence is a sep
 
 namespace FormalRV.Compile.SignedEncoderTableau
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open Matrix FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open SignedPauliMatrix SystemTensorPermutation EncoderWirePlacement
 open scoped Kronecker
 

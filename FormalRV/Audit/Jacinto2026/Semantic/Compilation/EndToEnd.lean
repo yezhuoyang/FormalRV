@@ -33,10 +33,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT
@@ -65,11 +65,11 @@ theorem inlined_source_contract (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
     ∀ Cs : BaseCom (v "dim"), GAt jcInlinedGadgets aenv (v "dim") env 0 jcInlinedProgram Cs →
       SemanticAt jcTop jcDefs (F + 6) c (v "dim") Cs := by
@@ -108,11 +108,11 @@ theorem artifact_meets_spec_e2e
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : v "tBase" + v "bits" + v "recSlots" ≤ D)
@@ -162,11 +162,11 @@ theorem artifact_meets_spec_ct
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : v "tBase" + v "bits" + v "recSlots" ≤ D)

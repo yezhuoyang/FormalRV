@@ -17,8 +17,8 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphCaller
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam.Ex1W
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.Ex1W
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open TableLoop (tblLoopCirc)
 
 namespace HoareLoop3A2VentLowering

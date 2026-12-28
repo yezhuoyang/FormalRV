@@ -15,10 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open HoareLoop4StepLowering

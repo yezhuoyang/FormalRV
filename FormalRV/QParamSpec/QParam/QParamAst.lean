@@ -32,7 +32,7 @@ bit 0 to wire `a`, and `|x⟩_q[lo,hi : s)` gives bit `j` to wire `lo + s*j`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 /-! ## §0 Carriers -/
 
@@ -328,4 +328,4 @@ noncomputable def Ket.wires (de : DefEnv) (fuel : Nat) : Ctx → Ket → List Na
 noncomputable def Assertion.wires (de : DefEnv) (fuel : Nat) (c : Ctx) (a : Assertion) : List Nat :=
   Ket.wires de fuel c a.ket
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec

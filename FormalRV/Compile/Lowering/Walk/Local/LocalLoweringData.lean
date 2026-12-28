@@ -13,7 +13,7 @@ namespace FormalRV.Compile.LocalLowering
 
 open FormalRV.QParamPPM
 
-def embeddedFactor (offset : FormalRV.Shor.Program.GateLang.GExpr) (factor : PFactorS) :
+def embeddedFactor (offset : FormalRV.QParam.GateLang.GExpr) (factor : PFactorS) :
     PFactorS :=
   { factor with qubit := if factor.reg = .q then .add offset factor.qubit else factor.qubit }
 

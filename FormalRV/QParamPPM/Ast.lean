@@ -24,7 +24,7 @@ mirroring `Circ.place`.
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Descent (GateS)
 

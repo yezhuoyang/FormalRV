@@ -53,17 +53,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-! ## §1 The lowering — the loop body is the callee's circuit -/
@@ -647,17 +647,17 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 /-! ## The gate — every theorem in this file, axiom-checked. -/
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_giqftCom
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.c_eval_giqftCom
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_body_subst
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_ascMat_chunk
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_phase1
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_phase2
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_mat_splits
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_writes_comm
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_iqrMat_zero
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_ladder_acts
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.GIQFTParamsAt.withVar
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_ascMat_chunk
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_phase1
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_phase2
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_mat_splits
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_writes_comm
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_iqrMat_zero
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_ladder_acts
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.GIQFTParamsAt.withVar
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_eval_NT
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_eval_NB
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_eval_HI
@@ -665,7 +665,7 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_full
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_low
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_high
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_toI_sub
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_toI_sub
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_eval_COEF
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_eval_PostCOEF
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_wires_pre
@@ -674,5 +674,5 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_basis
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_pre_toVec
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_toVec
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_ladders_over
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.giqft_ladders_over
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.giqft_post_eq_mat_pre

@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Descent.Passes.GroundExec (WState WRun exec)
 open FormalRV.Audit.IonQ.Compilation.Run
@@ -30,7 +30,7 @@ open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl IqModel add
 open FormalRV.Audit.Shared.Semiclassical (blkWord blkWord_bit)
 open FormalRV.Audit.Shared.MeasAdder (regVal regVal_testBit regVal_lt seg seg_in seg_out
   seg_point)
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 
 /-! ## The sizes and the constants -/
@@ -96,8 +96,8 @@ theorem iq_aff_env (aenv : ArrEnv) (env0 : VarEnv) (v : String → Nat)
       (v "bRec") (v "bRpl") (v "bSq") (iqSg v) (iqTc v) := by
   have hm : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) aenv = v s := by
     intro s hd hm'
-    show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
+    show FormalRV.Core.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
+    rw [FormalRV.Core.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   exact ⟨hm _ (by decide) (by decide), hm _ (by decide) (by decide), hm _ (by decide) (by decide),
     hm _ (by decide) (by decide), hm _ (by decide) (by decide), hm _ (by decide) (by decide),

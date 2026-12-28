@@ -20,9 +20,9 @@ no-optimization bound with Gidney–Ekerå's `0.3 n³` Toffolis; the gap is the 
 the measurement-based uncompute of the table reads.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedLookupAdd
 
 /-! ## §1. The circuit. -/
@@ -382,4 +382,4 @@ therefore the Gray-code and measurement-uncompute optimization, which this gate-
 count does not include; the asymptotic scaling (`Θ(n²)` per multiplication up to the
 `lg n` optimization factor) matches the paper. -/
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

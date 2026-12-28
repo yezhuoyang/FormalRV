@@ -25,12 +25,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
+open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -80,7 +81,8 @@ theorem in_density (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
   rw [ofam_vector _ c v hv oIn oIn_basis, ← superOf_eq_ket]
   refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
   rw [L0_eq TB v N hp x]
-  exact in_basis _ c TB v hv hT N x (by have := fuel_room F v; omega) ((mem_OS v x).mp hx).1
+  exact OnePrimeFramed.in_basis _ c TB v hv hT N x (by have := fuel_room F v; omega)
+      ((mem_OS v x).mp hx).1
 
 /-- the `ensures` column is the master family after the body -/
 theorem out_density (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
@@ -93,7 +95,8 @@ theorem out_density (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
   obtain ⟨hp, -, -⟩ := op_p _ (unitFuel_two F v) c TB v hv hT hr
   rw [ofam_vector _ c v hv oOut oOut_basis, ← superOf_eq_ket]
   refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr _ _ _ _ _ (fun x hx ↦ ?_)
-  exact out_basis _ c TB v hv hT (by omega) N x (fuel_room F v) ((mem_OS v x).mp hx).1
+  exact OnePrimeFramed.out_basis _ c TB v hv hT (by omega) N x (fuel_room F v)
+      ((mem_OS v x).mp hx).1
     (op_trunc_pos _ (unitFuel_two F v) c v hv hr)
 
 /-- the `assumes` names every wire -/
@@ -105,8 +108,9 @@ theorem in_names_all (F : Nat) (c : Ctx) (v : String → Nat)
   apply List.eq_nil_iff_forall_not_mem.mpr
   intro q hq
   obtain ⟨hlt, hno⟩ := mem_restWires _ _ q hq
-  exact hno (ofam_wires_of _ c v hv (op_trunc_pos _ (unitFuel_two F v) c v hv hr) oIn q
-    (oIn_covers _ c v hv N (0, 0, 0) (by have := unitFuel_two F v; omega) q hlt))
+  exact hno (OnePrimeFramed.ofam_wires_of _ c v hv (op_trunc_pos _ (unitFuel_two F v) c v hv hr) oIn
+      q
+    (OnePrimeFramed.oIn_covers _ c v hv N (0, 0, 0) (by have := unitFuel_two F v; omega) q hlt))
 
 #verify_clean L0_eq
 #verify_clean unit_num

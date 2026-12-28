@@ -17,15 +17,17 @@ with the rows' actions.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Zhou2025.Driver
+namespace FormalRV.Audit.SharedGadgets.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParam.Ex1 (hBandCom)
-open GERunway (ixSet mrPreN)
-open GEFullStatePilot (hadS)
-open GEWordContract (word setRegN PairAction MargAction mem_gapRest gapWires)
+open FormalRV.Audit.Shared.Runway (ixSet)
+open FormalRV.Audit.SharedGadgets.Runway (mrPreN)
+open FormalRV.Audit.Shared.FullState (hadS)
+open FormalRV.Audit.Shared.WordContract (word setRegN PairAction MargAction mem_gapRest gapWires)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeRead qpeLoop qpePhi qpeRegs semiAmp)
 open Matrix
 open scoped ComplexOrder
@@ -40,7 +42,7 @@ theorem stage_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
   have hb : ("i" == s) = false := by simpa using Ne.symm hi
   have h1 : (GExpr.var s).eval (("i", i) :: winEnv env0 k) aenv =
       (GExpr.var s).eval (winEnv env0 k) aenv := by
-    simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
+    simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
   rw [h1, win_var env0 aenv v k hargs s hs hm]
 
 theorem width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
@@ -48,8 +50,8 @@ theorem width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     zWidth.eval (winEnv env0 k) aenv = qpeW (v "wExp") (v "nA" + v "ehL") k := by
   have e := fun s hs hm ↦ win_var env0 aenv v k hargs s hs hm
   have hk : (GExpr.var "m").eval (winEnv env0 k) aenv = k := by
-    simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
-  simp only [zWidth, FormalRV.Symbolic.NExpr.eval] at hk e ⊢
+    simp [winEnv, FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv]
+  simp only [zWidth, FormalRV.Core.Symbolic.NExpr.eval] at hk e ⊢
   simp only [hk, e "wExp" (by decide) (by decide), e "nA" (by decide) (by decide),
     e "ehL" (by decide) (by decide)]
   rfl
@@ -67,8 +69,8 @@ theorem winCells_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → 
     (fun i ↦ e i "nA" (by decide) (by decide) (by decide)) (fun i ↦ ?_)
   have h2 := e i "wExp" (by decide) (by decide) (by decide)
   have h3 : (GExpr.var "m").eval (("i", i) :: winEnv env0 k) aenv = k := by
-    simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
-  simp only [zStart, FormalRV.Symbolic.NExpr.eval] at h2 h3 ⊢
+    simp [winEnv, FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv]
+  simp only [zStart, FormalRV.Core.Symbolic.NExpr.eval] at h2 h3 ⊢
   rw [h2, h3]
 
 /-- **The lowered loop is the evaluated loop.** -/
@@ -87,9 +89,10 @@ theorem loopCom_eq (dim : Nat) (aenv : ArrEnv) (env0 : VarEnv) (v : String → N
 
 section Prefix
 
-open GERunway (rwU4 rwV4 rw_prefix prZ0N prOut rtwN rtw_bit cosetEnc cosetEnc_lt rsStateN physT)
-open GEFullStatePilot (topB4)
-open GEWordContract (testBit_setRegN)
+open FormalRV.Audit.SharedGadgets.Runway (rwU4 rwV4 rw_prefix prZ0N prOut)
+open FormalRV.Audit.Shared.Runway (rtwN rtw_bit cosetEnc cosetEnc_lt rsStateN physT)
+open FormalRV.Audit.Shared.FullState (topB4)
+open FormalRV.Audit.Shared.WordContract (testBit_setRegN)
 open FormalRV.QParamSpec.BasisRail (gateCom)
 
 /-- The prepared word, its exponent band empty, is the driver's word before any window. -/
@@ -132,12 +135,12 @@ theorem prefix_state {dim bits cm N G pb wb ob add xw wE ctrl R0 nE : Nat} (T : 
       (fun z ↦ hadS 0 • ∑ x ∈ Finset.range (2 ^ 0), word dim (setRegN z xw 0 x)) := by
     intro z z' _ _
     simp only [c_eval_skip, h0, hadS, pow_zero, Finset.sum_range_one, one_smul]
-  have p4 := GEWordContract.gate_pairAction dim (Gate.X ctrl) (by show ctrl < dim; omega)
-    (fun z ↦ z ^^^ 2 ^ ctrl) (fun z q _ ↦ GEFullStatePilot.x_gate_bits ctrl z q)
+  have p4 := WordContract.gate_pairAction dim (Gate.X ctrl) (by show ctrl < dim; omega)
+    (fun z ↦ z ^^^ 2 ^ ctrl) (fun z q _ ↦ FullState.x_gate_bits ctrl z q)
   have h := rw_prefix (N := N) (acc := ob) (add := add) (xw := xw) (n := 0) (ctrl := ctrl)
     (dim := dim) (pb := pb) (wb := wb) hpw hwa hacc hwx (by omega) hcd hfitPL C1 C2 Com.cskip
     (gateCom dim (Gate.X ctrl)) p1 p2 p3 (fun z ↦ z ^^^ 2 ^ ctrl) p4
-    (fun z hz ↦ GEFullStatePilot.x_gate_set ctrl z hz)
+    (fun z hz ↦ FormalRV.Audit.SharedGadgets.FullState.x_gate_set ctrl z hz)
   rw [c_eval_skip] at h
   have hv : rwV4 dim G cm ((bits + G - 1) / G) N pb wb xw 0 ctrl =
       qpePhi dim (2 ^ ctrl) pb wb ((bits + G - 1) / G * (G + cm)) xw wE R0 nE
@@ -171,17 +174,17 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
     (hrec : ctrl + 1 + nM * X ≤ R0) (hfit : R0 + nE ≤ dim) (hfitPL : bits + cm ≤ P * L)
     (hnA : 0 < nA) (h2 : nE ≤ 2 * nA) (hcov : ∀ k < nM, k * wE < nE) (hexp : nE ≤ nM * wE)
     (C1 C2 : BaseCom dim) (Mf : Nat → BaseCom dim)
-    (p1 : PairAction C1 (fun z ↦ GERunway.prZ0N bits cm G pb ob add z)
-      (GERunway.prOut dim bits cm G N 1 pb ob add))
-    (p2 : PairAction C2 (fun z ↦ GERunway.prZ0N bits cm G wb ob add z)
-      (GERunway.prOut dim bits cm G N 0 wb ob add))
+    (p1 : PairAction C1 (fun z ↦ FormalRV.Audit.SharedGadgets.Runway.prZ0N bits cm G pb ob add z)
+      (FormalRV.Audit.SharedGadgets.Runway.prOut dim bits cm G N 1 pb ob add))
+    (p2 : PairAction C2 (fun z ↦ FormalRV.Audit.SharedGadgets.Runway.prZ0N bits cm G wb ob add z)
+      (FormalRV.Audit.SharedGadgets.Runway.prOut dim bits cm G N 0 wb ob add))
     (hH : ∀ k < nM, PairAction (FormalRV.QParam.Ex1.hBandCom dim xw (qpeW wE nE k))
-      (fun z ↦ GEWordContract.setRegN z xw (qpeW wE nE k) 0)
-      (fun z ↦ GEFullStatePilot.hadS (qpeW wE nE k) • ∑ a ∈ Finset.range (2 ^ qpeW wE nE k),
-        word dim (GEWordContract.setRegN z xw (qpeW wE nE k) a)))
-    (hM : ∀ k < nM, GEWordContract.MargAction (Mf k)
-      (GERunway.mrPreN P L pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
-      (restWires dim (GEWordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
+      (fun z ↦ FormalRV.Audit.Shared.WordContract.setRegN z xw (qpeW wE nE k) 0)
+      (fun z ↦ FullState.hadS (qpeW wE nE k) • ∑ a ∈ Finset.range (2 ^ qpeW wE nE k),
+        word dim (FormalRV.Audit.Shared.WordContract.setRegN z xw (qpeW wE nE k) a)))
+    (hM : ∀ k < nM, FormalRV.Audit.Shared.WordContract.MargAction (Mf k)
+      (FormalRV.Audit.SharedGadgets.Runway.mrPreN P L pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
+      (restWires dim (WordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
       (mulOut T P G L pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)) :
     forgetRest dim (qpeRecs dim (ctrl + 1) X nM)
         (c_eval (qpeLoop dim xw R0 nA wE nE Mf nM) (c_eval (Com.embedU (BaseUCom.X ctrl))
@@ -210,7 +213,7 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
     (b0 := ctrl + 1) (c0 := ctrl + 1) (X := X) hnA h2 hcov (by omega) (Or.inr (by omega))
     (Or.inl (by omega)) le_rfl [] (fun q hq ↦ by simp at hq)
     (qpeRegs T P G (G + cm) cm N wE wM nW tSize) Mf
-    (fun k ↦ GERunway.mrPreN P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
+    (fun k ↦ Runway.mrPreN P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
     (fun k ↦ mulOut T P G (G + cm) pb wb ob az nZ ctrl xw k nW tSize wE wM (ctrl + 1 + k * X) X)
     (fun k ↦ mulCells P (G + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X) hH hM
     (fun k hk regs a r ↦ zhWord_cells rfl hpw hwo hoz hzx hxc (by omega) (by
@@ -233,7 +236,7 @@ theorem zh_chain {dim : Nat} (T : Nat → Nat) {bits G cm N pb wb ob add az xw w
     (fun k hk x hx a ha r ↦ by
       obtain ⟨hp, -⟩ := FormalRV.Audit.Shared.Semiclassical.qpePos_window (hcov k hk)
       have hx2 : x.2 < 2 ^ (k * wE) := by
-        simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
+        simp only [FormalRV.Audit.Shared.Runway.ixSet, Finset.mem_product, Finset.mem_range] at hx
         rw [← hp]; exact hx.2
       have ha' : a < 2 ^ wE := lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
         (qpeW_le wE nE k))
@@ -261,4 +264,4 @@ end Chain
 #verify_clean prefix_state
 #verify_clean zh_chain
 
-end FormalRV.Audit.Zhou2025.Driver
+end FormalRV.Audit.SharedGadgets.Driver

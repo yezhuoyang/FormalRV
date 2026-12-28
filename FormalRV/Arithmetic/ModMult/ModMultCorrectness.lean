@@ -13,8 +13,8 @@ defined in `ModMultDef`: for `a·ainv ≡ 1 mod N` and `2N ≤ 2^bits`, the comp
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **SQIR modular multiplier — semantic correctness (the headline).**
 

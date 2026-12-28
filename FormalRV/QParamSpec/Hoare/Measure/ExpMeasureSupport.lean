@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisMeasBasis
 open FormalRV.Shor.ProgramAdapters.CircPairRail

@@ -20,16 +20,15 @@ set_option autoImplicit false
 `geInsertRunways` repeats it for each runway (the shifted width shrinks with the runway's index);
 `gePrepareRunways` is the existing coset preparation at width `bits + cm` followed by it. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq popcN)
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (cosetPrepLowCost mulFromLowCliffN)
+open FormalRV.Audit.SharedGadgets.ResourceProof (cosetPrepLowCost mulFromLowCliffN)
 
 /-! ### `geInsertRunway` -/
 
@@ -49,4 +48,4 @@ def insAllCost (bits cm G : Nat) : Cost :=
 def prepRwCost (bits cm N Ninv k G : Nat) : Cost :=
   cosetPrepLowCost (bits + cm) cm N Ninv k + insAllCost bits cm G
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

@@ -22,18 +22,19 @@ The `gMultiplyAddRwLoaded` folds the source's runways, runs the unchanged window
 (now over the loaded lookup-addition with a folded window) and unfolds. Its `toffoli` line adds
 `toffFoldPair`, its `clifford` line `cliffFoldPair`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_sum)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
-  maBody maStride)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (maBody maStride)
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsMA from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gMultiplyAddRwLoaded"
@@ -204,7 +205,7 @@ theorem maSum_value (F : Nat) (c : Ctx) (ps : String) (hps : ps ≠ "k")
     le_trans (Nat.mul_le_mul_right wm (by omega)) hnw
   have hvw := vwWidth_value (F + 2) ck _ _ _ b g p hb hg (xs _ _ (u _ (by decide) _ hbv) _)
     (xs _ _ (u _ (by decide) _ hgv) _) (xs _ _ (u _ (by decide) _ hpv) _)
-  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _
+  have hmin := FormalRV.QParamSpec.evalF_min_nat _ _ _ _ _ _ _
     (xs _ _ (u _ (by decide) _ hwm) _)
     (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (xs _ _ lk _)
       (xs _ _ (u _ (by decide) _ hwm) _)) hk')
@@ -407,6 +408,6 @@ theorem gMultiplyAddRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv pass
   exact Meaning.SpecCost.intro h
     (gMultiplyAddRwLoaded_rw_R_count_parsed dim we wm Wv b g p mv passv nwm tsz tT tB hb hg hgp hnw)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.gMultiplyAddRwLoaded_rw_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.gMultiplyAddRwLoaded_rw_R_count_parsed_holds

@@ -41,7 +41,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.PPMResource
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 

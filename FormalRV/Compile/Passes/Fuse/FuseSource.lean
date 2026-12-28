@@ -32,7 +32,7 @@ open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.PPM.Prog (PKind)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open FormalRV.Compile.SignedPauliMatrix (pauliBQ)
 open FormalRV.Compile.CodeInterpretation (kindPauli)
 open FormalRV.QParamQEC.Syntax (LFactor)
@@ -87,12 +87,12 @@ noncomputable def injOut (P : Density lw) (y : Fin lw)
     (u : Bool) (s : State (Density lw)) (x z : Bool) : State (Density lw) :=
   { (s.write ra.2 ra.1 x).write rb.2 rb.1 z with
     quantum := frameIf P u (frameIf P z (frameIf P x
-      (projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-        (projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x *
+      (projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z *
+        (projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x *
           prepW lw W (fun p ↦ FormalRV.Compile.PreparationExecution.ket .yState (bits.symm p))
             s.quantum *
-          projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x) *
-        projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z))) }
+          projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x) *
+        projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z))) }
 
 theorem product_append (w w' : List Word) :
     product lw (w ++ w') = product lw w * product lw w' := by
@@ -152,11 +152,11 @@ theorem runBase_inject (ctx : VContext) (ops : List Operand) (words : List Word)
     rw [dite_eq_left (show dc + ctx.eval a + FormalRV.Compile.PreparationExecution.arity .yState ≤
       lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
-      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
+      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [product_append]
     exact congrArg _ (product_port (lw := lw) .z ⟨dc + ctx.eval a, hy'⟩)
   have hP2 : product lw [(.x, dc + ctx.eval a)] =
-      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.X).toMatrix := by
+      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.X).toMatrix := by
     exact product_port (lw := lw) .x ⟨dc + ctx.eval a, hy'⟩
   have hab' : ¬ (ra.reg = rb.reg ∧ ctx.eval ra.idx = ctx.eval rb.idx) :=
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
@@ -520,9 +520,9 @@ theorem hMat_herm : hMatᴴ = hMat := by
 
 /-- ppmc's `H` on the wire `w`: its three quarters' phase operator. -/
 noncomputable abbrev hQ (w : Fin lw) : Density lw :=
-  injQ (wireOp lw w (FormalRV.BQCode.Pauli.Z).toMatrix) false *
-    (injQ (wireOp lw w (FormalRV.BQCode.Pauli.X).toMatrix) false *
-      injQ (wireOp lw w (FormalRV.BQCode.Pauli.Z).toMatrix) false)
+  injQ (wireOp lw w (FormalRV.PPM.Pauli.Z).toMatrix) false *
+    (injQ (wireOp lw w (FormalRV.PPM.Pauli.X).toMatrix) false *
+      injQ (wireOp lw w (FormalRV.PPM.Pauli.Z).toMatrix) false)
 
 /-- `Π₊(A) + Π₋(A) P_w`: the `CX` (`P = X`) or the `CZ` (`P = Z`) from `A` onto `w`. -/
 noncomputable abbrev ctrlOp (A : Density lw) (w : Fin lw) (U : Matrix (Fin 2) (Fin 2) ℂ) :
@@ -532,24 +532,24 @@ noncomputable abbrev ctrlOp (A : Density lw) (w : Fin lw) (U : Matrix (Fin 2) (F
 /-- **`H CX H` on densities**: the three blocks' conjugations, `H`, the `CX`, `H`, each with its
 `1/64`, are `1/64³ · CZ R CZ†`. -/
 theorem hcxh_conj {A : Density lw} {w : Fin lw} (hA : OffWire lw w A) (R : Density lw) :
-    (1 / 64 : ℂ) • (hQ w * ((1 / 64 : ℂ) • (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix *
-        ((1 / 64 : ℂ) • (hQ w * R * (hQ w)ᴴ)) * (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ)) *
+    (1 / 64 : ℂ) • (hQ w * ((1 / 64 : ℂ) • (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix *
+        ((1 / 64 : ℂ) • (hQ w * R * (hQ w)ᴴ)) * (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix)ᴴ)) *
       (hQ w)ᴴ) =
-    (1 / 262144 : ℂ) • (ctrlOp A w (FormalRV.BQCode.Pauli.Z).toMatrix * R *
-      (ctrlOp A w (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ) := by
+    (1 / 262144 : ℂ) • (ctrlOp A w (FormalRV.PPM.Pauli.Z).toMatrix * R *
+      (ctrlOp A w (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ) := by
   have hH : (wireOp lw w hMat)ᴴ = wireOp lw w hMat := by
     rw [wireOp_conjTranspose, hMat_herm]
-  have key : wireOp lw w hMat * (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix *
+  have key : wireOp lw w hMat * (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix *
       (wireOp lw w hMat * R * wireOp lw w hMat) *
-      (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ) * wireOp lw w hMat =
-      (4 : ℂ) • (ctrlOp A w (FormalRV.BQCode.Pauli.Z).toMatrix * R *
-        (ctrlOp A w (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ) := by
-    have e : wireOp lw w hMat * (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix *
+      (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix)ᴴ) * wireOp lw w hMat =
+      (4 : ℂ) • (ctrlOp A w (FormalRV.PPM.Pauli.Z).toMatrix * R *
+        (ctrlOp A w (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ) := by
+    have e : wireOp lw w hMat * (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix *
         (wireOp lw w hMat * R * wireOp lw w hMat) *
-        (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ) * wireOp lw w hMat =
-        (wireOp lw w hMat * (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix * wireOp lw w hMat)) *
+        (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix)ᴴ) * wireOp lw w hMat =
+        (wireOp lw w hMat * (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix * wireOp lw w hMat)) *
           R * (wireOp lw w hMat *
-            (ctrlOp A w (FormalRV.BQCode.Pauli.X).toMatrix * wireOp lw w hMat))ᴴ := by
+            (ctrlOp A w (FormalRV.PPM.Pauli.X).toMatrix * wireOp lw w hMat))ᴴ := by
       simp only [Matrix.conjTranspose_mul, hH, Matrix.mul_assoc]
     rw [e, h_cx_h hA, Matrix.conjTranspose_smul]
     simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul]
@@ -576,26 +576,26 @@ theorem hcxhBranches_view {yc yt : Fin lw} (hct : yc ≠ yt)
     (hW₇ : W₇ 0 = y₇) (hW₈ : W₈ 0 = y₈) (r₁ r₂ r₃ : Fin 6 → Nat × CReg) {ω : Wiring lw lw}
     (hωc : ω.src yc = some yc) (hωt : ω.src yt = some yt)
     {s : State (Density lw)} {R : Density lw} (hq : ω.clean s.quantum = ω.view R) :
-    ∀ s' ∈ (injBranches (wireOp lw yt (FormalRV.BQCode.Pauli.Z).toMatrix)
-        (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix)
-        (wireOp lw yt (FormalRV.BQCode.Pauli.Z).toMatrix)
+    ∀ s' ∈ (injBranches (wireOp lw yt (FormalRV.PPM.Pauli.Z).toMatrix)
+        (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix)
+        (wireOp lw yt (FormalRV.PPM.Pauli.Z).toMatrix)
         false false false y₀ y₁ y₂ W₀ W₁ W₂ r₁ s).flatMap fun s₁ ↦
-      (injBranches (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-          wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix)
-        (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix)
-        (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix)
+      (injBranches (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+          wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix)
+        (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix)
+        (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix)
         false true true y₃ y₄ y₅ W₃ W₄ W₅ r₂ s₁).flatMap fun s₂ ↦
-      injBranches (wireOp lw yt (FormalRV.BQCode.Pauli.Z).toMatrix)
-        (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix)
-        (wireOp lw yt (FormalRV.BQCode.Pauli.Z).toMatrix)
+      injBranches (wireOp lw yt (FormalRV.PPM.Pauli.Z).toMatrix)
+        (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix)
+        (wireOp lw yt (FormalRV.PPM.Pauli.Z).toMatrix)
         false false false y₆ y₇ y₈ W₆ W₇ W₈ r₃ s₂,
       (ω.killSrcs [y₆, y₇, y₈, y₃, y₄, y₅, y₀, y₁, y₂]).clean s'.quantum =
         (1 / 262144 : ℂ) •
-          (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
-              (FormalRV.BQCode.Pauli.Z).toMatrix *
+          (ctrlOp (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) yt
+              (FormalRV.PPM.Pauli.Z).toMatrix *
             (ω.killSrcs [y₆, y₇, y₈, y₃, y₄, y₅, y₀, y₁, y₂]).view R *
-            (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
-              (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ) := by
+            (ctrlOp (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) yt
+              (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ) := by
   intro s' hs'
   obtain ⟨s₁, hs₁, hs'⟩ := List.mem_flatMap.mp hs'
   obtain ⟨s₂, hs₂, hs₃⟩ := List.mem_flatMap.mp hs'
@@ -605,21 +605,21 @@ theorem hcxhBranches_view {yc yt : Fin lw} (hct : yc ≠ yt)
   have hZh := wireOp_pauliZ_herm yt
   have hXh := wireOp_pauliX_herm yt
   have hAh := wireOp_pauliZ_herm yc
-  have hAX : wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix *
-      wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix =
-      wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix :=
+  have hAX : wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix *
+      wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix =
+      wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix :=
     WireView.wireOp_comm (Ne.symm hct) _ _
-  have hAXsq : wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix *
-      (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) = 1 := by
+  have hAXsq : wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix *
+      (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) = 1 := by
     rw [Matrix.mul_assoc, ← Matrix.mul_assoc (wireOp lw yt _), hAX, Matrix.mul_assoc, hXsq,
       Matrix.mul_one, hAsq]
-  have hAXh : (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-      wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix := by
+  have hAXh : (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+      wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix := by
     rw [Matrix.conjTranspose_mul, hAh, hXh, hAX]
   have hyc : ∀ y ∈ [y₀, y₁, y₂, y₃, y₄, y₅, y₆, y₇, y₈], yc ≠ y := fun y h ↦ (hy y h).1
   have hyt : ∀ y ∈ [y₀, y₁, y₂, y₃, y₄, y₅, y₆, y₇, y₈], yt ≠ y := fun y h ↦ (hy y h).2
@@ -678,14 +678,14 @@ theorem hcxhBranches_view {yc yt : Fin lw} (hct : yc ≠ yt)
     rw [hQ, injections_h]
     exact ω'.lifts_smul _ (ω'.lifts_wireOp h _)
   have liftCX : ω₂.Lifts
-      (injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) true *
-        (injQ (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) true *
-          injQ (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-            wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false))
-      (injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) true *
-        (injQ (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) true *
-          injQ (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix *
-            wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false)) := by
+      (injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) true *
+        (injQ (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) true *
+          injQ (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+            wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false))
+      (injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) true *
+        (injQ (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) true *
+          injQ (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix *
+            wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false)) := by
     rw [injections_cx hAsq hXsq hAX]
     exact ω₂.lifts_add (lifts_eigP (ω₂.lifts_wireOp hω₂c _))
       (ω₂.lifts_mul (lifts_eigM (ω₂.lifts_wireOp hω₂c _)) (ω₂.lifts_wireOp hω₂t _))
@@ -706,10 +706,10 @@ theorem hcxhBranches_view {yc yt : Fin lw} (hct : yc ≠ yt)
     hW₆ hW₇ hW₈ false false false r₃
     (fun w hw ↦ ⟨offT ω₂ _ w hω₂t hw, offT ω₂ _ w hω₂t hw, offT ω₂ _ w hω₂t hw⟩)
     (liftH ω₃ hω₃t) h2 s' hs₃
-  have hCZ : ω₃.Lifts (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
-      (FormalRV.BQCode.Pauli.Z).toMatrix)
-      (ctrlOp (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) yt
-      (FormalRV.BQCode.Pauli.Z).toMatrix) :=
+  have hCZ : ω₃.Lifts (ctrlOp (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) yt
+      (FormalRV.PPM.Pauli.Z).toMatrix)
+      (ctrlOp (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) yt
+      (FormalRV.PPM.Pauli.Z).toMatrix) :=
     ω₃.lifts_add (lifts_eigP (ω₃.lifts_wireOp hω₃c _))
       (ω₃.lifts_mul (lifts_eigM (ω₃.lifts_wireOp hω₃c _)) (ω₃.lifts_wireOp hω₃t _))
   rw [h3, injections_cx hAsq hXsq hAX]
@@ -818,11 +818,11 @@ theorem trioBranches_records (P₁ P₂ P₃ : Density lw) (u₁ u₂ u₃ : Boo
 
 /-- The outer axis of ppmc's `H` on the wire `y`: `Z`, or `X` when `xFirst`. -/
 def hAxisM (xFirst : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
-  if xFirst then (FormalRV.BQCode.Pauli.X).toMatrix else (FormalRV.BQCode.Pauli.Z).toMatrix
+  if xFirst then (FormalRV.PPM.Pauli.X).toMatrix else (FormalRV.PPM.Pauli.Z).toMatrix
 
 /-- The middle axis: the other one. -/
 def hAxisM' (xFirst : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
-  if xFirst then (FormalRV.BQCode.Pauli.Z).toMatrix else (FormalRV.BQCode.Pauli.X).toMatrix
+  if xFirst then (FormalRV.PPM.Pauli.Z).toMatrix else (FormalRV.PPM.Pauli.X).toMatrix
 
 theorem hAxis_sq (y : Fin lw) (xFirst : Bool) :
     wireOp lw y (hAxisM xFirst) * wireOp lw y (hAxisM xFirst) = 1 := by

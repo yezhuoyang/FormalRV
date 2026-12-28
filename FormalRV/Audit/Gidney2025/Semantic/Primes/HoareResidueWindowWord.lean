@@ -17,7 +17,7 @@ loops 1 to 3 holds `X(y) mod pAt(i)`, where the window word `X(y)` (`wordX`) is 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareResidueWindowWord
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq)
 open HoareDlogTables (Tables)

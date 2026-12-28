@@ -13,11 +13,11 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ConditionalFrameClosure
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.ConditionalCapsule FormalRV.QParamSpecPPM.QuarterFrameClosure
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.JunkForget
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
 theorem projected_clean {dim r : Nat} {W : List Nat} (hr : r ∉ W)
     (b : Bool) {ρ : DensityMat dim} (hρ : CleanOn dim W ρ) :

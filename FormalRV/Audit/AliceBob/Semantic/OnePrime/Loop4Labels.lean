@@ -24,7 +24,7 @@ namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop4StepCoherent (lab0)
 open HoareLoop4StepCells (zr)
 

@@ -16,8 +16,9 @@ set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
+open FormalRV.Core
 open HoareDlogTables (Tables)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bind_values)

@@ -37,9 +37,10 @@ The step, the fold and the value theorem are those of `WindowedCircuitCorrect`, 
 Gray-code read through `readsTable_grayLookupReadAt`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. The circuit: the windowed multiplier with the Gray-code read in the
 lookup slot.  Mirrors `lookupAddAtOf` / `windowStepOf` / `windowedMulOf` /
@@ -305,4 +306,4 @@ theorem tcount_grayWindowedMulCircuitOf_le_faithful
     _ ≤ 28 * (w * 2 ^ w) := Nat.mul_le_mul_left 28 (Nat.le_mul_of_pos_left _ hw)
     _ = 28 * w * 2 ^ w := by ring
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

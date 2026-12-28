@@ -8,8 +8,7 @@ the reviewed papers state, as cited `Nat` constants that proofs compare against.
 and `CostModel.lean` compute a closed-form time and qubit estimate from supplied hardware, workload and
 architecture numbers. No paper audit imports this folder: the audits' figures come from the compiler, the
 layer runtimes of [Resource](../Resource/README.md) and the [resource VM](../../ftq_vm/README.md). The
-namespace `FormalRV.Framework` is also used by [Core](../Core/README.md) for its gate IRs (`Gate`,
-`uc_eval`), which live there.
+gate IRs (`Gate`, `uc_eval`) are in [Core](../Core/README.md).
 
 ## Example
 

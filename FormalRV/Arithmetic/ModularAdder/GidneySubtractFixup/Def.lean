@@ -24,8 +24,8 @@ nor a Toffoli count.
 
 namespace FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Arithmetic.MeasuredAdder

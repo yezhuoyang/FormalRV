@@ -13,14 +13,14 @@ measurement environments.
 namespace FormalRV.Compile.CallHiddenContext
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr MapExpr VarEnv)
+open FormalRV.QParam.GateLang (GExpr MapExpr VarEnv)
 open SourceCounterContext (Apart)
 open SourceCounterExpansion (Relates)
 open Instrument (Context)
 
 private theorem free_bound (e : GExpr) (name binder : String) (different : name ≠ binder) :
     name ∈ e.freeVars [] ↔ name ∈ e.freeVars [binder] := by
-  induction e <;> simp_all [FormalRV.Symbolic.NExpr.freeVars]
+  induction e <;> simp_all [FormalRV.Core.Symbolic.NExpr.freeVars]
   exact fun equal ↦ equal ▸ different
 
 theorem mapAt (same : Apart counter a b) (m : MapExpr)
@@ -32,7 +32,7 @@ theorem mapAt (same : Apart counter a b) (m : MapExpr)
       rw [same.arrays]
       apply SourceScope.eval_congr
       intro name member
-      by_cases bound : name = FormalRV.Shor.Program.GateLang.idxVar
+      by_cases bound : name = FormalRV.QParam.GateLang.idxVar
       · subst name
         simp [SourceScope.scalar]
       · have away : name ≠ counter := by

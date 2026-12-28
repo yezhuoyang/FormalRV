@@ -18,9 +18,9 @@ proves the end-to-end X and CX rows `xGate_rots_applyNat` (the X rotation denote
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.Arithmetic
-open FormalRV.Framework (update update_apply)
+open FormalRV.Core (update update_apply)
 open Matrix
 
 /-! ## §1. The entry-level recursion. -/
@@ -221,7 +221,7 @@ theorem axisMat_single_x_apply (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :
 
 /-- **The repo's Boolean gate semantics as a permutation matrix** at width
 `n` (basis state `j` assigns qubit `k` the bit `testBit k`). -/
-noncomputable def applyMat (n : Nat) (g : FormalRV.Framework.Gate) :
+noncomputable def applyMat (n : Nat) (g : FormalRV.Core.Gate) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   fun i j =>
     if ∀ k, k < n →

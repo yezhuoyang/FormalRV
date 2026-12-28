@@ -62,10 +62,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Ancilla
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment (mxRzCell)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_add zeroAt_embedU_fresh)
@@ -150,8 +150,8 @@ theorem zeroAt_meas_fix_X (dim q : Nat) (Pc : BaseCom dim)
   have hM : proj q dim true * c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ)
       = c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ) := hP _ hbr
   unfold ZeroAt
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseCom.c_eval_useq,
-    FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
+  rw [FormalRV.Core.BaseCom.c_eval_meas, FormalRV.Core.BaseCom.c_eval_useq,
+    FormalRV.Core.BaseCom.c_eval_embedU, FormalRV.Core.BaseCom.c_eval_skip,
     Matrix.mul_add]
   refine congrArg₂ (· + ·) ?_ ?_
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPX,
@@ -261,11 +261,11 @@ theorem zeroAt_release_into (dim qc sl : Nat) (hqs : qc ≠ sl) (Pc : BaseCom di
       (c_eval (Com.useq (Com.embedU (BaseUCom.H qc))
         (Com.useq (Com.meas qc (Com.embedU (BaseUCom.X sl)) Com.cskip)
           (Com.meas sl (Com.useq Pc (Com.embedU (BaseUCom.X qc))) Com.cskip))) ρ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [FormalRV.Core.BaseCom.c_eval_useq]
   refine zeroAt_release_cell dim qc sl hqs _ (fun σ h => ?_)
     (c_eval (Com.embedU (BaseUCom.H qc) : BaseCom dim) ρ)
     (zeroAt_embedU_fresh dim sl (BaseUCom.H qc) (Ne.symm hqs) ρ hρ)
-  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [FormalRV.Core.BaseCom.c_eval_useq]
   exact zeroAt_X_of_oneAt dim qc (c_eval Pc σ) (hP σ h)
 
 /-- The readout cell of `Circ.mzInto` returns its wire to `|0⟩` when the record slot starts clean.
@@ -1064,7 +1064,7 @@ end FormalRV.Examples.MeasAdder.Ancilla
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.ez_mzInto
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.projAt_conj_proj
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.projAt_kill
-#verify_clean FormalRV.Framework.proj_X_swap
+#verify_clean FormalRV.Core.proj_X_swap
 -- the two-wire release: the carry is cleared, and it needs the record contract
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.zeroAt_release_into
 -- the forward sweep at a foreign wire — the price of the record

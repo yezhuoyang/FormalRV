@@ -27,17 +27,17 @@ two source bands, modulo `2^n`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Arithmetic
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.Shared.SemanticProof
 
 /-- The data action established by the loaded cell, expressed using the maintained
 register decoder. Only the target word changes; the address is read from two source bands. -/
@@ -49,4 +49,4 @@ def loadedAddAction (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
         2 ^ n).testBit (q - rb)
   else f q
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
+end FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic

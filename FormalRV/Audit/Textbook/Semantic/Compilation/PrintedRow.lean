@@ -42,13 +42,12 @@ open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.Audit.Textbook.ReqDecode
 
 qppm_tracenorm_def vaRow from "FormalRV/Audit/Textbook/Textbook.qppm" for "program"
 qppm_noise_def vaNoise from "FormalRV/Audit/Textbook/Textbook.qppm"
@@ -110,7 +109,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : vaNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh vaRow_defs locNames ∧
@@ -126,4 +125,4 @@ theorem noise_fresh :
 #verify_clean noise_program
 #verify_clean noise_fresh
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

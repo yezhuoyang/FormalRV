@@ -22,22 +22,24 @@ The parent's proof obtains each trip's command from `maj_parsedCall` (an opaque 
 parsed MAJ row), and nothing else about MAJ. The arithmetic below is about the spec functions
 `majN`/`majSpec`; it would hold unchanged for any MAJ implementation meeting the same row. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs)
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
+open FormalRV.Audit.SharedGadgets.SharedArithLeaves (MCtx)
+open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MGeom mReq)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (majSpec majA ctxOf3 ctxOf3_ctx
   majCell_geom ge_middle_value ge_bit_lookup ge_carry_lookup ge_middle_lookup)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open FormalRV.Audit.CainXu2026.RelocWords (middleN carryB adder_carry_eq_carryB)
-open FormalRV.Framework.Boolean (majority)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.SharedGadgets.RelocWords (middleN carryB adder_carry_eq_carryB)
+open FormalRV.Core.Boolean (majority)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newChain from
@@ -102,14 +104,14 @@ theorem adder_closed : DefClosedOn geDefs adderNames := by
   simp only [adderNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl
   · rw [ge_middle_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
-      FormalRV.Audit.CainXu2026.RelocWords.geAdderMiddleBody, adderNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
+      FormalRV.Audit.SharedGadgets.RelocWords.geAdderMiddleBody, adderNames]
   · rw [ge_carry_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
-      FormalRV.Audit.CainXu2026.RelocWords.geAdderCarryBody, adderNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
+      FormalRV.Audit.SharedGadgets.RelocWords.geAdderCarryBody, adderNames]
   · rw [ge_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
-      FormalRV.Audit.CainXu2026.QclaTreeWords.bitBody, adderNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
+      FormalRV.Audit.SharedGadgets.QclaTreeWords.bitBody, adderNames]
 
 /-- the carry-chain middle word, in the proposed table, by transfer from the canonical one -/
 theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
@@ -123,12 +125,13 @@ theorem middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
   rw [FormalRV.Examples.Lookup.LookupGeneric.evalF_app_congr newDefs (F + 2) c _ _ _ hargs,
     ← evalF_defEnv_congr geDefs newDefs adderNames adder_agree adder_closed (F + 3) _
       (by intro nm hnm
-          simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
+          simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [adderNames, hnm]) c]
   exact ge_middle_value F c _ _ _ n x y (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
     (evalF_lit_any _ _ _ _)
 
-theorem ChainCtx.amp {c : Ctx} {dim n accBase addBase : Nat}
+theorem _root_.FormalRV.Audit.SharedGadgets.FullState.ChainCtx.amp {c : Ctx} {dim n accBase addBase
+    : Nat}
     (h : ChainCtx c dim n accBase addBase) (g : Nat → ℂ) :
     ChainCtx (ampCtx c g) dim n accBase addBase := ⟨h.dim, h.n, h.acc, h.add⟩
 
@@ -278,25 +281,25 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
   unfold majSpec
   by_cases qc : q = addBase + k
   · subst qc
-    rw [FormalRV.Framework.update_eq, hA, hB, hC, majority_carry]
+    rw [FormalRV.Core.update_eq, hA, hB, hC, majority_carry]
     unfold majInv
     rw [ite_eq_right (show ¬(addBase + k = addBase + n) by omega),
       ite_eq_right (show ¬(accBase ≤ addBase + k ∧ addBase + k < accBase + n) by omega),
       ite_eq_left (show addBase ≤ addBase + k ∧ addBase + k < addBase + n by omega),
       ite_eq_right (show ¬(addBase + k - addBase + 1 < k + 1) by omega),
       ite_eq_left (show addBase + k - addBase + 1 = k + 1 by omega)]
-  rw [FormalRV.Framework.update_neq _ _ _ _ qc]
+  rw [FormalRV.Core.update_neq _ _ _ _ qc]
   by_cases qb : q = accBase + k
   · subst qb
-    rw [FormalRV.Framework.update_eq, hB, hC]
+    rw [FormalRV.Core.update_eq, hB, hC]
     unfold majInv
     rw [ite_eq_right (show ¬(accBase + k = addBase + n) by omega),
       ite_eq_left (show accBase ≤ accBase + k ∧ accBase + k < accBase + n by omega),
       ite_eq_left (show accBase + k - accBase < k + 1 by omega), Nat.add_sub_cancel_left]
-  rw [FormalRV.Framework.update_neq _ _ _ _ qb]
+  rw [FormalRV.Core.update_neq _ _ _ _ qb]
   by_cases qa : q = majA n addBase k
   · subst qa
-    rw [FormalRV.Framework.update_eq, hA, hC]
+    rw [FormalRV.Core.update_eq, hA, hC]
     by_cases h0 : k = 0
     · subst h0
       rw [majA_zero, carryB_zero]
@@ -311,7 +314,7 @@ theorem majInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
         ite_eq_left (show addBase ≤ addBase + (k - 1) ∧ addBase + (k - 1) < addBase + n by omega),
         ite_eq_left (show addBase + (k - 1) - addBase + 1 < k + 1 by omega),
         show addBase + (k - 1) - addBase + 1 = k by omega]
-  rw [FormalRV.Framework.update_neq _ _ _ _ qa]
+  rw [FormalRV.Core.update_neq _ _ _ _ qa]
   have qa' : q ≠ (if k = 0 then addBase + n else addBase + (k - 1)) := by
     by_cases h0 : k = 0
     · rw [ite_eq_left h0]; rw [h0, majA_zero] at qa; exact qa
@@ -400,9 +403,9 @@ theorem majN_lt {dim a b cin w : Nat} (G : MGeom dim a b cin) (hw : w < 2 ^ dim)
   intro q hq
   rw [← maj_bits w a b cin G.ab G.ac G.bc q, majSpec]
   have := G.ha; have := G.hb; have := G.hc
-  rw [FormalRV.Framework.update_neq _ _ _ _ (by omega),
-    FormalRV.Framework.update_neq _ _ _ _ (by omega),
-    FormalRV.Framework.update_neq _ _ _ _ (by omega)]
+  rw [FormalRV.Core.update_neq _ _ _ _ (by omega),
+    FormalRV.Core.update_neq _ _ _ _ (by omega),
+    FormalRV.Core.update_neq _ _ _ _ (by omega)]
   exact Nat.testBit_lt_two_pow (hw.trans_le (Nat.pow_le_pow_right (by decide) hq))
 
 /-! ### The parent's own loop, lowered to opaque calls -/
@@ -524,4 +527,4 @@ theorem chain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
 #verify_clean chain_bits
 #verify_clean chain_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

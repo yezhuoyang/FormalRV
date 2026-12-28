@@ -12,8 +12,8 @@ than one unrolled instance.
 
 namespace FormalRV.Shor.Program.Manifest
 
-open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program FormalRV.Shor.Program.Gadgets
-open GExpr Circ
+open FormalRV.QParam.GateLang FormalRV.Shor.Program FormalRV.Shor.Program.Gadgets
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 -- **Structural digest of the parametric program** (freezes the generator, not an instance).
 #guard shorProgram

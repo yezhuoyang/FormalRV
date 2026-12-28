@@ -19,7 +19,7 @@ logical qubits (`bbSmall_2_logical_qubits`, `bbSmall_logicalZ_genuine`) and a va
 
 namespace FormalRV.QEC.LogicalFinder
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Instances
 open FormalRV.QEC.Algebraic
 

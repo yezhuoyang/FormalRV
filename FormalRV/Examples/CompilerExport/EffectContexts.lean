@@ -73,7 +73,7 @@ variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 
 /-- This family changes the loop bound without enumerating any trips. Its source call may
 write m[0], but no iteration or return can replace the imported c[0] selector. -/
-theorem arbitrary_loop_selector (count : FormalRV.Shor.Program.GateLang.GExpr)
+theorem arbitrary_loop_selector (count : FormalRV.QParam.GateLang.GExpr)
     (d : SourceComposition.Derivation code decls EffectLoopFixture.source.gadgets fuel ctx
       (.forRange "i" (.lit 0) count (.call "touch" [] (.gen (.var "#i")))) before target after)
     (env : Environment)
@@ -82,7 +82,7 @@ theorem arbitrary_loop_selector (count : FormalRV.Shor.Program.GateLang.GExpr)
   exact EffectLoopEntry.inferred_selector d env [imported .c, imported .m] tracked
     .c (.lit 0) ⟨.lit 0, .lit 2⟩ (by simpa only [body] using unaffected_import_retained)
 
-theorem arbitrary_loop_ports (count : FormalRV.Shor.Program.GateLang.GExpr)
+theorem arbitrary_loop_ports (count : FormalRV.QParam.GateLang.GExpr)
     (d : SourceComposition.Derivation code decls EffectLoopFixture.source.gadgets fuel ctx
       (.forRange "i" (.lit 0) count (.call "touch" [] (.gen (.var "#i")))) before target after)
     (env : Environment) (exports : List SymbolicPorts.Export)

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceUsage
 
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
 
 structure Cost where
   meas : Nat := 0

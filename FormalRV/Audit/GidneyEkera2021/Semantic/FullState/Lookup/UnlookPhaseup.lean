@@ -28,21 +28,23 @@ word whose record band is `r` it multiplies by `(-1)^parityPhase(…, r, z)`. Wh
 is the parity of its trip's masked phase, the signs cancel and the loop clears the position wires
 coherently (`relLoopPar_pair`). -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_H toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-  (geGadgets uppCell uppBody upp_defines posOf tripOff phAct phAct_off)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets uppCell uppBody upp_defines)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix)
-open GEWordContract (relLoop0 relCell0 relLoopPar_pair recs)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract (relLoop0 relCell0 relLoopPar_pair recs)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newUPP from
@@ -74,7 +76,7 @@ theorem upp_trip_lower (dim g : Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
   have hi : (GExpr.var "i").eval env0 aenv = i := by
     show (0 + i) = i
     omega
-  have hpos : (FormalRV.Audit.GidneyEkera2021.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl)
+  have hpos : (FormalRV.Audit.SharedGadgets.ResourceProof.phPos (.lit pb) (.lit ss) (.lit sl)
     (.lit ps)).eval env0 aenv = posOf pb ps sl ss i := by
     show pb + ss * ((GExpr.var "i").eval env0 aenv / sl)
         + ps * ((GExpr.var "i").eval env0 aenv % sl) = _
@@ -195,7 +197,7 @@ theorem neg_one_parN_flip (W kL kH pl ph tv : Nat) (tb : Nat → Nat) (r r' z j 
       zero_add, pow_add]
   · simp only [Bool.not_true, Bool.false_eq_true, ite_false, zero_mul, zero_add, ite_true, one_mul,
       pow_add]
-    rw [← mul_assoc, FormalRV.Framework.neg_one_pow_mul_self, one_mul]
+    rw [← mul_assoc, FormalRV.Core.neg_one_pow_mul_self, one_mul]
 
 /-- the parity phase moves by the sign of trip `j`'s bit when record `j` flips -/
 theorem uppOmega_flip {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb + W ≤ dim)
@@ -375,4 +377,4 @@ theorem upp_margAction {dim W pb ps sl ss kL kH pl ph tv cb : Nat} {tb : Nat →
 #verify_clean upp_pair
 #verify_clean upp_margAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

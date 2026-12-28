@@ -21,10 +21,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.Layering.Serial
+open FormalRV.QParam.Layering.Serial FormalRV.Shor.Program.Layering.Serial
 
 /-! ### §24.1  The supports walk does not read the environment on a ground elaborate. -/
 

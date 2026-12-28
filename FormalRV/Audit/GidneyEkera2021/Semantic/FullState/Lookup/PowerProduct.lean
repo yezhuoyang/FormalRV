@@ -21,22 +21,25 @@ set_option autoImplicit false
 The leaf writes, into its clear power-product band, the word whose bit `S` is `ppSpec(k, a, S)`
 for the address `a`; every other wire keeps its value. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (pprWordE)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs ppProd ppUpto ppProd_eq
-  ppSpecBody ge_ppSpec_lookup ge_ppSpec_value ppInnerAct ppOuterAct ppFold ppPrefixAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof (pprWordE)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs ge_ppSpec_lookup
+  ge_ppSpec_value)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppProd ppUpto ppProd_eq ppSpecBody ppInnerAct
+  ppOuterAct ppFold ppPrefixAct)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (ge_bit_lookup)
-open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (command action whole_pair
-  action_bands parsed_call_lower)
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (command action whole_pair action_bands)
+open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (parsed_call_lower)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newPP from
@@ -131,12 +134,12 @@ theorem pp_closed : DefClosedOn geDefs ppNames := by
   simp only [ppNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl
   · rw [ge_ppSpec_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, ppSpecBody, ppNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, ppSpecBody, ppNames]
   · rw [ge_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, ppNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, ppNames]
 
 theorem pp_transfer (F : Nat) (cc : Ctx) (e : SExpr)
-    (he : ∀ nm ∈ FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ ppNames) :
+    (he : ∀ nm ∈ FormalRV.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ ppNames) :
     SExpr.evalF newDefs F cc e = SExpr.evalF geDefs F cc e :=
   (evalF_defEnv_congr geDefs newDefs ppNames pp_agree pp_closed F e he cc).symm
 
@@ -161,7 +164,7 @@ theorem ppWord_value (F : Nat) (c : Ctx) (Ke Ae : SExpr) (k a : Nat)
     have ha : (c'.withVar "S" (S : ℂ)).lookupVar "a" = (a : ℂ) := lk_ne _ (by decide) rfl
     have happ : SExpr.evalF newDefs (F + 2) (c'.withVar "S" (S : ℂ))
         (.app "ppSpec" [.var "k", .var "a", .var "S"]) = ((ppProd a S k : Nat) : ℂ) := by
-      rw [pp_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+      rw [pp_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
         ppNames])]
       exact ge_ppSpec_value F _ k a S (valN_var _ _ _ _ _ hk) (valN_var _ _ _ _ _ ha)
         (valN_var _ _ _ _ _ hS)
@@ -267,4 +270,4 @@ theorem pp_rowAction (F dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim 
 #verify_clean pp_parsedCall
 #verify_clean pp_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

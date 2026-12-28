@@ -55,9 +55,9 @@ large enough is `Gate.WellTyped dim g` (`Arithmetic/GateToUCom.lean`), the side 
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Arithmetic (Gate.toUCom)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Arithmetic.Gate (toUCom)
 
 set_option autoImplicit false
 

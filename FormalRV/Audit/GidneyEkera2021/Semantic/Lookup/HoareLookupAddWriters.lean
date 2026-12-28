@@ -24,8 +24,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open Matrix
@@ -169,6 +169,6 @@ theorem familyKet_density (F dim w bits : Nat) (c : Ctx)
 #verify_clean accumulatorBound_value
 #verify_clean familyKet_toVec_single_piece
 #verify_clean familyKet_density
-#verify_clean rangeZero_at
+#verify_clean SharedGadgets.HoareLookupAddWriters.rangeZero_at
 
 end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters

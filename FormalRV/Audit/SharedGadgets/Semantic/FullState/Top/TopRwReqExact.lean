@@ -20,16 +20,15 @@ reading loses only three conjuncts (`0 < gInv`, `gInv < N`, `N < 2^W`), which th
 uses. With those three it is exact: `rw_requires_of_req` proves the parsed `requires` from the
 numbers alone. A regression fixture states its point in these numbers. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE tableArgsAt modularTableClauseAt)
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorN primeClause periodClause)
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.HoareTableRequires (tableArgsNE entryExpr modularTableClauseNE
+  tableArgsAt modularTableClauseAt)
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires (factorN primeClause periodClause)
 
 /-! ### The period and factor clauses -/
 
@@ -77,4 +76,4 @@ theorem factorN_of_primes (p q : Nat) (hpq : p < q) :
   simp only [Bool.false_eq_true, ↓reduceIte, hs]
   omega
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

@@ -20,10 +20,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
@@ -31,8 +31,7 @@ open FormalRV.QParamSpec (GadgetSpec comOps loopsRun)
 
 open Matrix
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.Layering.Serial
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.Layering.Serial
 
 /-! ## §22. `grover_A` reduced to one commutation — a route that stops short; `grover_A` is proved
 in `Grover/Ancilla.lean`.
@@ -79,7 +78,7 @@ The lemmas are also not instantiated at the lowering of `mcz`: that needs `lower
 the diagonal basis action of the whole block (`mcz_body_basisAct`) instead. -/
 
 section GroverAncillaDiagonalLane
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core.BaseUCom
 
 /-! ### §21.1 The commuting calculus -- three wire classes for one controlled gate -/
 
@@ -304,10 +303,10 @@ example (n anc j ct : Nat) (hanc : n ≤ anc) (hj : j < n - 2) (hct : ct = 0 + (
     agreement. -/
 theorem grover_readsProb_eq (dim rec n s : Nat) (ρ : DensityMat dim) :
     readsProb dim rec n s ρ
-      = FormalRV.QParamSpec.QParamSpec.Meaning.bandReadsProb dim
-          (FormalRV.QParamSpec.QParamSpec.Bridge.recWires rec n) s ρ := by
-  unfold readsProb FormalRV.QParamSpec.QParamSpec.Meaning.bandReadsProb recProj
-  rw [FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires]
+      = FormalRV.QParamSpec.Meaning.bandReadsProb dim
+          (FormalRV.QParamSpec.Bridge.recWires rec n) s ρ := by
+  unfold readsProb FormalRV.QParamSpec.Meaning.bandReadsProb recProj
+  rw [FormalRV.QParamSpec.Bridge.bandProj_recWires]
 
 #verify_clean FormalRV.Examples.Grover.Spec.grover_readsProb_eq
 

@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 namespace HoareLoop3AdderReadout
 

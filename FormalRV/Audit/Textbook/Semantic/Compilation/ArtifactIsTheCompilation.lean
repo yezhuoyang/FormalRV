@@ -22,12 +22,12 @@ body prepares an ancilla site twice or writes an outcome record twice, at any pa
 
 set_option autoImplicit false
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram artifact elaborated)
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
 prog_env vaSourceGadgets from "FormalRV/Audit/Textbook/Textbook.prog"
 prog_def vaSourceProgram from "FormalRV/Audit/Textbook/Textbook.prog"
@@ -85,4 +85,4 @@ theorem artifact_gadget_count :
 #verify_clean artifact_is_shor
 #verify_clean artifact_is_the_compilation
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

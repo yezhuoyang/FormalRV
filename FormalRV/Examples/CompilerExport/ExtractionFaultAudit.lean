@@ -10,7 +10,7 @@ action. The sole in-circuit fault is X on the first check ancilla after its seco
 -/
 namespace FormalRV.CompilerExportTests.ExtractionFaultAudit
 
-open FormalRV.Framework.PauliSem FormalRV.Framework.CliffordConj
+open FormalRV.PPM.PauliSem FormalRV.PPM.CliffordConj
 open FormalRV.QEC.Circuit FormalRV.Compile
 open ExtractionFaultFixture (code round)
 

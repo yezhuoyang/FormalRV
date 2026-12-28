@@ -24,27 +24,30 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPassRow
 
 open scoped BigOperators
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisTransport FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Arithmetic (decodeReg)
-open ResourceProof (geDefs geGadgets geMulAddReq measLookupAddN)
-open HoareLoadedPass (recordSpan)
-open HoareLoadedArithmetic (loadedAddAction)
-open HoareLoadedLoop (loaded_fold_values)
-open HoareLoadedStateValue (passSumN)
-open HoareLookupAddWriters (rangeValue_at rangeZero_at)
-open HoareSourceLayoutValue (registerWidth windowWidth zone_stride_value)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geGadgets geMulAddReq)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLookupAddN)
+open FormalRV.Audit.SharedGadgets.HoareLoadedPass (recordSpan)
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic (loadedAddAction)
+open FormalRV.Audit.SharedGadgets.HoareLoadedLoop (loaded_fold_values)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (passSumN)
+open FormalRV.Audit.Shared.HoareLookupAddWriters (rangeValue_at)
+open FormalRV.Audit.SharedGadgets.HoareLookupAddWriters (rangeZero_at)
+open FormalRV.Audit.SharedGadgets.HoareSourceLayoutValue (registerWidth)
+open FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue (windowWidth zone_stride_value)
 
 /-! ## §3 The supported layout and the writers' values -/
 
-open HoareLoadedModExpWriters (zoneStop)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters (zoneStop)
 def exponentStop (v : String → Nat) : Nat := v "eBase" + (v "eWin" + 1) * v "wExp"
 def recordStop (v : String → Nat) : Nat :=
   v "cb" + v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W")
@@ -68,7 +71,7 @@ structure Layout (v : String → Nat) : Prop where
 
 /-! ## §6 Records are excluded from the output; every wire is named by the input -/
 
-open HoareLoadedModExpWriters (familyValues family_lookup)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters (familyValues family_lookup)
 
 theorem Layout.family (v : String → Nat) (h : Layout v) (z e x y : Nat) :
     Layout (familyValues v z e x y) := by

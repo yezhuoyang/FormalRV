@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
@@ -38,8 +38,8 @@ open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.QParamSpec.Basis
   (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_CNOT XCov_CCX XCov_skip XCov_X cEval_mix)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
-open GEWordContract (relCell_pair)
-open GEFullStatePilot (hcxhCom hcxh_outer blockComg_eval)
+open FormalRV.Audit.Shared.WordContract (relCell_pair)
+open FormalRV.Audit.Shared.FullState (hcxhCom hcxh_outer blockComg_eval)
 
 section Lookup
 

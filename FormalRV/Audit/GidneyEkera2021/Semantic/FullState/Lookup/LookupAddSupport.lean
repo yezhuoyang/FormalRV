@@ -22,15 +22,17 @@ set_option autoImplicit false
 The runway add's row as a pair action, the unlookup's `requires` from its geometry and table law,
 and frames for the maps that run while the lookup's records wait to be forgotten. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (holds_defEnv_congr)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs tripOff)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN)
-open GEWordContract
+open FormalRV.QParamSpec.DefCongr (holds_defEnv_congr)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs)
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section LASupport
@@ -161,4 +163,4 @@ theorem unl_req (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
 
 end LASupport
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

@@ -36,12 +36,12 @@ set_option linter.unusedTactic false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.Descent.Passes.MapInline
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall addCall IqWindows
@@ -152,7 +152,7 @@ theorem calls_control (u : String → Nat) (env : VarEnv)
     simp only [Control.KC, Control.X, String.reduceEq, or_self, or_false,
       ↓reduceIte]
     refine fun h _ ↦ ⟨h, ?_⟩
-    simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+    simp only [val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
       List.cons_append, List.nil_append, List.find?, nexpr_eval, Off, iqXw, iqAnc, iqCtl, iqQ]
     simp
     omega
@@ -160,7 +160,7 @@ theorem calls_control (u : String → Nat) (env : VarEnv)
     simp only [Control.KC, Control.X, String.reduceEq, or_true,
       ↓reduceIte]
     refine fun h _ ↦ ⟨h, ?_⟩
-    simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+    simp only [val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
       List.cons_append, List.nil_append, List.find?, nexpr_eval]
     simp
     simp only [hu']
@@ -266,7 +266,7 @@ theorem mapInline_lit (g : String) (ns : List Nat) :
     rfl
   have hwalk : walk iqGadgets (iqGadgets.length + 1) [] [] none
       (.call g (ns.map GExpr.lit) MapExpr.idM) = some (.call g (ns.map GExpr.lit) MapExpr.idM) := by
-    have hx : FormalRV.Symbolic.NExpr.subst [] (GExpr.var "#i") = GExpr.var "#i" := rfl
+    have hx : FormalRV.Core.Symbolic.NExpr.subst [] (GExpr.var "#i") = GExpr.var "#i" := rfl
     simp [walk, walkC, MapExpr.idM, affine, idxVar, hsub, hx]
   unfold mapInline
   simp only [lib_needed, hwalk, walk_lib]
@@ -343,8 +343,8 @@ theorem iq_windows_ok (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : String → 
       (call_ctl q (iqQ v) (iqR0 v) dim ae hlt hQD hdim h (hc q h1 h2) hC)
   have hm : ∀ m s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) ae = v s := by
     intro m s hd hm'
-    show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
+    show FormalRV.Core.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
+    rw [FormalRV.Core.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   refine ⟨?_, fun m hmn ↦ ?_⟩
   · exact key env0 _ _ _ (by decide)

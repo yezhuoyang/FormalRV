@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.QuarterCapsuleControls
 reset/readout control and a check that dropping a quarter branch loses probability. -/
 namespace FormalRV.CompilerExportTests.QuarterDiscardControls
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.Core Instrument
 open FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk QuarterCapsuleControls
 open PreparationExecution PreparationObservation
 

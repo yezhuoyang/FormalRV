@@ -14,9 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ValueBridge
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoareLoop3StepValue (fuel resultExpr)
 open HoareLoop3A2PostFamily (phase)
 open HoareLoop3A2Family (Index context)

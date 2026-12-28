@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.DJ.CompiledMeansSource
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Descent.Passes FormalRV.QParamSpecPPM
 open FormalRV.Compile FormalRV.Compile.Passes FormalRV.Compile.Passes.Layout
 open FormalRV.Compile.Passes.QecSemantics
@@ -105,7 +105,7 @@ theorem dj_qec_means_source :
 
 open Matrix
 open FormalRV.QParamSpec.Basis (minusAt)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj bandReadsProb_of_support)
+open FormalRV.QParamSpec.Meaning (bandReadsProb bandProj bandReadsProb_of_support)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 
 /-- The records after the run: `c[0,2)`, on wires 3 and 4, holds `a = 1`. -/

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceCommutation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open Matrix

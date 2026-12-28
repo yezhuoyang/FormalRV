@@ -19,11 +19,11 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.RetainedConditionalFrame
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.ConditionalCapsule FormalRV.QParamSpecPPM.ConditionalFrameClosure
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.JunkForget
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open Matrix
 
 /-- The complete density operator is diagonal at a retained classical record. Correlations

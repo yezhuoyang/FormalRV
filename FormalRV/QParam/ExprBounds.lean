@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParam.ExprBounds
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- Ensure a positive power base without increasing an already positive base. -/
 private def positive (e : GExpr) : GExpr := .ifLt e (.lit 1) (.lit 1) e
@@ -56,7 +56,7 @@ private theorem positive_eval (e : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     e.eval env aenv ≤ (positive e).eval env aenv ∧
       0 < (positive e).eval env aenv := by
   simp only [positive, nexpr_eval]
-  by_cases h : Symbolic.NExpr.eval env aenv e < 1
+  by_cases h : Core.Symbolic.NExpr.eval env aenv e < 1
   · simp only [h, ite_true]
     omega
   · simp only [h, ite_false]
@@ -82,13 +82,13 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
     · rename_i hhi
       cases e with
       | var w =>
-        have hw : v = w := by simpa [FormalRV.Symbolic.NExpr.freeVars] using hdep
+        have hw : v = w := by simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hdep
         subst w
         cases Option.some.inj h
         refine ⟨hhi, ?_⟩
         intro env aenv k hk
         simpa [nexpr_eval] using hk.le
-      | lit n => simp [FormalRV.Symbolic.NExpr.freeVars] at hdep
+      | lit n => simp [FormalRV.Core.Symbolic.NExpr.freeVars] at hdep
       | add a b =>
         rcases ha : upperBound v hi a with _ | ua
         · simp [ha] at h
@@ -98,7 +98,7 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
         cases h
         obtain ⟨hfa, hea⟩ := upperBound_spec ha
         obtain ⟨hfb, heb⟩ := upperBound_spec hb
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
         intro env aenv k hk
         exact Nat.add_le_add (hea env aenv k hk) (heb env aenv k hk)
       | mul a b =>
@@ -110,7 +110,7 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
         cases h
         obtain ⟨hfa, hea⟩ := upperBound_spec ha
         obtain ⟨hfb, heb⟩ := upperBound_spec hb
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
         intro env aenv k hk
         exact Nat.mul_le_mul (hea env aenv k hk) (heb env aenv k hk)
       | sub a b =>
@@ -137,7 +137,7 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
         cases h
         obtain ⟨hfa, hea⟩ := upperBound_spec ha
         obtain ⟨hfb, heb⟩ := upperBound_spec hb
-        refine ⟨by simp [positive, FormalRV.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
+        refine ⟨by simp [positive, FormalRV.Core.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
         intro env aenv k hk
         have hp := positive_eval ua env aenv
         exact (Nat.pow_le_pow_left ((hea env aenv k hk).trans hp.1) _).trans
@@ -151,7 +151,7 @@ theorem upperBound_spec {v : String} {hi e ub : GExpr}
         cases h
         obtain ⟨hfa, hea⟩ := upperBound_spec ha
         obtain ⟨hfb, heb⟩ := upperBound_spec hb
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hfa, hfb], ?_⟩
         intro env aenv k hk
         simp only [nexpr_eval]
         split

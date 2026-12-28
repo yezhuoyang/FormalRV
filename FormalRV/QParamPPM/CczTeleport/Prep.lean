@@ -17,9 +17,9 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 
 variable {n : Nat}
 

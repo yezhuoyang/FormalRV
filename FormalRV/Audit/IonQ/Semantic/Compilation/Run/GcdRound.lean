@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.Shared.MeasAdder
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB)

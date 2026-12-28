@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Primer.RzDropApproximation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParam.ExB Matrix
 open FormalRV.QParamSpecPPM.RzDictionary (dropRz_error_at rz_channel_lipschitz_at)
 open scoped Matrix.Norms.L2Operator

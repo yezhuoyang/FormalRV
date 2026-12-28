@@ -39,10 +39,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -59,7 +60,7 @@ source bound less the synthesis budget), multiplied by `exp(−Λ)`; its `shots`
 same bound. -/
 theorem fault_clauses :
     geNoise.faults = some NoiseSurface.paperFaults ∧
-      geNoise.success = some (widen readBound GEFullStatePilot.newTop.outcomes) ∧
+      geNoise.success = some (widen readBound FullState.newTop.outcomes) ∧
       geNoise.shots = some (.sub HoareReadoutEvent.recBound readBound) :=
   ⟨rfl, rfl, rfl⟩
 
@@ -133,12 +134,12 @@ theorem success_probability_printed
   rw [hwidth, row_defs] at hrecord'
   have hbase : c.recBase = v "ctrl" + 1 := by
     obtain ⟨width, hw, hcw⟩ := hrecord'
-    rw [show GEFullStatePilot.newTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl,
+    rw [show FullState.newTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl,
       Option.some.injEq] at hw
     subst hw
     rw [hcw, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
       (by rw [evalF_lit_any]), toN_natCast]
-  have Rq := GERunway.rw_req_of_requires F c v T tb hv hT hB hreq'
+  have Rq := FormalRV.Audit.GidneyEkera2021.Runway.rw_req_of_requires F c v T tb hv hT hB hreq'
   have hd := outcomes_on_data F c v T tb D hv hbase Rq hdata
   obtain ⟨hde, -, -, hfo⟩ := noise_fresh
   have hd0 := (outcomesOnData_congr geRow_defs locNames hde (F + 6) (zeroCtx F c) c hagree D _
@@ -198,7 +199,7 @@ theorem success_probability_fault
   have hlook : ∀ s, s ∉ locNames → (zeroCtx F c).lookupVar s = (v s : ℂ) := fun s hs ↦
     (hagree.vars s hs).trans (hv s)
   rw [evalF_sub_any, Complex.sub_re] at h
-  rw [row_defs, GERunway.newDefs_eq_geDefs] at h ⊢
+  rw [row_defs, FormalRV.Audit.GidneyEkera2021.Runway.newDefs_eq_geDefs] at h ⊢
   rwa [HoareReadoutEvent.recBound_value (F + 5) (zeroCtx F c) (v "ehM") (v "ehL") (v "ehA")
     (v "ehR0") (v "ehB") h5 (hlook _ (by decide)) (hlook _ (by decide)) (hlook _ (by decide))
     (hlook _ (by decide)) (hlook _ (by decide))] at h

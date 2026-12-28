@@ -16,15 +16,15 @@ set_option autoImplicit false
 
 /-! ## `gePrepareRunways`: the parsed row, from its two calls' rows -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.Shared.WordContract
 
 /-! ### Pins -/
 
@@ -51,4 +51,4 @@ noncomputable def prOut (dim bits cm gSep N k reg acc add : Nat) (z : Nat) : Vec
     ∑ t ∈ Finset.range (2 ^ ((bits + gSep - 1) / gSep * cm)),
       word dim (prOutN bits cm gSep N k reg acc add z t)
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

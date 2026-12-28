@@ -53,10 +53,10 @@ namespace FormalRV.Descent.Prims
 open FormalRV.PauliRotation
 open FormalRV.PauliRotation.EGateLowering
 open FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.MeasUncompute (EGate mzList applyNat_mzList_clears applyNat_mzList_preserves
   tcount_mzList)
-open FormalRV.Descent (Circ.rots? Circ.toPPM?)
+open FormalRV.Descent.Circ (rots? toPPM?)
 open Matrix
 
 /-! ## §0. The `prim` expansion environment.
@@ -111,7 +111,7 @@ def expandPrims : Circ → Circ
 
 section Anchors
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
-open GExpr
+open FormalRV.QParam.GateLang.GExpr
 
 /-- **Anchor (A).**  The `npar_H` body is the repo's own `hadamards` gadget, not a new
 definition. -/
@@ -871,7 +871,7 @@ ingredient for that one, so `QFTinv` is the residual blocker of this module.) -/
 
 section FrozenProgram
 open FormalRV.Shor.Program (shorProgram revIdx)
-open GExpr
+open FormalRV.QParam.GateLang.GExpr
 
 /-- What `expandPrims` does to the frozen program, verbatim: two stages get bodies, `QFTinv`
 does not. -/

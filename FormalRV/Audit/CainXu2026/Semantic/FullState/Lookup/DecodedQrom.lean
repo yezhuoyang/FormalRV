@@ -30,19 +30,20 @@ lookup-add step `cxLaRunwayAt` reads it through `dqx_rowAction` in `LookupAdd.le
 
 namespace FormalRV.Audit.CainXu2026.CxDQ
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
-open GEFullStatePilot (newDefs uqHI uqPosW posWire_valueN posXor_value new_setReg_lookup
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs posWire_valueN posXor_value new_setReg_lookup
   new_getReg_lookup new_bit_lookup)
+open FormalRV.Audit.SharedGadgets.FullState (uqHI uqPosW)
 open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
-open CxGenvCongr (block_defEnv_congr)
+open FormalRV.QParamSpec.GenvCongr (block_defEnv_congr)
 open Matrix
 
 qparmspec_def sDQx from
@@ -379,7 +380,8 @@ theorem dqx_rowAction (F dim d W ab fB pb ps sl ss ctl base tOff cb : Nat) (T : 
     (fun g _ z ↦ valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
     (fun g _ z ↦ dqHI_value _ _ (hx g z))
     (fun g ↦ dq_requires ▸ dq_req (F + 2 * W + 1) _ (hc.amp g) G)
-    ((block_defEnv_congr GEFullStatePilot.newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
+    ((block_defEnv_congr GidneyEkera2021.FullState.newDefs
+      FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
       pfDefs pf_agree pf_closed (F + 2 * W + 2) sDQx
       (by delta sDQx; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,
         Writer.appsOf, Band.appsOf, SExpr.appsOf, pfDefs])

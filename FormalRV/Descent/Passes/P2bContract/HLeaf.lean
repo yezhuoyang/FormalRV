@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework
+open FormalRV.Core
 open Matrix Complex
 
 /-- `diag(1, x)`. -/

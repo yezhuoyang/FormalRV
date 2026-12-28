@@ -26,14 +26,14 @@ set_option autoImplicit false
 Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the
 registers hold the two halves of the production `stateN … r`, the source's `geModState`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (stateN stepN mulPN mulWN step_words
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (stateN stepN mulPN mulWN step_words
   state_zero_words state_bound)
 
 section MEWords
@@ -292,4 +292,4 @@ theorem me_chainV (G : MELay dim W bits pb wb az xw nM nW wE wM ctrl cb) (C : Na
 
 end MEWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

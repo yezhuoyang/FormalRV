@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geGadgets)
 
 prog_env draftGadgets from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
@@ -30,7 +30,7 @@ end FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareProgram
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 prog_def draftProgram from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
 
@@ -39,7 +39,7 @@ end FormalRV.Audit.GidneyEkera2021.HoareProgram
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareGeometry
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 qparmspec_def draftTop from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
   for "ge2021Ideal"

@@ -65,10 +65,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt isGround isLitE unrollAsc unrollAsc_succ)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb trace_pureOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
@@ -539,7 +539,7 @@ theorem demoCorr_on_basis (h : Nat → Bool) :
     refine c_eval_embedU_pureOf_unit _ h (if h 3 && h 0 then (-1 : ℂ) else 1)
       (f_to_vec_CZ 5 3 0 (by norm_num) (by norm_num) (by norm_num) h) ?_
     by_cases hb : h 3 && h 0 <;> simp [hb]
-  rw [demoCorr, FormalRV.Framework.BaseCom.c_eval_useq, hmerge, hcz]
+  rw [demoCorr, FormalRV.Core.BaseCom.c_eval_useq, hmerge, hcz]
   exact FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf 5 _ _ _
     (f_to_vec_X_uc_eval 5 1 (by norm_num) h)
 
@@ -578,8 +578,8 @@ theorem demoRelease_on_basis (g : Nat → Bool) :
       FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 5 1 (by norm_num) g true,
       FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 5 1 (by norm_num) g false,
       BaseCom.c_eval_skip, BaseCom.c_eval_smul, hX]
-  rw [demoRelease, FormalRV.Framework.BaseCom.c_eval_useq,
-    FormalRV.Framework.BaseCom.c_eval_useq, ← demoCorr]
+  rw [demoRelease, FormalRV.Core.BaseCom.c_eval_useq,
+    FormalRV.Core.BaseCom.c_eval_useq, ← demoCorr]
   rw [hmid, BaseCom.c_eval_add, BaseCom.c_eval_smul, BaseCom.c_eval_smul,
     demoGuard_on_basis, demoGuard_on_basis]
 
@@ -833,9 +833,9 @@ theorem loadAt_labels_inj (tbl : List Nat) (dim d W ab nb pb ps ctrl : Nat)
   · -- `funbool_to_nat` is big-endian: nat bit `j` is wire `dim - 1 - j`.
     have hjlt : dim - 1 - (ab + i) < dim := by omega
     have hrw : dim - 1 - (dim - 1 - (ab + i)) = ab + i := by omega
-    have e1 := FormalRV.Framework.funbool_to_nat_testBit dim
+    have e1 := FormalRV.Arithmetic.funbool_to_nat_testBit dim
       (loadAt tbl d W ab pb ps ctrl k f) (dim - 1 - (ab + i)) hjlt
-    have e2 := FormalRV.Framework.funbool_to_nat_testBit dim
+    have e2 := FormalRV.Arithmetic.funbool_to_nat_testBit dim
       (loadAt tbl d W ab pb ps ctrl k' f) (dim - 1 - (ab + i)) hjlt
     rw [hrw, loadAt_on_addr tbl d W ab nb pb ps ctrl k i hanc hpos hctrl hi f] at e1
     rw [hrw, loadAt_on_addr tbl d W ab nb pb ps ctrl k' i hanc hpos hctrl hi f] at e2

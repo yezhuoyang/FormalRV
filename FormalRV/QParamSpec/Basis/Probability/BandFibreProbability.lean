@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisBandFibreProbability
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisFourierReadout
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 

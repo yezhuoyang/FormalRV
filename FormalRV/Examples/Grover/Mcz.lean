@@ -36,9 +36,9 @@ vector-level `BasisAct` form that the `S` and `A` proofs consume is `mcz_body_ba
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisTransport
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
 open FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)

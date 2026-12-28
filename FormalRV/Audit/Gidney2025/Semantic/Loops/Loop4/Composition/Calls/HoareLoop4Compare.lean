@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4Compare
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
@@ -86,7 +86,7 @@ theorem lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (hf : 1 ≤ v "f") 
           (nextBase v)) := by
   rw [source_shape, elab_embed]
   have hoff : (GExpr.var "accBase").eval (callEnv v) aenv = v "accBase" := rfl
-  rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+  rw [hoff, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
   exact HoareCompareSource.call_lower G _ _ _ _ (by omega) _ _ aenv args
     (argument_values v aenv)
 

@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackRecord
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open HoareModAddBackPlacement (Layout command)
 open ModAddBackRow (flagW releaseCell)

@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM (MagicSpecies)
 open FormalRV.QParamPPM.CczTeleport (rv rv_mul rv_conjTranspose rv_rv rv_wireOp rv_prepW prepCom
   prepCom_eval prep_eq_insert)

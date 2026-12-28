@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
 open FormalRV.Descent
 open FormalRV.PauliRotation (axisMat kindFn opsMat pkindToBQ)
@@ -59,7 +59,7 @@ theorem rv_conjTranspose (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : rv n A�
 /-! ## Single-wire operators -/
 
 private theorem kindFn_single (q : Nat) (k : PKind) :
-    kindFn [⟨q, k⟩] = fun i ↦ if i = q then pkindToBQ k else FormalRV.BQCode.Pauli.I := by
+    kindFn [⟨q, k⟩] = fun i ↦ if i = q then pkindToBQ k else FormalRV.PPM.Pauli.I := by
   funext i
   simp only [kindFn, List.find?_cons, List.find?_nil]
   by_cases h : i = q
@@ -76,7 +76,7 @@ theorem axisMat_single (q : Fin n) (k : PKind) :
 private theorem pauliMatrix_eq (k : PKind) :
     (pkindToBQ k).toMatrix = pauliMatrix k := by
   cases k <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [pkindToBQ, FormalRV.BQCode.Pauli.toMatrix, pauliMatrix, σx, σy, σz]
+    simp [pkindToBQ, FormalRV.PPM.Pauli.toMatrix, pauliMatrix, σx, σy, σz]
 
 theorem rv_wireOp_pauli (q : Fin n) (k : PKind) :
     rv n (wireOp n q (pauliMatrix k)) = pad_u n q (pauliMatrix k) := by

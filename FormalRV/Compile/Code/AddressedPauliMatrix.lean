@@ -23,7 +23,7 @@ external preparation/decoding services are separate obligations.
 
 namespace FormalRV.Compile.AddressedPauliMatrix
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.Compile.TranslationValidation

@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Shor.ProgramAdapters.BaseComAtoms (atoms c_eval_atoms c_eval_eq_of_atoms)
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg)

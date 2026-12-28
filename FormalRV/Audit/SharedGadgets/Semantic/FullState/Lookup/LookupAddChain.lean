@@ -21,12 +21,12 @@ set_option autoImplicit false
 
 /-! ### `gLaRunwayAt`: the three rows in sequence -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section LAChain
@@ -419,4 +419,4 @@ theorem la_chain (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb)
 
 end LAChain
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

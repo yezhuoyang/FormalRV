@@ -19,13 +19,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParam.Ex1 (hBandCom)
-open GERunway (ixSet)
-open GEFullStatePilot (hadS)
-open GEWordContract (Vec word setRegN PairAction MargAction Cells clrN mem_gapRest gapRest_lt
-  gapWires)
+open FormalRV.Audit.Shared.Runway (ixSet)
+open FormalRV.Audit.Shared.FullState (hadS)
+open FormalRV.Audit.Shared.WordContract (Vec word setRegN PairAction MargAction Cells clrN
+  mem_gapRest gapRest_lt gapWires)
 open Matrix
 open scoped ComplexOrder
 

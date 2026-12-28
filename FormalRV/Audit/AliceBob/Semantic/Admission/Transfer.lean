@@ -7,7 +7,7 @@ import FormalRV.Descent.Passes.Admit.AdmitContractTransfer
 identity-placed calls (`LibK`) to a library that shares its gadgets. Gidney2025's library is proved
 with both placements (`LibKP`): its adder family is placed by shifts. `libKP_transfer_placed` is
 the same statement from a placed library to a placed library: when the new library agrees with the
-proved one on a set of names closed under calls (`CxGenvCongr.GenvAgree`) and the two contract
+proved one on a set of names closed under calls (`GenvCongr.GenvAgree`) and the two contract
 tables agree on those names, every shared gadget meets its contract in the new library by the old
 proof, and only the gadgets outside the set need a proof.
 
@@ -21,9 +21,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent.Passes
-open CxGenvCongr (resolved GenvAgree)
+open FormalRV.QParamSpec.GenvCongr (resolved GenvAgree)
 
 variable {admS : Circ → VarEnv → Nat → Prop} {D : Nat} {ae : ArrEnv}
 

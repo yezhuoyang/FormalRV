@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.AliceBob.Compilation
 
 variable {ae : ArrEnv} {dim : Nat}
@@ -59,15 +59,15 @@ theorem gLoop1_step (L : Lay) (hL : L.Ok) (K : Know) (cb j : Nat) (envj : VarEnv
       (K.coarse L.top L.Z (L.R cb (cb + j * (2 ^ L.w1 - L.w1 + 2 * L.D - 2)))) :=
     (Agree.coarse K (by lay_tac)).mono (by lay_tac)
   -- the address register gets the exponent window
-  have hn : (FormalRV.Symbolic.NExpr.ifLt (.var "w1") ((FormalRV.Symbolic.NExpr.var "m").sub
-      ((FormalRV.Symbolic.NExpr.var "j").mul (.var "w1"))) (.var "w1")
-      ((FormalRV.Symbolic.NExpr.var "m").sub ((FormalRV.Symbolic.NExpr.var "j").mul
+  have hn : (Core.Symbolic.NExpr.ifLt (.var "w1") ((FormalRV.Core.Symbolic.NExpr.var "m").sub
+      ((FormalRV.Core.Symbolic.NExpr.var "j").mul (.var "w1"))) (.var "w1")
+      ((FormalRV.Core.Symbolic.NExpr.var "m").sub ((FormalRV.Core.Symbolic.NExpr.var "j").mul
       (.var "w1")))).eval envj ae ≤ L.w1 := by
     ev_simp [hw1]
     split <;> omega
-  obtain ⟨cnt, hcnt⟩ : ∃ cnt, (FormalRV.Symbolic.NExpr.ifLt (.var "w1")
-      ((FormalRV.Symbolic.NExpr.var "m").sub ((FormalRV.Symbolic.NExpr.var "j").mul (.var "w1")))
-      (.var "w1") ((FormalRV.Symbolic.NExpr.var "m").sub ((FormalRV.Symbolic.NExpr.var "j").mul
+  obtain ⟨cnt, hcnt⟩ : ∃ cnt, (FormalRV.Core.Symbolic.NExpr.ifLt (.var "w1")
+      ((Core.Symbolic.NExpr.var "m").sub ((FormalRV.Core.Symbolic.NExpr.var "j").mul (.var "w1")))
+      (.var "w1") ((Core.Symbolic.NExpr.var "m").sub ((FormalRV.Core.Symbolic.NExpr.var "j").mul
       (.var "w1")))).eval envj ae = cnt := ⟨_, rfl⟩
   rw [hcnt] at hn
   refine CleanJ.seq (CleanJ.weaken (cxCascade_clean _ 0 cnt 1 L.addrBase _ _ _ _ _ hcnt

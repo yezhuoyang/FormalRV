@@ -15,10 +15,10 @@ namespace FormalRV.Headline.CainXuFixedSmallerCode
 section
 
 open FormalRV.Audit.CainXuFixedSmallerCode.Compilation FormalRV.Audit.CainXuFixedSmallerCode FormalRV.Audit
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -66,7 +66,7 @@ theorem success_at_windows
         (1 - FormalRV.Shor.EkeraHastad.Recover.ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") -
           1 / 2 ^ v "ehB" - (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) readBound).re) ≤
       (eventProb cxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
-        GidneyEkera2021.HoareReadoutEvent.eventRec).re := sorry
+        SharedGadgets.HoareReadoutEvent.eventRec).re := sorry
 
 end
 

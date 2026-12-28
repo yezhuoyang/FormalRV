@@ -21,14 +21,13 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open FormalRV.QParamSpec
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 /-! ## §R2 The power-product word — the value the `assumes` band carries
 
@@ -143,28 +142,26 @@ theorem pprWord_value (de : DefEnv)
   · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.bitsFold_succ
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.bitsFold_lt
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.testBit_bitsFold
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.testBit_ppWordN
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.bitsFold_succ
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.bitsFold_lt
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.testBit_bitsFold
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.testBit_ppWordN
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open FormalRV.QParamSpec
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.Gidney2025.PPRelease (relInnerCell relInnerBlk relMeasPhase relUndo ppReleaseCom
-  wsum relW lamCZ actFold relInnerAct relUndoAll relUndoAct)
+open FormalRV.Audit.SharedGadgets.PPRelease (relInnerCell relInnerBlk relMeasPhase relUndo
+  ppReleaseCom wsum relW lamCZ relInnerAct relUndoAll relUndoAct)
+open FormalRV.Audit.Shared.PPRelease (actFold)
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_CX toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
 open FormalRV.QParamSpec.BasisCZ (toBaseCom_cz)
@@ -176,7 +173,7 @@ open FormalRV.QParamSpec.BasisRail (pureOf)
 open FormalRV.QParamSpec.BasisRail
   (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires
   wires_range_q writeBits_stride_at writeBits_stride_off)
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 
@@ -204,4 +201,4 @@ theorem relAct_clears_pp_at_every_k (a addrBase ppBase addr w : Nat)
     rfl
   · exact relAct_clears_pp a addrBase ppBase addr w hpos hsep p hw hpp haddrp
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

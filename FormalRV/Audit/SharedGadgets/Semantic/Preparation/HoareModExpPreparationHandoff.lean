@@ -21,17 +21,19 @@ theorem.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareModExpPreparationHandoff
+namespace FormalRV.Audit.SharedGadgets.HoareModExpPreparationHandoff
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParam.Ex1 FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
-open HoareLoadedModExpWriters HoareLoadedModExpContractUse HoareLoadedPreparation
-open HoareLoadedNormalization
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters
+  FormalRV.Audit.SharedGadgets.HoareLoadedModExpContractUse
+  FormalRV.Audit.SharedGadgets.HoareLoadedPreparation
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
 abbrev PreparationIndex (v : String → Nat) :=
   (Fin (2 ^ (v "numMults" * v "wExp")) × Fin (2 ^ v "cm")) × Fin (2 ^ v "cm")
@@ -62,4 +64,4 @@ theorem preparation_key_admitted (v : String → Nat)
 -- This handoff must keep consuming the parsed row instead of falling back to
 -- the stronger, already proved implementation channel for modular arithmetic.
 
-end FormalRV.Audit.GidneyEkera2021.HoareModExpPreparationHandoff
+end FormalRV.Audit.SharedGadgets.HoareModExpPreparationHandoff

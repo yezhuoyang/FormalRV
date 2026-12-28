@@ -11,7 +11,7 @@ weight-7 vector lying outside the row space), not proved parametrically; `GF2Wit
 certificate-checked membership and non-membership instead.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## Leading column -/
 
@@ -84,4 +84,4 @@ example : inRowspace steaneH [true, true, true, true, true, true, true] = false 
 -- modulo the stabilizer rows (a genuine new direction in N(S)\S).
 example : rank (steaneH ++ [[true, true, true, true, true, true, true]]) = 4 := by decide
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

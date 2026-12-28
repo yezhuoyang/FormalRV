@@ -12,15 +12,16 @@ for composites; the locality of the Cuccaro chains to their block; and the compo
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.10 The `prepConst` row, through the transplant driver of §12c
 
@@ -1039,4 +1040,4 @@ theorem condAdd_row_is_satisfiable (F : Nat) (c : Ctx)
   condAdd_meets_its_spec F c 6 2 0 3 5 hnc hbc hcc hfc (by norm_num) (Or.inr (by omega))
     (by omega) (by omega) 0 [] [] _ (condAdd_lower_G 6 2 0 3 5 0 [] [])
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

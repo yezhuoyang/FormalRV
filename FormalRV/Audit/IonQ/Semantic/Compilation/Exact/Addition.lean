@@ -23,9 +23,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList Word)
 open FormalRV.Descent.Passes.GroundExec (WState WRun exec exec_kraus)
 open FormalRV.Audit.IonQ.Compilation
@@ -33,7 +33,7 @@ open FormalRV.Audit.IonQ.Compilation.Admission
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqXw addCall IqWin IqModel IqExact iqWid)
 open FormalRV.Audit.Shared.Semiclassical (ExactWindow blkWord)
-open GEWordContract (word)
+open FormalRV.Audit.Shared.WordContract (word)
 
 /-- The point addition has three formals. -/
 theorem affine_arity :
@@ -52,8 +52,8 @@ theorem add_exact {δ : Type} (dim : Nat) (ae : ArrEnv) (env0 : VarEnv) (v : Str
   have hQD : iqQ v ≤ iqR0 v := Nat.le_add_right _ _
   have hmv : ∀ s, s ≠ "dim" → s ≠ "m" → (GExpr.var s).eval (("m", m) :: env0) ae = v s := by
     intro s hd hm'
-    show FormalRV.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
-    rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
+    show FormalRV.Core.Symbolic.ScalarEnv.get (("m", m) :: env0) s = v s
+    rw [FormalRV.Core.Symbolic.ScalarEnv.get_cons, ite_eq_right (Ne.symm hm')]
     exact hv s hd
   -- the window is the command the call lowers to in the inlined library
   obtain ⟨C, hC, -, -⟩ := call_window (iqQ v) (iqR0 v) dim ae hQD hdim

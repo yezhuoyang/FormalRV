@@ -16,11 +16,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareRelease
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open PPRelease (lamCZ)
+open FormalRV.Audit.SharedGadgets.PPRelease (lamCZ)
 open FormalRV.Examples.MeasAdder
 open HoareCompareSweep
 
@@ -313,7 +313,7 @@ theorem corrected_source_lower :
     (FormalRV.QParam.elabAt ResourceProof.gGadgets [] 40 [("n", 2), ("cb", 9)]
       (.call "gidneyCompare" [.var "n", .var "cb"] .idM)).toBaseCom
         [] 11 [("n", 2), ("cb", 9)] 0 = some correctedCommand := by
-  simp only [correctedCommand, compareCell, PPRelease.relCell, fpCell, glCell]
+  simp only [correctedCommand, compareCell, SharedGadgets.PPRelease.relCell, fpCell, glCell]
   rfl
 
 theorem corrected_first_pair (a b r : Bool) :
@@ -325,7 +325,7 @@ theorem corrected_first_pair (a b r : Bool) :
   rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_skip, show -Real.pi = lamCZ from rfl,
     cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
     cx_inert 11 2 3 (by decide) (by decide) (by decide) _ _ rfl rfl,
-    FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair 11 0 1 2 10
+    FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh.release_cell_pair 11 0 1 2 10
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) _ _ rfl rfl rfl rfl]
   simp only [witness_clear _ _ _ 2 (by decide), witness_update]
@@ -339,7 +339,7 @@ theorem corrected_last_pair (a b : Bool) :
     Nat.zero_add, one_ne_zero, ↓reduceIte]
   rw [c_eval_useq, c_eval_useq, c_eval_skip, show -Real.pi = lamCZ from rfl,
     cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
-    FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair 11 3 4 5 9
+    FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh.release_cell_pair 11 3 4 5 9
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) _ _ rfl rfl
       (by simp [witness]) (by simp [witness])]

@@ -25,12 +25,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Init
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet hBandCom)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Grover.Spec
 open FormalRV.Examples.Grover.Spec.L1

@@ -37,17 +37,16 @@ the constants keep the old parse.
 
 namespace FormalRV.QParamSpec.CorpusArithCuccaro
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.Arithmetic.Corpus
 -- The library gates (`cuccaro_MAJ`, `cuccaro_maj_chain`, `cuccaro_n_bit_adder_full`, …) are in
 -- `FormalRV.Arithmetic`. Without this `open` each of these names becomes an auto-bound variable
 -- instead of an error.
 open FormalRV.Arithmetic
-open FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core.BaseCom Matrix
 
 /-! ## §1 The file, as a parse -/
 

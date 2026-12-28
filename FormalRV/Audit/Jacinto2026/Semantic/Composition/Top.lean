@@ -28,14 +28,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped ComplexOrder BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets jcProgram jcDefs jcTop)
-open GEWordContract (word Cells PairAction MargAction mem_gapRest)
+open FormalRV.Audit.Shared.WordContract (word Cells PairAction MargAction mem_gapRest)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeW_le qpeRead qpeRun qpeRecs qpeRecs_mem qpePhi
   qpePos qpePos_window qpeRegs qpeRegs_lt qpeRegs_succ qpe_loop qpe_bound QPELayout qpeWord
   qpeWord_bit)
@@ -86,7 +87,7 @@ open FormalRV.QParam (elabAt)
 /-- The source outcome: GE2021's recoverable-event bound over the records from `readBase`. -/
 theorem source_outcomes :
     jcTop.outcomes = .prPred FormalRV.Audit.ReadBaseEvent.eventRec .ge
-      FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound := rfl
+      FormalRV.Audit.SharedGadgets.HoareReadoutEvent.recBound := rfl
 
 /-- **The final state of `jacinto2026`.** For every context meeting the top `requires`, if the
 contracts hold, the parsed program lowers to `jcProgCom`, and the state it leaves on `|0⟩`, the
@@ -223,7 +224,7 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
       (jcC0 v + k * v "windowRecords") (v "windowRecords"))
     (fun k ↦ jcClearCells (v "cBase") (jcNS v) (jcC0 v + k * v "windowRecords")
       (v "windowRecords"))
-    (fun k _ ↦ GEFullStatePilot.had_pairAction (v "dim") (v "expWire") _
+    (fun k _ ↦ FormalRV.Audit.SharedGadgets.FullState.had_pairAction (v "dim") (v "expWire") _
       (by have := qpeW_le (v "wExp") (jcNE v) k; omega))
     hMf
     (fun k hk regs a r ↦ by
@@ -250,7 +251,7 @@ theorem jc_final_family (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
     (fun k hk x hx a ha r ↦ by
       obtain ⟨hp, -⟩ := qpePos_window (hcov k hk)
       have hx2 : x.2 < 2 ^ (k * v "wExp") := by
-        simp only [GERunway.ixSet, Finset.mem_product, Finset.mem_range] at hx
+        simp only [FormalRV.Audit.Shared.Runway.ixSet, Finset.mem_product, Finset.mem_range] at hx
         rw [← hp]; exact hx.2
       have ha' : a < 2 ^ v "wExp" := lt_of_lt_of_le ha (Nat.pow_le_pow_right (by norm_num)
         (qpeW_le (v "wExp") (jcNE v) k))
@@ -376,11 +377,11 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
   -- the bound
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv
-  have hcover : GERunway.vwWidthN 1 (v "bits") (v "jL") ≤ v "numWinMul" * v "wMul" := by
+  have hcover : Runway.vwWidthN 1 (v "bits") (v "jL") ≤ v "numWinMul" * v "wMul" := by
     have h1 := Nat.div_add_mod (v "jL" + v "wMul" - 1) (v "wMul")
     have h2 := Nat.mod_lt (v "jL" + v "wMul" - 1) (show 0 < v "wMul" by omega)
     rw [← R.nWc, Nat.mul_comm] at h1
-    simp only [GERunway.vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add]
+    simp only [FormalRV.Audit.Shared.Runway.vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add]
     omega
   have LY' : QPELayout (v "aBase") (v "bBase") (1 * v "jL") (v "expWire") (v "wExp")
       (jcRb v + v "readBase") (v "ehL" + v "ehM" + v "ehL") := by
@@ -448,7 +449,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
       unfold qpePhi
       rw [Matrix.mul_sum]
       refine Finset.sum_congr rfl (fun x _ ↦ ?_)
-      rw [Matrix.mul_smul, GEFullStatePilot.cellsProj_word_of_cells hLlt (hcells _ r)]
+      rw [Matrix.mul_smul, FullState.cellsProj_word_of_cells hLlt (hcells _ r)]
     rw [← Matrix.mul_assoc, hfix, Matrix.mul_assoc, ← Matrix.conjTranspose_mul, hfix]
   have hens := satCells_of_forgetRest Lc _ hLlt (fun w hw ↦ by have := hBall w hw; omega) hLdis
     ρf hpsd (by rw [hfam]; exact hsat)
@@ -469,7 +470,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
   have hρ0 := FormalRV.Audit.GidneyEkera2021.HoareInitialState.parsed_assumes_eq_zero jcDefs
     (F + 6) c (v "dim") (hv "dim") ρ hρ.1 hρ.2
   subst hρ0
-  rw [GEFullStatePilot.zeroKet_word, ← hρf]
+  rw [FormalRV.Audit.SharedGadgets.FullState.zeroKet_word, ← hρf]
   refine ⟨⟨hpsd, htrace⟩, ⟨⟨?_, ?_⟩, ?_⟩⟩
   · exact (jc_ensures_iff_cells F c v hv (by omega) _).mpr (by rw [← hLc]; exact hens)
   · rw [jcTop_ensures]
@@ -477,7 +478,7 @@ theorem jc_top_semantic (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c
   · unfold specOutcomes
     rw [source_outcomes]
     change (SExpr.evalF jcDefs (F + 6) c
-      FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound).re ≤ _
+      FormalRV.Audit.SharedGadgets.HoareReadoutEvent.recBound).re ≤ _
     rw [jacinto_resource_definitions,
       FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound_value (F + 5) c (v "ehM")
         (v "ehL") (v "ehA") (v "ehR0") (v "ehB") (by have := R.nA5; omega) (hv _) (hv _) (hv _)
@@ -489,7 +490,7 @@ end Row
 /-- the coset initialisers' contracts and the discharged multiplication's make the named
 contracts, at fuel `f0 + 184` -/
 theorem jc_contracts_of_cosets {aenv : ArrEnv} {v : String → Nat} {T : Nat → Nat} {f0 : Nat}
-    (R : JcReq v T) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (R : JcReq v T) (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hc : JcCosetContracts (v "dim") aenv v f0) : JcContracts (v "dim") aenv v T (f0 + 184) where
   cosetA f env venv e := by
     have h := hc.cosetA (f + 184) env venv e
@@ -514,7 +515,7 @@ theorem jc_top_semantic_of_cosets (F fuel f0 : Nat) (env venv : VarEnv) (aenv : 
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires)
     (hc : JcCosetContracts (v "dim") aenv v f0) :
     ∃ B : BaseCom (v "dim"),
@@ -538,11 +539,11 @@ theorem jc_top_semantic_full (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) 
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
     ∃ B : BaseCom (v "dim"),
       (FormalRV.QParam.elabAt jcGadgets aenv (fuel + (40 + 184) + 13) env jcProgram).toBaseCom aenv

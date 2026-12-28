@@ -12,10 +12,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom frameCom_channel)
@@ -51,7 +51,7 @@ theorem czCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat
         (frameCom ae dim env cfg.ancBase cfg.dataOff [⟨u, .z, .q⟩, ⟨v, .z, .q⟩]) := by
   simp [czCom, GenericQuarterCapsule.signedQuarter, GenericQuarterCapsule.quarterCom_eq, czBlock,
     zFrame, NamedQuarterAllocation.after, NamedQuarterAllocation.afterJoint,
-    GenericRotationAllocation.afterPrep, FormalRV.Symbolic.NExpr.eval, groundAxis, wireOf, hn, hs,
+    GenericRotationAllocation.afterPrep, Symbolic.NExpr.eval, groundAxis, wireOf, hn, hs,
     Nat.add_assoc]
 
 /-- The allocated template has the channel of the committed template command at its wires. -/
@@ -75,15 +75,15 @@ theorem cczAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GEx
         (czCom cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i)) (fun i ↦ m (18 + i)) a b))
         ρ := by
   simp only [cczAllocCom, cczCom, resetCom, prepCom, measCom, cczPrepCom,
-    FormalRV.Framework.BaseCom.c_eval_useq]
-  simp [cczRec, cczC, afterMeas, afterCcz, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, hn,
+    FormalRV.Core.BaseCom.c_eval_useq]
+  simp [cczRec, cczC, afterMeas, afterCcz, groundAxis, wireOf, Symbolic.NExpr.eval, hn,
     hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 
 theorem zFrame_paulis (x : GExpr) (ρ : DensityMat dim) :
     c_eval (zFrame cfg ae dim env x) ρ =
       conjBy (paulis dim [⟨cfg.dataOff.eval env ae + x.eval env ae, .z⟩]) ρ := by
   rw [zFrame, frameCom_channel, ← GenericQuarterCapsule.paulis_ground]
-  simp [groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, conjBy]
+  simp [groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval, conjBy]
 
 theorem zFrame_pad (x : GExpr) (ρ : DensityMat dim) :
     c_eval (zFrame cfg ae dim env x) ρ =
@@ -96,7 +96,7 @@ theorem zzFrame_paulis (u v : GExpr) (ρ : DensityMat dim) :
       conjBy (paulis dim [⟨cfg.dataOff.eval env ae + u.eval env ae, .z⟩,
         ⟨cfg.dataOff.eval env ae + v.eval env ae, .z⟩]) ρ := by
   rw [frameCom_channel, ← GenericQuarterCapsule.paulis_ground]
-  simp [groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, conjBy]
+  simp [groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval, conjBy]
 
 /-- The junk of one `CZ` block: its three gadgets', sites from `A`, records from `r`. -/
 noncomputable def czJ (dim A r : Nat) : DensityMat dim → DensityMat dim :=
@@ -157,12 +157,12 @@ local notation "MA" => cfg.measAnc.eval env ae
 
 theorem cczC6_base (st : ACursor) (m : Nat → GExpr) (n : Nat) (hn : st.base.eval env ae = n) :
     (cczC cfg st m 6).base.eval env ae = n + 9 := by
-  simp [cczC, afterMeas, afterCcz, FormalRV.Symbolic.NExpr.eval, hn, Nat.add_assoc]
+  simp [cczC, afterMeas, afterCcz, FormalRV.Core.Symbolic.NExpr.eval, hn, Nat.add_assoc]
 
 theorem czAfter_base (s : ACursor) (m : Nat → GExpr) (n : Nat) (hn : s.base.eval env ae = n) :
     (czAfter cfg s m).base.eval env ae = n + 9 := by
   simp [czAfter, NamedQuarterAllocation.after, NamedQuarterAllocation.afterJoint,
-    GenericRotationAllocation.afterPrep, FormalRV.Symbolic.NExpr.eval, hn, Nat.add_assoc]
+    GenericRotationAllocation.afterPrep, FormalRV.Core.Symbolic.NExpr.eval, hn, Nat.add_assoc]
 
 theorem cczAfter_base (st : ACursor) (m : Nat → GExpr) (n : Nat) (hn : st.base.eval env ae = n) :
     (cczAfter cfg st m).base.eval env ae = n + 36 := by

@@ -16,12 +16,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareDeferredUnlookup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (mpfCom phCell phLoop)
-open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (command)
+open FormalRV.Audit.SharedGadgets.SemanticProof (mpfCom phCell phLoop)
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (command)
 
 noncomputable def readCell (dim q r : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H q)) (writeCell dim q r)

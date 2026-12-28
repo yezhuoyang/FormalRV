@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.DiscreteLog
 
-open FormalRV.Framework
+open FormalRV.QPE
 open scoped BigOperators
 
 /-- The probability that the algorithm reads `(y1, y2)`: the mixture over the characters `k`. -/

@@ -11,8 +11,8 @@ copies and prepares are T-free. It proves `tcount_regCompareXor`, `tcount_modNRe
 `tcount_windowedModNMulCircuit`, `numWin · (56·w·2^w + 56·bits)`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §12. Toffoli/T-counts (kernel-clean, exact).
 
@@ -132,7 +132,7 @@ theorem tcount_windowedModNStep (w bits a N q_start yBase flagPos j : Nat) :
     tcount (windowedModNStep w bits a N q_start yBase flagPos j)
       = 56 * w * 2 ^ w + 56 * bits := by
   show tcount (copyWindow w yBase j)
-      + (tcount (modNLookupAddStep w bits N (WindowedArith.tableValue a N w j)
+      + (tcount (modNLookupAddStep w bits N (Shor.WindowedArith.tableValue a N w j)
           q_start flagPos)
         + tcount (copyWindow w yBase j)) = 56 * w * 2 ^ w + 56 * bits
   rw [tcount_copyWindow, tcount_modNLookupAddStep]
@@ -153,4 +153,4 @@ theorem tcount_windowedModNMulCircuit (w bits a N numWin : Nat) :
   simp [tcount, List.length_range]
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

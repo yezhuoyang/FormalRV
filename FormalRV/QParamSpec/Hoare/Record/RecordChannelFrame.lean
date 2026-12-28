@@ -14,8 +14,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordChannelFrame
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj)
 
 theorem band_cells (dim : Nat) (ws : List Nat) (bits : Nat → Bool) :

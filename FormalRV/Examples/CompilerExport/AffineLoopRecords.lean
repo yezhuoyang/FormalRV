@@ -26,9 +26,9 @@ theorem producer_affine : SymbolicLoopAffine.step "i" producer = some 2 := by de
 theorem consumer_candidate :
     SymbolicLoopAffine.candidate "i" producer consumer (.var "j") = true := by decide +kernel
 
-theorem producer_all_values (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) (i : Nat) :
-    producer.eval (Symbolic.Env.update vars "i" i) tables =
-      producer.eval (Symbolic.Env.update vars "i" 0) tables + 2 * i :=
+theorem producer_all_values (vars : String → Nat) (tables : Core.Symbolic.ArrEnv) (i : Nat) :
+    producer.eval (Core.Symbolic.Env.update vars "i" i) tables =
+      producer.eval (Core.Symbolic.Env.update vars "i" 0) tables + 2 * i :=
   SymbolicLoopAffine.step_sound producer_affine vars tables i
 
 def loopContext (n : Nat) : SymbolicLoopRecords.Context :=

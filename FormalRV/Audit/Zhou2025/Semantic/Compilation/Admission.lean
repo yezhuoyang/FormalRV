@@ -21,13 +21,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.Audit.SharedGadgets.Admission (preMulFromLow zone preAdder)
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
-open FormalRV.Audit.GidneyEkera2021.Compilation.Admission (K span Geo preInsert pieces regW
-  Runway preMult)
+open FormalRV.Audit.SharedGadgets.Compilation.Admission (K span Geo preInsert pieces regW Runway
+  preMult)
 
 variable (Q D : Nat)
 
@@ -52,7 +52,7 @@ def ZK (g : String) : Contract :=
       val e "windowRecords" = 2 *
         (val e "numWinMul" * span (val e "wExp" + val e "wMul") (val e "W")),
       fun e ↦ val e "wExp" + val e "wMul" + 8⟩
-  else FormalRV.Audit.GidneyEkera2021.Compilation.Admission.K Q D g
+  else FormalRV.Audit.SharedGadgets.Compilation.Admission.K Q D g
 
 attribute [admission] preDriver ZK
 attribute [admission_library] zhSourceGadgets
@@ -69,7 +69,7 @@ theorem ok_driver : GadgetKP zhSourceGadgets (SynthOK D ae) D ae (ZK Q D) "zhRec
   subst hd
   simp [dict, fuse] at hR
   subst hR
-  simp only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hpre ⊢
+  simp only [ZK, ite_true, val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at hpre ⊢
   obtain ⟨rfl, ⟨⟨⟨hg, hgL, hb, hW⟩, hw, hpw, hwo, hoz, hzn, heb, hcQ⟩, hm1, hi1, hm2, hi2,
     hQcb, hrb, hD⟩, hwr⟩ := hpre
   simp only [preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone] at *
@@ -160,10 +160,10 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
     have wr := Rq.wr
     have recS := Rq.recS
     simp only [zhP, Rq.piece, Rq.W, Rq.bits, Rq.gSep, Rq.cm, Rq.wExp, Rq.wMul,
-      FormalRV.Audit.GidneyEkera2021.ResourceProof.measLookupAddN,
-      FormalRV.Audit.GidneyEkera2021.ResourceProof.measUnlookN] at pw wo oz zx xc oa ac wr
+      FormalRV.Audit.SharedGadgets.ResourceProof.measLookupAddN,
+      FormalRV.Audit.SharedGadgets.ResourceProof.measUnlookN] at pw wo oz zx xc oa ac wr
     norm_num at pw wo oz zx xc oa ac wr
-    simp (disch := decide) only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp (disch := decide) only [ZK, ite_true, val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv,
       nexpr_eval, List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [preDriver, Geo, Runway, preMulFromLow, preInsert, preAdder, Disj, pieces, regW, zone,
       span, e "gSep" (by decide), e "pieceLen" (by decide), e "bits" (by decide), e "W" (by decide),
@@ -175,7 +175,7 @@ theorem main_admitted (v : String → Nat) (env : VarEnv)
     simp only [Rq.piece, Rq.W, Rq.bits, Rq.gSep, Rq.cm, Rq.wExp, Rq.wMul, hQ]
     norm_num
     omega
-  · simp (disch := decide) only [ZK, ite_true, val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+  · simp (disch := decide) only [ZK, ite_true, val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv,
       nexpr_eval, List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [e "wExp" (by decide), e "wMul" (by decide)]
 

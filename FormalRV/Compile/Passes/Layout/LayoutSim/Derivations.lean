@@ -16,7 +16,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
@@ -63,7 +63,7 @@ theorem Env.eval_bind_get (env : Env) (x : String) (e : IdxExpr) :
     (env.bind x (env.eval (.var x))).eval e = env.eval e := by
   have h : EnvAgreeOn (e.freeVars []) env (env.bind x (env.eval (.var x))) := by
     refine ⟨rfl, rfl, fun y _ ↦ ?_, rfl⟩
-    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons]
+    rw [Env.bind_scope, Core.Symbolic.ScalarEnv.get_cons]
     by_cases hxy : x = y
     · subst hxy; rw [ite_eq_left rfl]; rfl
     · rw [ite_eq_right hxy]
@@ -87,7 +87,7 @@ theorem coveredBy_exports {b : VProg} {v : String} {start stop : LState} {ex : L
   refine ⟨w, hw, hr.trans hwc.1.symm, env'.bind v (env'.eval (.var x.x)), ?_⟩
   have e1 : (env'.bind v (env'.eval (.var x.x))).eval w.idx =
       (env'.bind v (env'.eval (.var x.x))).eval (x.site.idx.subst [(x.x, .var v)]) :=
-    FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hwc.2 _ _
+    FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hwc.2 _ _
   rw [e1, Env.eval_subst1, Env.eval_bind_self, Env.eval_bind_other env' hvs, Env.eval_bind_get]
   exact hi
 
@@ -250,7 +250,7 @@ theorem Env.eval_bind_comm (env : Env) {x y : String} (hxy : x ≠ y) (a b : Nat
     ((env.bind x a).bind y b).eval e = ((env.bind y b).bind x a).eval e := by
   have h : EnvAgreeOn (e.freeVars []) ((env.bind y b).bind x a) ((env.bind x a).bind y b) := by
     refine ⟨rfl, rfl, fun z _ ↦ ?_, rfl⟩
-    simp only [Env.bind_scope, Symbolic.ScalarEnv.get_cons]
+    simp only [Env.bind_scope, Core.Symbolic.ScalarEnv.get_cons]
     by_cases h1 : y = z <;> by_cases h2 : x = z <;> simp_all
   exact h.eval (fun z hz ↦ hz)
 

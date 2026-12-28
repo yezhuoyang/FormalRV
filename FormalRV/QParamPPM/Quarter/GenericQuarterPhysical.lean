@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.GenericQuarterChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamSpecPPM.Junk
 open FormalRV.PauliRotation

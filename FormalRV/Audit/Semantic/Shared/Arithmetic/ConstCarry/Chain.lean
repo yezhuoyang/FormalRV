@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.ConstCarry
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B)

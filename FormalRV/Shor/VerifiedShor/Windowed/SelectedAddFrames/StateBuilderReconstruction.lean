@@ -20,8 +20,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ### State-builder reconstruction lemma
 
@@ -65,7 +65,7 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
   -- The update commutes through the gate; reading at q gives the
   -- assigned value, which is the original gidneyComputeInput value at q.
   set f := gidneyComputeInput bits x acc with hf_def
-  have h_self : update f q (f q) = f := FormalRV.Framework.update_self f q
+  have h_self : update f q (f q) = f := FormalRV.Core.update_self f q
   have h_qne_flag : q ≠ gidneyFlagPos bits := gidneyFlag_ne_data bits q hq
   have h_commute := toyWindow2SelectedAddGate_qstart_commute_update_data_disjoint
     bits N a k (gidneyFlagPos bits) (gidneyFlagPos bits)
@@ -75,7 +75,7 @@ theorem toyWindow2SelectedAddGate_qstart_preserves_data_at_disjoint
   rw [h_self] at h_commute
   -- h_commute : applyNat gate f = update (applyNat gate f) q (f q)
   have h_at_q := congr_fun h_commute q
-  rw [FormalRV.Framework.update_eq] at h_at_q
+  rw [FormalRV.Core.update_eq] at h_at_q
   exact h_at_q
 
 /-- **Corollary: data-position preservation at non-window positions.**
@@ -147,13 +147,13 @@ theorem sqir_modAdd_qstart_preserves_at_outside
     Gate.applyNat
         (sqir_style_controlledModAddConst_gate bits q_start N c controlIdx flagPos) s q
       = s q := by
-  have h_self : update s q (s q) = s := FormalRV.Framework.update_self s q
+  have h_self : update s q (s q) = s := FormalRV.Core.update_self s q
   have h_commute := style_controlledModAddConst_gate_commute_update_outside_fun_qstart
     bits q_start N c controlIdx flagPos q (s q) s
     h_q_outside h_q_ne_flag h_q_ne_control
   rw [h_self] at h_commute
   have h_at_q := congr_fun h_commute q
-  rw [FormalRV.Framework.update_eq] at h_at_q
+  rw [FormalRV.Core.update_eq] at h_at_q
   exact h_at_q
 
 /-- **Above-layout no-op specialization** (matches the prompt's

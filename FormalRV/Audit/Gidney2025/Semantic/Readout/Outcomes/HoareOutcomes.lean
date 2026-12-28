@@ -18,13 +18,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareOutcomes
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
@@ -44,7 +44,7 @@ theorem mzDescending_lower (dim W base stride cb fuel : Nat) (env : VarEnv) (aen
     change unrollAsc _ (W - 0) = _
     congr 1
     funext k
-    simp [Circ.mzInto, Circ.instantiate, Circ.substE, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [Circ.mzInto, Circ.instantiate, Circ.substE, Symbolic.NExpr.subst, nexpr_eval]
   rw [h]
   exact FormalRV.QParam.ExE.toBaseCom_unrollAsc aenv env 0 _
     (mzCell dim base stride cb) (fun k ↦ by

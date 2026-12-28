@@ -24,20 +24,23 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeRead qpeLoop rdRec rdQ rdRead rdRead_lower
   rdRead_qpe)
-open FormalRV.Audit.Zhou2025.Driver (winEnv win_var stage_var)
+open FormalRV.Audit.SharedGadgets.Driver (winEnv win_var stage_var)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.Hoare (Block)
-open FormalRV.QParamSpec.QParamSpec (Ctx)
+open FormalRV.QParamSpec (Ctx)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract (Binds call_args_any)
-open GEFullStatePilot (newDefs newHad hadBinds had_block cosetBinds)
+open FormalRV.Audit.SharedGadgets.WordContract (Binds)
+open FormalRV.Audit.Shared.WordContract (call_args_any)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newHad had_block)
+open FormalRV.Audit.SharedGadgets.FullState (hadBinds cosetBinds)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GERunway (rwMul rmBinds rm_parsedCall)
+open FormalRV.Audit.GidneyEkera2021.Runway (rwMul rm_parsedCall)
+open FormalRV.Audit.SharedGadgets.Runway (rmBinds)
 
 /-! ## The parsed driver, statement by statement -/
 
@@ -90,8 +93,8 @@ theorem bv_width_eval (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat)
     bvWidth.eval (winEnv env0 k) aenv = qpeW 5 (v "nA" + v "ehL") k := by
   have e := fun s hs hm ↦ win_var env0 aenv v k hargs s hs hm
   have hk : (GExpr.var "m").eval (winEnv env0 k) aenv = k := by
-    simp [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
-  simp only [bvWidth, FormalRV.Symbolic.NExpr.eval] at hk e ⊢
+    simp [winEnv, FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv]
+  simp only [bvWidth, FormalRV.Core.Symbolic.NExpr.eval] at hk e ⊢
   simp only [hk, e "nA" (by decide) (by decide), e "ehL" (by decide) (by decide)]
   rfl
 
@@ -133,7 +136,7 @@ theorem bv_win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : S
         (by simp only [List.map, e "expWire" (by decide) (by decide), hw]),
       beverland_arithmetic_elab aenv _ _ _ (by
         intro name hn
-        simp only [CxGenvCongr.callNames, List.mem_singleton] at hn
+        simp only [FormalRV.QParamSpec.GenvCongr.callNames, List.mem_singleton] at hn
         subst hn
         decide)]
     exact hlH
@@ -160,11 +163,11 @@ theorem bv_win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : S
           have hW := hargs "windowRecords" (by decide)
           have hB := hargs "bits" (by decide)
           have hC := hargs "cm" (by decide)
-          simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hW hB hC
-          simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, hW, hB, hC]),
+          simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at hW hB hC
+          simp [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, hW, hB, hC]),
       beverland_arithmetic_elab aenv _ _ _ (by
         intro name hn
-        simp only [CxGenvCongr.callNames, List.mem_singleton] at hn
+        simp only [FormalRV.QParamSpec.GenvCongr.callNames, List.mem_singleton] at hn
         subst hn
         decide)]
     rw [show G + 6 * (v "wExp" + v "wMul") + 45 + 1 = G + 6 + 6 * (v "wExp" + v "wMul") + 40 by
@@ -175,12 +178,12 @@ theorem bv_win_lower (dim F G : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : S
   have es := fun i s hs hm hi ↦ stage_var env0 aenv v hargs k i s hs hm hi
   have hR := rdRead_lower bvGadgets dim (G + 6 * (v "wExp" + v "wMul") + 40) aenv (winEnv env0 k)
     venv c0 bvStart bvWidth (fun i t ↦ by
-      simp [bvStart, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv])
+      simp [bvStart, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv])
   have hq := rdRead_qpe dim aenv (winEnv env0 k) c0 bvStart bvWidth hw
     (fun i ↦ es i "expWire" (by decide) (by decide) (by decide))
     (fun i ↦ es i "readBase" (by decide) (by decide) (by decide))
     (fun i ↦ es i "nA" (by decide) (by decide) (by decide)) (s := k * 5) (fun i ↦ by
-      simp [bvStart, winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv])
+      simp [bvStart, winEnv, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv])
   rw [hq] at hR
   rw [show G + 6 * (v "wExp" + v "wMul") + 48 = (G + 6 * (v "wExp" + v "wMul") + 47) + 1 by rfl,
     bvWin, FormalRV.QParam.elab_seq]
@@ -229,7 +232,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
         aenv dim venv 0 = some (bvProgCom dim v C1 C2 Mf) := by
   have e : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Core.Symbolic.NExpr.eval] using hargs s hs
   -- the windows
   have hw : ∀ k, ∃ M : BaseCom dim, Block newHad newDefs (F + 1) (cH k) dim
         (hBandCom dim (v "expWire") (qpeW 5 (v "nA" + v "ehL") k)) ∧
@@ -251,7 +254,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
     hc2 aenv env0 venv
   refine ⟨C1, C2, Mf, hb1, hb2, hHf, hMf, ?_⟩
   have hc0 : (GExpr.add (.var "ctrl") (.lit 1)).eval env0 aenv = v "ctrl" + 1 := by
-    simp [FormalRV.Symbolic.NExpr.eval, e "ctrl" (by decide)]
+    simp [FormalRV.Core.Symbolic.NExpr.eval, e "ctrl" (by decide)]
   have hcall : elabAt bvGadgets aenv (f + 6 * (v "wExp" + v "wMul") + 60) env0 bvProgram =
       elabAt bvGadgets aenv (f + 6 * (v "wExp" + v "wMul") + 59) env0
         (bvBody (.lit (v "ctrl" + 1))) := by
@@ -266,7 +269,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
   · rw [show f + 6 * (v "wExp" + v "wMul") + 58 = (f + 6 * (v "wExp" + v "wMul") + 57) + 1 by rfl,
       bvSt0, call_args_any bvGadgets "cosetPrepFromZero" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "bits" + v "cm", v "cm", v "N", v "Ninv", 1, v "pBase", v "outBase", v "addBase"]
-        (by simp [bvA0, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
+        (by simp [bvA0, FormalRV.Core.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
           e "N" (by decide), e "Ninv" (by decide), e "pBase" (by decide),
           e "outBase" (by decide), e "addBase" (by decide)])]
     rw [show f + 6 * (v "wExp" + v "wMul") + 57 + 1 = f + 6 * (v "wExp" + v "wMul") + 38 + 20 by
@@ -277,7 +280,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
   · rw [show f + 6 * (v "wExp" + v "wMul") + 57 = (f + 6 * (v "wExp" + v "wMul") + 56) + 1 by rfl,
       bvSt1, call_args_any bvGadgets "cosetPrepFromZero" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "bits" + v "cm", v "cm", v "N", v "Ninv", 0, v "wBase", v "outBase", v "addBase"]
-        (by simp [bvA1, FormalRV.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
+        (by simp [bvA1, FormalRV.Core.Symbolic.NExpr.eval, e "bits" (by decide), e "cm" (by decide),
           e "N" (by decide), e "Ninv" (by decide), e "wBase" (by decide),
           e "outBase" (by decide), e "addBase" (by decide)])]
     rw [show f + 6 * (v "wExp" + v "wMul") + 56 + 1 = f + 6 * (v "wExp" + v "wMul") + 37 + 20 by
@@ -287,7 +290,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show f + 6 * (v "wExp" + v "wMul") + 56 = (f + 6 * (v "wExp" + v "wMul") + 55) + 1 by rfl,
       bvSt2, FormalRV.QParam.elab_X]
-    simp [Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, e "ctrl" (by decide)]
+    simp [Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, e "ctrl" (by decide)]
   rw [show f + 6 * (v "wExp" + v "wMul") + 56 = (f + 6 * (v "wExp" + v "wMul") + 55) + 1 by rfl,
     bvLoop, FormalRV.QParam.elab_forRange]
   have h := toBaseCom_unrollAsc aenv dim venv 0
@@ -302,7 +305,7 @@ theorem bv_prog_lower (dim F f : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v : 
         omega]
       exact hlw k)
   rw [h]
-  simp [qpeLoop, FormalRV.Symbolic.NExpr.eval, e "numMults" (by decide)]
+  simp [qpeLoop, FormalRV.Core.Symbolic.NExpr.eval, e "numMults" (by decide)]
 
 #verify_clean bv_driver_body
 #verify_clean bv_driver_params

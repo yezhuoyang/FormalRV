@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PendingApproximation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamSpecPPM.Junk
 open Matrix

@@ -12,10 +12,10 @@ forms (`step_words`, `state_zero_words`).
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedStateValue
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 
 def passSumN (we wm y e m pass count ts : Nat) (T : Nat → Nat) : Nat :=
   ∑ k ∈ Finset.range count,
@@ -94,4 +94,4 @@ theorem state_zero_words (n we wm x y e count ts : Nat) (T : Nat → Nat)
 #verify_clean step_words
 #verify_clean state_zero_words
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue
+end FormalRV.Audit.SharedGadgets.HoareLoadedStateValue

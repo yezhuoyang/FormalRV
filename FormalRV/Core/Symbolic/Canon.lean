@@ -11,7 +11,7 @@ function-shaped), `NExpr.eval_eq_of_norm_eq` (equal normal forms give equal valu
 consumers include `QParamPPM/CanonExprs.lean` and the symbolic tactics' pins.
 -/
 
-namespace FormalRV.Symbolic
+namespace FormalRV.Core.Symbolic
 
 /-- The canonical re-spelling of an expression: its normal form printed back as a tree. -/
 def NExpr.canon (e : NExpr) : Option NExpr := some (Poly.toExpr (norm e))
@@ -21,7 +21,7 @@ theorem NExpr.canon_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (e e
     (h : NExpr.canon e = some e') : NExpr.eval env aenv e' = NExpr.eval env aenv e := by
   simp only [NExpr.canon, Option.some.injEq] at h
   subst h
-  exact FormalRV.Symbolic.canon_eval e env aenv
+  exact FormalRV.Core.Symbolic.canon_eval e env aenv
 
 /-- Equal normal forms are equal values, everywhere. -/
 theorem NExpr.eval_eq_of_norm_eq (a b : NExpr) (h : norm a = norm b)
@@ -29,4 +29,4 @@ theorem NExpr.eval_eq_of_norm_eq (a b : NExpr) (h : norm a = norm b)
     NExpr.eval env aenv a = NExpr.eval env aenv b :=
   eq_of_norm_eq h env aenv
 
-end FormalRV.Symbolic
+end FormalRV.Core.Symbolic

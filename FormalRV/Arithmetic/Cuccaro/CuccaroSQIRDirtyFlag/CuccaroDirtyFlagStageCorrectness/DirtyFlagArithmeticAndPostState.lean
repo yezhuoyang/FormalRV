@@ -15,8 +15,8 @@ read register and carry-in, and the dirty flag value `decide (N ≤ x + c)`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Arithmetic theorem for dirty-flag modular reduction -/
 

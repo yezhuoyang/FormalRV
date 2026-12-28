@@ -32,18 +32,20 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Audit.SharedGadgets FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCZ
 open FormalRV.QParamSpec.BasisAsc
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold MxLC_loop Frames_update_false)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (MxLC_loop Frames_update_false)
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
@@ -99,7 +101,8 @@ theorem MxLC_phLoop (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pos : Nat 
     (hcbd : cb + W ≤ dim)
     (hlo : ∀ i, i < nL → ppLow + i < dim) (hhi : ∀ j, j < nH → ppHigh + j < dim)
     (hne : ∀ i, i < nL → ∀ j, j < nH → ppLow + i ≠ ppHigh + j) :
-    MxLC dim cb W (phLoop dim msk pos ppLow ppHigh nL nH cb W) (phAct pos W) := by
+    MxLC dim cb W (phLoop dim msk pos ppLow ppHigh nL nH cb W) (Shared.SemanticProof.phAct pos W) :=
+      by
   refine MxLC_loop cb cb (le_refl cb) _ _ W (fun i hi => ?_) (fun i hi => ?_)
   · exact MxLC_phCell dim (msk i) (pos i) ppLow ppHigh nL nH (cb + i)
       (hposd i hi) (by omega) (by have := hpos i hi; omega) hlo hhi hne

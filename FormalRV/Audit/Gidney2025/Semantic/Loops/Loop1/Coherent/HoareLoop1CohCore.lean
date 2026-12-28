@@ -25,15 +25,15 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_succ bandOverW_off)
 open FormalRV.QParamSpec.BasisMeasChain (Frames)
-open GEWordContract (forgetRest_perm)
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 open HoareLoop3Coherent (BrInv keyL keyBranch MxAdm mxPhi)
 open HoareLoop1Lowering (copyCommand ppCommand tableCommand adderCommand mxCommand ventCommand
   releaseCommand iterationCommand mxBase relBase)
@@ -42,7 +42,7 @@ open HoareLoop1CopyContract (width)
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareAddNoCarryLabels (addAct)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAll)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
 
 /-- a window without its copies -/
 noncomputable def coreCommand (v : String → Nat) (j : Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=
@@ -63,7 +63,8 @@ variable (v : String → Nat) (G : Geo v) (j : Nat) (fb : Nat)
 
 include G hfb in
 theorem pp_frames_at : FramesIn (fun s ↦ fb ≤ s) (ppAct (v "w1") (v "addrBase") (v "ppBase")) :=
-  (framesIn_of_frames (LookupPP.Frames_ppAct (v "w1") (v "addrBase") (v "ppBase") G.w_pos
+  (framesIn_of_frames (SharedGadgets.LookupPP.Frames_ppAct (v "w1") (v "addrBase") (v "ppBase")
+    G.w_pos
     G.addr_pp)).mono (fun _ hs ↦ le_trans hfb hs)
 
 include G hfb in
@@ -80,7 +81,7 @@ theorem adder_frames_at : FramesIn (fun s ↦ fb ≤ s) (addAct (v "dlogBase") (
 include G hfb in
 theorem release_frames_at :
     FramesIn (fun s ↦ fb ≤ s) (relAct (v "w1") (v "addrBase") (v "ppBase")) :=
-  (framesIn_of_frames (GidneyEkera2021.SemanticProof.Frames_relAct (v "w1") (v "addrBase")
+  (framesIn_of_frames (SharedGadgets.SemanticProof.Frames_relAct (v "w1") (v "addrBase")
     (v "ppBase") G.addr_pp)).mono (fun _ hs ↦ le_trans hfb hs)
 
 end Frames
@@ -421,7 +422,7 @@ theorem window_core (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
         exact hf.2 q h1 h2)
     (fun M _ x _ ↦ ⟨fun s hs ↦ by
         show g5 v tanf (sp x) (x0 x) (y x) j M (v "ppBase" + s) =
-          GidneyEkera2021.SemanticProof.ppUpto (HoareProductSuperpositionConsume.canonical
+          SharedGadgets.SemanticProof.ppUpto (HoareProductSuperpositionConsume.canonical
             (Loop1ProductRows.values v j) "cb" (g5 v tanf (sp x) (x0 x) (y x) j M)).2 s (v "w1")
         rw [g5_pp v tanf (sp x) (x0 x) (y x) j M G hj s hs,
           Loop1ProductRows.release_address v G j hj tanf (sp x) (x0 x) (y x) M],

@@ -14,11 +14,11 @@ branches.
 
 namespace FormalRV.Compile.CanonicalQuarterDiscard
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument QuarterRotEncapsulation
 open PreparationExecution ObservedPreparationExecution CanonicalSourceExecution
 open CanonicalHelperDiscard
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open scoped BigOperators
 
 theorem reset_commutes (dataCapacity width destination : Nat)

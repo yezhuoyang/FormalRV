@@ -14,10 +14,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.Basis (mix mix_nil)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires recWires_append)
+open FormalRV.QParamSpec.Bridge (recWires recWires_append)
 
 /-- A proved coherent family channel composes through a range of fresh record
 intervals. Input ownership and old-record commutation remain explicit obligations. -/

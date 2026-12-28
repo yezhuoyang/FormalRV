@@ -18,10 +18,11 @@ A row may open with a bounded binder that only its `outcomes` reads (the record 
 fair-coin claim). Its `Block` is the α-row at each value of the binder (`block_idx`). A state
 meeting a full-state `assumes` column is that column's superposition (`fullKet_state`). -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.GidneyEkera2021.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open Matrix
 
@@ -85,4 +86,4 @@ theorem fibres_of_maps {p q : Nat → Nat} (F G : Nat → Nat) (hp : ∀ z, p z 
 #verify_clean fullKet_holds
 #verify_clean wordKet_reindex
 
-end GEWordContract
+end FormalRV.Audit.GidneyEkera2021.WordContract

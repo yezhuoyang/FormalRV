@@ -17,15 +17,15 @@ defines of the straddled factor (`StraddleDefs`, `e1_value`, `e2_value`, `offset
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent
+namespace FormalRV.Audit.SharedGadgets.HoareStraddledExponent
 
 open Finset
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.WindowedArith
 open FormalRV.QParamSpec.BasisRail (bitN)
-open FormalRV.Audit.GidneyEkera2021.HoareWindowValue
-open FormalRV.Audit.GidneyEkera2021.HoareExponentTableValue
+open FormalRV.Audit.SharedGadgets.HoareWindowValue
+open FormalRV.Audit.SharedGadgets.HoareExponentTableValue
 
 /-- The first register's weight carried by window `m`'s address `e`: address bit `i` is
 exponent wire `m*w+i`, which weighs `2^(nA-1-p)` when `p < nA`. -/
@@ -75,7 +75,7 @@ theorem sum_windows (w M : Nat) (f : Nat → Nat) :
 theorem window_bit (w X j i : Nat) (hi : i < w) :
     bitN (window w X j) i = bitN X (j * w + i) := by
   unfold bitN
-  rw [Shor.WindowedCircuit.window_testBit w X j i hi]
+  rw [Arithmetic.Windowed.window_testBit w X j i hi]
 
 /-- The first-register weights of all windows add to the first register's reversed value. -/
 theorem sum_e1 (w nA M X : Nat) (hnA : nA ≤ M * w) :
@@ -254,7 +254,6 @@ theorem second_pass_clears_S (N g gInv w nA nE m e x : Nat) (hN : 0 < N)
 
 /-! ### The parsed defines, evaluated over any table holding their bodies -/
 
-open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.BasisRail
   (valN_var valN_sub valN_pow valN_mod valN_sum foldl_range_add_eq_sum bit_value_gen valN_fdiv
   valN_if_lt)
@@ -438,4 +437,4 @@ theorem factorS_value (de : DefEnv) (hd : StraddleDefs de) (F : Nat) (c : Ctx)
 #verify_clean factorS_value
 #verify_clean bitN_div
 
-end FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent
+end FormalRV.Audit.SharedGadgets.HoareStraddledExponent

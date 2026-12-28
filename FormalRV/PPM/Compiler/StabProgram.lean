@@ -16,11 +16,11 @@ same output Pauli structure (`cnotProgram_input00_ops_all_branches`,
 frame tracks.
 -/
 
-namespace FormalRV.Framework.StabProgram
+namespace FormalRV.PPM.StabProgram
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.CliffordPPMRules
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
+open FormalRV.PPM.CliffordPPMRules
 
 /-! ## §1. Pauli correction (back-action). -/
 
@@ -220,4 +220,4 @@ theorem cnotProgram_input10_ops_all_branches (b₁ b₂ b₃ : Bool) :
       = [[.Z, .I, .I], [.I, .Z, .I], [.Z, .Z, .Z]] := by
   cases b₁ <;> cases b₂ <;> cases b₃ <;> decide
 
-end FormalRV.Framework.StabProgram
+end FormalRV.PPM.StabProgram

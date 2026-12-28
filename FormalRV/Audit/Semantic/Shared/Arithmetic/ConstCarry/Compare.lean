@@ -16,14 +16,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.ConstCarry
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair embedU_Rz_pair rzPhase)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair MixAct XCov_czCom XCov_writeCell)
 open FormalRV.QParamSpec.BasisCZ (czCom)
 open FormalRV.QParamSpec.Basis
   (mix mix_smul cEval_mix XCov XCov_useq XCov_skip XCov_CNOT XCov_H XCov_X XCov_meas)
-open GEWordContract (relCell)
+open FormalRV.Audit.Shared.WordContract (relCell)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
 

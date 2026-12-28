@@ -33,9 +33,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Reduce
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Audit.Gidney2025

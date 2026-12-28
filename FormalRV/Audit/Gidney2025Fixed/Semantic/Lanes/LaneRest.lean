@@ -22,11 +22,11 @@ open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.QParamSpec.BasisRail
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (forgetRest_append forgetRest_absorb_subset)
 open HoareDlogTables (Tables)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req gL4Req)
 open HoareLoop3Coherent (BrInv givenW draft l3Defs rowFuel)

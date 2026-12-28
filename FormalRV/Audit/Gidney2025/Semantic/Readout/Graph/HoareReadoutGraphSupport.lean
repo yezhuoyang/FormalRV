@@ -19,8 +19,8 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphSupport
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf superOf_singleton)
@@ -99,7 +99,7 @@ theorem reset_support (F : Nat) (c : Ctx) (v : String → Nat) (hc : Values c v)
 
 open scoped ComplexOrder
 open Matrix
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open RecordPartition (branch projector)
 open ReadoutGraphCaller (canonical)
@@ -338,7 +338,7 @@ section
 set_option autoImplicit false
 open FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
+open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 
 /-- A nonzero matrix entry has both basis labels in the asserted cell support. -/

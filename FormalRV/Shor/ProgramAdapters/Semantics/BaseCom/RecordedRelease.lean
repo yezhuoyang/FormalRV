@@ -33,10 +33,10 @@ marginal is record-independent is stated only as the shared label off the record
 
 namespace FormalRV.Shor.ProgramAdapters.RecordedRelease
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircBaseComFF
   (toBaseComFF RecBandDisjoint RecBandClear BranchOnRecord branchOnRecord_is_record_dependent

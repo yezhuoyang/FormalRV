@@ -16,7 +16,7 @@ module does not assert full recursive instrument equivalence.
 -/
 
 namespace FormalRV.Compile.SourceFormalRenaming
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 
 def substitution (aliases : List (String × String)) : List (String × GExpr) :=

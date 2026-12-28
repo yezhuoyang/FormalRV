@@ -15,11 +15,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTableSource
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
+open FormalRV.Audit.GidneyEkera2021.SemanticProof FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking
 
 private def coefficientTerm : SExpr :=
   .mul (.app "bit" [.idx "T" (.add (.var "tOff") (.var "a")), .var "i"])

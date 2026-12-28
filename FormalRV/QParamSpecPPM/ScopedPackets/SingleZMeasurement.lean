@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SingleZMeasurement
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc FormalRV.QParamPPM.PauliBasisPin
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliLadderChannel

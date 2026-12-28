@@ -19,13 +19,13 @@ set_option autoImplicit false
 `lw_chainV` reads the lookup-add through any row `inp3 ↦ g3` that fixes the word after the two
 copies and writes the word `lwX3` reads, on inputs precomposed with `v`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section LWChain
@@ -128,4 +128,4 @@ theorem lw_chainV (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM)
 
 end LWChain
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -14,8 +14,8 @@ workspace bundle `sqir_style_controlledModAddConst_candidate_workspace_control_f
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## q_start-parametric ports
 

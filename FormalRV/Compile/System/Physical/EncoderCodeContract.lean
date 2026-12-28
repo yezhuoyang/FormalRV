@@ -11,7 +11,7 @@ state (`accepted_rows`, `Conclusion`, `check_sound`); it does not assume the req
 
 namespace FormalRV.Compile.EncoderCodeContract
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.QParamQEC.Syntax
+open Matrix FormalRV.PPM.PauliSem FormalRV.QParamQEC.Syntax
 open SignedPauliMatrix SignedEncoderTableau CodeInterpretation
 
 def row {n : Nat} (p : PauliString) : Row n := (p.phase, fun i ↦ pauliAt p i.val)

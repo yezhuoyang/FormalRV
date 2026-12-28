@@ -18,12 +18,14 @@ set_option autoImplicit false
 Multiplication `m` reads exponent window `m` and updates both registers; after `r` of them the
 registers hold the two halves of the source define `rwModState` at `r`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The state (the source defines `rwModStep`, `rwModState`) -/
@@ -332,8 +334,8 @@ theorem re_chain (G : RELay dim W P L pb wb ob az xw nM nW wE wM ctrl cb) (C : N
 
 end REWords
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.re_step
-#verify_clean GERunway.re_adm
-#verify_clean GERunway.re_chain
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.re_step
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.re_adm
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.re_chain

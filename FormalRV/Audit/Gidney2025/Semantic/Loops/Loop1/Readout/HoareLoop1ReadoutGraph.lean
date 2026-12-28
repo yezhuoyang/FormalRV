@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.Loop1ReadoutGraph
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop1Coherent

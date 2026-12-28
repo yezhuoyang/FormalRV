@@ -21,9 +21,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.Descent.Passes.CliffordT (ctDepthEps ctDepthEps_nonneg)
 
 /-- **The printed bit-serial budget is the depth weight of the context's `synthEps` table.** -/

@@ -53,8 +53,8 @@ namespace FormalRV.Audit.Gidney2025Fixed.PointRequires
 
 open FormalRV.Audit.Gidney2025
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
 open FormalRV.Audit.Gidney2025.WitnessPoint (gAdmTopReq gAdmDefs gAdmDefs_is_gDefs)

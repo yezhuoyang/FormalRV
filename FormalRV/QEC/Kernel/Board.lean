@@ -19,6 +19,7 @@ frees them, leaving `compileK` unchanged. It proves `board_of_compileB` (the boa
 
 namespace FormalRV.QEC.Kernel.Board
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

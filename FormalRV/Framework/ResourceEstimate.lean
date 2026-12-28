@@ -27,7 +27,7 @@ per-logical footprint off a code as `⌈n/k⌉` (the whole patch when `k ≤ 1`)
 
 namespace FormalRV.Framework.Resource
 
-open FormalRV.Framework FormalRV.Qualtran
+open FormalRV.Qualtran
 
 /-! ## (1) The three input classes -/
 

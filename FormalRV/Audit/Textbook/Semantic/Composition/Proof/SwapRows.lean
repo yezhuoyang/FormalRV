@@ -11,15 +11,16 @@ then `swapAccMult_correct`, the swap fold at a strided and a contiguous wire ban
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.17 `revRegSwap` — `rev` and `BitReverseVal`'s bit-reversal
 
@@ -706,4 +707,4 @@ theorem swapAccMult_row_is_satisfiable (F : Nat) (c : Ctx)
   swapAccMult_meets_its_spec F c 11 2 hnc (by omega) (by omega) 0 [] [] _
     (swapAccMult_lower_G 11 2 0 [] [])
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

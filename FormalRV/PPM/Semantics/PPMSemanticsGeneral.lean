@@ -17,9 +17,9 @@ this module.
 pairwise commutation) are proved in `PPMUpdateInvariants.lean`.
 -/
 
-namespace FormalRV.Framework.PPMOp
+namespace FormalRV.PPM.PPMOp
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 
 /-! ## §1. Commutation is symmetric (general). -/
 
@@ -126,4 +126,4 @@ theorem apply_PPM_outcome_independent_ops (s : StabilizerState) (P : PauliString
           simp only [Function.comp_apply]
           by_cases h : j = i <;> simp [h, PauliString.neg]
 
-end FormalRV.Framework.PPMOp
+end FormalRV.PPM.PPMOp

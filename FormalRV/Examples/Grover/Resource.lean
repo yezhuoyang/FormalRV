@@ -35,9 +35,8 @@ open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Grover.Resource
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.Examples.Grover (grGadgets grDefs)
 

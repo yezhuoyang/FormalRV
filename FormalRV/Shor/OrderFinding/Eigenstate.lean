@@ -19,7 +19,7 @@ and `orbit_decomposition_combined_pointwise`, and the shift identities `exp_mod_
 
 namespace FormalRV.SQIRPort
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- **Finite Fourier orthogonality on `Fin r`** (Phase 4.C foundation).
 

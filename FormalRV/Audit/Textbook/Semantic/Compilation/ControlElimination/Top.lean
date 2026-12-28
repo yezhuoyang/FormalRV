@@ -21,13 +21,13 @@ stays off the added wires (`NoTouch`).  At the witness point both are kernel eva
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.ControlElimination
+namespace FormalRV.Audit.Textbook.Compilation.ControlElimination
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Descent.Passes.P2bContract
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated ctrlElim_accepts
   gadgets_ok)
 open FormalRV.Examples.Shor.SourceContract (S0 noCapture_of_b src_gadgets_ok src_callOK)
@@ -180,4 +180,4 @@ theorem wadd_at_witness : Wadd 4 3 = [21, 22, 19, 20] := rfl
 #verify_clean prog_ok
 #verify_clean vanilla_ctrlElim_sound
 
-end FormalRV.Audit.Vanilla.Compilation.ControlElimination
+end FormalRV.Audit.Textbook.Compilation.ControlElimination

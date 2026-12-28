@@ -26,12 +26,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Compilation.Exact
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 open FormalRV.Audit.Shared.MeasAdder (seg seg_out regVal regVal_congr)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
@@ -386,10 +386,10 @@ theorem qrom2_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       · intro k
         eval_index
       · intro k
-        simp only [GPred.eval, FormalRV.Symbolic.NExpr.eval_idx]
+        simp only [GPred.eval, FormalRV.Core.Symbolic.NExpr.eval_idx]
         simp [nexpr_eval]
       · intro k
-        simp only [GPred.eval, FormalRV.Symbolic.NExpr.eval_idx]
+        simp only [GPred.eval, FormalRV.Core.Symbolic.NExpr.eval_idx]
         simp [nexpr_eval]
   | succ e ih =>
       intro dd env W args x n addrB ancB o1 o2 ctl base tOff cb hargs hW lay s hs hpre
@@ -478,7 +478,7 @@ theorem qrom1_run (Q e : Nat) : ∀ (dd : Nat) (env : VarEnv) (W : Nat → Nat) 
       · intro k
         eval_index
       · intro k
-        simp only [GPred.eval, FormalRV.Symbolic.NExpr.eval_idx]
+        simp only [GPred.eval, FormalRV.Core.Symbolic.NExpr.eval_idx]
         simp [nexpr_eval]
   | succ e ih =>
       intro dd env W args x n addrB ancB o1 ctl base tOff cb hargs hW lay s hs hpre

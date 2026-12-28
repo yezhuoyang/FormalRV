@@ -36,10 +36,9 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1 The judgment -/
 
@@ -766,8 +765,8 @@ They rest on one definitional fact: `c_eval (Com.useq C₁ C₂) ρ` is `c_eval 
 -- Declared here, after every rule above, so the added scopes cannot change name resolution in
 --   any earlier declaration in this file.  These are the same three `QParamMeaning.lean` opens.
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-- The one-hypothesis form — used by the writer-branch rule, which carries a single triple. -/
 theorem underBinders_mp1 (de : DefEnv) (fuel : Nat) :
@@ -1032,4 +1031,4 @@ theorem foldl_useq_preserves {dim : Nat} (P : Square dim) (g : Nat → BaseCom d
         exact hstep k (by simp) _ h
       exact ih (fun j hj => hstep j (by simp [hj])) (Com.useq acc (g k)) ρ hnext
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

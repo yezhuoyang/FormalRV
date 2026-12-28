@@ -131,7 +131,7 @@ def measurement (cfg : Config) (state : State) (source : List PFactorS) (destina
   return .measure target destination.reg index
 
 def rotation (cfg : Config) (state : State) (negative : Bool) (source : List PFactorS)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr) :
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr) :
     Except Unit Op := do
   let target ← factors cfg state source
   let some e := SourceIndex.lower exponent | .error ()

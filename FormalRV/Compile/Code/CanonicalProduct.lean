@@ -18,7 +18,7 @@ a general stabilizer representation rather than an X/Z check-matrix pair.
 
 namespace FormalRV.Compile.CanonicalProduct
 
-open FormalRV.Framework FormalRV.Framework.LDPC FormalRV.QEC
+open FormalRV.Framework FormalRV.QEC.LDPC FormalRV.QEC
 
 private theorem hcat_single_zero (rows : BoolMat) :
     hcat rows (List.replicate rows.length [false]) = rows.map (· ++ [false]) := by

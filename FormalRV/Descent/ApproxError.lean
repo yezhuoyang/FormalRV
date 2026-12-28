@@ -126,7 +126,7 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
       simp [Matrix.diagonal]
   rw [hdiff, norm_diag_zero_right]
   -- and the scalar bound is the repo's own derived per-rotation error: reuse it verbatim
-  exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
+  exact FormalRV.Core.ApproxQFT.dropRotationError_le θ
 
 /-! ## Claim C, assembled. -/
 
@@ -149,7 +149,7 @@ theorem aqft_circuit_error_le {d : ℕ} (c n : ℕ) (hcn : c ≤ n)
               ≤ ∑ m ∈ Finset.Ico c n, (Real.pi / 2 ^ m)) :
     ‖Us.prod - Vs.prod‖ ≤ 2 * Real.pi / 2 ^ c :=
   le_trans (le_trans (prod_dist_le hone Us Vs hlen hU hV) hdrop)
-    (FormalRV.Framework.ApproxQFT.aqft_ladder_error_budget c n hcn)
+    (FormalRV.Core.ApproxQFT.aqft_ladder_error_budget c n hcn)
 
 /-! ## Gates. -/
 

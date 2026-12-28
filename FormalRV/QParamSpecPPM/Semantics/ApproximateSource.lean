@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateSource
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ApproximateSpec
 open scoped Matrix.Norms.L2Operator
 

@@ -17,8 +17,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Case-3 no-ops via reusable helpers
 
@@ -53,11 +53,11 @@ theorem toyWindow2Case3Gate_state_eq_TF_noop
   -- State values at input Case3Input ... true false.
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx true false b0Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx true false b1Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   -- Peel the 3 layers of case-3 gate.
   unfold toyWindow2Case3Gate
   -- Convert layout-form mod-add to SQIR form (def-eq).
@@ -100,11 +100,11 @@ theorem toyWindow2Case3Gate_state_eq_FT_noop
   have h_c_lt_N : tableValue a N 2 k 3 < N := tableValue_lt_N a N 2 k 3 hN_pos
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx false true b0Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx false true b1Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   unfold toyWindow2Case3Gate
   change Gate.applyNat (Gate.seq (Gate.CCX b0Idx b1Idx flagIdx)
           (Gate.seq
@@ -145,11 +145,11 @@ theorem toyWindow2Case3Gate_state_eq_FF_noop
   have h_c_lt_N : tableValue a N 2 k 3 < N := tableValue_lt_N a N 2 k 3 hN_pos
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx false false b0Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx false false b1Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   unfold toyWindow2Case3Gate
   change Gate.applyNat (Gate.seq (Gate.CCX b0Idx b1Idx flagIdx)
           (Gate.seq

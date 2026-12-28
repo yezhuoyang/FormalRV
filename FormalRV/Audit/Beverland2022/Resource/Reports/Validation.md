@@ -688,7 +688,7 @@ The separate repository RSA-shaped witness uses a different integer and generato
 5; it must not be substituted for the paper's input.
 
 The existing theorem
-[`GERunway.rw_pure_selected_ge_recoverable`](../../../GidneyEkera2021/Semantic/FullState/Top/TopRwRecover.lean)
+[`Runway.rw_pure_selected_ge_recoverable`](../../../GidneyEkera2021/Semantic/FullState/Top/TopRwRecover.lean)
 provides the intended success interface. With `ell = ehL` and `m = nA - ehL`, it
 additionally requires distinct primes `p,q` with `N=p*q`, the offset relation
 `2*(d+2^m+1)=p+q`, `d<2^m`, and no positive exponent below

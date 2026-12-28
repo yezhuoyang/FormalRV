@@ -11,9 +11,9 @@ closed over, a list containing those names.
 
 set_option autoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.DefCongr
+namespace FormalRV.QParamSpec.DefCongr
 
-open Meaning
+open FormalRV.QParamSpec.Meaning
 
 def SProp'.appsOf : SProp' → List String
   | .tt | .ff => []
@@ -54,4 +54,4 @@ theorem holds_defEnv_congr (de1 de2 : DefEnv) (names : List String)
 
 #verify_clean holds_defEnv_congr
 
-end FormalRV.QParamSpec.QParamSpec.DefCongr
+end FormalRV.QParamSpec.DefCongr

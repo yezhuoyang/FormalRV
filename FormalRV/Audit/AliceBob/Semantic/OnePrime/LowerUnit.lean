@@ -34,7 +34,7 @@ namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM elab_seq)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 
@@ -54,7 +54,7 @@ theorem ab_op_call_lower_of_bounds (hD : 2 ≤ v "D") (hcl : 2 ≤ v "cl") (hf :
     (elabAt abGadgets aenv (G + 58) env (.call "abOnePrime" [iE, cbE] .idM)).toBaseCom
       aenv (v "dim") env 0 = some (abBodyR TB v aenv tb) := by
   have hve (s : String) (h1 : s ≠ "i") (h2 : s ≠ "cb") :
-      Symbolic.NExpr.eval env aenv (.var s) = v s := hv s h1 h2
+      Core.Symbolic.NExpr.eval env aenv (.var s) = v s := hv s h1 h2
   obtain ⟨d, hd, hp, hbd⟩ := abOnePrime_defines
   rw [elab_call_idM abGadgets aenv (G + 57) env hd [iE, cbE] rfl, hp, hbd]
   simp only [List.map_cons, List.map_nil, List.zip_cons_cons, List.zip_nil_right, hi, hcb,
@@ -66,7 +66,7 @@ theorem ab_op_call_lower_of_bounds (hD : 2 ≤ v "D") (hcl : 2 ≤ v "cl") (hf :
   · rw [show G + 56 = (G + 28) + 28 by omega]
     refine gLoop1_lower (G + 28) (w1v v) aenv env hD _ ?_
     simp only [List.map_cons, List.map_nil, HoareTailRow.loopParams]
-    simp [nexpr_eval, hve, w1v, Symbolic.Env.update]
+    simp [nexpr_eval, hve, w1v, Core.Symbolic.Env.update]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") env 0 _ _ _ _ ?_ ?_
   · rw [show G + 55 = (G + 27) + 28 by omega]

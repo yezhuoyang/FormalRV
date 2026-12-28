@@ -23,18 +23,18 @@ set_option autoImplicit false
 `geInsertRunways` repeats it for each runway (the shifted width shrinks with the runway's index);
 `gePrepareRunways` is the existing coset preparation at width `bits + cm` followed by it. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq popcN)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost cosetPrepLowCost
-  mulFromLowCliffN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (hadamardsCost cosetPrepLowCost mulFromLowCliffN)
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsIns from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "geInsertRunway"
@@ -538,8 +538,8 @@ theorem gePrepareRunways_R_count_parsed_holds (dim bits cm N Ninv k G : Nat) (hb
   rw [hbE, hcE, hnE, hiE, hkE, hgE] at h
   exact Meaning.SpecCost.intro h (gePrepareRunways_R_count_parsed dim bits cm N Ninv k G hb hG hle)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.geInsertRunway_R_count_parsed_holds
-#verify_clean GERunway.geInsertRunways_R_count_parsed_holds
-#verify_clean GERunway.gePrepareRunways_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geInsertRunway_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geInsertRunways_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.gePrepareRunways_R_count_parsed_holds

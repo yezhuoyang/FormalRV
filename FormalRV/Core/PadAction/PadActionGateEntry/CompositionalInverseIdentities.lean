@@ -10,7 +10,7 @@ padded forms (`pad_u_tMatrix_tdagMatrix`, `pad_u_sMatrix_sdagMatrix`, ...), and 
 `σz_mul_sMatrix` and `σz_mul_sdagMatrix`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -296,4 +296,4 @@ theorem σz_mul_sdagMatrix : σz * sdagMatrix = sMatrix := by
     simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 
-end FormalRV.Framework
+end FormalRV.Core

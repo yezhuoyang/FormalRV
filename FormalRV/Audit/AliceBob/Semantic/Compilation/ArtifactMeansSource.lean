@@ -30,9 +30,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ct_budget_le ground_endpoint_ct)
 open FormalRV.Audit.Gidney2025.Compilation (ArtifactPins)
 open FormalRV.Audit.AliceBob.Semantic (abGadgets)

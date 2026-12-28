@@ -23,11 +23,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.DJTransport (measNorm)
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.PendingApproximation (idealRotations idealRotations_append)
 open FormalRV.QParamSpecPPM.ScopedCheckedRun (merged)

@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepCallCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam FormalRV.Arithmetic
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoarePrepContracts

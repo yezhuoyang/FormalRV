@@ -25,15 +25,15 @@ controlled-Hadamard `pad_ctrl 2 1 0 hMatrix`), `witness_mixBody_channel` and
 `h_not_relabels_any`, `witness_H_nonvacuous`, `mixBody_not_relabels_any`).
 -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+namespace FormalRV.Audit.Textbook.ControlMatrixLift
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
 open FormalRV.Arithmetic
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift
+open FormalRV.Audit.Textbook.ControlLift
 open FormalRV.SQIRPort.ControlChannel
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel)
+open FormalRV.Audit.Textbook.WorkBand (OuterRelabel)
 open Matrix
 
 /-! # §6  It subsumes `Relabels` — §4 of `ControlLift.lean`, re-derived from the matrix
@@ -391,9 +391,9 @@ theorem witness_gateCom_cCNOT_channel :
     (Com.embedU (BaseUCom.CCX 2 0 1)) cx_control? (leafWT_gateCom (Gate.CX 0 1) cx_wt) ρ
   rw [h, comMat_gateCom_CX]
 
-end FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+end FormalRV.Audit.Textbook.ControlMatrixLift
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+namespace FormalRV.Audit.Textbook.ControlMatrixLift
 open FormalRV.SQIRPort.ControlChannel
 
-end FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
+end FormalRV.Audit.Textbook.ControlMatrixLift

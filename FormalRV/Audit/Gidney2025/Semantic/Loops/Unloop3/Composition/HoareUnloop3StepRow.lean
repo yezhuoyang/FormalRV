@@ -20,9 +20,10 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
@@ -315,7 +316,7 @@ theorem inLabel_vals (v : String → Nat) (p : Member) :
 /-- The parsed entry family as the amplitude-weighted sum of its members. -/
 theorem in_vector (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ)) :
     Ket.toVec gDefs F c (v "dim") inKet = ∑ p ∈ famIdx v, c.lookupAmp "α" (famEnc v p) •
-      Framework.f_to_vec (v "dim") (inLabel v (v "m") p.1 p.2.1 p.2.2.1 p.2.2.2) := by
+      Core.f_to_vec (v "dim") (inLabel v (v "m") p.1 p.2.1 p.2.2.1 p.2.2.2) := by
   apply fam_vector F c v hv
   intro p _
   rw [toVec_smul, toVec_of_isBasis _ _ _ _ _ rfl, amp_value F c v hv p,
@@ -586,7 +587,7 @@ theorem out_vector (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hell : 1 ≤ v "ell") :
     Ket.toVec gDefs (rowFuel F v) c (v "dim") outKet = ∑ p ∈ famIdx v,
       (c.lookupAmp "α" (famEnc v p) * (-1 : ℂ) ^ (v "m" * bitN (swOf v aenv p) (v "ell"))) •
-        Framework.f_to_vec (v "dim") (outLabel v (v "m") p.1 p.2.1 p.2.2.1
+        Core.f_to_vec (v "dim") (outLabel v (v "m") p.1 p.2.1 p.2.2.1
           (HoareModAddBackChain.result (v "ell") (v "modulus") (swOf v aenv p))) := by
   apply fam_vector (rowFuel F v) c v hv
   intro p _
@@ -781,11 +782,11 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisCascade
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
@@ -807,11 +808,11 @@ theorem cb_on (a st n i : Nat) (f : Nat → Bool) (hi : i < n) :
 
 theorem wb1_off (w m q : Nat) (f : Nat → Bool) (h : q ≠ w) : writeBits [w] m f q = f q := by
   rw [writeBits_one]
-  simp [FormalRV.Framework.update, h]
+  simp [FormalRV.Core.update, h]
 
 theorem wb1_on (w m : Nat) (f : Nat → Bool) : writeBits [w] m f w = m.testBit 0 := by
   rw [writeBits_one]
-  simp [FormalRV.Framework.update]
+  simp [FormalRV.Core.update]
 
 theorem cb1_off (w q : Nat) (f : Nat → Bool) (h : q ≠ w) : clearBand [w] f q = f q :=
   clearBand_notMem _ _ _ (by simp [h])
@@ -1090,11 +1091,11 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisCascade
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLookupWriters (clearBand clearBand_mem clearBand_notMem)
 open HoareUnloop3StepLowering
@@ -1501,11 +1502,11 @@ set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -1739,10 +1740,10 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gU3SReq)
 open HoareUnloop3StepLowering
@@ -1792,10 +1793,10 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gU3SReq)
 open HoareUnloop3StepLowering

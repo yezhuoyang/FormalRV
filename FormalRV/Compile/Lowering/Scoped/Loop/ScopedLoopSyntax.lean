@@ -15,7 +15,7 @@ namespace FormalRV.Compile.ScopedLoopSyntax
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (Prog Gadget)
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open LoopBinderContext (environment context)

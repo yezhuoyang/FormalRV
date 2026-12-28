@@ -28,7 +28,7 @@ namespace FormalRV.Headline
 
 section ProgramLogic
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.QParamSpec.Hoare
 
 /-- Sequencing: a triple for `C₁` and a triple for `C₂` that meet at `Q` give a triple for `C₁ ;; C₂`. -/
 theorem hoare_seq {dim : ℕ} {P Q R : Predicate dim} {C₁ C₂ : BaseCom dim}
@@ -45,7 +45,7 @@ end ProgramLogic
 
 section PhaseEstimation
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- The peak of phase estimation: when the phase discrepancy `2^m · θ - y` is at most `1/2` in absolute
 value, the outcome `y` has probability at least `4/π²`. -/
@@ -56,7 +56,7 @@ end PhaseEstimation
 
 section Adder
 
-open FormalRV.Arithmetic FormalRV.Framework FormalRV.Framework.Gate FormalRV.Framework.Boolean
+open FormalRV.Arithmetic FormalRV.Core FormalRV.Core.Gate FormalRV.Core.Boolean
 
 /-- The Cuccaro adder on `bits`-bit inputs `a` and `b`: the circuit is well typed on `2 * bits + 1`
 qubits, the target register holds `(a + b) mod 2^bits`, the read register still holds `a`, and the
@@ -78,8 +78,8 @@ end Adder
 
 section StabilizerCodes
 
-open FormalRV.QEC FormalRV.Framework.LDPC FormalRV.Framework.PauliSem FormalRV.Framework.PPMOp
-  FormalRV.Framework.PPMUpdate
+open FormalRV.QEC FormalRV.QEC.LDPC FormalRV.PPM.PauliSem FormalRV.PPM.PPMOp
+  FormalRV.PPM.PPMUpdate
 
 /-- For a well-shaped CSS code, the measured operators form a valid stabilizer code exactly when the
 check matrices satisfy the CSS condition `H_X · H_Zᵀ = 0`. -/
@@ -90,8 +90,8 @@ end StabilizerCodes
 
 section CodeSurgery
 
-open FormalRV.Framework.SurgeryCorrect FormalRV.Framework.PauliSem FormalRV.Framework.PPMUpdate
-  FormalRV.Framework.PPMOp FormalRV.Framework.LDPC FormalRV.Framework.SurgeryReadout
+open FormalRV.QEC.SurgeryCorrect FormalRV.PPM.PauliSem FormalRV.PPM.PPMUpdate
+  FormalRV.PPM.PPMOp FormalRV.QEC.LDPC FormalRV.QEC.SurgeryReadout
 
 /-- A surgery gadget that passes the structural verifier measures its target logical operator: the
 product of the selected signed merged X checks is the target operator signed by the parity of their

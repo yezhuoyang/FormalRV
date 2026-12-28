@@ -27,7 +27,7 @@ code corpus needs is proved in §6: a separating functional forces `inRowspace m
 without running the elimination.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## §1. Rectangularity, and the length of a combination.
 
@@ -386,4 +386,4 @@ theorem inRowspace_eq_false_of_sepWitness (n : Nat) {mat : BoolMat} {v w : BoolV
 #verify_clean inRowspace_eq_false_of_separated
 #verify_clean inRowspace_eq_false_of_sepWitness
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

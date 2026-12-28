@@ -12,7 +12,7 @@ restates soundness under a factor scope.
 
 namespace FormalRV.Compile.PredicateLowering
 
-open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GExpr GPred VarEnv ArrEnv)
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC (ofGExpr ofGPred)
 open FormalRV.QParamQEC.File (eqI ltI notI)

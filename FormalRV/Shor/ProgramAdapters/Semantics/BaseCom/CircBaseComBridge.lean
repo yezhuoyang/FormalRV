@@ -27,14 +27,14 @@ program layer, which imports no proof module.
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 set_option autoImplicit false
 
 /-! ## §1. The lowering of a controlled phase
 
-The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz` at the same
+The emitted term is definitionally `FormalRV.Core.BaseUCom.controlled_Rz` at the same
 arguments (`controlled_Rz` in `FormalRV/QPE/QPE.lean`), which connects this to the controlled-phase
 theory there. That link is `rfl`, but it is not stated here, because this module does not import
 `QPE`. -/

@@ -27,9 +27,9 @@ After editing the `.prog`, change this file, or the `rfl`-pinned parses keep the
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisRail
 
@@ -90,13 +90,13 @@ theorem leafCell_cost (F SEL WB WS TV : Nat) (env : VarEnv) (aenv : ArrEnv) (mas
   · rw [ite_eq_left h,
       FormalRV.QParam.elab_ite_true bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask (GExpr.var "j")).eval (("j", k) :: env) aenv = true from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
   · rw [ite_eq_right h,
       FormalRV.QParam.elab_ite_false bqG aenv (F+1) (("j", k) :: env)
         (show (GPred.testBit mask (GExpr.var "j")).eval (("j", k) :: env) aenv = false from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
           rw [hm]; simpa using! h) _ _]
     rfl
 
@@ -113,7 +113,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit NW) (GExpr.lit 1)) (GExpr.var "j"))).eval
               (("j", k) :: env) aenv = true from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
   · rw [ite_eq_right h,
@@ -121,7 +121,7 @@ theorem leafCellRev_cost (F SEL WB WS NW TV : Nat) (env : VarEnv) (aenv : ArrEnv
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit NW) (GExpr.lit 1)) (GExpr.var "j"))).eval
               (("j", k) :: env) aenv = false from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("j", k) :: env) aenv mask) _ = false
           rw [hm]; simpa using! h) _ _]
     rfl
 
@@ -334,7 +334,7 @@ are at the fuel `f − 6`. `bqTreeRev` reverses the order and its children are a
 so the rule takes two offsets. -/
 
 open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_leafsum_fueled)
-open FormalRV.Shor.Program.GateLang.Cost (scale)
+open FormalRV.QParam.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 
 /-- `ccAdder` over `babbushqrom.prog`'s own env — cited through the `use` chain. -/

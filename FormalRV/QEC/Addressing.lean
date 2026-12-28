@@ -21,8 +21,8 @@ parity.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.LDPC       -- BoolVec, vec_xor, zero_vec
-open FormalRV.Framework.PauliSem   -- PauliString
+open FormalRV.QEC.LDPC       -- BoolVec, vec_xor, zero_vec
+open FormalRV.PPM.PauliSem   -- PauliString
 
 namespace LogicalBasis
 

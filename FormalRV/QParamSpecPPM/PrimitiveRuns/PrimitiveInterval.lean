@@ -10,7 +10,7 @@ and `touched_bounds` are the resulting obligations.
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveInterval
-open FormalRV.Framework FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.Core FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.PrimitiveRotation
 open FormalRV.QParamPPM.GenericQuarterProduction

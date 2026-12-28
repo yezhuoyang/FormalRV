@@ -21,8 +21,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq toBaseCom_unrollAsc)
@@ -66,8 +66,8 @@ theorem rdRot_cell_lower (t : Nat) (hsd : sE.eval (("d", 1 + t) :: env) aenv = s
   show (Circ.cif (.lit ((GExpr.sub (rdRec (.lit c0) sE) (.var "d")).eval
     (("d", 1 + t) :: env) aenv)) (.Rz (.lit (rdQ.eval (("d", 1 + t) :: env) aenv))
         (.lit ((GExpr.var "d").eval (("d", 1 + t) :: env) aenv)))).toBaseCom aenv dim venv 0 = _
-  simp [Circ.toBaseCom, rdRec, rdQ, qpeAngle, FormalRV.Symbolic.NExpr.eval,
-    FormalRV.Symbolic.ScalarEnv.get_varEnv, hsd]
+  simp [Circ.toBaseCom, rdRec, rdQ, qpeAngle, FormalRV.Core.Symbolic.NExpr.eval,
+    FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, hsd]
 
 /-- The guarded rotations of a stage, lowered. -/
 theorem rdRot_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval env aenv) :
@@ -83,7 +83,7 @@ theorem rdRot_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval e
       (Com.embedU (BaseUCom.Rz (qpeAngle t) (rdQ.eval env aenv))) Com.cskip)
     (fun t ↦ rdRot_cell_lower genv dim N aenv env venv c0 sE t (hsd t))
   rw [h]
-  simp [rotCells, FormalRV.Symbolic.NExpr.eval]
+  simp [rotCells, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **A readout stage lowers to the shared stage cell.** -/
 theorem rdStage_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval env aenv) :
@@ -99,7 +99,7 @@ theorem rdStage_lower (hsd : ∀ t, sE.eval (("d", 1 + t) :: env) aenv = sE.eval
         (.cif (.lit ((rdRec (.lit c0) sE).eval env aenv))
         (.X (.lit (rdQ.eval env aenv)))))).toBaseCom
       aenv dim venv 0 = _
-  simp [Circ.toBaseCom, writeCell, FormalRV.Symbolic.NExpr.eval]
+  simp [Circ.toBaseCom, writeCell, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **A window's readout lowers to the shared window of stages**: stage `i` is evaluated at
 `i` bound in the environment. -/
@@ -124,7 +124,7 @@ theorem rdRead_lower (wE : GExpr)
       simp only [show (GExpr.lit 0).eval env aenv = 0 from rfl, Nat.zero_add]
       exact rdStage_lower genv dim N aenv (("i", k) :: env) venv c0 sE (hsd k))
   rw [h]
-  simp [windowCells, FormalRV.Symbolic.NExpr.eval]
+  simp [windowCells, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **The lowered readout, evaluated, is `qpeRead`**: the window wires from `xw`, the records
 from `c0 + rb`, read position `s`, width `w`. -/
@@ -141,12 +141,12 @@ theorem rdRead_qpe (wE : GExpr) {xw rb nA s w : Nat} (hw : wE.eval env aenv = w)
         (fun _ ↦ qpeAngle) =
       qpeRead dim xw (c0 + rb) nA s w := by
   have hi : ∀ i, (GExpr.var "i").eval (("i", i) :: env) aenv = i := by
-    intro i; simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv]
+    intro i; simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv]
   have hq : (fun i ↦ rdQ.eval (("i", i) :: env) aenv) = fun i ↦ xw + i := by
     funext i
     have h1 := hx i
     have h2 := hi i
-    simp only [rdQ, FormalRV.Symbolic.NExpr.eval] at h1 h2 ⊢
+    simp only [rdQ, FormalRV.Core.Symbolic.NExpr.eval] at h1 h2 ⊢
     rw [h1, h2]
   have hr : (fun i ↦ (rdRec (.lit c0) sE).eval (("i", i) :: env) aenv) =
       fun i ↦ c0 + rb + s + i := by
@@ -154,7 +154,7 @@ theorem rdRead_qpe (wE : GExpr) {xw rb nA s w : Nat} (hw : wE.eval env aenv = w)
     have h1 := hrb i
     have h3 := hs i
     have h4 := hi i
-    simp only [rdRec, FormalRV.Symbolic.NExpr.eval] at h1 h3 h4 ⊢
+    simp only [rdRec, FormalRV.Core.Symbolic.NExpr.eval] at h1 h3 h4 ⊢
     rw [h1, h3, h4]
   have hd : (fun i ↦ (GExpr.mod (.add sE (.var "i")) (.var "nA")).eval (("i", i) :: env) aenv) =
       fun i ↦ (s + i) % nA := by
@@ -162,7 +162,7 @@ theorem rdRead_qpe (wE : GExpr) {xw rb nA s w : Nat} (hw : wE.eval env aenv = w)
     have h1 := hnA i
     have h3 := hs i
     have h4 := hi i
-    simp only [FormalRV.Symbolic.NExpr.eval] at h1 h3 h4 ⊢
+    simp only [FormalRV.Core.Symbolic.NExpr.eval] at h1 h3 h4 ⊢
     rw [h1, h3, h4]
   have hr' := fun i ↦ congrFun hr i
   beta_reduce at hr'

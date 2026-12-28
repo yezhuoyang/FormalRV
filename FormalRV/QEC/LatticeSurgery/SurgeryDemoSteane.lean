@@ -22,8 +22,8 @@ meets the cycle criterion `3·τ_s ≥ 2·d` of `SurgeryGadget.tau_s_sufficient`
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoSteane
 
-open FormalRV.Framework
-open FormalRV.Framework.LDPC
+open FormalRV.QEC
+open FormalRV.QEC.LDPC
 
 /-! ## The Steane X-surgery gadget -/
 

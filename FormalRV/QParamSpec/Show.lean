@@ -13,8 +13,8 @@ wire maps (`renderMap`), spec propositions and blocks (`renderSProp`, `renderSpe
 
 namespace FormalRV.QParamSpec.Show
 
-open FormalRV.Shor.Program.GateLang
-open Exercise.Parser (MapDef GadgetDecl ProgFile)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.ProgParser (MapDef GadgetDecl ProgFile)
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl)
 
 set_option autoImplicit false
@@ -200,7 +200,7 @@ def renderFile (hdr : List String) (f : ProgFile) : String :=
 
   let mapLines := if f.maps.isEmpty then [] else "" :: f.maps.map renderMap
   let gadgetLines := f.gadgets.flatMap
-    (fun d => "" :: renderGadget (.var Exercise.Parser.recBaseVar) d)
+    (fun d => "" :: renderGadget (.var FormalRV.QParamSpec.ProgParser.recBaseVar) d)
   let specLines := f.specs.flatMap (fun s => "" :: renderSpec s)
   String.intercalate "\n"
     (hdrLines ++ decls ++ mapLines ++ gadgetLines ++ ["", "program[q: " ++ f.qubits.pretty
@@ -210,13 +210,13 @@ def renderFile (hdr : List String) (f : ProgFile) : String :=
 /-- The round-trip predicate, on text: the file says what the AST means.  Compared under `nSeq`
     because a flat text cannot carry `seq` association. -/
 def roundTrips (src : String) : Except String Bool := do
-  let f ← Exercise.Parser.parseFile src
-  let f2 ← Exercise.Parser.parseFile (renderFile [] f)
-  return Exercise.Parser.nSeq f.prog == Exercise.Parser.nSeq f2.prog
+  let f ← FormalRV.QParamSpec.ProgParser.parseFile src
+  let f2 ← FormalRV.QParamSpec.ProgParser.parseFile (renderFile [] f)
+  return FormalRV.QParamSpec.ProgParser.nSeq f.prog == FormalRV.QParamSpec.ProgParser.nSeq f2.prog
     && f.gadgets.length == f2.gadgets.length
     && (f.gadgets.zip f2.gadgets).all (fun (a, b) =>
           a.name == b.name && a.params == b.params && a.width == b.width
-          && a.cwidth == b.cwidth && Exercise.Parser.nSeq a.body == Exercise.Parser.nSeq b.body)
+          && a.cwidth == b.cwidth && ProgParser.nSeq a.body == ProgParser.nSeq b.body)
     -- The spec column is in the round-trip.  Compared with `==` (no `nSeq`-style normalisation
     --   is needed: an `SProp` has no association a flat text cannot carry, because the parser is
     --   right-associative and so is the printer).  Without this line a missing spec production

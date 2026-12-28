@@ -26,7 +26,7 @@ equals the orthogonality-collapsed sum
 
 The cross-terms `α_j · α_j'` (for `j ≠ j'`) vanish by orthonormality
 of `β`. Proof: combines `prob_partial_meas_basis_vector` with
-`Framework.normSq_sum_apply_orth` (Parseval) and the identification
+`QPE.normSq_sum_apply_orth` (Parseval) and the identification
 `partial_meas_index = kron_vec_combine`. -/
 theorem prob_partial_meas_basis_sum_kron_orth
     {p q r : Nat} (s : Nat) (h_s_lt : s < 2^p)
@@ -35,7 +35,7 @@ theorem prob_partial_meas_basis_sum_kron_orth
        ∑ y : Fin (2^q), starRingEnd ℂ ((β j') y 0) * (β j) y 0
        = if j = j' then (1 : ℂ) else 0) :
     prob_partial_meas (basis_vector (2^p) s)
-        ((∑ j : Fin r, FormalRV.Framework.kron_vec (α j) (β j) :
+        ((∑ j : Fin r, FormalRV.Core.kron_vec (α j) (β j) :
            Matrix (Fin (2^(p+q))) (Fin 1) ℂ))
       = ∑ j : Fin r, Complex.normSq ((α j) ⟨s, h_s_lt⟩ 0) := by
   have h_dvd : (2^p : ℕ) ∣ (2^(p+q) : ℕ) := pow_dvd_pow 2 (Nat.le_add_right p q)
@@ -45,7 +45,7 @@ theorem prob_partial_meas_basis_sum_kron_orth
   -- Step 1: identify partial_meas_index with kron_vec_combine (same as kron_vec lemma).
   have h_idx_eq : ∀ y : Fin ((2^(p+q))/(2^p)),
       partial_meas_index h_dvd ⟨s, h_s_lt⟩ y
-        = FormalRV.Framework.kron_vec_combine ⟨s, h_s_lt⟩ (Fin.cast h_div y) := by
+        = FormalRV.Core.kron_vec_combine ⟨s, h_s_lt⟩ (Fin.cast h_div y) := by
     intro y
     apply Fin.ext
     show s * ((2^(p+q))/(2^p)) + y.val = s * 2^q + y.val
@@ -54,7 +54,7 @@ theorem prob_partial_meas_basis_sum_kron_orth
   -- Step 2: distribute sum into kron_vec_apply_combine.
   rw [show (∑ y : Fin ((2^(p+q))/(2^p)),
             Complex.normSq ((∑ j : Fin r,
-              FormalRV.Framework.kron_vec (α j) (β j) :
+              FormalRV.Core.kron_vec (α j) (β j) :
               Matrix (Fin (2^(p+q))) (Fin 1) ℂ)
               (partial_meas_index h_dvd ⟨s, h_s_lt⟩ y) 0))
         = (∑ y : Fin ((2^(p+q))/(2^p)),
@@ -67,7 +67,7 @@ theorem prob_partial_meas_basis_sum_kron_orth
       refine Finset.sum_congr rfl ?_
       intro j _
       rw [h_idx_eq y]
-      exact FormalRV.Framework.kron_vec_apply_combine (α j) (β j) ⟨s, h_s_lt⟩ _]
+      exact FormalRV.Core.kron_vec_apply_combine (α j) (β j) ⟨s, h_s_lt⟩ _]
   -- Step 3: reindex sum from Fin ((2^(p+q))/(2^p)) to Fin (2^q).
   rw [show (∑ y : Fin ((2^(p+q))/(2^p)),
             Complex.normSq (∑ j : Fin r,
@@ -79,7 +79,7 @@ theorem prob_partial_meas_basis_sum_kron_orth
         (fun y => Complex.normSq (∑ j : Fin r,
           (α j) ⟨s, h_s_lt⟩ 0 * (β j) y 0))]
   -- Step 4: apply Parseval.
-  exact FormalRV.Framework.normSq_sum_apply_orth β h_orth
+  exact FormalRV.QPE.normSq_sum_apply_orth β h_orth
     (fun j => (α j) ⟨s, h_s_lt⟩ 0)
 
 /-- **Scalar scaling for partial measurement** (Born-rule homogeneity):
@@ -159,18 +159,18 @@ theorem prob_partial_meas_qpe_orth_sum
     prob_partial_meas (basis_vector (2^p) s)
         (fun i j => (1 / (Real.sqrt r : ℂ)) *
           ((∑ j_idx : Fin r,
-             FormalRV.Framework.kron_vec
-               (FormalRV.Framework.qpe_phase_state p (k j_idx)) (β j_idx) :
+             FormalRV.Core.kron_vec
+               (FormalRV.QPE.qpe_phase_state p (k j_idx)) (β j_idx) :
              Matrix (Fin (2^(p+q))) (Fin 1) ℂ) i j))
       = (1 / (r : ℝ)) * ∑ j_idx : Fin r,
-          FormalRV.Framework.qpe_prob p s (k j_idx) := by
+          FormalRV.QPE.qpe_prob p s (k j_idx) := by
   -- Step 1: factor out the (1/√r) scalar via prob_partial_meas_smul_right.
   rw [prob_partial_meas_smul_right]
   -- Step 2: apply the orthogonal-superposition partial-meas formula.
   rw [prob_partial_meas_basis_sum_kron_orth s h_s_lt
-        (fun j => FormalRV.Framework.qpe_phase_state p (k j)) β h_orth]
+        (fun j => FormalRV.QPE.qpe_phase_state p (k j)) β h_orth]
   -- Step 3: ‖qpe_phase_state at index‖² = qpe_prob.
-  simp_rw [FormalRV.Framework.normSq_qpe_phase_state_apply]
+  simp_rw [FormalRV.QPE.normSq_qpe_phase_state_apply]
   -- Step 4: ‖1/√r‖² = 1/r.
   rw [normSq_one_div_sqrt r h_r_pos]
 

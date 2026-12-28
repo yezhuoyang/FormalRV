@@ -17,9 +17,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires)
 
 /-- Classical reconstruction for exactly the physical wires selected by a parsed band. -/

@@ -17,10 +17,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -439,7 +439,7 @@ theorem tripsB : ∀ k, k ≤ v "W3b" →
       · have := (memBk w).mp hw
         exact (memBk1 w).mpr ⟨by omega, by omega⟩
     have hfit : ∀ w ∈ Rk ++ Bk, w < v "dim" := hRBdim
-    rw [tripsCmdB_succ, FormalRV.Framework.BaseCom.c_eval_useq]
+    rw [tripsCmdB_succ, FormalRV.Core.BaseCom.c_eval_useq]
     show forgetRest (v "dim") Bk1 (c_eval (stepCmd v true aenv tb k) sigma) = _
     rw [← forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit
       (c_eval (stepCmd v true aenv tb k) sigma)]

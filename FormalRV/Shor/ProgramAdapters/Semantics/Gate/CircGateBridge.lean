@@ -38,8 +38,8 @@ leaf of GE2021's carry-runway adder.
 
 namespace FormalRV.Shor.ProgramAdapters.CircGateBridge
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate)
 

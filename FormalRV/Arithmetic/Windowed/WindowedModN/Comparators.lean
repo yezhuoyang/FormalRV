@@ -12,8 +12,8 @@ which conjugates the MAJ chain by X on every accumulator bit so that its top car
 gate is exactly `flag ^= [u < t]`).
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §3. General-state constant comparator.
 
@@ -299,4 +299,4 @@ theorem regCompareXor_state_general
       exact regCompareXor_frame_outside bits q_start flagPos f q hq h_q_outside
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

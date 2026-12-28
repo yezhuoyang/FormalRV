@@ -16,11 +16,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 
 /-! ## §17 `gQftMeasure` — the thirteenth column, and the semi-classical qft's own
@@ -53,7 +53,7 @@ Neither is a new induction.  `cost_call_head_forRange_sum_bdd` is `elab_call_idM
 theorem cost_call_head_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     {name : String} {d : GadgetDef} (hfind : GadgetEnv.find gGadgets name = some d)
     (args : List GExpr) {mm : MapExpr} (hm : mm.isId = true)
-    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    (hrev : FormalRV.QParam.GateLang.isRev name = false)
     {hd : Circ} {v : String} {lo hi : GExpr} {cell : Circ}
     (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
       = Circ.seq hd (Circ.forRange v lo hi cell))

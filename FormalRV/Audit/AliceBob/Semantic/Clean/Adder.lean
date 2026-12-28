@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.AliceBob.Compilation
 
 /-- Unfold a call of `abSourceGadgets` to its body. -/
@@ -367,9 +367,9 @@ theorem modAddBackRec_clean (env : VarEnv) (o bits cb : Nat) (rk : Nat) (e₁ e�
 /-- One step of the measured uncomputation of `gidneyCompare n` (the loop's body `b`), from the
 state after `k` steps. -/
 theorem compare_step (o n cb k : Nat) (envk : VarEnv) (hk : k < n)
-    (h₁ : FormalRV.Symbolic.NExpr.eval envk ae (.var "n") = n)
-    (h₂ : FormalRV.Symbolic.NExpr.eval envk ae (.var "cb") = cb)
-    (h₃ : FormalRV.Symbolic.NExpr.eval envk ae (.var "k") = k)
+    (h₁ : FormalRV.Core.Symbolic.NExpr.eval envk ae (.var "n") = n)
+    (h₂ : FormalRV.Core.Symbolic.NExpr.eval envk ae (.var "cb") = cb)
+    (h₃ : FormalRV.Core.Symbolic.NExpr.eval envk ae (.var "k") = k)
     (hcb : o + 3 * n + 3 ≤ cb) (K : Know)
     (hK : ZeroOn K (fun w ↦ decide ((o ≤ w ∧ w < o + 3 * n ∧ (w - o) % 3 = 2) ∨
       (cb ≤ w ∧ w < cb + n)))) (b : Circ)

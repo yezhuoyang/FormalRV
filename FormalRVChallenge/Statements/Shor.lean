@@ -18,8 +18,8 @@ namespace FormalRV.Headline.Shor
 section
 
 open FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-- **`Shor_correct_var`** (Coq: `Shor.v:1193`), from the proved
 `QPE_MMI_correct` theorem. -/
@@ -35,8 +35,8 @@ end
 section
 
 open FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **Verified Shor's algorithm correctness theorem (the oracle
 discharged).**  Alias for `Shor_correct_with_sqir_verified_modmult_canonical_bits`
@@ -77,7 +77,7 @@ end
 section
 
 open FormalRV.Shor.DiscreteLog FormalRV.Shor
-open FormalRV.Framework
+open FormalRV.Core
 open scoped BigOperators
 
 /-- **Mosca's bound.**  A good pair is read with probability at least `((r − 1)/r)·(8/π²)²`. -/

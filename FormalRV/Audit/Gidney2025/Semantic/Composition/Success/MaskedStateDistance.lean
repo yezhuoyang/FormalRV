@@ -37,8 +37,8 @@ namespace FormalRV.Audit.Gidney2025.TopFramed
 open HoareDlogTables (Tables)
 open scoped BigOperators symmDiff
 open Finset
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq)
 open OnePrimeFramed (conj holds_conj)

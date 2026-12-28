@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Lowering
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareLoop1LookupContract (callEnv parentEnv recordStride)
@@ -28,8 +28,8 @@ open HoareLoop1AdderContract (recordBase adderStatement adderArgs)
 open HoareLoop1ReadoutContract (readoutStatement readoutArgs)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_cif)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAllCom tblLoopCirc tbl_loop_lower)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppLoopE)
-open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppLoopE)
+open FormalRV.Audit.SharedGadgets.PPRelease (ppReleaseCom lamCZ)
 
 def body : Circ := match GadgetEnv.find gGadgets "gLoop1" with
   | some d => d.body
@@ -95,7 +95,7 @@ noncomputable def copyCommand (v : String → Nat) (j : Nat) : BaseCom (v "dim")
   HoareCascadeContract.command (HoareLoop1CopyContract.values v j)
 
 noncomputable def ppCommand (v : String → Nat) : BaseCom (v "dim") :=
-  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1")
+  SharedGadgets.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1")
 
 noncomputable def tableCommand (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     BaseCom (v "dim") :=
@@ -159,7 +159,7 @@ theorem pp_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv)
     (kE abE pbE : GExpr) (k ab pb : Nat) (hk : kE.eval env aenv = k)
     (hab : abE.eval env aenv = ab) (hpb : pbE.eval env aenv = pb) :
     (elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)).toBaseCom
-      aenv dim env 0 = some (GidneyEkera2021.HoarePowerProductCoh.command dim ab pb k) := by
+      aenv dim env 0 = some (SharedGadgets.HoarePowerProductCoh.command dim ab pb k) := by
   obtain ⟨d, hd⟩ := pp_defines
   have hc : elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)
       = elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [.lit k, .lit ab, .lit pb]
@@ -170,7 +170,8 @@ theorem pp_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   rw [hc]
   change (elabAt gGadgets aenv (G + 6) env
     (ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv dim env 0 = _
-  exact GidneyEkera2021.SemanticProof.pp_lower dim ab pb k G (.lit k) (.lit ab) (.lit pb) aenv env rfl rfl rfl
+  exact SharedGadgets.SemanticProof.pp_lower dim ab pb k G (.lit k) (.lit ab) (.lit pb) aenv env rfl
+      rfl rfl
     (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- the release call at general argument expressions -/

@@ -538,7 +538,7 @@ representative of the kind uniform and positive; the width is its support. -/
 def readoutOf (code : FormalRV.QParamQEC.Syntax.CodeBlock) (kind : FormalRV.PPM.Prog.PKind) :
     Option Nat :=
   if code.k != 1 then none else
-  let pk : Option FormalRV.Framework.PauliSem.Pauli := match kind with
+  let pk : Option FormalRV.PPM.PauliSem.Pauli := match kind with
     | .x => some .X | .z => some .Z | .y => none
   match pk, CodeInterpretation.selectedLogical code kind 0 with
   | some q, some p =>

@@ -22,10 +22,10 @@ without). It also provides the `Adder.carry`/`sumfb` helpers `Adder.carry_false_
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- Concrete RSA-2048 (q_A=33): with Gidney measurement trick,
     T-count = 231 (paper figure); without (faithful gate-explicit),

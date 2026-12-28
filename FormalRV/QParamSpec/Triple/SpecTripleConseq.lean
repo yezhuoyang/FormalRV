@@ -29,11 +29,11 @@ cannot see what the middle assertion forgets. That is the cost of composing at a
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ## §1  The postcondition side of `specTriple`, named. -/
 
@@ -98,4 +98,4 @@ theorem SpecTriple.weakenPost {B : SpecBlock} {e : Option Assertion} {de : DefEn
     (fun c' => runPost de fuel c' dim B.assumes e C)
     himp h
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

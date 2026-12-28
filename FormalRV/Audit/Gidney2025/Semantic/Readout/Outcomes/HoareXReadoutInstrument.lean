@@ -20,12 +20,12 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareXReadoutInstrument
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParam.Ex1W
 open HoareReadoutContracts
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.BasisExpMeasureReadout FormalRV.QParamSpec.BasisFourierReadout
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter

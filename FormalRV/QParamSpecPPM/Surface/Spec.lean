@@ -36,7 +36,7 @@ states consumed) and `List.length` (`stmts`).
 
 namespace FormalRV.QParamSpecPPM
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.PPM.Prog FormalRV.Resource
 
 /-- The counted resource of a ground PPM program — every field from a shipped counter. -/

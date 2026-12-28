@@ -45,8 +45,8 @@ must supply: this module states them, and `ff_measure_grows_the_record` takes th
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComFF
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComBridge (lowerReady ctrlRz_inv)
 
 set_option autoImplicit false
@@ -696,7 +696,7 @@ end
 
 section FFHoare
 
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
   (outerOf cifSem cifKappa cif_pair_channel embedU_X_pair)

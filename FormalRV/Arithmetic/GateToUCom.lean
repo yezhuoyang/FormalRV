@@ -25,8 +25,8 @@ re-exports.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## `Gate.toUCom` + its structural unfolding lemmas (`Gate.toUCom_I/_X/_CX/_CCX/_seq`) are
     provided by `FormalRV.Core.GateToUComDef` (imported above) so the Resource layer can reuse

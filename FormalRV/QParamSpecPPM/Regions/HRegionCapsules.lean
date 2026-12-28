@@ -9,7 +9,7 @@ for one cell and `layer` for a parametric layer, with `single_local`, `cell_subs
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.HRegionCapsules
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.RegionComposition
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.TResourceComposition
 

@@ -297,7 +297,7 @@ theorem readoutLeaf_cases (rd : FormalRV.PPM.Prog.PKind → Bool) (L : List IdxE
             cases tl with
             | nil =>
                 by_cases h : (rd kind && L.any fun s ↦
-                    decide (FormalRV.Symbolic.norm s = FormalRV.Symbolic.norm e)) = true
+                    decide (FormalRV.Core.Symbolic.norm s = FormalRV.Core.Symbolic.norm e)) = true
                 · exact .inr ⟨e, kind, dst, rfl, ite_eq_left h⟩
                 · exact .inl (ite_eq_right h)
             | cons _ _ => left; rfl

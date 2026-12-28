@@ -15,7 +15,7 @@ namespace FormalRV.Compile.SparsePreparationLoop
 
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open GuardedPreparationCursor (Cursor)
 open SparseReplay (Derivation advance gap)
 open PreparationExecution (arity)

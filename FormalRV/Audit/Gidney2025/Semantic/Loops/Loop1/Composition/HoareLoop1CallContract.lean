@@ -15,9 +15,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1CallContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gGadgets gL1Req)

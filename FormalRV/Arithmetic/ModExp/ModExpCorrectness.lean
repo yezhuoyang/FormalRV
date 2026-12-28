@@ -17,8 +17,8 @@ into a modexp oracle at any ancilla count; `modexpFamilyMCP_ModMulImpl` and
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.SQIRPort
 
 /-- **`MultiplyCircuitProperty` is invariant under modular reduction

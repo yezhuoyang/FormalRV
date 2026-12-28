@@ -29,24 +29,26 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParam.Ex1
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
-open HoareLoadedPreparation HoarePreparationRequires HoareSourceLayoutValue
-open HoareLoadedPass HoareLoadedModExp
-open HoareLoadedNormalization
+open FormalRV.Audit.SharedGadgets.HoareLoadedPreparation
+  FormalRV.Audit.SharedGadgets.HoarePreparationRequires
+  FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue
+open FormalRV.Audit.SharedGadgets.HoareLoadedPass FormalRV.Audit.SharedGadgets.HoareLoadedModExp
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
 /-- The canonical source and requested draft share exactly this authored top requirement. -/
 theorem draft_requires_eq : HoareGeometry.draftTop.requires = ResourceProof.geTopReq.requires := rfl
 
 /-- Numeric obligations remaining after preparation, all derived below from source. -/
 structure Conditions (v : String → Nat) : Prop where
-  preparation : HoarePreparationRequires.Conditions (v "dim") (v "bits") (v "cm")
+  preparation : SharedGadgets.HoarePreparationRequires.Conditions (v "dim") (v "bits") (v "cm")
     (v "N") (v "Ninv") (v "pBase") (v "wBase") (v "accBase") (v "addBase")
     (v "expWire") (v "numMults" * v "wExp") (v "ctrl")
   width : 2 ≤ v "wExp" + v "wMul"
@@ -64,6 +66,6 @@ structure Conditions (v : String → Nat) : Prop where
     (2 * (v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W"))) ≤ v "dim"
 
 #verify_clean draft_requires_eq
-#verify_clean block_index_lt
+#verify_clean SharedGadgets.HoareArithmeticRequires.block_index_lt
 
 end FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires

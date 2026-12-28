@@ -22,15 +22,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTablePreparation
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.ListDriver
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Audit.GidneyEkera2021.ZeroTableWitness (dim)
 open FormalRV.Audit.GidneyEkera2021.ZeroTableWitness (params arrays)

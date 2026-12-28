@@ -15,10 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Select
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 open FormalRV.Compile.Passes.Desugar
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 

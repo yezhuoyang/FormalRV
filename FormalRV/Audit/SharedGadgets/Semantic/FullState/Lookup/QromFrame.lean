@@ -19,12 +19,12 @@ A later row runs while earlier records are still to be forgotten. Its maps must 
 band alone and must not read it; then forgetting the band commutes with the row and the row's
 admitted words ignore the band. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 section UQFrame
 
@@ -115,4 +115,4 @@ theorem bandFrame_posXor {pb ps sl ss n lo hi : Nat} (hinj : PosInj pb ps sl ss 
 
 end UQFrame
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

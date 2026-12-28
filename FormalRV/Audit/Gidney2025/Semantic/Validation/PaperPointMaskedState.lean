@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PaperPointMaskedState
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open ResourceProof (gDefs)
 open WitnessPoint (gAdmDefs_is_gDefs gAdmTopReq_is_gTopReq)
 open PaperPointTables (TR pctx tables_at pctx_rbase pv_P pv_w1 pv_W1 pv_W4 pv_f pv_trunc

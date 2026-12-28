@@ -24,18 +24,17 @@ the filter into the 0/1 weight, and `sum_range_revN` absorbs the endianness: the
 `OutcomesOrbit` are siblings: each imports `RowClose`, and neither imports the other.
 -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesClose
+namespace FormalRV.Audit.Textbook.OutcomesClose
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.OutcomesOrbit
 open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.SQIRPort (r_found invFact)
-open FormalRV.Framework (DensityMat BaseCom)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core (DensityMat BaseCom)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Arithmetic (shor_bound_of_peak_invFact BasicSettingRelaxed_order)
 open Matrix   -- `ᴴ`, as `RequiresDecode` opens it
 
@@ -172,4 +171,4 @@ theorem vanillaShor_outcomes_closed
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
 
-end FormalRV.QParamSpec.CorpusShorRow.OutcomesClose
+end FormalRV.Audit.Textbook.OutcomesClose

@@ -11,7 +11,7 @@ admitted body stays admitted when only the rule for the calls it makes changes
 (`Dict.calls_sub`, `dict_calls`).
 
 So when a new library agrees with a proved one on a set of names closed under calls
-(`CxGenvCongr.GenvAgree`) and the two contract tables agree on those names, every shared gadget
+(`GenvCongr.GenvAgree`) and the two contract tables agree on those names, every shared gadget
 meets its contract in the new library by the old proof, and only the new gadgets need a proof
 (`libKP_transfer`, from an identity-placed `LibK` to the placed `LibKP`).
 -/
@@ -20,9 +20,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open CxGenvCongr (callNames resolved GenvAgree)
+open FormalRV.QParamSpec.GenvCongr (callNames resolved GenvAgree)
 
 /-! ## The calls of a rotation IR -/
 

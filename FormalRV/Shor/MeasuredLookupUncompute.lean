@@ -34,9 +34,9 @@ not depend on `φ`).
 
 namespace FormalRV.Shor.MeasuredLookupUncompute
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.Shor.MeasuredANDUncompute
 open Matrix
 

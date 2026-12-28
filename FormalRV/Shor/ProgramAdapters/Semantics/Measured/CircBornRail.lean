@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.ProgramAdapters.CircBornRail
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self f_to_vec_unit)
 open Matrix
@@ -31,8 +31,8 @@ open Matrix
     Real-valued by taking the real part: for a physical `ρ` the trace is real, and nothing below
     needs that fact, so it is not assumed. -/
 noncomputable def outcomeProb (dim : Nat) (ρ : DensityMat dim) (n : Nat) (b : Bool) : ℝ :=
-  (Matrix.trace (FormalRV.Framework.BaseUCom.proj n dim b * ρ *
-    (FormalRV.Framework.BaseUCom.proj n dim b).conjTranspose)).re
+  (Matrix.trace (FormalRV.Core.BaseUCom.proj n dim b * ρ *
+    (FormalRV.Core.BaseUCom.proj n dim b).conjTranspose)).re
 
 /-- The total weight of a state — `Tr ρ`.  For a normalised `ρ` this is `1`, which is what makes
     `outcomeProb` a probability rather than an unnormalised weight. -/

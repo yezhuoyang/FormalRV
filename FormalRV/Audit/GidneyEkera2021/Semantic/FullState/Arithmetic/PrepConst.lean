@@ -21,15 +21,16 @@ set_option autoImplicit false
 `cPrepConst` xors a constant into a register; `cPrepMasked` xors it under a control bit. Both are
 leaves: their proofs read their own gates. Each exports its parsed call and its row's action. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets cPrepConst_lower cPrepMasked_lower)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newCPC from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -117,9 +118,9 @@ theorem cp_gate_bits (addBase cst k z q : Nat) :
     rw [testBit_flip]
     by_cases hq : q = addBase + k
     · subst hq
-      rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
+      rw [FormalRV.Core.update_eq, decide_eq_true rfl]
       cases z.testBit (addBase + k) <;> rfl
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hq, decide_eq_false (Ne.symm hq), Bool.xor_false]
+    · rw [FormalRV.Core.update_neq _ _ _ _ hq, decide_eq_false (Ne.symm hq), Bool.xor_false]
 
 noncomputable def cpCom (dim addBase cst n : Nat) : BaseCom dim :=
   (List.range n).foldl (fun acc k ↦ Com.useq acc (cpCell dim addBase cst k)) Com.cskip
@@ -283,9 +284,9 @@ theorem cm_gate_bits (ctrl addBase cst k z q : Nat) :
       (if z.testBit ctrl = true then z ^^^ 2 ^ (addBase + k) else z).testBit q
     by_cases hq : q = addBase + k
     · subst hq
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
       cases hc : z.testBit ctrl <;> simp
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
+    · rw [FormalRV.Core.update_neq _ _ _ _ hq]
       cases hc : z.testBit ctrl <;> simp [Ne.symm hq]
 
 noncomputable def cmCom (dim ctrl addBase cst n : Nat) : BaseCom dim :=
@@ -395,4 +396,4 @@ theorem cpm_rowAction (F dim ctrl addBase cst n : Nat) (c : Ctx)
 #verify_clean cpm_parsedCall
 #verify_clean cpm_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

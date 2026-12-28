@@ -18,8 +18,8 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphSource
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareReadoutContracts (Geometry mxChain mx_comOK)
 open ReadoutGraphValues (defs)

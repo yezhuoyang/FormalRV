@@ -13,11 +13,10 @@ the rows that read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorName factorN primeClause)
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires (factorName factorN primeClause)
 
 /-- `ehSum(ehD, ehM)`, as the requires writes it -/
 def sumExpr : SExpr := .app "ehSum" [.var "ehD", .var "ehM"]
@@ -181,4 +180,4 @@ theorem factorization_of_fieldsD (de : DefEnv) {nn : String} (hd : OffsetFactorD
   dsimp only
   refine ⟨hpPrime, hqPrime, by omega, ?_, ?_⟩ <;> nlinarith
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

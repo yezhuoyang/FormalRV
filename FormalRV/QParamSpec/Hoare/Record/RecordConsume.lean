@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPartition
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 
 /-- Each projected input satisfies the corresponding supplied row's input assertion. -/
 theorem triple_of_branches {dim base width : Nat} {P Q : Predicate dim}

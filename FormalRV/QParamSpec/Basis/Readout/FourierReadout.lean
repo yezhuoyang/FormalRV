@@ -20,8 +20,8 @@ namespace FormalRV.QParamSpec.BasisFourierReadout
 
 open scoped BigOperators
 open Matrix
-open FormalRV.Framework (funbool_to_nat f_to_vec)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj)
+open FormalRV.Core (funbool_to_nat f_to_vec)
+open FormalRV.QParamSpec.Meaning (bandReadsProb bandProj)
 open FormalRV.QParamSpec.BasisBandProj (bandProj_mul_f_to_vec)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (trace_pureOf trace_outerOf_of_ne

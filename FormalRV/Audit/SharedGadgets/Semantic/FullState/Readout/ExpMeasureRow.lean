@@ -21,17 +21,17 @@ Per machine word `z` the gadget measures the exponent band into the records and 
 measure-and-reset cells (`erLoop_basis`). Its call exports the row and the command's
 well-formedness (`ComOK`), which a basis row needs to fix the output's weight. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisMeasBasis (c_eval_meas_pure emNEg)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-! ### The measure-and-copy words
@@ -150,4 +150,4 @@ theorem em_action {dim wE xw rb nM cb : Nat} (G : EMGeom dim wE xw rb nM cb) (z 
 def emN : SExpr := (SExpr.var "numMults").mul (.var "wExp")
 def emE : SExpr := .app "getReg" [.var "z", .var "expWire", emN]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

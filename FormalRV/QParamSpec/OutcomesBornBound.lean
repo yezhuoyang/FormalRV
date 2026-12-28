@@ -33,10 +33,10 @@ admissible instantiation of the binder.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-- The output state a block's own `assumes` line denotes, evolved by the lowered program. -/
@@ -196,4 +196,4 @@ theorem specOutcomesOf_nil_of_goodMass (b : SpecBlock) (de : DefEnv) (F : Nat) (
   exact specOutcomes_prPred_of_goodMass b de F c dim pr bound
     (rowOutputState de F c C pre) S hout hSsub hgood hnn hmass
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

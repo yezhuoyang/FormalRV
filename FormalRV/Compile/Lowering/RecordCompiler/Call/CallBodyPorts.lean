@@ -66,7 +66,7 @@ theorem scope (r : Result cfg offset above depth serial env before gadgets decls
     (names : ChoiceSpine.Fresh env) (fuel : Nat) :
     ∃ after, SparseReplay.Derivation cfg.code decls inputs
       (SourceExecution.expand gadgets (fuel + 1) ctx
-        (.call name args (.gen (.var FormalRV.Shor.Program.GateLang.idxVar))))
+        (.call name args (.gen (.var FormalRV.QParam.GateLang.idxVar))))
       (DynamicPreparationMatch.spine (r.body.tree r.environment)) after ∧
       ∀ c ∈ after, FactorCompilation.Scope env ctx c cfg.base
         (exports r ++ ScopedPortRelocation.erase

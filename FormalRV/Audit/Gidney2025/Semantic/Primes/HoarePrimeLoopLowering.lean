@@ -18,7 +18,7 @@ binding.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeLoopLowering
-open FormalRV.Framework FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.QParam.GateLang FormalRV.QParam
 open ResourceProof (gGadgets primesBody)
 
 def stepCall (cb : GExpr) : Circ := match primesBody cb with

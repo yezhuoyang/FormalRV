@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareXReadoutBranches
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)

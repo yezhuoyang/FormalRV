@@ -38,7 +38,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.MeasAdderShared
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (maGadgets ncCell ncCell_eq_maCells foldl_useq_congr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
@@ -129,7 +129,7 @@ does not have (§3). -/
 open FormalRV.Examples.MeasAdder
   (finalCxCascade_lower gidneyForwardProp_lower mIntRev_lower gidneyMeasFirstRev_lower
    maAdd_lower fpCell relCom maFwdCom maCasCom maRevComAt)
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.Examples.MeasAdder (fpCell maIntRevComAt maFirstRevComAt
   maIntRevCom maFirstRevCom maIntRevComAt_zero maFirstRevComAt_zero
@@ -369,8 +369,8 @@ adder off the carry wires. `CarryClean` supplies cleanup. `HoareAddNoCarry` uses
 those proofs to discharge the carry-free adder's own parsed arithmetic contract,
 including explicit fresh physical records. -/
 
-open FormalRV.QParamSpec.QParamSpec (Ctx)
-open FormalRV.QParamSpec.QParamSpec.Meaning (specTriple)
+open FormalRV.QParamSpec (Ctx)
+open FormalRV.QParamSpec.Meaning (specTriple)
 open FormalRV.Examples.MeasAdder (maMeasAdderReq maDefs measAdder_correct)
 
 /-- **The circuit `Gidney2025.prog` emits for `gidneyAddMeasured` adds.**

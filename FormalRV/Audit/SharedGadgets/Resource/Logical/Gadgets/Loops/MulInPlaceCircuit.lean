@@ -15,12 +15,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
+namespace FormalRV.Audit.SharedGadgets.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ### §14c The Clifford count, spelled to match the spec -/
@@ -32,4 +32,4 @@ def mulAccCliffN (bits cst : Nat) : Nat :=
   ∑ i ∈ Finset.range bits,
     (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN ((cst * 2 ^ i) % 2 ^ bits) bits + 4 * bits)
 
-end FormalRV.Audit.GidneyEkera2021.ResourceProof
+end FormalRV.Audit.SharedGadgets.ResourceProof

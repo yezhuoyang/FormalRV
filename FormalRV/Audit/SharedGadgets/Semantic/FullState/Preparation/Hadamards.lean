@@ -20,15 +20,16 @@ set_option autoImplicit false
 column is a double sum, read by `fullKet2_toVec`; the leaf's action is the band matrix on a clear
 band. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### Double-sum columns -/
@@ -63,7 +64,7 @@ theorem fullKet2_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N 
   intro q hq
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
@@ -110,10 +111,10 @@ theorem bandOverW_setRegN (w base x : Nat) : ∀ n,
     rw [FormalRV.QParam.Ex1W.bandOverW_succ, ih]
     by_cases hq : q = base + n
     · subst hq
-      rw [FormalRV.Framework.update_eq, testBit_setRegN,
+      rw [FormalRV.Core.update_eq, testBit_setRegN,
         ite_eq_left (show base ≤ base + n ∧ base + n < base + (n + 1) by omega),
         Nat.add_sub_cancel_left]
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hq, testBit_setRegN, testBit_setRegN]
+    · rw [FormalRV.Core.update_neq _ _ _ _ hq, testBit_setRegN, testBit_setRegN]
       split_ifs <;> first | rfl | (exfalso; omega)
 
 /-- The leaf's own band: every clear-band word goes to the uniform superposition over the band. -/
@@ -139,4 +140,4 @@ theorem had_pairAction (dim base n : Nat) (hfit : base + n ≤ dim) :
 abbrev hadBinds (dim base n : Nat) : List (String × Nat) :=
   [("dim", dim), ("base", base), ("n", n)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -19,9 +19,9 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open scoped BigOperators
-open Matrix FormalRV.Framework
+open Matrix FormalRV.Core
 open FormalRV.QParamSpec.Hoare (PadComm forgetRest_conj_comm)
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest bandProj)
+open FormalRV.QParamSpec.Meaning (forgetRest bandProj)
 open FormalRV.QParamSpec.BasisPhaseBand (rzMat rzMat_zero rzMat_succ rzMat_on_basis rzPhase
   gradAngle gradPhase_eq)
 open FormalRV.QParam.Ex1W

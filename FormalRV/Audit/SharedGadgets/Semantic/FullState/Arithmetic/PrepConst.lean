@@ -16,12 +16,12 @@ set_option autoImplicit false
 `cPrepConst` xors a constant into a register; `cPrepMasked` xors it under a control bit. Both are
 leaves: their proofs read their own gates. Each exports its parsed call and its row's action. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 
 theorem xor_pow_lt {dim w p : Nat} (hw : w < 2 ^ dim) (hp : p < dim) : w ^^^ 2 ^ p < 2 ^ dim :=
@@ -40,4 +40,4 @@ theorem bitN_mul_bit (z c v j : Nat) : (bitN z c * v).testBit j = (v.testBit j &
 abbrev cpmBinds (dim ctrl addBase cst n : Nat) : List (String × Nat) :=
   [("dim", dim), ("ctrlIdx", ctrl), ("addBase", addBase), ("cst", cst), ("n", n)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -35,20 +35,21 @@ by `-1` when both of its wires hold `1`; the row keeps every word and records th
 `(-1)^maskedPhase(…, z)`. The lemmas take the gadget table, the define table and the spec block,
 so each paper instantiates them with its own parse. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero)
 open FormalRV.QParamSpec.BasisCZ (czGridMat c_eval_czGridCom czGridMat_on_basis czCom czUCom
   f_to_vec_cz)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKappa cifSem)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets mpfCom MpfDefines mpf_arg_lower
-  tripOff)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets MpfDefines mpf_arg_lower)
+open FormalRV.Audit.SharedGadgets.SemanticProof (mpfCom tripOff)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open FormalRV.Shor.ProgramAdapters.ParityGridPair
   (parCell mppCom ind ite_sign czCom_pair parCell_pair ascCom_sign mppCount mpp_pair)
@@ -701,4 +702,4 @@ theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c
 #verify_clean mpp_lower
 #verify_clean mpp_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

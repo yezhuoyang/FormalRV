@@ -20,17 +20,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Pinnacle.Semantic.CompactLookup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Arithmetic.PowerProductLookup
 open FormalRV.QParamSpec.BasisCostAlgebra
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Audit.Gidney2025.PPRelease (relCell lamCZ)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_cell_pair)
+open FormalRV.Audit.SharedGadgets.PPRelease (relCell lamCZ)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_cell_pair)
 open FormalRV.QParamSpec.Basis (mix mix_add mix_smul)
 
 prog_env compactGadgets from "FormalRV/Arithmetic/PowerProductLookup/powerproduct.prog"
@@ -708,7 +708,7 @@ open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 open FormalRV.Shor.ProgramAdapters.BaseComFold
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_sweep_pair)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_sweep_pair)
 
 /-- Bounds are projected from the same parsed nested loops as the release body. -/
 def traversalFrame : Option (GExpr × GExpr × GExpr × GExpr) := do

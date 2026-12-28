@@ -39,7 +39,7 @@ file does not decide whether to apply it there: `mergeRotsAtDepth` takes the dep
 
 namespace FormalRV.QParamPPM.RotMerge
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM.PauliAlgebra
 
 /-! ## §1. The search.

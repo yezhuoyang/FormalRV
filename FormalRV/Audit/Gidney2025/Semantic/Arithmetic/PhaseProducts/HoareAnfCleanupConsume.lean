@@ -15,10 +15,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAnfCleanupConsume
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -28,8 +28,8 @@ open HoareAnfReadoutRelease (cleared)
 open HoareProductSuperpositionConsume (canonical)
 open HoareProductReleaseConsume (endRecord records records_mem)
 open TransplantedLeafSpecs.Row (gDefsHere)
-open GidneyEkera2021.SemanticProof (ppUpto)
-open LookupPP (relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct)
 
 def values (v : String → Nat) (cb : Nat) : String → Nat
   | "k" => v "w1"

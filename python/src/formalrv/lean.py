@@ -47,7 +47,7 @@ import FormalRV.QParamSpec.Cost.RowAtPoint
 import FormalRV.QParamSpec.QParam.QParamFromProg
 import FormalRV.QParamSpec.FromProg
 
-open Lean FormalRV.QParam FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Shor.Program.GateLang
+open Lean FormalRV.QParam FormalRV.QParamSpec.Meaning FormalRV.QParam.GateLang
 
 prog_def program from {path}
 prog_env gadgets from {path}

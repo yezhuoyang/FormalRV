@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareConditionalAddPlacement
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter
 open HoarePrepCallCells (flags prepGate)

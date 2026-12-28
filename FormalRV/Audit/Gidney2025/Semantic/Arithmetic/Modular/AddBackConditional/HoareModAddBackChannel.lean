@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackChannel
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
@@ -30,7 +30,7 @@ theorem copy_family (dim off bits cb rOff : Nat) (h : Layout dim off bits cb rOf
     {I : Type} (S : Finset I) (a : I → ℂ) (f : I → BasisFn) :
     c_eval (.embedU (BaseUCom.CNOT (off + (3 * bits + 1)) (off + flagW bits)))
       (superOf dim S a f) = superOf dim S a (fun i ↦ copied off bits (f i)) := by
-  let G : FormalRV.Framework.Gate := .CX (off + (3 * bits + 1)) (off + flagW bits)
+  let G : FormalRV.Core.Gate := .CX (off + (3 * bits + 1)) (off + flagW bits)
   have hg : FormalRV.Arithmetic.Gate.WellTyped dim G := by
     have hd := h.records_after
     have hr := h.records_fit

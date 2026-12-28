@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackPrepared
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open HoareModAddBackPlacement (Layout command)
 open HoareModAddBackEnvelope (family target amplitude coeff)

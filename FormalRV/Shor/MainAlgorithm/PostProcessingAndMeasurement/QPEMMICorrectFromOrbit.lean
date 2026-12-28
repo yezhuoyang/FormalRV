@@ -42,8 +42,8 @@ theorem QPE_MMI_correct_from_orbit
     prob_partial_meas (basis_vector (2^m) (s_closest m k r))
         (fun i j => (1 / (Real.sqrt r : ℂ)) *
           ((∑ j_idx : Fin r,
-             FormalRV.Framework.kron_vec
-               (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+             FormalRV.Core.kron_vec
+               (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
                (β j_idx) :
              Matrix (Fin (2^(m + q))) (Fin 1) ℂ) i j))
       ≥ 4 / (Real.pi^2 * (r : ℝ)) := by
@@ -55,24 +55,24 @@ theorem QPE_MMI_correct_from_orbit
   -- Sum is bounded below by the j_idx = ⟨k, h_k_lt⟩ term, which is ≥ 4/π².
   have h_sum_ge : (4 / Real.pi^2 : ℝ)
       ≤ ∑ j_idx : Fin r,
-          FormalRV.Framework.qpe_prob m (s_closest m k r)
+          FormalRV.QPE.qpe_prob m (s_closest m k r)
                                         ((j_idx.val : ℝ) / r) := by
     have h_term : (4 / Real.pi^2 : ℝ)
-        ≤ FormalRV.Framework.qpe_prob m (s_closest m k r) ((k : ℝ) / r) :=
+        ≤ FormalRV.QPE.qpe_prob m (s_closest m k r) ((k : ℝ) / r) :=
       qpe_prob_at_s_closest_ge m k r h_r_pos
     set g : Fin r → ℝ := fun j_idx =>
-        FormalRV.Framework.qpe_prob m (s_closest m k r) ((j_idx.val : ℝ) / r) with hg
+        FormalRV.QPE.qpe_prob m (s_closest m k r) ((j_idx.val : ℝ) / r) with hg
     have h_g_nonneg : ∀ j_idx ∈ Finset.univ, 0 ≤ g j_idx :=
-      fun _ _ => FormalRV.Framework.qpe_prob_nonneg _ _ _
+      fun _ _ => FormalRV.QPE.qpe_prob_nonneg _ _ _
     have h_single : g ⟨k, h_k_lt⟩ ≤ ∑ j_idx, g j_idx :=
       Finset.single_le_sum h_g_nonneg (Finset.mem_univ _)
-    have h_g_k : g ⟨k, h_k_lt⟩ = FormalRV.Framework.qpe_prob m (s_closest m k r) ((k : ℝ) / r) :=
+    have h_g_k : g ⟨k, h_k_lt⟩ = FormalRV.QPE.qpe_prob m (s_closest m k r) ((k : ℝ) / r) :=
       rfl
     rw [h_g_k] at h_single
     linarith
   have h_lhs_ge : (1 / (r : ℝ)) * (4 / Real.pi^2)
                 ≤ (1 / (r : ℝ)) * ∑ j_idx : Fin r,
-                    FormalRV.Framework.qpe_prob m (s_closest m k r)
+                    FormalRV.QPE.qpe_prob m (s_closest m k r)
                                                   ((j_idx.val : ℝ) / r) :=
     mul_le_mul_of_nonneg_left h_sum_ge (by positivity)
   linarith
@@ -103,8 +103,8 @@ theorem QPE_MMI_correct_from_orbit_state_eq
     (h_state : actual_state =
       fun i j => (1 / (Real.sqrt r : ℂ)) *
         ((∑ j_idx : Fin r,
-           FormalRV.Framework.kron_vec
-             (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+           FormalRV.Core.kron_vec
+             (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
              (β j_idx) :
            Matrix (Fin (2^(m + q))) (Fin 1) ℂ) i j)) :
     prob_partial_meas (basis_vector (2^m) (s_closest m k r)) actual_state
@@ -148,8 +148,8 @@ theorem QPE_MMI_correct_from_Shor_orbit_state
     (h_state : actual_state =
       fun i j => (1 / (Real.sqrt r : ℂ)) *
         ((∑ j_idx : Fin r,
-           FormalRV.Framework.kron_vec
-             (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+           FormalRV.Core.kron_vec
+             (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
              (β j_idx) :
            Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ) i j)) :
     prob_partial_meas (basis_vector (2^m) (s_closest m k r)) actual_state
@@ -201,8 +201,8 @@ theorem QPE_MMI_correct_assuming_orbit_factorization
              = if j = j' then (1 : ℂ) else 0)
           ∧ (actual_state = fun i j => (1 / (Real.sqrt r : ℂ)) *
               ((∑ j_idx : Fin r,
-                 FormalRV.Framework.kron_vec
-                   (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+                 FormalRV.Core.kron_vec
+                   (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
                    (β j_idx) :
                  Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ) i j))
           ∧ (prob_partial_meas (basis_vector (2^m) (s_closest m k r))

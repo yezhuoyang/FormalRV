@@ -16,7 +16,7 @@ predicate evaluation.
 namespace FormalRV.Compile.SourceContextTransport
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv MapExpr)
+open FormalRV.QParam.GateLang (GExpr GPred VarEnv MapExpr)
 open Instrument (Context)
 
 structure Equivalent (a b : Context) : Prop where

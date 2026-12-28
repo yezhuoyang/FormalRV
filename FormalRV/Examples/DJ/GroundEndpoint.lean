@@ -27,9 +27,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.DJ.GroundEndpoint
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 
 prog_def djSource from "FormalRV/Examples/DJ/DJ.prog"
 prog_env djGadgets from "FormalRV/Examples/DJ/DJ.prog"

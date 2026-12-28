@@ -24,7 +24,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Fusion
 
 open Matrix
-open FormalRV.Framework.EightTToCCZ (ω ω_pow_four ω_pow_eight ω_pow_mod_eight cczPhase)
+open FormalRV.PPM.EightTToCCZ (ω ω_pow_four ω_pow_eight ω_pow_mod_eight cczPhase)
 
 section diag3
 
@@ -311,8 +311,8 @@ which ppmc corrects by a quarter) when the first outcome is `1`. -/
 noncomputable def tPhase (a : Bool) : ℂ := if a then star ω else ω
 
 theorem tz_colA (a b : Bool) :
-    1 * (projHalf (FormalRV.BQCode.Pauli.X).toMatrix b *
-      (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix a * col 1 ω)) =
+    1 * (projHalf (FormalRV.PPM.Pauli.X).toMatrix b *
+      (projHalf (FormalRV.PPM.Pauli.Z).toMatrix a * col 1 ω)) =
     (if a then (if b then -1 else 1) * ω / 2 else 1 / 2) • col 1 (if b then -1 else 1) := by
   rw [pauliZ_eq, pauliX_eq]
   cases a <;> cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -320,8 +320,8 @@ theorem tz_colA (a b : Bool) :
 
 theorem tz_colB (a b : Bool) :
     (if b then -1 else 1 : Matrix (Fin 2) (Fin 2) ℂ) *
-      (projHalf (FormalRV.BQCode.Pauli.X).toMatrix b *
-        (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix (!a) * col 1 ω)) =
+      (projHalf (FormalRV.PPM.Pauli.X).toMatrix b *
+        (projHalf (FormalRV.PPM.Pauli.Z).toMatrix (!a) * col 1 ω)) =
     (if a then (if b then -1 else 1) / 2 else ω / 2) • col 1 (if b then -1 else 1) := by
   rw [pauliZ_eq, pauliX_eq]
   cases a <;> cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -333,8 +333,8 @@ theorem tz_colB (a b : Bool) :
 port is left in `|±⟩`. -/
 theorem tinject_op (hP : P * P = 1) (hPy : OffWire n y P) (a b : Bool) :
     (if b then P else 1) *
-      (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-        (projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a * wireOp n y (col 1 ω))) =
+      (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+        (projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a * wireOp n y (col 1 ω))) =
     (tAmp a b • (eigP P + tPhase a • eigM P)) * wireOp n y (col 1 (if b then -1 else 1)) := by
   have hF : (if b then P else 1) = J y P 1 (if b then -1 else 1) := by
     split
@@ -353,9 +353,9 @@ theorem tinject_op (hP : P * P = 1) (hPy : OffWire n y P) (a b : Bool) :
 theorem ket_tState (c : Fin 2) :
     ket .tState ((bits (n := 1)).symm fun _ ↦ c) =
       if c = 0 then ((Real.sqrt 2 : ℂ))⁻¹ else ω * ((Real.sqrt 2 : ℂ))⁻¹ := by
-  show FormalRV.Framework.MagicStateTeleport.tKet (bits.symm fun _ : Fin 1 ↦ c) 0 = _
+  show FormalRV.PPM.MagicStateTeleport.tKet (bits.symm fun _ : Fin 1 ↦ c) 0 = _
   rw [bits_symm_one]
-  fin_cases c <;> simp [FormalRV.Framework.MagicStateTeleport.tKet, div_eq_mul_inv]
+  fin_cases c <;> simp [FormalRV.PPM.MagicStateTeleport.tKet, div_eq_mul_inv]
 
 /-- The prepared column of `|T⟩`. -/
 theorem ket_tState_col :
@@ -378,17 +378,17 @@ and the frame, then resetting the dead port, is `¼ · Q (reset ρ) Q†` with
 theorem tinject_density (hP : P * P = 1) (hPy : OffWire n y P) (W : Fin 1 → Fin n)
     (hW : W 0 = y) (a b : Bool) (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     reset0 n y (((if b then P else 1) *
-        (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-          projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a)) *
+        (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+          projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a)) *
         prepW n W (fun p ↦ ket .tState (bits.symm p)) ρ *
       ((if b then P else 1) *
-        (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-          projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a))ᴴ) =
+        (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+          projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a))ᴴ) =
     (1 / 4 : ℂ) • ((eigP P + tPhase a • eigM P) * reset0 n y ρ *
       (eigP P + tPhase a • eigM P)ᴴ) := by
   set K := (if b then P else 1) *
-    (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-      projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a)
+    (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+      projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a)
   set Q := eigP P + tPhase a • eigM P
   have hKC : K * wireOp n y (col 1 ω) =
       tAmp a b • (Q * wireOp n y (col 1 (if b then -1 else 1))) := by
@@ -449,13 +449,13 @@ theorem rot_mul (hP : P * P = 1) (α β : ℂ) :
 
 /-- ppmc's correction: the quarter `Π₊ + i Π₋` after the `T†` branch is a `T`. -/
 theorem quarter_tdag : Complex.I * star ω = ω := by
-  rw [star_ω, ← FormalRV.Framework.MagicStateTeleport.ω_sq, ← pow_add]
+  rw [star_ω, ← FormalRV.PPM.MagicStateTeleport.ω_sq, ← pow_add]
   rw [ω_pow_mod_eight]
   norm_num
 
 /-- A negative rotation's trailing quarter `Π₊ - i Π₋` after a `T` is a `T†`. -/
 theorem negquarter_t : -Complex.I * ω = star ω := by
-  rw [star_ω, ← FormalRV.Framework.MagicStateTeleport.ω_sq,
+  rw [star_ω, ← FormalRV.PPM.MagicStateTeleport.ω_sq,
     show -(ω ^ 2) * ω = ω ^ 4 * ω ^ 3 by rw [ω_pow_four]; ring, ← pow_add]
 
 /-- The phase of `injQ` with `u = false` is `i`. -/
@@ -475,16 +475,16 @@ open FormalRV.Compile.Passes.WireView
 variable {n : Nat} (y : Fin n) {P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ}
 
 theorem copy_colA (m s : Bool) :
-    projHalf (FormalRV.BQCode.Pauli.X).toMatrix s *
-      (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix m * col 1 1) =
+    projHalf (FormalRV.PPM.Pauli.X).toMatrix s *
+      (projHalf (FormalRV.PPM.Pauli.Z).toMatrix m * col 1 1) =
     (if s && m then -1 / 2 else 1 / 2 : ℂ) • col 1 (if s then -1 else 1) := by
   rw [pauliZ_eq, pauliX_eq]
   cases m <;> cases s <;> ext i j <;> fin_cases i <;> fin_cases j <;>
     simp [projHalf, col, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 theorem copy_colB (m s : Bool) :
-    projHalf (FormalRV.BQCode.Pauli.X).toMatrix s *
-      (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix (!m) * col 1 1) =
+    projHalf (FormalRV.PPM.Pauli.X).toMatrix s *
+      (projHalf (FormalRV.PPM.Pauli.Z).toMatrix (!m) * col 1 1) =
     (if s && !m then -1 / 2 else 1 / 2 : ℂ) • col 1 (if s then -1 else 1) := by
   rw [pauliZ_eq, pauliX_eq]
   cases m <;> cases s <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -494,8 +494,8 @@ theorem copy_colB (m s : Bool) :
 `P Z_y` (outcome `m`) and the readout `X_y` (outcome `s`) leave `½ (-1)^(s m) P^s` on the
 data and the wire in `|±⟩`: the copy of `P` into `y` is read out in `X`. -/
 theorem copy_readout (hP : P * P = 1) (hPy : OffWire n y P) (m s : Bool) :
-    projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) s *
-      (projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) m * wireOp n y (col 1 1)) =
+    projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) s *
+      (projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) m * wireOp n y (col 1 1)) =
     ((if s && m then -1 / 2 else 1 / 2 : ℂ) • (if s then P else 1)) *
       wireOp n y (col 1 (if s then -1 else 1)) := by
   rw [mul_wireOp_eq_J y _ hP hPy, projHalf_J y, projHalf_wireOp, projHalf_neg]
@@ -540,9 +540,9 @@ theorem wireOp_diagonal (w : Fin n) (d : Fin 2 → ℂ) :
     · rfl
 
 theorem wireOp_Z_diag (w : Fin n) :
-    wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix =
+    wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix =
       Matrix.diagonal (fun i ↦ sgn (bitOf i w)) := by
-  have : (FormalRV.BQCode.Pauli.Z).toMatrix =
+  have : (FormalRV.PPM.Pauli.Z).toMatrix =
       Matrix.diagonal (fun c : Fin 2 ↦ sgn (decide (c = 1))) := by
     rw [pauliZ_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp [sgn]
   rw [this, wireOp_diagonal]
@@ -661,7 +661,7 @@ variable (a b c x y z : Fin n)
 
 /-- `Z` on a wire. -/
 noncomputable abbrev zW (w : Fin n) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
-  wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix
+  wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix
 
 /-- `CCZ` on three wires. -/
 noncomputable def cczW : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
@@ -684,7 +684,7 @@ theorem zcopy_ccz (ma mb mc : Bool) :
 
 /-- The `X` readout of an ancilla wire. -/
 noncomputable abbrev xR (w : Fin n) (s : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
-  projHalf (wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix) s
+  projHalf (wireOp n w (FormalRV.PPM.Pauli.X).toMatrix) s
 
 /-- The surgery of the data wire `d` with its ancilla `w`. -/
 noncomputable abbrev zzR (d w : Fin n) (m : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
@@ -842,17 +842,17 @@ theorem ccz_teleport (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
       cczPhase (bitOf i x) (bitOf i y) (bitOf i z)) from rfl] at e1
   rw [e1]
   -- the readouts pass the data's `CCZ`
-  have hSx := offWire_diag3 (offWire_wireOp hax (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hbx (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcx (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSx := offWire_diag3 (offWire_wireOp hax (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hbx (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcx (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ cczPhase (xor p ma) (xor q mb) (xor r mc))
-  have hSy := offWire_diag3 (offWire_wireOp hay (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hby (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcy (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSy := offWire_diag3 (offWire_wireOp hay (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hby (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcy (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ cczPhase (xor p ma) (xor q mb) (xor r mc))
-  have hSz := offWire_diag3 (offWire_wireOp haz (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hbz (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcz (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSz := offWire_diag3 (offWire_wireOp haz (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hbz (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcz (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ cczPhase (xor p ma) (xor q mb) (xor r mc))
   rw [xR_comm_mul hSx, xR_comm_mul hSy, xR_comm_mul hSz,
     three_readouts a b c x y z hax hay haz hbx hby hbz hcx hcy hcz hxy hxz hyz]

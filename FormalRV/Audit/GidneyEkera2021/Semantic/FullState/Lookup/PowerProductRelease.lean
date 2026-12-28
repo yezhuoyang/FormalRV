@@ -23,19 +23,21 @@ Each release cell measures a power-product wire in the `X` basis and corrects th
 `CZ`; the tail undoes the seed `CX`s and the `X`. Forgetting the records, the band is clear and
 every other wire keeps its value. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets ppUpto relAct_off)
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
-open FormalRV.Audit.Gidney2025.PPRelease (wsum relW relBandWidth ppReleaseCom lamCZ)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_pair)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto relAct_off)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct)
+open FormalRV.Audit.SharedGadgets.PPRelease (wsum relW relBandWidth ppReleaseCom lamCZ)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_pair)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newPPR from
@@ -85,7 +87,7 @@ theorem ppr_margAction {dim k ab pp cb : Nat} (hsep : ab + k ≤ pp) (hcb : pp +
     intro z q _
     by_cases hin : pp ≤ q ∧ q < pp + 2 ^ k
     · rw [show q = pp + (q - pp) by omega,
-        FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_clears_pp_at_every_k k ab pp
+        FormalRV.Audit.SharedGadgets.SemanticProof.relAct_clears_pp_at_every_k k ab pp
           (getRegN z ab k) (q - pp) hsep _ (by omega) (fun S hS ↦ hpre_pp z S hS)
           (fun j hj ↦ hpre_addr z j hj)]
       unfold pprQ
@@ -236,4 +238,4 @@ theorem ppr_rowAction (F dim k ab pp cb : Nat) (c : Ctx) (hc : Binds c (pprBinds
 #verify_clean ppr_parsedCall
 #verify_clean ppr_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

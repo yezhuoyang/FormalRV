@@ -25,10 +25,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open scoped BigOperators ComplexOrder Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -65,25 +65,25 @@ theorem cM_values : HoareMzFramedRow.Values (cM c u) (vM u) := by
   intro name hn
   simp only [HoareReadoutContracts.names, List.mem_cons, List.mem_nil_iff, or_false] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl <;>
-    simp [cM, vM, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]
+    simp [cM, vM, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar, hu]
 
 theorem cP_vals :
     GradientPrepFramed.Vals (u "dim") (u "gradBase") (u "gradBits") (cP c u) :=
-  ⟨by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu],
-    by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar],
-    by simp [cP, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]⟩
+  ⟨by simp [cP, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar, hu],
+    by simp [cP, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar],
+    by simp [cP, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar, hu]⟩
 
 theorem cQ1_row (hrb : c.recBase = u "top") : HoareQftMeasureValues.RowCtx (v1 u) (cQ1 c u) := by
   refine ⟨fun name hn ↦ ?_, by simp [cQ1, Ctx.withVar, v1]; exact hrb⟩
   simp only [HoareQftMeasureValues.names, List.mem_cons, List.mem_nil_iff, or_false] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [cQ1, v1, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]
+    simp [cQ1, v1, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar, hu]
 
 theorem cQ2_row (hrb : c.recBase = u "top") : HoareQftMeasureValues.RowCtx (v2 u) (cQ2 c u) := by
   refine ⟨fun name hn ↦ ?_, by simp [cQ2, Ctx.withVar, v2]; exact hrb⟩
   simp only [HoareQftMeasureValues.names, List.mem_cons, List.mem_nil_iff, or_false] at hn
   rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [cQ2, v2, FormalRV.QParamSpec.QParamSpec.CtxCongr.lookupVar_withVar, hu]
+    simp [cQ2, v2, FormalRV.QParamSpec.CtxCongr.lookupVar_withVar, hu]
 
 end ctx
 

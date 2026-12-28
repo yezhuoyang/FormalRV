@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 theorem pin_0 : compiledAt false .plainOpen iqInlinedGadgets 0 = iqArtifact.gadgets[0]? := by
   qppm_kernel_rfl

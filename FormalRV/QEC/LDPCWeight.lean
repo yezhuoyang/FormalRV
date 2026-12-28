@@ -13,7 +13,7 @@ the matrix. It also gives the weights of the matrices a surgery builder produces
 (`weight_zero_vec`, `zero_vec_append_getElem?`, `zero_vec_snoc_getElem?`).
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-- The number of `true` entries in column `j` of `mat`. -/
 def columnWeight (mat : BoolMat) (j : Nat) : Nat :=
@@ -121,4 +121,4 @@ theorem zero_vec_append_getElem? (n : Nat) (tail : BoolVec) {j : Nat} (hj : j < 
 theorem zero_vec_snoc_getElem? (n : Nat) (b : Bool) : (zero_vec n ++ [b])[n]? = some b := by
   simp [zero_vec]
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

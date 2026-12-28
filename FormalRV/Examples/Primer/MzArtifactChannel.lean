@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Primer.MzArtifactChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliBasisPin
 open FormalRV.QParamPPM.PauliLadderChannel FormalRV.QParamPPM.PauliMeasurementChannel

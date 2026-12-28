@@ -33,10 +33,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.DeterministicOutcomes
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open Matrix
 
@@ -57,15 +57,15 @@ the circuit produced it, which is what makes §3 possible. -/
 theorem specOutcomes_deterministic (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (rho : DensityMat dim) (g : BasisFn)
     (hout : b.outcomes = Outcomes.prCmp BAND VAL CmpOp.eq (SExpr.lit 1))
-    (hwires : BAND.wires de F c = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N)
+    (hwires : BAND.wires de F c = FormalRV.QParamSpec.Bridge.recWires CB N)
     (hval : toN (SExpr.evalF de F c VAL) = v)
     (hCd : ∀ i : Nat, i < N → CB + i < dim)
     (hrho : rho = pureOf dim g)
     (hread : ∀ i : Nat, i < N → g (CB + i) = Nat.testBit v i) :
     specOutcomes b de F c dim rho := by
-  have hsupp : bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N)
+  have hsupp : bandProj dim (FormalRV.QParamSpec.Bridge.recWires CB N)
       (fun j => Nat.testBit v j) * pureOf dim g = pureOf dim g :=
-    FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support _ CB N _
+    FormalRV.QParamSpec.Bridge.bandProj_recWires_support _ CB N _
       (fun i hi => proj_pureOf dim (CB + i) (hCd i hi) _ _ (hread i hi))
   unfold specOutcomes
   rw [hout]
@@ -92,7 +92,7 @@ conjunct (the record bands of sibling calls are disjoint). -/
 theorem specOutcomes_deterministic_seq (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (A B : BaseCom dim) (f g h : BasisFn)
     (hout : b.outcomes = Outcomes.prCmp BAND VAL CmpOp.eq (SExpr.lit 1))
-    (hwires : BAND.wires de F c = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N)
+    (hwires : BAND.wires de F c = FormalRV.QParamSpec.Bridge.recWires CB N)
     (hval : toN (SExpr.evalF de F c VAL) = v)
     (hCd : ∀ i : Nat, i < N → CB + i < dim)
     (hA : c_eval A (pureOf dim f) = pureOf dim g)
@@ -110,7 +110,7 @@ which is the same frame fact, read the other way. -/
 theorem specOutcomes_deterministic_seq' (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx)
     (dim CB N v : Nat) (BAND : Band) (VAL : SExpr) (A B : BaseCom dim) (f g h : BasisFn)
     (hout : b.outcomes = Outcomes.prCmp BAND VAL CmpOp.eq (SExpr.lit 1))
-    (hwires : BAND.wires de F c = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N)
+    (hwires : BAND.wires de F c = FormalRV.QParamSpec.Bridge.recWires CB N)
     (hval : toN (SExpr.evalF de F c VAL) = v)
     (hCd : ∀ i : Nat, i < N → CB + i < dim)
     (hA : c_eval A (pureOf dim f) = pureOf dim g)

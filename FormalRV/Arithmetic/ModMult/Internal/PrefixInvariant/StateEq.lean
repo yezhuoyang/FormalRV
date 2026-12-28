@@ -23,8 +23,8 @@ that after `modmult_const_gate bits N a` the target register decodes to `(a * m)
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## One-step state equality -/
 
 /-- **One-step state equality (function-level).**

@@ -21,15 +21,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.HoareSwapFullRow
 
+open FormalRV.Audit.Shared
 open scoped BigOperators Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Gidney2025.HoareCascadeContract (Geometry indices encode label mem_indices)
-open GEFullStatePilot (swapParams swapBody)
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.Shared.FullState (swapParams swapBody)
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.CallFrame
 open Gidney2025.ResourceProof (gDefs)
 
@@ -195,7 +196,7 @@ open HoareSwapContracts (forward reverse reverse_geometry)
 /-- The pair action of the lowered swap body, composed from the three cascade rows. -/
 theorem swap_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (forward v)) :
     PairAction (HoareSwapContracts.command v) id (fun w ↦ word (v "dim")
-      (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride") (v "yBase") (v "yStride")
+      (FullState.swapRegSN w (v "aBase") (v "aStride") (v "yBase") (v "yStride")
         (v "bits"))) := by
   have hr := reverse_geometry v h
   have p1 := cascade_pairAction F c (forward v) h
@@ -206,7 +207,7 @@ theorem swap_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (
     (fun z hz ↦ cascadeWord_lt (forward v) h z hz)
   refine h123.congr (fun z _ ↦ ?_)
   congr 1
-  exact GEFullStatePilot.swap_word h.control_stride h.target_stride h.separated z
+  exact FormalRV.Audit.Shared.FullState.swap_word h.control_stride h.target_stride h.separated z
 
 /-! ### The new parsed row -/
 
@@ -242,8 +243,8 @@ theorem swapBody_value (de : DefEnv)
     (hz : c'.lookupVar "z" = (z : ℂ)) (haB : c'.lookupVar "aBase" = (aB : ℂ))
     (haS : c'.lookupVar "aStride" = (aS : ℂ)) (hyB : c'.lookupVar "yBase" = (yB : ℂ))
     (hyS : c'.lookupVar "yStride" = (yS : ℂ)) (hn : c'.lookupVar "n" = (n : ℂ)) :
-    SExpr.evalF de (F + 4) c' GEFullStatePilot.swapBody =
-      (GEFullStatePilot.swapRegSN z aB aS yB yS n : ℂ) := by
+    SExpr.evalF de (F + 4) c' FormalRV.Audit.Shared.FullState.swapBody =
+      (FormalRV.Audit.Shared.FullState.swapRegSN z aB aS yB yS n : ℂ) := by
   have v := fun (s : String) (x : Nat) (h : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var de fu c' s x h
   have gA := fun fu ↦ getRegS_value de hbit hget fu c' _ _ _ _
@@ -260,7 +261,7 @@ theorem swapBody_value (de : DefEnv)
 theorem swapE_value (F : Nat) (c : Ctx) (v : String → Nat) (a : Nat → ℂ) (z : Nat) :
     SExpr.evalF gDefs (F + 5)
       ((ampCtx (HoareSwapContracts.context c v) a).withVar "z" (z : ℂ)) swapE =
-      (GEFullStatePilot.swapRegSN z (v "aBase") (v "aStride") (v "yBase") (v "yStride")
+      (FullState.swapRegSN z (v "aBase") (v "aStride") (v "yBase") (v "yStride")
         (v "bits") : ℂ) := by
   rw [swapE, evalF_app_any gDefs (F + 4) _ "swapRegS" "swapRegS" _ _ swapRegS_lookup]
   apply swapBody_value gDefs bit_lookup getRegS_lookup xorRegS_lookup <;>
@@ -295,7 +296,7 @@ theorem block (F : Nat) (c : Ctx) (v : String → Nat) :
       (HoareSwapContracts.command v) := by
   apply block_of_pairAction swapRow gDefs (F + 5) (v "dim")
     (HoareSwapContracts.context c v) _ (.var "z") swapE id
-    (fun z ↦ GEFullStatePilot.swapRegSN z (v "aBase") (v "aStride") (v "yBase")
+    (fun z ↦ FormalRV.Audit.Shared.FullState.swapRegSN z (v "aBase") (v "aStride") (v "yBase")
       (v "yStride") (v "bits")) row_binders row_assumes row_ensures
     (by simp [HoareSwapContracts.context, Ctx.lookupVar]) (z_value F c v) (swapE_value F c v)
   intro a hreq
@@ -320,7 +321,7 @@ theorem row_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (C : BaseCom (v 
     (h : Geometry (forward v))
     (hrow : Block swapRow gDefs (F + 5) (HoareSwapContracts.context c v) (v "dim") C) :
     PairAction C id (fun w ↦ word (v "dim")
-      (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride") (v "yBase") (v "yStride")
+      (FullState.swapRegSN w (v "aBase") (v "aStride") (v "yBase") (v "yStride")
         (v "bits"))) := by
   apply pairAction_of_block swapRow gDefs (F + 5) (v "dim")
     (HoareSwapContracts.context c v) C (.var "z") swapE id _ row_binders row_assumes
@@ -334,20 +335,20 @@ theorem row_pairAction (F : Nat) (c : Ctx) (v : String → Nat) (C : BaseCom (v 
 
 /-- A word action read from a full-register row gives a cell triple. -/
 theorem triple_of_pairAction {dim : Nat} (C : BaseCom dim) (T : Nat → Nat)
-    (hC : GEWordContract.PairAction C id (fun w ↦ GEWordContract.word dim (T w)))
+    (hC : WordContract.PairAction C id (fun w ↦ FormalRV.Audit.Shared.WordContract.word dim (T w)))
     (L M : List (Nat × Bool)) (hL : ∀ p ∈ L, p.1 < dim) (hM : ∀ p ∈ M, p.1 < dim)
     (hT : ∀ f : Nat → Bool, (∀ p ∈ L, f p.1 = p.2) →
       ∀ p ∈ M, (T (bitWord f dim)).testBit p.1 = p.2) :
     Triple (satCells dim L) C (satCells dim M) := by
   apply triple_of_basis_support C L M hL
   intro f hf
-  have hw : f_to_vec dim f = GEWordContract.word dim (bitWord f dim) := by
-    unfold GEWordContract.word
+  have hw : f_to_vec dim f = FormalRV.Audit.Shared.WordContract.word dim (bitWord f dim) := by
+    unfold FormalRV.Audit.Shared.WordContract.word
     exact f_to_vec_congr dim _ _ (fun q hq ↦ (testBit_bitWord f dim q hq).symm)
-  have hp : c_eval C (GEWordContract.word dim (bitWord f dim) *
-      (GEWordContract.word dim (bitWord f dim))ᴴ) =
-      GEWordContract.word dim (T (bitWord f dim)) *
-        (GEWordContract.word dim (T (bitWord f dim)))ᴴ :=
+  have hp : c_eval C (FormalRV.Audit.Shared.WordContract.word dim (bitWord f dim) *
+      (FormalRV.Audit.Shared.WordContract.word dim (bitWord f dim))ᴴ) =
+      FormalRV.Audit.Shared.WordContract.word dim (T (bitWord f dim)) *
+        (FormalRV.Audit.Shared.WordContract.word dim (T (bitWord f dim)))ᴴ :=
     hC _ _ (bitWord_lt _ _) (bitWord_lt _ _)
   change satCells dim M (c_eval C (f_to_vec dim f * (f_to_vec dim f)ᴴ))
   rw [hw, hp]
@@ -358,36 +359,36 @@ def swapAvoid (v : String → Nat) (q : Nat) : Prop :=
     (∀ i < v "bits", q ≠ v "yBase" + v "yStride" * i)
 
 theorem swap_testBit (v : String → Nat) (h : Geometry (forward v)) (w : Nat) :
-    (∀ i < v "bits", (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride") (v "yBase")
+    (∀ i < v "bits", (FullState.swapRegSN w (v "aBase") (v "aStride") (v "yBase")
       (v "yStride") (v "bits")).testBit (v "aBase" + v "aStride" * i) =
         w.testBit (v "yBase" + v "yStride" * i)) ∧
-    (∀ i < v "bits", (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride") (v "yBase")
+    (∀ i < v "bits", (FullState.swapRegSN w (v "aBase") (v "aStride") (v "yBase")
       (v "yStride") (v "bits")).testBit (v "yBase" + v "yStride" * i) =
         w.testBit (v "aBase" + v "aStride" * i)) ∧
-    (∀ q, swapAvoid v q → (GEFullStatePilot.swapRegSN w (v "aBase") (v "aStride")
+    (∀ q, swapAvoid v q → (FormalRV.Audit.Shared.FullState.swapRegSN w (v "aBase") (v "aStride")
       (v "yBase") (v "yStride") (v "bits")).testBit q = w.testBit q) := by
   have haS : 0 < v "aStride" := h.control_stride
   have hyS : 0 < v "yStride" := h.target_stride
   have hsep : ∀ i j, i < v "bits" → j < v "bits" →
       v "aBase" + v "aStride" * i ≠ v "yBase" + v "yStride" * j := h.separated
-  unfold GEFullStatePilot.swapRegSN
+  unfold FormalRV.Audit.Shared.FullState.swapRegSN
   refine ⟨?_, ?_, ?_⟩
   · intro i hi
-    rw [GEWordContract.xorRegSN_off hyS (fun j hj he ↦ hsep i j hi hj he),
-      GEWordContract.xorRegSN_at haS hi, GEWordContract.testBit_natXor,
-      GEWordContract.testBit_getRegSN, GEWordContract.testBit_getRegSN,
+    rw [FormalRV.Audit.Shared.WordContract.xorRegSN_off hyS (fun j hj he ↦ hsep i j hi hj he),
+      WordContract.xorRegSN_at haS hi, FormalRV.Audit.Shared.WordContract.testBit_natXor,
+      WordContract.testBit_getRegSN, FormalRV.Audit.Shared.WordContract.testBit_getRegSN,
       decide_eq_true hi, Bool.true_and, Bool.true_and]
     cases w.testBit (v "aBase" + v "aStride" * i) <;>
       cases w.testBit (v "yBase" + v "yStride" * i) <;> rfl
   · intro i hi
-    rw [GEWordContract.xorRegSN_at hyS hi,
-      GEWordContract.xorRegSN_off haS (fun j hj he ↦ hsep j i hj hi he.symm),
-      GEWordContract.testBit_natXor, GEWordContract.testBit_getRegSN,
-      GEWordContract.testBit_getRegSN, decide_eq_true hi, Bool.true_and, Bool.true_and]
+    rw [FormalRV.Audit.Shared.WordContract.xorRegSN_at hyS hi,
+      FormalRV.Audit.Shared.WordContract.xorRegSN_off haS (fun j hj he ↦ hsep j i hj hi he.symm),
+      WordContract.testBit_natXor, FormalRV.Audit.Shared.WordContract.testBit_getRegSN,
+      WordContract.testBit_getRegSN, decide_eq_true hi, Bool.true_and, Bool.true_and]
     cases w.testBit (v "aBase" + v "aStride" * i) <;>
       cases w.testBit (v "yBase" + v "yStride" * i) <;> rfl
   · intro q hq
-    rw [GEWordContract.xorRegSN_off hyS hq.2, GEWordContract.xorRegSN_off haS hq.1]
+    rw [WordContract.xorRegSN_off hyS hq.2, WordContract.xorRegSN_off haS hq.1]
 
 theorem swap_frame (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (forward v))
     (C : BaseCom (v "dim"))
@@ -418,12 +419,12 @@ theorem swap_frame (F : Nat) (c : Ctx) (v : String → Nat) (h : Geometry (forwa
   · rcases List.mem_append.mp hp with hp | hp
     · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
       have hi : i < v "bits" := List.mem_range.mp hi
-      change (GEFullStatePilot.swapRegSN _ _ _ _ _ _).testBit (v "aBase" + v "aStride" * i) =
+      change (FullState.swapRegSN _ _ _ _ _ _).testBit (v "aBase" + v "aStride" * i) =
         b.testBit i
       rw [hs.1 i hi, hbit (v "yBase" + v "yStride" * i) (h.target_fit i hi), hy i hi]
     · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
       have hi : i < v "bits" := List.mem_range.mp hi
-      change (GEFullStatePilot.swapRegSN _ _ _ _ _ _).testBit (v "yBase" + v "yStride" * i) =
+      change (FullState.swapRegSN _ _ _ _ _ _).testBit (v "yBase" + v "yStride" * i) =
         r.testBit i
       rw [hs.2.1 i hi, hbit (v "aBase" + v "aStride" * i) (h.control_fit i hi), ha i hi]
   · rw [hs.2.2 p.1 (hRa p hp), hbit _ (hR p hp)]

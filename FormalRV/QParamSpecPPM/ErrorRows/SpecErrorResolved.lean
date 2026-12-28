@@ -13,10 +13,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SpecErrorResolved
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open ApproximateSpec
 open SpecErrorEmission
 open scoped Matrix.Norms.L2Operator

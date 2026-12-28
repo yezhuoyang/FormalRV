@@ -18,13 +18,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.SemiCoset
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Audit.Shared
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
-open GEWordContract (word outer_label_word setRegN getRegN testBit_setRegN testBit_getRegN
-  forgetRest_sum')
-open GEFullStatePilot (hadS)
+open FormalRV.Audit.Shared.WordContract (word outer_label_word setRegN getRegN testBit_setRegN
+  testBit_getRegN forgetRest_sum')
+open FormalRV.Audit.Shared.FullState (hadS)
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm loopRecs mem_loopRecs)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Audit.Shared.ConstCarry
@@ -270,7 +271,7 @@ theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
       refine Finset.sum_congr rfl (fun a _ ↦ Finset.sum_congr rfl (fun b _ ↦ ?_))
       rw [cLab_step F (by omega) a, cLab_step G (by omega) b]
     simp only [c_eval_smul, c_eval_finset_sum,
-      FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, forgetRest_sum']
+      FormalRV.QParamSpec.Meaning.forgetRest_smul, forgetRest_sum']
     rw [Finset.sum_congr rfl (fun j hj ↦ Finset.sum_congr rfl (fun j' hj' ↦
       hpair j (Finset.mem_range.mp hj) j' (Finset.mem_range.mp hj')))]
     simp only [sum_range_two_pow_succ]
@@ -284,7 +285,7 @@ theorem coset_pair {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
 
 /-- The coset superposition of the word `z` on the band `[zB, zB + nL)`: its value `x` becomes
 `x + j·N` for every `j < 2^cm`, each with amplitude `2^(−cm/2)`. -/
-noncomputable def cosetOut (dim zB nL cm N z : Nat) : GEWordContract.Vec dim :=
+noncomputable def cosetOut (dim zB nL cm N z : Nat) : FormalRV.Audit.Shared.WordContract.Vec dim :=
   hadS cm • ∑ j ∈ Finset.range (2 ^ cm), word dim (setRegN z zB nL (getRegN z zB nL + j * N))
 
 theorem zWord_testBit (z zB nL : Nat) : zWord zB nL z.testBit = getRegN z zB nL := by
@@ -331,7 +332,7 @@ theorem coset_word {m : Nat} (Ly : CosetLay dim zB cB nL ctl cb m) (hN : 0 < N)
     (by rw [zWord_testBit]; exact hzu') m le_rfl rs hrs hrsZ hR hzr hzr']
   unfold cosetOut
   rw [Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul,
-    GEFullStatePilot.hadS_mul_star, Matrix.conjTranspose_sum, Matrix.sum_mul]
+    FormalRV.Audit.Shared.FullState.hadS_mul_star, Matrix.conjTranspose_sum, Matrix.sum_mul]
   congr 1
   refine Finset.sum_congr rfl (fun j _ ↦ ?_)
   rw [Matrix.mul_sum]

@@ -42,7 +42,7 @@ theorem identity_iff (fs : List Formal) (args : List IdxExpr) :
               unfold IdentityBinding at tail
               cases arg <;>
                 simp only [identity, IdentityBinding, List.forall₂_cons, Bool.and_eq_true,
-                  beq_iff_eq, FormalRV.Symbolic.NExpr.var.injEq, reduceCtorEq, false_and,
+                  beq_iff_eq, FormalRV.Core.Symbolic.NExpr.var.injEq, reduceCtorEq, false_and,
                   Bool.false_eq_true]
               simpa only [eq_comm] using and_congr Iff.rfl tail
 

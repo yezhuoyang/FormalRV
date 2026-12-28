@@ -24,10 +24,9 @@ open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.DJ
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file -/
@@ -241,7 +240,7 @@ The record base must sit strictly above the data band. At `rb = n` the first rec
 `|−⟩` wire. Here `rb = n + 1`, which is the tightest value that works, and it is forced by the
 corpus header `program dj[q: n + 1, c: n]` rather than chosen. -/
 
-open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Core.BaseCom Matrix in
 /-- **The whole corpus channel, at abstract `dim`, `n`, `a`.**  On `|0…0⟩` the program
     leaves a `|−⟩` on the target with the secret written on the record band.
 
@@ -287,7 +286,7 @@ private theorem pmMat_pad_eq_minusProj (dim cw : Nat) :
   rw [minusProj_eq_pad]
   simp [pmMat]
 
-open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Core.BaseCom Matrix in
 /-- **The Deutsch–Jozsa program meets its corpus spec**, ∀ `dim`, ∀ `n`, ∀ secret `a`.
 
 Every ingredient is borrowed: `djC_channel` for the state, `minusProj_minusAt` for the `|−⟩`
@@ -420,12 +419,12 @@ theorem djC_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (env : VarEnv)
     (hNc : SExpr.evalF de F c (SExpr.var "n") = ((djN env : Nat) : ℂ))
     (hRec : c.recBase = djN env + 1) :
     (Band.range Space.c (SExpr.lit 0) (SExpr.var "n")).wires de F c
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (djN env + 1) (djN env) := by
-  simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec, beq_self_eq_true,
+      = FormalRV.QParamSpec.Bridge.recWires (djN env + 1) (djN env) := by
+  simp only [Band.wires, FormalRV.QParamSpec.Bridge.recWires, hRec, beq_self_eq_true,
     ite_eq_left, valN_toN hNc, valN_toN (evalF_lit_any de F c 0)]
   simp
 
-open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Core.BaseCom Matrix in
 /-- **The Deutsch–Jozsa program's record band reads the secret with probability 1**, ∀ `dim`,
     ∀ `n`, ∀ secret `a` — the corpus block's `outcomes` line, as the parsed obligation. -/
 theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv)
@@ -449,9 +448,9 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
     simp [bandAssign, Nat.not_lt.mpr (show n ≤ n + 1 + i by omega), hi]
   -- (3)+(4): the band one-sidedly supports the final state, wire by wire
   have hsupp : bandProj dim
-      (FormalRV.QParamSpec.QParamSpec.Bridge.recWires (n + 1) n)
+      (FormalRV.QParamSpec.Bridge.recWires (n + 1) n)
       (fun j => Nat.testBit (djA env) j) * ρ = ρ := by
-    refine FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support ρ (n + 1) n _
+    refine FormalRV.QParamSpec.Bridge.bandProj_recWires_support ρ (n + 1) n _
       (fun i hi => ?_)
     rw [← hbit i hi, hρ, ← Matrix.mul_assoc,
       proj_minusAt_eq dim (n + 1 + i) n (by omega) (by omega) g]
@@ -468,7 +467,7 @@ theorem djC_outcomes (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (env : VarEnv
     bandReadsProb_of_support dim _ _ ρ hsupp, hρ, trace_minusAt dim n (by omega) g]
   simp [CmpOp.relR, SExpr.evalF]
 
-open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Framework.BaseCom Matrix in
+open FormalRV.Examples.DJ.Spec FormalRV.QParamSpec.Basis FormalRV.Core.BaseCom Matrix in
 /-- **Anti-vacuity for the born column**, at `n = 1`, `a = 1`, `dim = 3`, with the lowering
     supplied rather than assumed.  The witness uses `a = 1`, because at `a = 0` the record band
     reads all zeros and `Pr[…] = 1` would hold of a program that never ran the oracle. -/

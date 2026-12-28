@@ -17,7 +17,7 @@ outer splits (`progDenote_stateOver`), how outcome traces thread through sequent
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Iterated ancilla splits, cast-free. -/

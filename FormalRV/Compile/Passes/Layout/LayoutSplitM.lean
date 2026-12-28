@@ -18,8 +18,8 @@ namespace FormalRV.Compile.Passes.LayoutM
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Symbolic (NExpr Poly)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (NExpr Poly)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase
   toffPorts toffRecords toffVLeaves toffV leavesV)
 open FormalRV.Compile.Passes.QecSemantics (Env surgeryBlock)

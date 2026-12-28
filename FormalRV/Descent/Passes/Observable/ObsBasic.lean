@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework
+open FormalRV.Core
 open Matrix
 open scoped ComplexOrder
 

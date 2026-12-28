@@ -25,20 +25,21 @@ reading loses only three conjuncts (`0 < gInv`, `gInv < N`, `N < 2^W`), which th
 uses. With those three it is exact: `rw_requires_of_req` proves the parsed `requires` from the
 numbers alone. A regression fixture states its point in these numbers. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE tableArgsAt modularTableClauseAt)
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorN factorExpr factor_value
-  factorFields primeClause periodClause)
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.HoareTableRequires (tableArgsNE entryExpr modularTableClauseNE
+  tableArgsAt modularTableClauseAt)
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires (factorN primeClause periodClause)
+open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorExpr factor_value factorFields)
 
-open GEFullStatePilot (newDefs newTop new_ceilDiv_lookup new_pieceCount_lookup new_regWidth_lookup
-  new_outWidth_lookup)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop new_ceilDiv_lookup
+  new_pieceCount_lookup new_regWidth_lookup new_outWidth_lookup)
 
 /-! ### The table clauses -/
 
@@ -482,11 +483,11 @@ theorem rw_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
         (valN_sub _ _ _ _ _ _ _ hpc (evalF_lit_any _ _ _ _) hp1) (x _ "gSep")) (x _ "cm"))
         (evalF_lit_any _ _ _ _))) (x _ "N") h)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.clause_of_table
-#verify_clean GERunway.clause_of_phase
-#verify_clean GERunway.clause_of_period_guard
-#verify_clean GERunway.fields_of_factorization
-#verify_clean GERunway.fields_of_factorizationO
-#verify_clean GERunway.rw_requires_of_req
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.clause_of_table
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.clause_of_phase
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.clause_of_period_guard
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.fields_of_factorization
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.fields_of_factorizationO
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_requires_of_req

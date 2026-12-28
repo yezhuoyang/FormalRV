@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.CliffordRunContraction
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.ResourceContraction
 open FormalRV.QParamSpecPPM.PrimitiveRotation FormalRV.QParamSpecPPM.PrimitiveRunAllocation

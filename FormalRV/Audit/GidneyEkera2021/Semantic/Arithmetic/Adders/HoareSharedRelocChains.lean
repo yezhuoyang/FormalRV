@@ -23,26 +23,26 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.SharedRelocChains
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.Framework.Boolean (majority)
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
+open FormalRV.Core.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets relocMajChain_lower
   relocUmaChainRev_lower)
-open FormalRV.Audit.GidneyEkera2021.SharedLeafRows
+open FormalRV.Audit.SharedGadgets.SharedLeafRows
 
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
-open FormalRV.Audit.CainXu2026.SemanticProof (boolN bitN_eq_boolN bitWord_eq_foldl)
-open FormalRV.Audit.CainXu2026.QclaTreeWords (bitBody)
-open FormalRV.Audit.CainXu2026.RelocWords
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout RCtx accBand addBand carryBand inWriter
+open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves FormalRV.Audit.SharedGadgets.SharedArithLeaves
+open FormalRV.Audit.SharedGadgets.SemanticProof (boolN bitN_eq_boolN bitWord_eq_foldl)
+open FormalRV.Audit.SharedGadgets.QclaTreeWords (bitBody)
+open FormalRV.Audit.SharedGadgets.RelocWords
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout RCtx accBand addBand carryBand inWriter
   midWriter majRequires mWin gIn_cuccaro_MAJ majGate_gIn majGate_wellTyped testBit_bitN_zero)
-open FormalRV.Audit.CainXu2026.RelocUmaRow (outWriter gIn_cuccaro_UMA umaGate_gIn
+open FormalRV.Audit.SharedGadgets.RelocUmaRow (outWriter gIn_cuccaro_UMA umaGate_gIn
   umaGate_wellTyped umaGate_local encReloc_off not_mWin)
 
 /-! ## §1 The cells' specifications, and the cells' actions from their rows -/
@@ -163,7 +163,7 @@ theorem ge_middle_value (F : Nat) (c : Ctx) (Ne Xe Ye : SExpr) (n x y : Nat)
     (valN_var _ _ _ _ _ rfl) (fun j _ => ?_)) ?_
   · refine evalF_mul_nat _ _ _ _ _ _ _ ?_
       (valN_pow _ _ _ _ _ 2 j (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ rfl))
-    rw [← FormalRV.Audit.CainXu2026.SemanticProof.boolN_xor, ← bitN_eq_boolN]
+    rw [← FormalRV.Audit.SharedGadgets.SemanticProof.boolN_xor, ← bitN_eq_boolN]
     refine valN_xor _ _ _ _ _ _ _ ?_ ?_
     · exact ge_carry_value (F + 1) _ _ _ _ (j + 1) x y
         (evalF_add_nat _ _ _ _ _ j 1 (valN_var _ _ _ _ _ rfl) (evalF_lit_any _ _ _ _))

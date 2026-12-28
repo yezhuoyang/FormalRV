@@ -53,12 +53,12 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.Gidney2025.Compilation
 
 open HoareDlogTables (Tables)
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
@@ -232,7 +232,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : g25Noise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh g25Row_defs locNames ∧

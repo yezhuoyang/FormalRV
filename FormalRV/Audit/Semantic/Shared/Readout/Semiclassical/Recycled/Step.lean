@@ -22,15 +22,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GERunway (ixSet)
-open GEFullStatePilot (hadS)
-open GEWordContract (Vec word PairAction MargAction Cells SetFrame setProj setProj_word clrN setRegN
-  forgetRest_sum')
-open GEWordContract (PairAction.on_sum MargAction.on_sum)
+open FormalRV.Audit.Shared.Runway (ixSet)
+open FormalRV.Audit.Shared.FullState (hadS)
+open FormalRV.Audit.Shared.WordContract (Vec word PairAction MargAction Cells SetFrame setProj
+  setProj_word clrN setRegN forgetRest_sum')
+open FormalRV.Audit.Shared.WordContract.PairAction (on_sum)
+open FormalRV.Audit.Shared.WordContract.MargAction (on_sum)
 open Matrix
 open scoped ComplexOrder
 

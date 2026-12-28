@@ -13,7 +13,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
 

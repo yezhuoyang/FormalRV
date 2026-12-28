@@ -14,16 +14,16 @@ set_option autoImplicit false
 
 /-! ### `gLaRwAtLoaded`: requires, lowering, parsed call, row action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the requires, as stated, over the values -/
@@ -74,4 +74,4 @@ theorem lw_lay {dim W bits g L sb tg az eb ew k ctrl cb wE wM : Nat}
 
 #verify_clean lw_lay
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

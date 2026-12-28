@@ -18,19 +18,20 @@ set_option autoImplicit false
 
 /-! ### `ge2021Unlookup`: the row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr
-  holds_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr holds_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs posOf tripOff ppSpecBody
-  ge_ppSpec_lookup)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs ge_ppSpec_lookup)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff ppSpecBody)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (ge_bit_lookup)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.WordContract FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### The table defines, read through the source's own evaluation lemmas -/
@@ -71,39 +72,39 @@ theorem unl_closed : DefClosedOn geDefs unlNames := by
   simp only [unlNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl
   · rw [ge_halfLo_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
   · rw [ge_halfHi_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
   · rw [ge_word_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geWordBody, unlNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geWordBody, unlNames]
   · rw [ge_coeff_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geCoeffBody, unlNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geCoeffBody, unlNames]
   · rw [ge_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, unlNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, unlNames]
   · rw [ge_ppSpec_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, ppSpecBody, unlNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, ppSpecBody, unlNames]
 
 theorem unl_transfer (F : Nat) (cc : Ctx) (e : SExpr)
-    (he : ∀ nm ∈ FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ unlNames) :
+    (he : ∀ nm ∈ FormalRV.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ unlNames) :
     SExpr.evalF newDefs F cc e = SExpr.evalF geDefs F cc e :=
   (evalF_defEnv_congr geDefs newDefs unlNames unl_agree unl_closed F e he cc).symm
 
 /-- `halfLo` at any argument expression that calls no define -/
 theorem halfLo_newA (F : Nat) (cc : Ctx) (A : SExpr) {w : Nat}
-    (hs : FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A =
+    (hs : FormalRV.QParamSpec.DefCongr.SExpr.appsOf A =
       [])
     (hA : SExpr.evalF geDefs F cc A = (w : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc (.app "halfLo" [A]) = ((w / 2 : Nat) : ℂ) := by
-  rw [unl_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, hs,
+  rw [unl_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, hs,
     unlNames])]
   exact FormalRV.Audit.GidneyEkera2021.ResourceProof.halfLo_value F cc _ w hA
 
 theorem halfHi_newA (F : Nat) (cc : Ctx) (A : SExpr) {w : Nat}
-    (hs : FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A =
+    (hs : FormalRV.QParamSpec.DefCongr.SExpr.appsOf A =
       [])
     (hA : SExpr.evalF geDefs F cc A = (w : ℂ)) :
     SExpr.evalF newDefs (F + 1) cc (.app "halfHi" [A]) = ((w - w / 2 : Nat) : ℂ) := by
-  rw [unl_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, hs,
+  rw [unl_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, hs,
     unlNames])]
   exact FormalRV.Audit.GidneyEkera2021.ResourceProof.halfHi_value F cc _ w hA
 
@@ -179,8 +180,8 @@ theorem tbar_decode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat
   have hb := tbar_bounds hW hA F i
   have hg := h i (by rw [hb.1]; exact hi) lo (by rw [hb.2]; exact hlo)
   have hg' := (holds_defEnv_congr geDefs newDefs unlNames unl_agree unl_closed (F + 4) _
-    (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SProp'.appsOf,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, hA.1, hO.1, unlNames]) _).mpr hg
+    (by simp [FormalRV.QParamSpec.DefCongr.SProp'.appsOf,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, hA.1, hO.1, unlNames]) _).mpr hg
   obtain ⟨h1, h2, h3, h4, ho⟩ := tbar_ctx (i := i) (lo := lo) hW hA hO F
   exact FormalRV.Audit.GidneyEkera2021.HoarePhaseTableSource.word_eq_of_source_equality F _ _
     A O (.var "i") (.var "lo") _ w tv i lo T tb ho h1 h2 h3 h4
@@ -198,8 +199,8 @@ theorem tbar_encode (F : Nat) (c : Ctx) {A O : SExpr} {W w tv : Nat} {T tb : Nat
   rw [hb.1] at hi
   rw [hb.2] at hlo
   refine (holds_defEnv_congr geDefs newDefs unlNames unl_agree unl_closed (F + 4) _
-    (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SProp'.appsOf,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, hA.1, hO.1, unlNames]) _).mp ?_
+    (by simp [FormalRV.QParamSpec.DefCongr.SProp'.appsOf,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, hA.1, hO.1, unlNames]) _).mp ?_
   obtain ⟨h1, h2, h3, h4, ho⟩ := tbar_ctx (i := i) (lo := lo) hW hA hO F
   have hidx : SExpr.evalF geDefs (F + 4) ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ))
       (.idx "Tbar" (((O.mul ((SExpr.var "W").mul ((SExpr.lit 2).pow
@@ -473,4 +474,4 @@ theorem unl_rowAction (F dim W pb ps sl ss w ab pl ph tv cb : Nat) (T : Nat → 
 #verify_clean unl_blockA
 #verify_clean unl_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

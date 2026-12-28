@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.RzTruncationPacket
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.ScopedProgramComposition FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RzDictionary (dropRz_error_at rz_channel_lipschitz_at)

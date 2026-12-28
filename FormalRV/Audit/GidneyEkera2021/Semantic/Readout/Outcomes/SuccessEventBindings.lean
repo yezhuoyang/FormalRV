@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.SuccessEventBindings
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq)

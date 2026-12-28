@@ -16,10 +16,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
-open FormalRV.Symbolic (ScalarEnv NExpr)
+open FormalRV.Core.Symbolic (ScalarEnv NExpr)
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.Compile.Passes.Select

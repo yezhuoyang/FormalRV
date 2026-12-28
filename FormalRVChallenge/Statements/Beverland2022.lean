@@ -16,13 +16,13 @@ section
 
 open FormalRV.Audit.Beverland2022.Semantic FormalRV.Audit.Beverland2022 FormalRV.Audit
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract (word)
+open FormalRV.Audit.Shared.WordContract (word)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open Matrix
 

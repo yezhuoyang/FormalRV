@@ -39,7 +39,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM
 open FormalRV.QParamPPM.MeasureResetCore (SuppAt suppAt_add suppAt_proj_other)
@@ -144,7 +144,7 @@ theorem keeps_of_basis {U : Square dim} {w : Nat} (hw : w < dim)
     (h : ∀ f, U * f_to_vec dim f = φ f • f_to_vec dim (π f)) (hπ : ∀ f, π f w = f w) :
     Keeps U w := by
   intro b
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
   rw [Matrix.mul_assoc, Matrix.mul_assoc, f_to_vec_proj dim w hw b g, Matrix.mul_smul, h g,
     Matrix.mul_smul, f_to_vec_proj dim w hw b (π g), hπ g, smul_smul, smul_smul, mul_comm]
 
@@ -403,7 +403,7 @@ theorem eqProj_f_to_vec {t a : Nat} (ht : t < dim) (ha : a < dim) (g : Nat → B
 theorem eqProj_CNOT_proj {t a : Nat} (ht : t < dim) (ha : a < dim) (hta : t ≠ a) :
     eqProj t a * uc_eval (BaseUCom.CNOT a t : BaseUCom dim) * BaseUCom.proj t dim false =
       uc_eval (BaseUCom.CNOT a t : BaseUCom dim) * BaseUCom.proj t dim false := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
   simp only [Matrix.mul_assoc]
   rw [f_to_vec_proj dim t ht false g, Matrix.mul_smul, Matrix.mul_smul,
     f_to_vec_CNOT_proved dim a t g ha ht (Ne.symm hta), eqProj_f_to_vec ht ha, smul_smul]
@@ -415,7 +415,7 @@ theorem eqProj_CNOT_proj {t a : Nat} (ht : t < dim) (ha : a < dim) (hta : t ≠ 
 theorem proj_CNOT_eqProj {t a : Nat} (ht : t < dim) (ha : a < dim) (hta : t ≠ a) :
     BaseUCom.proj t dim false * uc_eval (BaseUCom.CNOT a t : BaseUCom dim) * eqProj t a =
       uc_eval (BaseUCom.CNOT a t : BaseUCom dim) * eqProj t a := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun g ↦ ?_)
   simp only [Matrix.mul_assoc]
   rw [eqProj_f_to_vec ht ha, Matrix.mul_smul, Matrix.mul_smul,
     f_to_vec_CNOT_proved dim a t g ha ht (Ne.symm hta), f_to_vec_proj dim t ht false, smul_smul]
@@ -1113,11 +1113,11 @@ macro "side_tac" : tactic => `(tactic| first
 syntax "ev_simp" (" [" Lean.Parser.Tactic.simpArg,* "]")? (Lean.Parser.Tactic.location)? : tactic
 macro_rules
   | `(tactic| ev_simp [$ts,*] $[$loc]?) => `(tactic| (try simp only [nexpr_eval, nexpr_env,
-      FormalRV.Symbolic.ScalarEnv.get_cons, List.zipWith, List.zip, List.map, List.cons_append,
+      FormalRV.Core.Symbolic.ScalarEnv.get_cons, List.zipWith, List.zip, List.map, List.cons_append,
       List.nil_append, ↓reduceIte, eq_self_iff_true, String.reduceEq, String.reduceBEq,
       GPred.eval, bne_iff_ne, beq_iff_eq, ne_eq, not_not, $ts,*] $[$loc]?))
   | `(tactic| ev_simp $[$loc]?) => `(tactic| (try simp only [nexpr_eval, nexpr_env,
-      FormalRV.Symbolic.ScalarEnv.get_cons, List.zipWith, List.zip, List.map, List.cons_append,
+      FormalRV.Core.Symbolic.ScalarEnv.get_cons, List.zipWith, List.zip, List.map, List.cons_append,
       List.nil_append, ↓reduceIte, eq_self_iff_true, String.reduceEq, String.reduceBEq,
       GPred.eval, bne_iff_ne, beq_iff_eq, ne_eq, not_not] $[$loc]?))
 

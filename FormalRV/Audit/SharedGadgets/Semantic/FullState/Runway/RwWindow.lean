@@ -16,13 +16,13 @@ set_option autoImplicit false
 `geCopyFoldedWindow` reads window `k` of the folded register at `R` in the full state; the source
 define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 theorem bitN_congr {x y i j : Nat} (h : x.testBit i = y.testBit j) : bitN x i = bitN y j := by
   unfold bitN; rw [h]
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

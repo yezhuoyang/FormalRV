@@ -14,14 +14,14 @@ are reused, with no circuit hypothesis.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpOutput
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
 open HoareModExpInput
 open ProgramProof (cxDefs)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateSource (postLow postHigh)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (stateN state_bound)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters (familyKet)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateSource (postLow postHigh)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (stateN state_bound)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters (familyKet)
 
 private def definitions : List String :=
   ["geModState", "geModStep", "geMulP", "geMulW", "gePassSum"]

@@ -12,15 +12,15 @@ so a trace-one output reads a recoverable outcome with probability at least `1 �
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome (recoverable_ge_of_ehProb)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom)
+open FormalRV.Audit.SharedGadgets.HoareIdealOutcome (recoverable_ge_of_ehProb)
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqftCom)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 
 /-- **The ideal runway state's inverse QFT reads a recoverable outcome with probability at
@@ -47,6 +47,6 @@ theorem rw_ideal_iqft_recoverable_ge (activeHigh : Bool)
       pBase wBase EW we nm g ℓ m d bg hg hN hd hP hguard hsep hbefore hfit hcap hwe hna hmod
       hsize hℓ ⟨v, Finset.mem_range.mp hv⟩)) htr
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_ideal_iqft_recoverable_ge
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_ideal_iqft_recoverable_ge

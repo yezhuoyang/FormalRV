@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM elab_seq)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open FormalRV.QParam.Ex1W (hBandComW)

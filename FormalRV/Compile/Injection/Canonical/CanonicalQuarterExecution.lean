@@ -15,8 +15,8 @@ evaluation to `ExternalQuarterExecution.run` on the resolved operators.
 
 namespace FormalRV.Compile.CanonicalQuarterExecution
 
-open FormalRV.QParamPPM FormalRV.Framework Instrument
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.Core Instrument
+open FormalRV.QParam.GateLang
 open CanonicalSourceExecution ObservedPreparationExecution
 
 theorem ancilla_word (dataCapacity width : Nat) (ctx : Context) (a : GExpr)

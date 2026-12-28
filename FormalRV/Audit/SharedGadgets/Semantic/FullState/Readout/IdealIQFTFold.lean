@@ -5,7 +5,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTRead
 /-!
 # The ideal IQFT as a fold of read rows
 
-This module proves, in namespace `CxIQFT`, that chaining IQFT read rows builds the Fourier transform
+This module proves, in namespace `IQFT`, that chaining IQFT read rows builds the Fourier transform
 of a register one window at a time, from the rows alone. Each read's row says only that it maps the
 word `u` to `iqrOut u`; the step is the phase identity `ladder_phase`, built from the bit-reversal
 split `revN_add` and the phase rescaling `ph_scale`. `ladder_fold` shows that a ladder of read rows
@@ -23,14 +23,14 @@ this from the rows alone. The step is the phase identity `ladder_phase`: bit rev
 concatenation splits (`revN_add`), and a phase over `2^(m+k)` of a multiple of `2^k` is a phase
 over `2^m` (`ph_scale`). -/
 
-namespace CxIQFT
+namespace FormalRV.Audit.SharedGadgets.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqrFloor iqrDepth)
-open GEWordContract
+open FormalRV.QParamSpec.QftInv
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqrFloor iqrDepth)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### Bit reversal and phases -/
@@ -282,4 +282,4 @@ theorem iqft_fold {dim E w K M : Nat} (C : Nat → BaseCom dim) (hw : 0 < w) (hK
 #verify_clean iqft_combine
 #verify_clean iqft_fold
 
-end CxIQFT
+end FormalRV.Audit.SharedGadgets.IQFT

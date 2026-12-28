@@ -18,6 +18,7 @@ two disagree. The controls show that every column reads the program (`cycles_rea
 
 namespace FormalRV.QEC.Kernel.Resource
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

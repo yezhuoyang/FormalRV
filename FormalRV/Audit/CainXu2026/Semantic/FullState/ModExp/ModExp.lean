@@ -23,31 +23,34 @@ GE2021's `gModExpIdealLoaded` with the runway adder's ancilla band clear on ever
 exponent register read through `eBase`. Its row is GE2021's `me_chainV` at the precomposition
 `v = clear anzBase`, each multiplication entering through `mulx_rowAction`. -/
 
-namespace CxME
+namespace FormalRV.Audit.CainXu2026.ModExp
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
-open GEFullStatePilot (MEGeom me_lay me_mulGeom lwS laM maPreN maClrN mulQN meStN meQN mePreEc
-  meQEc meHI meBindsC mePreEc_valueD meHI_valueCD maNZ_valueD maW_value me_chainV me_adm
-  me_step me_fI me_fO maO_value maO_reads UNLTable readsAt_add tbar_decode tbar_encode meBuild
-  bandFrame_setRegN BandFrame BandFrame.comp)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (MEGeom me_lay me_mulGeom lwS laM maPreN maClrN mulQN
+  meStN meQN mePreEc meQEc meHI meBindsC maW_value me_chainV me_adm me_step me_fI me_fO maO_value
+  maO_reads UNLTable readsAt_add meBuild bandFrame_setRegN BandFrame)
+open FormalRV.Audit.GidneyEkera2021.FullState (mePreEc_valueD meHI_valueCD maNZ_valueD tbar_decode
+  tbar_encode)
+open FormalRV.Audit.SharedGadgets.FullState.BandFrame (comp)
 open FormalRV.Audit.CainXu2026.CxFullLeaves
   (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
-open CxLW (cx_lwBuild)
+open FormalRV.Audit.CainXu2026.LookupAddLoaded (cx_lwBuild)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
-open CxLA (anzE anzBinds anzE_value)
-open CxMA (MaFacts cxStrN cxStr_eq cx_setReg_lookup)
-open CxMul (mulxBinds)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (stepN stateN mulPN mulWN)
-open GEFullStatePilot (maClrEc_valueD maClrEc maNZE new_getReg_lookup new_setReg_lookup
-  meStEc meNRE lwWE meSN)
+open FormalRV.Audit.CainXu2026.LookupAdd (anzE anzBinds anzE_value)
+open FormalRV.Audit.CainXu2026.MultiplyAdd (MaFacts cxStrN cxStr_eq cx_setReg_lookup)
+open FormalRV.Audit.CainXu2026.Multiplication (mulxBinds)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (stepN stateN mulPN mulWN)
+open FormalRV.Audit.GidneyEkera2021.FullState (maClrEc_valueD new_getReg_lookup new_setReg_lookup)
+open FormalRV.Audit.SharedGadgets.FullState (maClrEc maNZE meStEc meNRE lwWE meSN)
 open Matrix
 
 /-! ### The spec -/
@@ -76,7 +79,7 @@ GE2021's on them, apply at `cxNewDefs` through `cx_meBuild`. The post word also 
 one-piece `geModState` and `geModStep`, evaluated below. -/
 
 /-- CainXu's table agrees with GE2021's on the mod-exp words' defines -/
-theorem cx_meBuild : DefAgreeOn GEFullStatePilot.newDefs
+theorem cx_meBuild : DefAgreeOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs meBuild := by
   intro nm hnm
   rcases List.mem_append.mp hnm with h | h
@@ -189,7 +192,7 @@ theorem mex_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hca := hck.bind "a" (by simp) (a : ℂ)
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6)
         ((((c.withVar "m" (m : ℂ)).withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "a"
-          (a : ℂ)) (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
+          (a : ℂ)) (.idx "T" (FormalRV.Audit.SharedGadgets.FullState.maOE.add (.var "a"))) =
           ((T (((2 * m + p) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := p) (nW := nW) (tSize := tSize) _
@@ -207,8 +210,8 @@ theorem mex_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
         (by decide) (by decide) (by decide))
       (maO_reads (m := m) (pass := p) (nW := nW) (tSize := tSize) _
         (hcp.mono (by simp)) k) harrT harr
-      ((CxLA.cx_pfHolds (F + 6) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
-        GEFullStatePilot.tbarLaw, GEFullStatePilot.maOE,
+      ((LookupAdd.cx_pfHolds (F + 6) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
+        FormalRV.Audit.SharedGadgets.FullState.tbarLaw, FormalRV.Audit.SharedGadgets.FullState.maOE,
         FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mpr
         (h27 m (by rw [valN_toN (v _ _ _ (hc.get "numMults" nM) _)]; exact hm) p
           (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hp) k
@@ -310,7 +313,7 @@ theorem mex_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hca := hck.bind "a" (by simp) (a : ℂ)
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 6)
         ((((c.withVar "m" (m : ℂ)).withVar "pass" (p : ℂ)).withVar "k" (k : ℂ)).withVar "a"
-          (a : ℂ)) (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
+          (a : ℂ)) (.idx "T" (FormalRV.Audit.SharedGadgets.FullState.maOE.add (.var "a"))) =
           ((T (((2 * m + p) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := p) (nW := nW) (tSize := tSize) _
@@ -327,7 +330,7 @@ theorem mex_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hcp := (hc.push "m" m (by simp)).push "pass" p (by simp)
     rw [valN_toN (v _ _ _ (hcp.get "numWinMul" nW) _)] at hk
     have hck := hcp.bind "k" (by simp) (k : ℂ)
-    exact (CxLA.cx_pfHolds (F + 6) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
+    exact (LookupAdd.cx_pfHolds (F + 6) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
       FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mp (tbar_encode (F + 2)
       (((c.withVar "m" (m : ℂ)).withVar "pass" (p : ℂ)).withVar "k" (k : ℂ))
       (hck.get "W" W) (readsAt_add (hck.get "wExp" wE) (hck.get "wMul" wM) (by decide)
@@ -348,7 +351,7 @@ theorem mex_anz {dim W bits g L pb wb az xw nM nW wE wM ctrl cb tSize anz : Nat}
         ((bits + g - 1) / g * (2 * L + 1)) 0 =
       meStN T bits pb wb az (nW * lwS wE wM) ctrl cb (nM * (2 * nW * laM (wE + wM) W)) xw nM wE
         wM nW tSize r (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) := by
-  have hR := GEFullStatePilot.ma_R (GEFullStatePilot.mul_maGeom (me_mulGeom G G.hnM) (p := 0)
+  have hR := FullState.ma_R (FullState.mul_maGeom (me_mulGeom G G.hnM) (p := 0)
     (by norm_num) le_rfl (by
       have := (me_mulGeom G G.hnM).hcbd
       have e2 : 2 * nW * laM (wE + wM) W = nW * laM (wE + wM) W + nW * laM (wE + wM) W := by ring
@@ -440,7 +443,7 @@ private theorem step_body_value (F : Nat) (c : Ctx) (n we wm state e m count ts 
     · exact valN_pow _ _ _ _ _ 2 we (evalF_lit_any _ _ _ _)
         (hv _ _ _ (by simp [c', stepCtx, Ctx.lookupVar]))
     · exact Nat.two_pow_pos _
-  have hm := CxMul.multiplication_value F c' (.var "bits") (.var "wExp") (.var "wMul")
+  have hm := Multiplication.multiplication_value F c' (.var "bits") (.var "wExp") (.var "wMul")
     stateLow stateHigh exponentWindow (.var "m") (.var "numWinMul") (.var "tSize")
     n we wm (state % 2 ^ n) (state / 2 ^ n) ((e >>> (m * we)) % 2 ^ we) m count ts T
     (hv _ _ _ (by simp [c', stepCtx, Ctx.lookupVar]))
@@ -588,8 +591,8 @@ theorem mex_st_value (F : Nat) (cc : Ctx)
     (meStEc "eBase" anzE) = (meSN T bits pb wb xw nM wE wM nW tSize nM z : ℂ) := by
   have vc := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
     valN_var FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc s x hs
-  have hgr := (cx_lwBuild "getReg" (by simp [GEFullStatePilot.lwBuild,
-    GEFullStatePilot.laBuild])).symm.trans new_getReg_lookup
+  have hgr := (cx_lwBuild "getReg" (by simp [FormalRV.Audit.SharedGadgets.FullState.lwBuild,
+    FormalRV.Audit.SharedGadgets.FullState.laBuild])).symm.trans new_getReg_lookup
   have gr := fun (B N : SExpr) (b n : Nat)
       (hB : ∀ fu, SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc B = (b : ℂ))
       (hN : ∀ fu, SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu cc N = (n : ℂ)) ↦
@@ -690,7 +693,8 @@ theorem mex_parsedCall
       ctrl (cb + s * (2 * nW * laM (wE + wM) W)))) (mulxBinds dim wE wM W bits g L lg pb wb anz az
         xw s s nW tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W))) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxMul.mulx_parsedCall F G dim wE wM W bits g L lg pb wb anz az xw s s nW
+  have hcall := fun s ↦ Multiplication.mulx_parsedCall F G dim wE wM W bits g L lg pb wb anz az xw s
+      s nW
     tSize ctrl (cb + s * (2 * nW * laM (wE + wM) W)) T tb _ (bk s) aenv hT htb harrT harr
     (("m", s) :: eenv) venv
   choose Cm hlow hrow using hcall
@@ -721,7 +725,7 @@ theorem mex_parsedCall
             (cb + m * (2 * nW * laM (wE + wM) W))
             (cb + m * (2 * nW * laM (wE + wM) W) + 2 * nW * laM (wE + wM) W -
               (cb + m * (2 * nW * laM (wE + wM) W))) 0) := fun m hm ↦
-        CxMul.mulx_rowAction F dim wE wM W bits g L lg pb wb anz az xw m m nW tSize ctrl
+        Multiplication.mulx_rowAction F dim wE wM W bits g L lg pb wb anz az xw m m nW tSize ctrl
           (cb + m * (2 * nW * laM (wE + wM) W)) T tb _ (bk m) harrT harr (me_mulGeom G0 hm)
           (fun p hp k hk a ha ↦ hTW m hm p hp k hk a ha) (fun p hp k hk ↦ hTab m hm p hp k hk)
           hMF (Cm m) (hrow m)
@@ -804,4 +808,4 @@ theorem mex_rowAction (F dim wE wM W bits g L lg pb wb anz az xw nM nW tSize ctr
 #verify_clean mex_parsedCall
 #verify_clean mex_rowAction
 
-end CxME
+end FormalRV.Audit.CainXu2026.ModExp

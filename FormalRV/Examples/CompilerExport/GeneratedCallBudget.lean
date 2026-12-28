@@ -7,7 +7,7 @@ import FormalRV.Examples.CompilerExport.DescendingNestedFixture
 parameter values are arbitrary. Malformed callees and hidden exhausted branches are controls. -/
 namespace FormalRV.CompilerExportTests.GeneratedCallBudget
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParam.GateLang
 
 def source := CallReturnFixture.source.progBody.getD .nop
 

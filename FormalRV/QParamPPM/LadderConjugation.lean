@@ -39,7 +39,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamPPM.LadderConjugation
 
-open FormalRV.Framework
+open FormalRV.Core
 open Matrix
 
 /-! ## §1 The conjugation, in an arbitrary ring -/

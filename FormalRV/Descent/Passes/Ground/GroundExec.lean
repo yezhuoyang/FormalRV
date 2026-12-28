@@ -45,7 +45,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare (krausList Word mem_krausList_skip mem_krausList_embedU
   mem_krausList_useq mem_krausList_meas hmeas_true hmeas_false)
@@ -301,8 +301,8 @@ end Exec
 /-- The local index of a call's map reads itself: a call placed by `#i` keeps the wires. -/
 theorem idxVar_eval (ae : ArrEnv) (w : Nat) (E : VarEnv) :
     (GExpr.var idxVar).eval ((idxVar, w) :: E) ae = w := by
-  show FormalRV.Symbolic.ScalarEnv.get ((idxVar, w) :: E) idxVar = w
-  rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
+  show FormalRV.Core.Symbolic.ScalarEnv.get ((idxVar, w) :: E) idxVar = w
+  rw [FormalRV.Core.Symbolic.ScalarEnv.get_cons, ite_eq_left rfl]
 
 /-! ## One run in place of another -/
 

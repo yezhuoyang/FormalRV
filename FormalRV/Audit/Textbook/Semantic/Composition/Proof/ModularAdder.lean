@@ -12,15 +12,16 @@ of its body as state maps and their composition, and the row `cAddModN_correct`;
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.20 `cAddModN`, obligation 1 of 4 — the corpus's deepest parse
 
@@ -413,7 +414,7 @@ theorem compare_mid (bits B M FL CT v : Nat) (bf bd : Bool)
       update_neq _ _ _ _ (show B + 2*bits ≠ CT by omega),
       update_neq _ _ _ _ (show B + 2*bits ≠ FL by omega),
       cuccaro_compareConstForward_top_carry bits B M v hM0 hMb hv,
-      FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update,
+      FormalRV.Core.update_comm _ CT FL _ _ hne, update_update,
       applyNat_update_out B (B + 2*bits + 1) _ hMIw _ CT bd hCT,
       applyNat_update_out B (B + 2*bits + 1) _ hMIw _ FL _ hFL,
       show Gate.applyNat (cuccaro_compareConstForwardGate bits B M)
@@ -494,7 +495,7 @@ theorem cx_step (B FL CT v : Nat) (bf bd : Bool) (hne : CT ≠ FL) :
           ((update (update (cuccaro_input_F B false 0 v) FL bf) CT bd) CT))
       = update (update (cuccaro_input_F B false 0 v) FL (xor bf bd)) CT bd := by
   rw [update_neq _ _ _ _ hne.symm, update_eq, update_eq,
-      FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
+      FormalRV.Core.update_comm _ CT FL _ _ hne, update_update]
 
 /-! ## §N.24 `cAddModN`'s body, composed — five steps, one state map
 
@@ -553,7 +554,7 @@ theorem cAddModN_chain (bits B N C CT FL u : Nat) (bd : Bool)
       = update (update (cuccaro_input_F B false 0
           (((if bd then C else 0) + u) % 2^bits)) CT bd) FL false :=
     condAdd_step bits B C CT FL u bd false hCb hub hCT hFL hne.symm
-  rw [h1, FormalRV.Framework.update_comm _ CT FL _ _ hne]
+  rw [h1, FormalRV.Core.update_comm _ CT FL _ _ hne]
   set v1 := ((if bd then C else 0) + u) % 2^bits with hv1
   have hv1b : v1 < 2^bits := Nat.mod_lt _ (Nat.two_pow_pos bits)
   -- Step 2 — `compareConst`
@@ -798,7 +799,7 @@ theorem cAddModN_correct (F : Nat) (c : Ctx) (dim bits B N C CT FL : Nat)
                hV, valN_toN (hdv _), List.mem_append] at hp
     simp only [] at hchain
     simp only [hs0]
-    rw [FormalRV.Framework.update_comm _ FL CT _ _ hne.symm, hchain]
+    rw [FormalRV.Core.update_comm _ FL CT _ _ hne.symm, hchain]
     rcases hp with ((((hp | hp) | hp) | hp) | hp)
     · simp only [List.zipIdx, List.map, List.mem_cons, List.not_mem_nil, or_false] at hp
       subst hp
@@ -1004,4 +1005,4 @@ theorem prefixFold_eq_gateCom (dim bits N a : Nat) : ∀ n,
       rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
       rfl
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

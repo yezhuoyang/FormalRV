@@ -37,9 +37,9 @@ at arbitrary width.
 namespace FormalRV.QEC.Semantics.SympBridge
 
 open Matrix
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.PauliRotation
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Instr
 
 /-! ## §1. The single-qubit base case. -/
@@ -152,7 +152,7 @@ theorem antic_pauliOfBits (x₁ z₁ x₂ z₂ : Bool) :
 `sympBit` is phrased with `dotBit`, a parity of a `countP`; `anticParity` is an XOR recursion.  A
 single law for `cons` is the whole translation. -/
 
-open FormalRV.Framework.Boolean (parity_succ)
+open FormalRV.Core.Boolean (parity_succ)
 
 /-- **The cons law.**  This is the only fact about `dotBit` the bridge needs. -/
 theorem dotBit_cons (a b : Bool) (as bs : BoolVec) :
@@ -375,7 +375,7 @@ theorem decode_from_isotropic (m : Nat) (S : BoolMat) (sel : List Symp.SPauli) (
 #verify_clean opsMat_comm_of_parity
 #verify_clean opsMat_anticomm_of_parity
 #verify_clean antic_pauliOfBits
-#verify_clean FormalRV.Framework.Boolean.parity_succ
+#verify_clean FormalRV.Core.Boolean.parity_succ
 #verify_clean dotBit_cons
 #verify_clean xor_rearrange
 #verify_clean pauliFn_shift

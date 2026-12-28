@@ -20,9 +20,9 @@ and the outcome is determined; both `apply_PPM_pos` and `apply_PPM_neg` then ret
 unchanged without checking that the requested outcome is the possible one.
 -/
 
-namespace FormalRV.Framework.PPMOp
+namespace FormalRV.PPM.PPMOp
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 
 /-! ## Stabilizer state representation -/
 
@@ -169,4 +169,4 @@ theorem PPM_preserves_validity_bell_X2 :
     StabilizerState.valid
       (apply_PPM_pos bell_state ⟨.plus, [.I, .X]⟩) 2 = true := by decide
 
-end FormalRV.Framework.PPMOp
+end FormalRV.PPM.PPMOp

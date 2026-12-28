@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2AddressRestore
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3CopyContract (values)
 open HoareLoop3A2Lowering (backBase)

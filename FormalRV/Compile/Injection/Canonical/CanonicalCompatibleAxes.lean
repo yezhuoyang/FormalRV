@@ -12,7 +12,7 @@ complete cancellation to the identity, and `joint` combines these laws with a fr
 
 namespace FormalRV.Compile.CanonicalCompatibleAxes
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PPM.Prog
 open CanonicalSourceExecution
 open CanonicalInjectionAxes (localAxis logical_word)
 

@@ -12,12 +12,12 @@ at most 2 the output is Clifford+T (`compileLadder_isCliffordT`, from
 error of the dropped rotations is at most `2π/2^c` (`ApproxQFT.aqft_ladder_error_budget`).
 -/
 
-namespace FormalRV.Framework.AQFTCompile
+namespace FormalRV.QFT.AQFTCompile
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
-open FormalRV.Framework.CliffordTRotations
-open FormalRV.Framework.ApproxQFT
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
+open FormalRV.Core.CliffordTRotations
+open FormalRV.Core.ApproxQFT
 
 /-! ## §1. The compiler. -/
 
@@ -120,4 +120,4 @@ theorem compileLadder_isCliffordT {dim : Nat} (c : Nat) (hc : c ≤ 2)
     (`ApproxQFT.aqft_ladder_error_budget`), the compiler's error guarantee;
     it `→ 0` as `c` grows. -/
 
-end FormalRV.Framework.AQFTCompile
+end FormalRV.QFT.AQFTCompile

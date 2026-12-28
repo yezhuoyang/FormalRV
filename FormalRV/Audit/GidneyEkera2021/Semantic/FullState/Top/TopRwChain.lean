@@ -26,16 +26,19 @@ the exponent measurement carries the exponent band's distribution to the exponen
 clears the exponent band, and the readout keeps them (`rw_meas`). Every callee enters through its
 row's action only. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open CxIQFT (iqftState)
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState)
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the runway top layout, in the source's order: two registers of `P·(L+1)` wires, the
@@ -416,8 +419,8 @@ theorem rw_top_chain {dim bits cm N G L P pb wb ob add az nZ xw ctrl wE wM nM nW
   · rw [hev w hw, ← bandReadsProb_forgetRest_eq _ R5 hR5lt hdisE w ρ6, f6]
   · rw [htr, ← FormalRV.QParamSpec.BasisForget.trace_forgetRest dim R5 hR5lt ρ6, f6]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_out5
-#verify_clean GERunway.rw_meas
-#verify_clean GERunway.rw_top_chain
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_out5
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_meas
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_chain

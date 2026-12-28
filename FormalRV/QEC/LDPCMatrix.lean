@@ -11,7 +11,7 @@ surgery gadget's structural condition is the row-span identity
 `rfl` smoke checks on small matrices.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## Vectors over GF(2) -/
 
@@ -141,4 +141,4 @@ example :
 example :
     is_qldpc [[true, true, true]] 3 2 = false := by rfl
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

@@ -15,14 +15,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.GidneyEkera2021.SemanticProof FormalRV.Audit.SharedGadgets.SemanticProof
 
 theorem parsed_call_elab (k ab pp fuel : Nat) (aenv : ArrEnv) (env : VarEnv) :
     elabAt geGadgets aenv (fuel + 7) env
@@ -35,7 +35,7 @@ caller's array environment and independent lowering environment retained. -/
 theorem parsed_call_lower (dim k ab pp fuel : Nat) (aenv : ArrEnv) (env venv : VarEnv) :
     (elabAt geGadgets aenv (fuel + 7) env
       (Circ.call "powerProduct" [.lit k, .lit ab, .lit pp] MapExpr.idM)).toBaseCom
-        aenv dim venv 0 = some (command dim ab pp k) := by
+        aenv dim venv 0 = some (SharedGadgets.HoarePowerProductCoh.command dim ab pp k) := by
   rw [parsed_call_elab]
   exact pp_lower dim ab pp k fuel (.var "k") (.var "addrBase") (.var "ppBase") aenv
     [("k", k), ("addrBase", ab), ("ppBase", pp)] rfl rfl rfl

@@ -33,7 +33,7 @@ open FormalRV.QParamPPM.Instrument
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.PPM.Prog (PKind)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open FormalRV.QParamQEC.Syntax (LFactor)
 
 variable {dc lw k : Nat}

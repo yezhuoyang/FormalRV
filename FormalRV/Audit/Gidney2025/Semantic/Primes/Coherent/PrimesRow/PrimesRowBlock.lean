@@ -13,8 +13,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)

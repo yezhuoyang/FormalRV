@@ -17,10 +17,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
 open HoareDlogTables (Tables)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM elab_seq)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
 open ResourceProof (gGadgets gDefs)

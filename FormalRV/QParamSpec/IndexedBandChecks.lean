@@ -16,9 +16,9 @@ parameter-dependent third-loop record selection with the mapped-band extension.
 
 set_option autoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.IndexedBandChecks
+namespace FormalRV.QParamSpec.IndexedBandChecks
 
-open CtxCongr DefCongr RenameCongr
+open FormalRV.QParamSpec.CtxCongr FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.RenameCongr
 
 theorem mapped_wires (de : DefEnv) (F : Nat) (c : Ctx) (sp : Space)
     (index : String) (count position : SExpr) :
@@ -56,7 +56,7 @@ theorem old_range (de : DefEnv) (F : Nat) (c : Ctx) (sp : Space) (lo hi : SExpr)
 #verify_clean DefCongr.band_wires_defEnv_congr
 #verify_clean RenameCongr.band_wires_rename
 
-open Parser in
+open FormalRV.QParamSpec.Parser in
 #eval do
   let band ← IO.ofExcept (parseBand {} "c[map k < n . base + 3*k]")
   match band with
@@ -77,9 +77,9 @@ open Parser in
   | .ok _ => throw (IO.userError "mapped-band parser accepted a non-identifier binder")
   IO.println "Indexed-band parser checks passed."
 
-end FormalRV.QParamSpec.QParamSpec.IndexedBandChecks
+end FormalRV.QParamSpec.IndexedBandChecks
 
-open FormalRV.QParamSpec.QParamSpec in
+open FormalRV.QParamSpec in
 #eval show IO Unit from do
   let papers : List String := [
     "FormalRV/Audit/GidneyEkera2021/GE2021.prog",
@@ -88,7 +88,7 @@ open FormalRV.QParamSpec.QParamSpec in
   for path in papers do
     let source ← FormalRV.QParamSpec.Core.SourceLoad.loadProg path
     let specs ← IO.ofExcept (Parser.parseSpecFile source)
-    let _ ← IO.ofExcept (Exercise.Parser.parseChecked source)
+    let _ ← IO.ofExcept (FormalRV.QParamSpec.ProgParser.parseChecked source)
     IO.println s!"Audited source parses with mapped-band extension: {path}, {specs.specs.length} rows."
   let bandText := "c[map k < (W3a-2)*W3b + (W3a-2)*(ell+1) . " ++
     "if k < (W3a-2)*W3b then recBase+k-top else " ++

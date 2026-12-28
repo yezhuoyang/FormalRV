@@ -16,10 +16,11 @@ conditions come from `scalars_of_top`, and the period clause reuses the shared p
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessConditions
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
-open GERunway (OffsetFactorDefs factorFieldsO factorization_of_fieldsD)
+open FormalRV.Audit.SharedGadgets
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires
+open FormalRV.Audit.SharedGadgets.Runway (OffsetFactorDefs factorFieldsO factorization_of_fieldsD)
 open ProgramProof (cxDefs cxTopReq)
 
 /-- CainXu's table carries the offset factor defines -/
@@ -29,8 +30,8 @@ theorem factor_fields_of_top (F : Nat) (c : Ctx)
     (htop : SProp'.holds cxDefs F c cxTopReq.requires) :
     SProp'.holds cxDefs F c factorFieldsO := by
   unfold cxTopReq at htop
-  simp only [factorFieldsO, GERunway.rootClauseO, primeClause, GERunway.factorExprO,
-    GERunway.sumExpr, factorName, Bool.false_eq_true, ↓reduceIte, List.foldr,
+  simp only [factorFieldsO, Runway.rootClauseO, primeClause, Runway.factorExprO,
+    Runway.sumExpr, factorName, Bool.false_eq_true, ↓reduceIte, List.foldr,
     SProp'.holds] at htop ⊢
   tauto
 

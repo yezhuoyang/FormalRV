@@ -26,10 +26,11 @@ namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 -- `Binding` carries `ctxOf`; without it `geCtx` below elaborates to an `autoImplicit` and the
 --   whole file type-checks about nothing.  That is why `autoImplicit` is off above.
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.SharedGadgets.ResourceProof
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ## §24 `ge2021Ideal` — a closed form and a numerical example
@@ -37,7 +38,7 @@ open FormalRV.QParam (elabAt)
 `topCost` gives toffoli 296, t 2078, clifford 2029, rot 6, meas 162 at the example point
 (`topCost_at_the_point`). It leaves out the runway insertions of `gePrepareRunways` and the fold
 pairs of `gMultiplyAddRwLoaded`, so it is not the cost of the present program. That cost is
-`GERunway.rwTopCost`, and `rw_top_R_count_parsed_holds` in `Resource/Logical/Runway/TopColumn.lean`
+`Runway.rwTopCost`, and `rw_top_R_count_parsed_holds` in `Resource/Logical/Runway/TopColumn.lean`
 proves the resource column with it at every parameter point that meets its side conditions.
 
 The source rejects the example point: it has `tSize = 4` where `2^(wExp+wMul) = 16`, and `ehL = 0`

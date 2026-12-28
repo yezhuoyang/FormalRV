@@ -23,15 +23,15 @@ prices to an explicit cost (`*_elab_cost`), and the parsed `resource` line evalu
 (`*_R_count_parsed`). The kept leaves (`cPrepConst`, `cxCascade`, `relocAdder`, `accYSwapG`) enter
 through their existing pricing lemmas, read against the source gadget table. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq popcN)
-open CxGenvCongr
+open FormalRV.QParamSpec.GenvCongr
 open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (relocAdderCost cxCascadeCost cPrepCost
   accYSwapCost)
@@ -482,9 +482,9 @@ theorem geUnfoldOne_circuit_costs_six_toffoli :
       (Circ.call "geUnfoldOne" [.lit 2, .lit 0, .lit 10, .lit 20, .lit 30] MapExpr.idM)) =
       some { t := 42, toff := 6, cliff := 28 } := rfl
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.geSubRunway_R_count_parsed_holds
-#verify_clean GERunway.geShiftUp_R_count_parsed_holds
-#verify_clean GERunway.geFoldOne_R_count_parsed_holds
-#verify_clean GERunway.geUnfoldOne_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geSubRunway_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geShiftUp_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geFoldOne_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geUnfoldOne_R_count_parsed_holds

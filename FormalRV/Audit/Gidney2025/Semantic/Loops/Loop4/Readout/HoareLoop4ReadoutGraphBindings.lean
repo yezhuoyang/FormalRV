@@ -18,9 +18,9 @@ namespace FormalRV.Audit.Gidney2025
 
 namespace Loop4ReadoutGraphBindings
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open HoareLoop4StepLowering
 open HoareLoop4Admission (stepParameters)
@@ -82,18 +82,18 @@ theorem first_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
       (mx1.substE (substitution v))).toBaseCom aenv (v "dim") env 0 = some (mx1Cmd v) := by
   simp only [mx1, Circ.substE]
   apply HoareLoop1ReadoutContract.call_lower
-  simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst,
+  simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval, ev_record]
-  simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [fE, substitution, params, stepParameters, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem second_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt ResourceProof.gGadgets aenv (G + 6) env
       (mx2.substE (substitution v))).toBaseCom aenv (v "dim") env 0 = some (mx2Cmd v) := by
   simp only [mx2, Circ.substE]
   apply HoareLoop1ReadoutContract.call_lower
-  simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Symbolic.NExpr.subst,
+  simp only [List.map_cons, List.map_nil, ev_width, ev_ab, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval, ev_twoLk, mx2Base]
-  simp [fE, substitution, params, stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [fE, substitution, params, stepParameters, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem parsed_calls (F G : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (env : VarEnv) :

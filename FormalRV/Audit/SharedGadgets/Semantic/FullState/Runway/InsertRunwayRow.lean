@@ -16,14 +16,14 @@ set_option autoImplicit false
 
 /-! ## `geInsertRunway`: the parsed row -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
 
 /-! ### The row -/
 
@@ -35,4 +35,4 @@ structure InsLk (cc : Ctx) (bits cm gSep p reg add : Nat) : Prop where
   reg : cc.lookupVar "regBase" = (reg : ℂ)
   add : cc.lookupVar "addBase" = (add : ℂ)
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

@@ -66,7 +66,7 @@ theorem Result.imports (result : Result cfg depth before first second)
 
 /-- Choice replay and return contexts are generated from the accepted arm receipts. -/
 theorem Result.correct (result : Result cfg depth before first second)
-    (predicate : FormalRV.Shor.Program.GateLang.GPred)
+    (predicate : FormalRV.QParam.GateLang.GPred)
     (cursors : List Cursor) (nonempty : cursors ≠ [])
     (valid : ∀ c ∈ cursors, Invariant cfg offset above env ctx before c)
     (floors : ∀ c ∈ cursors, ScopedResourceContext.Invariant cfg env offset before c)
@@ -144,7 +144,7 @@ def ThenResult.tree (result : ThenResult cfg depth before first second tail)
     (result.tailProof.tree offset above env)
 
 theorem ThenResult.correct (result : ThenResult cfg depth before first second tail)
-    (predicate : FormalRV.Shor.Program.GateLang.GPred)
+    (predicate : FormalRV.QParam.GateLang.GPred)
     (cursors : List Cursor) (nonempty : cursors ≠ [])
     (valid : ∀ c ∈ cursors, Invariant cfg offset above env ctx before c)
     (floors : ∀ c ∈ cursors, ScopedResourceContext.Invariant cfg env offset before c)

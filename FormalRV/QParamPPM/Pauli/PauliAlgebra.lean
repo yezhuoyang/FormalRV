@@ -36,11 +36,11 @@ needs the three-valued `Option Bool` decision, never a `Bool`.
 namespace FormalRV.QParamPPM.PauliAlgebra
 
 open FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 -- Three inductives are called `Pauli` in this tree (`FormalRV/PPM/Syntax/Core.lean`,
 --   `Pauli` in `FormalRV/PPM/Syntax/PauliSemantics.lean`, `FormalRV/PPM/Syntax/Core.lean`).  The
 --   ground truth validated against below is BQCode's, and it is named explicitly for that reason.
-open FormalRV.BQCode (Pauli PauliString)
+open FormalRV.PPM (Pauli PauliString)
 
 /-! ## §1. The decision. -/
 

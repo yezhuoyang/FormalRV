@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerFamily
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3A2InnerInvariant (accumulator)
 open HoareLoop3InnerState (inner)

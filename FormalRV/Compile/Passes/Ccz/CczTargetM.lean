@@ -21,8 +21,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -100,19 +100,19 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
         ∃ Y : Bool → Bool → Nat → Bool,
           mix (K.apply ⟨encoded E ρ, tr, ty, .idle, tsrc⟩) = mix (fb3.map fun o ↦
             (⟨encoded E ((1 / 8 : ℂ) •
-              ((Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-                  Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws) *
+              ((Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+                  Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) * product lw tws) *
                 (wireOp lw ⟨_, hxb⟩ (Fusion.ecol o.2.2) * reset0 lw ⟨_, hxb⟩ ρ *
                   (wireOp lw ⟨_, hxb⟩ (Fusion.ecol o.2.2))ᴴ) *
-                (Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-                  Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) *
+                (Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+                  Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) *
                     product lw tws)ᴴ)),
               fbRecs env π₁ π₂ cur reserve₁ reserve₂ w tr o.1 o.2.1 o.2.2, Y o.1 o.2.1, .idle,
               tsrc⟩ : TState width)) := by
   /- The data operators: `A = Z_c`, `B` the targets' product. -/
   simp only [opsFree, Bool.and_eq_true] at hfree
   obtain ⟨⟨hcp, hcg⟩, hts_free⟩ := hfree
-  set A : Density lw := wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix with hAdef
+  set A : Density lw := wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix with hAdef
   have hA_prod : product lw [(c.lkind, yc.val)] = A := by
     rw [hkc]; exact Fusion.product_port .z yc
   set B : Density lw := product lw tws with hBdef
@@ -120,7 +120,7 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   have hAh : Aᴴ = A := Fusion.wireOp_pauliZ_herm yc
   have hAB : B * A = A * B :=
     (Fusion.offWire_product (fun v hv ↦ ⟨(htws v hv).2, hyct v hv⟩)
-      (FormalRV.BQCode.Pauli.Z).toMatrix).symm
+      (FormalRV.PPM.Pauli.Z).toMatrix).symm
   have hport_c : ∀ y : Fin lw, dc ≤ y.val → yc ≠ y := fun y hy h ↦ by
     have := congrArg Fin.val h; omega
   have hoffA : ∀ y : Fin lw, dc ≤ y.val → OffWire lw y A :=
@@ -162,9 +162,9 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc
     (by simp [groundWords, Env.target, hgc]) hPc
   obtain ⟨hPtV, -⟩ := E.logical _ tws Pt hgts hPt
-  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
+  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
-  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix :=
+  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix :=
     Fusion.product_port .x xw
   rw [Fusion.product_pair, hA_prod, hZx] at hPV₁
   rw [Fusion.product_cons, hXx, hoffB xw hxdc] at hPV₂
@@ -258,15 +258,15 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   set R₀ := prepW lw (fun _ : Fin 1 ↦ xw) WireView.plusKet Rx with hR₀
   obtain ⟨y₁', hm₁⟩ := hmix₁ R₀ tr ty tsrc
   have h2 := fun a : Bool ↦ hmix₂
-    (projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a * R₀ *
-      projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a)
+    (projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a * R₀ *
+      projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a)
     (mergedRecords tr (env.recAt cur.fused₁.records) a π₁.rounds) y₁' tsrc
   choose y₂' hm₂ using h2
   set st : Bool → Bool → TState width := fun a β ↦
-    (⟨encodeDensity E.V (projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β *
-        (projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a * R₀ *
-          projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a) *
-        projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β) ⊗ₖ zeroState,
+    (⟨encodeDensity E.V (projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β *
+        (projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a * R₀ *
+          projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a) *
+        projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β) ⊗ₖ zeroState,
       mergedRecords (mergedRecords tr (env.recAt cur.fused₁.records) a π₁.rounds)
         (env.recAt (cur.fused₂ π₁ reserve₁).records) β π₂.rounds, y₂' a, .idle, tsrc⟩ :
       TState width) with hst
@@ -295,8 +295,8 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
         w).apply v =
         [false, true].map fun e ↦ ({ v.config with records := (readoutRecords v.records
           (env.recAt ((cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w e) } : Config).with
-          (encoded E (projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e * ρ *
-            projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e)) := by
+          (encoded E (projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e * ρ *
+            projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e)) := by
     intro ρ v hv
     rw [readout_apply, hv]
     simp only [readout_encoded E (hM.logical_hermitian _ Pz hPz) hPzV]
@@ -373,12 +373,12 @@ theorem fusedBlock_mix (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   have hone : ∀ a β e : Bool, ∀ v : TState width,
       v = ({ (st a β).config with records := (readoutRecords (st a β).records
           (env.recAt ((cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w e) } : Config).with
-          (encoded E (projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-            (projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β *
-              (projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a * R₀ *
-                projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a) *
-              projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β) *
-            projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e)) →
+          (encoded E (projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e *
+            (projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β *
+              (projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a * R₀ *
+                projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a) *
+              projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β) *
+            projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e)) →
       Kf.apply v = [(⟨encoded E ((1 / 8 : ℂ) •
           ((Fusion.eigP A + Fusion.eigM A * B) *
             (wireOp lw xw (Fusion.ecol e) * reset0 lw xw Rx * (wireOp lw xw (Fusion.ecol e))ᴴ) *

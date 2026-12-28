@@ -442,7 +442,7 @@ let split_commas (s : string) : string list =
   out := Buffer.contents cur :: !out;
   List.filter (fun x -> x <> "") (List.map trim (List.rev !out))
 
-(** Net bracket depth of a line — `Parser.netOpen`. *)
+(** Net bracket depth of a line — `ProgParser.netOpen`. *)
 let net_open (s : string) : int =
   let d = ref 0 in
   String.iter (fun c -> if c = '(' || c = '[' then incr d else if c = ')' || c = ']' then decr d) s;

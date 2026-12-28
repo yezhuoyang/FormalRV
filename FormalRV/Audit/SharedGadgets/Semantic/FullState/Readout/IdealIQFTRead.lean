@@ -22,18 +22,19 @@ facts are GE2021's `iqr_lower`, `c_eval_iqrCom` and `iqr_acts`. The value lemmas
 `ladderLen` hold for any table with the same defines, where GE2021's `ge_rev_value` is stated for
 `geDefs`. -/
 
-namespace CxIQFT
+namespace FormalRV.Audit.SharedGadgets.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqrLE iqrHIA iqrHIB iqrHIC iqrLAD geRevBody
+open FormalRV.QParamSpec.QftInv
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqrLE iqrHIA iqrHIB iqrHIC iqrLAD geRevBody
   geLadderBody iqrFloor iqrDepth iqrFloor_le iqrCom iqrMat c_eval_iqrCom iqr_acts IQRParamsAt
   ge_revBitsN_foldl)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The defines the row reads -/
@@ -143,7 +144,7 @@ def ampE : SExpr := (SExpr.amp "α" (.var "z")).mul coefE
 def outE : SExpr := .app "setReg" [.var "z", iqrHIA, iqrLAD.add (.var "wExp"), valE]
 def iqrQk : Ket :=
   .sum "z" ((SExpr.lit 2).pow (.var "dim"))
-    (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE)
+    (FormalRV.Audit.SharedGadgets.FullState.fullKet2Body "y" (.var "wExp") ampE outE)
 def iqrReq : SProp' :=
   (SProp'.cmp CmpOp.lt (SExpr.lit 0) (SExpr.var "nA")).and
     ((SProp'.cmp CmpOp.lt (SExpr.lit 0) (SExpr.var "wExp")).and
@@ -319,13 +320,13 @@ theorem iqr_vec (dim E m w nA u : Nat) (hdim : E + (m + 1) * w ≤ dim) :
   have hu : word dim u = bketOver (Nat.testBit u) dim (E + iqrFloor w m nA)
       (iqrDepth w m nA + w) (getRegN u (E + iqrFloor w m nA) (iqrDepth w m nA)
         + 2 ^ iqrDepth w m nA * getRegN u (E + iqrFloor w m nA + iqrDepth w m nA) w) := by
-    rw [bketOver, GEFullStatePilot.bandOverW_setRegN, ← getRegN_split,
+    rw [bketOver, FormalRV.Audit.SharedGadgets.FullState.bandOverW_setRegN, ← getRegN_split,
       setRegN_eq_self (Nat.mod_eq_of_lt (getRegN_lt _ _ _)).symm]
     rfl
   rw [hu, iqr_acts dim _ _ _ w _ _ (Nat.testBit u) (by simp only [iqrDepth]; omega)
     (getRegN_lt _ _ _) (getRegN_lt _ _ _) le_rfl, hbD, iqrOut]
   refine Finset.sum_congr rfl (fun y _ ↦ ?_)
-  rw [bketOver, GEFullStatePilot.bandOverW_setRegN]
+  rw [bketOver, FormalRV.Audit.SharedGadgets.FullState.bandOverW_setRegN]
   rfl
 
 /-- the read circuit, on whole machine words -/
@@ -349,14 +350,14 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
     (hE : ∀ z j : Nat, SExpr.evalF de fuel ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)) E =
       (e z j : ℂ)) :
     Ket.toVec de fuel c dim
-        (.sum "z" ((SExpr.lit 2).pow (.var "dim")) (GEFullStatePilot.fullKet2Body v N A E)) =
+        (.sum "z" ((SExpr.lit 2).pow (.var "dim")) (FullState.fullKet2Body v N A E)) =
       ∑ z ∈ Finset.range (2 ^ dim),
         c.lookupAmp "α" z • ∑ j ∈ Finset.range (2 ^ m), s z j • word dim (e z j) := by
   rw [FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _ _ _ _ (2 ^ dim)
     (valN_pow _ _ _ _ _ 2 dim (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hd))]
   apply Finset.sum_congr rfl
   intro z _
-  rw [GEFullStatePilot.fullKet2Body, FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _
+  rw [FullState.fullKet2Body, FormalRV.QParamSpec.Hoare.FiniteFamilyWriter.sum_toVec _ _ _ _
     _ _ _ (2 ^ m) (valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (hN z)), Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro j _
@@ -366,7 +367,7 @@ theorem fullKet2_toVecF (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String) (N
   intro q hq
   have hd' : ((c.withVar "z" (z : ℂ)).withVar v (j : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ hvd, lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z j) 0 dim q _ (hE z j) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
@@ -389,7 +390,7 @@ theorem iqr_block (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) :
     Block b de (F + 4) c dim (iqrCom dim (E + iqrFloor w m nA) (iqrDepth w m nA) w) := by
   refine block_of_pairActionR b de (F + 4) dim c _ (.var "z")
-    (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
+    (FullState.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
     exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
@@ -405,7 +406,7 @@ theorem iqr_block (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m nA)
         (lookupVar_withVar_shadows _ _ _) F)]
     exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
   · intro a _
-    exact GEFullStatePilot.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd
+    exact FullState.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) h.lw))
   · intro a hr
     rw [hR] at hr
@@ -423,7 +424,7 @@ theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m 
       holds_lt _ _ _ _ _ 0 w (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ h.lw) hw,
       holds_le _ _ _ _ _ _ _ (hic_val (iqp_amp h a) _) (valN_var _ _ _ _ _ hd) hdim⟩
   refine pairAction_of_blockR b de (F + 4) dim c C (.var "z")
-    (GEFullStatePilot.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
+    (FullState.fullKet2Body "y" (.var "wExp") ampE outE) id (iqrOut dim E m w nA)
     hbind hA hE hd (fun a _ z ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)) ?_ ?_
       hreq hrow
   · intro a hr
@@ -436,9 +437,9 @@ theorem iqr_rowAction (F dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w E m 
         (lookupVar_withVar_shadows _ _ _) F)]
     exact Finset.sum_congr rfl (fun z _ ↦ by rw [ampCtx_amp]; rfl)
   · intro a _
-    exact GEFullStatePilot.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd
+    exact FullState.fullKet2_wires de (F + 4) dim _ "y" _ _ _ w (by decide) hd
       (valN_var _ _ _ _ _ (lk_ne _ (by decide) h.lw))
 
 end Row
 
-end CxIQFT
+end FormalRV.Audit.SharedGadgets.IQFT

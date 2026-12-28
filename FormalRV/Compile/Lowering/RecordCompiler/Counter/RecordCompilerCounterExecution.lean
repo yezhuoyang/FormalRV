@@ -27,7 +27,7 @@ theorem histories (d : Receipt cfg scope offset above depth [] decls serial
     (env : Environment) (ctx : Instrument.Context) (counter binder : String)
     (scalars : LoopSourceContext.Scalars env ctx)
     (hi : FormalRV.QEC.Parametric.IdxExpr)
-    (sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (sourceHi : FormalRV.QParam.GateLang.GExpr)
     (indexed : SourceIndex.lower sourceHi = some hi)
     (hiFree : IndexScope.absent counter hi = true)
     (sourceFree : counter ∉ source.scalarNames)

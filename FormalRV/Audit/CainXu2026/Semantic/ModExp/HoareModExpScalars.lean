@@ -15,7 +15,7 @@ call's `requires` once the table clauses are supplied; the table laws remain sep
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpScalars
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ProgramProof (cxDefs cxTopReq)
 open HoareModExpInput HoareModExpIQFT

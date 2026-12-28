@@ -147,10 +147,10 @@ theorem allocation_admitted (env : Environment) (fuel : Nat) :
     ReservationProducer.complete (file_resources env) (Ordered.refl _)
   exact ⟨tree env, decoded env fuel, result, accepted, bounds.trans (capacity env)⟩
 
-def parameters (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv) :
+def parameters (count exponent : Nat) (tables : FormalRV.Core.Symbolic.ArrEnv) :
     Environment := { vars := [("n", count), ("e", exponent)], arrays := tables }
 
-theorem header_checked (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv) :
+theorem header_checked (count exponent : Nat) (tables : FormalRV.Core.Symbolic.ArrEnv) :
     ValidationTraversal.validateHeader Loop.source Loop.target (parameters count exponent tables) =
       .ok ⟨Uniform.code, Loop.source.progBody.get (by decide +kernel),
         1, 1 + count * 3⟩ := by
@@ -166,7 +166,7 @@ theorem header_checked (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv
   rfl
 
 /-- The public whole-file checker accepts all parameter values, not just the regression points. -/
-theorem accepted (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv)
+theorem accepted (count exponent : Nat) (tables : FormalRV.Core.Symbolic.ArrEnv)
     (fuel : Nat) :
     (NativeResourceAudit.certify Loop.source Loop.target
       (parameters count exponent tables) 7 fuel).isOk = true := by
@@ -175,7 +175,7 @@ theorem accepted (count exponent : Nat) (tables : FormalRV.Symbolic.ArrEnv)
   exact capacity (parameters count exponent tables)
 
 noncomputable def certificate (count exponent : Nat)
-    (tables : FormalRV.Symbolic.ArrEnv) (fuel : Nat) :
+    (tables : FormalRV.Core.Symbolic.ArrEnv) (fuel : Nat) :
     NativeResourceAudit.ArtifactCertificate Loop.actualSource Loop.actualTarget
       Loop.source Loop.target Loop.plans (parameters count exponent tables) 7 fuel :=
   ⟨Loop.data_files_checked, NativeResourceAudit.ofAccepted (accepted count exponent tables fuel)⟩

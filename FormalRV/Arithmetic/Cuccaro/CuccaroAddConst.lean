@@ -15,8 +15,8 @@ and `cuccaro_addConstGate_read_decode`, and the packaged primitive `cuccaro_addC
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Definition: classical-constant preparation. -/
 

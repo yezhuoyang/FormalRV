@@ -29,9 +29,9 @@ open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open CxGenvCongr (callNames)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open ResourceProof (gGadgets)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4LoopLabels (accumulator)
@@ -96,7 +96,7 @@ theorem gLoop4_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEn
       aenv (v "dim") env 0 = some (HoareLoop4LoopLowering.command (w4v v) aenv tb) := by
   rw [ab_g25_elab aenv (G + 36) env _ (by
     intro x hx
-    simp [callNames, CxGenvCongr.resolved, isRev, dropRev] at hx
+    simp [callNames, FormalRV.QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx
     subst hx
     decide)]
   exact HoareLoop4LoopLowering.call_lower G (w4v v) aenv env tb hT hf args he

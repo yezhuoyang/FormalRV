@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis_joint axis_anc
@@ -231,7 +231,7 @@ theorem scopeL_tmpl (genv : PPMGadgetEnv) (F bb : Nat) (am : AMap) (a b c : GExp
 
 section Alloc
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis)
 
@@ -359,7 +359,7 @@ theorem Inst.seqAll_cons {genv : PPMGadgetEnv} {ae : ArrEnv} {env : VarEnv} {x :
 
 section Block
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.ExactRunComposition (commandFrom)
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation (stages rightCommand)
@@ -500,7 +500,7 @@ end Block
 
 section RunLeaf
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.QParam (depth)

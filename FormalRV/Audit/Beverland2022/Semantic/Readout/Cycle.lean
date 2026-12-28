@@ -16,15 +16,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisAsc
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract GERunway Matrix
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract FormalRV.Audit.SharedGadgets.Runway Matrix
 open scoped BigOperators
 
 /-- The actual body of the authored recycled-window loop. -/

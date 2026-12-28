@@ -68,10 +68,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+  FormalRV.Audit.SharedGadgets.Compilation
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -89,16 +91,16 @@ abbrev readBound : SExpr := bitBound (.add (.var "ehL") (.var "nA"))
 /-- The artifact's row states the source row's clauses, text for text, and its outcome bound
 relaxed by the synthesis budget, then by the located logical-error term. -/
 theorem row_clauses :
-    geRow.requires = GEFullStatePilot.newTop.requires ∧ geRow.assumes =
-    GEFullStatePilot.newTop.assumes ∧
-      geRow.ensures = GEFullStatePilot.newTop.ensures ∧ geRow.qWidth =
-      GEFullStatePilot.newTop.qWidth ∧
+    geRow.requires = FormalRV.Audit.GidneyEkera2021.FullState.newTop.requires ∧ geRow.assumes =
+    FormalRV.Audit.GidneyEkera2021.FullState.newTop.assumes ∧
+      geRow.ensures = FormalRV.Audit.GidneyEkera2021.FullState.newTop.ensures ∧ geRow.qWidth =
+      FormalRV.Audit.GidneyEkera2021.FullState.newTop.qWidth ∧
       geRow.outcomes = widen SpecText.programLterm
-      (widen readBound GEFullStatePilot.newTop.outcomes) :=
+      (widen readBound FormalRV.Audit.GidneyEkera2021.FullState.newTop.outcomes) :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 /-- …against the source's `define` table. -/
-theorem row_defs : geRow_defs = GEFullStatePilot.newDefs := rfl
+theorem row_defs : geRow_defs = FormalRV.Audit.GidneyEkera2021.FullState.newDefs := rfl
 
 /-- The printed trace-norm bound is the bit-serial readout's synthesis budget plus twice the
 located logical-error term, and the row carries no other error suffix. -/
@@ -109,7 +111,7 @@ theorem row_bounds :
 
 /-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`. -/
 theorem source_outcomes :
-    GEFullStatePilot.newTop.outcomes =
+    FormalRV.Audit.GidneyEkera2021.FullState.newTop.outcomes =
       .prPred HoareReadoutEvent.eventRec .ge HoareReadoutEvent.recBound := rfl
 
 /-! ## The synthesis requests of the artifact -/
@@ -168,16 +170,16 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
 /-- The success event reads records below the data bound. -/
 theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat → Nat) (D : Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
-    (hbase : c.recBase = v "ctrl" + 1) (Rq : GERunway.RwTopReq v T tb)
+    (hbase : c.recBase = v "ctrl" + 1) (Rq : FormalRV.Audit.SharedGadgets.Runway.RwTopReq v T tb)
     (hdata : v "ctrl" + 1 + v "recSlots" ≤ D) :
-    OutcomesOnData geRow_defs (F + 6) c D GEFullStatePilot.newTop.outcomes := by
+    OutcomesOnData geRow_defs (F + 6) c D FullState.newTop.outcomes := by
   have hw := HoareReadoutEvent.eventWidth_valueRec (F + 1) c (v "wExp") (v "wMul")
     (v "W") (v "numMults") (v "numWinMul") (v "nA") (v "ehL") (hv "wExp")
     (hv "wMul") (hv "W") (hv "numMults") (hv "numWinMul") (hv "nA") (hv "ehL")
   have hw' : eventWidth ResourceProof.geDefs (F + 6) c HoareReadoutEvent.eventRec = _ := hw
   rw [source_outcomes]
   show c.recBase + eventWidth geRow_defs (F + 6) c HoareReadoutEvent.eventRec ≤ D
-  rw [row_defs, GERunway.newDefs_eq_geDefs, hw', hbase]
+  rw [row_defs, FormalRV.Audit.GidneyEkera2021.Runway.newDefs_eq_geDefs, hw', hbase]
   have := Rq.recS
   omega
 
@@ -203,13 +205,13 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : geNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh geRow_defs locNames ∧
-      FreshOff locNames (stateVarsOf GEFullStatePilot.newTop.assumes) ∧
-      FreshOff locNames (stateVarsOf GEFullStatePilot.newTop.ensures) ∧
-      FreshOff locNames (outcomesVarsOf GEFullStatePilot.newTop.outcomes) := by
+      FreshOff locNames (stateVarsOf FormalRV.Audit.GidneyEkera2021.FullState.newTop.assumes) ∧
+      FreshOff locNames (stateVarsOf FormalRV.Audit.GidneyEkera2021.FullState.newTop.ensures) ∧
+      FreshOff locNames (outcomesVarsOf FullState.newTop.outcomes) := by
   refine ⟨defEnvFresh_ofK ?_, stateFresh_ofK ?_, stateFresh_ofK ?_, outcomesFresh_ofK ?_⟩ <;>
     qppm_kernel_rfl
 
@@ -225,7 +227,7 @@ theorem artifact_checked
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds GEFullStatePilot.newDefs (F + 6) c GEFullStatePilot.newTop.requires)
+    (hreq : SProp'.holds FullState.newDefs (F + 6) c FullState.newTop.requires)
     (D Bmax Rmax ab mb ma : Nat)
     (hdata : v "ctrl" + 1 + v "recSlots" ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
@@ -234,7 +236,7 @@ theorem artifact_checked
       geArtifact.prog = some (sites, r)) (hsites : sites ≤ Bmax) (hrec : r ≤ Rmax) :
     groundOKB (ctPolicy aenv) geArtifact.gadgets f F' aenv (v "dim") ab mb ma env
       geArtifact.prog = true := by
-  have Rq := GERunway.rw_req_of_requires F c v T tb hv hT hB hreq
+  have Rq := FormalRV.Audit.GidneyEkera2021.Runway.rw_req_of_requires F c v T tb hv hT hB hreq
   have hQD : v "ctrl" + 1 ≤ D := by omega
   have hadm : ∀ R, dict geSourceProgram = some R →
       AdmitL (AdmitCall geSourceGadgets (SynthOK D aenv) D aenv (v "wExp" + v "wMul" + 9))
@@ -358,15 +360,15 @@ theorem artifact_meets_printed_spec
   -- the record base, the outcome window, and the row
   have hbase : c.recBase = v "ctrl" + 1 := by
     obtain ⟨width, hw, hc⟩ := hrecord
-    rw [show GEFullStatePilot.newTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl,
+    rw [show FullState.newTop.qWidth = some (.add (.var "ctrl") (.lit 1)) from rfl,
       Option.some.injEq] at hw
     subst hw
     rw [hc, evalF_add_nat _ _ _ _ _ (v "ctrl") 1 (by rw [evalF_var_any, hv])
       (by rw [evalF_lit_any]), toN_natCast]
-  have Rq := GERunway.rw_req_of_requires F c v T tb hv hT hB hreq
+  have Rq := FormalRV.Audit.GidneyEkera2021.Runway.rw_req_of_requires F c v T tb hv hT hB hreq
   have hd := outcomes_on_data F c v T tb D hv hbase Rq hdata
   have hdN := (outcomesOnData_congr geRow_defs locNames hde (F + 6) cN c hagree D _ hfo).mpr hd
-  have hne : NoNe GEFullStatePilot.newTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
+  have hne : NoNe FullState.newTop.outcomes := by rw [source_outcomes]; exact fun h ↦ nomatch h
   have hEt : ε + 2 * (SExpr.evalF geRow_defs (F + 6) cN SpecText.programLterm).re ≤
       boundValue geRow_defs (F + 6) cN geRow_traceNormError := by
     rw [row_bounds.1]
@@ -411,7 +413,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
         (SExpr.evalF geRow_defs (F + 6) c SpecText.programLterm).re ≤
       (eventProb geRow_defs (F + 6) c dim (N ρ) HoareReadoutEvent.eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
-  rw [row_defs, GERunway.newDefs_eq_geDefs] at h1 ⊢
+  rw [row_defs, FormalRV.Audit.GidneyEkera2021.Runway.newDefs_eq_geDefs] at h1 ⊢
   rw [HoareReadoutEvent.recBound_value (F + 5) c m ℓ A r B h5 hM hL hA hR hB] at h1
   exact h1
 

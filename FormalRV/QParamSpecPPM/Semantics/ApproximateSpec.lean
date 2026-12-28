@@ -25,10 +25,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateSpec
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 open scoped Matrix.Norms.L2Operator
 

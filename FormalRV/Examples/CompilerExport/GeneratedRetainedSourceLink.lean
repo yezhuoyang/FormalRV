@@ -6,7 +6,7 @@ source leaves. The wrapper keeps its extra call-depth requirement. -/
 namespace FormalRV.CompilerExportTests.GeneratedRetainedSourceLink
 
 open FormalRV.Compile FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (idxVar GExpr)
+open FormalRV.QParam.GateLang (idxVar GExpr)
 open CallReturnFixture (source)
 open CallReturnCorrect (context)
 open GeneratedCallEntry (args)

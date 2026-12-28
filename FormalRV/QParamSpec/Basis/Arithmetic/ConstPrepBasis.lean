@@ -15,12 +15,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisConstPrep
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §1 The two fold identities -/
 

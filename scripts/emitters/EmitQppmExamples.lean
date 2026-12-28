@@ -35,7 +35,7 @@ import FormalRV.Descent.CtrlGadget
 import FormalRV.Audit.Textbook.Semantic.Composition.CtrlDescend
 import FormalRV.QParamSpec.Core.ProgramSource
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 open FormalRV.Descent.CtrlGadget
@@ -57,8 +57,8 @@ partial def shape : QParamPPMAST → Nat × Nat
 
 /-- Append the bound `within ||.|| <= (error)` to the `ensures` line, unless `error` is `0`. -/
 def annotateQuantum (error : String) (inherited : List String) : List String :=
-  let lines := FormalRV.QParamSpec.QParamSpec.Parser.logicalLines
-    (FormalRV.QParamSpec.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) inherited
+  let lines := FormalRV.QParamSpec.Parser.logicalLines
+    (FormalRV.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) inherited
   let lines := lines.map (fun line => "  " ++ line.trimAscii.toString)
   if error == "0" then lines
   else
@@ -74,11 +74,11 @@ def annotateQuantum (error : String) (inherited : List String) : List String :=
       ["  requires 0 = 0", "  ensures {{ |0⟩_q[0]", "    ⊗ |0⟩_q[1] }}"]) with
   | (lines, [budget]) =>
       budget == "(eps)" &&
-      (FormalRV.QParamSpec.QParamSpec.Parser.parseSpecBlock {} "control" lines).isOk
+      (FormalRV.QParamSpec.Parser.parseSpecBlock {} "control" lines).isOk
   | _ => false
 
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- The gadgets that need rotation synthesis: those with a `.ppmRot` in the body and those that call
 such a gadget. The error function of any other gadget is zero. -/
@@ -129,7 +129,7 @@ def reachableUnits (gs : List PPMGadget) (prog : QParamPPMAST) : List String := 
 block for each gadget and for the main program. With `pending`, the synthesis costs, the numbers of
 ancillas and the numbers of records become parameters; these are open obligations, not proved
 values. -/
-def resourceFile (pending : Bool) (pf : Exercise.Parser.ProgFile)
+def resourceFile (pending : Bool) (pf : QParamSpec.ProgParser.ProgFile)
     (gs : List PPMGadget) (prog : QParamPPMAST)
     (specs : List (String × List String)) (amps defs : List String) :
     Except String QppmFile := do
@@ -143,12 +143,12 @@ def resourceFile (pending : Bool) (pf : Exercise.Parser.ProgFile)
       some (((line.drop 7).toString.splitOn "(").headD "").trimAscii.toString
     else none
   let (_, pdefs) ← SpecParse.envOf { amps := amps, defines := defs }
-  let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps, pdefs := pdefs }
+  let pc : FormalRV.QParamSpec.Parser.PCtx := { amps := amps, pdefs := pdefs }
   let binderNames ← (specs.flatMap fun row =>
-      FormalRV.QParamSpec.QParamSpec.Parser.logicalLines
-        (FormalRV.QParamSpec.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) row.2).mapM
+      FormalRV.QParamSpec.Parser.logicalLines
+        (FormalRV.QParamSpec.Parser.specKeywords ++ ["∀", "∃", "verify"]) row.2).mapM
     fun line => do
-      let (binders, _) ← FormalRV.QParamSpec.QParamSpec.Parser.peelBinders pc line
+      let (binders, _) ← FormalRV.QParamSpec.Parser.peelBinders pc line
       return binders.map Prod.fst
   let avoid := pf.params ++ amps ++ defineNames ++
     gs.flatMap (fun g => g.name :: (g.params ++ g.body.scalarNames)) ++ prog.scalarNames ++
@@ -235,7 +235,7 @@ def resourceFile (pending : Bool) (pf : Exercise.Parser.ProgFile)
         | _ => do
           let basis := match sourceRow.block.assumes with
             | some { ket := .w w, .. } =>
-                FormalRV.QParamSpec.QParamSpec.Meaning.isBasisWriter w
+                FormalRV.QParamSpec.Meaning.isBasisWriter w
             | _ => false
           if basis then pure none else do
             let name := stemPrefix ++ "ReadoutContinuity_" ++ unit
@@ -264,7 +264,7 @@ def resourceFile (pending : Bool) (pf : Exercise.Parser.ProgFile)
     prog := prog
     specs := rows }
 
-private def errorEmissionTestFile : Exercise.Parser.ProgFile :=
+private def errorEmissionTestFile : QParamSpec.ProgParser.ProgFile :=
   { params := ["dim", "sourceE", "sourceP"], qubits := .lit 1, records := .lit 1 }
 
 private def errorEmissionTestBody : QParamPPMAST :=
@@ -307,11 +307,11 @@ in `Shor.prog` do not nest: with that value the copy address can equal the contr
 instruction `CX q q` clears the wire (`CtrlDescend.lean` §1 in
 `FormalRV/Audit/Textbook/Semantic/Composition`). `none` means that the program has no table; the
 caller then reports the refusal of the compiler. -/
-def ctrlPrePass (nm : String) (pf : Exercise.Parser.ProgFile) :
-    Option (Circ × List Exercise.Parser.GadgetDecl) :=
+def ctrlPrePass (nm : String) (pf : QParamSpec.ProgParser.ProgFile) :
+    Option (Circ × List QParamSpec.ProgParser.GadgetDecl) :=
   if nm == "Shor" || nm == "ShorLegacy" then
-    let slots := FormalRV.Audit.Vanilla.CtrlDescend.shSlots
-    let anc   := FormalRV.Audit.Vanilla.CtrlDescend.shAnc
+    let slots := FormalRV.Examples.Shor.CtrlDescend.shSlots
+    let anc   := FormalRV.Examples.Shor.CtrlDescend.shAnc
     let genv0 : GadgetEnv := pf.gadgets.map (fun g => ⟨g.name, g.params, g.body, ""⟩)
     match elimCtrlG slots anc pf.prog, ctlClose slots genv0 64 ["modMulMCP"] with
     | some prog', some closed =>
@@ -327,17 +327,17 @@ def emit (pending replaceContracts : Bool) (nm : String) : IO Unit := do
     throw <| IO.userError s!"{nm}: SOURCE UNREADABLE — {srcOf nm} is empty or absent"
   if src.startsWith "\x00" then
     throw <| IO.userError s!"{nm}: SOURCE REFUSED — {(src.drop 1).take 110}"
-  match Exercise.Parser.parseFile src with
+  match QParamSpec.ProgParser.parseFile src with
   | .error e => throw <| IO.userError s!"{nm}: .prog REFUSED — {e}"
   | .ok pf0 =>
     -- `resolveRecArgs` replaces the record-base arguments of calls by physical record bases, as
     -- `parseChecked` does for `prog_def`. It is not idempotent, so it must run exactly once. The
     -- checks of `checkFile` are not run here.
-    let pf := Exercise.Parser.resolveRecArgs pf0
+    let pf := QParamSpec.ProgParser.resolveRecArgs pf0
     -- The control is removed only if the compiler refuses the program as it is written.
     let (progC, extraG) :=
       match Circ.toQParamPPMAST pf.prog with
-      | some _ => (pf.prog, ([] : List Exercise.Parser.GadgetDecl))
+      | some _ => (pf.prog, ([] : List QParamSpec.ProgParser.GadgetDecl))
       | none   => match ctrlPrePass nm pf with
                   | some (p', xs) => (p', xs)
                   | none          => (pf.prog, [])

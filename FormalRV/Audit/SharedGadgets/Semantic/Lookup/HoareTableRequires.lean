@@ -18,9 +18,9 @@ pinned array; the four source quantifiers determine its block and entry indices.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareTableRequires
+namespace FormalRV.Audit.SharedGadgets.HoareTableRequires
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 
 def tableArgs : List SExpr :=
@@ -62,4 +62,4 @@ def modularTableClauseAt (gS LS : String) : SProp' :=
 theorem modularTableClauseNE_eq :
     modularTableClauseNE = modularTableClauseAt "gSep" "pieceLen" := rfl
 
-end FormalRV.Audit.GidneyEkera2021.HoareTableRequires
+end FormalRV.Audit.SharedGadgets.HoareTableRequires

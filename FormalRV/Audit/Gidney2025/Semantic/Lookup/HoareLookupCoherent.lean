@@ -17,14 +17,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLookupCoherent
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.QParamSpec.BasisMeasChain
-open LookupPP TableLoop PPRelease
-open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (whole_pair)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_pair)
+open FormalRV.Audit.Gidney2025.LookupPP FormalRV.Audit.SharedGadgets.LookupPP
+  FormalRV.Audit.Gidney2025.TableLoop FormalRV.Audit.Shared.PPRelease
+  FormalRV.Audit.SharedGadgets.PPRelease
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (whole_pair)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_pair)
 
 theorem table_pair (dim : Nat) (tanf : Nat → Nat) (tOff pp pb st W A : Nat)
     (hst : 0 < st) (hsep : pb + st * W ≤ pp) (hfit : pp + A ≤ dim)

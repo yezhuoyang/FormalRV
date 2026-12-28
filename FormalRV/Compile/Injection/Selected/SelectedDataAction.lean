@@ -14,7 +14,7 @@ the observation of an encoded input is the input itself.
 
 namespace FormalRV.Compile.SelectedDataAction
 
-open FormalRV.Framework FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
+open FormalRV.Core FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
 open CanonicalSourceExecution FormalRV.QParamPPM.Instrument
 open scoped BigOperators Kronecker
 

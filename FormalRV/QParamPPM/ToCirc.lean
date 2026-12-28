@@ -58,7 +58,7 @@ consumers should call `toCircFresh`.
 namespace FormalRV.QParamPPM.ToCirc
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent (GateS)
 open FormalRV.PPM.Prog (PKind)
 
@@ -357,7 +357,7 @@ def toCircInlined (genv : PPMGadgetEnv) (fuel : Nat) (ancBase mBase measAnc : GE
 
 /-- **The composite — and there is still only one lowering into `BaseCom`.** -/
 noncomputable def toBaseComVia (aenv : ArrEnv) (dim : Nat) (ancBase mBase measAnc : GExpr)
-    (env : VarEnv) (p : QParamPPMAST) : Option (FormalRV.Framework.BaseCom dim) :=
+    (env : VarEnv) (p : QParamPPMAST) : Option (FormalRV.Core.BaseCom dim) :=
   (toCirc ancBase mBase measAnc p).bind (fun c => c.toBaseCom aenv dim env 0)
 
 /-! ## §5. The preconditions, stated.
@@ -437,7 +437,7 @@ an expression in the binder.
 `toCirc` keeps a `forRange` rather than unrolling it,
 so a slot index that does not mention `v` would have every trip write the same wire — and since
 `Circ.toBaseCom` writes a record as an XOR, the trips would cancel in pairs.  This is exactly
-`Parser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register.
+`ProgParser.Err.recOriginLoopInvariant`, which `checkFile` already refuses on the `c` register.
 
 The two registers are treated differently, on purpose.  Only `m` is freshened.  The source
 program's `c` records are its own namespace and are single-assigned by construction — `checkFile`
@@ -762,7 +762,7 @@ example : toCircChecked (.lit 100) (.lit 200) (.lit 99)
                   (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩)) = none := by decide
 
 /-! And a loop is refused even with one gadget in it — every trip writes the same slot, which is
-`Parser.Err.recOriginLoopInvariant` on the `m` register. -/
+`ProgParser.Err.recOriginLoopInvariant` on the `m` register. -/
 example : mSlotsSingleAssigned
             (.forRange "i" (.lit 0) (.var "n") (quarterRot (.lit 0) 0 1 ⟨false, .lit 2, dz⟩))
           = false := by decide

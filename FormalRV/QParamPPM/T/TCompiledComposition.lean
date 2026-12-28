@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TCompiledComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.GenericTChannel
 open FormalRV.QParamPPM.TPreparation FormalRV.QParamPPM.TInjectionAlgebra

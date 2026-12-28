@@ -63,10 +63,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)

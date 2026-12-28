@@ -29,24 +29,27 @@ well-formedness, which their calls export). Every callee `requires` is derived f
 which reads an outcome recoverable by Ekerå's lattice step with probability at least
 `1 − ehTail − 2^{−ehB}` (`rw_pure_selected_ge_recoverable`). -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped ComplexOrder BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisPureEventDistance
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Audit.SharedGadgets
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open CxIQFT (iqftState)
-open GEIQFTBit (IQFTParS)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState)
+open FormalRV.Audit.SharedGadgets.IQFTBit (IQFTParS)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- The recoverable event reads the same records under the program's and the audit's tables. -/
@@ -436,6 +439,6 @@ theorem rw_top_semantic (F fuel : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : 
       (v "ehA") (v "ehR0") (v "ehB") (by have := R.nA5; omega) (hv _) (hv _) (hv _) (hv _) (hv _)]
     exact hbound
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_top_semantic
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_semantic

@@ -14,18 +14,18 @@ read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
+namespace FormalRV.Audit.SharedGadgets.HoareReadoutEvent
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest Scope holds_recoverableTest_iff
   ehTailBody evalF_ehTail)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 
 /-- the recoverable event of Ekerå's lattice step on the two exponent words -/
 def eventRec : SProp' :=
@@ -37,4 +37,4 @@ def recBound : SExpr :=
   .sub (.sub (.lit 1) (.app "ehTail" [.var "ehM", .var "ehL", .var "ehA", .var "ehR0"]))
     (.div (.lit 1) (.pow (.lit 2) (.var "ehB")))
 
-end FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
+end FormalRV.Audit.SharedGadgets.HoareReadoutEvent

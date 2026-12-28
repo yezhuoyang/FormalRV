@@ -13,7 +13,7 @@ includes both source data and source output records.
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.RegionComposition
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.TResourceComposition
 

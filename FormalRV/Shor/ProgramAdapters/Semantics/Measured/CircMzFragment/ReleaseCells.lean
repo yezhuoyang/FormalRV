@@ -17,9 +17,9 @@ the phase sub-language `dPhase` with its wire conditions `pSafe`; the `EGate` sh
 
 namespace FormalRV.Shor.ProgramAdapters.CircMzFragment
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
@@ -329,7 +329,7 @@ lowers to `BaseUCom.controlled_Rz`, which `QPE.controlled_Rz_acts_on_basis_corre
 basis vector by a unit-modulus phase.  The conjugation argument is the same. -/
 theorem cphase_channel_pureOf (dim : Nat) (cq ct : Nat) (hq : cq < dim) (ht : ct < dim)
     (hqt : cq ≠ ct) (lam : ℝ) (f : Nat → Bool) :
-    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz cq ct lam : BaseUCom dim))
+    c_eval (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz cq ct lam : BaseUCom dim))
         (pureOf dim f) = pureOf dim f := by
   refine c_eval_embedU_pureOf_phase dim _ f f
     (if f cq ∧ f ct then Complex.exp ((lam : ℂ) * Complex.I) else 1) ?_
@@ -472,25 +472,25 @@ aliased cell does not run. -/
 
 /-- **A conditional's body may be prefixed by anything that fixes the on-branch state.** -/
 theorem meas_body_swap (dim j : Nat) (A B : BaseCom dim) (rho : DensityMat dim)
-    (hA : c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho *
-    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-            = FormalRV.Framework.BaseUCom.proj j dim true * rho *
-            (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ) :
+    (hA : c_eval A (FormalRV.Core.BaseUCom.proj j dim true * rho *
+    (FormalRV.Core.BaseUCom.proj j dim true)ᴴ)
+            = FormalRV.Core.BaseUCom.proj j dim true * rho *
+            (FormalRV.Core.BaseUCom.proj j dim true)ᴴ) :
     c_eval (Com.meas j (Com.useq A B) Com.cskip) rho
       = c_eval (Com.meas j B Com.cskip) rho := by
   show c_eval (Com.useq A B)
-    (FormalRV.Framework.BaseUCom.proj j dim true * rho *
-    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
-      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
-    = c_eval B (FormalRV.Framework.BaseUCom.proj j dim true * rho *
-      (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ)
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
-      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ)
-  show c_eval B (c_eval A (FormalRV.Framework.BaseUCom.proj j dim true * rho *
-    (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ))
-      + c_eval Com.cskip (FormalRV.Framework.BaseUCom.proj j dim false * rho *
-      (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ) = _
+    (FormalRV.Core.BaseUCom.proj j dim true * rho *
+    (FormalRV.Core.BaseUCom.proj j dim true)ᴴ)
+      + c_eval Com.cskip (FormalRV.Core.BaseUCom.proj j dim false * rho *
+      (FormalRV.Core.BaseUCom.proj j dim false)ᴴ)
+    = c_eval B (FormalRV.Core.BaseUCom.proj j dim true * rho *
+      (FormalRV.Core.BaseUCom.proj j dim true)ᴴ)
+      + c_eval Com.cskip (FormalRV.Core.BaseUCom.proj j dim false * rho *
+      (FormalRV.Core.BaseUCom.proj j dim false)ᴴ)
+  show c_eval B (c_eval A (FormalRV.Core.BaseUCom.proj j dim true * rho *
+    (FormalRV.Core.BaseUCom.proj j dim true)ᴴ))
+      + c_eval Com.cskip (FormalRV.Core.BaseUCom.proj j dim false * rho *
+      (FormalRV.Core.BaseUCom.proj j dim false)ᴴ) = _
   rw [hA]
 
 /-! ### §6b. The on-branch state of an X-basis measurement
@@ -501,22 +501,22 @@ outcome 1 leaves a scalar multiple of a basis state — `½ · |f[j:=1]⟩⟨f[j
 `meas_body_swap`. -/
 
 theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
-    FormalRV.Framework.BaseUCom.proj j dim true
+    FormalRV.Core.BaseUCom.proj j dim true
         * (c_eval (Com.meas j Com.cskip Com.cskip)
             (c_eval (Com.embedU (BaseUCom.H j : BaseUCom dim)) (pureOf dim f)))
-        * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ
+        * (FormalRV.Core.BaseUCom.proj j dim true)ᴴ
       = ((1 : ℂ) / 2) • pureOf dim (update f j true) := by
   set v0 := f_to_vec dim (update f j false) with hv0
   set v1 := f_to_vec dim (update f j true) with hv1
   set a : ℂ := (Real.sqrt 2 / 2 : ℂ) with ha
   set b : ℂ := (if f j then (-1 : ℂ) else 1) * (Real.sqrt 2 / 2 : ℂ) with hb
-  have hp0v0 : FormalRV.Framework.BaseUCom.proj j dim false * v0 = v0 :=
+  have hp0v0 : FormalRV.Core.BaseUCom.proj j dim false * v0 = v0 :=
     f_to_vec_proj_eq dim j hj false _ (update_eq f j false)
-  have hp0v1 : FormalRV.Framework.BaseUCom.proj j dim false * v1 = 0 :=
+  have hp0v1 : FormalRV.Core.BaseUCom.proj j dim false * v1 = 0 :=
     f_to_vec_proj_neq dim j hj false _ (by rw [update_eq]; simp)
-  have hp1v0 : FormalRV.Framework.BaseUCom.proj j dim true * v0 = 0 :=
+  have hp1v0 : FormalRV.Core.BaseUCom.proj j dim true * v0 = 0 :=
     f_to_vec_proj_neq dim j hj true _ (by rw [update_eq]; simp)
-  have hp1v1 : FormalRV.Framework.BaseUCom.proj j dim true * v1 = v1 :=
+  have hp1v1 : FormalRV.Core.BaseUCom.proj j dim true * v1 = v1 :=
     f_to_vec_proj_eq dim j hj true _ (update_eq f j true)
   have hHv : uc_eval (BaseUCom.H j : BaseUCom dim) * f_to_vec dim f = a • v0 + b • v1 :=
     f_to_vec_H_uc_eval dim j hj f
@@ -543,10 +543,10 @@ theorem mxOnBranch (dim j : Nat) (hj : j < dim) (f : Nat → Bool) :
   rw [show c_eval (Com.meas j Com.cskip Com.cskip)
         ((a • v0 + b • v1) * (a • v0 + b • v1)ᴴ)
         = (a • v0) * (a • v0)ᴴ + (b • v1) * (b • v1)ᴴ by
-      show FormalRV.Framework.BaseUCom.proj j dim true * _
-            * (FormalRV.Framework.BaseUCom.proj j dim true)ᴴ
-          + FormalRV.Framework.BaseUCom.proj j dim false * _
-            * (FormalRV.Framework.BaseUCom.proj j dim false)ᴴ = _
+      show FormalRV.Core.BaseUCom.proj j dim true * _
+            * (FormalRV.Core.BaseUCom.proj j dim true)ᴴ
+          + FormalRV.Core.BaseUCom.proj j dim false * _
+            * (FormalRV.Core.BaseUCom.proj j dim false)ᴴ = _
       rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product,
         FormalRV.Shor.MeasuredANDUncompute.conj_outer_product]
       rw [Matrix.mul_add, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_smul,

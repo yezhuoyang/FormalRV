@@ -17,15 +17,15 @@ set_option autoImplicit false
 namespace FormalRV.Audit.CainXu2026.HoareModExpIQFT
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude)
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
-open HoareLayout HoareProof HoareIQFTContract SemanticProof
+open HoareLayout HoareProof HoareIQFTContract FormalRV.Audit.CainXu2026.SemanticProof
 
 /-- Actual renamed formals at program statement 5, including the physical record base. -/
 def modCtx (c : Ctx) (v : String → Nat) : Ctx :=

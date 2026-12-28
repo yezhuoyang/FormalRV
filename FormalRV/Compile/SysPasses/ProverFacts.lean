@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.SysPasses.ProverFacts
 
-open FormalRV.Symbolic
+open FormalRV.Core.Symbolic
 
 /-- The two cases of a truncated subtraction, each with its value. -/
 theorem monus_cases (a b : ℕ) : (b + 1 ≤ a ∧ ((a - b : ℕ) : ℤ) = (a : ℤ) - b) ∨

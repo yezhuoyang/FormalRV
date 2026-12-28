@@ -20,10 +20,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -133,10 +133,10 @@ def ppRestZ (v : String → Nat) : List (Nat × Bool) :=
   zeroBandCells (v "ppBase" + 2 ^ half v + 2 ^ rest v) (2 ^ v "w4" - 2 ^ half v - 2 ^ rest v)
 def ppLoP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ half v)).map (fun S ↦ (v "ppBase" + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto a S (half v)))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto a S (half v)))
 def ppHiP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ rest v)).map (fun S ↦ (v "ppBase" + 2 ^ half v + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto a S (rest v)))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto a S (rest v)))
 /-- the accumulator's operand rail -/
 def rail0 (v : String → Nat) (x : Nat) : List (Nat × Bool) :=
   wordCells (v "accBase") 3 (v "f" + 1) x

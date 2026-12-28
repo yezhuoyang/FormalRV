@@ -17,16 +17,17 @@ set_option autoImplicit false
 Complement the upper part, copy the runway into the work band, add, uncopy, complement again:
 the upper part loses the runway value modulo `2^n`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 qparmspec_def rwSub from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -427,6 +428,6 @@ theorem sub_rowAction (F dim n cm rB uB add : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs (F + 3) dim _ subQ (hc.get "dim" dim))
     (fun g ↦ sub_req _ _ (hc.amp g) G) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.sub_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.sub_parsedCall

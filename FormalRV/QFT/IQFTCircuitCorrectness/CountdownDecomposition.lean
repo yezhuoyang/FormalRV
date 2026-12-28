@@ -14,8 +14,8 @@ inverse-QFT matrix correctness, `real_QPE_on_eigenstate_from_IQFT_correct`.
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core FormalRV.QPE
+open FormalRV.Core.BaseUCom
 
 /-! ### Countdown circuit + structural decomposition of `real_QFTinv_layer`
 
@@ -26,7 +26,7 @@ exposes the countdown structure for reusable theorems. -/
 
 /-- Unfolding: `countdown n 0 = SKIP`. -/
 theorem countdown_zero (n : Nat) :
-    real_QFTinv_layer.countdown n 0 = (SKIP : FormalRV.Framework.BaseUCom n) := by
+    real_QFTinv_layer.countdown n 0 = (SKIP : FormalRV.Core.BaseUCom n) := by
   conv_lhs => unfold real_QFTinv_layer.countdown
 
 /-- Unfolding: `countdown n (k+1) = ladder n k ; countdown n k`.
@@ -41,7 +41,7 @@ theorem countdown_succ (n k : Nat) :
 
 /-- **Structural decomposition of `real_QFTinv_layer`.** -/
 theorem real_QFTinv_layer_decomp (n : Nat) :
-    (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n)
+    (real_QFTinv_layer n : FormalRV.Core.BaseUCom n)
       = UCom.seq (bit_reversal_swaps n) (real_QFTinv_layer.countdown n n) := by
   unfold real_QFTinv_layer
   rfl
@@ -49,32 +49,32 @@ theorem real_QFTinv_layer_decomp (n : Nat) :
 /-- **State-level decomposition**: applying `real_QFTinv_layer n` to a state
 equals applying `bit_reversal_swaps n` first, then `countdown n n`. -/
 theorem real_QFTinv_layer_acts (n : Nat) (v : Matrix (Fin (2^n)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n) * v
-    = FormalRV.Framework.uc_eval
-        (real_QFTinv_layer.countdown n n : FormalRV.Framework.BaseUCom n)
-      * (FormalRV.Framework.uc_eval
-          (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n) * v) := by
+    FormalRV.Core.uc_eval (real_QFTinv_layer n : FormalRV.Core.BaseUCom n) * v
+    = FormalRV.Core.uc_eval
+        (real_QFTinv_layer.countdown n n : FormalRV.Core.BaseUCom n)
+      * (FormalRV.Core.uc_eval
+          (bit_reversal_swaps n : FormalRV.Core.BaseUCom n) * v) := by
   rw [real_QFTinv_layer_decomp]
   rw [uc_eval_seq_mul]
 
 /-- **Countdown 0 acts as identity** (for positive `n`). -/
 theorem countdown_zero_acts (n : Nat) (hn : 0 < n) (v : Matrix (Fin (2^n)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (real_QFTinv_layer.countdown n 0 : FormalRV.Framework.BaseUCom n) * v = v := by
+    FormalRV.Core.uc_eval
+        (real_QFTinv_layer.countdown n 0 : FormalRV.Core.BaseUCom n) * v = v := by
   rw [countdown_zero]
-  rw [show (SKIP : FormalRV.Framework.BaseUCom n) = ID 0 from rfl]
+  rw [show (SKIP : FormalRV.Core.BaseUCom n) = ID 0 from rfl]
   rw [uc_eval_ID_eq_one hn]
   exact Matrix.one_mul _
 
 /-- **Structural recursion for `countdown` action**: `countdown (k+1)` applied
 to `v` equals `countdown k` applied to (`ladder k` applied to `v`). -/
 theorem countdown_succ_acts (n k : Nat) (v : Matrix (Fin (2^n)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (real_QFTinv_layer.countdown n (k+1) : FormalRV.Framework.BaseUCom n) * v
-    = FormalRV.Framework.uc_eval
-        (real_QFTinv_layer.countdown n k : FormalRV.Framework.BaseUCom n)
-      * (FormalRV.Framework.uc_eval
-          (inverse_qft_phase_ladder n k : FormalRV.Framework.BaseUCom n) * v) := by
+    FormalRV.Core.uc_eval
+        (real_QFTinv_layer.countdown n (k+1) : FormalRV.Core.BaseUCom n) * v
+    = FormalRV.Core.uc_eval
+        (real_QFTinv_layer.countdown n k : FormalRV.Core.BaseUCom n)
+      * (FormalRV.Core.uc_eval
+          (inverse_qft_phase_ladder n k : FormalRV.Core.BaseUCom n) * v) := by
   rw [countdown_succ]
   rw [uc_eval_seq_mul]
 
@@ -82,14 +82,14 @@ theorem countdown_succ_acts (n k : Nat) (v : Matrix (Fin (2^n)) (Fin 1) ℂ) :
 `f_to_vec_SWAP` using the framework's CNOT-CNOT-CNOT unfolding of `SWAP`. -/
 theorem uc_eval_SWAP_on_f_to_vec {n : Nat} (a b : Nat)
     (ha : a < n) (hb : b < n) (hab : a ≠ b) (f : Nat → Bool) :
-    FormalRV.Framework.uc_eval
-        (FormalRV.Framework.BaseUCom.SWAP a b : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval
+        (FormalRV.Core.BaseUCom.SWAP a b : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = f_to_vec n (swapBits f a b) := by
-  rw [show (FormalRV.Framework.BaseUCom.SWAP a b : FormalRV.Framework.BaseUCom n)
-        = UCom.seq (FormalRV.Framework.BaseUCom.CNOT a b)
-            (UCom.seq (FormalRV.Framework.BaseUCom.CNOT b a)
-              (FormalRV.Framework.BaseUCom.CNOT a b)) from rfl]
+  rw [show (FormalRV.Core.BaseUCom.SWAP a b : FormalRV.Core.BaseUCom n)
+        = UCom.seq (FormalRV.Core.BaseUCom.CNOT a b)
+            (UCom.seq (FormalRV.Core.BaseUCom.CNOT b a)
+              (FormalRV.Core.BaseUCom.CNOT a b)) from rfl]
   rw [f_to_vec_SWAP n a b ha hb hab f]
   congr 1
   funext i
@@ -102,13 +102,13 @@ theorem uc_eval_SWAP_on_f_to_vec {n : Nat} (a b : Nat)
 
 theorem bit_reversal_loop_step (n i : Nat) (hi : i + i + 1 < n) :
     bit_reversal_swaps.loop n i
-      = UCom.seq (FormalRV.Framework.BaseUCom.SWAP i (n - 1 - i))
+      = UCom.seq (FormalRV.Core.BaseUCom.SWAP i (n - 1 - i))
           (bit_reversal_swaps.loop n (i + 1)) := by
   conv_lhs => unfold bit_reversal_swaps.loop
   rw [ite_eq_left hi]
 
 theorem bit_reversal_loop_base (n i : Nat) (hi : ¬ i + i + 1 < n) :
-    bit_reversal_swaps.loop n i = (SKIP : FormalRV.Framework.BaseUCom n) := by
+    bit_reversal_swaps.loop n i = (SKIP : FormalRV.Core.BaseUCom n) := by
   conv_lhs => unfold bit_reversal_swaps.loop
   rw [ite_eq_right hi]
 
@@ -128,8 +128,8 @@ strong induction on `n - 2*k`. -/
 theorem bit_reversal_loop_acts_on_f_to_vec_aux
     (n : Nat) (hn : 0 < n) : ∀ (m : Nat), ∀ (k : Nat), ∀ (f : Nat → Bool),
     n - 2 * k = m →
-    FormalRV.Framework.uc_eval
-        (bit_reversal_swaps.loop n k : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval
+        (bit_reversal_swaps.loop n k : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = f_to_vec n (applySwapsFrom n k f) := by
   intro m
@@ -149,17 +149,17 @@ theorem bit_reversal_loop_acts_on_f_to_vec_aux
     · have hk_done2 : ¬ k + k + 1 < n := by omega
       rw [bit_reversal_loop_base n k hk_done2]
       rw [applySwapsFrom_base n k f hk_lt]
-      rw [show (SKIP : FormalRV.Framework.BaseUCom n) = ID 0 from rfl]
+      rw [show (SKIP : FormalRV.Core.BaseUCom n) = ID 0 from rfl]
       rw [uc_eval_ID_eq_one hn]
       exact Matrix.one_mul _
 
 /-- **Headline: Bit-reversal SWAPs basis action.** The full bit-reversal
 cascade maps `f_to_vec n f` to `f_to_vec n (applySwapsFrom n 0 f)`. -/
 theorem bit_reversal_swaps_acts_on_f_to_vec (n : Nat) (hn : 0 < n) (f : Nat → Bool) :
-    FormalRV.Framework.uc_eval (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval (bit_reversal_swaps n : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = f_to_vec n (applySwapsFrom n 0 f) := by
-  rw [show (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n)
+  rw [show (bit_reversal_swaps n : FormalRV.Core.BaseUCom n)
         = bit_reversal_swaps.loop n 0 from by unfold bit_reversal_swaps; rfl]
   exact bit_reversal_loop_acts_on_f_to_vec_aux n hn (n - 0) 0 f rfl
 
@@ -196,7 +196,7 @@ theorem ladder_loop_step (n target j : Nat) (hj : j < n) :
 /-- Base case unfolding: `inverse_qft_phase_ladder.loop n target n = H target`. -/
 theorem ladder_loop_base (n target j : Nat) (hj : ¬ j < n) :
     inverse_qft_phase_ladder.loop n target j
-      = (FormalRV.Framework.BaseUCom.H target : FormalRV.Framework.BaseUCom n) := by
+      = (FormalRV.Core.BaseUCom.H target : FormalRV.Core.BaseUCom n) := by
   conv_lhs => unfold inverse_qft_phase_ladder.loop
   rw [ite_eq_right hj]
 
@@ -208,13 +208,13 @@ theorem ladder_loop_acts_on_f_to_vec_aux
     (n_arg : Nat) (target : Nat) (h_target : target < n_arg)
     (f : Nat → Bool) :
     ∀ m k, k ≤ n_arg → n_arg - k = m → target < k →
-      FormalRV.Framework.uc_eval
+      FormalRV.Core.uc_eval
           (inverse_qft_phase_ladder.loop n_arg target k :
-            FormalRV.Framework.BaseUCom n_arg)
+            FormalRV.Core.BaseUCom n_arg)
         * f_to_vec n_arg f
       = inverse_qft_ladder_phase_from n_arg target f k
-        • (FormalRV.Framework.uc_eval
-            (FormalRV.Framework.BaseUCom.H target : FormalRV.Framework.BaseUCom n_arg)
+        • (FormalRV.Core.uc_eval
+            (FormalRV.Core.BaseUCom.H target : FormalRV.Core.BaseUCom n_arg)
             * f_to_vec n_arg f) := by
   intro m
   induction m with
@@ -244,16 +244,16 @@ from each control bit `j ∈ [target+1, n)`. -/
 theorem inverse_qft_phase_ladder_acts_on_f_to_vec
     (n target : Nat) (h_target : target < n)
     (f : Nat → Bool) :
-    FormalRV.Framework.uc_eval
-        (inverse_qft_phase_ladder n target : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval
+        (inverse_qft_phase_ladder n target : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = inverse_qft_ladder_phase n target f
-      • (FormalRV.Framework.uc_eval
-          (FormalRV.Framework.BaseUCom.H target : FormalRV.Framework.BaseUCom n)
+      • (FormalRV.Core.uc_eval
+          (FormalRV.Core.BaseUCom.H target : FormalRV.Core.BaseUCom n)
           * f_to_vec n f) := by
-  show FormalRV.Framework.uc_eval
+  show FormalRV.Core.uc_eval
         (inverse_qft_phase_ladder.loop n target (target + 1) :
-          FormalRV.Framework.BaseUCom n)
+          FormalRV.Core.BaseUCom n)
       * f_to_vec n f = _
   exact ladder_loop_acts_on_f_to_vec_aux n target h_target f
     (n - (target + 1)) (target + 1) (by omega) rfl (by omega)
@@ -350,13 +350,13 @@ theorem real_QPE_on_eigenstate_from_IQFT_correct
     (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_data : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         qpeEigenvalue m i θ • ψ)
     (h_wt_IQFT : UCom.WellTyped m (real_QFTinv_on m))
-    (h_IQFT : FormalRV.Framework.uc_eval (real_QFTinv_on m : BaseUCom m)
+    (h_IQFT : FormalRV.Core.uc_eval (real_QFTinv_on m : BaseUCom m)
                 = IQFT_matrix m) :
-    FormalRV.Framework.uc_eval (real_QPE m anc f)
-      * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (real_QPE m anc f)
+      * kron_vec (FormalRV.Core.kron_zeros m) ψ
     = kron_vec (qpe_phase_state m θ) ψ := by
   unfold real_QPE
   rw [uc_eval_seq_mul, uc_eval_seq_mul]

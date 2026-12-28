@@ -41,14 +41,14 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ReadoutOutcomes
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pureOf)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture)
@@ -93,7 +93,7 @@ theorem ro_lower (dim B cb N gf : Nat) (env : VarEnv)
 The record band's projector stabilises the final state one-sidedly (§2's value lemma, wire by
 wire), so the read collapses to the trace, which is `1`. -/
 
-#verify_clean FormalRV.Framework.update_self
+#verify_clean FormalRV.Core.update_self
 #verify_clean FormalRV.QParamSpec.BasisReadout.writeCell_assign
 #verify_clean FormalRV.QParamSpec.BasisReadout.roFold_slot_above
 #verify_clean FormalRV.QParamSpec.BasisReadout.roFold_wire

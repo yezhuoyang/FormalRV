@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 
@@ -51,7 +51,7 @@ theorem keys_distinct (mb : GExpr) :
 
 section Leaf
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor

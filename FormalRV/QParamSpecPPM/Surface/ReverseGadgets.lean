@@ -16,9 +16,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ReverseGadgets
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open Exercise.Parser (GadgetDecl)
+open FormalRV.QParamSpec.ProgParser (GadgetDecl)
 
 /-- Reuse the source call traversal; an empty environment reports every raw call name. -/
 def markedCalls (c : Circ) : List String :=
@@ -47,7 +47,7 @@ def closeNames (gs : List GadgetDecl) (roots : List Circ) :
         let key := dropRev nm
         if (gs.find? (fun g ↦ g.name == key)).isNone then
           throw s!"reversed call {nm} has no source gadget {key}"
-        unless Exercise.Parser.reverseClosureOk gs (gs.length + 1) key do
+        unless FormalRV.QParamSpec.ProgParser.reverseClosureOk gs (gs.length + 1) key do
           throw s!"source gadget {key} has no supported reversible call closure"
       closeNames gs roots fuel (names ++ pending)
 

@@ -45,19 +45,20 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
+open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
-open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA count_agree)
+open FormalRV.Audit.SharedGadgets.Compilation (countS countA count_agree)
 
 qppm_tracenorm_def zhRow from "FormalRV/Audit/Zhou2025/Zhou2025.qppm" for "program"
 qppm_noise_def zhNoise from "FormalRV/Audit/Zhou2025/Zhou2025.qppm"
@@ -159,7 +160,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : zhNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh zhRow_defs locNames ∧

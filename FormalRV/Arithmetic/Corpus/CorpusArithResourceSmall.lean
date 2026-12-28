@@ -39,10 +39,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CorpusArithResourceSmall
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 /-! ## §0 The value of `popc`

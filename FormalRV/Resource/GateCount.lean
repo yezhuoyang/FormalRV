@@ -12,7 +12,7 @@ others), agree with the older `Core.Gate` counters (`countT_eq_tcount`, `gateCou
 
 namespace FormalRV.Resource
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1. The Gate-IR counters, by recursion on the circuit -/
 

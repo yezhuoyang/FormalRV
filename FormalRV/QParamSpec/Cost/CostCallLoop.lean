@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostCallLoop
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.CostEnvCongr (costN?_env_congr)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_call_forRange_sum cost_call_forRange_const)
@@ -71,7 +71,7 @@ theorem cost_call_forRange_sum_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv
     (f fc : Nat) {name : String} {d : GadgetDef}
     (hfind : GadgetEnv.find genv name = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
-    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    (hrev : FormalRV.QParam.GateLang.isRev name = false)
     {v : String} {lo hi : GExpr} {cell : Circ}
     (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
       = Circ.forRange v lo hi cell)
@@ -93,7 +93,7 @@ theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv le
     (f fc : Nat) {name : String} {d : GadgetDef}
     (hfind : GadgetEnv.find genv name = some d)
     (args : List GExpr) {m : MapExpr} (hm : m.isId = true)
-    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    (hrev : FormalRV.QParam.GateLang.isRev name = false)
     {v : String} {lo hi : GExpr} {cell : Circ}
     (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
       = Circ.forRange v lo hi cell)

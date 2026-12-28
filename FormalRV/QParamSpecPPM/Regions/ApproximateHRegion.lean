@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateHRegion
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.RegionComposition
 open FormalRV.QParamSpecPPM.ResourceAmplification FormalRV.QParamSpecPPM.ExactChannelBounds
 open scoped Matrix.Norms.L2Operator

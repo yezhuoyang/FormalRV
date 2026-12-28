@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateRegionComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.RegionComposition
 
 theorem Capsule.target_congr {dim D M lo hi : Nat} {P Q S : BaseCom dim}

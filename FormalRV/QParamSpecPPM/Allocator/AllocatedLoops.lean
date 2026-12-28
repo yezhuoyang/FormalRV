@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ContextualAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.AllocatorStructure
 open FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 

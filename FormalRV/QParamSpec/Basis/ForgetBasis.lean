@@ -30,12 +30,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisForget
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMeasBasis
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open Matrix
 
@@ -223,7 +222,7 @@ theorem forgetRest_pure_congr_needs_agreement :
   have h00 := congrArg (fun M => M ⟨0, by norm_num⟩ ⟨0, by norm_num⟩) h
   simp only [pureOf, Matrix.mul_apply, Finset.univ_unique, Matrix.conjTranspose_apply,
     Finset.sum_singleton] at h00
-  norm_num [f_to_vec, FormalRV.Framework.basis_vector] at h00
+  norm_num [f_to_vec, FormalRV.Core.basis_vector] at h00
 
 /-- Control.  §2 really does clear the band — it is not the identity.  With `rs = [0]` the two
 distinct basis states of one wire become the same marginal, which is exactly the collapse the

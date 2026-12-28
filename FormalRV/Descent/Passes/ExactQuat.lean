@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.ExactQuat
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Descent.Passes (Obs)
 open FormalRV.Descent.Passes.PauliQuat
 open FormalRV.PauliRotation (rotOf)

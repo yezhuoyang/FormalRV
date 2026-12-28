@@ -23,7 +23,7 @@ theorem compare_sound (label v : String) (lo hi demand upper : IdxExpr)
     (accepted : compareBound (label, v, lo, hi, demand, upper) = true) :
     IndexScope.absent v upper = true ∧ ∀ env arrays i,
       lo.eval env arrays ≤ i → i < hi.eval env arrays →
-      demand.eval (Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays := by
+      demand.eval (Core.Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays := by
   unfold compareBound at accepted
   cases result : SymbolicBoundWalk.boundOver v lo hi demand with
   | none => simp [result] at accepted
@@ -45,7 +45,7 @@ theorem emitted_bound (label v : String) (lo hi demand upper : IdxExpr)
     (member : (label, v, lo, hi, demand, upper) ∈ obligations) :
     IndexScope.absent v upper = true ∧ ∀ env arrays i,
       lo.eval env arrays ≤ i → i < hi.eval env arrays →
-      demand.eval (Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays :=
+      demand.eval (Core.Symbolic.Env.update env v i) arrays ≤ upper.eval env arrays :=
   compare_sound label v lo hi demand upper (List.all_eq_true.mp all_checked _ member)
 
 #verify_clean compare_sound

@@ -27,19 +27,19 @@ records of the un-levels before it were forgotten (`ul_step`), and then through 
 
 namespace FormalRV.Audit.CainXu2026.CxDQ
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_CX toBaseCom_H
   toBaseCom_X toBaseCom_measure toBaseCom_cif)
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg)
-open GEWordContract
-open GEFullStatePilot (BandFrame bandFrame_setRegN bandFrame_cellPre cellPreN cell_margAction
-  margLoopFrom gate_afterS gapRest_empty)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (BandFrame bandFrame_setRegN bandFrame_cellPre cellPreN
+  cell_margAction margLoopFrom gate_afterS gapRest_empty)
 open Matrix
 open scoped ComplexOrder
 

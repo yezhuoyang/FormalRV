@@ -13,7 +13,7 @@ namespace FormalRV.Compile.GuardedCycle
 
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open TranslationValidation ExecutionMatch
 open GuardedPreparationCursor (Cursor)
 

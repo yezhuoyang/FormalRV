@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- the measured-uncompute cell of `gidneyAddNoCarry` at trip `k`: the interior release while
     `n-2-k` is still positive, the first-cell release when it reaches `0`. -/

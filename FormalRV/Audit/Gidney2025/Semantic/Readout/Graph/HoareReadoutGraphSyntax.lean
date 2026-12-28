@@ -19,8 +19,8 @@ namespace FormalRV.Audit.Gidney2025
 
 namespace ReadoutGraphSourceCheck
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
 
 qparmspec_def row from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"

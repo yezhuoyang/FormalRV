@@ -15,11 +15,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCascade
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-- the cascade cell, as a `Gate`. -/
 def cascGateS (cB cS tB tS : Nat) (i : Nat) : Gate := Gate.CX (cB + cS * i) (tB + tS * i)

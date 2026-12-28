@@ -21,8 +21,9 @@ set_option autoImplicit false
 namespace FormalRV.QParam.EmbedMap
 
 open Matrix
-open _root_.FormalRV.Framework _root_.FormalRV.Framework.BaseCom
-open FormalRV.QParam.EmbedMap.FormalRV.Framework (UCom.renameWires Com.renameWires)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.EmbedMap.FormalRV.Framework.UCom (renameWires)
+open FormalRV.QParam.EmbedMap.FormalRV.Framework.Com (renameWires)
 
 section
 

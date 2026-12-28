@@ -24,10 +24,10 @@ Kronecker products).
 -/
 
 open scoped Matrix
-open FormalRV.Framework
-open FormalRV.Framework.MagicStateTeleport
-open FormalRV.Framework.EightTToCCZ
-open FormalRV.BQCode
+open FormalRV.Core
+open FormalRV.PPM.MagicStateTeleport
+open FormalRV.PPM.EightTToCCZ
+open FormalRV.PPM
 
 namespace FormalRV.PPM.Semantics.PPMDenote
 
@@ -35,7 +35,7 @@ namespace FormalRV.PPM.Semantics.PPMDenote
 
 /-- The projector onto the `b`-eigenspace of a single-qubit Pauli `P`:
     `(I + (-1)^b P)/2`.  `b = false ↦ +1` eigenspace, `b = true ↦ -1`.
-    Built from `FormalRV.BQCode.Pauli.toMatrix`. -/
+    Built from `FormalRV.PPM.Pauli.toMatrix`. -/
 noncomputable def pauliProj (P : Pauli) (b : Bool) : Matrix (Fin 2) (Fin 2) ℂ :=
   (1/2 : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + (if b then -P.toMatrix else P.toMatrix))
 

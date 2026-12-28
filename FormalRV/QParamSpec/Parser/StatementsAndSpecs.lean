@@ -9,9 +9,9 @@ program headers (`parseGadgetHead`), named map definitions (`parseMapDef`), `spe
 which are read by `QParamParser.parseAssertion` rather than a second reader.
 -/
 
-namespace Exercise.Parser
+namespace FormalRV.QParamSpec.ProgParser
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (normE)
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
@@ -459,20 +459,20 @@ defines a band, a writer or a ket: the AST is `QParamAst`'s and the parse is `pa
 
 /-- The index space a band names.  A one-line destructor, not a new notion — `Band` carries the
     `Space` in every constructor and `Band.wires` already branches on it. -/
-private def bandSpace : FormalRV.QParamSpec.QParamSpec.Band → FormalRV.QParamSpec.QParamSpec.Space
+private def bandSpace : FormalRV.QParamSpec.Band → FormalRV.QParamSpec.Space
   | .range   sp _ _   => sp
   | .strided sp _ _ _ => sp
   | .one     sp _     => sp
   | .mapped  sp _ _ _ => sp
 
-private def writerOverC : FormalRV.QParamSpec.QParamSpec.Writer → Bool
+private def writerOverC : FormalRV.QParamSpec.Writer → Bool
   | .ketE _ b     => bandSpace b == .c
   | .ketConst _ b => bandSpace b == .c
   | .ketPlus b    => bandSpace b == .c
   | .ketMinus b   => bandSpace b == .c
   | .tensor l r   => writerOverC l || writerOverC r
 
-private def ketOverC : FormalRV.QParamSpec.QParamSpec.Ket → Bool
+private def ketOverC : FormalRV.QParamSpec.Ket → Bool
   | .w x            => writerOverC x
   | .smul _ k       => ketOverC k
   | .sum _ _ k      => ketOverC k
@@ -489,8 +489,8 @@ of a line that does not parse, or that parses into an assertion the grammar bans
 `|v⟩_c[…]` is banned (`GRAMMAR.md` §7): a record is not a quantum state, so what it holds is written
 as an equation (`∧ c[lo, hi) = e`, `Assertion.creg`) and not as a ket. -/
 private def readAssertionLine (amps : List String) (unit kw body : String) : ExpM Unit := do
-  let pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx := { amps := amps }
-  match FormalRV.QParamSpec.QParamSpec.Parser.parseAssertion pc body with
+  let pc : FormalRV.QParamSpec.Parser.PCtx := { amps := amps }
+  match FormalRV.QParamSpec.Parser.parseAssertion pc body with
   | .error e => throw s!"spec `{unit}`: `{kw}` does not parse (`GRAMMAR.md` §6): {e}"
   | .ok a => do
       if kw != "ensures" && a.err.isSome then
@@ -538,7 +538,7 @@ def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : Lis
     else if t.startsWith "ensures" then
       if sawEnsures then throw s!"spec `{unit}`: duplicate ensures"
       readAssertionLine amps unit "ensures" (drp t 7)
-      match FormalRV.QParamSpec.QParamSpec.Parser.parseAssertion { amps := amps } (drp t 7) with
+      match FormalRV.QParamSpec.Parser.parseAssertion { amps := amps } (drp t 7) with
       | .error e => throw e
       | .ok post => approximateEnsures := post.err.isSome
       sawEnsures := true
@@ -547,7 +547,7 @@ def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : Lis
       if sawGiven then throw s!"spec `{unit}`: duplicate given"
       if !canGive then throw s!"spec `{unit}`: given must follow ensures"
       if approximateEnsures then throw "conditional ensures must be exact"
-      match FormalRV.QParamSpec.QParamSpec.Parser.parseGiven { amps := amps } (drp t 5) with
+      match FormalRV.QParamSpec.Parser.parseGiven { amps := amps } (drp t 5) with
       | .error e => throw e
       | .ok _ => pure ()
       sawGiven := true
@@ -567,4 +567,4 @@ def parseSpecBlock (ctx : DefCtx) (amps : List String) (unit : String) (ls : Lis
   | none   => throw s!"spec `{unit}`: no `requires` line"
   | some r => return { unit := unit, requires := r, binders := bnds }
 
-end Exercise.Parser
+end FormalRV.QParamSpec.ProgParser

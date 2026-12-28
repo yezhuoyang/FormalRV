@@ -27,12 +27,11 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open Matrix
 
@@ -360,14 +359,14 @@ theorem block_run_gen
         (Com.meas r (bodyComg dim an ct ad) Com.cskip))
       (c_eval (Com.embedU (BaseUCom.H an))
         ((vUgen dim an ct ad L0 L1 * v) * (vUgen dim an ct ad L0 L1 * v)ᴴ)) = _
-  rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [c_eval_embedU_pure, FormalRV.Core.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 dim an, hP0, hP1, c_eval_embedU_pure,
-    FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
+    FormalRV.Core.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [BaseCom.c_eval_meas_pure2 dim r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
+  rw [FormalRV.Core.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
 end Block
@@ -693,13 +692,13 @@ theorem segChan_run_gen
             (mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v2 * v2ᴴ)))
           = mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v3 * v3ᴴ)) := by
         refine cEval_mix dim _ _ _ _ hcov1 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv3]
+        rw [FormalRV.Core.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv3]
       have hs3 : c_eval (segChanG dim addrB ancB leaf d (ancB + d) (cb + 2 ^ d - 1) wb)
             (mix dim (recBand cb d) (((2 : ℂ) ^ (2 ^ d - 1))⁻¹ • (v3 * v3ᴴ)))
           = mix dim (recBand cb d) (mix dim (recBand (cb + 2 ^ d - 1) d)
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v4 * v4ᴴ))) := by
         refine cEval_mix dim _ _ _ _ hcov2 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, hIH2, ← mix_smul, smul_smul]
+        rw [FormalRV.Core.BaseCom.c_eval_smul, hIH2, ← mix_smul, smul_smul]
       have hs4 : c_eval (Com.embedU (BaseUCom.CNOT ct (ancB + d) : BaseUCom dim))
             (mix dim (recBand cb d) (mix dim (recBand (cb + 2 ^ d - 1) d)
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v4 * v4ᴴ))))
@@ -707,7 +706,7 @@ theorem segChan_run_gen
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v5 * v5ᴴ))) := by
         refine cEval_mix dim _ _ _ _ hcov1 ?_
         refine cEval_mix dim _ _ _ _ hcov3 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv5]
+        rw [FormalRV.Core.BaseCom.c_eval_smul, c_eval_embedU_pure, ← hv5]
       have hs5 : c_eval (blockComg dim (ancB + d) ct (addrB + d) (cb + 2 ^ (d + 1) - 2))
             (mix dim (recBand cb d) (mix dim (recBand (cb + 2 ^ d - 1) d)
               ((((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹) • (v5 * v5ᴴ))))
@@ -717,14 +716,14 @@ theorem segChan_run_gen
                   • ((Qop (d + 1) ct wb * v) * (Qop (d + 1) ct wb * v)ᴴ)))) := by
         refine cEval_mix dim _ _ _ _ hcovB1 ?_
         refine cEval_mix dim _ _ _ _ hcovB2 ?_
-        rw [FormalRV.Framework.BaseCom.c_eval_smul, hv5eq, hblock,
+        rw [FormalRV.Core.BaseCom.c_eval_smul, hv5eq, hblock,
           mix_cons, mix_nil, xConj_smul, xConj_pureV, smul_add, smul_smul, smul_smul]
       have hK : ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * ((2 : ℂ) ^ (2 ^ d - 1))⁻¹ * (2 : ℂ)⁻¹
           = ((2 : ℂ) ^ (2 ^ (d + 1) - 1))⁻¹ := by
         have hn : 2 ^ (d + 1) - 1 = (2 ^ d - 1) + (2 ^ d - 1) + 1 := by omega
         rw [hn, pow_succ, pow_add, mul_inv, mul_inv]
       rw [segChanG_succ]
-      simp only [FormalRV.Framework.BaseCom.c_eval_useq]
+      simp only [FormalRV.Core.BaseCom.c_eval_useq]
       rw [c_eval_embedU_pure, ← hv1, hIH1, hs2, hs3, hs4, hs5, hK,
         recBand_succ, mix_append, mix_append]
 
@@ -1027,7 +1026,7 @@ theorem lkupC_is_X_then_segChanG (ρ : DensityMat 6) :
   rw [LookupD1Run.lkupCom_pin]
   simp only [LookupD1Run.lkupCom, segChanG_succ, segChanG_zero, leafW,
     blockComg, bodyComg,
-    FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_skip]
+    FormalRV.Core.BaseCom.c_eval_useq, FormalRV.Core.BaseCom.c_eval_skip]
   -- the only residual difference is `Gate.toUCom 6 (Gate.CCX a b c)` vs `BaseUCom.CCX a b c`
   rfl
 

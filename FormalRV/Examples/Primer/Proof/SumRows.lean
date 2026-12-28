@@ -13,12 +13,11 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §11 `nparH` — the first Σ row -/
 
@@ -56,7 +55,7 @@ theorem nparH_lower (dim base n f : Nat) :
 
 -- `foldl_setAt_false` moved to `BasisRail` §14d — `Shor` needs it too.
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`nparH` meets its spec — the corpus's first Σ row.**
 
 `H` on every wire of `q[base, base+n)` takes `|0…0⟩` to the uniform superposition.  The whole row
@@ -332,7 +331,7 @@ theorem hIter_value (F : Nat) (c : Ctx) (N v b : Nat) :
 
 /-! ### §12c `hLayerCollapsed` meets its spec -/
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`n` `H`s on one wire meet the corpus spec**, ∀ `dim`, ∀ `n`, ∀ `v < 2`.
 
 The whole content is `H² = I`: `BasisAsc.c_eval_hRepeat` (`Basis/AscProductBasis`) gives the
@@ -424,9 +423,9 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
     simp [h0, h1]
   -- the `|0⟩`/`|1⟩` cells the two branches name
   have hset : ∀ w : Bool, setAt (fun _ => false) B w
-      = FormalRV.Framework.update (setAt (fun _ => false) B (Nat.testBit jv 0)) B w := by
+      = FormalRV.Core.update (setAt (fun _ => false) B (Nat.testBit jv 0)) B w := by
     intro w; funext k
-    simp only [setAt, FormalRV.Framework.update]
+    simp only [setAt, FormalRV.Core.update]
     by_cases hk : k = B <;> simp [hk]
   -- the residual `underBinders … []` again — `show` strips it, `rw` cannot.
   show (if N % 2 = 0 then 1 else uc_eval (BaseUCom.H B : BaseUCom dim))
@@ -442,7 +441,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
     interval_cases jv <;> norm_num
   · have hpar1 : N % 2 = 1 := by omega
     rw [ite_eq_right hpar, hpar1,
-        FormalRV.Framework.f_to_vec_H_uc_eval dim B hB
+        FormalRV.Core.f_to_vec_H_uc_eval dim B hB
           (setAt (fun _ => false) B (Nat.testBit jv 0))]
     rw [← hset false, ← hset true,
         show setAt (fun _ => false) B (Nat.testBit jv 0) B = Nat.testBit jv 0 from by
@@ -450,7 +449,7 @@ theorem hLayer_correct (F : Nat) (c : Ctx) (dim B N : Nat) (hB : B < dim)
     interval_cases jv <;>
       simp [FormalRV.QParam.Ex1.sqrt2_half_eq_inv, neg_smul]; module
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **The anti-vacuity witness.**  All five hypotheses are inhabited at `base = 0`, `n = 1`,
     `dim = 1`.  `n = 1`, not `0`: at `n = 0` the channel is the empty fold and the row would hold
     for the trivial reason, exercising neither `H` nor the odd branch of `hIter`. -/

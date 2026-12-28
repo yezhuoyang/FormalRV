@@ -13,8 +13,8 @@ order-finding oracle consumes; the module contains definitions only.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.SQIRPort
 
 /-- **Shor-shaped in-place modular multiplier gate.**  Three-stage

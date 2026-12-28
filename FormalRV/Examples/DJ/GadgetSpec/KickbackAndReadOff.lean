@@ -18,9 +18,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExH (circDepth)
 open FormalRV.Shor.Program.Layering (opSupports)
@@ -313,7 +313,7 @@ theorem proj_minusAt (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (b : Bool) (
   have h0 : update f c false q = f q := update_neq f c q false hqc
   have h1 : update f c true q = f q := update_neq f c q true hqc
   simp only [minusAt, Matrix.mul_add, Matrix.mul_smul,
-    FormalRV.Framework.f_to_vec_proj dim q hq b, h0, h1]
+    FormalRV.Core.f_to_vec_proj dim q hq b, h0, h1]
   by_cases h : f q = b <;> simp [h]
 
 theorem proj_minusAt_eq (dim q c : Nat) (hq : q < dim) (hqc : q ≠ c) (f : Nat → Bool) :

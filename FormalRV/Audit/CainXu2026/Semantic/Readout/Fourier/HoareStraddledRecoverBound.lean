@@ -25,20 +25,24 @@ set_option autoImplicit false
 namespace FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisReadoutEvent
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail two_sqrt_error_le_pow)
 open FormalRV.Audit.GidneyEkera2021
-open HoareLoadedNormalization HoarePassResidue HoareLoadedModExp HoareWindowValue
-open HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry HoareIdealOutcome SemanticProof
-open HoareIQFTPureBound (pure_isometry_event_error)
-open HoareStraddledExponent (factorSN factorS_lt factorS_inverse
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
+  FormalRV.Audit.SharedGadgets.HoarePassResidue FormalRV.Audit.SharedGadgets.HoareLoadedModExp
+  FormalRV.Audit.SharedGadgets.HoareWindowValue
+open FormalRV.Audit.SharedGadgets.HoareArithmeticReference
+  FormalRV.Audit.SharedGadgets.HoareCosetIQFT FormalRV.Audit.SharedGadgets.HoareIQFTIsometry
+  FormalRV.Audit.SharedGadgets.HoareIdealOutcome FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareIQFTPureBound (pure_isometry_event_error)
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_inverse
   straddled_register_product_signed)
 open FormalRV.Audit.CainXu2026.HoareStraddledModExp
 

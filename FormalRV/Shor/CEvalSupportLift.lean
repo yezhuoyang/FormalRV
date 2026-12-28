@@ -16,8 +16,8 @@ hypothesis here.
 
 namespace FormalRV.Shor.CEvalSupportLift
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-- **Outer product of a finite sum expands to a double sum of pair outer products.**

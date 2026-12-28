@@ -18,15 +18,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisAsc FormalRV.QParamSpec.BasisAdaptiveReadout
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
 open FormalRV.QParamSpec.Hoare
-open GEFullStatePilot GEWordContract GERunway
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators
 
 /-- The entire inner readout loop, projected from the parsed recycled source. -/

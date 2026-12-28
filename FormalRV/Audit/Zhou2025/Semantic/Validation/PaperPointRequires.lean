@@ -29,11 +29,11 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Zhou2025.PaperPointRequires
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Audit.Zhou2025.Compilation (zhP ZhSrcReq zh_requires_of_req)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLookupAddN)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLookupAddN)
 open FormalRV.Shor.Witness (decodeTable decodePhase decodeTable_clause decodePhase_clause paramOf
   witnessCtx witnessCtx_var)
 
@@ -69,7 +69,7 @@ def v (s : String) : Nat := paramOf params s
 
 /-- the table formula the table clause reads -/
 def tableF : Nat → Nat → Nat → Nat → Nat :=
-  GERunway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
+  SharedGadgets.Runway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
     (v "pieceLen") (v "nA") (v "nA" + v "ehL")
 
 /-- the lookup table: entry `((2m + pass)·numWinMul + k)·tSize + a` is `tableF m pass k a` -/
@@ -77,7 +77,7 @@ def T : Nat → Nat := decodeTable (v "numWinMul") (v "tSize") tableF
 
 /-- the packed phase word the phase clause reads -/
 def phaseF (b i lo : Nat) : Nat :=
-  FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
+  FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
     ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) (fun a ↦ bitN (T (b * v "tSize" + a)) i) lo
 
 /-- the phase table: entry `(b·tSize)·(W·2^h) + i·2^h + lo` is `phaseF b i lo` -/
@@ -147,16 +147,16 @@ theorem requires_holds (F : Nat) : SProp'.holds zhDefs (F + 6) context zhTop.req
 noncomputable def contextR : Ctx := { context with rbase := 11374 }
 
 /-- The program's scalar environment at the point. -/
-def env : FormalRV.Shor.Program.GateLang.VarEnv := params
+def env : FormalRV.QParam.GateLang.VarEnv := params
 
 /-- The program's arrays at the point: the two tables. -/
-def aenv : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", T), ("Tbar", tb)]
+def aenv : FormalRV.QParam.GateLang.ArrEnv := [("T", T), ("Tbar", tb)]
 
 /-- **The source row of `zhou2025` at the Table II point**: the parsed program lowers to a
 command that meets `assumes`/`ensures` and reads a recoverable outcome with probability at least
 `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−7}`. -/
 theorem source_row_at_point (F fuel : Nat) :
-    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+    ∃ B : FormalRV.Core.BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Zhou2025.Semantic.zhGadgets aenv
           (fuel + 6 * (v "wExp" + v "wMul") + 60) env
           FormalRV.Audit.Zhou2025.Semantic.zhProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧

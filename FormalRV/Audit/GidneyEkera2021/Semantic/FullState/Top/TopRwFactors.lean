@@ -17,12 +17,13 @@ Its declarations that read no program are in
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorName factorN primeClause)
-open GEFullStatePilot (newDefs)
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires (factorName factorN primeClause)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs)
 
 /-! ### GE2021's table -/
 
@@ -50,9 +51,9 @@ theorem factorization_of_fieldsO (F : Nat) (d m N : Nat) (c : Ctx)
     p.Prime ∧ q.Prime ∧ p ≠ q ∧ N = p * q ∧ 2 * (d + 2 ^ m + 1) = p + q :=
   factorization_of_fieldsD newDefs new_offset_defs F d m N c hD hM hN h
 
-#verify_clean GERunway.sum_value
-#verify_clean GERunway.factor_valueO
-#verify_clean GERunway.factorization_of_fieldsO
-#verify_clean GERunway.factorization_of_fieldsD
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.sum_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.factor_valueO
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.factorization_of_fieldsO
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.factorization_of_fieldsD
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

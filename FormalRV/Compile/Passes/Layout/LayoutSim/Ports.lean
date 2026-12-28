@@ -18,7 +18,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics

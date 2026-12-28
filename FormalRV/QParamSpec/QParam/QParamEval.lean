@@ -14,7 +14,7 @@ and natural-number bridges for `+`, `−`, `·` and `//`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 /-! ## §1 The arms, named — a `simp` set that stops at `Σ` -/
 
@@ -429,4 +429,4 @@ theorem evalF_bit_any (de : DefEnv) (f : Nat) (c : Ctx) (nm iv : String) (sv i :
     ite_eq_right (by norm_num : ¬((2 : ℕ) : ℤ) = 0)]
   norm_cast
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec

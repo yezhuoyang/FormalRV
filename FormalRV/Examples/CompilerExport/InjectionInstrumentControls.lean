@@ -6,7 +6,7 @@ import FormalRV.Examples.CompilerExport.InjectionAxisCertificate
 All three logical input qubits and the initial classical store are arbitrary. -/
 namespace FormalRV.CompilerExportTests.InjectionInstrumentControls
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.Core Instrument
 open CanonicalSourceExecution ObservedPreparationExecution
 open TCompositionControls DataDiscardControls
 

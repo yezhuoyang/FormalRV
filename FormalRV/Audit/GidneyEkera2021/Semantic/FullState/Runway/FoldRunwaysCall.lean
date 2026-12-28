@@ -17,15 +17,17 @@ set_option autoImplicit false
 
 /-! ## `geFoldRunways` / `geUnfoldRunways` from their per-runway rows only -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 /-! ### The parsed rows -/
@@ -266,7 +268,7 @@ theorem ua_rowAction (F dim bits G L R ob : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs _ dim _ foldP (hc.get "dim" dim))
     (fun g ↦ by rw [ua_requires]; exact fa_req _ _ (hc.amp g) hbb Gm) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.fa_parsedCall
-#verify_clean GERunway.ua_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.fa_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.ua_parsedCall

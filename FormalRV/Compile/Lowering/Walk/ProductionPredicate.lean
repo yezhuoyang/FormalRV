@@ -12,7 +12,7 @@ implementation.
 
 namespace FormalRV.Compile.ProductionPredicate
 
-open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GExpr GPred VarEnv ArrEnv)
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC.File (ltI notI)
 

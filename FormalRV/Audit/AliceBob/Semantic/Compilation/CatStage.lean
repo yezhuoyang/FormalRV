@@ -36,7 +36,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env catSourceGadgets from "FormalRV/Audit/AliceBob/AliceBobCat.prog"
 prog_def catSourceProgram from "FormalRV/Audit/AliceBob/AliceBobCat.prog"

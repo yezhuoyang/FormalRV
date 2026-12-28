@@ -16,16 +16,16 @@ Gidney2025 and CainXu2026 use `command` for their own `powerProduct` calls.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh
+namespace FormalRV.Audit.SharedGadgets.HoarePowerProductCoh
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 
 theorem inner_pair (dim ab pp i k s : Nat) (hi : i < k)
     (hsep : ab + k ≤ pp) (hdim : pp + 2 ^ k ≤ dim) (hs : 1 + s < 2 ^ i)
@@ -108,11 +108,11 @@ theorem action_bands (ab pp k a : Nat) (hk : 0 < k) (hsep : ab + k ≤ pp)
 #verify_clean whole_pair
 #verify_clean action_bands
 
-end FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh
+end FormalRV.Audit.SharedGadgets.HoarePowerProductCoh
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport
+namespace FormalRV.Audit.SharedGadgets.HoarePowerProductSupport
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare
 open HoarePowerProductCoh (command)
 open SemanticProof (ppInnerCom ppOuterCom)
@@ -147,4 +147,4 @@ theorem command_avoids (dim k ab pp q : Nat) (hk : 0 < k)
 
 #verify_clean command_avoids
 
-end FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport
+end FormalRV.Audit.SharedGadgets.HoarePowerProductSupport

@@ -17,7 +17,7 @@ squares, cyclic and anti-cyclic products (`σy_mul_σx`, ...), anti-commutation 
 ...), the triplet `σx_mul_σy_mul_σz` and `pauli_squares_sum`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
@@ -427,4 +427,4 @@ theorem pauli_squares_sum :
   rw [σx_mul_σx, σy_mul_σy, σz_mul_σz]; module
 
 
-end FormalRV.Framework
+end FormalRV.Core

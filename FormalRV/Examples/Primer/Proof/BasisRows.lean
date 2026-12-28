@@ -26,9 +26,8 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program half — the corpus's gadgets, as `GadgetDef`s
@@ -95,7 +94,7 @@ theorem probe_ensures :
 
 /-- …and therefore the `ensures` really is a writer, so the branch above is the one that fires. -/
 theorem probe_ensures_is_a_writer :
-    (probeReq.ensures.bind FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome =
+    (probeReq.ensures.bind FormalRV.QParamSpec.Meaning.Assertion.asWriter).isSome =
     true :=
   rfl
 
@@ -124,7 +123,7 @@ The obligation is `probeReq`: both binders (`∀ u < 2 . ∀ v < 2 .`), the pars
 parsed `ensures`. `probe_binders`, `probe_assumes` and `probe_ensures` rewrite the parsed block into
 the goal. -/
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`probe` satisfies the spec the file writes for it.**
 
 The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be stabilised by
@@ -201,7 +200,7 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
         simp [Matrix.mul_assoc]
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
-open FormalRV.QParamSpec.QParamSpec.Meaning in
+open FormalRV.QParamSpec.Meaning in
 /-- The two halves meet: the circuit is what the program lowers to, and the spec is what its text
 parses to. The chain is parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
 
@@ -246,7 +245,7 @@ theorem deferMz_ensures : deferMzReq.ensures
     = some { ket := .w (.tensor (.ketConst false (.one .q (.var "a")))
                                 (.ketE (.var "v") (.one .q (.var "w")))) } := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic in
 /-- **`deferMz` moves the bit and clears the source** — `|v⟩_q[a] ⊗ |0⟩_q[w]` becomes
 `|0⟩_q[a] ⊗ |v⟩_q[w]`, which is the corpus's own `ensures`, rewritten into the goal.
 
@@ -329,7 +328,7 @@ theorem qubitSwap_lower (dim A B off : Nat) :
                 (Com.useq (Com.embedU (BaseUCom.CNOT (off+B) (off+A)))
                           (Com.embedU (BaseUCom.CNOT (off+A) (off+B))))) := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic in
 /-- **`qubitSwap` really swaps** — `|u⟩_q[a] ⊗ |v⟩_q[b]` becomes `|v⟩_q[a] ⊗ |u⟩_q[b]`.
 
 Three CNOTs, three applications of `c_eval_cx_basis` — the core lemma written for `deferMz` pays
@@ -428,7 +427,7 @@ The `define` is read through the recipe in `BasisRail` §3, not by `simp`: `SExp
 well-founded (so the unfold needs its equation lemma), the `find?` is `rfl` but `simp` cannot reduce
 a `String` `==`, and a bare `rw [SExpr.evalF]` hits the right-hand side first. -/
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 qparmspec_def majReq from "FormalRV/Examples/Primer/primer.prog" for "MAJ"
 

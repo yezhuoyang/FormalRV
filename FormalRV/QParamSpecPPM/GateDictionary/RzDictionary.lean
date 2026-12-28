@@ -23,8 +23,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.RzDictionary
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent FormalRV.Descent.AngleDepth
 open FormalRV.PauliRotation FormalRV.PPM.Prog
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
@@ -58,7 +58,7 @@ theorem rz_drop_matrix_error_at (dim q : Nat) (hq : q < dim) (θ : ℝ) :
   apply FormalRV.Descent.LadderProd.norm_diagonal_sub_one_le _ _ (abs_nonneg θ)
   intro k
   split
-  · exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
+  · exact FormalRV.Core.ApproxQFT.dropRotationError_le θ
   · simp
 
 /-- Full-register density error: spectators may be entangled with the rotated data qubit. -/

@@ -56,7 +56,7 @@ def spineTake (nop : Bool) : Nat → Nat → VProg → Option (List VProg × VPr
   | _, _, _ => none
 
 /-- Equal expressions up to normalisation (R1's `key`). -/
-def sameE (a b : IdxExpr) : Bool := decide (FormalRV.Symbolic.norm a = FormalRV.Symbolic.norm b)
+def sameE (a b : IdxExpr) : Bool := decide (Core.Symbolic.norm a = FormalRV.Core.Symbolic.norm b)
 
 /-- R1's `same` on selected factors: family, kind, block and logical index. -/
 def sameF (f g : LFactor) : Bool :=

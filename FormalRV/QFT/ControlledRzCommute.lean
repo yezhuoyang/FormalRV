@@ -25,9 +25,9 @@ They do not touch the density/measurement model, do not cross ladders (they cann
 
 namespace FormalRV.QFT.ControlledRzCommute
 
-open FormalRV.Framework
+open FormalRV.Core
 -- Selective open: bring the SQIRPort *gate* names but not `SQIRPort.uc_eval` (the QState→QState
--- function form), so `uc_eval` resolves to the matrix `Framework.uc_eval`.  We also avoid
+-- function form), so `uc_eval` resolves to the matrix `Core.uc_eval`.  We also avoid
 -- `open BaseUCom` because it would re-introduce `BaseUCom.controlled_Rz` and clash with
 -- `SQIRPort.controlled_Rz`.
 open FormalRV.SQIRPort (controlled_Rz controlled_Rz_acts_on_basis_correct

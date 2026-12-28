@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2CallResource
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Resource (row defs count_parsed)
 open HoareLoop3StepCall (params)

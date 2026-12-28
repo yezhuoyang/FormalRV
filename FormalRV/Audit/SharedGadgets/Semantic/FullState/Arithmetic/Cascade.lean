@@ -18,14 +18,14 @@ The cascade xors a strided control register into a strided target register; the 
 cascades. Both rows are stated with the shared strided words `getRegS`/`xorRegS`, at every stride
 the `requires` admits. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-! ### The two strided `requires`, one shape -/
 
@@ -41,9 +41,9 @@ theorem cx_gate_bits (c t w q : Nat) :
   show update (Nat.testBit w) t (xor (Nat.testBit w t) (Nat.testBit w c)) q = _
   by_cases hq : q = t
   · subst hq
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
     cases hc : w.testBit c <;> simp
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hq]
+  · rw [FormalRV.Core.update_neq _ _ _ _ hq]
     cases hc : w.testBit c <;> simp [Ne.symm hq]
 
 /-! ### The `cxCascade` leaf -/
@@ -51,4 +51,4 @@ theorem cx_gate_bits (c t w q : Nat) :
 abbrev ccBinds (dim n cS cB tS tB : Nat) : List (String × Nat) :=
   stridedBinds "n" "cStride" "cBase" "tStride" "tBase" dim n cS cB tS tB
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

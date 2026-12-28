@@ -15,6 +15,7 @@ never gets stuck. The module does not import `Kernel/Resource` and mentions no c
 
 namespace FormalRV.QEC.Kernel.Exec
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

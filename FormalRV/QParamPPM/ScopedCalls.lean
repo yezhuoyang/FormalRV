@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.ScopedCalls
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 
 /-- The two neutral-element simplifications are checked below; no parameter is evaluated. -/

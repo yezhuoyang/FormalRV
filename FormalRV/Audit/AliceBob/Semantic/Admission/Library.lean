@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.Gidney2025.Compilation (g25SourceGadgets)
 open FormalRV.Audit.Gidney2025.Compilation.Admission (K libK)
 open FormalRV.Audit.AliceBob.Semantic (abGadgets g25Names ownNames ab_g25_environment)
@@ -47,7 +47,8 @@ theorem ab_source_names : (abGadgets.map (·.name)).all
 theorem ab_libKP (Q D : Nat) (ae : ArrEnv) (hQD : Q ≤ D) :
     LibKP abGadgets (SynthOK D ae) D ae (ABK Q D) := by
   refine libKP_transfer_placed (libK Q D ae hQD)
-    (show CxGenvCongr.GenvAgree abGadgets g25SourceGadgets g25Names from ab_g25_environment)
+    (show QParamSpec.GenvCongr.GenvAgree abGadgets g25SourceGadgets g25Names from
+      ab_g25_environment)
     (ABK_g25 Q D) (fun g hg d hd ↦ ?_)
   have hmem : d ∈ abGadgets := List.mem_of_find?_eq_some hd
   have hname : d.name = g := by simpa using List.find?_some hd

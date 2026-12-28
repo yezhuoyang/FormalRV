@@ -48,7 +48,7 @@ theorem source_checks (count exponent : Nat) :
       Instrument.Context.site, Instrument.Context.called, Instrument.mapAt,
       Instrument.Context.index,
       source, ParametricRotationCall.source, CheckedExecution.sourceContext, environment,
-      nexpr_eval, FormalRV.Shor.Program.GateLang.idxVar]
+      nexpr_eval, FormalRV.QParam.GateLang.idxVar]
     rfl
   have aux (indices : List Nat) :
       DynamicFileScope.sourceBounds 1 (SourceExecution.sequence (indices.map (fun i ↦

@@ -13,6 +13,7 @@ iterations use newest-first body order, and a later iteration beats every earlie
 
 namespace FormalRV.Compile.SymbolicFamilyOrder
 
+open FormalRV.Core
 open FormalRV.QParamPPM (CReg)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)

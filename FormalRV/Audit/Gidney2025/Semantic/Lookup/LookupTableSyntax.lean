@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TableLoop
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- the parsed inner cell, verbatim.  `Tanf` is an array name, not a variable: `substE` never
 touches it, so it stays literal even after the call is inlined. -/

@@ -15,12 +15,12 @@ from the paper (`the_outcomes_column_is_what_separates_skip_from_the_paper`).
 
 namespace FormalRV.Audit.TrivialFails
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq gDefs)

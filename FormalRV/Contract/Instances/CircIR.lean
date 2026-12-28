@@ -5,7 +5,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Semantic tier of the `Circ` contract instance
 
-This module gives `FormalRV.Shor.Program.GateLang.Circ` its interpretations for the contract
+This module gives `FormalRV.QParam.GateLang.Circ` its interpretations for the contract
 vocabulary: `interp` over `Circ.applyNat` and `denoteInterp` over `Circ.denote`, with their
 sequential laws `sequential` and `denoteSequential`. It proves the loop rules for invariants
 (`denote_forRange_invariant` and its bounded and indexed forms), the frame theorems (`denote_frame`,
@@ -38,7 +38,7 @@ instantiates; `Contract.Obligation` and `Contract.Transfer` do not name `Circ`.
 
 namespace FormalRV.Contract.CircIR
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 universe u
 
@@ -973,7 +973,7 @@ paper's weld has to restate it. -/
 theorem functionalCorrect_transport {V : Type} {env : VarEnv}
     {inState : Cfg → (Nat → Bool)} {Pre : Cfg → Prop}
     {decode : Cfg → (Nat → Bool) → V} {eval : Cfg → V}
-    {prog : Cfg → Circ} {gate : Cfg → FormalRV.Framework.Gate}
+    {prog : Cfg → Circ} {gate : Cfg → FormalRV.Core.Gate}
     (hact : ∀ c, Pre c →
       FormalRV.Arithmetic.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
     (hp : FunctionalCorrect (interp env inState) Pre decode eval prog) :
@@ -984,7 +984,7 @@ theorem functionalCorrect_transport {V : Type} {env : VarEnv}
 /-- The same transport for clean-workspace restoration. -/
 theorem returnsZero_transport {env : VarEnv} {inState : Cfg → (Nat → Bool)}
     {Pre : Cfg → Prop} {roles : WorkspaceRoles Cfg (Nat → Bool)}
-    {prog : Cfg → Circ} {gate : Cfg → FormalRV.Framework.Gate}
+    {prog : Cfg → Circ} {gate : Cfg → FormalRV.Core.Gate}
     (hact : ∀ c, Pre c →
       FormalRV.Arithmetic.Gate.applyNat (gate c) = Circ.applyNat env (prog c))
     (hz : ReturnsZero (interp env inState) Pre roles prog) :

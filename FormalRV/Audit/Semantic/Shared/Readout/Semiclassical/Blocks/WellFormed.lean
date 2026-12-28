@@ -20,12 +20,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList ComAvoids)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GEWordContract (Vec word)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_mul_f_to_vec cellsInd_eq_one_iff)
 open FormalRV.QParamSpec.CallFrame (satCells satCells_add)
 open FormalRV.QParamSpec.Hoare (satCells_sum)

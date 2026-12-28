@@ -22,9 +22,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareRelClassCore
 
+open FormalRV.Audit.Shared
 open scoped BigOperators Matrix ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -33,8 +34,8 @@ open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons)
 open FormalRV.Examples.MeasAdder (cxNat ccxNat relNat testBit_cxNat testBit_ccxNat
   testBit_relNat relCom fixCom)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
-open FormalRV.Audit.Gidney2025.PPRelease (lamCZ)
-open GEWordContract (word setRegN testBit_setRegN MargAction ampCtx ampCtx_amp)
+open FormalRV.Audit.SharedGadgets.PPRelease (lamCZ)
+open FormalRV.Audit.Shared.WordContract (word setRegN testBit_setRegN MargAction ampCtx ampCtx_amp)
 
 /-! ## §1 Words and labels -/
 
@@ -43,10 +44,10 @@ def clr1 (w z : Nat) : Nat := setRegN z w 1 0
 
 theorem testBit_clr1 (w z q : Nat) :
     (clr1 w z).testBit q = if q = w then false else z.testBit q :=
-  GEWordContract.testBit_setRegN_one z w q
+  FormalRV.Audit.Shared.WordContract.testBit_setRegN_one z w q
 
 theorem clr1_lt {dim w z : Nat} (hz : z < 2 ^ dim) : clr1 w z < 2 ^ dim :=
-  GEWordContract.lt_of_bits (fun q hq ↦ by
+  FormalRV.Audit.Shared.WordContract.lt_of_bits (fun q hq ↦ by
     rw [testBit_clr1]
     split
     · rfl
@@ -67,7 +68,7 @@ theorem testBit_joinW (cb e z q : Nat) :
     (joinW cb e z).testBit q =
       if q < cb then e.testBit q else if q = cb then false else z.testBit q := by
   unfold joinW
-  rw [GEWordContract.testBit_setRegN_one, testBit_setRegN]
+  rw [FormalRV.Audit.Shared.WordContract.testBit_setRegN_one, testBit_setRegN]
   by_cases h1 : q = cb
   · rw [ite_eq_left h1, ite_eq_right (by omega), ite_eq_left h1]
   · rw [ite_eq_right h1]
@@ -246,7 +247,7 @@ theorem inWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx)
   by_cases hqc : q = cb
   · rw [ite_eq_left hqc, ite_eq_left hqc]
   · rw [ite_eq_right hqc, ite_eq_right hqc,
-      FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
+      FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _
         (.var "z") (.lit 0) (.var "dim") z 0 dim q _
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows c "z" (z : ℂ))) (evalF_lit_any _ _ _ _)
         (valN_var _ _ _ _ _ hd'), ite_eq_left ⟨Nat.zero_le _, hq⟩, Nat.sub_zero]
@@ -270,10 +271,10 @@ theorem outWriter_word (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (E : SExpr) (
   show basisOf de fuel _ (.ketE ((SExpr.var "z").shr ((SExpr.var "cb").add (.lit 1)))
       (.range .q ((SExpr.var "cb").add (.lit 1)) (.var "dim")))
     (basisOf de fuel _ (.ketE E (.range .q (.lit 0) (.var "cb"))) (fun _ ↦ false)) q = _
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _
       _ _ (.var "dim") (z / 2 ^ (cb + 1)) (cb + 1) dim q _
       (valN_shr _ _ _ _ _ _ _ hz hc1) hc1 (valN_var _ _ _ _ _ hd'),
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0)
+    FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0)
       (.var "cb") (e z) 0 cb q _ (hE z) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hcb'),
     testBit_joinW]
   by_cases h1 : cb + 1 ≤ q ∧ q < dim
@@ -387,13 +388,13 @@ theorem outKet_rest (de : DefEnv) (fuel dim cb : Nat) (c : Ctx) (CLS E : SExpr)
 theorem forgetRest_single_word (dim cb : Nat) (hcb : cb < dim) (x x' : Nat)
     (hx : x.testBit cb = false) (hx' : x'.testBit cb = false) :
     forgetRest dim [cb] (word dim x * (word dim x')ᴴ) = word dim x * (word dim x')ᴴ :=
-  GEWordContract.forgetRest_word_pair_clean dim [cb] (by simpa using hcb)
+  FormalRV.Audit.Shared.WordContract.forgetRest_word_pair_clean dim [cb] (by simpa using hcb)
     (by simpa using hx) (by simpa using hx')
 
 theorem joinW_cb (cb e z : Nat) : (joinW cb e z).testBit cb = false := by
   rw [testBit_joinW, ite_eq_right (by omega), ite_eq_left rfl]
 
-theorem sum_outer {dim : Nat} (S : Finset Nat) (a : Nat → ℂ) (v : Nat → GEWordContract.Vec dim) :
+theorem sum_outer {dim : Nat} (S : Finset Nat) (a : Nat → ℂ) (v : Nat → WordContract.Vec dim) :
     (∑ z ∈ S, a z • v z) * (∑ z ∈ S, a z • v z)ᴴ =
       ∑ z ∈ S, ∑ z' ∈ S, (a z * star (a z')) • (v z * (v z')ᴴ) := by
   rw [Matrix.conjTranspose_sum, Matrix.sum_mul]
@@ -439,7 +440,7 @@ theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc :
         (Ket.toVec de fuel cc dim (clsKet CLS (outWriter E)))ᴴ)
   rw [outKet_rest de fuel dim cb cc CLS E hd hcb hcbd, hρ', hin, hout, sum_outer, sum_outer,
     c_eval_finset_sum]
-  simp only [c_eval_finset_sum, c_eval_smul, GEWordContract.forgetRest_sum',
+  simp only [c_eval_finset_sum, c_eval_smul, FormalRV.Audit.Shared.WordContract.forgetRest_sum',
     forgetRest_smul]
   refine Finset.sum_congr rfl (fun z hz ↦ Finset.sum_congr rfl (fun z' hz' ↦ ?_))
   by_cases h0 : ampOf (cc.lookupAmp "α") s cls z * star (ampOf (cc.lookupAmp "α") s cls z') = 0
@@ -451,7 +452,7 @@ theorem blockAt_of_clsPairs (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (cc :
 
 /-- the member vector of a relation-class column, linear in the amplitude table -/
 noncomputable def clsVec (dim s : Nat) (cls w : Nat → Nat) :
-    (Nat → ℂ) →ₗ[ℂ] GEWordContract.Vec dim where
+    (Nat → ℂ) →ₗ[ℂ] FormalRV.Audit.Shared.WordContract.Vec dim where
   toFun a := ∑ z ∈ Finset.range (2 ^ dim), ampOf a s cls z • word dim (w z)
   map_add' a b := by
     simp only [ampOf, Pi.add_apply, add_mul, add_smul, Finset.sum_add_distrib]
@@ -532,13 +533,13 @@ theorem cells_of_clsPairs {dim : Nat} (C : BaseCom dim) (cb s : Nat) (cls e : Na
   obtain ⟨hcls, hfcb⟩ := hLcls f hf
   have hzcb : z.testBit cb = false := by rw [hzdef, testBit_bitWord f dim cb hcbd]; exact hfcb
   have hw : outerOf dim f f = word dim (clr1 cb z) * (word dim (clr1 cb z))ᴴ := by
-    rw [clr1_self hzcb, GEWordContract.outer_label_word]
+    rw [clr1_self hzcb, FormalRV.Audit.Shared.WordContract.outer_label_word]
   have hpos : (c_eval C (outerOf dim f f)).PosSemidef :=
     c_eval_psd_preserving C _ (Matrix.posSemidef_self_mul_conjTranspose _)
   apply satCells_of_forgetRest M [cb] hM (by simpa using hcbd)
     (fun p hp w hw ↦ by rw [List.mem_singleton.mp hw]; exact hMcb p hp) _ hpos
   rw [hw, hpair z hzlt hcls, forgetRest_single_word dim cb hcbd _ _ (joinW_cb _ _ _)
-    (joinW_cb _ _ _), GEWordContract.word_outer]
+    (joinW_cb _ _ _), FormalRV.Audit.SharedGadgets.WordContract.word_outer]
   exact satCells_outerOf M hM _ _ (hLM f hf) (hLM f hf)
 
 /-- the admitted input of a release: a word of class `s` with a clean record, else the fallback -/

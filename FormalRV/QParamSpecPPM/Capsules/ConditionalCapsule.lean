@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ConditionalCapsule
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamSpecPPM.Junk
 open Matrix
 

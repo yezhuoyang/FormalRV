@@ -25,12 +25,12 @@ block is an exact claim, with no `within` bound.
 
 namespace FormalRV.Examples.PauliSeq
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
--- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+-- `c_eval` lives in `Core.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 qparmspec_def seqReq from "FormalRV/Examples/PauliSeq/PauliSeq.prog" for "program"
@@ -54,7 +54,7 @@ theorem seq_ensures :
                   (Writer.ketE ((SExpr.lit 1).xor (SExpr.var "w"))
                       (Band.one Space.q (SExpr.lit 1)))), none, []⟩ := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
 /-- **`PauliSeq`'s program satisfies its file's spec** — two `X`s, two wires, one `useq`. -/
 theorem seq_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 < dim) :

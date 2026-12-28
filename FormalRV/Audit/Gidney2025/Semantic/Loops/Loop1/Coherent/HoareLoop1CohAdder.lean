@@ -18,12 +18,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
+open FormalRV.Audit.Shared
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open GEWordContract (word ampCtx forgetRest_perm outer_label_word)
+open FormalRV.Audit.Shared.WordContract (word ampCtx outer_label_word)
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 open ResourceProof (gDefs)
 open HoareAddNoCarryRow (Vals addB row_fieldsP fam inWP outWP fam_toVecP fam_mem writer_memP
   recsD_nodup enc enc_inj triples triple_sum inWordP inLP inWordP_bits added_wordP laneBit)
@@ -76,7 +78,7 @@ theorem member_self (dim J cb off x : Nat) (hx : x < 2 ^ dim) (hc : CleanP J cb 
 
 /-- a placed family column, linear in the amplitude table; lane `base+1` holds `g a b` -/
 noncomputable def famLin (dim off n cb : Nat) (g : Nat → Nat → Nat) :
-    (Nat → ℂ) →ₗ[ℂ] GEWordContract.Vec dim where
+    (Nat → ℂ) →ₗ[ℂ] FormalRV.Audit.Shared.WordContract.Vec dim where
   toFun α := ∑ z ∈ Finset.range (2 ^ dim), ∑ a ∈ Finset.range (2 ^ n),
     ∑ b ∈ Finset.range (2 ^ n), α (enc dim n z a b) • word dim (inWordP dim off n cb z a (g a b))
   map_add' α β := by
@@ -145,7 +147,7 @@ theorem word_pair (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
   have hva (α : Nat → ℂ) : Vals (ampCtx c' α) dim n cb := ⟨hv.hdim, hv.hn, hv.hcb⟩
   have hba (α : Nat → ℂ) : (ampCtx c' α).lookupVar "base" = (off : ℂ) := hb0
   have hlook (α : Nat → ℂ) : (ampCtx c' α).lookupAmp "α" = α :=
-    funext (GEWordContract.ampCtx_amp c' α)
+    funext (FormalRV.Audit.Shared.WordContract.ampCtx_amp c' α)
   have hreq (α : Nat → ℂ) : SProp'.holds gDefs F (ampCtx c' α) HoareAddNoCarry.row.requires :=
     ⟨holds_le _ _ _ _ _ 2 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hva α).hn) hn,
       holds_le _ _ _ _ _ (off + 3 * n) cb (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hba α))

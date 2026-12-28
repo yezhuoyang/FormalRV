@@ -15,10 +15,10 @@ the modular-addition layer calls. It builds on `Correctness`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## WellTyped for the patched Gidney adder
 

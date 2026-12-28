@@ -27,21 +27,22 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2StepRow
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
-open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
+open FormalRV.QParamSpec.Meaning (basisOf specTriple)
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
   (pureOf strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN
   writer_proj_support)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp)
 open FormalRV.Arithmetic (shiftGate)
-open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat)
+open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F)
+open FormalRV.Arithmetic.Gate (applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2D l2P l2sMap1 l2sMap2 l2sCom1 l2sCom2)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps
 open FormalRV.Audit.Gidney2025.Loop2Arith
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ## §1 The two `.prog` maps are `cB1`/`cB2` at this block's constants
 

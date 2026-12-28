@@ -3,7 +3,7 @@ Compile the `.prog` source of every unit in `corpusUnits` and report the stage t
 
 The stages are:
 
-* parse: `Exercise.Parser.parseFile` reads the `.prog` text.
+* parse: `QParamSpec.ProgParser.parseFile` reads the `.prog` text.
 * lower: `Circ.toQParamPPMAST` translates the main program and each gadget body.
 * postcondition: `nonCliffordT` finds no rotation that is not Clifford+T.
 * round trip: the printed `.qppm` text parses again and has the same number of gadgets.
@@ -22,7 +22,7 @@ import FormalRV.QParamPPM.File
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamPPM
 
@@ -40,7 +40,7 @@ def compileOne (path : String) : IO Row := do
   let name := ((path.splitOn "/").getLast!).replace ".prog" ""
   let src ← try SourceLoad.loadProg path catch _ => pure ""
   if src.isEmpty then return ⟨name, "NO SOURCE", "could not read " ++ path⟩
-  match Exercise.Parser.parseFile src with
+  match QParamSpec.ProgParser.parseFile src with
   | .error e => return ⟨name, "PARSE", (e.take 78).toString⟩
   | .ok pf =>
     -- Lower every gadget body and the main program. `none` means that the compiler refuses it.

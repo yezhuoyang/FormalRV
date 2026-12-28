@@ -24,12 +24,12 @@ writers give a satisfied tensor writer, for any two writers and without a commut
 
 namespace FormalRV.Audit.CompositionTeeth
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisBandProj (bandProj_mul_f_to_vec)
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-- the one-wire band `q[0,1)`. -/
@@ -90,7 +90,7 @@ theorem seqWriter_hpres_has_teeth :
     exact hne (hsat.symm.trans hkill)
 
 #verify_clean FormalRV.Audit.CompositionTeeth.seqWriter_hpres_has_teeth
-#verify_clean FormalRV.QParamSpec.QParamSpec.Meaning.seqWriter_hpres_is_satisfiable
+#verify_clean FormalRV.QParamSpec.Meaning.seqWriter_hpres_is_satisfiable
 
 /-! ## §2. Two satisfied writers give a satisfied tensor writer.
 

@@ -7,7 +7,7 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Loop
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 def tree (count : Nat) : GuardedTargetExecution.Action :=
   .seq (GuardedTargetExecution.sequence ((List.range count).map (bodyTree count))) .skip

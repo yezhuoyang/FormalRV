@@ -16,7 +16,7 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open HoareLoop3Coherent (lab0 lab0_ite savedN spanN S0 Idx)
 
 /-- the bands the third loop's input label clears -/

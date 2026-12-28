@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputScratch
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.QParamSpec.BasisRail
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering (backBase)

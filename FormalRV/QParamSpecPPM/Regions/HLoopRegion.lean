@@ -11,7 +11,7 @@ and `lowering`, `preserves_clean`, `commutes` and `frame_closed` are its exact c
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.HLoopRegion
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 
 structure Regions (dim n Q AB MB M : Nat) : Prop where

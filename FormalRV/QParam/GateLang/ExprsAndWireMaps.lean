@@ -7,30 +7,30 @@ import FormalRV.Core.Symbolic.EvalSimpCore
 # Parameter expressions, predicates and wire maps
 
 The environments `VarEnv` and `ArrEnv`, the parameter expressions `GExpr` (the carrier
-`FormalRV.Symbolic.NExpr` with its constructor names re-exported in `GExpr`), the evaluator's
+`FormalRV.Core.Symbolic.NExpr` with its constructor names re-exported in `GExpr`), the evaluator's
 equation lemmas (`GExpr.eval_add`, ...), rendering (`GExpr.pretty`), scope checking and
 substitution, and the parameter predicates `GPred`. Then the wire maps `MapExpr` that place a
 callee's local wires in the caller's space: `MapExpr.idM`, `shift`, `pair`, `stride`, and the
 composition `MapExpr.comp`, which is total through a `gen` outer map (`MapExpr.gen_comp_isSome`).
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ## §0. Environments -/
 
 /-- Variable environment: loop binders and scalar program parameters — the association list
-    `FormalRV.Symbolic.VarEnv`, the default `ScalarEnv` instance. -/
-abbrev VarEnv : Type := FormalRV.Symbolic.VarEnv
+    `FormalRV.Core.Symbolic.VarEnv`, the default `ScalarEnv` instance. -/
+abbrev VarEnv : Type := FormalRV.Core.Symbolic.VarEnv
 
 /-- Array-parameter environment. An array parameter is just a parameter that happens to be a
     table (RNS primes, per-window widths, lookup rows). Multi-dimensional tables are flattened
     with the arithmetic already in `GExpr`. -/
-abbrev ArrEnv : Type := FormalRV.Symbolic.ArrEnv
+abbrev ArrEnv : Type := FormalRV.Core.Symbolic.ArrEnv
 
 /-! ## §1. Parameter expressions -/
 
 /-- Symbolic index/parameter expressions.  **`GExpr` is the one carrier**
-`FormalRV.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
+`FormalRV.Core.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
 `var lit add sub mul div pow mod idx ifLt recBand` are its, re-exported below so that `GExpr.var`,
 `.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the exact table maximum of the
 `.qec` layer) is a constructor that this layer does not write, but that an exhaustive match has to
@@ -38,15 +38,15 @@ cover. The constructors are documented on the inductive itself.
 
 **The layer's method names are tokens, not declarations.**  `GExpr.eval`, `GExpr.subst`,
 `GExpr.freeVars`, `GExpr.arrSyms`, `GExpr.prettyP` are term macros for the one function under
-`FormalRV.Symbolic.NExpr`, so every spelling — `GExpr.eval env aenv e`, `e.eval env aenv` on a
+`FormalRV.Core.Symbolic.NExpr`, so every spelling — `GExpr.eval env aenv e`, `e.eval env aenv` on a
 term typed `GExpr`, `a.eval env aenv` on a pattern-bound subterm typed `NExpr` — elaborates to
 the same constant, and a hypothesis spelled one way still rewrites a goal spelled another.
 (A declaration alias cannot do this: field notation demands, of the first declaration it finds,
 a parameter typed literally like the receiver, so `export`/`abbrev` aliases break one of the two
 spellings.) The consequence: a simp/rw/unfold list must name the constant
-(`FormalRV.Symbolic.NExpr.subst`) or, for the evaluator, the layer's equation lemmas
+(`FormalRV.Core.Symbolic.NExpr.subst`) or, for the evaluator, the layer's equation lemmas
 (`GExpr.eval_add`, …). -/
-abbrev GExpr : Type := FormalRV.Symbolic.NExpr
+abbrev GExpr : Type := FormalRV.Core.Symbolic.NExpr
 
 namespace GExpr
 /-! The constructor names of the carrier, as real declarations in this namespace (a
@@ -54,43 +54,43 @@ namespace GExpr
 through a restricted `open … (GExpr)`).  The binders are typed `GExpr`, not `NExpr`: field notation
 on a receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed
 literally like the receiver. -/
-@[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
-@[match_pattern] abbrev lit (n : Nat) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.lit n
-@[match_pattern] abbrev add (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.add a b
-@[match_pattern] abbrev sub (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.sub a b
-@[match_pattern] abbrev mul (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.mul a b
-@[match_pattern] abbrev div (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.div a b
-@[match_pattern] abbrev pow (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.pow a b
-@[match_pattern] abbrev mod (a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.mod a b
-@[match_pattern] abbrev idx (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.idx name i
-@[match_pattern] abbrev ifLt (x y a b : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.ifLt x y a b
-@[match_pattern] abbrev tableMax (name : String) (bound : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.tableMax name bound
-@[match_pattern] abbrev recBand (lo hi stride : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.recBand lo hi stride
+@[match_pattern] abbrev var (s : String) : Core.Symbolic.NExpr := FormalRV.Core.Symbolic.NExpr.var s
+@[match_pattern] abbrev lit (n : Nat) : Core.Symbolic.NExpr := FormalRV.Core.Symbolic.NExpr.lit n
+@[match_pattern] abbrev add (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.add a b
+@[match_pattern] abbrev sub (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.sub a b
+@[match_pattern] abbrev mul (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.mul a b
+@[match_pattern] abbrev div (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.div a b
+@[match_pattern] abbrev pow (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.pow a b
+@[match_pattern] abbrev mod (a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.mod a b
+@[match_pattern] abbrev idx (name : String) (i : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev ifLt (x y a b : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.ifLt x y a b
+@[match_pattern] abbrev tableMax (name : String) (bound : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.tableMax name bound
+@[match_pattern] abbrev recBand (lo hi stride : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.recBand lo hi stride
 /-- the `.qec` layer's spelling of the table read -/
-@[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev arr (name : String) (i : GExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.idx name i
 end GExpr
 
-/-! ### The reserved supplier of record contents — `FormalRV.Symbolic`'s, re-exported -/
-export FormalRV.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
+/-! ### The reserved supplier of record contents — `FormalRV.Core.Symbolic`'s, re-exported -/
+export FormalRV.Core.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
     array parameters, an array environment — which defaults to empty).  The one evaluator,
-    `FormalRV.Symbolic.NExpr.eval`; this is its name in the program layer. -/
+    `FormalRV.Core.Symbolic.NExpr.eval`; this is its name in the program layer. -/
 /- The evaluator has an optional parameter, so its token is the applied form only: a bare
    constant would be eta-expanded with the default and then refuse its explicit arguments. -/
 syntax "GExpr.eval" (ppSpace colGt term:max)+ : term
-macro_rules | `(GExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
+macro_rules | `(GExpr.eval $args*) => `(FormalRV.Core.Symbolic.NExpr.eval $args*)
 
 /-! ### The evaluator's equations, in this layer's spelling and in the shapes its proofs use
 
@@ -124,7 +124,7 @@ theorem GExpr.eval_ifLt (env : VarEnv) (aenv : ArrEnv) (x y a b : GExpr) :
         else GExpr.eval env aenv b := rfl
 theorem GExpr.eval_tableMax (env : VarEnv) (aenv : ArrEnv) (n : String) (b : GExpr) :
     GExpr.eval env aenv (.tableMax n b)
-      = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (GExpr.eval env aenv b) :=
+      = Core.Symbolic.tableMaximum (Core.Symbolic.tableOf aenv n) (GExpr.eval env aenv b) :=
       rfl
 theorem GExpr.eval_recBand (env : VarEnv) (aenv : ArrEnv) (lo hi st : GExpr) :
     GExpr.eval env aenv (.recBand lo hi st)
@@ -133,16 +133,16 @@ theorem GExpr.eval_recBand (env : VarEnv) (aenv : ArrEnv) (lo hi st : GExpr) :
 
 -- the program layer's members of the `nexpr_eval` simp set (`Core/Symbolic/EvalSimp.lean`):
 -- exactly the evaluator's equations in this layer's spelling (see EvalSimpCore.lean)
-attribute [nexpr_eval] FormalRV.Shor.Program.GateLang.GExpr.eval_var
-  FormalRV.Shor.Program.GateLang.GExpr.eval_lit FormalRV.Shor.Program.GateLang.GExpr.eval_add
-  FormalRV.Shor.Program.GateLang.GExpr.eval_sub FormalRV.Shor.Program.GateLang.GExpr.eval_mul
-  FormalRV.Shor.Program.GateLang.GExpr.eval_div FormalRV.Shor.Program.GateLang.GExpr.eval_pow
-  FormalRV.Shor.Program.GateLang.GExpr.eval_mod FormalRV.Shor.Program.GateLang.GExpr.eval_idx
-  FormalRV.Shor.Program.GateLang.GExpr.eval_ifLt FormalRV.Shor.Program.GateLang.GExpr.eval_tableMax
-  FormalRV.Shor.Program.GateLang.GExpr.eval_recBand
+attribute [nexpr_eval] FormalRV.QParam.GateLang.GExpr.eval_var
+  FormalRV.QParam.GateLang.GExpr.eval_lit FormalRV.QParam.GateLang.GExpr.eval_add
+  FormalRV.QParam.GateLang.GExpr.eval_sub FormalRV.QParam.GateLang.GExpr.eval_mul
+  FormalRV.QParam.GateLang.GExpr.eval_div FormalRV.QParam.GateLang.GExpr.eval_pow
+  FormalRV.QParam.GateLang.GExpr.eval_mod FormalRV.QParam.GateLang.GExpr.eval_idx
+  FormalRV.QParam.GateLang.GExpr.eval_ifLt FormalRV.QParam.GateLang.GExpr.eval_tableMax
+  FormalRV.QParam.GateLang.GExpr.eval_recBand
 
 /-- Is this node an `add`/`sub`?  Used to parenthesize a right operand of `+`/`-`. -/
-def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
+def _root_.FormalRV.Core.Symbolic.NExpr.isAddSub : FormalRV.Core.Symbolic.NExpr → Bool
   | .add _ _ | .sub _ _ => true
   | _                   => false
 
@@ -153,7 +153,7 @@ left-associatively, so without this `add a (sub b c)` and `sub (add a b) c` woul
 `a+b-c` — two different trees, one string.  `Nat` subtraction truncates, so at `b = 0` the readings
 are `a` and `a-1`: a wire index off by one, invisible in the printed circuit.  The
 `FormalRV/QParamSpec/` round-trip harness relies on this to read the library back. -/
-def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NExpr → String
+def _root_.FormalRV.Core.Symbolic.NExpr.prettyP (paren : Bool) : Core.Symbolic.NExpr → String
   | .var s   => s
   | .lit n   => toString n
   -- No `+ 0` / `0 +` simplification.  It was display-only and it made `x+0` and `x` print
@@ -195,19 +195,19 @@ def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NE
 /- The other names are bare tokens at `max` precedence: ordinary application supplies the
    arguments, so `es.map GExpr.prettyP`-style partial uses parse as before. -/
 syntax:max "GExpr.prettyP" : term
-macro_rules | `(GExpr.prettyP) => `(FormalRV.Symbolic.NExpr.prettyP)
+macro_rules | `(GExpr.prettyP) => `(FormalRV.Core.Symbolic.NExpr.prettyP)
 
 /-- Render an index expression in the program dialect (with correct operator precedence).
 A real declaration with a `GExpr`-typed binder, not a token: the `.qec` layer has its own
 `IdxExpr.pretty` (another dialect), so `e.pretty` resolves on a term typed `GExpr`, and on a
 subterm typed `NExpr` it fails loudly and is qualified by hand rather than picking a dialect. -/
-def GExpr.pretty (e : GExpr) : String := FormalRV.Symbolic.NExpr.prettyP false e
+def GExpr.pretty (e : GExpr) : String := FormalRV.Core.Symbolic.NExpr.prettyP false e
 
 /-! ### Scope checking — a typo must not silently read as qubit 0 -/
 
 /-- Free variables of a parameter expression. -/
-def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) :
-    FormalRV.Symbolic.NExpr → List String
+def _root_.FormalRV.Core.Symbolic.NExpr.freeVars (bound : List String) :
+    FormalRV.Core.Symbolic.NExpr → List String
   | .var s   => if bound.contains s then [] else [s]
   | .lit _   => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b =>
@@ -222,10 +222,10 @@ def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) :
   | .recBand lo hi st => lo.freeVars bound ++ hi.freeVars bound ++ st.freeVars bound
 
 syntax:max "GExpr.freeVars" : term
-macro_rules | `(GExpr.freeVars) => `(FormalRV.Symbolic.NExpr.freeVars)
+macro_rules | `(GExpr.freeVars) => `(FormalRV.Core.Symbolic.NExpr.freeVars)
 
 /-- Array parameters referenced by a parameter expression. -/
-def _root_.FormalRV.Symbolic.NExpr.arrSyms : FormalRV.Symbolic.NExpr → List String
+def _root_.FormalRV.Core.Symbolic.NExpr.arrSyms : FormalRV.Core.Symbolic.NExpr → List String
   | .var _ | .lit _ => []
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => a.arrSyms ++ b.arrSyms
   | .idx n i => n :: i.arrSyms
@@ -237,14 +237,14 @@ def _root_.FormalRV.Symbolic.NExpr.arrSyms : FormalRV.Symbolic.NExpr → List St
   --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) false.
   --   The scope check that refuses an undeclared array must skip it — see
   --   `QParamSpec/Parser.lean` §checkFile, where it is filtered by name.
-  | .recBand lo hi st => FormalRV.Symbolic.recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
+  | .recBand lo hi st => Core.Symbolic.recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
 
 syntax:max "GExpr.arrSyms" : term
-macro_rules | `(GExpr.arrSyms) => `(FormalRV.Symbolic.NExpr.arrSyms)
+macro_rules | `(GExpr.arrSyms) => `(FormalRV.Core.Symbolic.NExpr.arrSyms)
 
 /-- Capture-free substitution of parameters in an index expression. -/
-def _root_.FormalRV.Symbolic.NExpr.subst (σ : List (String × FormalRV.Symbolic.NExpr)) :
-    FormalRV.Symbolic.NExpr → FormalRV.Symbolic.NExpr
+def _root_.FormalRV.Core.Symbolic.NExpr.subst (σ : List (String × FormalRV.Core.Symbolic.NExpr)) :
+    FormalRV.Core.Symbolic.NExpr → FormalRV.Core.Symbolic.NExpr
   | .var s   => match σ.find? (fun p => p.1 == s) with | some p => p.2 | none => .var s
   | .lit n   => .lit n
   | .add a b => .add (a.subst σ) (b.subst σ)
@@ -259,10 +259,10 @@ def _root_.FormalRV.Symbolic.NExpr.subst (σ : List (String × FormalRV.Symbolic
   | .recBand lo hi st => .recBand (lo.subst σ) (hi.subst σ) (st.subst σ)
 
 syntax:max "GExpr.subst" : term
-macro_rules | `(GExpr.subst) => `(FormalRV.Symbolic.NExpr.subst)
+macro_rules | `(GExpr.subst) => `(FormalRV.Core.Symbolic.NExpr.subst)
 
 /-- The inductive's own `noConfusion`, under the name the layer's proofs cite. -/
-noncomputable abbrev GExpr.noConfusion := @FormalRV.Symbolic.NExpr.noConfusion
+noncomputable abbrev GExpr.noConfusion := @FormalRV.Core.Symbolic.NExpr.noConfusion
 
 /-- Predicates over parameters (not qubit values): the repo's gadget definitions branch on the bits
     of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
@@ -439,7 +439,7 @@ protected def idM : MapExpr := .gen (.var idxVar)
 
 /-- The identity placement is a fixed point of parameter substitution, for every `σ`. -/
 theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM = MapExpr.idM := by
-  simp only [MapExpr.idM, MapExpr.subst, FormalRV.Symbolic.NExpr.subst]
+  simp only [MapExpr.idM, MapExpr.subst, FormalRV.Core.Symbolic.NExpr.subst]
   have : (σ.filter (fun p ↦ p.1 != idxVar)).find? (fun p ↦ p.1 == idxVar) = none := by
     rw [List.find?_eq_none]
     intro p hp
@@ -515,4 +515,4 @@ def shiftAfter (o : GExpr) (m : MapExpr) : MapExpr :=
 
 end MapExpr
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

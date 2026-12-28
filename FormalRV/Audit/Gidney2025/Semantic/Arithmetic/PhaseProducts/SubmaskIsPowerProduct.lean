@@ -28,9 +28,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.SubmaskPP
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppFactor ppProd ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppFactor ppProd ppUpto)
 open FormalRV.QParamSpec.BasisRail
   (bitN bit_value_gen valN_var valN_sub valN_iteCmp_eq)
 
@@ -90,7 +90,7 @@ theorem subProd_eq_ppProd (a S : Nat) : ∀ m : Nat, subProd a S m = ppProd a S 
 theorem subProd_eq_indicator (a S m : Nat) :
     subProd a S m = if ppUpto a S m then 1 else 0 := by
   rw [subProd_eq_ppProd]
-  exact FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq a S m
+  exact FormalRV.Audit.SharedGadgets.SemanticProof.ppProd_eq a S m
 
 /-! ### §2b. The control — the two factors differ off bits
 

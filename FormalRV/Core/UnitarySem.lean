@@ -17,6 +17,6 @@ from the projector decomposition, and `pad_u_mul_pad_u`), `UnitarySemantics` (di
 commutation of padded gates, `uc_eval` and circuit equivalence `UCom.equiv`), `CircuitEquivalences`
 (single-qubit circuit identities after SQIR's `Equivalences.v`), `SkipIdEquivalences` (skip and ID
 laws, `pad_u_id` and padded powers) and `PadCtrlAndCongruence` (`pad_ctrl` identities and congruence
-of sequencing). Resource counts use the gate-level `Framework.Gate` instead; this matrix layer
+of sequencing). Resource counts use the gate-level `Core.Gate` instead; this matrix layer
 serves algorithm-correctness proofs.
 -/

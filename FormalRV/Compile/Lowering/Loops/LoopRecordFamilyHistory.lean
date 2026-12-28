@@ -16,6 +16,7 @@ namespace `LoopRecordHistory`.
 
 namespace FormalRV.Compile.LoopRecordHistory
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open RecordFamilies (Family)

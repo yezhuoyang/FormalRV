@@ -19,18 +19,18 @@ set_option autoImplicit false
 The leaf writes, into its clear power-product band, the word whose bit `S` is `ppSpec(k, a, S)`
 for the address `a`; every other wire keeps its value. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppProd ppUpto ppProd_eq ppSpecBody ppInnerAct
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppProd ppUpto ppProd_eq ppSpecBody ppInnerAct
   ppOuterAct ppFold ppPrefixAct)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-! ### The band word -/
@@ -68,4 +68,4 @@ structure PPGeom (dim k ab pp : Nat) : Prop where
   hsep : ab + k ≤ pp
   hdim : pp + 2 ^ k ≤ dim
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

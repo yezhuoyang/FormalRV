@@ -9,8 +9,8 @@ clear carry-in and clear read register, the conditional subtract `sqir_condition
 and carry qubits while preserving the flag and everything outside the workspace.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §5. General-state conditional subtract.
 
@@ -130,4 +130,4 @@ theorem condSub_state_general
       · exact cuccaro_n_bit_adder_full_frame_above bits q_start f p h
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

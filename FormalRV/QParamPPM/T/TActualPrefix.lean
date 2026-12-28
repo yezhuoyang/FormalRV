@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TActualPrefix
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
 open FormalRV.PauliRotation
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamPPM.QuarterRotEncapsulation

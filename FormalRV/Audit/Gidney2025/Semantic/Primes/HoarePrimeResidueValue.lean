@@ -13,7 +13,7 @@ different evaluator depths of adjacent rows.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeResidueValue
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic HoareDlogAfter HoareDlogTelescoping HoareDlogValues HoareDlogTables

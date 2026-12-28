@@ -33,7 +33,7 @@ noncomputable def observed (initial : CReg → Nat → Bool) (outcomes : TargetE
     (dataCapacity := dataCapacity) (sourceWidth := sourceWidth) certificate.structural initial)
 
 theorem correct (negative : Bool) (factors : List PFactorS)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
     (words : List Word)
     (capsule : sourceFile.progBody =
       some (.ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi))

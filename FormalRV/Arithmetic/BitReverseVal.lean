@@ -13,7 +13,9 @@ LSB-first `Nat.testBit` encoding: reading an LSB-encoded register `fun j => e.te
 from `Shor`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Arithmetic
+
+open FormalRV.Core
 
 /-- **Bit `i` of `funbool_to_nat n f` is `f (n-1-i)`** (MSB-first: `f 0` is the top bit). -/
 theorem funbool_to_nat_testBit (n : Nat) (f : Nat → Bool) (i : Nat) (hi : i < n) :
@@ -68,10 +70,10 @@ theorem bitReverseVal_involutive (n e : Nat) (he : e < 2 ^ n) :
         Nat.testBit_lt_two_pow
           (lt_of_lt_of_le he (Nat.pow_le_pow_right (by norm_num) (by omega)))]
 
-#verify_clean FormalRV.Framework.funbool_to_nat_testBit
-#verify_clean FormalRV.Framework.bitReverseVal_lt
-#verify_clean FormalRV.Framework.f_to_vec_lsb_testBit_eq_basis_bitReverse
-#verify_clean FormalRV.Framework.bitReverseVal_testBit
-#verify_clean FormalRV.Framework.bitReverseVal_involutive
+#verify_clean FormalRV.Arithmetic.funbool_to_nat_testBit
+#verify_clean FormalRV.Arithmetic.bitReverseVal_lt
+#verify_clean FormalRV.Arithmetic.f_to_vec_lsb_testBit_eq_basis_bitReverse
+#verify_clean FormalRV.Arithmetic.bitReverseVal_testBit
+#verify_clean FormalRV.Arithmetic.bitReverseVal_involutive
 
-end FormalRV.Framework
+end FormalRV.Arithmetic

@@ -26,9 +26,10 @@ The exponent windows are classical constants `aₖ = g^((2^wE)^k · windowₖ(e)
 exponent register is not attempted here.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. Register-decode bit lemmas: reading individual bits back out. -/
 
@@ -762,4 +763,4 @@ layer selecting among the `2^wE` constants `g^((2^wE)^k·v)` and their inverses,
 round. Both sit on top of the per-basis-state `MulReady` composition proved in this
 file. -/
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

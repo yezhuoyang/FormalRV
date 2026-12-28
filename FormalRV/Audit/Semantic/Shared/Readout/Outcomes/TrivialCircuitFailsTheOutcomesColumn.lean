@@ -18,12 +18,12 @@ meets a zero bound (`a_zero_bound_is_satisfied_by_the_trivial_output`) and misse
 
 namespace FormalRV.Audit.TrivialFails
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability

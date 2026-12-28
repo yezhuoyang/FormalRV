@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPartition
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 
 theorem projector_family {dim base width : Nat} (h : base + width ≤ dim)
     (m : Fin (2 ^ width)) {I : Type} (s : Finset I) (a : I → ℂ) (f : I → BasisFn) :

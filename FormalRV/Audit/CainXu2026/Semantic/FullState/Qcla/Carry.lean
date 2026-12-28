@@ -21,11 +21,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-! ### The rounds rows' actions — their only use -/
@@ -137,17 +138,18 @@ on the rows' words, plus two tree identities: the last generate tree is the firs
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_cWordPG_lookup
   cx_cFromPG_lookup cx_bit_lookup cx_cWordPG_value cFromPGBody)
 open FormalRV.Audit.CainXu2026.QclaTreeWords (pTreeWordN gTreeWordN cTreeWordN)
 open FormalRV.Audit.CainXu2026.QclaCarryRows (cTreeWordN_top cTreeWordN_bottom)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sCarry from
@@ -171,11 +173,11 @@ theorem cw_closed : DefClosedOn cxDefs cwNames := by
   simp only [cwNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl
   · rw [cx_cWordPG_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
   · rw [cx_cFromPG_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cFromPGBody, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cFromPGBody, cwNames]
   · rw [cx_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
 
 theorem cWordPG_val (F : Nat) (c : Ctx) (Ne Pe Ge : SExpr) (n pv gv : Nat)
     (hN : SExpr.evalF cxNewDefs (F + (n + 1)) c Ne = (n : ℂ))
@@ -191,7 +193,7 @@ theorem cWordPG_val (F : Nat) (c : Ctx) (Ne Pe Ge : SExpr) (n pv gv : Nat)
     FormalRV.Examples.Lookup.LookupGeneric.evalF_app_congr cxNewDefs (F + (n + 1)) c _ _ _ hargs,
     ← evalF_defEnv_congr cxDefs cxNewDefs cwNames cw_agree cw_closed _ _
       (by intro nm hnm
-          simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
+          simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [cwNames, hnm]) c,
     show (F + (n + 1)) + 1 = F + (n + 2) from by omega]
   exact cx_cWordPG_value pv gv n F c _ _ _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
@@ -418,18 +420,19 @@ and the ripple carry word -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets cx_carryWord_lookup
   cx_carryAt_lookup cx_maj3_lookup cx_bit_lookup cx_carryWord_value maj3Body
   qclaInitP_lower_gate qclaInitG_lower_gate qclaNotB_lower_gate)
-open FormalRV.QParamSpec.CorpusShor (val_var carryAtBody)
-open GEWordContract CxLevelWords
+open FormalRV.Arithmetic.Corpus (val_var carryAtBody)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-! ### The loop words, bit by bit (word algebra, no gate) -/
@@ -658,13 +661,13 @@ theorem rw_closed : DefClosedOn cxDefs rwNames := by
   simp only [rwNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl
   · rw [cx_carryWord_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, rwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, rwNames]
   · rw [cx_carryAt_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, carryAtBody, rwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, carryAtBody, rwNames]
   · rw [cx_maj3_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maj3Body, rwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, maj3Body, rwNames]
   · rw [cx_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, rwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, rwNames]
 
 theorem carryWord_val (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) (n uv vv : Nat)
     (hN : SExpr.evalF cxNewDefs (F + (2 * n + 1)) c Ne = (n : ℂ))
@@ -681,7 +684,7 @@ theorem carryWord_val (F : Nat) (c : Ctx) (Ne Ue Ve : SExpr) (n uv vv : Nat)
       hargs,
     ← evalF_defEnv_congr cxDefs cxNewDefs rwNames rw_agree rw_closed _ _
       (by intro nm hnm
-          simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hnm
+          simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf] at hnm
           simp [rwNames, hnm]) c,
     show (F + (2 * n + 1)) + 1 = F + (2 * n + 2) from by omega]
   exact cx_carryWord_value uv vv n F c _ _ _ (evalF_lit_any _ _ _ _) (evalF_lit_any _ _ _ _)
@@ -708,14 +711,15 @@ generate band holds `u ∧ v`; its carry word is `carryWord(n, u, v)` by `bitWor
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets cmpP cmpG bitWord_cPG_cmp
   testBit_clear_low testBit_clear_low_zero)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sComputeInv from
@@ -1140,8 +1144,8 @@ a parent composing those rows only tracks four bit functions. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.QParamSpec.BasisRail
-open GEWordContract CxLevelWords
+open FormalRV.Core FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.CainXu2026.LevelWords
 
 section Shapes
 

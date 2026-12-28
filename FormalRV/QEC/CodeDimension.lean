@@ -12,7 +12,7 @@ of asserting it.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-- Logical-qubit count derived from a CSS code's parity matrices over GF(2):
     `k = n − rank(H_X) − rank(H_Z)`. -/

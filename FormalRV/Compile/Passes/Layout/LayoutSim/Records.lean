@@ -16,11 +16,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Layout
 
+open FormalRV.Core
 open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
@@ -79,42 +80,42 @@ theorem envAgreeOn_bind {xs : List String} (env : Env) {x : String} (hx : x ∉ 
   rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
 
 /-- Substitution evaluates as the scope that binds each substituted name to its value. -/
-theorem eval_subst (σ : List (String × IdxExpr)) (ρ ρ₁ : FormalRV.Shor.Program.GateLang.VarEnv)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) :
+theorem eval_subst (σ : List (String × IdxExpr)) (ρ ρ₁ : FormalRV.QParam.GateLang.VarEnv)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) :
     ∀ e : IdxExpr, (∀ x ∈ e.freeVars [], ScalarEnv.get ρ₁ x =
       match σ.find? (fun p ↦ p.1 == x) with
       | some p => p.2.eval ρ aenv
       | none => ScalarEnv.get ρ x) → (e.subst σ).eval ρ aenv = e.eval ρ₁ aenv
   | .var s, h => by
-      have hs := h s (by simp [FormalRV.Symbolic.NExpr.freeVars])
-      simp only [FormalRV.Symbolic.NExpr.subst]
+      have hs := h s (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
+      simp only [FormalRV.Core.Symbolic.NExpr.subst]
       cases hf : σ.find? (fun p ↦ p.1 == s) with
-      | none => rw [hf] at hs; simp only [FormalRV.Symbolic.NExpr.eval, hs]
-      | some p => rw [hf] at hs; simp only [FormalRV.Symbolic.NExpr.eval, hs]
+      | none => rw [hf] at hs; simp only [FormalRV.Core.Symbolic.NExpr.eval, hs]
+      | some p => rw [hf] at hs; simp only [FormalRV.Core.Symbolic.NExpr.eval, hs]
   | .lit _, _ => rfl
   | .add a b, h | .sub a b, h | .mul a b, h | .div a b, h | .pow a b, h | .mod a b, h => by
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv a (fun x hx ↦ h x (by simp [FormalRV.Symbolic.NExpr.freeVars, hx])),
-        eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simp [FormalRV.Symbolic.NExpr.freeVars, hx]))]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.eval,
+        eval_subst σ ρ ρ₁ aenv a (fun x hx ↦ h x (by simp [Symbolic.NExpr.freeVars, hx])),
+        eval_subst σ ρ ρ₁ aenv b (fun x hx ↦ h x (by simp [Symbolic.NExpr.freeVars, hx]))]
   | .idx n i, h => by
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.eval,
         eval_subst σ ρ ρ₁ aenv i
-        (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
+        (fun x hx ↦ h x (by simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hx))]
   | .tableMax n b, h => by
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.eval,
         eval_subst σ ρ ρ₁ aenv b
-        (fun x hx ↦ h x (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hx))]
+        (fun x hx ↦ h x (by simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hx))]
   | .ifLt x y a b, h => by
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv x (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
-        eval_subst σ ρ ρ₁ aenv y (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
-        eval_subst σ ρ ρ₁ aenv a (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
-        eval_subst σ ρ ρ₁ aenv b (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz]))]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.eval,
+        eval_subst σ ρ ρ₁ aenv x (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz])),
+        eval_subst σ ρ ρ₁ aenv y (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz])),
+        eval_subst σ ρ ρ₁ aenv a (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz])),
+        eval_subst σ ρ ρ₁ aenv b (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz]))]
   | .recBand lo hi st, h => by
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.eval,
-        eval_subst σ ρ ρ₁ aenv lo (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
-        eval_subst σ ρ ρ₁ aenv hi (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz])),
-        eval_subst σ ρ ρ₁ aenv st (fun z hz ↦ h z (by simp [FormalRV.Symbolic.NExpr.freeVars, hz]))]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.eval,
+        eval_subst σ ρ ρ₁ aenv lo (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz])),
+        eval_subst σ ρ ρ₁ aenv hi (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz])),
+        eval_subst σ ρ ρ₁ aenv st (fun z hz ↦ h z (by simp [Symbolic.NExpr.freeVars, hz]))]
 
 /-- Substituting `a` for one name evaluates as binding the name to `a`'s value. -/
 theorem Env.eval_subst1 (env : Env) (x : String) (a e : IdxExpr) :
@@ -312,16 +313,16 @@ def Fresh (env : Env) (cursor : Nat) : List Entry → Prop
   | .frozen _ cells :: rest => (∀ c ∈ cells, c.2.2 ≤ cursor) ∧ Fresh env cursor rest
 
 theorem Env.eval_isConst (env : Env) {a : IdxExpr} {k : Nat}
-    (h : FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm a) = some k) : env.eval a = k := by
-  have := FormalRV.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ h
-  rw [FormalRV.Symbolic.norm_eval] at this
+    (h : Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm a) = some k) : env.eval a = k := by
+  have := FormalRV.Core.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ h
+  rw [FormalRV.Core.Symbolic.norm_eval] at this
   exact this
 
 theorem Env.eval_le (env : Env) {a b : IdxExpr}
-    (h : FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm a) (FormalRV.Symbolic.norm b) = true) :
+    (h : Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm a) (FormalRV.Core.Symbolic.norm b) = true) :
     env.eval a ≤ env.eval b := by
-  have := FormalRV.Symbolic.Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ h
-  rw [FormalRV.Symbolic.norm_eval, FormalRV.Symbolic.norm_eval] at this
+  have := FormalRV.Core.Symbolic.Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ h
+  rw [FormalRV.Core.Symbolic.norm_eval, FormalRV.Core.Symbolic.norm_eval] at this
   exact this
 
 /-- `sepConst`: no value of the barrier's index, anywhere, is the constant read. -/
@@ -387,8 +388,8 @@ theorem posConst_sound (env : Env) {e : IdxExpr} (h : posConst e = true) : 0 < e
   unfold posConst at h
   split at h
   · rename_i k hk
-    have := FormalRV.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ hk
-    rw [FormalRV.Symbolic.norm_eval] at this
+    have := FormalRV.Core.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ hk
+    rw [FormalRV.Core.Symbolic.norm_eval] at this
     show 0 < e.eval (env.vars ++ env.globals) env.arrays
     rw [this]
     simpa using h
@@ -400,7 +401,7 @@ theorem slotEq_sound (env : Env) {a b : IdxExpr} (h : slotEq a b = true) :
   simp only [Bool.or_eq_true, beq_iff_eq, decide_eq_true_eq] at h
   rcases h with rfl | h
   · rfl
-  · exact FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ h (env.vars ++ env.globals) env.arrays
+  · exact FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ h (env.vars ++ env.globals) env.arrays
 
 /-- `sepPoly`: one slot lies above the other. -/
 theorem sepPoly_sound (env : Env) {a b : IdxExpr} (h : sepPoly a b = true) :
@@ -450,15 +451,15 @@ theorem sdistinct_sound (env : Env) {a b : CSite} (h : sdistinct a b = true) :
 theorem inRange_sound {env : Env} {F : List Fact} {e lo hi : IdxExpr} (hF : FactsHold env F)
     (h : inRange F e lo hi = true) : env.eval lo ≤ env.eval e ∧ env.eval e < env.eval hi := by
   have hc : ∀ {a : IdxExpr} {k : Nat},
-      FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm a) = some k → env.eval a = k :=
+      Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm a) = some k → env.eval a = k :=
     fun {a k} hk ↦ by
-      have := FormalRV.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ hk
-      rw [FormalRV.Symbolic.norm_eval] at this
+      have := FormalRV.Core.Symbolic.Poly.isConst?_eval (env.vars ++ env.globals) env.arrays _ hk
+      rw [FormalRV.Core.Symbolic.norm_eval] at this
       exact this
-  have hle : ∀ {a b : IdxExpr}, FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm a)
-      (FormalRV.Symbolic.norm b) = true → env.eval a ≤ env.eval b := fun {a b} hab ↦ by
-    have := FormalRV.Symbolic.Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ hab
-    rw [FormalRV.Symbolic.norm_eval, FormalRV.Symbolic.norm_eval] at this
+  have hle : ∀ {a b : IdxExpr}, FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm a)
+      (FormalRV.Core.Symbolic.norm b) = true → env.eval a ≤ env.eval b := fun {a b} hab ↦ by
+    have := FormalRV.Core.Symbolic.Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ hab
+    rw [FormalRV.Core.Symbolic.norm_eval, FormalRV.Core.Symbolic.norm_eval] at this
     exact this
   unfold inRange at h
   simp only [Bool.or_eq_true, List.any_eq_true] at h
@@ -481,7 +482,7 @@ theorem inRange_sound {env : Env} {F : List Fact} {e lo hi : IdxExpr} (hF : Fact
         obtain ⟨⟨hy, hl⟩, hu⟩ := hfc
         obtain ⟨h1, h2⟩ := hF _ hf
         have ey : env.eval e = env.eval (.var y) :=
-          FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hy (env.vars ++ env.globals) env.arrays
+          Symbolic.NExpr.eval_eq_of_norm_eq _ _ hy (env.vars ++ env.globals) env.arrays
         have := hle hl
         have := hle hu
         omega
@@ -588,7 +589,7 @@ theorem lookup_holds (env : Env) (src : FormalRV.QParamPPM.CReg → Nat → Bool
           obtain ⟨hnorm, hrange⟩ := hc
           have hidx : (env.bind x (env.eval e)).eval s'.idx = env.eval s.idx := by
             rw [← Env.eval_subst1]
-            exact FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hnorm (env.vars ++ env.globals)
+            exact Symbolic.NExpr.eval_eq_of_norm_eq _ _ hnorm (env.vars ++ env.globals)
               env.arrays
           obtain ⟨hlo, hhi⟩ := inRange_sound hF hrange
           have := h1 (env.eval e) hlo hhi (by rw [hidx, hreg]; exact hn)

@@ -60,11 +60,11 @@ left-associative form `2^((m+n)+anc)` to the right-associative form
 noncomputable def Shor_initial_state (m n anc : Nat) :
     QState (2^(m + (n + anc))) :=
   QState.cast (by rw [Nat.add_assoc])
-    (FormalRV.Framework.kron_vec
-      (FormalRV.Framework.kron_vec
-        (FormalRV.Framework.kron_zeros m)
-        (FormalRV.Framework.basis_vector (2^n) 1))
-      (FormalRV.Framework.kron_zeros anc))
+    (FormalRV.Core.kron_vec
+      (FormalRV.Core.kron_vec
+        (FormalRV.Core.kron_zeros m)
+        (FormalRV.Core.basis_vector (2^n) 1))
+      (FormalRV.Core.kron_zeros anc))
 
 /-- **`Shor_final_state`** (`Shor.v:39`).  The post-circuit pure state
 before measurement: QPE applied to the modular-multiplication oracle

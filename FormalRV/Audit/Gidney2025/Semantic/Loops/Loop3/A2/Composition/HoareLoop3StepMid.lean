@@ -16,11 +16,11 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf cifKappa cif_pair_channel)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off bandOverW_at)
@@ -31,7 +31,7 @@ open ReadoutGraphSupport (Meets Supported evalLin marginal_stage pair_of_two_fam
   range_phase_pair)
 open HoareUnloop3StepCells (selectLin mxVal forgetLin forgetRest_outerOf_zero
   forgetRest_outerOf_congr sign_eq_prod sign_mul_self sign_congr)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 /-! ### Labels and admission -/
 
@@ -52,7 +52,7 @@ def clearL (v : String → Nat) (f : Nat → Bool) : Nat → Bool :=
 
 /-- The label after the readout (records forgotten) and the product release. -/
 noncomputable def coreL (v : String → Nat) (f : Nat → Bool) : Nat → Bool :=
-  LookupPP.relAct (2 * v "w3") (v "addrBase") (v "ppBase") (clearL v f)
+  SharedGadgets.LookupPP.relAct (2 * v "w3") (v "addrBase") (v "ppBase") (clearL v f)
 
 /-- Admission to the readout, the vent and the release: fresh readout and release records,
 rail 0 holds the table word at the label's own address, and the product band its products. -/
@@ -201,7 +201,7 @@ theorem vent_pair (v : String → Nat) (g : Geo v) (aenv : ArrEnv) (f f' : Nat �
 
 /-- The product release's label map. -/
 noncomputable def relA (v : String → Nat) (f : Nat → Bool) : Nat → Bool :=
-  LookupPP.relAct (2 * v "w3") (v "addrBase") (v "ppBase") f
+  SharedGadgets.LookupPP.relAct (2 * v "w3") (v "addrBase") (v "ppBase") f
 
 /-- The parsed release row on a pair of labels whose product band holds their products and whose
 release records are fresh. -/
@@ -304,13 +304,13 @@ theorem addrW_brL (v : String → Nat) (g : Geo v) (mr : Nat) (f : Nat → Bool)
 theorem relA_pp (v : String → Nat) (g : Geo v) (u : Nat → Bool)
     (ht : ∀ j < 2 ^ (2 * v "w3"), u (v "ppBase" + j) = ppUpto (addrW v u) j (2 * v "w3"))
     (j : Nat) (hj : j < 2 ^ (2 * v "w3")) : relA v u (v "ppBase" + j) = false :=
-  GidneyEkera2021.SemanticProof.relAct_clears_pp_at_every_k (2 * v "w3") (v "addrBase")
+  SharedGadgets.SemanticProof.relAct_clears_pp_at_every_k (2 * v "w3") (v "addrBase")
     (v "ppBase") (addrW v u) j g.addr_pp u hj ht
     (fun t ht' ↦ (testBit_bitWord (fun t ↦ u (v "addrBase" + t)) _ t ht').symm)
 
 theorem relA_off (v : String → Nat) (g : Geo v) (u : Nat → Bool) (q : Nat)
     (hq : q < v "ppBase" ∨ v "ppBase" + 2 ^ (2 * v "w3") ≤ q) : relA v u q = u q :=
-  GidneyEkera2021.SemanticProof.relAct_off (2 * v "w3") (v "addrBase") (v "ppBase")
+  SharedGadgets.SemanticProof.relAct_off (2 * v "w3") (v "addrBase") (v "ppBase")
     g.addr_pp u q (by rintro ⟨j, hj, he⟩; omega)
 
 theorem tree_clearL (v : String → Nat) (g : Geo v) (aenv : ArrEnv) (f : Nat → Bool)

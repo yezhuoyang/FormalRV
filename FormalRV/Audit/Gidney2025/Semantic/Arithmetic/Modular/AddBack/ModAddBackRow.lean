@@ -37,13 +37,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ModAddBackRow
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs gBackReq gBit_app_value)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_mod
   valN_toN writer_proj_support writerCells)
 open FormalRV.QParamSpec.BasisStridedBand (wires_strided_q writerCells_strided_mem
@@ -53,12 +53,13 @@ open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
 open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarryCom)
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq strideWires
   writeBits_stride_at writeBits_stride_off)
-open FormalRV.Arithmetic (prepareMaskedConstRead Gate.applyNat Gate.WellTyped)
+open FormalRV.Arithmetic (prepareMaskedConstRead)
+open FormalRV.Arithmetic.Gate (applyNat WellTyped)
 open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
   Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   mxInto_chan_mixture)
 open FormalRV.Examples.MeasAdder (MxLC MxLC_seq' MxLC_pure_seq ma_cx_chan)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.Audit.Gidney2025.ConstAdders (MxLC_condAddPNC Frames_applyNat_CX
   Frames_prepareMaskedConstRead)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (condAddAll_eq_condAddGate_off_band

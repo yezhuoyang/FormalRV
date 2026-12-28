@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop4StepLowering
@@ -25,8 +25,10 @@ open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4StepCoherent (split_geo bands)
 open HoareProductFamilyConsume (above)
 open HoareProductSuperpositionConsume (canonical)
-open LookupPP (ppAct ppAct_bands relAct)
-open GidneyEkera2021.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k
+  ppUpto)
 open scoped BigOperators
 
 theorem pow_pos3 (v : String → Nat) :
@@ -130,8 +132,8 @@ theorem products_vents_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
 
 /-- The high release's command at its record base. -/
 theorem relH_eq (v : String → Nat) :
-    relHCmd v = PPRelease.ppReleaseCom (v "dim") (rest v) (v "addrBase" + half v)
-      (v "ppBase" + 2 ^ half v) (relBase v + relW v) PPRelease.lamCZ := by
+    relHCmd v = SharedGadgets.PPRelease.ppReleaseCom (v "dim") (rest v) (v "addrBase" + half v)
+      (v "ppBase" + 2 ^ half v) (relBase v + relW v) SharedGadgets.PPRelease.lamCZ := by
   unfold relHCmd relW
   congr 1
   have := Nat.lt_two_pow_self (n := half v)

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputWork
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3A2Lowering (values backBase)
 open HoareLoop3A2Channel (output)

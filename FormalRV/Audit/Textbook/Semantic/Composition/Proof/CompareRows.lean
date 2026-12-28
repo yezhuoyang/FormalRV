@@ -12,15 +12,16 @@ the comparison on or off.
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.14 `condSub` — a row with no proof, only a parameterisation
 
@@ -718,7 +719,7 @@ theorem ctrlCompare_correct (F : Nat) (c : Ctx) (dim bits B C CT FL : Nat)
         update_neq _ _ _ _ (show B + 2*bits ≠ CT by omega),
         update_neq _ _ _ _ (show B + 2*bits ≠ FL by omega),
         cuccaro_compareConstForward_top_carry bits B (tcNeff C bits jd) ju hNeff0 hNeffb hjuN,
-        FormalRV.Framework.update_comm _ CT FL _ _ hne, update_update]
+        FormalRV.Core.update_comm _ CT FL _ _ hne, update_update]
   -- Step 4 — the inverse MAJ chain undoes step 2, through the flag write
   have h4 : Gate.applyNat (cuccaro_maj_chain_inv bits B)
         (update (update (Gate.applyNat
@@ -853,4 +854,4 @@ theorem ctrlCompare_row_is_satisfiable (F : Nat) (c : Ctx)
     (Or.inr (by omega)) (Or.inr (by omega)) (by omega) (by omega) (by omega) (by omega)
     0 [] [] _ (ctrlCompare_lower_G 7 2 0 3 6 5 0 [] [])
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

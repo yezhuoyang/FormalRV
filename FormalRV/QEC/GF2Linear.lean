@@ -4,13 +4,13 @@ import FormalRV.QEC.LDPCMatrix
 # GF(2) inner product, transpose and orthogonality
 
 This module adds the GF(2) inner-product layer to the `BoolVec`/`BoolMat` carrier of `LDPCMatrix`,
-in the same namespace `FormalRV.Framework.LDPC`. It defines `dotBit` (the parity of the overlap of
+in the same namespace `FormalRV.QEC.LDPC`. It defines `dotBit` (the parity of the overlap of
 two vectors), `transpose`, `mat_mul_transpose` and `orthogonal`, the CSS commutation test
 `H_X · H_Zᵀ = 0`, and proves `dotBit_comm` and `orthogonal_iff`. Smoke tests check the Steane X and
 Z checks orthogonal by `decide`; rank and row reduction are in `GF2Rank`.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## GF(2) inner product -/
 
@@ -85,4 +85,4 @@ example :
       , [false, true,  true,  false, false, true,  true ]
       , [true,  false, true,  false, true,  false, true ] ] = true := by decide
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

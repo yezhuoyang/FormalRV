@@ -25,8 +25,8 @@ integer supports and accepts an explicit virtual-wire placement, without geometr
 namespace FormalRV.Compile.CodeInterpretation
 
 open FormalRV.QParamQEC.Syntax
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMUpdate
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMUpdate
 open FormalRV.QEC (StabilizerCode)
 open FormalRV.PPM.Prog (PKind)
 

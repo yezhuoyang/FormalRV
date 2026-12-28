@@ -14,13 +14,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4TailRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.Basis (mix cEval_mix)
 open HoareAddNoCarryCoherent (recs mem_recs XCov_of_avoids)
-open HoareLoop4StepCoherent HoareLoop4StepChannel HoareLoop4StepLowering
+open HoareLoop4StepCoherent FormalRV.Audit.Gidney2025.HoareLoop4StepChannel HoareLoop4StepLowering
 open HoareLoop4StepCells (Layout lk relW relWH)
 open HoareLoop4StepComposition (tailCommand branchPhase all_phases_cancel)
 open HoareLoop4StepOutput (records forget_finalBranch)

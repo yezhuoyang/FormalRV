@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InstantiatedVent
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_cif)
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering (ventS ventC values)
@@ -30,7 +30,7 @@ theorem source_shape (v : String → Nat) : ventS.substE (substitution v) =
           (cell v))) := by
   rw [ventS, HoareLoop3A2VentLowering.source_shape]
   simp [HoareLoop3A2VentLowering.cell, cell, Circ.substE, GPred.subst,
-    FormalRV.Symbolic.NExpr.subst, substitution, HoareLoop3StepCall.params]
+    FormalRV.Core.Symbolic.NExpr.subst, substitution, HoareLoop3StepCall.params]
 
 theorem cell_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (eenv venv : VarEnv)
     (b s : Nat) (hb : (GExpr.var "b").eval eenv aenv = b)

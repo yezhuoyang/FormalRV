@@ -9,7 +9,7 @@ compact unused reserved sites without changing any data operator.
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveItemsRegion
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.CheckedCompilation FormalRV.QParamSpecPPM.RegionComposition

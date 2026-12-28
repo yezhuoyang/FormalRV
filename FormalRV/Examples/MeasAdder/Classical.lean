@@ -42,12 +42,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
 open FormalRV.Arithmetic.MeasuredAdder
 open FormalRV.Shor.MeasUncompute (EGate)
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.Program.GidneyPrograms (gidneyGadgets)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParamSpec.Programs (measAdder)

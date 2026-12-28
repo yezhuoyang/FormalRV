@@ -15,16 +15,18 @@ set_option autoImplicit false
 
 /-! ## `gMultiplyAddRwLoaded` with runways: requires, parsed call, row action -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 /-- the requires, as stated, over the values -/
 structure MRGeom (dim W bits g L pb wb ob az eb ew pass nW wE wM ctrl cb : Nat) : Prop where
@@ -32,7 +34,7 @@ structure MRGeom (dim W bits g L pb wb ob az eb ew pass nW wE wM ctrl cb : Nat) 
   hwM : 0 < wM
   hwE : 0 < wE
   hpass : pass < 2
-  hnWc : nW = (vwWidthN ((bits + g - 1) / g) g L + wM - 1) / wM
+  hnWc : nW = (Shared.Runway.vwWidthN ((bits + g - 1) / g) g L + wM - 1) / wM
   hpw : pb + (bits + g - 1) / g * (L + 1) ≤ wb
   hwo : wb + (bits + g - 1) / g * (L + 1) ≤ ob
   hoz : ob + (bits + g - 1) / g * (L + 1) ≤ az
@@ -278,4 +280,4 @@ theorem mr_req (F : Nat) (c : Ctx)
         (by decide) (by decide) (by decide)) (maO_reads (m := m) (pass := pass) (nW := nW)
         (tSize := tSize) c (hc.mono (by simp)) k) harrT harr (hTab k hk))
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

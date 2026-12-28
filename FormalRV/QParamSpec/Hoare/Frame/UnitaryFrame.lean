@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open Matrix

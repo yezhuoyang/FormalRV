@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Layout
 
-open FormalRV.Symbolic (NExpr ScalarEnv ArrEnv tableOf tableMaximum)
+open FormalRV.Core.Symbolic (NExpr ScalarEnv ArrEnv tableOf tableMaximum)
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.Passes.Conv (ce ce_eval)
 open FormalRV.Compile.Passes.QecSemantics (Env)

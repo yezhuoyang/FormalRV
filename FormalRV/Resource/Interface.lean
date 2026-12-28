@@ -11,7 +11,7 @@ interface depends only on the IRs, never on circuit builders or correctness proo
 
 namespace FormalRV.Resource
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- An IR whose syntactic objects carry resource counters, split into the
 two physical resources: time (gate counts) and space (qubit count). -/

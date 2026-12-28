@@ -22,13 +22,13 @@ Window `k`'s entry adds the factor times `geSourceWindow`: the window's virtual 
 virtual weights. Over the pass's windows these weights are the decode identity's, so the entries
 sum to the factor times `decN` of the source, modulo `N`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
-  factorS_inverse)
+open FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_inverse)
 
 /-- the source define `geSourceWindow`: window `k`'s bits at their virtual weights -/
 def srcWinN (P G L W k y : Nat) : Nat :=
@@ -88,7 +88,7 @@ theorem table_sum_rw {P G L W nW N g gInv wE nA nE m pass e : Nat} (hP : 0 < P) 
   rw [← src_windows_sum (W := W) (nW := nW) hP hG hGL hL2 hcover y, Finset.mul_sum]
   conv_rhs => rw [Finset.sum_nat_mod]
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway
 
-#verify_clean GERunway.src_windows_sum
-#verify_clean GERunway.table_sum_rw
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.src_windows_sum
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.table_sum_rw

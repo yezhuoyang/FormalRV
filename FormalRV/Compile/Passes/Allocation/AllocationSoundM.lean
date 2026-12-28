@@ -29,8 +29,8 @@ open FormalRV.QParamPPM
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -52,7 +52,7 @@ open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.Compile.Passes.Desugar (desugar freshPlacements)
 open FormalRV.Compile.Passes.Select (VGadget staticCtx static_visible)
 open FormalRV.Compile.Passes.Allocation
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 
 /-! ## §2. Statements -/
 
@@ -278,7 +278,7 @@ theorem allocSim_forDown {Γ Γb : LState} {v kv : String} {hi : IdxExpr} {b : V
     have hne : v ≠ kv := hvk
     show ScalarEnv.get ((envj j).vars ++ (envj j).globals) kv = j
     simp only [envj]
-    rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
+    rw [Env.bind_scope, Core.Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
     exact Env.eval_bind_self env kv j
   have hWp : ∀ j, (envj j).eval W.phys = env.eval W.phys := fun j ↦
     (hagWj j).eval (fun x hx ↦ by simp [Cursors.freeVars, hx])

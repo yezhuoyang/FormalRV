@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.MeasAdder
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_succ maj3B testBit_add_eq_carry_xor)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 

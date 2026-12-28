@@ -11,7 +11,7 @@ into high, middle and low parts the way `pad_u dim n` embeds a one-qubit matrix,
 modules use them to compute how padded gates act on `f_to_vec` basis states.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -64,4 +64,4 @@ noncomputable def tdagMatrix : Matrix (Fin 2) (Fin 2) ℂ :=
 def nat_to_funbool (n : Nat) (j : Nat) : Nat → Bool :=
   fun i => (j / 2^(n - 1 - i)) % 2 = 1
 
-end FormalRV.Framework
+end FormalRV.Core

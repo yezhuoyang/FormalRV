@@ -53,8 +53,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.Programs (measAdder)
 open FormalRV.Arithmetic (adder_input_F adder_input_F_at_read_idx adder_input_F_at_target_idx
@@ -677,15 +677,15 @@ theorem cx_out_of_band_target_acts_as_identity (dim m n : Nat) (hn : dim ≤ n) 
     (f : Nat → Bool) (hf : f m = false) :
     uc_eval (BaseUCom.CNOT m n : BaseUCom dim) * f_to_vec dim f = f_to_vec dim f := by
   rw [cx_out_of_band_target_is_proj0 dim m n hn]
-  show FormalRV.Framework.BaseUCom.proj m dim false * f_to_vec dim f = _
-  rw [FormalRV.Framework.proj_false_on_f_to_vec dim m hm f,
+  show FormalRV.Core.BaseUCom.proj m dim false * f_to_vec dim f = _
+  rw [FormalRV.Core.proj_false_on_f_to_vec dim m hm f,
     ite_eq_right (by rw [hf]; exact Bool.false_ne_true)]
 
 /-- …and therefore the whole `Com.embedU` cell is the identity channel on that basis state. -/
 theorem cx_out_of_band_channel_is_identity (dim m n : Nat) (hn : dim ≤ n) (hm : m < dim)
     (f : Nat → Bool) (hf : f m = false) :
-    FormalRV.Framework.BaseCom.c_eval
-        (FormalRV.Framework.Com.embedU (BaseUCom.CNOT m n) : BaseCom dim)
+    FormalRV.Core.BaseCom.c_eval
+        (FormalRV.Core.Com.embedU (BaseUCom.CNOT m n) : BaseCom dim)
         (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim f)
       = FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim f :=
   FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf dim _ f f

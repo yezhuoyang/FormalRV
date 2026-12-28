@@ -108,8 +108,8 @@ rank ceiling, the allocation walk of the printed program, the callee's frame inc
 succeeds from the empty ledger: the two logical-ancilla blocks are allocated once each, before
 their deliveries; every helper, check ancilla and extraction workspace is fresh and sized; and
 every band fits the header's totals. -/
-theorem allocated (fuel : Nat) (env : FormalRV.Shor.Program.GateLang.VarEnv)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+theorem allocated (fuel : Nat) (env : FormalRV.QParam.GateLang.VarEnv)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv)
     (hfuel : programFuel "LogicData" π code.stabs.length code.k source.1 source.2 env aenv ≤ fuel) :
     ∃ L, Allocation.allocRun target.gadgets fuel (qenv { env := env, aenv := aenv, base := 0 })
         target.body {} = .ok L ∧

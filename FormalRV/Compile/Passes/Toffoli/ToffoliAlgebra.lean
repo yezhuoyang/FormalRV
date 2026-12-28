@@ -23,7 +23,7 @@ namespace FormalRV.Compile.Passes.Fusion
 
 open Matrix
 open FormalRV.Compile.Passes.WireView
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 
 variable {n : Nat}
 
@@ -135,8 +135,8 @@ noncomputable def qm (σ : Matrix (Fin 2) (Fin 2) ℂ) (u : Bool) : Matrix (Fin 
 theorem injQ_qm (w : Fin n) (σ : Matrix (Fin 2) (Fin 2) ℂ) (u : Bool) :
     injQ (wireOp n w σ) u = wireOp n w (qm σ u) := injQ_wireOp w σ u
 
-theorem qm_inv : qm (FormalRV.BQCode.Pauli.Z).toMatrix false *
-    qm (FormalRV.BQCode.Pauli.Z).toMatrix true = 1 := by
+theorem qm_inv : qm (FormalRV.PPM.Pauli.Z).toMatrix false *
+    qm (FormalRV.PPM.Pauli.Z).toMatrix true = 1 := by
   rw [pauliZ_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
@@ -147,8 +147,8 @@ theorem injQ_inv (w : Fin n) :
     injQ (zW w) false * injQ (zW w) true = 1 := by
   rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv, wireOp_one]
 
-theorem qm_inv₂ : qm (FormalRV.BQCode.Pauli.Z).toMatrix true *
-    qm (FormalRV.BQCode.Pauli.Z).toMatrix false = 1 := by
+theorem qm_inv₂ : qm (FormalRV.PPM.Pauli.Z).toMatrix true *
+    qm (FormalRV.PPM.Pauli.Z).toMatrix false = 1 := by
   rw [pauliZ_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
@@ -159,20 +159,20 @@ theorem injQ_inv₂ (w : Fin n) : injQ (zW w) true * injQ (zW w) false = 1 := by
   rw [injQ_qm, injQ_qm, wireOp_mul_same, qm_inv₂, wireOp_one]
 
 theorem qm_id₁ :
-    qm (FormalRV.BQCode.Pauli.X).toMatrix false * (FormalRV.BQCode.Pauli.Z).toMatrix *
-        (FormalRV.BQCode.Pauli.Z).toMatrix * qm (FormalRV.BQCode.Pauli.X).toMatrix false =
-      Complex.I • (qm (FormalRV.BQCode.Pauli.Z).toMatrix true * (FormalRV.BQCode.Pauli.X).toMatrix *
-        qm (FormalRV.BQCode.Pauli.Z).toMatrix true) := by
+    qm (FormalRV.PPM.Pauli.X).toMatrix false * (FormalRV.PPM.Pauli.Z).toMatrix *
+        (FormalRV.PPM.Pauli.Z).toMatrix * qm (FormalRV.PPM.Pauli.X).toMatrix false =
+      Complex.I • (qm (FormalRV.PPM.Pauli.Z).toMatrix true * (FormalRV.PPM.Pauli.X).toMatrix *
+        qm (FormalRV.PPM.Pauli.Z).toMatrix true) := by
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf <;>
     simp [Complex.I_sq] <;> ring
 
 theorem qm_id₂ :
-    qm (FormalRV.BQCode.Pauli.X).toMatrix false * 1 * (FormalRV.BQCode.Pauli.Z).toMatrix *
-        qm (FormalRV.BQCode.Pauli.X).toMatrix false =
-      Complex.I • (qm (FormalRV.BQCode.Pauli.Z).toMatrix true * 1 *
-        qm (FormalRV.BQCode.Pauli.Z).toMatrix true) := by
+    qm (FormalRV.PPM.Pauli.X).toMatrix false * 1 * (FormalRV.PPM.Pauli.Z).toMatrix *
+        qm (FormalRV.PPM.Pauli.X).toMatrix false =
+      Complex.I • (qm (FormalRV.PPM.Pauli.Z).toMatrix true * 1 *
+        qm (FormalRV.PPM.Pauli.Z).toMatrix true) := by
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [qm, injPhase, Matrix.mul_apply, Fin.sum_univ_two, Matrix.one_apply] <;> ring_nf
@@ -181,19 +181,19 @@ theorem qm_id₂ :
 /-- **The identity** (`fuse-toffoli`): in time order `Q(X_t) Z_t CCZ(a, b, t) Q(X_t)` is
 `i · Q(Z_t)⁻¹ CCX(a, b, t) Q(Z_t)⁻¹`, the rightmost factor first. -/
 theorem quarter_ccz {a b t : Fin n} (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
-    injQ (wireOp n t (FormalRV.BQCode.Pauli.X).toMatrix) false *
+    injQ (wireOp n t (FormalRV.PPM.Pauli.X).toMatrix) false *
         ccz3 (zW a) (zW b) (zW t) * zW t *
-        injQ (wireOp n t (FormalRV.BQCode.Pauli.X).toMatrix) false =
+        injQ (wireOp n t (FormalRV.PPM.Pauli.X).toMatrix) false =
       Complex.I • (injQ (zW t) true *
-        ccz3 (zW a) (zW b) (wireOp n t (FormalRV.BQCode.Pauli.X).toMatrix) * injQ (zW t) true) := by
+        ccz3 (zW a) (zW b) (wireOp n t (FormalRV.PPM.Pauli.X).toMatrix) * injQ (zW t) true) := by
   have hE := eproj2_idem hab
   have hEt := offWire_eproj2 hat hbt
   set E := eproj (zW a) true * eproj (zW b) true with hEdef
   have hm : ∀ A : Matrix (Fin 2) (Fin 2) ℂ, wireOp n t A = mix2 E t A A :=
     fun A ↦ (mix2_same A).symm
-  rw [show zW t = wireOp n t (FormalRV.BQCode.Pauli.Z).toMatrix from rfl, ccz3_mix2 hab hat hbt,
+  rw [show zW t = wireOp n t (FormalRV.PPM.Pauli.Z).toMatrix from rfl, ccz3_mix2 hab hat hbt,
     ccz3_mix2 hab hat hbt, injQ_qm, injQ_qm, hm (qm _ false), hm (qm _ true),
-    hm (FormalRV.BQCode.Pauli.Z).toMatrix, mix2_mul hE hEt, mix2_mul hE hEt, mix2_mul hE hEt,
+    hm (FormalRV.PPM.Pauli.Z).toMatrix, mix2_mul hE hEt, mix2_mul hE hEt, mix2_mul hE hEt,
     mix2_mul hE hEt, mix2_mul hE hEt, mix2_smul, qm_id₁, qm_id₂]
 
 end FormalRV.Compile.Passes.Fusion

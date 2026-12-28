@@ -39,10 +39,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Success
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (krausList ComAvoids)
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Shor.DiscreteLog
 open Matrix

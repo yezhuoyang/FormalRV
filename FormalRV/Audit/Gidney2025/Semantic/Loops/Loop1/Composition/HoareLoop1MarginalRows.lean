@@ -19,11 +19,11 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.Loop1MarginalRows
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParam.Ex1W (bandOverW)
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -65,9 +65,9 @@ end FormalRV.Audit.Gidney2025.Loop1MarginalRows
 
 namespace FormalRV.Audit.Gidney2025.Loop1MarginalRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop1Coherent

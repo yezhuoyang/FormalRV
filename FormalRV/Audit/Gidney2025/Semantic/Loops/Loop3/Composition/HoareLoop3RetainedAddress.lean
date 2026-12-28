@@ -24,7 +24,7 @@ open HoareAddNoCarryLabels (addAct final_rest)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 
 noncomputable def retained (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat → Bool) :=
-  LookupPP.relAct k ab pp (bandOverW
+  SharedGadgets.LookupPP.relAct k ab pp (bandOverW
     (addAct off (bits - 1) (loaded k (bits + 1) off ab pp tOff tanf f))
     (fun i ↦ off + 3 * i) (bits + 1) 0)
 
@@ -35,7 +35,7 @@ theorem retained_off (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat
     (hp : q < pp ∨ pp + 2 ^ k ≤ q) :
     retained k bits off ab pp tOff tanf f q = f q := by
   unfold retained
-  rw [GidneyEkera2021.SemanticProof.relAct_off k ab pp ha _ q (by
+  rw [SharedGadgets.SemanticProof.relAct_off k ab pp ha _ q (by
     rintro ⟨i, hi, he⟩; omega)]
   rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
   rw [final_rest off (bits - 1) _ (by

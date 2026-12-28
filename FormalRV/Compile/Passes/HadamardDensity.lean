@@ -20,15 +20,15 @@ variable {n : Nat}
 
 /-- The branch `a b c e` of the `H` gadget, as one operator. -/
 noncomputable def hadK (y x : Fin n) (a b c e : Bool) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
-  (if xor b c then wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix else 1) *
-    ((if xor a e then wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix else 1) *
-      (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-        (projHalf (wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix *
-            wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) c *
-          ((if b then wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix else 1) *
-            (projHalf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) b *
-              projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix *
-                wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a)))))
+  (if xor b c then wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix else 1) *
+    ((if xor a e then wireOp n y (FormalRV.PPM.Pauli.X).toMatrix else 1) *
+      (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+        (projHalf (wireOp n x (FormalRV.PPM.Pauli.X).toMatrix *
+            wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) c *
+          ((if b then wireOp n y (FormalRV.PPM.Pauli.X).toMatrix else 1) *
+            (projHalf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) b *
+              projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix *
+                wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a)))))
 
 theorem hadK_col {y x : Fin n} (hyx : y ≠ x) (a b c e : Bool) :
     hadK y x a b c e * wireOp n x (col 1 1) =
@@ -100,12 +100,12 @@ theorem pair_herm {y x : Fin n} (hyx : y ≠ x) (U V : Matrix (Fin 2) (Fin 2) �
   rw [Matrix.conjTranspose_mul, wireOp_conjTranspose, wireOp_conjTranspose, hU, hV,
     WireView.wireOp_comm (Ne.symm hyx)]
 
-theorem pauliZ_herm2 : ((FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-    (FormalRV.BQCode.Pauli.Z).toMatrix := by
+theorem pauliZ_herm2 : ((FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+    (FormalRV.PPM.Pauli.Z).toMatrix := by
   rw [pauliZ_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
-theorem pauliX_herm2 : ((FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-    (FormalRV.BQCode.Pauli.X).toMatrix := by
+theorem pauliX_herm2 : ((FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+    (FormalRV.PPM.Pauli.X).toMatrix := by
   rw [pauliX_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- **The `H` gadget as the target runs it**: `|+⟩_x`, the surgeries of `X_q Z_x` (`a`) and `Z_q`
@@ -114,24 +114,24 @@ frames `X_q^a`, `X_q^e`, `Z_q^b`, `Z_q^c`, each a conjugation: `1/32 · √2H_q 
 √2H_q†`. -/
 theorem had_gate_density {y x : Fin n} (hyx : y ≠ x) (W : Fin 1 → Fin n) (hW : W 0 = x)
     (a b c e : Bool) (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
-    frameIf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) c
-      (frameIf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) b
-        (frameIf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) e
-          (frameIf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) a
-            (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-              (projHalf (wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix *
-                  wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) c *
-                frameIf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b
-                  (projHalf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) b *
-                    (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix *
-                        wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a *
+    frameIf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) c
+      (frameIf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) b
+        (frameIf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) e
+          (frameIf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) a
+            (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+              (projHalf (wireOp n x (FormalRV.PPM.Pauli.X).toMatrix *
+                  wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) c *
+                frameIf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b
+                  (projHalf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) b *
+                    (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix *
+                        wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a *
                       prepW n W plusKet ρ *
-                      projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix *
-                        wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a) *
-                    projHalf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) b) *
-                projHalf (wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix *
-                  wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) c) *
-              projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e)))) =
+                      projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix *
+                        wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a) *
+                    projHalf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) b) *
+                projHalf (wireOp n x (FormalRV.PPM.Pauli.X).toMatrix *
+                  wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) c) *
+              projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e)))) =
     (1 / 32 : ℂ) • (wireOp n y hMat *
       (wireOp n x (ecol e) * reset0 n x ρ * (wireOp n x (ecol e))ᴴ) * (wireOp n y hMat)ᴴ) := by
   have hZy := wireOp_pauliZ_herm (n := n) y
@@ -146,9 +146,9 @@ theorem had_gate_density {y x : Fin n} (hyx : y ≠ x) (W : Fin 1 → Fin n) (hW
 
 /-- ppmc's `H` with the quarters on `X`, `Z`, `X`: the same operator. -/
 theorem injections_hX (w : Fin n) :
-    injQ (wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix) false *
-        (injQ (wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix) false *
-          injQ (wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix) false) =
+    injQ (wireOp n w (FormalRV.PPM.Pauli.X).toMatrix) false *
+        (injQ (wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix) false *
+          injQ (wireOp n w (FormalRV.PPM.Pauli.X).toMatrix) false) =
       ((1 + Complex.I) / 2) • wireOp n w hMat := by
   rw [injQ_wireOp, injQ_wireOp, wireOp_mul_same, wireOp_mul_same, ← wireOp_smul]
   congr 1

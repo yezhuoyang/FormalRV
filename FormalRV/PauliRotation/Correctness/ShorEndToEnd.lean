@@ -26,7 +26,7 @@ not bounded here but in `FormalRV/Core/ApproxQFT.lean` (`aqft_ladder_error_budge
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. The H-layer block. -/
@@ -173,7 +173,7 @@ theorem aqft2_denote (n k : Nat) (hk : k + 1 ≤ n) :
 full rotation sequence — H-layer, then any Gate-IR modular-exponentiation
 oracle, then the banded inverse QFT — denotes the product of the three
 blocks' closed operator forms, with one explicit global phase. -/
-theorem shorQPE_rots_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
+theorem shorQPE_rots_denote (n k : Nat) (oracleG : FormalRV.Core.Gate)
     (hops : opsOK oracleG = true) (hw : FormalRV.Resource.width oracleG ≤ n)
     (hk : k + 1 ≤ n) :
     seqDenote n (qpeRots (k + 1) (gateRots oracleG))
@@ -190,7 +190,7 @@ theorem shorQPE_rots_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
 
 /-- **…and through the verified parallelizer**: the scheduled program means
 the same thing (side condition decidable per instance). -/
-theorem shorQPE_schedule_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
+theorem shorQPE_schedule_denote (n k : Nat) (oracleG : FormalRV.Core.Gate)
     (hops : opsOK oracleG = true) (hw : FormalRV.Resource.width oracleG ≤ n)
     (hk : k + 1 ≤ n)
     (hb : ∀ r ∈ qpeRots (k + 1) (gateRots oracleG),

@@ -19,15 +19,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
+open FormalRV.Audit.SharedGadgets
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth halves_le relStride_eq)
 open HoareLoop1LookupContract (recordStride)
 open HoareLoop1Coherent (trunc trunc_lt FramesIn framesIn_of_frames rows_of_reading)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 /-! ### The first loop's geometry, from the tail's -/
 

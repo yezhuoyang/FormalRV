@@ -35,7 +35,7 @@ and the grammar's comparisons, which are on integer-valued expressions, read `.r
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 open Complex
 
@@ -570,4 +570,4 @@ theorem iota_is_I : SExpr.evalF [] 10 c0 .iota = Complex.I := by simp [SExpr.eva
 
 end Evidence
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec

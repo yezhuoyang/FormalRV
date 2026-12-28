@@ -25,13 +25,14 @@ set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
+open FormalRV.Core
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
 open HoareLoop1LookupContract (recordStride)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 /-- the lanes' rest layout: lane `k`'s residue and helper bases, the trip count, lane `k`'s rest

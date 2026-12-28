@@ -23,12 +23,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
+open FormalRV.Core
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3Coherent (givenW outWires endN spanN)
 open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN l3Defs)

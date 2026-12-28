@@ -13,7 +13,7 @@ copy wires fit in the band of the adder's ancillas (`fitField`).
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareArithmeticAdmission
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare Matrix
 open ProgramProof (cxDefs cxTopReq)
 open HoareModExpInput HoareModExpIQFT HoareArithmeticReference HoarePreparationModExp

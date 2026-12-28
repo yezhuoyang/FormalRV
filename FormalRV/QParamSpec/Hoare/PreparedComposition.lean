@@ -15,14 +15,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CallFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ### Frame — a disjoint rider survives a non-trivial triple
 
@@ -96,14 +95,13 @@ end FormalRV.QParamSpec.CallFrame
 
 namespace FormalRV.QParamSpec.MeasFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisMeasChain
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-- Compose the existing measurement step over adjacent record bands.
 Both framing and step hypotheses are required only for iterations that execute. -/
@@ -144,14 +142,13 @@ end FormalRV.QParamSpec.MeasFrame
 
 namespace FormalRV.QParamSpec.MeasFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisMeasChain
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-- **The mixture ledger at width `0` is the pure statement.**  `bandMix dim base 0 g` is
 `pureOf dim g` by `bandMix_zero`, and the cleanliness hypothesis `∀ i < 0, …` is vacuous, so
@@ -186,17 +183,16 @@ end FormalRV.QParamSpec.MeasFrame
 
 namespace FormalRV.QParamSpec.Hoare.PreparedChecks
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.MeasFrame
 open FormalRV.QParamSpec.BasisMeasChain
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseCom (c_eval)
 
 /-- `X 0` is well typed at every width above wire `0`. -/
 private theorem wtX (q dim : Nat) (h : q < dim) : Gate.WellTyped dim (Gate.X q) := h
@@ -273,7 +269,7 @@ theorem frameSep_hRout_is_load_bearing :
 /-- the alternating invariant: wire `0` carries the trip's parity, and nothing else is named. -/
 private def parityCells (k : Nat) : List (Nat × Bool) := [(0, decide (k % 2 = 1))]
 
-open FormalRV.Framework.Boolean (parity_succ)
+open FormalRV.Core.Boolean (parity_succ)
 
 /-- **The loop's cell hypothesis is inhabited, at a cell that moves.**  ∀ trip — nothing is
     instantiated at a numeral, so the control exercises the rule's own generality. -/

@@ -20,8 +20,8 @@ then uncompute is the identity matrix), and at the Boolean level
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
 
 /-! ## Smoke tests matching Fig. 4(b)'s example (n_addr=3, n_word=6) -/

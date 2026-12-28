@@ -31,7 +31,7 @@ every algebraic condition, including the paper's merging requirement.
 namespace FormalRV.QEC.Semantics.Loc
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 open FormalRV.QEC.Codes.LP.Basis (lp15)

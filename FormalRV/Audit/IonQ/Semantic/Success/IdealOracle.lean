@@ -27,7 +27,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Success
 
 open scoped BigOperators
-open Finset FormalRV.Framework FormalRV.Shor.DiscreteLog
+open Finset FormalRV.QPE FormalRV.Shor.DiscreteLog
 
 /-! ## Characters -/
 

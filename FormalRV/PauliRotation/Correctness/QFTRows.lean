@@ -18,7 +18,7 @@ so only the banded circuit compiles; the dropped tail's error budget is derived 
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-- **The controlled-S† diagonal** on wires `(t, t+1)`: `−i` exactly when

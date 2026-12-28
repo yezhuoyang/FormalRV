@@ -18,8 +18,8 @@ facts from `BasicSetting` and for the bits-parameterized family
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Verified ModMulImpl family.
 
 ### Layout and sizing decision (documented as Route B)
@@ -61,7 +61,7 @@ theorem pow_iter_inverse_mod
 `MultiplyCircuitProperty (c % N)`, then it also satisfies
 `MultiplyCircuitProperty c` (since `(c * x) % N = ((c % N) * x) % N`). -/
 theorem MultiplyCircuitProperty_of_mod
-    {c N n anc : Nat} {U : FormalRV.Framework.BaseUCom (n + anc)}
+    {c N n anc : Nat} {U : FormalRV.Core.BaseUCom (n + anc)}
     (hN_pos : 0 < N) (h_modN : FormalRV.SQIRPort.MultiplyCircuitProperty (c % N) N n anc U) :
     FormalRV.SQIRPort.MultiplyCircuitProperty c N n anc U := by
   unfold FormalRV.SQIRPort.MultiplyCircuitProperty at h_modN ⊢

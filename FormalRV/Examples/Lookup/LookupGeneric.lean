@@ -26,11 +26,10 @@ open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.LookupD1
 open FormalRV.Examples.Lookup.LookupD1Run
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 
 /-! ## §1 The four kets of the two blocks, off the parse, in one shape
@@ -217,7 +216,7 @@ theorem lookup_row_of_coh_row
           * (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") false))ᴴ)
       = c_eval C (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") true)
           * (Ket.toVec de fuel (ctxAtG c jy g) dim (sumKet (.var "y") true))ᴴ) := by
-    rw [FormalRV.Framework.BaseCom.c_eval_useq,
+    rw [FormalRV.Core.BaseCom.c_eval_useq,
       c_eval_embedU_pure (BaseUCom.X w) _, hpre]
   have hcc : forgetRest dim
         (restWires dim (Ket.wires de fuel (ctxAtG c jy g) (sumKet xorECoh true)))
@@ -390,7 +389,7 @@ theorem tail_residual (jy : Nat) (hjy : jy < 4) (g : ℕ → ℂ) :
       = branchSum 6 (allMasks [5]) ((2 : ℂ)⁻¹ • (outVecL jy g * (outVecL jy g)ᴴ)) := by
   have h1 : c_eval lkupC (inVecL jy g * (inVecL jy g)ᴴ)
       = c_eval lkupTail (cohInL jy g * (cohInL jy g)ᴴ) := by
-    rw [lkupC_split, FormalRV.Framework.BaseCom.c_eval_useq,
+    rw [lkupC_split, FormalRV.Core.BaseCom.c_eval_useq,
       c_eval_embedU_pure (BaseUCom.X 4) _, cohInL_eq]
   rw [← h1]
   exact lookupResidual_holds jy hjy g

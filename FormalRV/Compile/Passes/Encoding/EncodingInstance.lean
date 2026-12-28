@@ -35,7 +35,7 @@ open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.ExactCodeEncoder (logicalWord)
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.PauliRotation (opsMat)
 open FormalRV.Compile.Passes.WireView (prepW bits)
 open FormalRV.Compile.PreparationExecution (arity ket)

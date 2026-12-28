@@ -13,7 +13,7 @@ interpreter reassociation is used.
 
 namespace FormalRV.Compile.SelectedTChannel
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument QuarterRotEncapsulation
 open ObservedPreparationExecution CanonicalSourceExecution CanonicalDataDiscard
 open CanonicalTComposition
@@ -310,7 +310,7 @@ theorem complete (data : WireObservationChart.Certificate ports H)
 theorem correct_compatible (data : WireObservationChart.Certificate ports H)
     (injective : Function.Injective ports) (axis : List (FormalRV.PPM.Prog.PKind × Fin source))
     (hd : CanonicalCompatibleAxes.Compatible axis) (dataCapacity : Nat) (ctx : Context)
-    (a b c : FormalRV.Shor.Program.GateLang.GExpr) (r : RotSym)
+    (a b c : FormalRV.QParam.GateLang.GExpr) (r : RotSym)
     (resolved : sourceWords dataCapacity width ctx r.axis =
       some (SelectedDataAction.words ports axis))
     (outsideT : ∀ i, (ports i).val ≠ dataCapacity + ctx.index a)
@@ -340,7 +340,7 @@ theorem correct_compatible (data : WireObservationChart.Certificate ports H)
 theorem correct (data : WireObservationChart.Certificate ports H)
     (injective : Function.Injective ports) (axis : List (FormalRV.PPM.Prog.PKind × Fin source))
     (hd : (axis.map Prod.snd).Nodup) (dataCapacity : Nat) (ctx : Context)
-    (a b c : FormalRV.Shor.Program.GateLang.GExpr) (r : RotSym)
+    (a b c : FormalRV.QParam.GateLang.GExpr) (r : RotSym)
     (resolved : sourceWords dataCapacity width ctx r.axis =
       some (SelectedDataAction.words ports axis))
     (outsideT : ∀ i, (ports i).val ≠ dataCapacity + ctx.index a)

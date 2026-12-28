@@ -28,8 +28,8 @@ worked example keeps the bases on distinct blocks, the standard surgery case.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.LDPC
+open FormalRV.PPM.PauliSem
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Circuit
 
 /-! ## Named code blocks and the user-supplied index map -/

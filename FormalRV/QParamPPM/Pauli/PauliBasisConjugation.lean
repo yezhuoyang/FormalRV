@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliBasisConjugation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.PPM.Prog
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliLadderConjugation
@@ -49,13 +49,13 @@ theorem post_pre (k : PKind) : post k * pre k = 1 := by
 
 theorem post_z_pre (k : PKind) : post k * σz * pre k = pauliMatrix k := by
   cases k with
-  | x => exact FormalRV.Framework.hMatrix_σz_hMatrix
+  | x => exact FormalRV.Core.hMatrix_σz_hMatrix
   | z => simp [post, pre, pauliMatrix]
   | y =>
     change sMatrix * hMatrix * σz * (hMatrix * sdgMatrix) = σy
     rw [← Matrix.mul_assoc, Matrix.mul_assoc sMatrix hMatrix σz,
       Matrix.mul_assoc sMatrix (hMatrix * σz) hMatrix,
-      FormalRV.Framework.hMatrix_σz_hMatrix]
+      FormalRV.Core.hMatrix_σz_hMatrix]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp [sMatrix, sdgMatrix, σx, σy, Matrix.mul_apply, Fin.sum_univ_two]

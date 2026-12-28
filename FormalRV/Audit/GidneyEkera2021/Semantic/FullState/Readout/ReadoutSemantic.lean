@@ -18,15 +18,16 @@ At each word the row's input is that word alone, so the leaf's output is the pos
 records hold the active register's word, and read it with probability `1`. The record band is
 read from the row's record base, the gadget's declared width `wBase + regWidth`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisReadout (roChain)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 def roCBandE : Band :=
@@ -128,4 +129,4 @@ theorem ro_semantic (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
 
 #verify_clean ro_semantic
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

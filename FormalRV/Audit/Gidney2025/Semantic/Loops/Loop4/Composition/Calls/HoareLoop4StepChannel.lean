@@ -21,12 +21,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.BasisTransport FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Basis (mix)
@@ -39,8 +39,7 @@ open HoareLoop4Admission (stepSize)
 open HoareAddNoCarryCoherent (recs addNoCarry_superposition)
 open HoareXReadoutInstrument (branch phase chain_family)
 open HoareLoop1Coherent (cif_phase_superOf)
-open FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
-  (phaseExponent masked_phase_pair)
+open FormalRV.Audit.SharedGadgets.HoareUnlookPhaseupCoh (phaseExponent masked_phase_pair)
 
 section Statements
 variable {ι : Type} (v : String → Nat) (h : Layout v)
@@ -66,7 +65,7 @@ theorem flag_copy_step (tanf : Nat → Nat) (m1 : Nat) :
       (.CX (v "accBase" + (3 * v "f" + 1)) (flag v)) := by
     simp only [FormalRV.Arithmetic.Gate.WellTyped, flag_eq]
     omega
-  let G : FormalRV.Framework.Gate := .CX (v "accBase" + (3 * v "f" + 1)) (flag v)
+  let G : FormalRV.Core.Gate := .CX (v "accBase" + (3 * v "f" + 1)) (flag v)
   change c_eval (gateCom (v "dim") G)
     (superOf (v "dim") S α (fun x ↦ g4 v tanf (sp x) (a x) (r x) m1)) =
     superOf (v "dim") S α
@@ -107,8 +106,8 @@ end Statements
 
 section Phases
 
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (ppUpto_split)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppProd_eq)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (ppUpto_split)
 open TableLoop (tblAcc_eq_anfFold_bit)
 open SubmaskPP (subProd_eq_ppProd)
 

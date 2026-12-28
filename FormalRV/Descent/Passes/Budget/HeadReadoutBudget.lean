@@ -19,9 +19,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 
 /-- The depth-weighted budget of the readout with its first window apart: the first window's `w0`
 bits, then the `nW` windows of `wW` bits; a bit at exponent position `x` and the `k`-th earlier

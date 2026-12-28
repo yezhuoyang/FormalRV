@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRunResources
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.PrimitiveRotation FormalRV.QParamSpecPPM.ExactRunComposition
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation FormalRV.QParamSpecPPM.PrimitiveRunCertificate

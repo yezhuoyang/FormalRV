@@ -104,7 +104,7 @@ A concrete machine, with every system parameter fixed, on which a compiled textb
 passes the full feasibility test. The instance is small enough for the kernel to compute every
 column. -/
 
-/-- A real, small Vanilla Shor: `R = 2` exponent qubits, `A = 1`, `T = 1`.  Compiled through the
+/-- A real, small textbook Shor: `R = 2` exponent qubits, `A = 1`, `T = 1`.  Compiled through the
 actual pipeline. -/
 def tinyShor : QECProg :=
   Compile.compileK ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
@@ -178,7 +178,7 @@ layout is still `flatLayout`; `Feasible` does not check that the routing corrido
 /-- A four-patch register file: row 1, one tile each. -/
 def tinyRegFile : Board.RegFile := { row := .lit 1, width := .lit 1, count := .lit 4 }
 
-/-- The same Vanilla Shor source, compiled with a board. -/
+/-- The same textbook Shor source, compiled with a board. -/
 def tinyShorB : QECProg :=
   Board.compileB tinyRegFile ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
 

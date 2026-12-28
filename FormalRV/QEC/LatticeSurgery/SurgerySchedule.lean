@@ -11,15 +11,15 @@ Z-type dual (`schedule_runs_as_surgeries_Z`). The proof rests on `zxRun_append`,
 `scheduleTotalRounds`, the sum of the gadgets' `tau_s`.
 -/
 
-namespace FormalRV.Framework.SurgerySchedule
+namespace FormalRV.QEC.SurgerySchedule
 
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
-open FormalRV.Framework.SurgeryReadout
-open FormalRV.Framework.SurgeryReduction
-open FormalRV.Framework.StabProgram
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.ZX
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
+open FormalRV.QEC.SurgeryReadout
+open FormalRV.QEC.SurgeryReduction
+open FormalRV.PPM.StabProgram
+open FormalRV.PPM.PPMOp
+open FormalRV.PPM.ZX
 
 /-! ## `zxRun` as a fold, and its distribution over concatenation -/
 
@@ -105,4 +105,4 @@ example (g h : SurgeryGadget) :
     scheduleTotalRounds [g, h] = g.tau_s + h.tau_s := by
   simp [scheduleTotalRounds]
 
-end FormalRV.Framework.SurgerySchedule
+end FormalRV.QEC.SurgerySchedule

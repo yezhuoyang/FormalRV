@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ExactFrame
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW_off)
@@ -33,7 +33,7 @@ theorem retained_off (k bits off ab pp tOff : Nat) (tanf : Nat → Nat) (f : Nat
     (hp : q < pp ∨ pp + 2 ^ k ≤ q) :
     retained k bits off ab pp tOff tanf f q = f q := by
   unfold retained
-  rw [GidneyEkera2021.SemanticProof.relAct_off k ab pp ha _ q (by
+  rw [SharedGadgets.SemanticProof.relAct_off k ab pp ha _ q (by
     rintro ⟨i, hi, he⟩; omega)]
   rw [bandOverW_off _ _ _ _ q (fun i hi ↦ by omega)]
   rw [final_rest off (bits - 1) _ (by

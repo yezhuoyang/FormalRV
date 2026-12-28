@@ -15,7 +15,7 @@ code-family modules under `FormalRV/QEC/Codes` build on it.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework FormalRV.Framework.LDPC
+open FormalRV.Framework FormalRV.QEC.LDPC
 
 /-- The canonical single-ancilla logical-X̄ surgery gadget on `qec`, measuring
     the X-type logical with support `ℓ` (length `qec.n`), running `tau`

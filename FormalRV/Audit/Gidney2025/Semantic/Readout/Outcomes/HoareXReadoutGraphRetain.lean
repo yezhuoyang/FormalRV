@@ -14,9 +14,9 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareXReadoutGraphRetain
 
 open scoped Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.QParamSpec.Meaning (bandReadsProb)
 open FormalRV.QParamSpec.Hoare (ValidState)
 open FormalRV.QParamSpec.BasisRail (bitWord strideWires)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)

@@ -14,9 +14,9 @@ delegate to the supporting lemmas in `CuccaroDecoded`.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
-open FormalRV.Framework.Boolean
+open FormalRV.Core
+open FormalRV.Core.Gate
+open FormalRV.Core.Boolean
 
 /-- **Cuccaro adder — semantic correctness (the headline).**
 

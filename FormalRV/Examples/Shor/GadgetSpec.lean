@@ -42,9 +42,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Shor.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 
 /-!
@@ -122,7 +122,7 @@ See the module doc (S2): `SPECS_SHOR.md` §I V1 has an inline `X` that the progr
 The accumulator therefore has to arrive holding `1`, and saying so is `W`'s job. -/
 
 /-- Bit `w` of a basis index, under the repo's own big-endian convention
-    (`FormalRV.Framework.funbool_to_nat`, `FormalRV/Core/QuantumLib.lean`: wire `0` is the most
+    (`FormalRV.Core.funbool_to_nat`, `FormalRV/Core/QuantumLib.lean`: wire `0` is the most
     significant of `dim`).  Reading the diagonal of a density matrix needs the index convention
     spelled out; guessing it is how a spec becomes false by one bit. -/
 def wireBitAt (dim w k : Nat) : Nat := k / 2 ^ (dim - 1 - w) % 2

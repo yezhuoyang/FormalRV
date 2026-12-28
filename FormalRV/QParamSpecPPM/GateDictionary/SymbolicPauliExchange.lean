@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SymbolicPauliExchange
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
-open FormalRV.PPM.Prog FormalRV.Descent FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
+open FormalRV.PPM.Prog FormalRV.Descent FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.PauliAlgebra
 open FormalRV.QParamSpecPPM.SignedProductExchange
 

@@ -26,11 +26,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Unreduce
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExE (comAsc toBaseCom_unrollAsc_lt elab_forRange_at)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.Unloop2Row (u2Trip_lower)
@@ -81,7 +81,7 @@ def loopBody (D cl modulus dlogBase cb : Nat) : Circ :=
 theorem loopBody_calls (D cl modulus dlogBase cb : Nat) :
     ∀ x ∈ callNames (loopBody D cl modulus dlogBase cb), x ∈ g25Names := by
   intro x hx
-  simp [loopBody, callNames, CxGenvCongr.resolved, isRev, dropRev] at hx
+  simp [loopBody, callNames, FormalRV.QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx
   subst hx
   decide
 

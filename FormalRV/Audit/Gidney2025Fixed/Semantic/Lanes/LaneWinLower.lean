@@ -16,13 +16,13 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Contract.CircIR (eval_var_here)
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets tailCopyWidth)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_CX)
 open FormalRV.QParamSpec.BasisRail (gateCom ascGate toBaseCom_unrollAsc_gate)
 open FormalRV.QParamSpec.BasisCascade (cascGateS)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open HoareLoop1LookupContract (recordStride)
 open HoareLoop1CopyContract (width)
 
@@ -264,7 +264,8 @@ theorem win_cell_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 
       (.seq cascC (.seq fanC (.seq (coresC tB tS cS cb) (.seq fanC cascC))))).toBaseCom aenv
       (L.v "dim") venv 0 = some (L.winCmd (L.v "bufBase") j aenv) := by
   have hcasc : ∀ x ∈ callNames cascC, x ∈ g25Names := by
-    intro x hx; simp [cascC, callNames, CxGenvCongr.resolved, isRev, dropRev] at hx; subst hx
+    intro x hx; simp [cascC, callNames, QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx; subst
+        hx
     decide
   have hfan : ∀ x ∈ callNames fanC, x ∈ g25Names := by
     intro x hx; simp [fanC, callNames] at hx

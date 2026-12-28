@@ -23,7 +23,7 @@ certificates remain separate premises on the same actual trace.
 namespace FormalRV.Compile.SystemSurgeryQuantum
 
 open Matrix FormalRV.PauliRotation
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QEC.Circuit (MeasBasis)
 open FormalRV.QEC.Semantics.Instr FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.Compile.SystemSurgery FormalRV.Compile.SystemControlled

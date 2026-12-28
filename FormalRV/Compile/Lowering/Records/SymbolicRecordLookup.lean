@@ -29,7 +29,7 @@ def offset : IdxExpr → IdxExpr × Nat
   | .add (.lit n) a => let inner := offset a; (inner.1, n + inner.2)
   | a => (a, 0)
 
-theorem offset_eval (a : IdxExpr) (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv) :
+theorem offset_eval (a : IdxExpr) (vars : String → Nat) (tables : FormalRV.Core.Symbolic.ArrEnv) :
     a.eval vars tables = (offset a).1.eval vars tables + (offset a).2 := by
   induction a using offset.induct <;>
     simp_all [offset, nexpr_eval, Nat.add_assoc, Nat.add_comm]

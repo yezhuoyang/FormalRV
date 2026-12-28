@@ -24,17 +24,19 @@ set_option autoImplicit false
 column is a double sum, read by `fullKet2_toVec`; the leaf's action is the band matrix on a clear
 band. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs hadamards_lower)
-open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver amplitudeOver_eval)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows (amplitudeOver)
+open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver_eval)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newHad from
@@ -51,7 +53,7 @@ theorem amp_value (F : Nat) (cc : Ctx) (v : String) (m zv : Nat)
       cc.lookupAmp "α" zv * (Real.sqrt 2 / 2 : ℂ) ^ m := by
   rw [← evalF_defEnv_congr geDefs newDefs [] (fun _ h ↦ absurd h List.not_mem_nil)
     (fun _ h ↦ absurd h List.not_mem_nil) F _
-    (by intro nm hnm; simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    (by intro nm hnm; simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       amplitudeOver] at hnm) cc]
   exact amplitudeOver_eval F cc v m zv hm hz
 
@@ -153,4 +155,4 @@ theorem had_rowAction (F dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim
 #verify_clean had_parsedCall
 #verify_clean had_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

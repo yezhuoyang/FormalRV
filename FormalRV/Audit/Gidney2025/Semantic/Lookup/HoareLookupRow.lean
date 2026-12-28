@@ -21,13 +21,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupContract
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLookupWriters LookupPP
+open HoareLookupWriters FormalRV.Audit.Gidney2025.LookupPP FormalRV.Audit.SharedGadgets.LookupPP
 open ResourceProof (gDefs gGadgets)
 open TableLoop (tblAll tblAllCom)
 open FormalRV.QParamSpec.BasisMeasChain (Frames_fixes)
@@ -107,7 +107,7 @@ theorem row_channel (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
       (v "W") (2 ^ v "a") hst hpa _ q hq
   have hband (x : ι) (hx : x ∈ S) := ppAct_bands (v "a") (v "addrBase") (v "ppBase") (av x) ha
     hap (lab x) (fun s hs ↦ hzero x hx s hs) (fun j hj ↦ haddr x hx j hj)
-  have compute : c_eval (FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh.command (v "dim")
+  have compute : c_eval (FormalRV.Audit.SharedGadgets.HoarePowerProductCoh.command (v "dim")
       (v "addrBase") (v "ppBase") (v "a")) (superOf (v "dim") S α lab) =
       superOf (v "dim") S α (fun x ↦ ppAct (v "a") (v "addrBase") (v "ppBase") (lab x)) :=
     HoareProductActionConsume.compute_on_action 0 pc pv hv ha hap (by
@@ -116,7 +116,7 @@ theorem row_channel (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
   have release := HoareProductActionConsume.release_on_action 0 pc pv hv hap hpc (by
       show v "cb" + (2 ^ v "a" - v "a" - 1) ≤ v "dim"; omega) S α mid
     (fun x hx s hs ↦ by
-      show mid x (v "ppBase" + s) = FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto
+      show mid x (v "ppBase" + s) = FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto
         (bitWord (fun j ↦ mid x (v "addrBase" + j)) (v "a")) s (v "a")
       have hw : bitWord (fun j ↦ mid x (v "addrBase" + j)) (v "a") = av x := by
         apply (bitWord_eq_iff _ _ _ (hav x hx)).mpr
@@ -146,10 +146,12 @@ theorem row_channel (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)
       show v "cb" + (2 ^ v "a" - v "a" - 1) ≤ v "dim"; omega) w).mp hw
     have h2 : w < v "cb" + (2 ^ v "a" - v "a" - 1) := this.2
     omega
-  change forgetRest (v "dim") rs (c_eval (PPRelease.ppReleaseCom (v "dim") (v "a") (v "addrBase")
-      (v "ppBase") (v "cb") PPRelease.lamCZ) (c_eval (tblAllCom (v "dim") tanf (v "tOff")
+  change forgetRest (v "dim") rs (c_eval (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "a")
+    (v "addrBase")
+      (v "ppBase") (v "cb") SharedGadgets.PPRelease.lamCZ)
+        (c_eval (tblAllCom (v "dim") tanf (v "tOff")
       (v "ppBase") (v "posBase") (v "posStride") (v "W") (2 ^ v "a"))
-      (c_eval (FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh.command (v "dim")
+      (c_eval (FormalRV.Audit.SharedGadgets.HoarePowerProductCoh.command (v "dim")
       (v "addrBase") (v "ppBase") (v "a")) (superOf (v "dim") S α lab)))) = _
   rw [compute, table_channel (v "dim") (v "tOff") (v "ppBase") (v "posBase") (v "posStride")
     (v "W") (2 ^ v "a") tanf hst (by omega) (by omega),

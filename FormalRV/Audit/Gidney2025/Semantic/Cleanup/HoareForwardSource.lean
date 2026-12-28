@@ -22,16 +22,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareForwardSource
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped Matrix
-open FormalRV.Framework FormalRV.Arithmetic FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Arithmetic FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.MeasAdder
 
-open GEWordContract (PairAction fullKet ampCtx)
+open FormalRV.Audit.Shared.WordContract (PairAction fullKet ampCtx)
 open HoareRelClassCore (testBit_cxNat_fun testBit_ccxNat_fun)
 open ResourceProof (gDefs gGadgets)
 open FormalRV.Audit.Gidney2025.PlacedWords
@@ -197,7 +198,7 @@ theorem lt_of_local {dim W : Nat} (π : (Nat → Bool) → Nat → Bool) (e : Na
     (hloc : WindowLocal (fun q ↦ q < W) π) (hW : W ≤ dim)
     (he : ∀ z, Nat.testBit (e z) = π (Nat.testBit z)) (z : Nat) (hz : z < 2 ^ dim) :
     e z < 2 ^ dim :=
-  GEWordContract.lt_of_bits (fun q hq ↦ by
+  FormalRV.Audit.Shared.WordContract.lt_of_bits (fun q hq ↦ by
     rw [he, hloc.2 _ q (by omega)]
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hz (Nat.pow_le_pow_right (by omega) hq)))
 
@@ -218,7 +219,7 @@ theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (d
       (fun off ↦ gateCom dim (shiftGate off firstGate)) := by
   apply placedRow_of_blocks gidneyFirstRow gDefs (F+7) c dim [("α", none)] rfl
   intro off _
-  apply GEWordContract.block_of_pairAction _ gDefs (F+7) dim _ _ (.var "z")
+  apply FormalRV.Audit.Shared.WordContract.block_of_pairAction _ gDefs (F+7) dim _ _ (.var "z")
     (placedE "vFirst" []) (fun z ↦ z) (placeW off (vFwdNat 0)) rfl rfl rfl
     (dim_value c off dim hdim) (fun a z ↦ z_value gDefs _ _ a z)
   · intro a z
@@ -234,7 +235,7 @@ theorem gidneyFirst_block (F dim : Nat) (c : Ctx) (hdim : c.lookupVar "dim" = (d
     have hd : off + 5 ≤ dim := le_of_holds _ _ _ _ _ _ dim
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba) (evalF_lit_any _ _ _ _))
       (valN_var _ _ _ _ _ hda) hr
-    exact GEWordContract.gate_pairAction dim (shiftGate off firstGate)
+    exact FormalRV.Audit.SharedGadgets.WordContract.gate_pairAction dim (shiftGate off firstGate)
       (shift_wellTyped off dim 5 firstGate hd (first_geometry 5 le_rfl).1)
       (placeW off (vFwdNat 0)) (fun z q _ ↦ shift_bits off firstGate _ first_bits z q)
 
@@ -248,7 +249,7 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
   have hci : (c.withVar "base" (off : ℂ)).lookupVar "i" = (i : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hc
   by_cases hi : 1 ≤ i
-  · apply GEWordContract.block_of_pairAction _ gDefs (F+8) dim _ _ (.var "z")
+  · apply FormalRV.Audit.Shared.WordContract.block_of_pairAction _ gDefs (F+8) dim _ _ (.var "z")
       (placedE "vInt" [.var "i"]) (fun z ↦ z) (placeW off (vIntNat i)) rfl rfl rfl
       (dim_value c off dim hdim) (fun a z ↦ z_value gDefs _ _ a z)
     · intro a z
@@ -267,11 +268,11 @@ theorem gidneyInterior_block (F dim i : Nat) (c : Ctx) (hc : c.lookupVar "i" = (
         (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
           (evalF_mul_nat _ _ _ _ _ 3 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia)))
           (evalF_lit_any _ _ _ _)) (valN_var _ _ _ _ _ hda) hr.2
-      exact GEWordContract.gate_pairAction dim (shiftGate off (interiorGate i))
+      exact WordContract.gate_pairAction dim (shiftGate off (interiorGate i))
         (shift_wellTyped off dim (3*i+5) _ (by omega)
           (interior_geometry (3*i+5) i hi le_rfl).1)
         (placeW off (vIntNat i)) (fun z q _ ↦ shift_bits off _ _ (interior_bits i) z q)
-  · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
+  · apply FormalRV.Audit.SharedGadgets.WordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hia : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "i" = (i : ℂ) := hci
     exact hi (le_of_holds _ _ _ _ _ 1 i (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hia) hr.1)
@@ -286,7 +287,7 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
   have hcn : (c.withVar "base" (off : ℂ)).lookupVar "n" = (n : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hc
   by_cases hn : 1 ≤ n
-  · apply GEWordContract.block_of_pairAction _ gDefs (F+(2*n+5)) dim _ _ (.var "z")
+  · apply WordContract.block_of_pairAction _ gDefs (F+(2*n+5)) dim _ _ (.var "z")
       (placedE "vCas" [.var "n"]) (fun z ↦ z) (placeW off (vCasNat n)) rfl rfl rfl
       (dim_value c off dim hdim) (fun a z ↦ z_value gDefs _ _ a z)
     · intro a z
@@ -305,11 +306,11 @@ theorem finalCxCascade_block (F dim n : Nat) (c : Ctx) (hc : c.lookupVar "n" = (
         (valN_sub _ _ _ _ _ _ 1 (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ hba)
           (evalF_mul_nat _ _ _ _ _ 3 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna)))
           (evalF_lit_any _ _ _ _) (by omega)) (valN_var _ _ _ _ _ hda) hr.2
-      exact GEWordContract.gate_pairAction dim (shiftGate off (cascadeGate n))
+      exact WordContract.gate_pairAction dim (shiftGate off (cascadeGate n))
         (shift_wellTyped off dim (3*n-1) _ (by omega)
           (cascade_geometry (3*n-1) n hn le_rfl).1)
         (placeW off (vCasNat n)) (fun z q _ ↦ shift_bits off _ _ (cascade_bits n) z q)
-  · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
+  · apply FormalRV.Audit.SharedGadgets.WordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hna : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "n" = (n : ℂ) := hcn
     exact hn (le_of_holds _ _ _ _ _ 1 n (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hna) hr.1)
@@ -330,19 +331,19 @@ theorem tripContext_i (c : Ctx) (dim k : Nat) :
 def tripWord (k : Nat) : Nat → Nat := if k = 0 then vFwdNat 0 else vIntNat k
 
 theorem foldWord_trips (m z : Nat) :
-    GEWordContract.foldWord (fun k ↦ tripWord k) (m + 1) z = vFwdNat m z := by
+    WordContract.foldWord (fun k ↦ tripWord k) (m + 1) z = vFwdNat m z := by
   induction m with
   | zero => rfl
   | succ m ih =>
-    rw [GEWordContract.foldWord_succ, ih]
+    rw [FormalRV.Audit.SharedGadgets.WordContract.foldWord_succ, ih]
     simp [tripWord, vFwdNat]
 
 theorem gidneyFirst_pairs (F dim off : Nat) (c : Ctx) (C : BaseCom dim) (hd : off + 5 ≤ dim)
     (hdim : c.lookupVar "dim" = (dim : ℂ))
     (hrow : Block { gidneyFirstRow with binders := [("α", none)] } gDefs (F+7)
       (c.withVar "base" (off : ℂ)) dim C) :
-    PairAction C (fun z ↦ z) (fun z ↦ GEWordContract.word dim (placeW off (vFwdNat 0) z)) :=
-  GEWordContract.pairAction_of_block { gidneyFirstRow with binders := [("α", none)] } gDefs
+    PairAction C (fun z ↦ z) (fun z ↦ WordContract.word dim (placeW off (vFwdNat 0) z)) :=
+  WordContract.pairAction_of_block { gidneyFirstRow with binders := [("α", none)] } gDefs
     (F+7) dim _ C (.var "z") (placedE "vFirst" []) (fun z ↦ z) (placeW off (vFwdNat 0))
     rfl rfl rfl (dim_value c off dim hdim) (fun a z ↦ z_value gDefs _ _ a z)
     (fun a z ↦ by
@@ -359,10 +360,10 @@ theorem gidneyInterior_pairs (F dim off k : Nat) (c : Ctx) (C : BaseCom dim) (hk
     (hci : c.lookupVar "i" = (k : ℂ))
     (hrow : Block { gidneyInteriorRow with binders := [("α", none)] } gDefs (F+8)
       (c.withVar "base" (off : ℂ)) dim C) :
-    PairAction C (fun z ↦ z) (fun z ↦ GEWordContract.word dim (placeW off (vIntNat k) z)) := by
+    PairAction C (fun z ↦ z) (fun z ↦ WordContract.word dim (placeW off (vIntNat k) z)) := by
   have hci' : (c.withVar "base" (off : ℂ)).lookupVar "i" = (k : ℂ) := by
     simpa [Ctx.withVar, Ctx.lookupVar] using hci
-  exact GEWordContract.pairAction_of_block { gidneyInteriorRow with binders := [("α", none)] }
+  exact WordContract.pairAction_of_block { gidneyInteriorRow with binders := [("α", none)] }
     gDefs (F+8) dim _ C (.var "z") (placedE "vInt" [.var "i"]) (fun z ↦ z)
     (placeW off (vIntNat k)) rfl rfl rfl (dim_value c off dim hdim)
     (fun a z ↦ z_value gDefs _ _ a z)
@@ -396,7 +397,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
     simpa [Ctx.withVar, Ctx.lookupVar] using hc
   by_cases hm : 1 ≤ m ∧ off + 3*m+2 ≤ dim
   · obtain ⟨hm1, hmd⟩ := hm
-    apply GEWordContract.block_of_pairAction _ gDefs (F+(2*(m-1)+8)) dim _ _
+    apply FormalRV.Audit.Shared.WordContract.block_of_pairAction _ gDefs (F+(2*(m-1)+8)) dim _ _
       (.var "z") (placedE "vFwd" [.sub (.var "nSeg") (.lit 1)]) (fun z ↦ z)
       (placeW off (vFwdNat (m-1))) rfl rfl rfl (dim_value c off dim hdim)
       (fun a z ↦ z_value gDefs _ _ a z)
@@ -411,7 +412,7 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
           (fun f ↦ shr_value f _ a off z (base_value c off)))
     · intro a _
       have hcells : ∀ k, k < m → PairAction (cell k) (fun z ↦ z)
-          (fun z ↦ GEWordContract.word dim (placeW off (tripWord k) z)) := by
+          (fun z ↦ FormalRV.Audit.Shared.WordContract.word dim (placeW off (tripWord k) z)) := by
         intro k hk
         by_cases hk0 : k = 0
         · subst hk0
@@ -434,27 +435,27 @@ theorem forwardProp_of_rows (F dim m off : Nat) (c : Ctx) (cell : Nat → BaseCo
           exact lt_of_local (Gate.applyNat (interiorGate k)) (vIntNat k)
             (WindowLocal.ofGIn _ _ (interior_geometry (dim - off) k (by omega) (by omega)).2)
             (by omega) (interior_bits k) _ hw
-      have hr := GEWordContract.PairAction.range cell (fun k ↦ placeW off (tripWord k)) m
+      have hr := PairAction.range cell (fun k ↦ placeW off (tripWord k)) m
         hcells hs
       obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
       refine hr.congr (fun z _ ↦ ?_)
-      have hfold : ∀ t, GEWordContract.foldWord (fun k ↦ placeW off (tripWord k)) t z =
-          placeW off (GEWordContract.foldWord (fun k ↦ tripWord k) t) z := by
+      have hfold : ∀ t, WordContract.foldWord (fun k ↦ placeW off (tripWord k)) t z =
+          placeW off (WordContract.foldWord (fun k ↦ tripWord k) t) z := by
         intro t
         induction t with
         | zero =>
           show z = z % 2 ^ off + 2 ^ off * (z / 2 ^ off)
           exact (Nat.mod_add_div z (2 ^ off)).symm
         | succ t ih =>
-          rw [GEWordContract.foldWord_succ, ih, placeW_comp]
+          rw [FormalRV.Audit.SharedGadgets.WordContract.foldWord_succ, ih, placeW_comp]
           congr 1
           funext w
-          rw [GEWordContract.foldWord_succ]
+          rw [FormalRV.Audit.SharedGadgets.WordContract.foldWord_succ]
       rw [hfold, Nat.add_sub_cancel]
       congr 1
       unfold placeW
       rw [foldWord_trips]
-  · apply GEWordContract.block_of_not_req _ gDefs _ dim _ _ rfl
+  · apply FormalRV.Audit.SharedGadgets.WordContract.block_of_not_req _ gDefs _ dim _ _ rfl
     intro a hr
     have hda : (ampCtx (c.withVar "base" (off : ℂ)) a).lookupVar "dim" = (dim : ℂ) :=
       dim_value c off dim hdim

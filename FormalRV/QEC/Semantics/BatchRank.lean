@@ -35,11 +35,12 @@ obligations, which the paper instantiates only at `t = 1` and which this module 
 
 namespace FormalRV.QEC.Semantics.BR
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
 open FormalRV.QEC.Kernel.LPauli
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. The symplectic encoding of a ground target. -/
 

@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2b
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.CtrlGadget
 
 /-- Concatenate the results of `f` over a list; `none` if any is. -/

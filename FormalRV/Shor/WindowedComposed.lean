@@ -17,7 +17,7 @@ and `WindowedComposedCost` relates the count to the paper's total.
 
 namespace FormalRV.Shor.WindowedComposed
 
-open FormalRV.Framework FormalRV.Arithmetic FormalRV.Shor.MeasUncompute
+open FormalRV.Core FormalRV.Arithmetic FormalRV.Shor.MeasUncompute
 
 /-! ### Folding a sequence of sub-circuits, with additive Toffoli accounting -/
 

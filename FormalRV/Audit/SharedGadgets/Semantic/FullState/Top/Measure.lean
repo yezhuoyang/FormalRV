@@ -23,15 +23,15 @@ positive state with clear copy band and record bands, the exponent records after
 read the exponent band's distribution before them, the exponent band and the scratch cells end
 clear, and the trace is kept. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 theorem cells_zeroBand {x b n : Nat} :
@@ -156,4 +156,4 @@ theorem top_meas {dim n xw rb cb7 cb8 RW ab : Nat} (Zc : List (Nat × Bool))
 
 #verify_clean top_meas
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

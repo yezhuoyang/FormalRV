@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GateDictionary
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Arithmetic FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Descent FormalRV.PauliRotation FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open Matrix
 
 theorem axisMat_cons_distinct (dim : Nat) (f : PFactor) (P : PauliProduct)
@@ -85,7 +85,7 @@ theorem z_matrix_dictionary (dim q : Nat) (hq : q < dim) :
   have hz : σz = proj0 - proj1 := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [σz, proj0, proj1]
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)
@@ -150,7 +150,7 @@ theorem pauli_product_dictionary (dim : Nat) (P : PauliProduct)
       (P.map (fun f ↦ pad_u dim f.qubit (pauliMatrix f.kind))).prod := by
   induction P with
   | nil =>
-    change Dictionary.revPerm dim * opsMat dim (fun _ ↦ FormalRV.BQCode.Pauli.I) *
+    change Dictionary.revPerm dim * opsMat dim (fun _ ↦ FormalRV.PPM.Pauli.I) *
       Dictionary.revPerm dim = 1
     rw [opsMat_one, Matrix.mul_one, Dictionary.revPerm_mul_self]
   | cons f P ih =>

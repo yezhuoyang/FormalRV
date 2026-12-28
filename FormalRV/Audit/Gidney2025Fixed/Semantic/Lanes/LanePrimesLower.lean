@@ -12,10 +12,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Audit.Gidney2025
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open OnePrimeFramed (pW)
 open HoareDlogTables (Tables)
 open HoareLoop1LookupContract (recordStride)
@@ -62,7 +62,7 @@ include hv in
 theorem hvP (s : String) (hs : s ∉ ["t", "cb"]) :
     ((List.find? (fun p ↦ p.1 == s) env).map (·.2)).getD 0 = u s := by
   have := hv s hs
-  simpa [FormalRV.Symbolic.NExpr.eval] using this
+  simpa [FormalRV.Core.Symbolic.NExpr.eval] using this
 
 include hv in
 theorem p1_values (cb : Nat) :
@@ -71,7 +71,7 @@ theorem p1_values (cb : Nat) :
         u "P" / u "K" * pW u, cb] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
-  simp (disch := decide) [p1, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [p1, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN,
     Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
@@ -83,7 +83,7 @@ theorem p2_values (cb : Nat) :
         u "W1" * recordStride u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
-  simp (disch := decide) [p2, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [p2, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv,
     recordStride, Nat.mul_assoc]
 
@@ -94,7 +94,7 @@ theorem p3_values (cb t : Nat) :
         cb + t * pW u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
-  simp (disch := decide) [p3, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [p3, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN,
     Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
@@ -106,7 +106,7 @@ theorem p4_values (cb t : Nat) :
         u "W1" * recordStride u] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
-  simp (disch := decide) [p4, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [p4, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv, pW, OnePrimeFramed.l2W, Gidney2025.HoareLoop3Coherent.spanN,
     Gidney2025.HoareUnloop3RecordSource.fourthWidth,
     OnePrimeFramed.u3W, recordStride, Nat.mul_assoc]
@@ -118,7 +118,7 @@ theorem p5_values (cb : Nat) :
         cb + (u "recBase" - cb)] := by
   rw [List.map_map]
   simp only [Function.comp_def, eval_primesσ]
-  simp (disch := decide) [p5, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [p5, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv,
     recordStride]
 
@@ -129,7 +129,7 @@ theorem pLo_value (cb : Nat) : (pLo.subst (primesσ cb)).eval env aenv = 1 := by
 include hv in
 theorem pHi_value (cb : Nat) : (pHi.subst (primesσ cb)).eval env aenv = u "P" / u "K" := by
   rw [eval_primesσ]
-  simp (disch := decide) [pHi, primesBodyP, FormalRV.Symbolic.NExpr.eval, List.find?_cons,
+  simp (disch := decide) [pHi, primesBodyP, FormalRV.Core.Symbolic.NExpr.eval, List.find?_cons,
     hvP u aenv env hv]
 
 end args

@@ -25,17 +25,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail (pureOf toBaseCom_unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering
   (arrAt toBaseCom_seq_some toBaseCom_CX toBaseCom_CCX toBaseCom_X)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Examples.MeasAdder.Spec (Frames)
-open FormalRV.Framework (update update_comm)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppInnerCom ppOuterCom ppFold ppPrefixAct ppLoopE
+open FormalRV.Core (update update_comm)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppInnerCom ppOuterCom ppFold ppPrefixAct ppLoopE
   pp_lower)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
@@ -81,11 +81,11 @@ theorem pp_substE (A AB PB : Nat) :
 
 /-- …and inlining `powerProductRelease` replaces its four. -/
 theorem pprel_substE (A AB PB CB : Nat) :
-    (FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
+    (FormalRV.Audit.SharedGadgets.PPRelease.ppRelBody
         (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")).substE
         (["k", "addrBase", "ppBase", "cb"].zip
           [GExpr.lit A, GExpr.lit AB, GExpr.lit PB, GExpr.lit CB])
-      = FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
+      = FormalRV.Audit.SharedGadgets.PPRelease.ppRelBody
           (.lit A) (.lit AB) (.lit PB) (.lit CB) := rfl
 
 /-! ## §3.  `lookupPP`'s whole body lowers.
@@ -98,12 +98,12 @@ second call's inlined body meets `rel_body_lower` at `gf + 9`. -/
 the output band, release the power products. -/
 noncomputable def lookupPPCom (dim a W addrBase ppBase posBase posStride tOff cb : Nat)
     (tanf : Nat → Nat) : BaseCom dim :=
-  Com.useq (GidneyEkera2021.HoarePowerProductCoh.command dim addrBase ppBase a)
+  Com.useq (SharedGadgets.HoarePowerProductCoh.command dim addrBase ppBase a)
     (Com.useq
       (FormalRV.Audit.Gidney2025.TableLoop.tblAllCom dim tanf tOff ppBase posBase posStride W
         (2 ^ a))
-      (FormalRV.Audit.Gidney2025.PPRelease.ppReleaseCom dim a addrBase ppBase cb
-        FormalRV.Audit.Gidney2025.PPRelease.lamCZ))
+      (FormalRV.Audit.SharedGadgets.PPRelease.ppReleaseCom dim a addrBase ppBase cb
+        FormalRV.Audit.SharedGadgets.PPRelease.lamCZ))
 
 /-- Lower the actual parsed call, including capture-safe literal argument substitution.
 The compute and release stages reuse their maintained lowering lemmas. -/
@@ -122,7 +122,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
     have h := g25_pp_is_the_parse; rw [hdpp] at h; exact Option.some.inj h
   have hppParams : dpp.params = ["k", "addrBase", "ppBase"] := by
     have h := g25_pp_params; rw [hdpp] at h; exact Option.some.inj h
-  have hrlBody : drl.body = FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
+  have hrlBody : drl.body = FormalRV.Audit.SharedGadgets.PPRelease.ppRelBody
       (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb") := by
     have h := FormalRV.Audit.Gidney2025.PPRelease.pprel_is_the_parse
     rw [hdrl] at h; exact Option.some.inj h
@@ -180,7 +180,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
           [GExpr.lit a, GExpr.lit addrBase, GExpr.lit ppBase, GExpr.lit cb]
           MapExpr.idm_isId, hrlBody, hrlParams]
       show (elabAt gGadgets aenv (gf + 9) env
-          ((FormalRV.Audit.Gidney2025.PPRelease.ppRelBody
+          ((FormalRV.Audit.SharedGadgets.PPRelease.ppRelBody
               (.var "k") (.var "addrBase") (.var "ppBase") (.var "cb")).substE
             (["k", "addrBase", "ppBase", "cb"].zip
               [GExpr.lit a,
@@ -188,7 +188,7 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
                GExpr.lit ppBase,
                GExpr.lit cb]))).toBaseCom aenv dim env 0 = _
       rw [pprel_substE]
-      exact FormalRV.Audit.Gidney2025.PPRelease.rel_body_lower gGadgets dim a addrBase ppBase cb gf
+      exact SharedGadgets.PPRelease.rel_body_lower gGadgets dim a addrBase ppBase cb gf
         (.lit a) (.lit addrBase) (.lit ppBase) (.lit cb) aenv env env rfl rfl (fun _ => rfl)
         (fun _ => rfl) (fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
         (fun _ _ => rfl)
@@ -201,24 +201,24 @@ theorem lookupPP_call_lower (dim a W addrBase ppBase posBase posStride tOff cb g
 
 /-! ### §4a.  `powerProduct`'s act. -/
 
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_write
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_comp
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_foldl
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_ppInnerAct
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_ppOuterAct
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_ppFold
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_ppPrefixAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_write
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_comp
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_foldl
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_ppInnerAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_ppOuterAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_ppFold
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_ppPrefixAct
 
 /-! ## Basis actions and the retained compute-stage footprint. -/
 
 /-- …and the whole gadget's. -/
 noncomputable def lookupPPAct (a W addrBase ppBase posBase posStride tOff : Nat)
     (tanf : Nat → Nat) : BasisFn → BasisFn :=
-  fun f => relAct a addrBase ppBase
+  fun f => SharedGadgets.LookupPP.relAct a addrBase ppBase
     (FormalRV.Audit.Gidney2025.TableLoop.tblAll tanf tOff ppBase posBase posStride W (2 ^ a)
-      (ppAct a addrBase ppBase f))
+      (SharedGadgets.LookupPP.ppAct a addrBase ppBase f))
 
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.Frames_ppAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.Frames_ppAct
 
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.g25_pp_is_the_parse
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.g25_pp_params

@@ -14,7 +14,7 @@ disjoint swap (`qubit_swap_comm`), and the SWAP loader commutes with disjoint up
 namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
@@ -35,7 +35,7 @@ theorem qubit_swap_involutive (a b : Nat) (f : Nat → Bool) (hab : a ≠ b) :
   rw [qubit_swap_correct a b f hab, qubit_swap_correct a b _ hab]
   funext r
   by_cases hrb : r = b <;> by_cases hra : r = a <;>
-    simp_all [FormalRV.Framework.update_eq, FormalRV.Framework.update_neq]
+    simp_all [FormalRV.Core.update_eq, FormalRV.Core.update_neq]
 
 /-- A `qubit_swap` commutes with an `update` at a position disjoint
     from both swapped qubits.  This is the frame property that lets
@@ -43,13 +43,13 @@ theorem qubit_swap_involutive (a b : Nat) (f : Nat → Bool) (hab : a ≠ b) :
     the inductive engine of the loader involution. -/
 theorem qubit_swap_update_comm (a b p : Nat) (v : Bool) (h : Nat → Bool)
     (hpa : p ≠ a) (hpb : p ≠ b) (hab : a ≠ b) :
-    Gate.applyNat (qubit_swap a b) (FormalRV.Framework.update h p v)
-      = FormalRV.Framework.update (Gate.applyNat (qubit_swap a b) h) p v := by
+    Gate.applyNat (qubit_swap a b) (FormalRV.Core.update h p v)
+      = FormalRV.Core.update (Gate.applyNat (qubit_swap a b) h) p v := by
   rw [qubit_swap_correct a b _ hab, qubit_swap_correct a b h hab]
   have hap := hpa.symm; have hbp := hpb.symm
   funext x
   by_cases hxp : x = p <;> by_cases hxa : x = a <;> by_cases hxb : x = b <;>
-    simp_all [FormalRV.Framework.update_eq, FormalRV.Framework.update_neq]
+    simp_all [FormalRV.Core.update_eq, FormalRV.Core.update_neq]
 
 /-- **Update-frame for the SWAP loader.** `windowedSwapLoadAdapter`
     commutes with an `update` at a position `p` disjoint from all of
@@ -66,8 +66,8 @@ theorem windowedSwapLoadAdapter_update_frame
     (h_p_ne_b0 : ∀ k, k < numWin → p ≠ b0Idx k)
     (h_p_ne_b1 : ∀ k, k < numWin → p ≠ b1Idx k) :
     Gate.applyNat (windowedSwapLoadAdapter bits b0Idx b1Idx numWin)
-        (FormalRV.Framework.update g p v)
-      = FormalRV.Framework.update
+        (FormalRV.Core.update g p v)
+      = FormalRV.Core.update
           (Gate.applyNat (windowedSwapLoadAdapter bits b0Idx b1Idx numWin) g) p v := by
   revert h_src0_ne_b0 h_src1_ne_b1 h_p_ne_src0 h_p_ne_src1 h_p_ne_b0 h_p_ne_b1 g
   induction numWin with
@@ -134,7 +134,7 @@ theorem qubit_swap_comm (a b c d : Nat) (g : Nat → Bool)
   funext x
   by_cases hxa : x = a <;> by_cases hxb : x = b <;> by_cases hxc : x = c <;>
     by_cases hxd : x = d <;>
-    simp_all [FormalRV.Framework.update_eq, FormalRV.Framework.update_neq]
+    simp_all [FormalRV.Core.update_eq, FormalRV.Core.update_neq]
 
 /-- **The SWAP loader is an involution (self-inverse).** Applying
     `windowedSwapLoadAdapter` twice is the identity, because it is a

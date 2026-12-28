@@ -14,13 +14,14 @@ finite-register word.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateAction
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedStateAction
 
 open scoped BigOperators
 open FormalRV.Arithmetic
 open FormalRV.Shor.WindowedArith
 open FormalRV.QParamSpec.BasisRail
-open HoareLoadedArithmetic HoareLoadedLoop HoareLoadedModExp HoareLoadedStateValue
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic FormalRV.Audit.SharedGadgets.HoareLoadedLoop
+  FormalRV.Audit.SharedGadgets.HoareLoadedModExp FormalRV.Audit.SharedGadgets.HoareLoadedStateValue
 
 private theorem pass_word_bits (we wm n es src rb count e y x m pass ts : Nat)
     (T : Nat → Nat) (f : Nat → Bool) (hcover : n ≤ count * wm)
@@ -170,4 +171,4 @@ theorem modexp_fold_words (we wm n pb wb eb r count ts e x y : Nat)
 
 #verify_clean modexp_fold_words
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedStateAction
+end FormalRV.Audit.SharedGadgets.HoareLoadedStateAction

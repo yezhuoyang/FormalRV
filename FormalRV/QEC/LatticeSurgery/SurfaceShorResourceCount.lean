@@ -40,7 +40,7 @@ quantity even though the whole program is not scheduled.
 
 namespace FormalRV.LatticeSurgery.SurfaceShorResourceCount
 
-open FormalRV.Framework FormalRV.Framework.LDPC
+open FormalRV.QEC FormalRV.QEC.LDPC
 open FormalRV.Framework.Resource
 open FormalRV.LatticeSurgery.SurgeryDemoSurface
 open FormalRV.PaperClaims

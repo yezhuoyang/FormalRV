@@ -15,8 +15,8 @@ It is the second part of `Gidney.ForwardFaithfulness`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Dirty-flag workspace theorem
 

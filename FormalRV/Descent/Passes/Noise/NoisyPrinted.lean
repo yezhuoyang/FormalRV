@@ -23,10 +23,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
 open FormalRV.QParamSpecPPM.SpecSyntaxEquality
 open FormalRV.Descent.Passes.CliffordT
   (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
@@ -116,7 +116,7 @@ the program's step counts `N_L`, `N_T`. -/
 noncomputable def withNoise (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) : Ctx :=
   (((c.withVar "N_T" xT).withVar "N_L" xL).withVar "pT" (pT : ℂ)).withVar "pL" (pL : ℂ)
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 theorem withNoise_agree (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :
     CtxAgreeOff noiseNames (withNoise c pL pT xL xT) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl, rfl, rfl⟩
@@ -126,7 +126,7 @@ theorem withNoise_agree (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :
   rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
     ite_eq_right (Ne.symm h4)]
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 theorem withNoise_lookups (c : Ctx) (pL pT : ℝ) (xL xT : ℂ) :
     (withNoise c pL pT xL xT).lookupVar "pL" = (pL : ℂ) ∧
       (withNoise c pL pT xL xT).lookupVar "pT" = (pT : ℂ) ∧

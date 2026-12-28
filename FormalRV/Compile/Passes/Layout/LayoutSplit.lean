@@ -26,8 +26,8 @@ namespace FormalRV.Compile.Passes.Split
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
-open FormalRV.Symbolic (NExpr Poly)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (NExpr Poly)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase
   toffPorts toffRecords toffVLeaves toffV leavesV)
 open FormalRV.Compile.Passes.QecSemantics (Env surgeryBlock)
@@ -264,7 +264,7 @@ def resolveDown (v : String) (hi : IdxExpr) (b : VProg) (rb : RRecF) (F : List F
 
 /-- `rankOK` on a resolution summary. -/
 def rrankOK (sg : RSum) (args : List IdxExpr) (δ : IdxExpr) : Bool :=
-  Poly.le? (FormalRV.Symbolic.norm (.add (sg.callRank args δ) (.lit 1))) (FormalRV.Symbolic.norm C)
+  Poly.le? (Core.Symbolic.norm (.add (sg.callRank args δ) (.lit 1))) (FormalRV.Core.Symbolic.norm C)
 
 def rselfRankOK (sg : RSum) (ri : RRec) (args : List IdxExpr) (δ : IdxExpr) : Bool :=
   decide (C = sg.ceiling) && decide (sg.depth = .var ri.rank) &&
@@ -294,7 +294,7 @@ def resolveCall (g : String) (args : List IdxExpr) (δ : IdxExpr) (F : List Fact
 theorem rrankOK_sound {sg : RSum} {args : List IdxExpr} {δ : IdxExpr}
     (h : rrankOK C sg args δ = true) (env : Env) : env.eval (sg.callRank args δ) < env.eval C := by
   have := Poly.le?_sound (env.vars ++ env.globals) env.arrays _ _ h
-  rw [FormalRV.Symbolic.norm_eval, FormalRV.Symbolic.norm_eval] at this
+  rw [FormalRV.Core.Symbolic.norm_eval, FormalRV.Core.Symbolic.norm_eval] at this
   simp only [NExpr.eval] at this
   show (sg.callRank args δ).eval (env.vars ++ env.globals) env.arrays <
     C.eval (env.vars ++ env.globals) env.arrays

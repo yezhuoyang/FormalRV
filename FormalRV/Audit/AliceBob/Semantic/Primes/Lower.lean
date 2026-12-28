@@ -26,8 +26,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Primes
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025

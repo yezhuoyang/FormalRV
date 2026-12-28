@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-- **An argument list may be replaced by its own literalisation.**  `Circ.instantiate`'s

@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.GenericQuarterChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamSpecPPM.Junk
 open FormalRV.PauliRotation
@@ -120,11 +120,11 @@ theorem CommutesAt.mul {dim r : Nat} {C D : Square dim}
   rw [Matrix.mul_assoc, hD, ← Matrix.mul_assoc, hC, Matrix.mul_assoc]
 
 theorem CommutesAt.halfProj {dim r : Nat} {C : Square dim}
-    (hC : CommutesAt C r) (s : ℂ) : CommutesAt (halfProj dim s C) r :=
+    (hC : CommutesAt C r) (s : ℂ) : CommutesAt (QuarterRotEncapsulation.halfProj dim s C) r :=
   fun V ↦ halfProj_comm s (hC V)
 
 theorem CommutesAt.rotOf {dim r : Nat} {C : Square dim}
-    (hC : CommutesAt C r) (θ : ℝ) : CommutesAt (rotOf θ C) r := by
+    (hC : CommutesAt C r) (θ : ℝ) : CommutesAt (PauliRotation.rotOf θ C) r := by
   intro V
   simp only [FormalRV.PauliRotation.rotOf, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
     Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, hC V]

@@ -27,14 +27,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqNA iqRb iqXw iqAnc iqCtl IqModel iqWid iqExact
   iqData)
 open FormalRV.Audit.Shared.Semiclassical (blkPos trData trExact)
 open FormalRV.Audit.Shared.MeasAdder (regVal regVal_testBit regVal_lt regVal_succ regVal_eq_mod)
 open FormalRV.Audit.IonQ.Success (Pair expWord)
-open FormalRV.Symbolic (tableOf)
-open FormalRV.Framework (bitReverseVal_lt)
+open FormalRV.Core.Symbolic (tableOf)
+open FormalRV.Arithmetic (bitReverseVal_lt)
 
 /-! ## The scalar the read bits stand for -/
 
@@ -70,27 +70,27 @@ theorem sum_testBit (x n : Nat) :
 /-- **The two registers' bits, reversed and weighted, sum to `a + dlog·b`.** -/
 theorem val_split (n1 n2 dlog a b : Nat) (ha : a < 2 ^ n1) (hb : b < 2 ^ n2) :
     (∑ i ∈ Finset.range (n1 + n2),
-      if (FormalRV.QParamSpec.CorpusShor.revN n1 a +
-          2 ^ n1 * FormalRV.QParamSpec.CorpusShor.revN n2 b).testBit i then
+      if (FormalRV.QParamSpec.revN n1 a +
+          2 ^ n1 * FormalRV.QParamSpec.revN n2 b).testBit i then
         (if i < n1 then 2 ^ (n1 - 1 - i) else dlog * 2 ^ (n2 - 1 - (i - n1))) else 0) =
       a + dlog * b := by
-  have hra : FormalRV.QParamSpec.CorpusShor.revN n1 a < 2 ^ n1 := by
-    rw [FormalRV.QParamSpec.CorpusShor.revN_eq_bitReverseVal]; exact bitReverseVal_lt _ _
+  have hra : FormalRV.QParamSpec.revN n1 a < 2 ^ n1 := by
+    rw [FormalRV.QParamSpec.revN_eq_bitReverseVal]; exact bitReverseVal_lt _ _
   rw [Finset.sum_range_add]
   have h1 : (∑ i ∈ Finset.range n1,
-      if (FormalRV.QParamSpec.CorpusShor.revN n1 a +
-          2 ^ n1 * FormalRV.QParamSpec.CorpusShor.revN n2 b).testBit i then
+      if (FormalRV.QParamSpec.revN n1 a +
+          2 ^ n1 * FormalRV.QParamSpec.revN n2 b).testBit i then
         (if i < n1 then 2 ^ (n1 - 1 - i) else dlog * 2 ^ (n2 - 1 - (i - n1))) else 0) = a := by
     calc _ = ∑ i ∈ Finset.range n1, (fun j ↦ if a.testBit j then 2 ^ j else 0) (n1 - 1 - i) := by
           refine Finset.sum_congr rfl fun i hi ↦ ?_
           have hi' := Finset.mem_range.mp hi
           rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ hra, ite_eq_left hi',
-            FormalRV.QParamSpec.CorpusShor.testBit_revN _ _ _ hi', ite_eq_left hi']
+            FormalRV.QParamSpec.testBit_revN _ _ _ hi', ite_eq_left hi']
       _ = a := by rw [Finset.sum_range_reflect (fun j ↦ if a.testBit j then 2 ^ j else 0) n1,
             sum_testBit, Nat.mod_eq_of_lt ha]
   have h2 : (∑ j ∈ Finset.range n2,
-      if (FormalRV.QParamSpec.CorpusShor.revN n1 a +
-          2 ^ n1 * FormalRV.QParamSpec.CorpusShor.revN n2 b).testBit (n1 + j) then
+      if (FormalRV.QParamSpec.revN n1 a +
+          2 ^ n1 * FormalRV.QParamSpec.revN n2 b).testBit (n1 + j) then
         (if n1 + j < n1 then 2 ^ (n1 - 1 - (n1 + j))
           else dlog * 2 ^ (n2 - 1 - (n1 + j - n1))) else 0) = dlog * b := by
     calc _ = dlog * ∑ j ∈ Finset.range n2,
@@ -98,9 +98,9 @@ theorem val_split (n1 n2 dlog a b : Nat) (ha : a < 2 ^ n1) (hb : b < 2 ^ n2) :
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl fun j hj ↦ ?_
           have hj' := Finset.mem_range.mp hj
-          rw [Nat.add_comm (FormalRV.QParamSpec.CorpusShor.revN n1 a),
+          rw [Nat.add_comm (FormalRV.QParamSpec.revN n1 a),
             Nat.testBit_two_pow_mul_add _ hra, ite_eq_right (show ¬ (n1 + j < n1) by omega),
-            show n1 + j - n1 = j by omega, FormalRV.QParamSpec.CorpusShor.testBit_revN _ _ _ hj',
+            show n1 + j - n1 = j by omega, FormalRV.QParamSpec.testBit_revN _ _ _ hj',
             ite_eq_right (show ¬ (n1 + j < n1) by omega)]
           by_cases hb' : b.testBit (n2 - 1 - j) <;> simp [hb']
       _ = dlog * b := by

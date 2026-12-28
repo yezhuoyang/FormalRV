@@ -17,12 +17,12 @@ Nothing here is about a channel.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.CainXu2026.RelocWords
+namespace FormalRV.Audit.SharedGadgets.RelocWords
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.Arithmetic
-open FormalRV.Audit.CainXu2026.SemanticProof (boolN)
+open FormalRV.Audit.SharedGadgets.SemanticProof (boolN)
 
 /-! ## §1 Lean mirrors -/
 

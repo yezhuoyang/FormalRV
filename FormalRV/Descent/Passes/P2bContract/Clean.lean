@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.SQIRPort.ControlChannel
 open Matrix
 
@@ -118,7 +118,7 @@ theorem agreeOn_of_eq {W : List Nat} {M N : Square dim} (h : M = N) : AgreeOn W 
 /-- **Agreement from the basis.** -/
 theorem agreeOn_of_basis {W : List Nat} (hW : ∀ w ∈ W, w < dim) {M N : Square dim}
     (h : ∀ f, CleanF W f → M * f_to_vec dim f = N * f_to_vec dim f) : AgreeOn W M N := by
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   by_cases hf : CleanF W f
   · rw [Matrix.mul_assoc, Matrix.mul_assoc, cleanP_clean hW hf]

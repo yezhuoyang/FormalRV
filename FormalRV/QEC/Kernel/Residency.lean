@@ -44,6 +44,7 @@ an admission test must gate on.
 
 namespace FormalRV.QEC.Kernel.Residency
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
 

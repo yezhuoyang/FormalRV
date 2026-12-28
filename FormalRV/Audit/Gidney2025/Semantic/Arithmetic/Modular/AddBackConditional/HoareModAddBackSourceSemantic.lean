@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackSource
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gDefs gGadgets)
 open HoareModAddBackPlacement (command)
@@ -85,9 +85,9 @@ end FormalRV.Audit.Gidney2025.HoareModAddBackSource
 Its explicit scratch and placement preconditions supply the complete input scope. -/
 
 namespace FormalRV.Audit.Gidney2025.ModAddBackRow
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter
 open ResourceProof (gDefs gGadgets gBackReq)

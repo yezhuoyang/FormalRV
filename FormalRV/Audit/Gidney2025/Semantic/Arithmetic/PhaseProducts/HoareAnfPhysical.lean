@@ -14,11 +14,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfPhysical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GidneyEkera2021.SemanticProof (ppOuterCom ppInnerCom)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppOuterCom ppInnerCom)
 open HoareModAddBackPhysical (cRz_wellTyped)
-open PPRelease
+open FormalRV.Audit.SharedGadgets.PPRelease
 
 private theorem double_power (i k : Nat) (hi : i < k) : 2 ^ i + 2 ^ i ≤ 2 ^ k := by
   have h : (2 : Nat) ^ i * 2 ≤ 2 ^ k := by
@@ -28,10 +28,10 @@ private theorem double_power (i k : Nat) (hi : i < k) : 2 ^ i + 2 ^ i ≤ 2 ^ k 
 
 theorem product_comOK (dim ab pp k : Nat) (hk : 0 < k)
     (ha : ab + k ≤ pp) (hp : pp + 2 ^ k ≤ dim) :
-    ComOK (GidneyEkera2021.HoarePowerProductCoh.command dim ab pp k) := by
+    ComOK (SharedGadgets.HoarePowerProductCoh.command dim ab pp k) := by
   have htwo : 2 ≤ 2 ^ k := by
     simpa using (Nat.pow_le_pow_right (n := 2) (by omega) hk)
-  unfold GidneyEkera2021.HoarePowerProductCoh.command
+  unfold SharedGadgets.HoarePowerProductCoh.command
   refine .useq (.embedU (.app1 (by omega)))
     (.useq (.embedU (.app2 (by omega) (by omega) (by omega)))
       (comOK_foldl _ _ _ .cskip ?_))

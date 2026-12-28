@@ -15,9 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 
 noncomputable def SourceRowAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop := RecordRows.At b.given b de fuel c dim C

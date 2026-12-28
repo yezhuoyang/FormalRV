@@ -28,7 +28,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.DepthOne
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.Program.Layering
 
 /-! ## §1. `ExA` — the canonical implementation's origin -/
@@ -231,10 +231,10 @@ scheduling rule parked in a spec file is how the depth models fragmented in the 
 
 /-! # §A-§D. The general rule.  Nothing here mentions Grover. -/
 
-namespace FormalRV.Shor.Program.Layering.Serial
+namespace FormalRV.QParam.Layering.Serial
 
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -633,6 +633,6 @@ theorem Ripple_seq (bound : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctr
       obtain ⟨bb, s⟩ := c
       cases bb <;> simpa [lastTagged] using ih _
 
-end FormalRV.Shor.Program.Layering.Serial
+end FormalRV.QParam.Layering.Serial
 
 /-! # §E. The Grover read-off -/

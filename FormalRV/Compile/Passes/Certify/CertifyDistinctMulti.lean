@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)

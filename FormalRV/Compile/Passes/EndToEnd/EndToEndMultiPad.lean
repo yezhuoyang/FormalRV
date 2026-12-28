@@ -19,7 +19,7 @@ namespace FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)

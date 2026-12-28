@@ -18,8 +18,8 @@ lemma `applyNat_commute_update_above_dim` for well-typed gates, the action of
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Power-of-2 modular adder (the easy case)
 

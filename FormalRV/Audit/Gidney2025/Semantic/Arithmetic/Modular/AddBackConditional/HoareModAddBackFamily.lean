@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackFamily
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ModAddBackRow (flagW)

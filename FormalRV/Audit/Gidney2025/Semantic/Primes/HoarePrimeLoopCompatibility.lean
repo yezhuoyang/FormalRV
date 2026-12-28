@@ -15,7 +15,7 @@ canonical top guard, which states the clause itself in its per-prime conjunct.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeLoopCompatibility
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq gApproxReq gPrimesReq pAt_app_value)
 open HoarePrimeArithmetic HoareLoop3Power HoareDlogTables

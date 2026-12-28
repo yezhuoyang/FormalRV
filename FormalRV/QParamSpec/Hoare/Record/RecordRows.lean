@@ -16,9 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordRows
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
 noncomputable def At (condition : Option (Band × SExpr)) (b : SpecBlock)

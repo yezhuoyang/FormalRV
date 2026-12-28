@@ -19,8 +19,8 @@ closes with T-count instances at the RSA-2048 lookup size `q_a = 6`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
 
 /-- **CNOT layer with word-register targets preserves any and-bit** at

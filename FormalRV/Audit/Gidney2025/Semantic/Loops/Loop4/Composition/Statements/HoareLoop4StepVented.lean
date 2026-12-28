@@ -12,11 +12,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -26,7 +26,7 @@ open HoareLoop4StepLowering
 open HoareLoop4AdderReadout (recordBase nextBase)
 open HoareLoop4LookupPrefix (tailBase)
 open HoareLoop4StepChannel (ventSign VentLaw)
-open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto_congr)
 open HoareUnloop3StepCells (sign_eq_prod sign_mul_self cifKappa_records
   sign_congr sign_xor sign_zero bits_of_words sign_word_xor addAct_congr
   forgetRest_outerOf_congr forgetRest_outerOf_zero branch_congr recordProj

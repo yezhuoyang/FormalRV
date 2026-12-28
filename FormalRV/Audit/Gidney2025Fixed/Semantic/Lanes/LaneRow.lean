@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Audit.Gidney2025.OnePrimeFramed (e3D e3f2 e3f1 eM zs clr clr3 cwE)
 open FormalRV.Audit.Gidney2025.PrimesFramed (e3mb)
 

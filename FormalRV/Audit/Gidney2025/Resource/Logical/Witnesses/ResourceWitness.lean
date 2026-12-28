@@ -18,10 +18,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 set_option maxHeartbeats 8000000 in
 /-- The five keys of the ledger at §31's witness point, evaluated by `decide`. The `t` key is

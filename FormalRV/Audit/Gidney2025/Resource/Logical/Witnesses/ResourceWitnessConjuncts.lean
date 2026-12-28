@@ -33,11 +33,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.Gidney2025.ResourceProof
 open FormalRV.Audit.Gidney2025.WitnessPoint
 open FormalRV.Audit.Gidney2025.WitnessTablesAt (tanfW tbarW leaf57_holds leaf58_holds)

@@ -15,8 +15,8 @@ hypothesis of `QPE_var_lsb_on_eigenstate_from_real_QFTinv` in `QPE_var_lsb_on_mo
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core FormalRV.QPE
+open FormalRV.Core.BaseUCom
 /-! ### Combined-register modmult eigenstate sum form
 
 Lifts `modmult_eigenstate_as_sum` from the data register to the combined
@@ -36,7 +36,7 @@ matching the orbit basis vectors (data-register orbit index times
 theorem modmult_eigenstate_combined_as_sum (a r N n anc : Nat) (k : Fin r) :
     modmult_eigenstate_combined a r N n anc k
     = ∑ j : Fin r, character_vector r k j •
-        FormalRV.Framework.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc) := by
+        FormalRV.Core.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc) := by
   unfold modmult_eigenstate_combined
   rw [modmult_eigenstate_as_sum, kron_vec_sum_left]
   apply Finset.sum_congr rfl
@@ -80,14 +80,14 @@ reduced mod r). Reindexing by `sum_fin_add_mod` and extracting the phase by
 `exp(2π·I · 2^i · k / r) • ψ_k^combined`. -/
 theorem modmult_combined_action_as_orbit_sum
     (a r N n anc i : Nat) (k : Fin r)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_arN : a^r % N = 1)
     (h_N_pos : 0 < N) :
-    FormalRV.Framework.uc_eval (f i)
+    FormalRV.Core.uc_eval (f i)
       * modmult_eigenstate_combined a r N n anc k
     = ∑ j : Fin r, character_vector r k j •
-        FormalRV.Framework.basis_vector (2^(n+anc))
+        FormalRV.Core.basis_vector (2^(n+anc))
           (a^((2^i + j.val) % r) % N * 2^anc) := by
   rw [modmult_eigenstate_combined_as_sum, Matrix.mul_sum]
   apply Finset.sum_congr rfl
@@ -123,12 +123,12 @@ together with `QPE_var_lsb_on_eigenstate_from_real_QFTinv` to obtain
 the per-orbit QPE action on `modmult_eigenstate_combined`. -/
 theorem modmult_eigenstate_combined_eigen_lsb
     (a r N n anc i : Nat) (k : Fin r)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_r_pos : 0 < r)
     (h_arN : a^r % N = 1)
     (h_N_pos : 0 < N) :
-    FormalRV.Framework.uc_eval (f i)
+    FormalRV.Core.uc_eval (f i)
       * modmult_eigenstate_combined a r N n anc k
     = Complex.exp
         (((2 * Real.pi * ((2^i : Nat) : ℝ) * (k.val : ℝ) / (r : ℝ) : ℝ) : ℂ) * Complex.I)
@@ -140,12 +140,12 @@ theorem modmult_eigenstate_combined_eigen_lsb
   -- Fourier phase/reindex algebra lives once in `fourierEigenstate_eigen_lsb`.
   have heq : modmult_eigenstate_combined a r N n anc k
       = fourierEigenstate r
-          (fun j => FormalRV.Framework.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc)) k :=
+          (fun j => FormalRV.Core.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc)) k :=
     modmult_eigenstate_combined_as_sum a r N n anc k
   rw [heq]
   exact fourierEigenstate_eigen_lsb h_r_pos
-    (fun j => FormalRV.Framework.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc))
-    (FormalRV.Framework.uc_eval (f i)) (2^i) k
+    (fun j => FormalRV.Core.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc))
+    (FormalRV.Core.uc_eval (f i)) (2^i) k
     (fun j => by
       show FormalRV.SQIRPort.uc_eval (f i)
             (FormalRV.SQIRPort.basis_vector (2^(n+anc)) (a^j.val % N * 2^anc))
@@ -166,11 +166,11 @@ theorem QPE_var_lsb_on_modmult_eigenstate
     {m n anc : Nat} (a r N : Nat) (k : Fin r)
     (hmanc : 0 < m + (n + anc)) (hm : 0 < m)
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1) (h_N_pos : 0 < N)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped (n + anc) (f i)) :
-    FormalRV.Framework.uc_eval (QPE_var_lsb m (n + anc) f)
-      * kron_vec (FormalRV.Framework.kron_zeros m)
+    FormalRV.Core.uc_eval (QPE_var_lsb m (n + anc) f)
+      * kron_vec (FormalRV.Core.kron_zeros m)
           (modmult_eigenstate_combined a r N n anc k)
     = kron_vec (qpe_phase_state m ((k.val : ℝ) / (r : ℝ)))
         (modmult_eigenstate_combined a r N n anc k) := by
@@ -204,8 +204,8 @@ theorem orbit_decomposition_combined_matrix
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1)
     (h_min : ∀ s, 0 < s → s < r → a^s % N ≠ 1)
     (h_N : 1 < N) (h_N_lt : N ≤ 2^n) :
-    kron_vec (FormalRV.Framework.basis_vector (2^n) 1)
-             (FormalRV.Framework.kron_zeros anc)
+    kron_vec (FormalRV.Core.basis_vector (2^n) 1)
+             (FormalRV.Core.kron_zeros anc)
     = (1 / (Real.sqrt r : ℂ)) •
         ∑ k : Fin r, modmult_eigenstate_combined a r N n anc k := by
   ext i col

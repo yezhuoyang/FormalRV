@@ -17,15 +17,15 @@ set_option autoImplicit false
 
 /-! ### `gModExpIdealLoaded`: requires, lowering, parsed call, row action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the requires, as stated, over the values -/
@@ -82,4 +82,4 @@ end MECall
 
 #verify_clean me_mulGeom
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

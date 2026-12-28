@@ -17,8 +17,8 @@ or an instrument, which are separate obligations.
 
 namespace FormalRV.Compile.CanonicalStabilizer
 
-open FormalRV.QEC FormalRV.Framework.PauliSem FormalRV.Framework.PPMOp
-open FormalRV.Framework.PPMUpdate
+open FormalRV.QEC FormalRV.PPM.PauliSem FormalRV.PPM.PPMOp
+open FormalRV.PPM.PPMUpdate
 
 /-- Append the specified Pauli on one new qubit, retaining the complete input phase. -/
 def appendAncilla (p : PauliString) (a : Pauli) : PauliString :=

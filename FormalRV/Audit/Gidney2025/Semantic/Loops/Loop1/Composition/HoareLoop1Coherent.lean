@@ -32,8 +32,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cif_pair_channel cifKappa cifSem
   rzPhase embedU_Rz_pair rzPhase_neg_pi_true superOf_congr superOf_map superOf_congr_amp)
 open FormalRV.QParamSpec.Hoare (ComAvoids xConj_superOf)
@@ -45,17 +45,19 @@ open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.QParamSpec.Basis
   (mix mix_smul mix_append mix_nil mix_add mix_cons mix_xConj cEval_mix XCov)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct ppAct_bands relAct_clears_pp
-  FixesOn_ppAct FixesOn_relAct relFold_miss Frames_ppAct tblAcc_congr)
-open FormalRV.Audit.Gidney2025.PPRelease (relUndoAll actFold relInnerAct Frames_relUndoAll
-  ppReleaseCom lamCZ relBandWidth wsum relW)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct relAct_clears_pp FixesOn_ppAct
+  FixesOn_relAct relFold_miss Frames_ppAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands tblAcc_congr)
+open FormalRV.Audit.SharedGadgets.PPRelease (relUndoAll relInnerAct Frames_relUndoAll ppReleaseCom
+  lamCZ relBandWidth wsum relW)
+open FormalRV.Audit.Shared.PPRelease (actFold)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAll tblAcc tblBit tbl_outer_fold tblBit_eq_testBit
   tblAcc_eq_anfFold_bit tblAllCom tblOuterCom tblInnerCom)
 open FormalRV.Audit.Gidney2025.SubmaskPP (subProd_eq_ppProd)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFoldN)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
-open FormalRV.Audit.GidneyEkera2021.HoarePowerProductCoh (whole_superposition)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_superposition)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppProd_eq)
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (whole_superposition)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_superposition)
 open HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open HoareAddNoCarryCoherent (XCov_of_avoids recs mem_recs addNoCarry_superposition)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
@@ -840,8 +842,8 @@ theorem pp_avoids (v : String → Nat) (G : Geo v) (q : Nat)
     (ha : ∀ i, i < v "w1" → q ≠ v "addrBase" + i)
     (hp : ∀ s, s < 2 ^ v "w1" → q ≠ v "ppBase" + s) :
     ComAvoids q (ppCommand v) := by
-  unfold ppCommand GidneyEkera2021.HoarePowerProductCoh.command
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.command_avoids (v "dim") (v "w1")
+  unfold ppCommand SharedGadgets.HoarePowerProductCoh.command
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.command_avoids (v "dim") (v "w1")
     (v "addrBase") (v "ppBase") q G.w_pos ha hp
 
 theorem table_avoids (v : String → Nat) (j : Nat) (aenv : ArrEnv) (q : Nat)
@@ -890,7 +892,7 @@ theorem release_avoids (v : String → Nat) (j : Nat) (q : Nat)
     (hr : ∀ i, i < 2 ^ v "w1" - v "w1" - 1 → q ≠ relBase v j + i) :
     ComAvoids q (releaseCommand v j) := by
   unfold releaseCommand
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.release_avoids _ q _ _ _ _ _
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.release_avoids _ q _ _ _ _ _
     ha hp hr
 
 /-- the whole window avoids every record wire of the windows before it -/

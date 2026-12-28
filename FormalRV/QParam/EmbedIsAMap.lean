@@ -27,9 +27,10 @@ content (§6). The file also defines wire renaming for `UCom` and `Com` (`UCom.r
 
 namespace FormalRV.QParam.EmbedMap
 
+open FormalRV.Core
 open FormalRV.Core (foldl_congr_fn)
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Framework
 
 /-! ## §1. Two `GExpr` facts about a variable that does not occur free
@@ -48,44 +49,44 @@ theorem subst_notFree : ∀ (e : GExpr) (s : String) (q : GExpr),
   induction e with
   | var t =>
       intro s q h
-      have hne : ¬ (s = t) := by intro hc; subst hc; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      have hne : ¬ (s = t) := by intro hc; subst hc; exact h (by simp [Symbolic.NExpr.freeVars])
       have hb : (s == t) = false := by simp [hne]
-      simp [FormalRV.Symbolic.NExpr.subst, List.find?, hb]
+      simp [FormalRV.Core.Symbolic.NExpr.subst, List.find?, hb]
   | lit n => intro _ _ _; rfl
   | add a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
   | sub a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
   | mul a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
   | div a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
   | ifLt x y a b ihx ihy iha ihb =>
       intro s q h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
-      simp only [FormalRV.Symbolic.NExpr.subst, ihx s q h.1.1.1, ihy s q h.1.1.2, iha s q h.1.2, ihb s q h.2]
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [Symbolic.NExpr.subst, ihx s q h.1.1.1, ihy s q h.1.1.2, iha s q h.1.2, ihb s q h.2]
   | pow a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
   | mod a b iha ihb =>
       intro s q h
       obtain ⟨ha, hb⟩ := split _ _ s h
-      simp only [FormalRV.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
-  | idx n i ih => intro s q h; simp only [FormalRV.Symbolic.NExpr.subst, ih s q h]
-  | tableMax n i ih => intro s q h; simp only [FormalRV.Symbolic.NExpr.subst, ih s q h]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, iha s q ha, ihb s q hb]
+  | idx n i ih => intro s q h; simp only [FormalRV.Core.Symbolic.NExpr.subst, ih s q h]
+  | tableMax n i ih => intro s q h; simp only [FormalRV.Core.Symbolic.NExpr.subst, ih s q h]
   | recBand lo hi st ihlo ihhi ihst =>
       intro s q h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
-      simp only [FormalRV.Symbolic.NExpr.subst, ihlo s q h.1.1, ihhi s q h.1.2, ihst s q h.2]
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, ihlo s q h.1.1, ihhi s q h.1.2, ihst s q h.2]
 
 /-- `s` does not occur free ⇒ binding `s` changes no value.  This is the loop-binder side
     condition: a `forRange v` extends the environment, and an `embed` offset mentioning `v` would
@@ -99,7 +100,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String) (k : Nat) (env : VarEnv
   induction e with
   | var t =>
       intro s k env aenv h
-      have hne : ¬ (s = t) := by intro hc; subst hc; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      have hne : ¬ (s = t) := by intro hc; subst hc; exact h (by simp [Symbolic.NExpr.freeVars])
       have hb : (s == t) = false := by simp [hne]
       simp [nexpr_eval, List.find?, hb]
   | lit n => intro _ _ _ _ _; rfl
@@ -129,7 +130,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String) (k : Nat) (env : VarEnv
       simp only [nexpr_eval, iha s k env aenv ha, ihb s k env aenv hb]
   | ifLt x y a b ihx ihy iha ihb =>
       intro s k env aenv h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       simp only [nexpr_eval, ihx s k env aenv h.1.1.1, ihy s k env aenv h.1.1.2,
                  iha s k env aenv h.1.2, ihb s k env aenv h.2]
   | idx n i ih =>
@@ -140,7 +141,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String) (k : Nat) (env : VarEnv
       simp only [nexpr_eval, ih s k env aenv h]
   | recBand lo hi st ihlo ihhi ihst =>
       intro s k env aenv h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       simp only [nexpr_eval, ihlo s k env aenv h.1.1, ihhi s k env aenv h.1.2,
                  ihst s k env aenv h.2]
 
@@ -152,21 +153,23 @@ theorem subst_subst_single : ∀ (e : GExpr) (s : String) (A q : GExpr),
   | var t =>
       intro s A q
       by_cases h : s = t
-      · subst h; simp [FormalRV.Symbolic.NExpr.subst, List.find?]
+      · subst h; simp [FormalRV.Core.Symbolic.NExpr.subst, List.find?]
       · have hb : (s == t) = false := by simp [h]
-        simp [FormalRV.Symbolic.NExpr.subst, List.find?, hb]
+        simp [FormalRV.Core.Symbolic.NExpr.subst, List.find?, hb]
   | lit n => intro _ _ _; rfl
-  | add a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | sub a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | mul a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | div a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | pow a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | mod a b iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, iha, ihb]
-  | ifLt x y a b ihx ihy iha ihb => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, ihx, ihy, iha, ihb]
-  | recBand lo hi st ihlo ihhi ihst => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, ihlo, ihhi, ihst]
-  | idx n i ih => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, ih]
+  | add a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | sub a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | mul a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | div a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | pow a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | mod a b iha ihb => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, iha, ihb]
+  | ifLt x y a b ihx ihy iha ihb => intro s A q; simp only [Symbolic.NExpr.subst, ihx, ihy, iha,
+      ihb]
+  | recBand lo hi st ihlo ihhi ihst => intro s A q; simp only [Symbolic.NExpr.subst, ihlo, ihhi,
+      ihst]
+  | idx n i ih => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, ih]
 
-  | tableMax n i ih => intro s A q; simp only [FormalRV.Symbolic.NExpr.subst, ih]
+  | tableMax n i ih => intro s A q; simp only [FormalRV.Core.Symbolic.NExpr.subst, ih]
 
 /-! ## §2. What it means for a map to be a placement at an offset
 
@@ -187,7 +190,7 @@ theorem shift_translates (aenv : ArrEnv) (o : GExpr) (ho : idxVar ∉ o.freeVars
     MapTranslatesBy aenv (MapExpr.shift o) (fun env => o.eval env aenv) := by
   intro q env
   show Option.map _ (some ((GExpr.add o (GExpr.var idxVar)).subst [(idxVar, q)])) = _
-  simp only [FormalRV.Symbolic.NExpr.subst, subst_notFree o idxVar q ho, Option.map_some]
+  simp only [FormalRV.Core.Symbolic.NExpr.subst, subst_notFree o idxVar q ho, Option.map_some]
   rfl
 
 /-- **Only a `gen` map can translate.**  A `table` refuses a non-closed wire expression, so it
@@ -214,7 +217,7 @@ theorem comp_shift_translates {aenv : ArrEnv} {m : MapExpr} {d : VarEnv → Nat}
         [(idxVar, q)])) = _
   rw [subst_subst_single e idxVar (GExpr.add o (GExpr.var idxVar)) q]
   have hA : GExpr.subst [(idxVar, q)] (GExpr.add o (GExpr.var idxVar)) = GExpr.add o q := by
-    simp only [FormalRV.Symbolic.NExpr.subst, subst_notFree o idxVar q ho]; rfl
+    simp only [FormalRV.Core.Symbolic.NExpr.subst, subst_notFree o idxVar q ho]; rfl
   rw [hA]
   have hh := h (GExpr.add o q) env
   simp only [MapExpr.apply, Option.map_some] at hh
@@ -1048,8 +1051,8 @@ theorem canonical_rail_accepts_record_free :
 theorem migration_theorem_applies :
     plcFreeBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) freeBody).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) freeBody plcFreeBody
-    (by simp [FormalRV.Symbolic.NExpr.freeVars])
-    (by intro v _; simp [FormalRV.Symbolic.NExpr.freeVars])
+    (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
+    (by intro v _; simp [FormalRV.Core.Symbolic.NExpr.freeVars])
     ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ place_freeBody [] 0
 
 /-- **The transport covers a record-reading body.**  `rdBody` is `cif (lit 0) (X (lit 1))` — a
@@ -1061,8 +1064,8 @@ theorem migration_theorem_applies :
 theorem migration_covers_a_record_reading_body :
     plcRdBody.toBaseCom [] 8 [] 0 = (Circ.embed (GExpr.lit 5) rdBody).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) rdBody plcRdBody
-    (by simp [FormalRV.Symbolic.NExpr.freeVars])
-    (by intro v _; simp [FormalRV.Symbolic.NExpr.freeVars]) trivial trivial place_rdBody [] 0
+    (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
+    (by intro v _; simp [FormalRV.Core.Symbolic.NExpr.freeVars]) trivial trivial place_rdBody [] 0
 
 /-- …and on a body that writes a record: a bare `measure`.  Both record-carrying arms of
 `Circ.place` are therefore covered by §4, not just the read one. -/
@@ -1070,8 +1073,8 @@ theorem migration_covers_a_record_writing_body :
     (Circ.measure (GExpr.add (GExpr.lit 5) (GExpr.lit 3)) (GExpr.lit 0)).toBaseCom [] 8 [] 0
       = (Circ.embed (GExpr.lit 5) preM).toBaseCom [] 8 [] 0 :=
   embed_is_a_wire_map [] 8 (GExpr.lit 5) preM _
-    (by simp [FormalRV.Symbolic.NExpr.freeVars])
-    (by intro v _; simp [FormalRV.Symbolic.NExpr.freeVars]) trivial trivial rfl [] 0
+    (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
+    (by intro v _; simp [FormalRV.Core.Symbolic.NExpr.freeVars]) trivial trivial rfl [] 0
 
 /-- `rdBody` fails `RecordFree`.  That is what makes the theorem
     above a genuine widening rather than a restatement. -/
@@ -1100,8 +1103,8 @@ theorem loop_migration_holds :
         (Circ.X (GExpr.add (GExpr.lit 5) (GExpr.var "i")))).toBaseCom [] 16 [] 0
       = (Circ.embed (GExpr.lit 5) loopBody).toBaseCom [] 16 [] 0 :=
   embed_is_a_wire_map [] 16 (GExpr.lit 5) loopBody _
-    (by simp [FormalRV.Symbolic.NExpr.freeVars])
-    (by intro v _; simp [FormalRV.Symbolic.NExpr.freeVars])
+    (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
+    (by intro v _; simp [FormalRV.Core.Symbolic.NExpr.freeVars])
     (by trivial) (by trivial) place_loopBody [] 0
 
 /-! ### The other two rails agree too
@@ -1159,7 +1162,7 @@ theorem embedsCaptureFree_frozen_stage_two :
       (Circ.embed (GExpr.var "m")
         (Circ.call "modMulMCP" [GExpr.var "bits", GExpr.var "N"] MapExpr.idM))) := by
   refine ⟨?_, ?_, trivial⟩
-  · simp [FormalRV.Symbolic.NExpr.freeVars, idxVar]
+  · simp [FormalRV.Core.Symbolic.NExpr.freeVars, idxVar]
   · intro v hv; simp [Circ.loopBinders] at hv
 
 /-- The capture condition is needed: `embed j (forRange j …)` is rejected. Under `embed` the offset
@@ -1169,7 +1172,7 @@ theorem embedsCaptureFree_rejects_loop_capture :
         (Circ.forRange "j" (GExpr.lit 0) (GExpr.lit 4) (Circ.X (GExpr.var "j")))) := by
   intro h
   have h2 := h.2.1 "j" (by simp [Circ.loopBinders])
-  exact h2 (by simp [FormalRV.Symbolic.NExpr.freeVars])
+  exact h2 (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
 
 /-! ## §6. What §4 covers
 

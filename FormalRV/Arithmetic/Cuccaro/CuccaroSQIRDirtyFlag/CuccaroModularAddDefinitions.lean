@@ -13,8 +13,8 @@ total wrapper `sqir_style_controlledModAddConst_gate`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 
 

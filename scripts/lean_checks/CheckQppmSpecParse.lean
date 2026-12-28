@@ -23,8 +23,8 @@ import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Parser
 open FormalRV.QParamSpec.Core
 open FormalRV.QParamSpecPPM.SourceSpecs
 open FormalRV.QParamSpecPPM.SpecParse

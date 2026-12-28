@@ -15,21 +15,21 @@ namespace FormalRV.Shor.VerifiedShor
 namespace ShorSetting
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 
 
 /-- `BasicSetting → ShorSetting` (drops the upper bound conjunct).

@@ -33,7 +33,7 @@ inductive Atom (code : CodeBlock) (decls : List (String × String × Nat)) :
         source target records) :
       Atom code decls before source target { before with records := records }
   | preparation {before : Cursor} {ctx : Instrument.Context} {species : MagicSpecies}
-      {destination : FormalRV.Shor.Program.GateLang.GExpr}
+      {destination : FormalRV.QParam.GateLang.GExpr}
       (hlogical : 0 < code.k) :
       Atom code decls before (.leaf ctx (.prepMagic species destination))
         (.preparation species before.ports.family (before.ports.band species))

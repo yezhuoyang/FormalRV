@@ -16,10 +16,9 @@ The module proves only unfolding, well-typedness and base-case lemmas (`uc_eval_
 `real_QFTinv_layer` is `SQIRPort.uc_eval_real_QFTinv_layer_eq_IQFT_matrix`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 namespace BaseUCom
-open BaseUCom
 
 /-! ## Inverse QFT — needed by QPE's measurement basis
 
@@ -206,4 +205,4 @@ theorem uc_eval_QPE {k n : Nat} (c : Nat → BaseUCom (k + n)) :
     `FormalRV.SQIRPort.QPE_MMI_correct` (`FormalRV/Shor/PostQFT/PostQFTCompletion.lean`). -/
 
 end BaseUCom
-end FormalRV.Framework
+end FormalRV.Core

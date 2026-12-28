@@ -18,8 +18,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open HoareQftMeasureState (Inst Geo lab P ω rail0 rail1 rail2)
 open HoareQftMeasureSteps (amp nrm)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.DJTransport (measNorm)

@@ -19,8 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsInd cellsInd_eq_one_iff
   cellsInd_eq_zero_of_ne_one star_cellsInd cellsProj_cons cellsProj_mul_f_to_vec entries_of_stab
   expand_outerOf labelOf)

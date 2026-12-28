@@ -113,7 +113,7 @@ inductive Lowered : Config → State → Nat → QParamPPMAST → Result → Typ
       Lowered cfg state serial (.cond site body)
         ⟨LocalLowering.closeGuard state result.after, result.nextName, .guard band result.output⟩
   | embed {cfg : Config} {state : State} {serial : Nat}
-      {offset : FormalRV.Shor.Program.GateLang.GExpr} {index : IdxExpr}
+      {offset : FormalRV.QParam.GateLang.GExpr} {index : IdxExpr}
       {body : QParamPPMAST} {result : Result}
       (indexed : SourceIndex.lower offset = some index)
       (inside : Lowered (cfg.embedded index) state serial body result) :
@@ -124,7 +124,7 @@ inductive Lowered : Config → State → Nat → QParamPPMAST → Result → Typ
       (right : Lowered cfg a.after a.nextName second b) :
       Lowered cfg state serial (.app first second) ⟨b.after, b.nextName, .seq a.output b.output⟩
   | choice {cfg : Config} {state : State} {serial : Nat}
-      {predicate : FormalRV.Shor.Program.GateLang.GPred} {guard : IdxExpr}
+      {predicate : FormalRV.QParam.GateLang.GPred} {guard : IdxExpr}
       {first second : QParamPPMAST} {a b : Result}
       (indexed : ProductionPredicate.lower predicate = some guard)
       (left : Lowered cfg state (serial + 1) first a)

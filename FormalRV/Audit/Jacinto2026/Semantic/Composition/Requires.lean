@@ -19,12 +19,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)
-open GEWordContract (ceilDiv_value)
-open GEFullStatePilot (new_ceilDiv_lookup)
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.WordContract (ceilDiv_value)
+open FormalRV.Audit.GidneyEkera2021.FullState (new_ceilDiv_lookup)
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 
 theorem jacinto_resource_definitions : jcDefs = geDefs := rfl
@@ -71,7 +71,7 @@ structure JcReq (v : String → Nat) (T : Nat → Nat) : Prop where
     2 * (v "ehD" + 2 ^ v "ehM" + 1) = p + q
   table : ∀ m, m < v "numMults" → ∀ pass, pass < 2 → ∀ k, k < v "numWinMul" →
     ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
-      GERunway.tableRwN ((v "bits" + v "bits" - 1) / v "bits") (v "N") (v "g") (v "gInv")
+      Runway.tableRwN ((v "bits" + v "bits" - 1) / v "bits") (v "N") (v "g") (v "gInv")
         (v "wExp") (v "wMul") (v "bits") (v "jL") (v "nA") (v "nA" + v "ehL") m pass k a
   nFM : v "numFullMul" + 1 = v "numWinMul"
   stepRec : v "stepRec" = (2 ^ (v "wExp" + v "wMul") - 2) + (v "jL" - 1) + v "bits" +
@@ -196,14 +196,14 @@ theorem jc_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat →
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "ehM")) r14
   have guard := HoareSuccessRequires.period_guard_of_clause geDefs (F + 6) c (v "nA") (v "ehD")
     (v "ehL") (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) r15
-  have hfields : SProp'.holds GEFullStatePilot.newDefs (F + 4 + 2) c GERunway.factorFieldsO :=
+  have hfields : SProp'.holds FullState.newDefs (F + 4 + 2) c Runway.factorFieldsO :=
     ⟨f1, f2, f3, f4, f5, f6, f7, trivial⟩
-  have factors := GERunway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
+  have factors := Runway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
     (hv _) (hv _) (hv _) hfields
   obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
       _ _ (v "ehD") (v "ehM") (v "N") factors.1
     factors.2.1 factors.2.2.2.1 odd factors.2.2.2.2
-  have table := GERunway.table_of_clause_at F c v hv T hT "bits" "jL" (by decide) (by decide)
+  have table := Runway.table_of_clause_at F c v hv T hT "bits" "jL" (by decide) (by decide)
     (by omega) (by omega) (by omega) (by omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) t1
   exact ⟨bits, wE, wM, cm0, cmb, jL, ts, ehM, ehL, nA, nM, nWc, nFE, budget, initRec, wr, rb, recS,
@@ -350,14 +350,14 @@ theorem jc_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T KC KCbar 
   have hnA := R.nA
   have hL := R.ehL
   have hM := R.ehM
-  have table := GERunway.clause_of_table_at F c v hv T hT "bits" "jL" (by decide) (by decide)
+  have table := Runway.clause_of_table_at F c v hv T hT "bits" "jL" (by decide) (by decide)
     (by omega) (by rw [R.bits]; norm_num) (by rw [R.bits]; norm_num) (by omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) R.table
-  have guard := GERunway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
+  have guard := Runway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
     (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) R.guard
-  have hfields := GERunway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
+  have hfields := Runway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
     (hv _) (hv _) R.factors
-  simp only [GERunway.factorFieldsO, List.foldr, SProp'.holds] at hfields
+  simp only [FormalRV.Audit.SharedGadgets.Runway.factorFieldsO, List.foldr, SProp'.holds] at hfields
   obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := hfields
   have hstep := stepRec_valN F c v hv R.wExp R.wMul (by rw [R.jL, R.bits]; omega)
   rw [jacinto_resource_definitions]

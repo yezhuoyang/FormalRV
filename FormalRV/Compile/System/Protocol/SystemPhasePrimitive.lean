@@ -24,7 +24,7 @@ charges to the mathematical rotation dictionary.
 namespace FormalRV.Compile.SystemPhasePrimitive
 
 open Matrix FormalRV.PauliRotation
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.PPM.Prog
 open FormalRV.Compile.SystemSurgery FormalRV.Compile.SystemSurgeryTensor
 open FormalRV.Compile.SystemPrimitive FormalRV.Compile.SystemControlled

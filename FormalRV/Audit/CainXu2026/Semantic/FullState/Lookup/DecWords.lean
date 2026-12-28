@@ -26,11 +26,11 @@ un-level (`fvU`). -/
 
 namespace FormalRV.Audit.CainXu2026.CxDQ
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open GEWordContract
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### The copy band's blocks
 

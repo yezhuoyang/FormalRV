@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.CainXu2026.Compilation
 open FormalRV.QParamSpecPPM

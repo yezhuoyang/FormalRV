@@ -23,20 +23,22 @@ The leaf's `CX` trips copy window `j` of the exponent register onto the address 
 keeps the source's recursive `copyWindow` define; the proposed table has the same text for the
 five names it reaches, so its value is the canonical table's. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs copyWindowN
-  testBit_copyWindowN_at testBit_copyWindowN_off ge_copySrc_value ge_copyTgt_value
-  ge_copyWindow_value ge_copySrc_lookup ge_copyTgt_lookup ge_xorBitAt_lookup
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs ge_copySrc_value
+  ge_copyTgt_value ge_copyWindow_value ge_copySrc_lookup ge_copyTgt_lookup ge_xorBitAt_lookup
   ge_copyWindow_lookup)
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN testBit_copyWindowN_at
+  testBit_copyWindowN_off)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (ge_bit_lookup)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newCW from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -56,19 +58,19 @@ theorem cw_closed : DefClosedOn geDefs cwNames := by
   simp only [cwNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl
   · rw [ge_copyWindow_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
   · rw [ge_xorBitAt_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
   · rw [ge_bit_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
-      FormalRV.Audit.CainXu2026.QclaTreeWords.bitBody, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
+      FormalRV.Audit.SharedGadgets.QclaTreeWords.bitBody, cwNames]
   · rw [ge_copySrc_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
   · rw [ge_copyTgt_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, cwNames]
 
 theorem cw_transfer (F : Nat) (cc : Ctx) (e : SExpr)
-    (he : ∀ nm ∈ FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ cwNames) :
+    (he : ∀ nm ∈ FormalRV.QParamSpec.DefCongr.SExpr.appsOf e, nm ∈ cwNames) :
     SExpr.evalF newDefs F cc e = SExpr.evalF geDefs F cc e :=
   (evalF_defEnv_congr geDefs newDefs cwNames cw_agree cw_closed F e he cc).symm
 
@@ -79,7 +81,7 @@ theorem cw_value (F : Nat) (cc : Ctx) {z w yBase j addrBase : Nat}
     SExpr.evalF newDefs (F + 2 * w + 2) cc
       (.app "copyWindow" [.var "w", .var "z", .var "w", .var "yBase", .var "j", .var "addrBase"]) =
       (copyWindowN z w yBase j addrBase w : ℂ) := by
-  rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+  rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
     cwNames])]
   exact ge_copyWindow_value z w yBase j addrBase w F cc _ _ _ _ _ _ (valN_var _ _ _ _ _ hw)
     (fun _ ↦ valN_var _ _ _ _ _ hz) (fun _ ↦ valN_var _ _ _ _ _ hw)
@@ -167,25 +169,25 @@ theorem cw_geom (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine ne_of_holds _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ e
-    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copySrc_value F _ _ _ _ _ w yBase j i (valN_var _ _ _ _ _ (hcj.get "w" w))
         (valN_var _ _ _ _ _ (hcj.get "yBase" yBase)) (valN_var _ _ _ _ _ (hcj.get "j" j))
         (valN_var _ _ _ _ _ hcji)
-    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine le_of_holds _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) hsrc
-    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       cwNames])]
     exact ge_copySrc_value F _ _ _ _ _ w yBase j w (valN_var _ _ _ _ _ (hc.get "w" w))
       (valN_var _ _ _ _ _ (hc.get "yBase" yBase)) (valN_var _ _ _ _ _ (hc.get "j" j))
       (valN_var _ _ _ _ _ (hc.get "w" w))
   · refine le_of_holds _ _ _ _ _ (addrBase + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) htgt
-    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       cwNames])]
     exact ge_copyTgt_value F _ _ _ addrBase w (valN_var _ _ _ _ _ (hc.get "addrBase" addrBase))
       (valN_var _ _ _ _ _ (hc.get "w" w))
@@ -202,25 +204,25 @@ theorem cw_req (F : Nat) (c : Ctx) {dim w yBase j addrBase : Nat}
     have hcji : ((c.withVar "i" (i : ℂ)).withVar "i2" (i2 : ℂ)).lookupVar "i" = (i : ℂ) :=
       lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)
     refine holds_ne _ _ _ _ _ (yBase + j * w + i) (addrBase + i2) ?_ ?_ (G.hdisj i hi i2 hi2)
-    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copySrc_value F _ _ _ _ _ w yBase j i (valN_var _ _ _ _ _ (hcj.get "w" w))
         (valN_var _ _ _ _ _ (hcj.get "yBase" yBase)) (valN_var _ _ _ _ _ (hcj.get "j" j))
         (valN_var _ _ _ _ _ hcji)
-    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    · rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
         cwNames])]
       exact ge_copyTgt_value F _ _ _ addrBase i2 (valN_var _ _ _ _ _ (hcj.get "addrBase" addrBase))
         (valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
   · refine holds_le _ _ _ _ _ (yBase + j * w + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.hsrc
-    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       cwNames])]
     exact ge_copySrc_value F _ _ _ _ _ w yBase j w (valN_var _ _ _ _ _ (hc.get "w" w))
       (valN_var _ _ _ _ _ (hc.get "yBase" yBase)) (valN_var _ _ _ _ _ (hc.get "j" j))
       (valN_var _ _ _ _ _ (hc.get "w" w))
   · refine holds_le _ _ _ _ _ (addrBase + w) dim ?_
       (valN_var _ _ _ _ _ (hc.get "dim" dim)) G.htgt
-    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    rw [cw_transfer _ _ _ (by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       cwNames])]
     exact ge_copyTgt_value F _ _ _ addrBase w (valN_var _ _ _ _ _ (hc.get "addrBase" addrBase))
       (valN_var _ _ _ _ _ (hc.get "w" w))
@@ -258,4 +260,4 @@ theorem cw_rowAction (F dim w yBase j addrBase : Nat) (c : Ctx)
 #verify_clean cw_parsedCall
 #verify_clean cw_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

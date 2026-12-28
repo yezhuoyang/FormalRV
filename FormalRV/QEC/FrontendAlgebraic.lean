@@ -16,8 +16,8 @@ bivariate-bicycle code.
 
 namespace FormalRV.QEC.Algebraic
 
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.PPMOp
+open FormalRV.QEC.LDPC
+open FormalRV.PPM.PPMOp
 open FormalRV.QEC
 
 /-! ## (1) GF(2) identity and Kronecker product -/

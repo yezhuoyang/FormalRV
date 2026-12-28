@@ -103,7 +103,7 @@ private def mergePatches (env : String → Nat) : QECProg → List (List Nat)
   | .seq a b => mergePatches env a ++ mergePatches env b
   | .forRange v lo hi b =>
       (List.range (hi.eval env - lo.eval env)).flatMap
-        (fun k => mergePatches (Symbolic.Env.update env v (lo.eval env + k)) b)
+        (fun k => mergePatches (Core.Symbolic.Env.update env v (lo.eval env + k)) b)
   -- This walk is for resolved programs. An unresolved `.call` contributes no patches, so the
   -- `#guard`s below build their programs with `callProg` directly.
   | .call _ _ => []

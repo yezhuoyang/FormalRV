@@ -25,8 +25,8 @@ to the parametric route.
 namespace FormalRV.Descent
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate)
 
 /-- A symbolic reversible gate: qubit indices are `GExpr`, not `Nat`. -/
 inductive GateS where

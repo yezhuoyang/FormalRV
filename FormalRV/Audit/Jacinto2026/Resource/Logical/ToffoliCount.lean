@@ -32,7 +32,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.ResourceCount
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
 open FormalRV.QParamSpec.BasisCostAlgebra
   (cost_seq cost_add_eq cost_unrollAsc_const cost_unrollAsc_sum)
@@ -393,7 +393,7 @@ theorem ToffIs.unroll_const {g : Nat → Circ} {lenv : VarEnv} {c : Nat} (m : Na
 
 theorem ToffIs.unrollDown {g : Nat → Circ} {lenv : VarEnv} (t : Nat → Nat) {m n : Nat}
     (h : ∀ k, ToffIs (g k) lenv aenv (t k)) (hs : ∑ k ∈ Finset.range m, t k = n) :
-    ToffIs (unrollDown g m) lenv aenv n := by
+    ToffIs (QParam.unrollDown g m) lenv aenv n := by
   choose x hx ht using h
   refine ⟨_, FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollDown_sum lenv aenv 0 x hx m, ?_⟩
   simp only [ht, hs]

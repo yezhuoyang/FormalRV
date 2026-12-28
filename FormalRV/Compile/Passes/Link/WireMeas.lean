@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.PPM.Prog (PKind PFactor PauliProduct)
 open FormalRV.QParamPPM.CczTeleport

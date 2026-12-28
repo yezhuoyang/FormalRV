@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.KEq
 
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.Compile.Passes.Layout (Entry PEntry Cursors LState)
 

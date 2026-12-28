@@ -39,10 +39,10 @@ full-round interchange theorem under `css_condition` is not proved here.
 
 namespace FormalRV.QEC.Circuit
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.CliffordConj
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.PPMOp
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.CliffordConj
+open FormalRV.QEC.LDPC
+open FormalRV.PPM.PPMOp
 
 /-! ## Heisenberg interpretation of the IR -/
 
@@ -362,10 +362,10 @@ theorem extractionRound_measures_code (c : FormalRV.QEC.CSSCode)
 /-- `xRow` (the surgery-side lowering) coincides with `xStab` (the code-side
     lowering) — the duplication flagged in `CSSCode.lean`'s header, pinned. -/
 theorem xRow_eq_xStab (l : List Bool) :
-    FormalRV.Framework.SurgeryReadout.xRow l = FormalRV.QEC.CSSCode.xStab l := rfl
+    FormalRV.QEC.SurgeryReadout.xRow l = FormalRV.QEC.CSSCode.xStab l := rfl
 
 theorem zRow_eq_zStab (l : List Bool) :
-    FormalRV.Framework.SurgeryCorrect.zRow l = FormalRV.QEC.CSSCode.zStab l := rfl
+    FormalRV.QEC.SurgeryCorrect.zRow l = FormalRV.QEC.CSSCode.zStab l := rfl
 
 /-- The compiled extraction round of a surgery gadget's merged code measures
     exactly the merged stabilizers (X-checks then Z-checks) — the operators
@@ -375,16 +375,16 @@ theorem extractionRound_measures_merged (g : SurgeryGadget)
     (hzr : ∀ row ∈ g.merged_hz, row.length = g.merged_n) :
     Round.measuredDataObs (g.merged_n + g.merged_hx.length + g.merged_hz.length)
         g.merged_n (SurgeryGadget.extractionRound g)
-      = FormalRV.Framework.SurgeryReadout.merged_stabilizers_X g
-        ++ FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z g := by
+      = FormalRV.QEC.SurgeryReadout.merged_stabilizers_X g
+        ++ FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z g := by
   unfold SurgeryGadget.extractionRound extractionBlocks
   rw [Round.measuredDataObs_append,
       measuredDataObs_xBlocksFrom g.merged_n _ g.merged_hx g.merged_n
         (Nat.le_refl _) (by omega) hxr,
       measuredDataObs_zBlocksFrom g.merged_n _ g.merged_hz
         (g.merged_n + g.merged_hx.length) (by omega) (by omega) hzr]
-  unfold FormalRV.Framework.SurgeryReadout.merged_stabilizers_X
-         FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z
+  unfold FormalRV.QEC.SurgeryReadout.merged_stabilizers_X
+         FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z
   rw [List.map_congr_left (fun l _ => xRow_eq_xStab l),
       List.map_congr_left (fun l _ => zRow_eq_zStab l)]
 
@@ -400,15 +400,15 @@ theorem extraction_implements_merge (g : SurgeryGadget)
     (hxr : ∀ row ∈ g.merged_hx, row.length = g.merged_n)
     (hzr : ∀ row ∈ g.merged_hz, row.length = g.merged_n)
     (s : StabilizerState) :
-    FormalRV.Framework.SurgeryCorrect.measureChecks
+    FormalRV.QEC.SurgeryCorrect.measureChecks
         (Round.measuredDataObs (g.merged_n + g.merged_hx.length + g.merged_hz.length)
           g.merged_n (SurgeryGadget.extractionRound g)) s
-      = FormalRV.Framework.SurgeryCorrect.measureChecks
-          (FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z g)
-          (FormalRV.Framework.SurgeryCorrect.measureChecks
-            (FormalRV.Framework.SurgeryReadout.merged_stabilizers_X g) s) := by
+      = FormalRV.QEC.SurgeryCorrect.measureChecks
+          (FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z g)
+          (FormalRV.QEC.SurgeryCorrect.measureChecks
+            (FormalRV.QEC.SurgeryReadout.merged_stabilizers_X g) s) := by
   rw [extractionRound_measures_merged g hxr hzr]
-  unfold FormalRV.Framework.SurgeryCorrect.measureChecks
+  unfold FormalRV.QEC.SurgeryCorrect.measureChecks
   exact List.foldl_append ..
 
 /-- **Composed non-disturbance (N) for the compiled circuit.**  Any operator
@@ -421,15 +421,15 @@ theorem extraction_preserves_commuting (g : SurgeryGadget)
     (hxr : ∀ row ∈ g.merged_hx, row.length = g.merged_n)
     (hzr : ∀ row ∈ g.merged_hz, row.length = g.merged_n)
     (s : StabilizerState) (L : PauliString) (hmem : L ∈ s)
-    (hcomm : ∀ P ∈ FormalRV.Framework.SurgeryReadout.merged_stabilizers_X g
-                ++ FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z g,
+    (hcomm : ∀ P ∈ FormalRV.QEC.SurgeryReadout.merged_stabilizers_X g
+                ++ FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z g,
         L.commutes P = true) :
-    L ∈ FormalRV.Framework.SurgeryCorrect.measureChecks
+    L ∈ FormalRV.QEC.SurgeryCorrect.measureChecks
           (Round.measuredDataObs
             (g.merged_n + g.merged_hx.length + g.merged_hz.length)
             g.merged_n (SurgeryGadget.extractionRound g)) s := by
   rw [extractionRound_measures_merged g hxr hzr]
-  exact FormalRV.Framework.SurgeryCorrect.mem_measureChecks_of_commutesAll
+  exact FormalRV.QEC.SurgeryCorrect.mem_measureChecks_of_commutesAll
     _ L s hmem hcomm
 
 /-- **Readout (R) on the compiled circuit.**  The first `|merged_hx|`
@@ -448,20 +448,20 @@ theorem extraction_measures_readout (g : SurgeryGadget) (hn : 0 < g.merged_n)
     ((Round.measuredDataObs
         (g.merged_n + g.merged_hx.length + g.merged_hz.length)
         g.merged_n (SurgeryGadget.extractionRound g)).take g.merged_hx.length
-      = FormalRV.Framework.SurgeryReadout.merged_stabilizers_X g)
-    ∧ FormalRV.Framework.SurgeryCorrect.selectedSignedProduct
+      = FormalRV.QEC.SurgeryReadout.merged_stabilizers_X g)
+    ∧ FormalRV.QEC.SurgeryCorrect.selectedSignedProduct
         g.span_witness g.merged_hx signs
-      = FormalRV.Framework.SurgeryCorrect.signedXRow
-          (FormalRV.Framework.SurgeryCorrect.selectedParity g.span_witness signs)
+      = FormalRV.QEC.SurgeryCorrect.signedXRow
+          (FormalRV.QEC.SurgeryCorrect.selectedParity g.span_witness signs)
           g.target_pauli := by
   constructor
   · rw [extractionRound_measures_merged g hxr hzr]
     have hlen : g.merged_hx.length
-        = (FormalRV.Framework.SurgeryReadout.merged_stabilizers_X g).length := by
-      simp [FormalRV.Framework.SurgeryReadout.merged_stabilizers_X]
+        = (FormalRV.QEC.SurgeryReadout.merged_stabilizers_X g).length := by
+      simp [FormalRV.QEC.SurgeryReadout.merged_stabilizers_X]
     rw [hlen]
     exact List.take_left ..
-  · exact FormalRV.Framework.SurgeryCorrect.surgery_eigenvalue
+  · exact FormalRV.QEC.SurgeryCorrect.surgery_eigenvalue
       g g.merged_n hn signs hxr hsig hker
 
 /-! ## Corpus instance: the verified surface3 X̄ surgery -/
@@ -483,9 +483,9 @@ theorem surface3_circuit_measures_merged_and_verifies :
         FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery.merged_n
         (SurgeryGadget.extractionRound
           FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery)
-      = FormalRV.Framework.SurgeryReadout.merged_stabilizers_X
+      = FormalRV.QEC.SurgeryReadout.merged_stabilizers_X
           FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery
-        ++ FormalRV.Framework.SurgeryCorrect.merged_stabilizers_Z
+        ++ FormalRV.QEC.SurgeryCorrect.merged_stabilizers_Z
           FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery)
     ∧ SurgeryGadget.verify_surgery_gadget
         FormalRV.LatticeSurgery.SurgeryDemoSurface.surface3_x_surgery = true := by

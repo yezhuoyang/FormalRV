@@ -20,17 +20,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCoherent
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisMeasChain (Frames_fixes)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_at bandOverW_off)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct lookupPPAct ppAct_bands relAct_clears_pp
-  FixesOn_ppAct FixesOn_relAct lookupPPAct_bands Frames_ppAct)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct relAct_clears_pp FixesOn_ppAct
+  FixesOn_relAct Frames_ppAct)
+open FormalRV.Audit.Gidney2025.LookupPP (lookupPPAct ppAct_bands lookupPPAct_bands)
 open FormalRV.Audit.Gidney2025.TableLoop (tbl_outer_fold)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFoldN)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto Frames_relAct ppAct_off relAct_off
-  ppOut)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto Frames_relAct ppAct_off relAct_off ppOut)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open HoareXReadoutInstrument (branch phase branch_record branch_off branch_data)
 open HoareConstAddCoherent (labIn labOut labIn_of_facts labOut_flag labOut_rail0 labOut_rail1

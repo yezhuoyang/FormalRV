@@ -19,7 +19,7 @@ system-gate semantics.
 namespace FormalRV.Compile.SystemSurgeryTensor
 
 open Matrix FormalRV.PauliRotation
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.Compile.SignedPauliMatrix FormalRV.Compile.PauliWordMatrix
 open FormalRV.QEC.Semantics.Instr
 open scoped Kronecker
@@ -48,7 +48,7 @@ theorem surgeryIndex_succ (n : Nat) (i : Fin (2 ^ n)) (low a : Fin 2) :
   ring
 
 /-- The existing tensor interpreter depends only on its declared finite prefix. -/
-theorem opsMat_congr (n : Nat) (f g : Nat → FormalRV.BQCode.Pauli)
+theorem opsMat_congr (n : Nat) (f g : Nat → FormalRV.PPM.Pauli)
     (h : ∀ i < n, f i = g i) : opsMat n f = opsMat n g := by
   induction n generalizing f g with
   | zero => rfl
@@ -60,7 +60,7 @@ theorem opsMat_congr (n : Nat) (f g : Nat → FormalRV.BQCode.Pauli)
       rw [opsMat_succ, opsMat_succ, hzero, ih _ _ htail]
 
 /-- The highest wire factors out after exactly the carrier/data coordinate conversion. -/
-theorem opsMat_highBit (n : Nat) (f : Nat → FormalRV.BQCode.Pauli)
+theorem opsMat_highBit (n : Nat) (f : Nat → FormalRV.PPM.Pauli)
     (i j : Fin (2 ^ n)) (a b : Fin 2) :
     opsMat (n + 1) f (surgeryIndex n (i, a)) (surgeryIndex n (j, b)) =
       opsMat n f i j * (f n).toMatrix a b := by
@@ -102,7 +102,7 @@ theorem signedMatrix_append (n : Nat) (p : PauliString) (q : Pauli)
 theorem signedMatrix_connection (n : Nat) (p : PauliString) (hp : p.ops.length = n) :
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) (SystemSurgery.connection p)) = signedMatrix n p ⊗ₖ X1 := by
-  simpa [SystemSurgery.connection, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, X1] using
+  simpa [SystemSurgery.connection, pauliBQ, FormalRV.PPM.Pauli.toMatrix, X1] using
     signedMatrix_append n p .X hp
 
 /-- The retained bare observable acts only on the canonical carrier factor. -/
@@ -120,7 +120,7 @@ theorem signedMatrix_parent (n : Nat) (p : PauliString) (hp : p.ops.length = n) 
     Matrix.reindex (surgeryIndex n).symm (surgeryIndex n).symm
         (signedMatrix (n + 1) ⟨p.phase, p.ops ++ [.I]⟩) =
       signedMatrix n p ⊗ₖ (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  simpa only [pauliBQ, FormalRV.BQCode.Pauli.toMatrix_I_eq_one] using
+  simpa only [pauliBQ, FormalRV.PPM.Pauli.toMatrix_I_eq_one] using
     signedMatrix_append n p .I hp
 
 #verify_clean surgeryIndex_val

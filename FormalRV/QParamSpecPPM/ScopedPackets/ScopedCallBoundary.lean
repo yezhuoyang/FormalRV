@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedCallBoundary
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.ScopedCalls FormalRV.QParamSpecPPM.ContextualAllocation
 
 structure Linked (gs : GadgetEnv) (pgs : PPMGadgetEnv) (name : String)

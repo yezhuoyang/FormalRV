@@ -16,11 +16,11 @@ call.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpTables
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
 open ProgramProof (cxDefs cxTopReq)
 open HoareModExpIQFT
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN)
 
 private theorem lookup_update {c : Ctx} {v : String → Nat}
     (hv : ∀ name, c.lookupVar name = (v name : ℂ)) (key : String) (n : Nat) :
@@ -185,7 +185,7 @@ theorem truth_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat → Nat)
   have hts := eq_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "tSize"))
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (width_value (F + 5) c v hv)) hs
   intro m hm p hp k hk a ha
-  have hblock := FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires.block_index_lt
+  have hblock := FormalRV.Audit.SharedGadgets.HoareArithmeticRequires.block_index_lt
     (v "numMults") (v "numWinMul") m p k hm hp hk
   let j := ((2 * m + p) * v "numWinMul" + k) * v "tSize" + a
   have hj : j < 2 * v "numMults" * v "numWinMul" * v "tSize" := by
@@ -325,7 +325,7 @@ theorem table_guard_of_values (F : Nat) (c : Ctx) (v : String → Nat) (T tb : N
   refine ⟨htruth, ?_⟩
   intro m hm p hp k hk i hi lo hlo
   exact hphase _
-    (FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires.block_index_lt
+    (FormalRV.Audit.SharedGadgets.HoareArithmeticRequires.block_index_lt
       _ _ m p k hm hp hk) i hi lo hlo
 
 #verify_clean table_guard_iff_values

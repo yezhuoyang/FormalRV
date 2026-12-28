@@ -23,17 +23,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.ShorSucceedsWithBoundedProbability
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Audit.Gidney2025.ResourceProof (gTopReq)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq geDefs)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxTopReq cxDefs)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (eventRec recBound)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (eventRec recBound)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
-open FormalRV.QParamSpec.CorpusShor (shShorReq)
+open FormalRV.Audit.Textbook (shShorReq)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 

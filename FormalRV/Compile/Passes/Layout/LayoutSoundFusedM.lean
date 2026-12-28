@@ -23,8 +23,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -294,11 +294,11 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
         (∀ y ∈ ys, ∃ a ∈ ports, y.val = dc + env.eval a) ∧
         vevalBody (vLeafL N dc lw) vcall vctx v s = .ok S ∧ S.length = 8 * m ∧
         (∀ s' ∈ S, (ω.killSrcs ys).clean s'.quantum = (1 / (8 * m : ℂ)) •
-          ((Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws) *
+          ((Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) * product lw tws) *
             (ω.killSrcs ys).view Rx *
-            (Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
+            (Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
         (∀ s' ∈ S, ∀ reg i, (∀ x ∈ recs, ¬ (reg = x.reg ∧ i = env.eval x.idx)) →
           s'.records reg i = s.records reg i))
     (hq : QOK M qcallOK env (fusedBlockFanM π₁ π₂ c ts all Γ.cur Γ.blk width₁ reserve₁ width₂
@@ -310,7 +310,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
   simp only [opsFree, Bool.and_eq_true] at hfree
   obtain ⟨⟨hcp, hcg⟩, hts_free⟩ := hfree
   /- §2. The data operators: `A = Z_c`, `B` the targets' product on the logical register. -/
-  set A : Density lw := wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix with hAdef
+  set A : Density lw := wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix with hAdef
   have hA_prod : product lw [(c.lkind, yc.val)] = A := by
     rw [hkc]; exact Fusion.product_port .z yc
   set B : Density lw := product lw tws with hBdef
@@ -318,7 +318,7 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
   have hAh : Aᴴ = A := Fusion.wireOp_pauliZ_herm yc
   have hAB : B * A = A * B :=
     (Fusion.offWire_product (fun v hv ↦ ⟨(htws v hv).2, hyct v hv⟩)
-      (FormalRV.BQCode.Pauli.Z).toMatrix).symm
+      (FormalRV.PPM.Pauli.Z).toMatrix).symm
   set CX : Density lw := Fusion.eigP A + Fusion.eigM A * B with hCX
   have hport_c : ∀ y : Fin lw, dc ≤ y.val → yc ≠ y := fun y hy h ↦ by
     have := congrArg Fin.val h; omega
@@ -363,9 +363,9 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
   obtain ⟨hPcV, -⟩ := E.logical _ [(c.lkind, yc.val)] Pc
     (by simp [groundWords, Env.target, hgc]) hPc
   obtain ⟨hPtV, -⟩ := E.logical _ tws Pt hgts hPt
-  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
+  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
-  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix :=
+  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix :=
     Fusion.product_port .x xw
   rw [Fusion.product_pair, hA_prod, hZx] at hPV₁
   rw [Fusion.product_cons, hXx, hoffB xw hxdc] at hPV₂
@@ -470,15 +470,15 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
   set R₀ := prepW lw (fun _ : Fin 1 ↦ xw) WireView.plusKet Rx with hR₀
   obtain ⟨y₁', hm₁⟩ := hmix₁ R₀ tr ty tsrc
   have h2 := fun a : Bool ↦ hmix₂
-    (projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a * R₀ *
-      projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a)
+    (projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a * R₀ *
+      projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a)
     (mergedRecords tr (env.recAt Γ.cur.fused₁.records) a π₁.rounds) y₁' tsrc
   choose y₂' hm₂ using h2
   set G2 : Bool → List (TState width) := fun a ↦ [false, true].map fun β ↦
-    (⟨encodeDensity E.V (projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β *
-        (projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a * R₀ *
-          projHalf (A * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) a) *
-        projHalf (B * wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix) β) ⊗ₖ zeroState,
+    (⟨encodeDensity E.V (projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β *
+        (projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a * R₀ *
+          projHalf (A * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) a) *
+        projHalf (B * wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix) β) ⊗ₖ zeroState,
       mergedRecords (mergedRecords tr (env.recAt Γ.cur.fused₁.records) a π₁.rounds)
         (env.recAt (Γ.cur.fused₂ π₁ reserve₁).records) β π₂.rounds, y₂' a, .idle, tsrc⟩ :
       TState width) with hG2
@@ -562,8 +562,8 @@ theorem simK_fusedCore_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length =
         [false, true].map fun e ↦ ({ v.config with records := (readoutRecords v.records
           (env.recAt ((Γ.cur.fused₃M π₁ π₂ reserve₁ reserve₂).readoutBand w).lo) w e) } :
           Config).with
-          (encoded E (projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e * ρ *
-            projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e)) := by
+          (encoded E (projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e * ρ *
+            projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e)) := by
     intro ρ v hv
     rw [readout_apply, hv]
     simp only [readout_encoded E (hM.logical_hermitian _ Pz hPz) hPzV]
@@ -744,11 +744,11 @@ theorem simK_fusedCore (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
         (∀ y ∈ ys, ∃ a ∈ ports, y.val = dc + env.eval a) ∧
         vevalBody (vLeafL N dc lw) vcall vctx v s = .ok S ∧ S.length = 8 * m ∧
         (∀ s' ∈ S, (ω.killSrcs ys).clean s'.quantum = (1 / (8 * m : ℂ)) •
-          ((Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws) *
+          ((Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) * product lw tws) *
             (ω.killSrcs ys).view Rx *
-            (Fusion.eigP (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) +
-              Fusion.eigM (wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
+            (Fusion.eigP (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) +
+              Fusion.eigM (wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix) * product lw tws)ᴴ)) ∧
         (∀ s' ∈ S, ∀ reg i, (∀ x ∈ recs, ¬ (reg = x.reg ∧ i = env.eval x.idx)) →
           s'.records reg i = s.records reg i))
     (hq : QOK M qcallOK env (fusedBlockM π₁ π₂ c ts Γ.cur Γ.blk width₁ reserve₁ width₂

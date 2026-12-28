@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 prog_env bvGadgets from "FormalRV/Audit/Beverland2022/Beverland2022.prog"

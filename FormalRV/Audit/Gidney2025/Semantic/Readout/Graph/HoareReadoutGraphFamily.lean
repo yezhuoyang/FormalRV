@@ -19,9 +19,9 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphFamily
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam.Ex1W
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.Ex1W
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb)
+open FormalRV.QParamSpec.Meaning (bandReadsProb)
 open FormalRV.QParamSpec.BasisRail (strideWires)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareReadoutContracts HoareXReadoutInstrument HoareXReadoutBranches

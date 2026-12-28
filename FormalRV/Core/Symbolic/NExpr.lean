@@ -37,7 +37,7 @@ form. See `docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §3.1 and §9.
   numerically. Append constructors, never insert: the rank is part of the canonical form.
 -/
 
-namespace FormalRV.Symbolic
+namespace FormalRV.Core.Symbolic
 
 /-- The one index language.  Constructor order is part of the canonical form (see the module
     header); append, never insert. -/
@@ -96,7 +96,7 @@ abbrev Env := String → Nat
     always took.  the default instance: `e.eval []` fixes the element type through it. -/
 abbrev VarEnv : Type := List (String × Nat)
 
-/-- Table environment — the shape `GExpr.ArrEnv` and `FormalRV.Symbolic.ArrEnv` both had. -/
+/-- Table environment — the shape `GExpr.ArrEnv` and `FormalRV.Core.Symbolic.ArrEnv` both had. -/
 abbrev ArrEnv := List (String × (Nat → Nat))
 
 /-- Bind one name in a function environment. -/
@@ -268,4 +268,4 @@ theorem tableMaximum_congr {t u : Nat → Nat} (h : ∀ k, t k = u k) :
   | 0 => rfl
   | n + 1 => by simp only [tableMaximum, tableMaximum_congr h n, h n]
 
-end FormalRV.Symbolic
+end FormalRV.Core.Symbolic

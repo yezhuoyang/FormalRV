@@ -12,7 +12,7 @@ steps.
 
 namespace FormalRV.Compile.PauliTrace
 
-open FormalRV.Framework.PauliSem FormalRV.PauliRotation SignedPauliMatrix
+open FormalRV.PPM.PauliSem FormalRV.PauliRotation SignedPauliMatrix
 open scoped BigOperators
 
 theorem trace_reindex {P Q : Type*} [Fintype P] [Fintype Q]
@@ -23,7 +23,7 @@ theorem trace_reindex {P Q : Type*} [Fintype P] [Fintype Q]
 private theorem local_trace (p : Pauli) :
     Matrix.trace (pauliBQ p).toMatrix = if p = .I then 2 else 0 := by
   cases p <;> simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two,
-    pauliBQ, FormalRV.BQCode.Pauli.toMatrix]
+    pauliBQ, FormalRV.PPM.Pauli.toMatrix]
   norm_num
 
 private theorem tensor_trace (n : Nat) (ps : List Pauli) (hp : ps.length = n) :

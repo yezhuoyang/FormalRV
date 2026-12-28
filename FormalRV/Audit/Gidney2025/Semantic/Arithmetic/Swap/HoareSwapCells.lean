@@ -19,8 +19,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.HoareSwapCells
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.QParam
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 open HoareSwapContracts
 open Gidney2025.HoareCascadeContract (Geometry)

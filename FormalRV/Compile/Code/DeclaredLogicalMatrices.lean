@@ -13,7 +13,7 @@ selected parent words.
 
 namespace FormalRV.Compile.DeclaredLogicalMatrices
 
-open FormalRV.QParamQEC.Syntax FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open FormalRV.QParamQEC.Syntax FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open CodeInterpretation SignedPauliMatrix
 
 theorem signed_anticommutes (n : Nat) (p q : PauliString)

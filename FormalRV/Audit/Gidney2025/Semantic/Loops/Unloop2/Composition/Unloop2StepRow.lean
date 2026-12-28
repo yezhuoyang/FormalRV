@@ -37,10 +37,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Unloop2StepRow
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
-open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer)
+open FormalRV.QParamSpec.Meaning (basisOf specTriple)
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
   (pureOf gateCom strideWires writeBits_stride_at writeBits_stride_off valN_var valN_toN
   writer_proj_support)
@@ -49,14 +49,15 @@ open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp Frames
   vCas vFwd vMFirst vRevSeg)
 open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)
-open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F Gate.applyNat
+open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F
   prepareConstRead_wt_at prepareMaskedConstRead_wt_at)
+open FormalRV.Arithmetic.Gate (applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2P addNoCarryComAt Frames_of_wellTyped
   MxLC_addConstNoCarryAt MxLC_condAddPNCAt)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps
 open FormalRV.Audit.Gidney2025.Loop2Arith
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ## §1 The ledger
 

@@ -18,7 +18,7 @@ controlled-X in projector form with its explicit global phase.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 variable {m : Type*} [Fintype m] [DecidableEq m]

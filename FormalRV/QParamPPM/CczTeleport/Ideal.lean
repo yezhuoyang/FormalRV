@@ -13,11 +13,11 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.QuarterRotEncapsulation (conjBy_smul)
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView FormalRV.QParamPPM.CczTeleport
-open FormalRV.Framework.EightTToCCZ (ω)
+open FormalRV.PPM.EightTToCCZ (ω)
 open FormalRV.PauliRotation (rotOf axisMat)
 open FormalRV.Descent
 open FormalRV.QParamPPM (RotSym PFactorS)
@@ -123,9 +123,9 @@ open FormalRV.QParamSpecPPM.PendingApproximation (idealRotations)
 open FormalRV.QParamPPM (cczRotsSym)
 
 /-- **The ideal semantics of the seven rotations is the template's `CCZ`.** -/
-theorem ccz_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (off : Nat)
-    (a b c : FormalRV.Shor.Program.GateLang.GExpr) (q r s : Fin dim)
+theorem ccz_ideal {dim : Nat} (env : FormalRV.QParam.GateLang.VarEnv)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) (off : Nat)
+    (a b c : FormalRV.QParam.GateLang.GExpr) (q r s : Fin dim)
     (hq : off + a.eval env aenv = q) (hr : off + b.eval env aenv = r)
     (hs : off + c.eval env aenv = s) (hqr : q ≠ r) (hqs : q ≠ s) (hrs : r ≠ s)
     (ρ : DensityMat dim) :
@@ -137,7 +137,7 @@ theorem ccz_ideal {dim : Nat} (env : FormalRV.Shor.Program.GateLang.VarEnv)
       tPhase7 • ccz3 (zW q) (zW r) (zW s) := by
     rw [← denote_cczRots hqr hqs hrs]
     simp only [cczRotsSym, List.map_cons, List.map_nil, RotSym.eval, FormalRV.QParamPPM.PReg.offset,
-      hq, hr, hs, FormalRV.Symbolic.NExpr.eval]
+      hq, hr, hs, FormalRV.Core.Symbolic.NExpr.eval]
     simp only [RotN.denoteSeq, RotN.denote, FormalRV.Descent.AngleDepth.RotN.theta]
     rw [FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nqr, nqs, nrs]),
       FormalRV.QParamSpecPPM.GateDictionary.axisMat_sort_distinct dim _ (by simp [nrs]),

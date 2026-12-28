@@ -18,16 +18,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePowerProductRelease
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-  (pprPre pprPost pprWordE ppWordN ppUpto testBit_ppWordN)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_pair)
+open FormalRV.Audit.SharedGadgets.SemanticProof (pprPre pprPost pprWordE ppWordN ppUpto
+  testBit_ppWordN)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_pair)
 open PPRelease (ppReleaseCom lamCZ relBandWidth wsum relW)
 open LookupPP (relAct FixesOn_relAct)
 open TransplantedLeafSpecs.Row
@@ -43,7 +44,7 @@ def inputWriter : Writer := pprPre.tensor freshRecords
 theorem word_value (F : Nat) (c : Ctx) (k a : Nat)
     (hk : c.lookupVar "k" = (k : ℂ)) (ha : c.lookupVar "a" = (a : ℂ)) :
     SExpr.evalF gDefsHere (F + 2) c pprWordE = (ppWordN a k : ℂ) := by
-  exact FormalRV.Audit.GidneyEkera2021.SemanticProof.pprWord_value gDefsHere rfl rfl F c k a hk ha
+  exact FormalRV.Audit.SharedGadgets.SemanticProof.pprWord_value gDefsHere rfl rfl F c k a hk ha
 
 def addressCells (k ab a : Nat) : List (Nat × Bool) :=
   (List.range k).map (fun j ↦ (ab + j, a.testBit j))
@@ -143,7 +144,7 @@ theorem release_cells (dim k ab pp cb a : Nat)
           first | exact hfa j hj | exact hga j hj
         · obtain ⟨j, hj, rfl⟩ := (zeroCells_mem ..).mp hp
           dsimp
-          apply FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_clears_pp_at_every_k
+          apply FormalRV.Audit.SharedGadgets.SemanticProof.relAct_clears_pp_at_every_k
             k ab pp a j hsep _ hj
           all_goals first | exact hfv | exact hfa | exact hgv | exact hga
 
@@ -219,8 +220,8 @@ theorem source_cells (F : Nat) (c : Ctx) (v : String → Nat)
     (v "cb") (2 ^ v "k" - v "k" - 1) (va _)
     (evalF_add_nat _ _ _ _ _ _ _ (va _) (width_value (F + 2) c _ (hv _)))
   change (_ ++ _ ++ _ = _) ∧ (_ ++ _ = _)
-  simp only [FormalRV.Audit.GidneyEkera2021.SemanticProof.pprAddrW,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.pprPPBand, freshRecords]
+  simp only [FormalRV.Audit.SharedGadgets.SemanticProof.pprAddrW,
+    FormalRV.Audit.SharedGadgets.SemanticProof.pprPPBand, freshRecords]
   rw [ha, hp, hp', hr, hz]
   exact ⟨rfl, rfl⟩
 

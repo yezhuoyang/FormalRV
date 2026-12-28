@@ -19,13 +19,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PlacedWords
 
-open FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder (maDefs)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_below)
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate shiftGate_wellTyped)
-open GEWordContract (ampCtx)
+open FormalRV.Audit.Shared.WordContract (ampCtx)
 
 /-- The placed word of a word map `e`: the wires below `off` keep `z`, the rest carry `e`. -/
 def placeW (off : Nat) (e : Nat → Nat) (z : Nat) : Nat := z % 2 ^ off + 2 ^ off * e (z / 2 ^ off)

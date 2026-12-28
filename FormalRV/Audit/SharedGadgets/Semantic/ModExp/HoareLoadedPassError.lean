@@ -15,16 +15,16 @@ premise.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPassError
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedPassError
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core FormalRV.Arithmetic
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPermutationOverlap
 open FormalRV.QParamSpec.BasisUniformSupport
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic (loadedAddAction)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic (loadedAddAction)
+open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
 
 /-- The exact source-window prefix sum, evaluated on the preserved surrounding
 assignment. In particular, the full source coset representative is retained. -/
@@ -167,7 +167,7 @@ theorem passResidue_eq_windows {α : Type*} (we wm N es src count : Nat)
   have hjk := Finset.mem_range.mp hj
   have hde : decodeReg (fun i ↦ es + i) we (bg a) = exponent a := by
     rw [FormalRV.Arithmetic.decodeReg_eq_mod_of_testBit _ _ _ _ (heb a), Nat.mod_eq_of_lt (he a)]
-  rw [hde, FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop.decoded_window_of_word
+  rw [hde, FormalRV.Audit.SharedGadgets.HoareLoadedLoop.decoded_window_of_word
     wm src j (sourceWord a) (bg a) (by
       intro i hi
       apply hsb a i
@@ -178,4 +178,4 @@ theorem passResidue_eq_windows {α : Type*} (we wm N es src count : Nat)
 #verify_clean pass_support_discrepancy
 #verify_clean passResidue_eq_windows
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedPassError
+end FormalRV.Audit.SharedGadgets.HoareLoadedPassError

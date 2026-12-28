@@ -14,9 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest forgetRest_cons)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec.Meaning (resetAt resetChain forgetRest forgetRest_cons)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_nil cellsProj_cons)
 open FormalRV.QParamSpec.CallFrame (satCells)
 open Matrix
@@ -39,7 +39,7 @@ theorem c_eval_cellsProj_conj_of_avoids {dim : Nat} {C : BaseCom dim}
           simp only [Matrix.mul_assoc]
       _ = BaseUCom.proj p.1 dim p.2 * c_eval C (cellsProj dim L * ρ * (cellsProj dim L)ᴴ) *
             (BaseUCom.proj p.1 dim p.2)ᴴ := by
-          rw [FormalRV.Framework.proj_eq_pad]
+          rw [FormalRV.Core.proj_eq_pad]
           exact c_eval_pad_conj_of_avoids hp _ _
       _ = BaseUCom.proj p.1 dim p.2 * (cellsProj dim L * c_eval C ρ * (cellsProj dim L)ᴴ) *
             (BaseUCom.proj p.1 dim p.2)ᴴ := by rw [ih hL]
@@ -54,11 +54,11 @@ theorem satCells_frame_of_avoids {dim : Nat} {C : BaseCom dim}
   rw [← c_eval_cellsProj_conj_of_avoids L h ρ, hρ]
 
 theorem ComAvoids.resetAt {dim : Nat} (w r : Nat) (hr : r ≠ w) :
-    ComAvoids w (resetAt dim r) :=
+    ComAvoids w (Meaning.resetAt dim r) :=
   ComAvoids.meas r hr (ComAvoids.embedU _ (Ne.symm hr)) ComAvoids.cskip
 
 theorem ComAvoids.resetChain {dim : Nat} (w : Nat) (rs : List Nat) (h : ∀ r ∈ rs, r ≠ w) :
-    ComAvoids w (resetChain dim rs) := by
+    ComAvoids w (Meaning.resetChain dim rs) := by
   induction rs with
   | nil => exact ComAvoids.cskip
   | cons r t ih =>

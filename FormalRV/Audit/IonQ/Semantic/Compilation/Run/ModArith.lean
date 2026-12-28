@@ -38,7 +38,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_iff carryAtB_congr_below)
-open GEWordContract (setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN)
 
 /-- A register written over the low `kap` bits of a number, the rest kept. -/
 theorem setRegN_low (z kap v : Nat) :

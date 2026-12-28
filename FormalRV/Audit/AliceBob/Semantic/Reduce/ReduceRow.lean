@@ -30,12 +30,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Reduce
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExE (comAsc elab_forRange_at toBaseCom_unrollAsc_lt)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets elab_call_lit_args)
 open FormalRV.Audit.Gidney2025.ConstAdders (gLoop2Step_lower)
@@ -95,7 +95,7 @@ theorem trip_lower (dim n cl modulus dlogBase cb F : Nat)
       = some (HoareLoop2StepCoherent.command dim n cl modulus dlogBase cb) := by
   rw [ab_g25_elab [] (F + 26) env _ (by
     intro x hx
-    simp [callNames, CxGenvCongr.resolved, isRev, dropRev] at hx
+    simp [callNames, FormalRV.QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx
     subst hx
     decide)]
   rw [elab_call_lit_args

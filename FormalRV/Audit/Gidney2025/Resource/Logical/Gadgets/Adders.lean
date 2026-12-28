@@ -29,11 +29,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 
 /-! ## §12 The popcount pair, the adder, and `gidneyModAddBack` — the eighth column
@@ -1160,7 +1160,7 @@ theorem cost_unrollAsc_sum_bdd (env : VarEnv) (aenv : ArrEnv) (n : Nat) (x : Nat
 theorem cost_call_forRange_sum_bdd {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     {name : String} {d : GadgetDef} (hfind : GadgetEnv.find gGadgets name = some d)
     (args : List GExpr) {mm : MapExpr} (hm : mm.isId = true)
-    (hrev : FormalRV.Shor.Program.GateLang.isRev name = false)
+    (hrev : FormalRV.QParam.GateLang.isRev name = false)
     {v : String} {lo hi : GExpr} {cell : Circ}
     (hbody : d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval eenv aenv))))
       = Circ.forRange v lo hi cell)

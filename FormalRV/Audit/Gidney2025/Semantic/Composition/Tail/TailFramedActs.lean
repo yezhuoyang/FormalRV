@@ -16,9 +16,10 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppWordN testBit_ppWordN)
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppWordN testBit_ppWordN)
 
 /-- the address word a label holds on `k` wires from `a` -/
 def addrWord (f : Nat → Bool) (a k : Nat) : Nat := bitWord (fun j ↦ f (a + j)) k

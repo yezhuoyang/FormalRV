@@ -20,7 +20,7 @@ Pauli cases of `PadActionGateEntry` are instances.
 
 set_option autoImplicit false
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 open Matrix
 
@@ -272,4 +272,4 @@ end Perm
 #verify_clean permOp_pad_ctrl
 #verify_clean permOp_proj
 
-end FormalRV.Framework
+end FormalRV.Core

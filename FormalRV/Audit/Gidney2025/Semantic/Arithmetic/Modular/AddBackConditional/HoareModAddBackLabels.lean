@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackLabels
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail
 open ModAddBackRow (flagW)
 open HoareModAddBackChain (wrap)

@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareArithmeticReference
 open scoped BigOperators Classical
-open FormalRV.Framework Matrix
+open FormalRV.Core Matrix
 open HoarePreparationModExp
 
 /-- the loop's action on one prepared label -/

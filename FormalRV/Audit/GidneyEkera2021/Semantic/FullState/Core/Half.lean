@@ -24,11 +24,12 @@ maps with the same fibres give the same trace (`trace_wordKet_congr`). A measuri
 output map is injective on its admitted words, and keeps a wire it does not record, keeps that
 wire's Born weight (`MargAction.bornWeight`). -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.GidneyEkera2021.WordContract
 
+open FormalRV.Audit.Shared.WordContract
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
@@ -218,7 +219,8 @@ theorem eq_of_clrN {R : List Nat} {a b : Nat} (hR : ∀ w ∈ R, a.testBit w = b
 open Classical in
 /-- a measuring row whose output map is injective on its admitted words, and keeps a wire
 `q` it does not record, keeps `q`'s Born weight on every state supported on those words -/
-theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.bornWeight {dim : Nat}
+    {C : BaseCom dim} {inp g : Nat → Nat}
     {R : List Nat} (hC : MargAction C inp R g) (hR : ∀ w ∈ R, w < dim) (adm : Nat → Prop)
     (hinp : ∀ x, x < 2 ^ dim → adm x → inp x = x)
     (hg : ∀ x, x < 2 ^ dim → adm x → g x < 2 ^ dim)
@@ -272,4 +274,4 @@ theorem MargAction.bornWeight {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
 #verify_clean trace_wordKet_congr
 #verify_clean c_eval_wordKet_of_pairs
 
-end GEWordContract
+end FormalRV.Audit.GidneyEkera2021.WordContract

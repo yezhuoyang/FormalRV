@@ -72,7 +72,7 @@ theorem generated_address (place : Fin n → Fin (n + k))
 
 /-- The generated permutation implements the actual ambient signed-Pauli interpretation. -/
 theorem addressed_matrix (place : Fin n → Fin (n + k))
-    (h : (generate place).isSome = true) (p : FormalRV.Framework.PauliSem.PauliString) :
+    (h : (generate place).isSome = true) (p : FormalRV.PPM.PauliSem.PauliString) :
     Matrix.reindex
       (SystemTensorPermutation.basisPerm ((generate place).get h).val)
       (SystemTensorPermutation.basisPerm ((generate place).get h).val)

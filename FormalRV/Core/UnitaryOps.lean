@@ -14,10 +14,10 @@ Nielsen–Chuang decomposition with a control-side phase), the control compiler 
 `controlled_R`, `CNOT` to `CCX`), and the freshness predicate `is_fresh` with its `fresh_*` lemmas.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 namespace BaseUCom
-open BaseUnitary
+open FormalRV.Core.BaseUnitary
 
 /-! ## Inversion (translation of `Fixpoint invert` from UnitaryOps.v lines 17-23)
 
@@ -1286,4 +1286,4 @@ theorem niter_seven_H_eq_H {dim : Nat} (q : Nat) (hq : q < dim) :
   niter_succ_of_eq_ID q hq (H q) 6 (niter_six_H_eq_ID q hq)
 
 end BaseUCom
-end FormalRV.Framework
+end FormalRV.Core

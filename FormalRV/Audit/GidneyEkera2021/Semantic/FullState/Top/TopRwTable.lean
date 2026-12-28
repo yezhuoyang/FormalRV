@@ -24,15 +24,16 @@ set_option autoImplicit false
 `vwWeight`, the virtual word's weights. The factor defines are unchanged, read through the
 agreement of the two tables on them. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
-  factorS_value StraddleDefs)
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_value
+  StraddleDefs)
 
-open GEFullStatePilot (newDefs new_bit_lookup)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs new_bit_lookup)
 /-! ### Unchanged defines read by the top row -/
 
 /-- the full-state and the resource readings of the one source are one table -/
@@ -106,7 +107,7 @@ theorem srcWin_value (F : Nat) (c : Ctx) (args : List SExpr) (bits G L W k y : N
   change SExpr.evalF newDefs (F + 4) c' srcWinBody = _
   unfold srcWinBody
   rw [valN_sum newDefs (F + 4) c' "i" _ _ W (fun i ↦
-      if k * W + i < vwWidthN ((bits + G - 1) / G) G L then
+      if k * W + i < Shared.Runway.vwWidthN ((bits + G - 1) / G) G L then
         bitN y i * 2 ^ (vwWeightN ((bits + G - 1) / G) G L (k * W + i)) else 0)
     (valN_var _ _ _ _ _ rfl) ?_, foldl_range_add_eq_sum]
   · rfl
@@ -193,7 +194,7 @@ theorem tableRw_value (F : Nat) (c : Ctx) (args : List SExpr)
     exact valN_sub _ _ _ _ _ _ _ (hv _ _ "N" N rfl) hi
       (Nat.le_of_lt (factorS_lt _ _ _ _ _ _ _ _ hN))
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.srcWin_value
-#verify_clean GERunway.tableRw_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.srcWin_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.tableRw_value

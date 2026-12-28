@@ -10,9 +10,9 @@ exponent expression `E`, in any define table, and proves its value `ampE_value`.
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 
 /-- the amplitude `α(z) * (1/sqrt(2^E))` for an exponent expression `E` -/
 def ampE (E : SExpr) : SExpr :=
@@ -42,4 +42,4 @@ theorem ampE_value (de : DefEnv) (Fu : Nat) (cc : Ctx) (E : SExpr) (m zv : Nat)
     simp only [SExpr.evalF]
   rw [ampE, evalF_mul_any, hamp, valN_toN (valN_var _ _ _ _ _ hz), hA]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

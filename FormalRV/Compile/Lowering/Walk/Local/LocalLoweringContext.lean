@@ -35,7 +35,7 @@ def update (cfg : Config) (env : Environment) (state : State) (op : Op) (cursor 
   | .frame _ | .conditional _ _ | .rotation _ => cursor
 
 theorem Invariant.next (valid : Invariant cfg env ctx state cursor) (op : Op) :
-    Invariant cfg env ctx (next cfg state op) (update cfg env state op cursor) := by
+    Invariant cfg env ctx (LocalLowering.next cfg state op) (update cfg env state op cursor) := by
   cases op with
   | frame factors | conditional band factors => exact valid
   | rotation spec =>
@@ -72,14 +72,14 @@ theorem Invariant.next (valid : Invariant cfg env ctx state cursor) (op : Op) :
         exact (valid.recordFloor pair hp).trans (Nat.le_add_right _ _)
 
 theorem Invariant.index (valid : Invariant cfg env ctx state cursor)
-    (source : FormalRV.Shor.Program.GateLang.GExpr) (target : FormalRV.QEC.Parametric.IdxExpr)
+    (source : FormalRV.QParam.GateLang.GExpr) (target : FormalRV.QEC.Parametric.IdxExpr)
     (accepted : SourceIndex.lower source = some target) : ctx.index source = env.eval target :=
   valid.bindings.scope.index env ctx cursor cfg.base state.bindings.ports source target accepted
 
 theorem Invariant.factors (valid : Invariant cfg env ctx state cursor)
     (positive : 0 < cfg.code.k) (source : List PFactorS)
     (target : FormalRV.QParamQEC.Syntax.LTarget)
-    (accepted : factors cfg state source = .ok target) :
+    (accepted : LocalLowering.factors cfg state source = .ok target) :
     ExecutionMatch.groundSource cfg.code cursor.addressing ctx source =
       some (TranslationValidation.groundTarget env target) := by
   apply valid.bindings.factors env ctx cfg.base state.bindings cursor cfg.code positive

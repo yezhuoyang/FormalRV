@@ -18,10 +18,10 @@ the carry register in general, and exhaustive `decide` tests such as `patched_n2
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## `Gate.applyNat` bridge for the Gidney faithful bit-step family
 

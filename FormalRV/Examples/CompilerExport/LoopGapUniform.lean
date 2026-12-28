@@ -90,7 +90,7 @@ theorem source_shape (n : Nat) : expanded n =
   intro i hi
   by_cases h : i = 0 <;>
     simp [sourceCtx, species, h, CheckedExecution.sourceContext, environment,
-      FormalRV.Shor.Program.GateLang.GPred.eval,
+      FormalRV.QParam.GateLang.GPred.eval,
       nexpr_eval]
 
 theorem loop_spine (n : Nat) :

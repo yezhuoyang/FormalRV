@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM
@@ -90,7 +90,7 @@ theorem ok_unloop3 : GadgetOK Q D ae "gUnloop3" := by
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval, GPred.eval, paritySel, parBodyOK,
     FormalRV.Descent.Passes.srcL, FormalRV.Descent.Passes.srcI, FormalRV.Descent.Passes.parLeaf,
     FormalRV.Descent.Passes.leafFree, FormalRV.Descent.Passes.leafWires,
-    FormalRV.Symbolic.NExpr.freeVars]
+    FormalRV.Core.Symbolic.NExpr.freeVars]
   obl'
   all_goals (callk; obl')
 

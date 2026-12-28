@@ -12,11 +12,11 @@ product, rung and stage matrices are isometries (`ascMat_isometry`, `rungMat_iso
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTIsometry
+namespace FormalRV.Audit.SharedGadgets.HoareIQFTIsometry
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Examples.Lookup.SegCohGeneric
 
 /-- Composition for the existing source matrix fold. -/
@@ -63,4 +63,4 @@ theorem giqftMat_isometry (dim we EW mults nA : Nat)
 #verify_clean stageMat_isometry
 #verify_clean giqftMat_isometry
 
-end FormalRV.Audit.GidneyEkera2021.HoareIQFTIsometry
+end FormalRV.Audit.SharedGadgets.HoareIQFTIsometry

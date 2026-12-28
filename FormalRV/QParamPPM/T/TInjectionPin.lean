@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TInjectionPin
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.ContextualAllocation
 
 /-- Keep the allocator's exact association of successive symbolic increments. -/

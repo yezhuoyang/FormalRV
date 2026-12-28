@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryLabels
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Arithmetic
 open FormalRV.Audit.Shared.ConstCarry (update_at)

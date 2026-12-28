@@ -35,7 +35,7 @@ namespace FormalRV.QParamQEC
 open FormalRV.QEC.Parametric
 
 open FormalRV.QParamQEC.File (ltI eqI notI)
-open FormalRV.Shor.Program.GateLang (GExpr GPred)
+open FormalRV.QParam.GateLang (GExpr GPred)
 
 /-- Report an unsupported constructor and its offending expression. -/
 def refuse (ctor reason offender : String) : Except String IdxExpr :=

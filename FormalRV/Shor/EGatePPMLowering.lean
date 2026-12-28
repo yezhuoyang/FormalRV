@@ -29,9 +29,9 @@ namespace FormalRV.PauliRotation.EGateLowering
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Shor.MeasUncompute (EGate mzList)
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. The lowering. -/

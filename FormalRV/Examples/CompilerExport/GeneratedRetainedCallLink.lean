@@ -9,7 +9,7 @@ replay derivation is supplied by the example. -/
 namespace FormalRV.CompilerExportTests.GeneratedRetainedCallLink
 
 open FormalRV.Compile FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (idxVar)
+open FormalRV.QParam.GateLang (idxVar)
 open CallReturnFixture (source target)
 open CallReturnCorrect (env context before)
 open GeneratedCallEntry (cfg offset args)

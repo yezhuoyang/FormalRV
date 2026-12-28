@@ -19,7 +19,7 @@ products the exponent word selects.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogAdmission
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq gApproxReq gPrimesReq pAt_app_value)
 open HoareDlogValues HoareDlogAfter HoareDlogBounds HoareDlogTelescoping

@@ -28,14 +28,14 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Unloop2RowCorrect
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
-open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
+open FormalRV.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gGadgets)

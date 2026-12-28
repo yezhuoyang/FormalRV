@@ -12,12 +12,12 @@ This module pins the runway-encoding defines of the source as the parser reads t
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.SharedGadgets.WordContract
 
-open GEFullStatePilot (newDefs)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs)
 /-! ### The define bodies, as the parser reads them -/
 
 def rwDigitBody : SExpr :=
@@ -60,12 +60,13 @@ theorem new_rwPiece_lookup : newDefs.find? (fun p => p.1 == "rwPiece") =
 theorem new_rwEnc_lookup : newDefs.find? (fun p => p.1 == "rwEnc") =
     some ("rwEnc", { params := ["bits", "gSep", "cm", "g", "cc"], body := rwEncBody }) := rfl
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.Shared.WordContract
 
 theorem rwDigit_value (de : DefEnv)
     (hl : de.find? (fun p => p.1 == "rwDigit") =
@@ -136,13 +137,14 @@ theorem rwUpper_value (de : DefEnv)
       (Nat.two_pow_pos _))
     (evalF_mul_nat _ _ _ _ _ _ _ (v _ _ rfl _) (v _ _ rfl _)), Nat.shiftRight_eq_div_pow]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (gePieceCountBody geCeilDivBody)
+open FormalRV.Audit.Shared.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (gePieceCountBody geCeilDivBody)
 
 theorem rwPiece_value (de : DefEnv)
     (hl : de.find? (fun p => p.1 == "rwPiece") =
@@ -235,4 +237,4 @@ theorem rwEnc_value (de : DefEnv)
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lp)
       (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ lG) (valN_var _ _ _ _ _ lc))))
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

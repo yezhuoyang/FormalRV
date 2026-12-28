@@ -25,9 +25,10 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
+open FormalRV.Audit.GidneyEkera2021
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.Audit.Shared.Semiclassical (qpePhi qpeRegs QPELayout qpe_bound_compl)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
@@ -45,10 +46,11 @@ theorem bv_source_success_of_family {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE
     (hD : 2 * (d + 2 ^ m + 1) = p + q)
     (hg : g.Coprime N) (hInv : g * gInv % N = 1 % N)
     (hcap : N ≤ 2 ^ (1 * bits))
-    (hcover : GERunway.vwWidthN 1 bits (bits + cm) ≤ nW * wM)
+    (hcover : FormalRV.Audit.Shared.Runway.vwWidthN 1 bits (bits + cm) ≤ nW * wM)
     (hT : ∀ k < nM, ∀ pass < 2, ∀ j < nW, ∀ a < 2 ^ (wE + wM),
       T (((2 * k + pass) * nW + j) * tSize + a) =
-        GERunway.tableRwN 1 N g gInv wE wM bits (bits + cm) (ℓ + m) ((ℓ + m) + ℓ) k pass j a)
+        SharedGadgets.Runway.tableRwN 1 N g gInv wE wM bits (bits + cm) (ℓ + m) ((ℓ + m) + ℓ) k pass
+          j a)
     (hℓ : 0 < ℓ) (hexp : (ℓ + m) + ℓ ≤ nM * wE) (hsum : d < 2 ^ m)
     (hguard : ∀ t : Nat, t < 2 ^ (ℓ + m) + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1)
     (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀) (hr : r₀ ≤ 2 ^ m)
@@ -60,7 +62,7 @@ theorem bv_source_success_of_family {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE
           (1 * cm) (ℓ + m) (ℓ + m + ℓ) r *
         (qpePhi dim K p1 p2 (1 * (bits + cm)) xw wE R0 (ℓ + m + ℓ)
           (qpeRegs T 1 bits (bits + cm) cm N wE wM nW tSize nM) (1 * cm) (ℓ + m) (ℓ + m + ℓ) r)ᴴ) :
-    GERunway.rwComplBound (ehTail ℓ m A r₀) (2 * nM * (1 * nW + 1 + 1)) cm ≤
+    Runway.rwComplBound (ehTail ℓ m A r₀) (2 * nM * (1 * nW + 1 + 1)) cm ≤
       ∑ w ∈ Finset.range (2 ^ (ℓ + m + ℓ)),
         if Recoverable ℓ m d A r₀ (bitWord (Nat.testBit w) (ℓ + m))
             (bitWord (fun j ↦ Nat.testBit w ((ℓ + m) + j)) ℓ)
@@ -73,7 +75,7 @@ theorem bv_source_success_of_family {dim : Nat} (T : Nat → Nat) {K p1 p2 xw wE
 /-- **The number at the assumed point**: `ℓ = m = 1024` (`nA = 2048`, `ehL = 1024`), `cm = 44`,
 `numMults = 615`, `numWinMul = 419`, cutoffs `A = 2^1031` and `r₀ = 2^1017`. -/
 theorem bound_at_assumed :
-    (9958 / 10000 : ℝ) ≤ GERunway.rwComplBound (ehTail 1024 1024 (2 ^ 1031) (2 ^ 1017))
+    (9958 / 10000 : ℝ) ≤ Runway.rwComplBound (ehTail 1024 1024 (2 ^ 1031) (2 ^ 1017))
       (2 * 615 * (1 * 419 + 1 + 1)) 44 := by
   have ht : ehTail 1024 1024 (2 ^ 1031) (2 ^ 1017) ≤ 4144 / 1000000 := by
     simp only [ehTail]
@@ -86,7 +88,7 @@ theorem bound_at_assumed :
   have h10 := Real.sqrt_nonneg (ehTail 1024 1024 (2 ^ 1031) (2 ^ 1017))
   have h20 := Real.sqrt_nonneg (2 * (((2 * 615 * (1 * 419 + 1 + 1) : ℕ) : ℝ) / (2 : ℝ) ^ 44))
   have hs := pow_le_pow_left₀ (add_nonneg h10 h20) (add_le_add h1 h2) 2
-  unfold GERunway.rwComplBound
+  unfold FormalRV.Audit.GidneyEkera2021.Runway.rwComplBound
   linarith [show ((6438 / 100000 + 25 / 100000 : ℝ)) ^ 2 ≤ 1 - 9958 / 10000 by norm_num]
 
 #verify_clean bv_source_success_of_family

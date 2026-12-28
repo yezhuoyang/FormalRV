@@ -13,18 +13,18 @@ This module defines the source's inline workspace and record strides of one mult
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPass
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedPass
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf bandOf_append)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff)
-open HoareLoadedArithmetic HoareLoadedLoop
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff)
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic FormalRV.Audit.SharedGadgets.HoareLoadedLoop
 
 /-- The source's inline workspace and record strides, shared by its loop invariant. -/
 abbrev zoneSpan (we wm : Nat) :=
@@ -34,4 +34,4 @@ abbrev recordSpan (we wm W : Nat) :=
   (2 ^ (we + wm) - 1) + (W + (2 ^ ((we + wm) / 2) - (we + wm) / 2 - 1) +
     (2 ^ ((we + wm) - (we + wm) / 2) - ((we + wm) - (we + wm) / 2) - 1))
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedPass
+end FormalRV.Audit.SharedGadgets.HoareLoadedPass

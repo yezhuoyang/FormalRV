@@ -19,13 +19,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.Shared
 open scoped ComplexOrder BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets jcProgram jcDefs jcTop)
-open GEWordContract (word)
+open FormalRV.Audit.Shared.WordContract (word)
 open FormalRV.Audit.Shared.Semiclassical
   (qpeW qpeRecs qpeRecs_mem qpePhi qpePos qpeRegs QPELayout qpe_bound_compl)
 open Matrix
@@ -52,7 +53,7 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
     ∃ B : BaseCom (v "dim"),
       (elabAt jcGadgets aenv (fuel + f0 + 13) env jcProgram).toBaseCom aenv (v "dim") venv 0 =
         some B ∧
-      GERunway.rwComplBound (ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0"))
+      Runway.rwComplBound (ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0"))
           (2 * v "numMults" * (v "numWinMul" + 2)) (v "cm") ≤
         jcRunEvent F c (v "dim") B := by
   have R := jc_req_of_requires F c v T hv hT hreq
@@ -115,11 +116,11 @@ theorem jc_recoverable_compl (F fuel f0 : Nat) (env venv : VarEnv) (aenv : ArrEn
   -- the bound
   obtain ⟨p, q, hpp, hqq, hpq, hNpq, hD⟩ := R.factors
   have hcop : (v "g").Coprime (v "N") := Nat.coprime_of_mul_modEq_one (v "gInv") R.ginv
-  have hcover : GERunway.vwWidthN 1 (v "bits") (v "jL") ≤ v "numWinMul" * v "wMul" := by
+  have hcover : Runway.vwWidthN 1 (v "bits") (v "jL") ≤ v "numWinMul" * v "wMul" := by
     have h1 := Nat.div_add_mod (v "jL" + v "wMul" - 1) (v "wMul")
     have h2 := Nat.mod_lt (v "jL" + v "wMul" - 1) (show 0 < v "wMul" by omega)
     rw [← R.nWc, Nat.mul_comm] at h1
-    simp only [GERunway.vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add]
+    simp only [FormalRV.Audit.Shared.Runway.vwWidthN, Nat.sub_self, Nat.zero_mul, Nat.zero_add]
     omega
   have LY' : QPELayout (v "aBase") (v "bBase") (1 * v "jL") (v "expWire") (v "wExp")
       (jcRb v + v "readBase") (v "ehL" + v "ehM" + v "ehL") := by
@@ -165,16 +166,16 @@ theorem jc_recoverable_compl_full (F fuel : Nat) (env venv : VarEnv) (aenv : Arr
     (hrecord : ∃ width, jcTop.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcDefs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcDefs (F + 6) c jcTop.requires) :
     ∃ B : BaseCom (v "dim"),
       (elabAt jcGadgets aenv (fuel + (40 + 184) + 13) env jcProgram).toBaseCom aenv
       (v "dim") venv 0 = some B ∧
-      GERunway.rwComplBound (ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0"))
+      Runway.rwComplBound (ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0"))
           (2 * v "numMults" * (v "numWinMul" + 2)) (v "cm") ≤
         jcRunEvent F c (v "dim") B := by
   obtain ⟨k1, k2⟩ := jc_tables_of_requires F c v KC KCbar hv hKC hKCb hreq

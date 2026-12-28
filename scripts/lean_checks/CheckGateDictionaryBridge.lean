@@ -19,8 +19,8 @@ Run: lake env lean --run scripts/lean_checks/CheckGateDictionaryBridge.lean
 import FormalRV.Descent.CoherentPPM
 import FormalRV.PauliRotation.Compiler.GateBridge
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
-open FormalRV.PauliRotation FormalRV.Framework
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.PauliRotation FormalRV.Core
 
 abbrev RN := FormalRV.Descent.AngleDepth.RotN
 

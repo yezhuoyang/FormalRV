@@ -23,7 +23,7 @@ structure Certificate (source : SourceFile) (target : File) (environment : Envir
     (loopBudget callFuel syntaxBudget : Nat) where
   structural : DynamicFileStructure.Certificate source target environment width place inventory
     loopBudget callFuel syntaxBudget
-  declared : FormalRV.Shor.Program.GateLang.GExpr
+  declared : FormalRV.QParam.GateLang.GExpr
   declared_eq : source.progQubits = some declared
   inputBounds : environment.dataOffset + declared.eval environment.vars environment.arrays ≤
     dataCapacity

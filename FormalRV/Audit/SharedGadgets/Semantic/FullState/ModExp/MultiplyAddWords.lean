@@ -24,14 +24,14 @@ Window `k` of the source register addresses entry `k` of the pass's table; each
 `gLaRwAtLoaded` row adds that entry into the target register (one runway piece of `bits` bits,
 since `gSep = pieceLen = bits`). -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (passSumN)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (passSumN)
 
 section MAWords
 
@@ -340,4 +340,4 @@ theorem ma_chainV (G : MALay dim W bits pb wb tg sr az eb ew nW wE wM ctrl cb)
 
 end MAWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Audit.Gidney2025
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open OnePrimeFramed (conj holds_conj)
@@ -25,7 +25,7 @@ open HoareDlogValues (dAtN dwAtP_app_value)
 open HoareLoop1Lookup (delta lookup1_app_value)
 open AnfFold (anfFuel anfFoldN lookupVal_value_at)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 
 /-- `lookupVal(w1, D, T, addr)` at a fuel above its fold's -/
 theorem lookupVal_at (FL : Nat) (cc : Ctx) (tanf : Nat → Nat)

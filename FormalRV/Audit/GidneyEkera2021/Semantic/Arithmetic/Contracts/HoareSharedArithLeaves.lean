@@ -26,13 +26,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.Framework.Boolean (majority)
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
+open FormalRV.Core.Boolean (majority)
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets)
 
@@ -45,8 +45,9 @@ def mReq : SProp' :=
         (.and (.cmp .lt (.var "a") (.var "dim"))
           (.and (.cmp .lt (.var "b") (.var "dim")) (.cmp .lt (.var "cin") (.var "dim"))))))
 
-theorem MCtx.amps {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (g : ℕ → ℂ) :
-    MCtx { c with amps := ("α", g) :: c.amps } dim a b cin :=
+theorem _root_.FormalRV.Audit.SharedGadgets.SharedArithLeaves.MCtx.amps {c : Ctx}
+    {dim a b cin : Nat} (h : SharedGadgets.SharedArithLeaves.MCtx c dim a b cin) (g : ℕ → ℂ) :
+    SharedGadgets.SharedArithLeaves.MCtx { c with amps := ("α", g) :: c.amps } dim a b cin :=
   ⟨h.dim, h.a, h.b, h.cin⟩
 
 /-- the rows' geometry: three distinct wires below `dim` -/

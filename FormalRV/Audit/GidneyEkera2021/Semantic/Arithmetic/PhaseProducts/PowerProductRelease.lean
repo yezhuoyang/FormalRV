@@ -54,22 +54,21 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open FormalRV.QParamSpec
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (pprBody)
-open FormalRV.Audit.Gidney2025.PPRelease
-  (ppRelBody relCellCirc relInnerCirc relOuterCirc relUndoCirc
-   ancE slotE czCtlE czTgtE
-   relInnerCell relInnerBlk relMeasPhase relUndo ppReleaseCom
-   wsum relW lamCZ slot_spelling toBaseCom_unrollAsc_lt
-   MxLC_ppRelease relBandWidth actFold relInnerAct relUndoAll relUndoAct)
+open FormalRV.Audit.SharedGadgets.PPRelease (ppRelBody relCellCirc relInnerCirc relOuterCirc
+  relUndoCirc ancE slotE czCtlE czTgtE relInnerCell relInnerBlk relMeasPhase relUndo ppReleaseCom
+  wsum relW lamCZ slot_spelling toBaseCom_unrollAsc_lt MxLC_ppRelease relBandWidth relInnerAct
+  relUndoAll relUndoAct)
+open FormalRV.Audit.Shared.PPRelease (actFold)
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_CX toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
 open FormalRV.QParamSpec.BasisCZ (toBaseCom_cz)
@@ -88,9 +87,8 @@ open FormalRV.QParamSpec.BasisRail (pureOf)
 open FormalRV.QParamSpec.BasisRail
   (valN_var valN_pow valN_sub valN_toN valN_sum writer_proj_support writerCells strideWires
   wires_range_q writeBits_stride_at writeBits_stride_off)
-open FormalRV.Audit.Gidney2025.LookupPP
-  (relAct FixesOn_relAct relAct_clears_pp update_read_eq writerCells_rangeAt_mem
-  writerCells_rangeConst_mem notMem_strideWires)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct relAct_clears_pp update_read_eq
+  writerCells_rangeAt_mem writerCells_rangeConst_mem notMem_strideWires)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 
@@ -108,4 +106,4 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.pprBody_eq_ppRelBody
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_word_value
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_clears_pp_at_every_k
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.relAct_clears_pp_at_every_k

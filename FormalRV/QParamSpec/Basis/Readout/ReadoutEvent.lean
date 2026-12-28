@@ -33,9 +33,8 @@ end FormalRV.QParamSpec.Hoare
 namespace FormalRV.QParamSpec.BasisReadoutEvent
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisBandProj
 open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord)
 

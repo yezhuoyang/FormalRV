@@ -15,14 +15,14 @@ and is well typed (`majGate_wellTyped`). No program is read.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.CainXu2026.RelocMajRow
+namespace FormalRV.Audit.SharedGadgets.RelocMajRow
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.Audit.CainXu2026.RelocWords
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
+open FormalRV.Audit.SharedGadgets.RelocWords
 
 /-! ## §0 Bands and writers -/
 
@@ -144,4 +144,4 @@ theorem testBit_bitN_zero (y : Nat) : Nat.testBit (bitN y 0) 0 = Nat.testBit y 0
   unfold bitN
   cases h : Nat.testBit y 0 <;> simp
 
-end FormalRV.Audit.CainXu2026.RelocMajRow
+end FormalRV.Audit.SharedGadgets.RelocMajRow

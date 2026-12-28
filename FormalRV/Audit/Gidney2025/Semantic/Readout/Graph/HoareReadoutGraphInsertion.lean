@@ -17,7 +17,7 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphInsertion
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.QParam.Ex1W
+open FormalRV.Core FormalRV.QParam.Ex1W
 
 theorem testBit_add_pow (a k : Nat) (h : a.testBit k = false) (j : Nat) :
     (a + 2 ^ k).testBit j = if j = k then true else a.testBit j := by

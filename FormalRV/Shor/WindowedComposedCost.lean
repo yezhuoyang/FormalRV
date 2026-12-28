@@ -19,7 +19,7 @@ and at RSA-2048 the per-lookup costs are `5119` and `5206` over `503,808` lookup
 namespace FormalRV.Shor.WindowedComposedCost
 
 open FormalRV.Shor.WindowedCostModel
-open FormalRV.Framework FormalRV.Shor.MeasUncompute
+open FormalRV.Core FormalRV.Shor.MeasUncompute
 open scoped Classical
 
 /-- The per-lookup-addition Toffoli cost actually realised by `babbushLookupAdd`, as `ℚ`,

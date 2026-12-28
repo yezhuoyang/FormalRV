@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordJointSelection
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadoutEvent (bandProj_eq_diagonal)
 
 theorem projectors_commute (dim : Nat) (ws vs : List Nat) (a b : Nat → Bool)

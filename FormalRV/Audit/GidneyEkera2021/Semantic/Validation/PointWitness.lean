@@ -9,7 +9,7 @@ import FormalRV.Shor.Witness.Context
 
 A point of GE2021's runway source is a list of its parameters. At any list `ps`:
 
-* `numericOK ps`: every clause of the decoded `requires` (`GERunway.RwTopReq`) that is arithmetic on
+* `numericOK ps`: every clause of the decoded `requires` (`Runway.RwTopReq`) that is arithmetic on
   the numbers, and the three bounds `rw_requires_of_req` reads besides, as one decidable test
   (the kernel decides it at a point);
 * `req_of`, `requires_holds_of`: when the test passes and the modulus, the generator and the
@@ -17,7 +17,7 @@ A point of GE2021's runway source is a list of its parameters. At any list `ps`:
   the parsed top `requires` holds in the witness context `ctxOf ps`, whose two tables are the
   decoders of `FormalRV.Shor.Witness.Tables` at the list: the table and phase clauses hold for every
   index at once, and no entry is computed;
-* `source_row_of`: there GE2021's source row holds (`GERunway.rw_top_semantic`): the parsed
+* `source_row_of`: there GE2021's source row holds (`Runway.rw_top_semantic`): the parsed
   program lowers, in the list's environments, to a command that meets the parsed `assumes`,
   `ensures` and `outcomes` (the recoverable event with probability at least
   `1 − ehTail − 2^{−ehB}`), the records at `ctrl + 1`;
@@ -33,11 +33,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.PointWitness
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Audit.GidneyEkera2021
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail (bitN)
-open GERunway (RwTopReq rwP rw_requires_of_req tableRwN vwWidthN)
-open GEFullStatePilot (newDefs newTop)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.Runway (RwTopReq rwP tableRwN)
+open FormalRV.Audit.GidneyEkera2021.Runway (rw_requires_of_req)
+open FormalRV.Audit.Shared.Runway (vwWidthN)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 open FormalRV.Shor.Witness (decodeTable decodePhase decodeTable_clause decodePhase_clause mod_lt_pow
   paramOf witnessCtx witnessCtx_var)
 
@@ -54,7 +57,7 @@ def TOf : Nat → Nat := decodeTable (paramOf ps "numWinMul") (paramOf ps "tSize
 
 /-- the packed phase word the phase clause reads -/
 def phaseOf (b i lo : Nat) : Nat :=
-  HoarePhaseTablePacking.phaseWordN ((paramOf ps "wExp" + paramOf ps "wMul") / 2)
+  SharedGadgets.HoarePhaseTablePacking.phaseWordN ((paramOf ps "wExp" + paramOf ps "wMul") / 2)
     ((paramOf ps "wExp" + paramOf ps "wMul") - (paramOf ps "wExp" + paramOf ps "wMul") / 2)
     (fun a ↦ bitN (TOf ps (b * paramOf ps "tSize" + a)) i) lo
 
@@ -153,21 +156,21 @@ theorem requires_holds_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
 noncomputable def ctxROf : Ctx := { ctxOf ps with rbase := paramOf ps "ctrl" + 1 }
 
 /-- the program's scalar environment at the list -/
-def envOf : FormalRV.Shor.Program.GateLang.VarEnv := ps
+def envOf : FormalRV.QParam.GateLang.VarEnv := ps
 
 /-- the program's arrays at the list: the two tables -/
-def aenvOf : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", TOf ps), ("Tbar", tbOf ps)]
+def aenvOf : FormalRV.QParam.GateLang.ArrEnv := [("T", TOf ps), ("Tbar", tbOf ps)]
 
 /-- **GE2021's source row at a list that checks**: the parsed program lowers to a command that
 meets the parsed `assumes`/`ensures` and reads a recoverable outcome with probability at least
-`1 − ehTail − 2^{−ehB}` (`GERunway.rw_top_semantic`, the records at `ctrl + 1`). -/
+`1 − ehTail − 2^{−ehB}` (`Runway.rw_top_semantic`, the records at `ctrl + 1`). -/
 theorem source_row_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
     (hnA : paramOf ps "nA" = nA) (hehD : paramOf ps "ehD" = ehD) (hehL : paramOf ps "ehL" = ehL)
     (hehM : paramOf ps "ehM" = ehM) (h : numericOK ps = true) (F fuel : Nat) :
-    ∃ B : FormalRV.Framework.BaseCom (paramOf ps "dim"),
+    ∃ B : FormalRV.Core.BaseCom (paramOf ps "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets (aenvOf ps)
           (fuel + 6 * (paramOf ps "wExp" + paramOf ps "wMul") + 50) (envOf ps)
-          GEFullStatePilot.newProg).toBaseCom (aenvOf ps) (paramOf ps "dim") [] 0 = some B ∧
+          FullState.newProg).toBaseCom (aenvOf ps) (paramOf ps "dim") [] 0 = some B ∧
       FormalRV.QParamSpec.Hoare.SemanticAt newTop newDefs (F + 6) (ctxROf ps) (paramOf ps "dim")
         B := by
   have h' := h
@@ -178,7 +181,7 @@ theorem source_row_of (hN : paramOf ps "N" = N) (hg : paramOf ps "g" = g)
     rw_requires_of_req F (ctxROf ps) (paramOf ps) (TOf ps) (tbOf ps)
       (witnessCtx_var ps (arrsOf ps)) (fun _ ↦ rfl) (fun _ ↦ rfl)
       (req_of ps hN hg hnA hehD hehL hehM h) gi0 giN NW
-  refine GERunway.rw_top_semantic F fuel (envOf ps) [] (aenvOf ps) (ctxROf ps) (paramOf ps)
+  refine Runway.rw_top_semantic F fuel (envOf ps) [] (aenvOf ps) (ctxROf ps) (paramOf ps)
     (TOf ps) (tbOf ps) (witnessCtx_var ps (arrsOf ps)) (fun _ _ ↦ rfl)
     ⟨.add (.var "ctrl") (.lit 1), rfl, ?_⟩ (fun _ ↦ rfl) rfl (fun _ ↦ rfl) (fun _ ↦ rfl) hreq
   show paramOf ps "ctrl" + 1 =

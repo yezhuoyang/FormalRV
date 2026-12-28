@@ -20,9 +20,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepContracts
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.SeqBasisWriter
 open ResourceProof (gGadgets gDefs)

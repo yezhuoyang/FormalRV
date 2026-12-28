@@ -16,7 +16,7 @@ certificate.
 
 namespace FormalRV.Compile.SignedEncoderWord
 
-open Matrix FormalRV.Framework.PauliSem SignedPauliMatrix SignedEncoderPrimitives
+open Matrix FormalRV.PPM.PauliSem SignedPauliMatrix SignedEncoderPrimitives
 open scoped Kronecker
 
 abbrev Label := Phase × Pauli × Pauli
@@ -77,17 +77,17 @@ theorem single_isometry (g : Single) : (gate g)ᴴ * gate g = 1 := by
   rw [single_dagger]
   cases g with
   | h =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
-        FormalRV.Framework.hMatrix_mul_hMatrix
+      simpa [gate, inverse, FormalRV.Core.σi_eq_one] using!
+        FormalRV.Core.hMatrix_mul_hMatrix
   | s =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
-        FormalRV.Framework.sdagMatrix_mul_sMatrix
+      simpa [gate, inverse, FormalRV.Core.σi_eq_one] using!
+        FormalRV.Core.sdagMatrix_mul_sMatrix
   | sdg =>
-      simpa [gate, inverse, FormalRV.Framework.σi_eq_one] using!
-        FormalRV.Framework.sMatrix_mul_sdagMatrix
+      simpa [gate, inverse, FormalRV.Core.σi_eq_one] using!
+        FormalRV.Core.sMatrix_mul_sdagMatrix
   | x =>
       ext i j
-      fin_cases i <;> fin_cases j <;> norm_num [gate, inverse, FormalRV.Framework.σx,
+      fin_cases i <;> fin_cases j <;> norm_num [gate, inverse, FormalRV.Core.σx,
         Matrix.mul_fin_two]
 
 theorem matrix_isometry (g : Step) : (matrix g)ᴴ * matrix g = 1 := by
@@ -107,7 +107,7 @@ theorem matrix_isometry (g : Step) : (matrix g)ᴴ * matrix g = 1 := by
       apply FormalRV.QEC.Semantics.CanonicalSurgery.controlledCheck_involution
       ext i j
       fin_cases i <;> fin_cases j <;>
-        norm_num [pauli, pauliBQ, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_fin_two]
+        norm_num [pauli, pauliBQ, FormalRV.PPM.Pauli.toMatrix, Matrix.mul_fin_two]
 
 theorem word_isometry (gs : List Step) :
     (SystemControlled.chronologicalProduct (gs.map matrix))ᴴ *

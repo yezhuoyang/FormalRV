@@ -18,8 +18,8 @@ its T-count `modmult_tcount = 112·bits²` in `ModMultResource`; the module cont
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Layout: where the multiplier control bits live -/
 

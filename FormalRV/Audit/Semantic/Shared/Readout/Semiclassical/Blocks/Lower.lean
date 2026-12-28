@@ -22,8 +22,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -62,8 +62,8 @@ theorem blkRot_cell_lower (gE qE : GExpr) (t : Nat) {g q : Nat}
       (.Rz (.lit (qE.eval (("d", 1 + t) :: env) aenv))
         (.lit ((GExpr.var "d").eval (("d", 1 + t) :: env) aenv)))).toBaseCom aenv dim venv 0 = _
   rw [hg, hq]
-  simp [Circ.toBaseCom, qpeAngle, FormalRV.Symbolic.NExpr.eval,
-    FormalRV.Symbolic.ScalarEnv.get_varEnv]
+  simp [Circ.toBaseCom, qpeAngle, FormalRV.Core.Symbolic.NExpr.eval,
+    FormalRV.Core.Symbolic.ScalarEnv.get_varEnv]
 
 /-- The guarded rotations of a stage, lowered. -/
 theorem blkRotT_lower (gE qE depE : GExpr) {q D : Nat} {g : Nat → Nat}
@@ -78,7 +78,7 @@ theorem blkRotT_lower (gE qE depE : GExpr) {q D : Nat} {g : Nat → Nat}
     (fun t ↦ Com.meas (g t) (Com.embedU (BaseUCom.Rz (qpeAngle t) q)) Com.cskip)
     (fun t ↦ blkRot_cell_lower genv dim N aenv env venv gE qE t (hg t) (hq t))
   rw [h]
-  simp [rotCells, FormalRV.Symbolic.NExpr.eval, hD]
+  simp [rotCells, FormalRV.Core.Symbolic.NExpr.eval, hD]
 
 /-- **A readout stage lowers to the shared stage cell.** -/
 theorem blkStageT_lower (gE qE recE depE : GExpr) {q k D : Nat} {g : Nat → Nat}
@@ -95,7 +95,7 @@ theorem blkStageT_lower (gE qE recE depE : GExpr) {q k D : Nat} {g : Nat → Nat
         (.cif (.lit (recE.eval env aenv)) (.X (.lit (qE.eval env aenv)))))).toBaseCom
       aenv dim venv 0 = _
   rw [hq, hr]
-  simp [Circ.toBaseCom, writeCell, FormalRV.Symbolic.NExpr.eval]
+  simp [Circ.toBaseCom, writeCell, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **A window's readout lowers to the shared window of stages**, stage `i` evaluated with `i`
 bound. -/
@@ -118,7 +118,7 @@ theorem blkReadT_lower (gE qE recE depE wE : GExpr) {w : Nat} {q k D : Nat → N
       exact blkStageT_lower genv dim N aenv (("i", i) :: env) venv gE qE recE depE (hD i) (hg i)
         (hqd i) (hq i) (hr i))
   rw [h]
-  simp [windowCells, FormalRV.Symbolic.NExpr.eval, hw]
+  simp [windowCells, FormalRV.Core.Symbolic.NExpr.eval, hw]
 
 /-- The Hadamards on the window wires lower to the Hadamard band. -/
 theorem blkHadT_lower (qE wE : GExpr) {xw w : Nat} (hw : wE.eval env aenv = w)

@@ -20,15 +20,15 @@ set_option autoImplicit false
 
 /-! ### `gMultiplyAddRwLoaded`: requires, lowering, parsed call, row action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the body's inline record stride -/
@@ -145,7 +145,7 @@ theorem maO_value {m pass nW tSize k : Nat} (cc : Ctx) (h : Binds cc (offBinds m
 theorem maO_reads {m pass nW tSize : Nat} (c : Ctx) (hc : Binds c (offBinds m pass nW tSize))
     (k : Nat) : ReadsAt (c.withVar "k" (k : ℂ)) maOE (((2 * m + pass) * nW + k) * tSize) := by
   have hck := hc.bind "k" (by simp) (k : ℂ)
-  refine ⟨by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maOE],
+  refine ⟨by simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, maOE],
     fun de fu i lo ↦ ⟨?_, ?_⟩⟩
   · exact maO_value _ (hck.bind "i" (by simp) (i : ℂ))
       (lk_ne _ (by decide) (lookupVar_withVar_shadows _ _ _)) de fu
@@ -155,4 +155,4 @@ theorem maO_reads {m pass nW tSize : Nat} (c : Ctx) (hc : Binds c (offBinds m pa
 #verify_clean ma_lay
 #verify_clean ma_lwGeom
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

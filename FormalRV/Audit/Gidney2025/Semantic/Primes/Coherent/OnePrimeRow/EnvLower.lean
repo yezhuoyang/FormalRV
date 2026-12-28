@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.EnvLower
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Symbolic (NExpr ScalarEnv)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.Symbolic (NExpr ScalarEnv)
 open ArrFreeLower (callsOf isId_subst)
 open FormalRV.QParam (isGround isLitE groundAfter)
 

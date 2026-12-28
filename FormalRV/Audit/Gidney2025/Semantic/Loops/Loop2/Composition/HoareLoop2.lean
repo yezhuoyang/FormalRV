@@ -15,20 +15,20 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisMxLCFold
 open FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.QParamSpec.BasisRail (pureOf)
 open FormalRV.Audit.Gidney2025.Loop2Row
 open FormalRV.Audit.Gidney2025.ConstAdders
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets gDefs)
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec.Binding
 
 qparmspec_def parsedLoopSpec from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "gLoop2"

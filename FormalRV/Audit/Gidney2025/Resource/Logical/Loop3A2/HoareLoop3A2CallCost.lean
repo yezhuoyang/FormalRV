@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2CallCost
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisCostAlgebra
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering
@@ -37,7 +37,7 @@ theorem copy_cost (G : Nat) (v : String → Nat) (high : Bool)
   simp only [copyS, Circ.substE, subst_idM]
   rw [HoareLoop3A2Calls.cascade, HoareLoop3CopyContract.args]
   exact cxCascade_elab_cost env lenv (G + 29) _ _ _ _ _ .idM rfl _
-    (by simp [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+    (by simp [substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval])
 
 theorem product_cost (G : Nat) (v : String → Nat) (hw : 0 < v "w3")
     (aenv : ArrEnv) (env lenv : VarEnv) :
@@ -46,7 +46,7 @@ theorem product_cost (G : Nat) (v : String → Nat) (hw : 0 < v "w3")
   simp only [productS, Circ.substE, subst_idM, List.map_cons, List.map_nil]
   rw [HoareLoop3A2Calls.product]
   exact gPowerProduct_elab_cost env lenv (G + 25) _ _ _ .idM rfl _
-    (by simp [kE, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]) (by omega)
+    (by simp [kE, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]) (by omega)
 
 theorem table_literal (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     elabAt candidate aenv (G + 4) env (tableS.substE (substitution v)) =
@@ -54,7 +54,7 @@ theorem table_literal (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
         (tblLoopCirc (.lit (2 * v "w3")) (.lit (v "ell" + 1)) (.lit (v "ppBase"))
           (.lit (v "helpBase")) (.lit 3) (.lit (v "tOff"))) := by
   simp [tableS, tblLoopCirc, tblInnerCirc, tblCellCirc, Circ.substE, GPred.subst,
-    FormalRV.Symbolic.NExpr.subst, substitution, params, kE, widthE, elab_forRange, elab_ite,
+    FormalRV.Core.Symbolic.NExpr.subst, substitution, params, kE, widthE, elab_forRange, elab_ite,
     elab_CX, elab_skip, nexpr_eval, GPred.eval]
 
 theorem table_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv)
@@ -74,7 +74,7 @@ theorem subtract_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.subtract]
   exact gidneyModAddSub_elab_cost env lenv (G + 14) _ _ .idM rfl e
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
+    (by simpa [substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval] using he)
 
 theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) env (readoutS.substE (substitution v))).costN?
@@ -82,7 +82,7 @@ theorem readout_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : 
   simp only [readoutS, Circ.substE, subst_idM]
   rw [HoareLoop3A2Calls.readout]
   exact mxDescending_elab_cost env lenv (G + 25) _ _ _ _ .idM rfl _
-    (by simp [widthE, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+    (by simp [widthE, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval])
 
 theorem release_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv) :
     (elabAt candidate aenv (G + 32) env (releaseS.substE (substitution v))).costN?
@@ -90,7 +90,7 @@ theorem release_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : 
   simp only [releaseS, Circ.substE, subst_idM, List.map_cons, List.map_nil]
   rw [HoareLoop3A2Calls.release]
   exact gPowerProductRelease_elab_cost env lenv (G + 19) _ _ _ _ .idM rfl _
-    (by simp [kE, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+    (by simp [kE, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval])
 
 theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1)
     (aenv : ArrEnv) (env lenv : VarEnv) :
@@ -100,8 +100,8 @@ theorem back_cost (G : Nat) (v : String → Nat) (e : Nat) (he : v "ell" = e + 1
     elab_embed, Circ.costN?]
   rw [HoareLoop3A2Calls.addback]
   exact gidneyModAddBackRec_elab_cost env lenv (G + 8) _ _ _ _ .idM rfl e _
-    (by simpa [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval] using he)
-    (by simp [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+    (by simpa [substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval] using he)
+    (by simp [substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval])
 
 def literalVent (v : String → Nat) : Circ :=
   .forRange "b" (.lit 0) (.lit (v "ell" + 1))
@@ -114,7 +114,7 @@ theorem vent_literal (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEn
     elabAt candidate aenv (G + 5) env (ventS.substE (substitution v)) =
       elabAt gGadgets aenv (G + 5) env (literalVent v) := by
   simp [ventS, HoareLoop3A2VentLowering.source_shape, HoareLoop3A2VentLowering.cell,
-    literalVent, Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst, substitution, params,
+    literalVent, Circ.substE, GPred.subst, FormalRV.Core.Symbolic.NExpr.subst, substitution, params,
     elab_forRange, elab_cif, elab_ite, elab_Rz, elab_skip, nexpr_eval, GPred.eval]
 
 theorem vent_cost (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env lenv : VarEnv)

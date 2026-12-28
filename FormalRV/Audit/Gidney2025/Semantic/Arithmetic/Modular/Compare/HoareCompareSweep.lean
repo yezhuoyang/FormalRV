@@ -17,14 +17,14 @@ set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.Arithmetic
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
-open PPRelease (lamCZ)
+open FormalRV.Audit.SharedGadgets.PPRelease (lamCZ)
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra

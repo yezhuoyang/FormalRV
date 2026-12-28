@@ -65,12 +65,12 @@ def reference : LTarget :=
 theorem factors (count trip : Nat) :
     ExecutionMatch.groundSource code {} (sourceInside count trip)
       [⟨.var "wire", .z, .q⟩] = some (groundTarget (inside count trip) protocol.target) := by
-  have indexed : SourceScope.Agrees ((FormalRV.Shor.Program.GateLang.GExpr.var "wire").freeVars [])
+  have indexed : SourceScope.Agrees ((FormalRV.QParam.GateLang.GExpr.var "wire").freeVars [])
       (sourceInside count trip).env (inside count trip).vars := by
     intro name hn
     apply agreement count trip name
     have same : name = "wire" := by
-      simpa [FormalRV.Symbolic.NExpr.freeVars] using hn
+      simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hn
     simp [same]
   have placed : AffinePlacement.AtBase (sourceInside count trip)
       ((inside count trip).eval (.var "rv_database")) := by

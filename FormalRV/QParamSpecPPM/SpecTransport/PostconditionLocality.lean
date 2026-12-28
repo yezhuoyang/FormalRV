@@ -18,8 +18,8 @@ set_option maxHeartbeats 1000000
 
 namespace FormalRV.QParamSpecPPM.PostconditionLocality
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.RegionComposition
 

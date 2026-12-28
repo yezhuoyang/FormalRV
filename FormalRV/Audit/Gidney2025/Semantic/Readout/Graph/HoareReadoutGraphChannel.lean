@@ -21,10 +21,10 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphChannel
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Shor.Program.GateLang
+open Matrix FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Audit.Gidney2025.HoareReadoutContracts (Geometry)

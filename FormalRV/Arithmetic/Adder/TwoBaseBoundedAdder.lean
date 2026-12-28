@@ -30,8 +30,8 @@ disjoint-union footprint, is not provided by this interface.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **The two-base bounded adder interface.**  `accIdx`/`addIdx` take the operand's
     own base; `valid n accBase addBase` says the instance is correct for that base

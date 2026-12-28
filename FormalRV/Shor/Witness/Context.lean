@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.Witness
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding (natEnv)
 
 /-- The value the parameter list gives a name, `0` when it does not name it. -/
 def paramOf (params : List (String × Nat)) (s : String) : Nat :=

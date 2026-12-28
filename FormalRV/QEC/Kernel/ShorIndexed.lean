@@ -40,6 +40,7 @@ rotation weight, §4 the two facts about `ShorD25.vanillaShor`, §5 unchanged co
 
 namespace FormalRV.QEC.Kernel.ShorIndexed
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
@@ -123,7 +124,7 @@ def rotationAt (i k : IdxExpr) : QecProgS :=
 def iqftI : QecProgS :=
   .forRange "i" (.lit 0) Rreg (.forRange "k" (.lit 0) (.var "i") (rotationAt (.var "i") (.var "k")))
 
-/-- **Vanilla Shor, indexed.** -/
+/-- **Textbook Shor, indexed.** -/
 def shorI : QecProgS := .seq modExpI iqftI
 
 /-- The environment: the structural bounds and the register widths. -/

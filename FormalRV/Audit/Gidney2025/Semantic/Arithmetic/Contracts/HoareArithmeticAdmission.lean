@@ -22,10 +22,10 @@ set_option maxRecDepth 16000
 set_option maxHeartbeats 1500000
 
 namespace FormalRV.Audit.Gidney2025.HoareArithmeticAdmission
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CtxCongr
 open ResourceProof (gDefs gTopReq gApproxReq)
-open HoareAdmissionDefinitions FormalRV.QParamSpec.QParamSpec.DefCongr
+open HoareAdmissionDefinitions FormalRV.QParamSpec.DefCongr
 open HoarePrimeAdmission HoarePrimeArithmetic HoarePrimeLoopCompatibility
 open HoareDlogAdmission HoareReductionAdmission HoareRecordAdmission
 

@@ -11,7 +11,7 @@ and `testBit_cxList` say that each target flips by its source while sources stay
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 /-- one CX, as a word map -/
 def cxStep (s t w : Nat) : Nat := if w.testBit s then w ^^^ 2 ^ t else w
@@ -80,6 +80,6 @@ theorem cxList_append (gs hs : List (Nat × Nat)) (w : Nat) :
     cxList (gs ++ hs) w = cxList hs (cxList gs w) := by
   simp [cxList, List.foldl_append]
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.testBit_cxList
+#verify_clean FormalRV.Audit.Shared.Runway.testBit_cxList

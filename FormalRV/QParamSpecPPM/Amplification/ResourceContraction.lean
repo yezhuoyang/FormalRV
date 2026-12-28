@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceContraction
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.MeasureResetCore
 open FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamSpecPPM.ExactChannelBounds

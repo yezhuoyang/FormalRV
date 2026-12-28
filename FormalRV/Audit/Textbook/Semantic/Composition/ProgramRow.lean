@@ -37,15 +37,14 @@ open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 open FormalRV.QParamSpec.BasisTransport
 
-namespace FormalRV.QParamSpec.CorpusShorRow
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_pureOf)
 open FormalRV.Examples.Grover.Ancilla
@@ -141,7 +140,7 @@ theorem sh_obligation (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (C : BaseCom
 /-! # §4 The three bands, as one-sided support -/
 
 /-- folding `setAt _ false` over wires that are already `false` changes nothing.
-    the companion of `FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall`, which needs the
+    the companion of `FormalRV.QParamSpec.foldl_setAt_false_forall`, which needs the
     whole assignment false. -/
 theorem foldl_setAt_false_off : ∀ (ws : List Nat) (f : BasisFn), (∀ w ∈ ws, f w = false) →
     ws.foldl (fun g w => setAt g w false) f = f
@@ -199,21 +198,21 @@ theorem shAssW_basis (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
       = f_to_vec dim (FormalRV.QParam.Ex1.bandAssign m bits R) := by
   rw [toVec_of_isBasis de F cx dim shAssW rfl]
   congr 1
-  show FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
+  show FormalRV.QParamSpec.Meaning.basisOf de F cx
       (Writer.ketConst false (Band.range Space.q ((SExpr.var "m").add (SExpr.var "bits"))
         (SExpr.var "dim")))
-      (FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
+      (FormalRV.QParamSpec.Meaning.basisOf de F cx
         (Writer.ketE (SExpr.app "rev" [SExpr.var "bits", SExpr.lit 1])
           (Band.range Space.q (SExpr.var "m") ((SExpr.var "m").add (SExpr.var "bits"))))
-        (FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
+        (FormalRV.QParamSpec.Meaning.basisOf de F cx
           (Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")))
           (fun _ => false))) = _
-  have hA : FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
+  have hA : FormalRV.QParamSpec.Meaning.basisOf de F cx
       (Writer.ketConst false (Band.range Space.q (SExpr.lit 0) (SExpr.var "m")))
       (fun _ => false) = (fun _ => false) :=
     funext (fun i => foldl_setAt_false_forall _ _ (fun _ => rfl) i)
   rw [hA]
-  have hB : FormalRV.QParamSpec.QParamSpec.Meaning.basisOf de F cx
+  have hB : FormalRV.QParamSpec.Meaning.basisOf de F cx
       (Writer.ketE (SExpr.app "rev" [SExpr.var "bits", SExpr.lit 1])
         (Band.range Space.q (SExpr.var "m") ((SExpr.var "m").add (SExpr.var "bits"))))
       (fun _ => false) = FormalRV.QParam.Ex1.bandAssign m bits R := by
@@ -1158,4 +1157,4 @@ permutations, and `c_eval_control?_eq` in `QPE/ControlCompileChannel` for the ma
 is `|0⟩`: `modexpLoop_mcpState` and `outerRelabel_modexpLoop` in `ModexpInduction`. The arithmetic
 of one trip is `modmult_MCP_gate_apply_encode`, which assumes `x < N`. -/
 
-end FormalRV.QParamSpec.CorpusShorRow
+end FormalRV.Audit.Textbook

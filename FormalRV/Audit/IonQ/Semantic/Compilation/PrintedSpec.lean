@@ -48,10 +48,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail (valN_var)
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
@@ -184,7 +184,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : iqNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh iqRow_defs locNames ∧
@@ -199,12 +199,12 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
-      c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ)) :
+      c.lookupArr nm r = (FormalRV.Core.Symbolic.tableOf aenv nm r : ℂ)) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
   · have : s ≠ "dim" := by simpa [countS] using hs
     rw [hv s, hargs s this]
-  · rw [harr nm hn, FormalRV.Symbolic.NExpr.eval_idx]
+  · rw [harr nm hn, FormalRV.Core.Symbolic.NExpr.eval_idx]
     rfl
 
 /-- **`IonQ.qppm` meets its own printed `spec program:` row on a machine with located logical
@@ -227,7 +227,7 @@ theorem artifact_meets_printed_spec
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqRow_defs (F + 6) c width))
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
-      c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
+      c.lookupArr nm r = (FormalRV.Core.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →

@@ -14,9 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 
 noncomputable def ClassicalColumn (condition : Option (Band × SExpr)) (b : SpecBlock)
     (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (C : BaseCom dim) : Prop :=

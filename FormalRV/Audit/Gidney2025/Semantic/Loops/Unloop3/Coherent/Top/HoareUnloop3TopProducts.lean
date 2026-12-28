@@ -16,17 +16,20 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
+open FormalRV.Audit.SharedGadgets
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa cif_pair_channel)
 open HoareUnloop3StepLowering (phaseCom)
 open HoareUnloop3StepCells (powerValues powerContext powerContext_values productsLabel ventSign
   relW)
 open ReadoutGraphSupport (evalLin pair_of_two_family range_phase_pair)
-open LookupPP (ppAct ppAct_bands relAct)
-open GidneyEkera2021.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k
+  ppUpto)
 
 /-- The layout facts the products, vents and releases read. -/
 structure PLay (v : String → Nat) : Prop where
@@ -53,7 +56,7 @@ theorem pp_family (v : String → Nat) (h : PLay v)
   have one (ab pb : Nat) (hs : ab + v "w3" ≤ pb)
       (hf : pb + 2 ^ v "w3" ≤ v "dim") (g : I → Nat → Bool)
       (hp : ∀ i ∈ S, ∀ j < 2 ^ v "w3", g i (pb + j) = false) :
-      c_eval (GidneyEkera2021.HoarePowerProductCoh.command (v "dim") ab pb (v "w3"))
+      c_eval (SharedGadgets.HoarePowerProductCoh.command (v "dim") ab pb (v "w3"))
         (superOf (v "dim") S a g) =
         superOf (v "dim") S a (fun i ↦ LookupPP.ppAct (v "w3") ab pb (g i)) := by
     let pv := powerValues v ab pb 0
@@ -67,7 +70,7 @@ theorem pp_family (v : String → Nat) (h : PLay v)
   apply one (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
     (by omega) (by omega)
   intro i hi j hj
-  rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
+  rw [SharedGadgets.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
   simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
 
@@ -227,7 +230,7 @@ theorem rel_family (v : String → Nat) (h : PLay v) (rb : Nat)
   have zeroHigh (x : ι) (hx : x ∈ S) (q : Nat) (hq : rb ≤ q)
       (hd : q < HoareProductReleaseConsume.endRecord hi) :
       LookupPP.relAct (v "w3") (v "addrBase") (v "ppBase") (lab x) q = false := by
-    rw [GidneyEkera2021.SemanticProof.relAct_off (v "w3") (v "addrBase") (v "ppBase")
+    rw [SharedGadgets.SemanticProof.relAct_off (v "w3") (v "addrBase") (v "ppBase")
       lowSep (lab x) q (by
       rintro ⟨j, hj, he⟩; change v "ppBase" + 2 ^ v "w3" ≤ rb at lowCb; omega)]
     exact hz x hx q hq hd

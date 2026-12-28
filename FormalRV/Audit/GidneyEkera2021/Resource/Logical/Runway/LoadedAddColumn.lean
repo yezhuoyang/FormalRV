@@ -22,18 +22,19 @@ The `gLaRwAtLoaded` copies the exponent window (`copyWindowTo`) and the multipli
 of the folded register (`geCopyFoldedWindow`), runs the unchanged `gLaRunwayAt`, and uncopies.
 Its `clifford` line is `2·wExp + 2·min(wMul, vwWidth − k·wMul) + cliffLookupAdd(…)`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (copyWindowCost laRunwayCost toffLookupAddN
-  cliffLookupAddN measLookupAddN)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (copyWindowCost laRunwayCost)
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsLA from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gLaRwAtLoaded"
@@ -186,7 +187,7 @@ theorem la_res_values (c : Ctx) (we wm Wv b g p tOffv : Nat) (tT tB : Nat → Na
   · exact ResourceProof.measLookupAdd_value 60 c _ _ (we + wm) Wv lws (xg _ _ hW)
 
 theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT tB : Nat → Nat)
-    (hb : 0 < b) (hg : 0 < g) (hk : k * wm ≤ vwWidthN ((b + g - 1) / g) g p) :
+    (hb : 0 < b) (hg : 0 < g) (hk : k * wm ≤ Shared.Runway.vwWidthN ((b + g - 1) / g) g p) :
     specCostOK rsLA ResourceProof.geDefs 64 (rsCtxLA dim we wm Wv b g p k tOffv tT tB)
       (laRwCost we wm Wv b g p k tOffv tT) := by
   set c := rsCtxLA dim we wm Wv b g p k tOffv tT tB with hc
@@ -213,7 +214,7 @@ theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT t
   obtain ⟨ht, hcl, hme⟩ := la_res_values c we wm Wv b g p tOffv tT tB (by omega) xg hwe hwm hW
     hbv hgv hpv htv harrT harrB
   have hvw := vwWidth_value 60 c _ _ _ b g p hb hg (lk _ _ hbv _) (lk _ _ hgv _) (lk _ _ hpv _)
-  have hmin := FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (lk _ _ hwm 64)
+  have hmin := FormalRV.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (lk _ _ hwm 64)
     (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk _ _ hkv 64) (lk _ _ hwm 64)) hk)
   intro key val hmem
   rw [rsLA_resource_is_the_parse] at hmem
@@ -231,7 +232,8 @@ theorem gLaRwAtLoaded_rw_R_count_parsed (dim we wm Wv b g p k tOffv : Nat) (tT t
 
 /-- the `gLaRwAtLoaded` column, on the windows the multiplication uses -/
 theorem gLaRwAtLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p k tOffv : Nat)
-    (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hk : k * wm ≤ vwWidthN ((b + g - 1) / g) g p)
+    (tT tB : Nat → Nat) (hb : 0 < b) (hg : 0 < g) (hk : k * wm ≤ Shared.Runway.vwWidthN
+      ((b + g - 1) / g) g p)
     (hw2 : 2 ≤ we + wm) (env : VarEnv) (off : Nat)
     (weE wmE WE bE gE pE sbE tbE obE azE ebE ewE mE kE ctE toE cbE : GExpr) (m : MapExpr)
     (hm : m.isId = true) (hwe : weE.eval env [("T", tT), ("Tbar", tB)] = we)
@@ -253,6 +255,6 @@ theorem gLaRwAtLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p k tOffv : Nat)
   exact Meaning.SpecCost.intro h (gLaRwAtLoaded_rw_R_count_parsed dim we wm Wv b g p k tOffv tT tB
     hb hg hk)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.gLaRwAtLoaded_rw_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.gLaRwAtLoaded_rw_R_count_parsed_holds

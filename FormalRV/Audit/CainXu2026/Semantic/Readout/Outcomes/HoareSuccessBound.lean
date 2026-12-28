@@ -19,8 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessBound
 open scoped BigOperators Classical
-open FormalRV.Framework Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open HoareSuccessConditions HoareFourierReference HoareArithmeticReference
@@ -65,8 +65,8 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
   have hfw5 := hs.first_width
   have hout := HoareStraddledRecoverBound.pure_iqft_selected_ge_recoverableS
     (v "dim") (v "bits") (v "cm") (v "N") (v "g") (v "gInv")
-    (GidneyEkera2021.HoareSuccessRequires.factorN false (2 * (v "ehD" + 2 ^ v "ehM" + 1)) (v "N"))
-    (GidneyEkera2021.HoareSuccessRequires.factorN true (2 * (v "ehD" + 2 ^ v "ehM" + 1)) (v "N"))
+    (SharedGadgets.HoareSuccessRequires.factorN false (2 * (v "ehD" + 2 ^ v "ehM" + 1)) (v "N"))
+    (SharedGadgets.HoareSuccessRequires.factorN true (2 * (v "ehD" + 2 ^ v "ehM" + 1)) (v "N"))
     (v "ehD") (v "wExp") (v "wMul") (v "pBase") (v "wBase") (v "expWire")
     (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire") (v "ehL") (v "ehM") (v "nA")
     (v "nA" + v "ehL") (v "ehA") (v "ehR0") (v "ehB") T hfw rfl
@@ -79,7 +79,7 @@ theorem fourier_success_of_top (F : Nat) (c : Ctx) (v : String → Nat) (T : Nat
     hp.exponent_before_control hp.control_fits htable hs.short_word_positive hq.cover
     hs.sum_bound hperiod hfw5 hs.radius_positive hs.short_positive hs.short_bound
     hs.padding_budget
-  let U := GidneyEkera2021.SemanticProof.giqftMat (v "dim") 1 (v "expWire") (v "nA" + v "ehL")
+  let U := SharedGadgets.SemanticProof.giqftMat (v "dim") 1 (v "expWire") (v "nA" + v "ehL")
     (v "nA")
   let a : Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ := arithmeticVector v T
   have hd : fourierDensity v T = (U * a) * (U * a)ᴴ := by

@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SourceExecution
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 theorem At.cif {gs : GadgetEnv} {fuel : Nat} {ae : ArrEnv} {dim : Nat}
@@ -31,7 +31,7 @@ end FormalRV.QParamSpecPPM.SourceExecution
 
 namespace FormalRV.QParamSpecPPM.ContextualAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.AllocatorStructure
 
 theorem AllocatedAs.cond_c {cfg : Placement} {before after : Cursor} {ae : ArrEnv}
@@ -50,7 +50,7 @@ end FormalRV.QParamSpecPPM.ContextualAllocation
 
 namespace FormalRV.QParamSpecPPM.ScopedGuardedPacket
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.GuardedRegionComposition
 open FormalRV.QParamSpecPPM.ClassicalRead FormalRV.QParamSpecPPM.ConditionalCapsule

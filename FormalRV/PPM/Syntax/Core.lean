@@ -13,7 +13,7 @@ images of the logical operators, which hold by `rfl` at the Pauli-algebra level;
 implements a logical CNOT on states is not proved here.
 -/
 
-namespace FormalRV.BQCode
+namespace FormalRV.PPM
 
 /-! ## Pauli operators (single qubit)
 
@@ -1373,4 +1373,4 @@ theorem TODO_emergent_CNOT_image_Z_R1 :
     for `Code4Code4_CNOT_surgery_schedule` it is false
     (`Code4Code4_surgery_schedule_logical_identity`). -/
 
-end FormalRV.BQCode
+end FormalRV.PPM

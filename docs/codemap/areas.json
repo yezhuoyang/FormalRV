@@ -120,7 +120,7 @@
     "name": "Audit: the paper audits",
     "paths": "FormalRV/Audit/**",
     "status": "active",
-    "purpose": "One folder per paper (Gidney2025, GidneyEkera2021, CainXu2026, Vanilla): authored .prog, generated stage folders, the paper's guide README.md, Resource/ and Semantic/. Layout rules are in AGENTS.md and checked by scripts/check_audit_layout.py. Semantic/Shared aggregates across papers; the de facto shared lemmas live in GidneyEkera2021.",
+    "purpose": "One folder per paper (Gidney2025, GidneyEkera2021, CainXu2026, Textbook): authored .prog, generated stage folders, the paper's guide README.md, Resource/ and Semantic/. Layout rules are in AGENTS.md and checked by scripts/check_audit_layout.py. Semantic/Shared aggregates across papers; the de facto shared lemmas live in GidneyEkera2021.",
     "add_here": "Paper evidence goes under <Paper>/Resource or <Paper>/Semantic/<subject>, with the Markdown index updated. A lemma that two papers need belongs in a general layer, not in a paper folder.",
     "entry_points": "",
     "level": "layer"
@@ -300,7 +300,7 @@
     "name": "Core/Symbolic (index expression language and normaliser)",
     "paths": "FormalRV/Core/Symbolic/*.lean",
     "status": "core",
-    "purpose": "NExpr, the single index-expression language; Poly normal form; nexpr_eval simp sets; reification tactics. New symbolic-arithmetic normalisation belongs here. Namespace FormalRV.Symbolic. Pins.lean and TacticPins.lean are regression pins with no importers other than FormalRV.lean.",
+    "purpose": "NExpr, the single index-expression language; Poly normal form; nexpr_eval simp sets; reification tactics. New symbolic-arithmetic normalisation belongs here. Namespace FormalRV.Core.Symbolic. Pins.lean and TacticPins.lean are regression pins with no importers other than FormalRV.lean.",
     "add_here": "",
     "entry_points": "Core/Symbolic/NExpr.lean, Poly.lean, Tactics.lean, EvalSimp.lean, Canon.lean, ToExpr.lean",
     "level": "component"
@@ -309,7 +309,7 @@
     "name": "QParam language core (.prog AST, elaboration, unitary extraction)",
     "paths": "FormalRV/QParam/{GateLang,GateLangLemmas,Elab,Unitary,EmbedIsAMap,RenameSemantics,ExprBounds}.lean, FormalRV/QParam/GateLang/*.lean",
     "status": "core",
-    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean and its parts, namespace FormalRV.Shor.Program.GateLang), elaboration (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), placement as a wire map (EmbedIsAMap), the semantics of renamed wires (RenameSemantics) and expression bounds. New language-level definitions and lemmas go here, not in Ex* files.",
+    "purpose": "The Circ/GExpr/MapExpr/GPred language (GateLang.lean and its parts, namespace FormalRV.QParam.GateLang), elaboration (Elab.lean), the Circ -> BaseUCom extractor (Unitary.lean), placement as a wire map (EmbedIsAMap), the semantics of renamed wires (RenameSemantics) and expression bounds. New language-level definitions and lemmas go here, not in Ex* files.",
     "add_here": "",
     "entry_points": "QParam/GateLang.lean, QParam/Elab.lean, QParam/Unitary.lean (13; circUnitary?_sound), QParam/EmbedIsAMap.lean. Norms: QParam/CANONICAL.md, NORM.md, SEMANTICS_ALLOWLIST.txt (read by scripts/checks/check_semantics_rails.py and CI); QParam/RenameSemantics.lean (uc_eval_renameWires, c_eval_renameWires)",
     "level": "component"
@@ -408,7 +408,7 @@
     "name": "PPM (Pauli-product-measurement foundations)",
     "paths": "FormalRV/PPM/Syntax/**, FormalRV/PPM/Semantics/**, FormalRV/PPM/Rules/**, FormalRV/PPM/Magic/**, FormalRV/PPM/Compiler/**",
     "status": "core",
-    "purpose": "Pauli algebra and strings (Syntax/Core.lean, namespace FormalRV.BQCode), sparse PPM programs (Syntax/Program.lean, namespace FormalRV.PPM.Prog), stabilizer/operational/denotational semantics, Clifford conjugation and magic-state rules, Gidney AND. The .qppm language itself lives in FormalRV/QParamPPM.",
+    "purpose": "Pauli algebra and strings (Syntax/Core.lean, namespace FormalRV.PPM), sparse PPM programs (Syntax/Program.lean, namespace FormalRV.PPM.Prog), stabilizer/operational/denotational semantics, Clifford conjugation and magic-state rules, Gidney AND. The .qppm language itself lives in FormalRV/QParamPPM.",
     "add_here": "",
     "entry_points": "PPM/Syntax/Program.lean (6 importers), PPM/Magic/GidneyAND.lean (8), PPM/Rules/PPMUpdateInvariants.lean (4), PPM/Semantics/PPMOperational.lean (4), PPM/Syntax/Core.lean",
     "level": "component"
@@ -534,7 +534,7 @@
     "name": "Arithmetic/Corpus (.prog-rail gadget suite)",
     "paths": "FormalRV/Arithmetic/Corpus/CorpusArith*.lean",
     "status": "active",
-    "purpose": "Parses each Arithmetic/<gadget>/*.prog stage and proves its spec block and resource columns on the QParamSpec rail, transporting Gate-IR facts where needed. The files are imported by the FormalRV.QParamSpec aggregator (CorpusArithCuccaroRail through CorpusArithCuccaro); CorpusArithCuccaroRail holds the DefEnv-general Cuccaro facts on the rail (chain shapes, adder band encoding adder_basisOf, maj3N/carryAtN, the constant-preparation cell, wires_range2; namespace FormalRV.QParamSpec.CorpusShor) shared with the Textbook binding and Grover; Examples/Pauli* and Audit/Gidney2025 import a few. This is the place for new .prog-level arithmetic gadget proofs.",
+    "purpose": "Parses each Arithmetic/<gadget>/*.prog stage and proves its spec block and resource columns on the QParamSpec rail, transporting Gate-IR facts where needed. The files are imported by the FormalRV.QParamSpec aggregator (CorpusArithCuccaroRail through CorpusArithCuccaro); CorpusArithCuccaroRail holds the DefEnv-general Cuccaro facts on the rail (chain shapes, adder band encoding adder_basisOf, maj3N/carryAtN, the constant-preparation cell, wires_range2; namespace FormalRV.Arithmetic.Corpus) shared with the Textbook binding and Grover; Examples/Pauli* and Audit/Gidney2025 import a few. This is the place for new .prog-level arithmetic gadget proofs.",
     "add_here": "",
     "entry_points": "CorpusArithResourceCuccaro (popc cost basis; 12 importers), CorpusArithModularAdder (Audit/Gidney2025 adders), CorpusArithResource, CorpusArithResourceSmall",
     "level": "component"
@@ -597,7 +597,7 @@
     "name": "ProgramAdapters top level (vanilla adapter, signed rail, BaseCom CPTP)",
     "paths": "FormalRV/Shor/ProgramAdapters/*.lean",
     "status": "active",
-    "purpose": "Vanilla-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). Rule R10 of compiler/tools/import_rules.ml orders the tiers of this tree. BaseComAtoms: atoms/c_eval_atoms/c_eval_eq_of_atoms, two commands with the same atoms have the same channel.",
+    "purpose": "Textbook-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). Rule R10 of compiler/tools/import_rules.ml orders the tiers of this tree. BaseComAtoms: atoms/c_eval_atoms/c_eval_eq_of_atoms, two commands with the same atoms have the same channel.",
     "add_here": "",
     "entry_points": "BaseComCPTP, VanillaRelaxed (Descent, Examples), SpecTransplant, SignedCircBridge, EGateFlatten, BaseComAtoms (atoms, c_eval_atoms: a command's channel is the fold of its non-sequence parts)",
     "level": "component"
@@ -660,7 +660,7 @@
     "name": "QEC/Kernel and QEC/Parametric (predecessor .qec program objects)",
     "paths": "FormalRV/QEC/{Kernel,Parametric}/**",
     "status": "legacy",
-    "purpose": "The earlier parametric QEC and system-level program ASTs (QECProg, QecProgS) with resource, exec, syscall and routing models and a Vanilla-Shor system study (Shor* files). IdxExpr has already moved to QParamQEC. Still load-bearing: Kernel.{Syntax, Resource, DecodeColumn, Compile, FactoryModel} and Parametric.Syntax, for QParamQEC.{File, FilePins, Statements} and System.{Compile, Machine, SysProg, VM}. Do not add new code here; the .qec language lives in QParamQEC.",
+    "purpose": "The earlier parametric QEC and system-level program ASTs (QECProg, QecProgS) with resource, exec, syscall and routing models and a textbook-Shor system study (Shor* files). IdxExpr has already moved to QParamQEC. Still load-bearing: Kernel.{Syntax, Resource, DecodeColumn, Compile, FactoryModel} and Parametric.Syntax, for QParamQEC.{File, FilePins, Statements} and System.{Compile, Machine, SysProg, VM}. Do not add new code here; the .qec language lives in QParamQEC.",
     "add_here": "",
     "entry_points": "Kernel/Resource (17 importers), Kernel/Syntax, Kernel/Compile, Kernel/DecodeColumn, Kernel/FactoryModel, Parametric/Syntax",
     "level": "component"

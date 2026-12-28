@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.LayoutM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)
@@ -40,7 +40,7 @@ open FormalRV.QParamQEC.Syntax (CodeBlock Gadget Prog Stmt)
 open FormalRV.Compile.AddressedPauliMatrix
 open FormalRV.Compile.CodeInterpretation (checkCode denseOper_real)
 open FormalRV.Compile.TranslationValidation (factorsCommute)
-open FormalRV.Framework.PauliSem (PauliString)
+open FormalRV.PPM.PauliSem (PauliString)
 
 /-! ## §1. Compatible targets are represented, for a table of codes -/
 

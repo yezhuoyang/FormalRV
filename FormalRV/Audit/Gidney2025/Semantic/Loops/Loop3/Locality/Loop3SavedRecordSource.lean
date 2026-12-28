@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop3SavedRecordSource
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoareLoop3Layout (Layout firstSize roundSize stepSize localEnd stepBase slot)
 open Loop3SavedRecordLayout
 open ResourceProof (gDefs)

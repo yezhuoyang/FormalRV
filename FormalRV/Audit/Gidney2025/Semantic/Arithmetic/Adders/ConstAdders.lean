@@ -36,9 +36,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ConstAdders
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower
   g_prepConst_lowerAt g_prepMaskedP_lowerAt)
@@ -66,11 +66,11 @@ open FormalRV.Audit.Gidney2025.MeasAdderShared (MxLC_ncTail)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_loop_basis c_eval_gateCom)
 open FormalRV.Examples.MeasAdder.Spec (bandMix Frames Frames_id Frames_comp
   Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst)
-open FormalRV.Arithmetic (read_idx Gate.applyNat Gate.applyNat_X Gate.applyNat_I
-  Gate.WellTyped)
-open FormalRV.Framework.BaseCom (c_eval_add c_eval_smul)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Arithmetic (read_idx)
+open FormalRV.Arithmetic.Gate (applyNat applyNat_X applyNat_I WellTyped)
+open FormalRV.Core.BaseCom (c_eval_add c_eval_smul)
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead
   applyNat_commute_update_above_dim prepareConstRead_wt_at)
 open FormalRV.Arithmetic (shiftGate shiftGate_wellTyped)

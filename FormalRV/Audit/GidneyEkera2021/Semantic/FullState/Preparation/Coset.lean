@@ -21,17 +21,18 @@ set_option autoImplicit false
 The `hadamards` row turns the clear register into `Σ x<2^cm |x⟩/√2^cm`; the `mulFromLowConst`
 and `addConstInto` rows act on each branch (`PairAction.seqSum`), giving `k + x*N`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows (amplitudeOver)
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newCoset from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -84,12 +85,13 @@ theorem cosetP_value (F : Nat) (cc : Ctx) {bits reg acc add z : Nat}
 theorem coset_Q (F : Nat) (c : Ctx) {dim bits cm N Ninv k reg acc add : Nat}
     (hc : Binds c (cosetBinds dim bits cm N Ninv k reg acc add)) (g : Nat → ℂ) :
     Ket.toVec newDefs (F + 5) (ampCtx c g) dim cosetQk =
-      outKet dim (fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
+      outKet dim (fun z ↦ Shared.FullState.hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN bits reg acc add z) reg bits (k + j * N))) g := by
   have ha := hc.amp g
   have hw := fun z ↦ ha.word (by simp) g z
   rw [cosetQk, fullKet2_toVec newDefs (F + 5) dim _ "j" (.var "cm") (amplitudeOver "cm") cosetE
-    cm (hadS cm) (fun z j ↦ setRegN (prepZeroN bits reg acc add z) reg bits (k + j * N))
+    cm (Shared.FullState.hadS cm) (fun z j ↦ setRegN (prepZeroN bits reg acc add z) reg bits
+      (k + j * N))
     (by decide) (ha.get "dim" dim)
     (fun z ↦ valN_var _ _ _ _ _ ((hw z).get "cm" cm))
     (fun z j ↦ amp_value _ _ "cm" cm z (lk_ne _ (by decide) ((hw z).get "cm" cm))
@@ -227,4 +229,4 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
 #verify_clean coset_action
 #verify_clean coset_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

@@ -42,7 +42,7 @@ verified here.
 namespace FormalRV.QEC.Codes.LP.Basis
 
 open FormalRV.QEC FormalRV.QEC.Algebraic FormalRV.QEC.LogicalFinder
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Codes.LP
 
 /-! ## §1. The certificate criterion — parametric, and the reason this scales. -/

@@ -27,7 +27,7 @@ namespace FormalRV.Compile.ArtifactSurface
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr MapExpr)
+open FormalRV.QParam.GateLang (GExpr MapExpr)
 open FormalRV.PPM.Prog (PKind)
 
 def coefficient : IdxExpr → IdxExpr × Nat
@@ -35,7 +35,7 @@ def coefficient : IdxExpr → IdxExpr × Nat
   | .mul (.lit k) a => (a, k)
   | a => (a, 1)
 
-theorem coefficient_correct (a : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+theorem coefficient_correct (a : IdxExpr) (env : String → Nat) (arrays : Core.Symbolic.ArrEnv) :
     a.eval env arrays = (coefficient a).1.eval env arrays * (coefficient a).2 := by
   unfold coefficient
   split <;> simp [nexpr_eval, Nat.mul_comm]
@@ -45,7 +45,7 @@ def appendSum (a : IdxExpr) : IdxExpr → IdxExpr
   | .add b c => appendSum (appendSum a b) c
   | b => .add a b
 
-theorem appendSum_correct (a b : IdxExpr) (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+theorem appendSum_correct (a b : IdxExpr) (env : String → Nat) (arrays : Core.Symbolic.ArrEnv) :
     (appendSum a b).eval env arrays = a.eval env arrays + b.eval env arrays := by
   induction b generalizing a <;> simp_all [appendSum, nexpr_eval, Nat.add_assoc]
 
@@ -55,7 +55,7 @@ def combineSum (a b : IdxExpr) : IdxExpr :=
   if x.1 = y.1 then .mul x.1 (.lit (x.2 + y.2)) else appendSum a b
 
 theorem combineSum_correct (a b : IdxExpr) (env : String → Nat)
-    (arrays : FormalRV.Symbolic.ArrEnv) :
+    (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     (combineSum a b).eval env arrays = a.eval env arrays + b.eval env arrays := by
   simp only [combineSum]
   split
@@ -118,10 +118,10 @@ private theorem powerZero (a b : Nat) (h : 0 = b) : 1 = a ^ b := by simp [← h]
 private theorem powerOne (a b : Nat) (h : 1 = b) : a = a ^ b := by simp [← h]
 
 private theorem maximumZero (table : Nat → Nat) (n : Nat) (h : 0 = n) :
-    n = FormalRV.Symbolic.tableMaximum table n := by simp [← h, FormalRV.Symbolic.tableMaximum]
+    n = Core.Symbolic.tableMaximum table n := by simp [← h, FormalRV.Core.Symbolic.tableMaximum]
 
 /-- Printer folding preserves every index value for arbitrary scalar and array environments. -/
-theorem foldIndex_correct (e : IdxExpr) (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) :
+theorem foldIndex_correct (e : IdxExpr) (env : String → Nat) (aenv : Core.Symbolic.ArrEnv) :
     (foldIndex e).eval env aenv = e.eval env aenv := by
   induction e <;> simp only [foldIndex]
   all_goals repeat' split
@@ -135,7 +135,7 @@ theorem foldIndex_correct (e : IdxExpr) (env : String → Nat) (aenv : FormalRV.
 def index (e : IdxExpr) : String := (IndexNormalization.normalize (foldIndex e)).pretty
 
 theorem normalizedIndex_correct (e : IdxExpr) (env : String → Nat)
-    (arrays : FormalRV.Symbolic.ArrEnv) :
+    (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     (IndexNormalization.normalize (foldIndex e)).eval env arrays = e.eval env arrays := by
   rw [IndexNormalization.normalize_correct, foldIndex_correct]
 

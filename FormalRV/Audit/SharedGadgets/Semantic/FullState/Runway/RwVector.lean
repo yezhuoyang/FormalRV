@@ -19,14 +19,14 @@ The pass tables give `mult_coset` its sums (`table_sum_rw`). The machine words o
 triples are distinct, so the actual and ideal uniform vectors differ by the support difference
 times one amplitude's weight: at most `4·nM·(P·nW + 1) / 2^cm`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators symmDiff
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEFullStatePilot GEWordContract
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
-  factorS_inverse)
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_inverse)
 open FormalRV.QParamSpec.BasisPermutationOverlap (sum_normSq_sub_eq_card_symmDiff)
 open FormalRV.QParamSpec.BasisUniformSupport (family_coeff family_normalized)
 
@@ -91,4 +91,4 @@ theorem rres_succ (N g gInv wE nA nE k e : Nat) :
 
 end Table
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

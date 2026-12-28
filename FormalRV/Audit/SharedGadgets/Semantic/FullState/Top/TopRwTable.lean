@@ -17,13 +17,12 @@ set_option autoImplicit false
 `vwWeight`, the virtual word's weights. The factor defines are unchanged, read through the
 agreement of the two tables on them. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
-  factorS_value StraddleDefs)
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_value
+  StraddleDefs)
 
 /-! ### `geTableValue` -/
 
@@ -39,4 +38,4 @@ def tableBodyS : SExpr :=
       (.sub (.var "N") (.app "geFactor" (factorArgsS true))))
     (.app "geSourceWindow" sourceArgsS)) (.var "N")
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

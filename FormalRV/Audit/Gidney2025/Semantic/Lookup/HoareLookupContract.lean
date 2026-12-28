@@ -18,14 +18,14 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupContract
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLookupWriters HoareLookupCoherent LookupPP
+open HoareLookupWriters HoareLookupCoherent FormalRV.Audit.Gidney2025.LookupPP
 open ResourceProof (gDefs gGadgets)
 
 noncomputable abbrev command (v : String → Nat) (tanf : Nat → Nat) : BaseCom (v "dim") :=

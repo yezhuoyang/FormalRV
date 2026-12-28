@@ -9,7 +9,7 @@ Cuccaro MAJ gate implementable as 2 CX + 1 CCX. It also proves `parity_succ`: ad
 parity bit.
 -/
 
-namespace FormalRV.Framework.Boolean
+namespace FormalRV.Core.Boolean
 
 /-- Majority of three Boolean values: true iff at least two are true.
     Equivalently: the carry-out of a full adder. -/
@@ -43,4 +43,4 @@ theorem parity_succ (k : Nat) : decide ((k + 1) % 2 = 1) = ! decide (k % 2 = 1) 
   · have h1 : (k + 1) % 2 = 0 := by omega
     simp [h1, hk]
 
-end FormalRV.Framework.Boolean
+end FormalRV.Core.Boolean

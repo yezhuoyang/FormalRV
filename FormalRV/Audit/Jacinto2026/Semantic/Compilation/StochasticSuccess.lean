@@ -50,17 +50,18 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
   source_outcomes)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
+open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec)
 
 /-- The row's context with the rates set to zero, the printed counts, and no idle location. -/
@@ -96,11 +97,11 @@ theorem success_probability_printed
     (hrecord : ∃ width, jcRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcRow_defs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcRow_defs (F + 6) c jcRow.requires)
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
@@ -170,11 +171,11 @@ theorem success_probability_fault
     (hrecord : ∃ width, jcRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcRow_defs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcRow_defs (F + 6) c jcRow.requires)
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)
@@ -296,11 +297,11 @@ theorem success_at_point
     (hrecord : ∃ width, jcRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcRow_defs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcRow_defs (F + 6) c jcRow.requires)
     (hsynEq : ∀ k, (c.lookupArr "synthEps" k).re = ctDepthEps k)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)

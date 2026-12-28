@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.ReadBaseEvent
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)

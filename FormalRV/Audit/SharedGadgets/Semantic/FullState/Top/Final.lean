@@ -13,18 +13,18 @@ set_option autoImplicit false
 
 /-! ## Record count, zone length and prepared amplitude -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
+open FormalRV.Audit.Shared.FullState
 open scoped ComplexOrder BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-- the mod-exp records' count -/
@@ -52,4 +52,4 @@ theorem zeroKet_word (dim : Nat) : FormalRV.QParam.Ex1.zeroKet dim = word dim 0 
   funext q
   simp
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

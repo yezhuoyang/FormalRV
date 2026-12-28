@@ -27,11 +27,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_add)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest forgetRest_nil
-  forgetRest_cons bandReadsProb bandProj bandProj_eq_padBand padBand_eq_prod padFactors
-  stabilises_of_support)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_add)
+open FormalRV.QParamSpec.Meaning (resetAt resetChain forgetRest forgetRest_nil forgetRest_cons
+  bandReadsProb bandProj bandProj_eq_padBand padBand_eq_prod padFactors stabilises_of_support)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_nil cellsProj_cons)
 open FormalRV.QParamSpec.CallFrame (satCells)
 open FormalRV.QParamSpec.BasisForget (trace_forgetRest)
@@ -84,7 +83,7 @@ theorem proj {n : Nat} (hn : n ≠ w) (b : Bool) : PadComm dim w (BaseUCom.proj 
 
 /-- The matrix of a unitary circuit that is fresh on `w` commutes. -/
 theorem uc_eval {u : BaseUCom dim} (hu : BaseUCom.is_fresh w u) :
-    PadComm dim w (uc_eval u) := fun N =>
+    PadComm dim w (Core.uc_eval u) := fun N =>
   (pad_u_comm_uc_eval_of_fresh w u hu N).symm
 
 /-- Push a pad-conjugation through an `M`-conjugation. -/
@@ -108,7 +107,7 @@ theorem pad_conj_eq {M : Square dim} (h : PadComm dim w M) (N : Matrix (Fin 2) (
 
 /-- The projector of a cell list on wires other than `w` commutes. -/
 theorem cellsProj (L : List (Nat × Bool)) (hdis : ∀ p ∈ L, p.1 ≠ w) :
-    PadComm dim w (cellsProj dim L) := by
+    PadComm dim w (SeqBasisWriter.cellsProj dim L) := by
   induction L with
   | nil => rw [cellsProj_nil]; exact one
   | cons p L ih =>
@@ -119,7 +118,7 @@ theorem cellsProj (L : List (Nat × Bool)) (hdis : ∀ p ∈ L, p.1 ≠ w) :
 /-- The band projector of a band avoiding `w` commutes (generalises the private
 `bandProj_comm_x` of `FormalRV/QParamSpec/Basis/Readout/ReadoutRecordFrame.lean` to any 2×2 `N`). -/
 theorem bandProj (ws : List Nat) (bitAt : Nat → Bool) (hdis : ∀ q ∈ ws, q ≠ w) :
-    PadComm dim w (bandProj dim ws bitAt) := fun N => by
+    PadComm dim w (Meaning.bandProj dim ws bitAt) := fun N => by
   rw [bandProj_eq_padBand, padBand_eq_prod]
   apply Commute.list_prod_left
   intro A hA
@@ -393,12 +392,12 @@ theorem satCells_of_forgetRest {dim : Nat} (L : List (Nat × Bool)) (rs : List N
 /-! ## §5  The measuring cells GE2021 uses avoid every other wire -/
 
 theorem ComAvoids.writeCell {dim : Nat} (w j r : Nat) (hj : w ≠ j) (hr : w ≠ r) :
-    ComAvoids w (writeCell dim j r) :=
+    ComAvoids w (Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell dim j r) :=
   ComAvoids.meas j (Ne.symm hj) (ComAvoids.embedU _ ((BaseUCom.fresh_X w r).mp hr))
     ComAvoids.cskip
 
 theorem ComAvoids.emCellCom {dim : Nat} (w q c t : Nat) (hq : w ≠ q) (hc : w ≠ c) (ht : w ≠ t) :
-    ComAvoids w (emCellCom dim q c t) :=
+    ComAvoids w (BasisMeasBasis.emCellCom dim q c t) :=
   ComAvoids.useq
     (ComAvoids.meas q (Ne.symm hq) (ComAvoids.embedU _ ((BaseUCom.fresh_X w c).mp hc))
       ComAvoids.cskip)
@@ -418,7 +417,7 @@ theorem ComAvoids.foldl_range {dim : Nat} (w n : Nat) (cell : Nat → BaseCom di
     exact ComAvoids.useq (ih (fun k hk => h k (Nat.lt_succ_of_lt hk))) (h n (Nat.lt_succ_self n))
 
 theorem ComAvoids.roChain {dim : Nat} (w B cb n : Nat)
-    (h : ∀ k, k < n → w ≠ B + k ∧ w ≠ cb + k) : ComAvoids w (roChain dim B cb n) := by
+    (h : ∀ k, k < n → w ≠ B + k ∧ w ≠ cb + k) : ComAvoids w (BasisReadout.roChain dim B cb n) := by
   induction n with
   | zero => exact ComAvoids.cskip
   | succ n ih =>

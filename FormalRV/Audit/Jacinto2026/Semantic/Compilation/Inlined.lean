@@ -24,7 +24,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.MapInline
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets jcProgram)
 
@@ -62,7 +62,7 @@ theorem side_conditions :
 /-- **Inlining kept the source's meaning**: every command the inlined source eventually lowers
 to is one the source eventually lowers to. -/
 theorem inlined_gAt (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (C : FormalRV.Framework.BaseCom dim) :
+    (C : FormalRV.Core.BaseCom dim) :
     GAt jcInlinedGadgets ae dim env off jcInlinedProgram C →
     GAt jcGadgets ae dim env off jcProgram C :=
   mapInline_gAt jcGadgets ae dim mapInline_jc (libOK_of_b side_conditions.1)

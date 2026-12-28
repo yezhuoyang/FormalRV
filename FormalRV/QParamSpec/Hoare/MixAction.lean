@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix mix_nil mix_append mix_smul XCov XCov_useq cEval_mix)
 open FormalRV.QParam.ExE (comAsc)

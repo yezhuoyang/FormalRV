@@ -15,8 +15,8 @@ open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.DJ.Demo
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 open FormalRV.QParamSpec.Programs (dj)
 open FormalRV.QParamSpec.Oracles (exerciseGadgets)
 

@@ -16,9 +16,9 @@ tests the same bit set).
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.Arithmetic
-open FormalRV.Framework (update update_apply)
+open FormalRV.Core (update update_apply)
 open Matrix
 
 /-! ## §1. Sequencing. -/

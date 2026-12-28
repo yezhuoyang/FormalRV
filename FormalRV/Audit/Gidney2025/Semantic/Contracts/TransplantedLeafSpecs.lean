@@ -17,7 +17,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TransplantedLeafSpecs
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 qparmspec_def g25PowerProductReq from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "powerProduct"

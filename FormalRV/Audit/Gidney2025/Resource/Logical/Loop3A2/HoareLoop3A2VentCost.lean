@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2VentCost
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open HoareLoop3AdderReadout (callEnv)
 open HoareLoop3A2VentLowering (candidate statement cell source_shape)
 open ResourceProof (gGadgets cxTableN gLoop1_vent_cost)

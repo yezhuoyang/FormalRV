@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
@@ -20,11 +20,11 @@ open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 
 variable (gs : GadgetEnv) (genv : PPMGadgetEnv) (ae : ArrEnv) (dim D Bmax Rmax : Nat)
 variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
-variable {L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop} [Lowers gs ae dim L]
+variable {L : VarEnv → Nat → Circ → FormalRV.Core.BaseCom dim → Prop} [Lowers gs ae dim L]
 include gs
 
 /-- One barrier item after pending runs, then the rest of the body. -/

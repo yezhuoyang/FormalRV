@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ContextualAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
 /-- Only the data placement changes when entering an allocated embedding. -/
@@ -39,7 +39,7 @@ end FormalRV.QParamSpecPPM.ContextualAllocation
 
 namespace FormalRV.QParamSpecPPM.ApproximateRegionComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpecPPM.Junk
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RegionComposition (pool pool_sub)
 
 /-- A larger clean reservation admits the same local capsule and its original error bound. -/
@@ -109,7 +109,7 @@ end FormalRV.QParamSpecPPM.ApproximateRegionComposition
 
 namespace FormalRV.QParamSpecPPM.ScopedProgramComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 
 variable {gs : GadgetEnv} {sf : Nat} {cfg : Placement} {s0 s1 s2 : Cursor}

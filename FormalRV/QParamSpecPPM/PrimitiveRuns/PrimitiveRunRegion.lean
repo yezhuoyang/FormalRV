@@ -10,7 +10,7 @@ parametric program loops: `fold_local` and `fold_preserves` handle the step fold
 -/
 set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.PrimitiveRunRegion
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamPPM.TResourceComposition
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk

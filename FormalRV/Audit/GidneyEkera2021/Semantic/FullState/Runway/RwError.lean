@@ -32,11 +32,12 @@ maps an ideal triple with good indices to the next ideal stage (`mult_coset`); t
 injective on the registers' range, so the actual and ideal supports differ by at most twice the
 bad indices per step (`steps_symmDiff`), and the bad indices are few (`count_bad`). -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators symmDiff
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### Injective steps -/
 
@@ -289,11 +290,11 @@ theorem badSet_card (P cm nW n : Nat) (hP : 0 < P) :
     (badSet P cm nW n).card ≤ 2 * ((P * nW + 1) * 2 ^ ((P - 1) * cm)) * 2 ^ (P * cm) * 2 ^ n :=
   badSet_cardJ 1 P cm nW n hP
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.ideal_step_goodJ
-#verify_clean GERunway.ideal_step_good
-#verify_clean GERunway.support_symmDiffJ
-#verify_clean GERunway.support_symmDiff
-#verify_clean GERunway.badSet_cardJ
-#verify_clean GERunway.badSet_card
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.ideal_step_goodJ
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.ideal_step_good
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.support_symmDiffJ
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.support_symmDiff
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.badSet_cardJ
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.badSet_card

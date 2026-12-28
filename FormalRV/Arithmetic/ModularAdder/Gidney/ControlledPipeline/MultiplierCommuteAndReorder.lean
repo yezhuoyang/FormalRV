@@ -16,8 +16,8 @@ unchanged otherwise. It is the second part of `Gidney.ControlledPipeline`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! #### multiplier-level commute lemma. -/
 

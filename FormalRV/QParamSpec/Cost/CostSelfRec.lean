@@ -24,7 +24,7 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CostSelfRec
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
 open Cost (scale)

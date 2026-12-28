@@ -16,8 +16,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
   FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -118,11 +118,11 @@ structure ExportFacts (b : VProg) (v : String) (start stop : LState) (e : Export
   bandHi : v ∉ e.band.hi.freeVars []
   mono : posConst (.sub (e.site.idx.subst [(e.x, .add (.var e.x) (.lit 1))]) e.site.idx) = true
   found : ∃ band, lookup [] ⟨e.site.idx.subst [(e.x, .var v)], e.site.reg⟩ stop.recs = some band ∧
-    FormalRV.Symbolic.norm (e.band.lo.subst [(e.x, .var v)]) = FormalRV.Symbolic.norm band.lo ∧
-    FormalRV.Symbolic.norm (e.band.hi.subst [(e.x, .var v)]) = FormalRV.Symbolic.norm band.hi
+    Core.Symbolic.norm (e.band.lo.subst [(e.x, .var v)]) = FormalRV.Core.Symbolic.norm band.lo ∧
+    Core.Symbolic.norm (e.band.hi.subst [(e.x, .var v)]) = FormalRV.Core.Symbolic.norm band.hi
   pre : ∀ en ∈ stop.recs.take (stop.recs.length - start.recs.length), en.slot.reg = e.site.reg →
     ∃ s band, en = .bound s band ∧
-      FormalRV.Symbolic.norm s.idx = FormalRV.Symbolic.norm (e.site.idx.subst [(e.x, .var v)])
+      Core.Symbolic.norm s.idx = FormalRV.Core.Symbolic.norm (e.site.idx.subst [(e.x, .var v)])
 
 theorem exportOK_facts {b : VProg} {v : String} {start stop : LState} {e : Export}
     (h : exportOK sums b v start stop e = true) : ExportFacts b v start stop e := by
@@ -202,7 +202,7 @@ theorem export_fold {env : Env} {v : String} {lo : IdxExpr} {b : VProg} {start s
         · have hreg := hides_reg hh
           obtain ⟨s, bb, rfl, hb⟩ := hpres e' hp hreg.symm
           obtain ⟨_, hi⟩ := hh
-          have hs := FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hb
+          have hs := FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hb
             ((env.bind v (l + j)).vars ++ (env.bind v (l + j)).globals) (env.bind v (l + j)).arrays
           have hs' : (env.bind v (l + j)).eval s.idx =
               ((env.bind v (l + j)).bind e.x (l + j)).eval e.site.idx := by
@@ -222,12 +222,12 @@ theorem export_fold {env : Env} {v : String} {lo : IdxExpr} {b : VProg} {start s
         (env.bind v (l + j)).recAt (e.band.lo.subst [(e.x, .var v)]) := by
       simp only [Env.recAt]
       congr 1
-      exact (FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbl _ _).symm
+      exact (FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbl _ _).symm
     have e2 : (env.bind v (l + j)).recAt b'.hi =
         (env.bind v (l + j)).recAt (e.band.hi.subst [(e.x, .var v)]) := by
       simp only [Env.recAt]
       congr 1
-      exact (FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbh _ _).symm
+      exact (FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbh _ _).symm
     rw [e1, e2, Env.recAt_subst1, Env.recAt_subst1, hvj, Env.recAt_bind_other env hvbl,
       Env.recAt_bind_other env hvbh] at hlk
     show src e.site.reg ((env.bind e.x (l + j)).eval e.site.idx) = _
@@ -269,7 +269,7 @@ theorem export_fold_fresh {env : Env} {v : String} {lo : IdxExpr} {b : VProg}
         (env.bind v (l + j)).recAt (e.band.hi.subst [(e.x, .var v)]) := by
       simp only [Env.recAt]
       congr 1
-      exact (FormalRV.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbh _ _).symm
+      exact (FormalRV.Core.Symbolic.NExpr.eval_eq_of_norm_eq _ _ hbh _ _).symm
     rw [e2, Env.recAt_subst1, hvj, Env.recAt_bind_other env hvbh] at hf
     omega
 

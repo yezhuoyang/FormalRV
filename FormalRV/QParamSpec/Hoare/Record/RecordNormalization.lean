@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPartition
 
 open scoped Classical
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb)
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning (bandReadsProb)
 open FormalRV.QParamSpec.BasisRail (strideWires)
 
 /-- Multiplying a ket by a real square root supplies the stated density weight. -/

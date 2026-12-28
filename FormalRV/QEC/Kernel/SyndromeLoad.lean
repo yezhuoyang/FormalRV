@@ -72,7 +72,7 @@ theorem load_reads_the_board (W : Nat) (hW : 0 < W) :
 
 /-! ## §3. The criticism, in its only defensible form.
 
-Not "Vanilla Shor is infeasible" — that was vacuous and misattributed.  Not "the decoder is k×
+Not "textbook Shor is infeasible" — that was vacuous and misattributed.  Not "the decoder is k×
 short" — that compared our own invented budget against itself.  What survives is a requirement,
 parametric in the board and the code, with the distance-27 check count carried as a hypothesis
 because the kernel cannot discharge it. -/
@@ -111,7 +111,7 @@ theorem load_at_27 (W : Nat) : loadOf W (rotatedSurface 27) = 728 * W := by
 
 /-- **And the comparison that killed the original framing, grounded.**
 
-GE2021's own board in our verified model is `226 · 63 = 14 238` patches; the Vanilla Shor board we
+GE2021's own board in our verified model is `226 · 63 = 14 238` patches; the textbook Shor board we
 costed is `10 240`.  So the paper's published machine carries the larger syndrome load — 39% more.
 A load-based objection therefore cannot be a criticism of our algorithm, and cannot be a criticism
 of GE2021's either: it is a property of surface-code machines at this scale.

@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
 /-- Where a loop body's footprint is counted. -/
@@ -89,18 +89,18 @@ def alloc : Cursor → Block → TmplIR → Option (QParamPPMAST × Cursor)
 
 theorem blockAt_exit_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (ts : Block) :
     ((blockAt σ ts).2.get ρ).eval env aenv = (σ.get ρ).eval env aenv + Block.demand ts ρ := by
-  cases ρ <;> simp [blockAt, Cursor.get, FormalRV.Symbolic.NExpr.eval]
+  cases ρ <;> simp [blockAt, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem join_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ σx σy : Cursor) :
     ((σ.join σx σy).get ρ).eval env aenv =
       (σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ.get ρ).eval env aenv) := by
-  cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Symbolic.NExpr.eval]
+  cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem after_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (lo hi Wa Wm : GExpr) :
     ((σ.after lo hi Wa Wm).get ρ).eval env aenv =
       (σ.get ρ).eval env aenv +
         (hi.eval env aenv - lo.eval env aenv) * (pitch ρ Wa Wm).eval env aenv := by
-  cases ρ <;> simp [Cursor.after, Cursor.get, pitch, FormalRV.Symbolic.NExpr.eval]
+  cases ρ <;> simp [Cursor.after, Cursor.get, pitch, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem origin_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) :
     (origin.get ρ).eval env aenv = 0 := by
@@ -199,7 +199,7 @@ theorem alloc_shift : ∀ (V : TmplIR) (σa σb : Cursor) (pend : Block) (Ta Tb 
           have h2 := alloc_shift rest _ _ [] _ _ _ _ hra hrb ρ aenv env
           have key : ∀ σ : Cursor, ((⟨σ.anc, .add σ.recd (.lit 1)⟩ : Cursor).get ρ).eval env aenv
               = (σ.get ρ).eval env aenv + (if ρ = .recd then 1 else 0) := by
-            intro σ; cases ρ <;> simp [Cursor.get, FormalRV.Symbolic.NExpr.eval]
+            intro σ; cases ρ <;> simp [Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
           rw [key, key, blockAt_exit_eval, blockAt_exit_eval] at h1
           omega
   | .ite p x y :: rest, σa, σb, pend, Ta, Tb, σa', σb', ha, hb, ρ, aenv, env => by
@@ -277,7 +277,7 @@ theorem trip_eval (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (v : S
       .add (σ.get ρ) (.mul (.sub (.var v) lo) (pitch ρ Wa Wm)) := by
     cases ρ <;> rfl
   rw [hg]
-  simp only [FormalRV.Symbolic.NExpr.eval] at e1 e2 e3 ⊢
+  simp only [FormalRV.Core.Symbolic.NExpr.eval] at e1 e2 e3 ⊢
   rw [e1, e2, e3]
   simp
 

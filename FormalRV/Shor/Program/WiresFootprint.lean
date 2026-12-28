@@ -36,7 +36,7 @@ given a `genv.find` witness. It requires `isRev n = false`: a reversed call is i
 these lemmas use, so a footprint claim under a reversed call must reduce it.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 
@@ -407,40 +407,40 @@ theorem Circ.control_forRange_misses_thirteen (aenv : ArrEnv) :
 
 /-! ## §8. The `#verify_clean` gate — every declaration in this module. -/
 
-#verify_clean FormalRV.Shor.Program.GateLang.mem_foldl_append_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.wires_seq
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.writeWires_seq
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_seq_left
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_seq_right
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_foldl_seq_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.wires_forRange
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_forRange_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_forRangeH_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.wires_forRangeDown
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_forRangeDown_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.instantiate_seq'
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.instantiate_forRange
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.instantiate_forRangeDown
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.instantiate_call_eq
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_forRange_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_forRange_at
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_forRange_at_blt
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_forRangeDown_iff
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_forRangeDown_at
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_seq_left
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_seq_right
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_call
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_instantiate_embed
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.mem_wires_of_elem
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.not_mem_wires_of_elem_eq_false
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.not_mem_wires_instantiate_seq
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.not_mem_wires_instantiate_call
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.not_mem_wires_instantiate_forRange
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.not_mem_wires_instantiate_forRangeDown
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.wires_call_is_empty
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.control_forRange_touches_twelve
-#verify_clean FormalRV.Shor.Program.GateLang.Circ.control_forRange_misses_thirteen
+#verify_clean FormalRV.QParam.GateLang.mem_foldl_append_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.wires_seq
+#verify_clean FormalRV.QParam.GateLang.Circ.writeWires_seq
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_seq_left
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_seq_right
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_foldl_seq_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.wires_forRange
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_forRange_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_forRangeH_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.wires_forRangeDown
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_forRangeDown_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.instantiate_seq'
+#verify_clean FormalRV.QParam.GateLang.Circ.instantiate_forRange
+#verify_clean FormalRV.QParam.GateLang.Circ.instantiate_forRangeDown
+#verify_clean FormalRV.QParam.GateLang.Circ.instantiate_call_eq
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_forRange_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_forRange_at
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_forRange_at_blt
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_forRangeDown_iff
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_forRangeDown_at
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_seq_left
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_seq_right
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_call
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_instantiate_embed
+#verify_clean FormalRV.QParam.GateLang.Circ.mem_wires_of_elem
+#verify_clean FormalRV.QParam.GateLang.Circ.not_mem_wires_of_elem_eq_false
+#verify_clean FormalRV.QParam.GateLang.Circ.not_mem_wires_instantiate_seq
+#verify_clean FormalRV.QParam.GateLang.Circ.not_mem_wires_instantiate_call
+#verify_clean FormalRV.QParam.GateLang.Circ.not_mem_wires_instantiate_forRange
+#verify_clean FormalRV.QParam.GateLang.Circ.not_mem_wires_instantiate_forRangeDown
+#verify_clean FormalRV.QParam.GateLang.Circ.wires_call_is_empty
+#verify_clean FormalRV.QParam.GateLang.Circ.control_forRange_touches_twelve
+#verify_clean FormalRV.QParam.GateLang.Circ.control_forRange_misses_thirteen
 
 theorem wires_skip (env : VarEnv) (aenv : ArrEnv) : Circ.wires env aenv Circ.skip = [] := rfl
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

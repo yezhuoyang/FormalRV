@@ -11,7 +11,7 @@ measurement: from input `ψ`, program `c` can output `ψ'`, branching non-determ
 The equivalence algebra for `Com` is `c_equiv` in `Core/DensitySem.lean`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-- A `dim`-qubit pure state vector: a `2^dim`-dimensional complex column. -/
 abbrev StateVec (dim : Nat) := Matrix (Fin (2^dim)) (Fin 1) ℂ
@@ -29,7 +29,7 @@ noncomputable def prob_outcome {dim : Nat} (ψ : StateVec dim) (k : Fin (2^dim))
 noncomputable def zeroState (dim : Nat) : StateVec dim :=
   basisState ⟨0, Nat.two_pow_pos dim⟩
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- Operational semantics for `Com` (with measurement).
     `nd_eval c ψ ψ'` ↔ "from input ψ, program c can output ψ'".
     Non-deterministic on `meas` branches. -/
@@ -47,4 +47,4 @@ inductive nd_eval {dim : Nat} : BaseCom dim → StateVec dim → StateVec dim �
       nd_eval c₁ ψ ψ' → nd_eval c₂ ψ' ψ'' →
       nd_eval (Com.useq c₁ c₂) ψ ψ''
 
-end FormalRV.Framework
+end FormalRV.Core

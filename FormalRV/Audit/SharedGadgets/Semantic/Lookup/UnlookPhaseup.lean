@@ -15,20 +15,21 @@ that read `GE2021.prog`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCZ
 open FormalRV.QParamSpec.BasisAsc
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold Frames_update_false)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (Frames_update_false)
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
@@ -60,4 +61,4 @@ def posOf (pb ps sl ss : Nat) (i : Nat) : Nat := pb + ss * (i / sl) + ps * (i % 
 /-- the mask offset of trip `i` — the call's third argument, verbatim. -/
 def tripOff (Wv kL tv : Nat) (i : Nat) : Nat := tv * (Wv * 2 ^ kL) + i * 2 ^ kL
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

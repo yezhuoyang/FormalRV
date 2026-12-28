@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Cost
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisCostAlgebra
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering

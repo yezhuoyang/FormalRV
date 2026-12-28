@@ -18,18 +18,20 @@ set_option autoImplicit false
 
 /-! ## The `cuccaroMAJ` leaf under its full-state row (proposed source) -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets xorBitAtN testBit_xorBitAtN_off
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (xorBitAtN testBit_xorBitAtN_off
   testBit_xorBitAtN_at)
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq cuccaroMAJ_lower)
+open FormalRV.Audit.SharedGadgets.SharedArithLeaves (MCtx)
+open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MGeom mReq cuccaroMAJ_lower)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (majSpec maj_gate_spec)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_defs newDefs from
@@ -190,25 +192,25 @@ theorem maj_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
   unfold majN majSpec
   by_cases hqc : q = cin
   · subst hqc
-    rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hm,
+    rw [FormalRV.Core.update_eq, testBit_xorBitAtN_at _ _ _ hm,
       testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hac),
       testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) (Ne.symm hbc)]
     cases hA : z.testBit a <;> cases hB : z.testBit b <;> cases hC : z.testBit q <;>
       simp only [bitN, hA, hB, hC] <;> decide
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hm hqc]
+  · rw [FormalRV.Core.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hm hqc]
     by_cases hqa : q = a
     · subst hqa
-      rw [FormalRV.Framework.update_neq _ _ _ _ hab, FormalRV.Framework.update_eq,
+      rw [FormalRV.Core.update_neq _ _ _ _ hab, FormalRV.Core.update_eq,
         testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _),
         testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hab]
       cases hA : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hC] <;> decide
     · rw [testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqa]
       by_cases hqb : q = b
       · subst hqb
-        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _)]
+        rw [FormalRV.Core.update_eq, testBit_xorBitAtN_at _ _ _ (bitN_lt_two _ _)]
         cases hB : z.testBit q <;> cases hC : z.testBit cin <;> simp only [bitN, hC] <;>
           decide
-      · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, FormalRV.Framework.update_neq _ _ _ _ hqa,
+      · rw [FormalRV.Core.update_neq _ _ _ _ hqb, FormalRV.Core.update_neq _ _ _ _ hqa,
           testBit_xorBitAtN_off _ _ _ _ (bitN_lt_two _ _) hqb]
 
 /-- The leaf's own gates carry every word pair to its `majWord` pair. -/
@@ -260,4 +262,4 @@ theorem maj_parsedCall (F G dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b ci
 #verify_clean maj_block
 #verify_clean maj_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

@@ -24,15 +24,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
+open FormalRV.Audit.Shared
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (ph)
-open GEFullStatePilot (hadS topB4 iqftK)
-open GERunway (ixSet rtwN rtw_bit physT rsStateN rsStepN rmPN rmWN rm_bounds cosetEnc cosetEnc_lt)
-open GEWordContract (word setRegN getRegN testBit_setRegN)
+open FormalRV.Audit.Shared.FullState (hadS topB4 iqftK)
+open FormalRV.Audit.Shared.Runway (ixSet rtwN rtw_bit physT rsStateN rsStepN rmPN rmWN rm_bounds
+  cosetEnc cosetEnc_lt)
+open FormalRV.Audit.Shared.WordContract (word setRegN getRegN testBit_setRegN)
 open Matrix
 
 /-! ## The registers, window by window -/
@@ -312,15 +314,15 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
     (hpw : pb + PL ≤ wb) (hwx : wb + PL ≤ xwV) (hxc : xwV + nE ≤ ctrlV) (hcd : ctrlV < dimV)
     (hregs : ∀ x, (regsF x).1 < 2 ^ PL ∧ (regsF x).2 < 2 ^ PL) (hv : v < 2 ^ nE) :
     bandReadsProb dimV ((List.range nE).map (fun j ↦ xwV + j)) v
-        ((∑ x ∈ ixSet Pcm nE, c • GEWordContract.BandSup dimV xwV nE κ
-            (GERunway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2))) *
-          (∑ x ∈ ixSet Pcm nE, c • GEWordContract.BandSup dimV xwV nE κ
-            (GERunway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2)))ᴴ) =
+        ((∑ x ∈ ixSet Pcm nE, c • FormalRV.Audit.Shared.WordContract.BandSup dimV xwV nE κ
+            (Runway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2))) *
+          (∑ x ∈ ixSet Pcm nE, c • FormalRV.Audit.Shared.WordContract.BandSup dimV xwV nE κ
+            (Runway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2)))ᴴ) =
       ∑ z : Fin (2 ^ PL * 2 ^ PL), ((Complex.normSq (∑ x ∈ ixSet Pcm nE,
         (if regCode PL (regsF x) = z.val then (1 : ℂ) else 0) * (c * κ x.2 v)) : ℝ) : ℂ) := by
   classical
   set u : (Nat × Nat) × Nat → Nat := fun x ↦
-    GERunway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2) with hu
+    FormalRV.Audit.Shared.Runway.rtwN pb wb xwV nE ctrlV PL (x.2, (regsF x).1, (regsF x).2) with hu
   have hws : ∀ w ∈ (List.range nE).map (fun j ↦ xwV + j), w < dimV := by
     intro w hw
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hw
@@ -330,25 +332,25 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
     intro x hx
     simp only [ixSet, Finset.mem_product, Finset.mem_range] at hx
     exact hx.2
-  have hget : ∀ x ∈ ixSet Pcm nE, GEWordContract.getRegN (u x) xwV nE = x.2 := by
+  have hget : ∀ x ∈ ixSet Pcm nE, WordContract.getRegN (u x) xwV nE = x.2 := by
     intro x hx
-    rw [hu, (GERunway.rtw_get hpw hwx hxc _).2.2, Nat.mod_eq_of_lt (hmem x hx)]
-  have hlt : ∀ x y, GEWordContract.setRegN (u x) xwV nE y < 2 ^ dimV := fun x y ↦
-    GEWordContract.setRegN_lt (GERunway.rtw_lt (dim := dimV) hpw hwx hxc hcd _) (by omega)
-  have hbit : ∀ x y q, (GEWordContract.setRegN (u x) xwV nE y).testBit q =
+    rw [hu, (FormalRV.Audit.Shared.Runway.rtw_get hpw hwx hxc _).2.2, Nat.mod_eq_of_lt (hmem x hx)]
+  have hlt : ∀ x y, WordContract.setRegN (u x) xwV nE y < 2 ^ dimV := fun x y ↦
+    WordContract.setRegN_lt (Runway.rtw_lt (dim := dimV) hpw hwx hxc hcd _) (by omega)
+  have hbit : ∀ x y q, (FormalRV.Audit.Shared.WordContract.setRegN (u x) xwV nE y).testBit q =
       if xwV ≤ q ∧ q < xwV + nE then y.testBit (q - xwV)
       else if ctrlV ≤ q ∧ q < ctrlV + 1 then true
       else if wb ≤ q ∧ q < wb + PL then (regsF x).2.testBit (q - wb)
       else if pb ≤ q ∧ q < pb + PL then (regsF x).1.testBit (q - pb) else false := by
     intro x y q
-    rw [GEWordContract.testBit_setRegN, hu, GERunway.rtw_bit]
+    rw [WordContract.testBit_setRegN, hu, FormalRV.Audit.Shared.Runway.rtw_bit]
     split_ifs <;> rfl
-  have hV : (∑ x ∈ ixSet Pcm nE, c • GEWordContract.BandSup dimV xwV nE κ (u x)) =
+  have hV : (∑ x ∈ ixSet Pcm nE, c • WordContract.BandSup dimV xwV nE κ (u x)) =
       ∑ a ∈ ixSet Pcm nE ×ˢ Finset.range (2 ^ nE), (c * κ a.1.2 a.2) •
-        f_to_vec dimV (GEWordContract.setRegN (u a.1) xwV nE a.2).testBit := by
+        f_to_vec dimV (FormalRV.Audit.Shared.WordContract.setRegN (u a.1) xwV nE a.2).testBit := by
     rw [Finset.sum_product]
     refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-    unfold GEWordContract.BandSup
+    unfold FormalRV.Audit.Shared.WordContract.BandSup
     rw [hget x hx, Finset.smul_sum]
     refine Finset.sum_congr rfl (fun y _ ↦ ?_)
     rw [smul_smul]

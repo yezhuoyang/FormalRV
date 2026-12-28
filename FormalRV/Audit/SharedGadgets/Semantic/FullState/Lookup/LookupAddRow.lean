@@ -18,13 +18,13 @@ set_option autoImplicit false
 
 /-! ### `gLaRunwayAt`: the parsed row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
 open Matrix
@@ -67,4 +67,4 @@ abbrev laBindsN (ctrlN : String) (dim w W bits g L ab anc pl ph rb ctrl tv cb : 
     ("addrBase", ab), ("ancBase", anc), ("ppLow", pl), ("ppHigh", ph), ("runBase", rb),
     (ctrlN, ctrl), ("tOff", tv), ("cb", cb)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

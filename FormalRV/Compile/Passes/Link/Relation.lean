@@ -23,7 +23,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument
 open FormalRV.QParamPPM.CczTeleport (rv)
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation

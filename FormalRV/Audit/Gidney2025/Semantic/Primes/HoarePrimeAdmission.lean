@@ -17,7 +17,7 @@ prime-array entry.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeAdmission
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq gApproxReq gPrimesReq pAt_app_value)
 open HoareDlogTables

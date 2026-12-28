@@ -4,7 +4,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Symbolic cost bracket for all parameters: `evalFloor ≤ eval ≤ evalCeil`
 
-`Circ.costSym` turns the parsed Vanilla-Shor program into a `CostExpr`, a cost vector as an
+`Circ.costSym` turns the parsed textbook Shor program into a `CostExpr`, a cost vector as an
 expression in `m, bits, N, a, ainv, rec`. Two of its constructors cannot be evaluated without
 committing to the data: `iteE` branches on a `GPred` over the parameters (the `testBit`/`isZero`
 arms of the modular-exponentiation gadgets), and `sum`/`sumDown` fold over a range known only once
@@ -13,7 +13,7 @@ sides for every environment and proves the bracket: `CostExpr.evalCeil` widens e
 per-field `Cost.max` of both arms and evaluates an index-free loop body once and multiplies it
 (`Cost.scale`) instead of folding; `CostExpr.evalFloor` does the same with `Cost.min`; and
 `eval_le_evalCeil` / `evalFloor_le_eval` hold for every expression, environment and array
-environment. It also defines the cost order `Cost.le`. Nothing here mentions Vanilla Shor: every
+environment. It also defines the cost order `Cost.le`. Nothing here mentions textbook Shor: every
 definition and theorem is `∀ CostExpr`, so `IqftLadder` (the closed form of the IQFT ladder) and
 `FloorR` (the refined floor under the coprimality hypotheses) build on it.
 
@@ -52,7 +52,7 @@ exceeds `eval` on `t`, 10 > 3), `bracketProbe_floor_lt_ceil` (the bracket has a 
 `scaleProbe_collapse_exact`.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ## §0. The cost order, and the two per-field combinators
 
@@ -215,76 +215,90 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
   induction e with
   | var s =>
       intro env1 env2 h
-      have hs := h s (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      have hs := h s (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
       simp [gexpr_eval_var, hs]
   | lit n => intro _ _ _; rfl
   | add a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | sub a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | mul a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | div a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | pow a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | mod a b iha ihb =>
       intro env1 env2 h
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (by simpa using hs))
       simp [nexpr_eval, iha env1 env2 ha, ihb env1 env2 hb]
   | idx n i ih =>
       intro env1 env2 h
       have hi : ∀ s, (i.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hs)
+        intro s hs; exact h s (by simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hs)
       simp [nexpr_eval, ih env1 env2 hi]
   | tableMax n i ih =>
       intro env1 env2 h
       have hi : ∀ s, (i.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simpa [FormalRV.Symbolic.NExpr.freeVars] using hs)
+        intro s hs; exact h s (by simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using hs)
       simp [nexpr_eval, ih env1 env2 hi]
   | ifLt x y a b ihx ihy iha ihb =>
       intro env1 env2 h
       have hx : ∀ s, (x.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hy : ∀ s, (y.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inl (by simpa using hs)))
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (Or.inl (by simpa using hs)))
       have ha : ∀ s, (a.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
         exact h s (by
-          simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inl (by simpa using hs))))
+          simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inl (by simpa using hs))))
       have hb : ∀ s, (b.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
         exact h s (by
-          simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inr (by simpa using hs))))
+          simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (Or.inr (by simpa using hs))))
       simp [nexpr_eval, ihx env1 env2 hx, ihy env1 env2 hy, iha env1 env2 ha, ihb env1 env2 hb]
   -- A record band (`GExpr.recBand`, `GRAMMAR.md` §7) reads three index expressions, and its
   --   register contents come from the `ArrEnv`, which this lemma holds fixed — so the three
@@ -292,13 +306,16 @@ theorem GExpr.eval_congr_free (aenv : ArrEnv) :
   | recBand lo hi st ihlo ihhi ihst =>
       intro env1 env2 h
       have hlo : ∀ s, (lo.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
-        intro s hs; exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inl (by simpa using hs))
+        intro s hs; exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inl
+            (by simpa using hs))
       have hhi : ∀ s, (hi.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inl (by simpa using hs)))
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (Or.inl (by simpa using hs)))
       have hst : ∀ s, (st.freeVars []).contains s = true → envLook env1 s = envLook env2 s := by
         intro s hs
-        exact h s (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact Or.inr (Or.inr (by simpa using hs)))
+        exact h s (by simp [Core.Symbolic.NExpr.freeVars]; exact Or.inr
+            (Or.inr (by simpa using hs)))
       simp [nexpr_eval, ihlo env1 env2 hlo, ihhi env1 env2 hhi, ihst env1 env2 hst]
 
 /-- Folding two pointwise-equal cost functions over the same list gives the same result.  (The
@@ -615,21 +632,21 @@ theorem eval_le_evalCeil (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.eval env aenv) (e.evalCeil env aenv) :=
   eval_le_evalB_of_dominating Cost.max Cost.le_max_left Cost.le_max_right e env aenv
 
-#verify_clean FormalRV.Shor.Program.GateLang.eval_le_evalCeil
+#verify_clean FormalRV.QParam.GateLang.eval_le_evalCeil
 
 /-- **The floor is a lower bound — ∀ expression, ∀ environment.** -/
 theorem evalFloor_le_eval (e : CostExpr) (env : VarEnv) (aenv : ArrEnv) :
     Cost.le (e.evalFloor env aenv) (e.eval env aenv) :=
   evalB_le_eval_of_dominated Cost.min Cost.min_le_left Cost.min_le_right e env aenv
 
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloor_le_eval
+#verify_clean FormalRV.QParam.GateLang.evalFloor_le_eval
 
-#verify_clean FormalRV.Shor.Program.GateLang.evalCeil_congr
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloor_congr
-#verify_clean FormalRV.Shor.Program.GateLang.evalB_congr_NP
-#verify_clean FormalRV.Shor.Program.GateLang.foldl_add_le
+#verify_clean FormalRV.QParam.GateLang.evalCeil_congr
+#verify_clean FormalRV.QParam.GateLang.evalFloor_congr
+#verify_clean FormalRV.QParam.GateLang.evalB_congr_NP
+#verify_clean FormalRV.QParam.GateLang.foldl_add_le
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang
 
 /-! ## §4. Anti-vacuity controls — kernel-checked, not `#eval`
 
@@ -646,18 +663,17 @@ The corresponding control on the parsed artifact (`shCE.evalCeil witnessPt.env [
 witnessPt.env []`, 36546 ≠ 35370) cannot live here, because `SystemBounds/Parse.lean` imports this
 module and the reverse import would be a cycle. -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! The §0-§3 names are declared in the namespace of the types they extend
-    (`FormalRV.Shor.Program.GateLang`, where `Cost` and `CostExpr` live), as the house rule asks.
+    (`FormalRV.QParam.GateLang`, where `Cost` and `CostExpr` live), as the house rule asks.
     They are re-exported here so a downstream `SystemBounds` file can reach them under either
 qualification without opening two namespaces. -/
-export FormalRV.Shor.Program.GateLang
-  (foldl_add_le foldl_add_le_scale scale_le_foldl_add envLook
-   eval_le_evalCeil evalFloor_le_eval evalB_congr_NP evalCeil_congr evalFloor_congr
-   eval_le_evalB_of_dominating evalB_le_eval_of_dominated)
+export FormalRV.QParam.GateLang (foldl_add_le foldl_add_le_scale scale_le_foldl_add envLook
+    eval_le_evalCeil evalFloor_le_eval evalB_congr_NP evalCeil_congr evalFloor_congr
+    eval_le_evalB_of_dominating evalB_le_eval_of_dominated)
 
 /-- A two-armed branch whose predicate is false (`1` is not zero): `eval` takes the `else` arm
     (`t = 3`), the ceiling reports `t = 10` and the floor `t = 3`. -/
@@ -670,13 +686,13 @@ theorem bracketProbe_eval : (bracketProbe.eval [] []).t = 3 := by decide
 theorem bracketProbe_ceil_gt_eval :
     (bracketProbe.eval [] []).t < (bracketProbe.evalCeil [] []).t := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_ceil_gt_eval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.bracketProbe_ceil_gt_eval
 
 /-- The bracket has a non-empty interior: floor < ceiling. -/
 theorem bracketProbe_floor_lt_ceil :
     (bracketProbe.evalFloor [] []).t < (bracketProbe.evalCeil [] []).t := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_floor_lt_ceil
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.bracketProbe_floor_lt_ceil
 
 /-- …and the bracket theorems are instantiable at that probe, so they are not vacuous. -/
 theorem bracketProbe_sandwich :
@@ -684,12 +700,12 @@ theorem bracketProbe_sandwich :
     Cost.le (bracketProbe.eval [] []) (bracketProbe.evalCeil [] []) :=
   ⟨evalFloor_le_eval bracketProbe [] [], eval_le_evalCeil bracketProbe [] []⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_sandwich
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.bracketProbe_sandwich
 
 /-- `Cost.le` is not `True`: it refuses a pair that violates a single field. -/
 theorem cost_le_refuses : ¬ Cost.le { t := 5 } { t := 3 } := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.cost_le_refuses
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.cost_le_refuses
 
 /-- The `Cost.scale` collapse is an equality where it fires, not a widening: a loop whose body is
     a literal is priced identically by `eval` and by both bracket evaluators. -/
@@ -699,7 +715,7 @@ theorem scaleProbe_collapse_exact :
     scaleProbe.eval [] [] = scaleProbe.evalCeil [] [] ∧
     scaleProbe.eval [] [] = scaleProbe.evalFloor [] [] := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.scaleProbe_collapse_exact
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.scaleProbe_collapse_exact
 
 /-! ### Computed, not verified -/
 
@@ -708,4 +724,4 @@ theorem scaleProbe_collapse_exact :
 #guard (bracketProbe.evalFloor [] []).t == 3
 #guard (scaleProbe.eval [] []).t == 14
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

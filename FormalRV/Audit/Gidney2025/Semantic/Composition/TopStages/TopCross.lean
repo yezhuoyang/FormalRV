@@ -18,9 +18,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
+open FormalRV.Audit.Shared
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 
@@ -203,7 +204,7 @@ theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
   have hterm (i j : Fin (2 ^ dim)) :
       forgetRest dim K (Phi (u * vᴴ) i j • outerOf dim (labelOf dim i) (labelOf dim j)) = 0 := by
     by_cases hz : Phi (u * vᴴ) i j = 0
-    · rw [hz, zero_smul, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_zero]
+    · rw [hz, zero_smul, FormalRV.QParamSpec.Meaning.forgetRest_zero]
     have hi : Phi (u * uᴴ) i i ≠ 0 ∨ Phi (v * vᴴ) i i ≠ 0 := by
       by_contra hc
       push Not at hc
@@ -216,16 +217,16 @@ theorem cross_forget (Phi : DensityMat dim →ₗ[ℂ] DensityMat dim)
       rintro rfl
       obtain ⟨h1, h2⟩ := cross_diag Phi hpsd hherm u v i hz
       exact hab ((hdA i h1).symm.trans (hdB i h2))
-    rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul]
+    rw [FormalRV.QParamSpec.Meaning.forgetRest_smul]
     rcases hmem i hi with rfl | rfl <;> rcases hmem j hj with rfl | rfl
     · exact absurd rfl hij
     · rw [outerOf_idx, HoareUnloop3StepCells.forgetRest_outerOf_zero K hK a b w hw hne, smul_zero]
     · rw [outerOf_idx, HoareUnloop3StepCells.forgetRest_outerOf_zero K hK b a w hw
         (fun h ↦ hne h.symm), smul_zero]
     · exact absurd rfl hij
-  rw [expand_outerOf dim (Phi (u * vᴴ)), GEWordContract.forgetRest_sum']
+  rw [expand_outerOf dim (Phi (u * vᴴ)), FormalRV.Audit.Shared.WordContract.forgetRest_sum']
   refine Finset.sum_eq_zero (fun i _ ↦ ?_)
-  rw [GEWordContract.forgetRest_sum']
+  rw [FormalRV.Audit.Shared.WordContract.forgetRest_sum']
   exact Finset.sum_eq_zero (fun j _ ↦ hterm i j)
 
 #verify_clean cross_forget

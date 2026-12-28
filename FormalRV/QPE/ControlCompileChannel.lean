@@ -33,9 +33,9 @@ the theorem.
 
 namespace FormalRV.SQIRPort.ControlChannel
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
 open Matrix
 
 /-! # §0  The leaf well-typedness of a `Com`, unfolded -/
@@ -199,7 +199,7 @@ theorem padq_p0_add_p1 {dim q : Nat} (hq : q < dim) :
 Only `B`, the later half, has to commute with the projectors. The two cross terms are
 `P₀·(P₁A) = (P₀P₁)A = 0`, which is projector algebra, and `(P₁B)·P₀ = P₁(BP₀)`, which uses `hB0`. An
 `A` that touches the control wire is allowed in this step, but the compiler refuses it at the leaf
-(`Framework.control_formula_fails_on_support_wire` shows why). -/
+(`Core.control_formula_fails_on_support_wire` shows why). -/
 theorem proj_decomp_mul {dim q : Nat} (A B : Square dim)
     (hB0 : pad_u dim q proj0 * B = B * pad_u dim q proj0)
     (hB1 : pad_u dim q proj1 * B = B * pad_u dim q proj1) :

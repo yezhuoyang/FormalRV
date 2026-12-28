@@ -15,7 +15,7 @@ finite wire addresses are compared; no ambient matrix equality is a certificate 
 namespace FormalRV.Compile.PlacedBlockEncoding
 
 open BlockEncoding SignedPauliMatrix AddressedPauliMatrix SystemTensorEmbedding
-open SystemTensorPermutation FormalRV.Framework.PauliSem
+open SystemTensorPermutation FormalRV.PPM.PauliSem
 open scoped Kronecker
 
 /-- Place the active block in the first n slots, then apply the virtual-wire permutation. -/

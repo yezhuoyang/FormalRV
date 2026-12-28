@@ -16,16 +16,16 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
--- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Core.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §2 `holdCtrl` — one `X`, no binder
 

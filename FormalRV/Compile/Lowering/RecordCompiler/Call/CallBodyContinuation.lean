@@ -13,7 +13,7 @@ linking is a separate obligation.
 namespace FormalRV.Compile.CallBodyContinuation
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr idxVar)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open CallBodyStateReturn (Checked returned)

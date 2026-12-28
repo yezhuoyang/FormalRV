@@ -11,7 +11,7 @@ additional logical representative commutation check is assumed.
 
 namespace FormalRV.Compile.LogicalCommutation
 
-open FormalRV.Framework.PauliSem FormalRV.Framework.PPMUpdate
+open FormalRV.PPM.PauliSem FormalRV.PPM.PPMUpdate
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.QParamQEC.Syntax (CodeBlock)
 open CodeInterpretation

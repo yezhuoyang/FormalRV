@@ -14,7 +14,7 @@ resource count with the holes it must report.
 namespace FormalRV.QParamSpecPPM
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.PPM.Prog
 
 qppm_def zzMerge from "FormalRV/Examples/QParamPPM/ZZmerge.qppm"
 
@@ -142,7 +142,7 @@ angles (already Clifford+T) from parametric ones (which become `ppmRot`); `magic
 π/8 rotations parametrically. -/
 
 section PPMPasses
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.QParamPPM FormalRV.Descent
 
 /-! A CNOT is three π/4 rotations -- Clifford, no magic.  This is `GateDictionary.cnotGate`
 symbolically, and its ground twin is verified by `gateRots_countPi8`. -/
@@ -198,7 +198,7 @@ end PPMPasses
 /-! ## T-injection: the π/8 rotation consumes a prepared state at a named site. -/
 
 section TInjection
-open FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.Descent
 
 private def t8 : RotSym := ⟨false, .lit 3, [⟨.var "d", PKind.z, .q⟩]⟩
 
@@ -347,7 +347,7 @@ end TInjection
 /-! ## The parametric resource count, and the two holes it must report. -/
 
 section Counts
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang FormalRV.Descent
+open FormalRV.QParamPPM FormalRV.Descent
 
 private def gInner : PPMGadget :=
   ⟨"inner", ["a"], QParamPPMAST.measP [⟨.var "a", PKind.z, .q⟩] ⟨.lit 0, .m⟩⟩

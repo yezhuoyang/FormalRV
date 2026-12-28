@@ -20,8 +20,8 @@ open ScatterBandFramed (wire)
 open FormalRV.QParam.Ex1W (hBandComW)
 open FormalRV.Audit.AliceBob.Semantic.Primes (abLoopC)
 open HoareDlogTables (Tables)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 
 /-- the body's lowering, in the parsed order: the mask, the prime loop, the tail -/
 noncomputable def abACmd (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat) :

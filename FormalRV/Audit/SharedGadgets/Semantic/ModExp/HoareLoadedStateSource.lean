@@ -10,9 +10,9 @@ stand for a proof of the complete four-sum quantum assertion or of the gadget's 
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedStateSource
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedStateSource
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 
 private def stateExpr : SExpr := .app "geModState"
   [.var "numMults", .var "bits", .var "wExp", .var "wMul", .var "x", .var "y",
@@ -22,4 +22,4 @@ def postLow : SExpr := .mod stateExpr (.pow (.lit 2) (.var "bits"))
 def postHigh : SExpr := .fdiv stateExpr (.pow (.lit 2) (.var "bits"))
 
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedStateSource
+end FormalRV.Audit.SharedGadgets.HoareLoadedStateSource

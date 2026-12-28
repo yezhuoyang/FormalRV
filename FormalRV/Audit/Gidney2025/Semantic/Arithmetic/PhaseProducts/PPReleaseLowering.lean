@@ -19,8 +19,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PPRelease
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.SharedGadgets.PPRelease
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_CX toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
@@ -79,7 +80,8 @@ theorem pprel_release_from_the_parse (dim k addrBase ppBase cb gf : Nat) (kE abE
     ∃ C : BaseCom dim,
       (elabAt gGadgets aenv (gf + 9) env (ppRelBody kE abE pbE cbE)).toBaseCom aenv dim venv 0 =
       some C ∧ MxLC dim cb (2 ^ k - k - 1) C
-            (fun f => relUndoAll k addrBase ppBase (actFold (relInnerAct ppBase k) k f)) := by
+            (fun f => relUndoAll k addrBase ppBase (Shared.PPRelease.actFold (relInnerAct ppBase k)
+              k f)) := by
   refine ⟨ppReleaseCom dim k addrBase ppBase cb lamCZ,
     rel_body_lower gGadgets dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv hk0 hpb0 habi hpbi hki
     hk hab hpb hcbv, ?_⟩

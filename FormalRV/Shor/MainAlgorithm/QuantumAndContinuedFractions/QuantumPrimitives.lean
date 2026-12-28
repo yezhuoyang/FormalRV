@@ -33,13 +33,13 @@ namespace FormalRV.SQIRPort
 /-! ## §1. QuantumLib primitives -/
 
 /-- A base unitary circuit on `n` qubits (Coq: `base_ucom n` from SQIR.UnitaryOps).
-Realized as `FormalRV.Framework.BaseUCom`. -/
-def BaseUCom (n : Nat) : Type := FormalRV.Framework.BaseUCom n
+Realized as `FormalRV.Core.BaseUCom`. -/
+def BaseUCom (n : Nat) : Type := FormalRV.Core.BaseUCom n
 
 /-- Well-typedness predicate for unitary circuits (Coq: `uc_well_typed`).
-Realized as `FormalRV.Framework.UCom.WellTyped`. -/
+Realized as `FormalRV.Core.UCom.WellTyped`. -/
 def uc_well_typed {n : Nat} (c : BaseUCom n) : Prop :=
-  FormalRV.Framework.UCom.WellTyped n c
+  FormalRV.Core.UCom.WellTyped n c
 
 /-- A pure quantum state on a `dim`-dimensional Hilbert space.
 Realized as a column vector (Matrix (Fin dim) (Fin 1) ℂ). -/
@@ -47,17 +47,17 @@ abbrev QState (dim : Nat) : Type := Matrix (Fin dim) (Fin 1) ℂ
 
 /-- Computational basis vector `|k⟩` on a `dim`-dimensional space
 (Coq: `QuantumLib.basis_vector dim k`).
-Realized as `FormalRV.Framework.basis_vector`. -/
+Realized as `FormalRV.Core.basis_vector`. -/
 def basis_vector (dim k : Nat) : QState dim :=
-  FormalRV.Framework.basis_vector dim k
+  FormalRV.Core.basis_vector dim k
 
 /-- Unitary action: turn a `BaseUCom n` into a state transformation
 (Coq: `uc_eval c`).
 Realized as matrix-vector multiplication using
-`FormalRV.Framework.uc_eval` (which returns the unitary matrix). -/
+`FormalRV.Core.uc_eval` (which returns the unitary matrix). -/
 noncomputable def uc_eval {n : Nat} (c : BaseUCom n) (ψ : QState (2^n)) :
     QState (2^n) :=
-  let U : Matrix (Fin (2^n)) (Fin (2^n)) ℂ := FormalRV.Framework.uc_eval c
+  let U : Matrix (Fin (2^n)) (Fin (2^n)) ℂ := FormalRV.Core.uc_eval c
   let v : Matrix (Fin (2^n)) (Fin 1) ℂ := ψ
   U * v
 
@@ -99,15 +99,15 @@ output dim. Used below to lift `f i : BaseUCom anc` (acting on the
 data register) to `BaseUCom (m + anc)` (acting on positions [m, m+anc)
 of the combined precision+data register) for `QPE_var`. -/
 def map_qubits {U : Nat → Type} {dim dim' : Nat} (g : Nat → Nat) :
-    FormalRV.Framework.UCom U dim → FormalRV.Framework.UCom U dim'
-  | FormalRV.Framework.UCom.seq c₁ c₂ =>
-      FormalRV.Framework.UCom.seq (map_qubits g c₁) (map_qubits g c₂)
-  | FormalRV.Framework.UCom.app1 u n =>
-      FormalRV.Framework.UCom.app1 u (g n)
-  | FormalRV.Framework.UCom.app2 u m n =>
-      FormalRV.Framework.UCom.app2 u (g m) (g n)
-  | FormalRV.Framework.UCom.app3 u m n p =>
-      FormalRV.Framework.UCom.app3 u (g m) (g n) (g p)
+    FormalRV.Core.UCom U dim → FormalRV.Core.UCom U dim'
+  | FormalRV.Core.UCom.seq c₁ c₂ =>
+      FormalRV.Core.UCom.seq (map_qubits g c₁) (map_qubits g c₂)
+  | FormalRV.Core.UCom.app1 u n =>
+      FormalRV.Core.UCom.app1 u (g n)
+  | FormalRV.Core.UCom.app2 u m n =>
+      FormalRV.Core.UCom.app2 u (g m) (g n)
+  | FormalRV.Core.UCom.app3 u m n p =>
+      FormalRV.Core.UCom.app3 u (g m) (g n) (g p)
 
 /-- Variable-multiplier quantum phase estimation
 (Coq: `SQIR.QPEGeneral.QPE_var m anc f`).  Returns a unitary on
@@ -123,7 +123,7 @@ combined register, matching SQIR's
 `QPE_var = npar_H m ; controlled_powers (map_qubits (·+m) ∘ f) m ; QFTinv m`. -/
 noncomputable def QPE_var (m anc : Nat) (f : Nat → BaseUCom anc) :
     BaseUCom (m + anc) :=
-  FormalRV.Framework.BaseUCom.QPE m anc
+  FormalRV.Core.BaseUCom.QPE m anc
     (fun i => map_qubits (fun q => m + q) (f i))
 
 /-- **Reverse index** `revIndex m j := m - 1 - j`. Used by `QPE_var_lsb`

@@ -20,15 +20,15 @@ set_option autoImplicit false
 
 /-! ### `gMultiplicationRwLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN)
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (mulPN mulWN)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn)
 
 /-! #### The parsed row -/
 
@@ -64,4 +64,4 @@ abbrev mulBindsC (ctrlN : String) (dim wE wM W bits g L pb wb az eb ew m nW tSiz
     ("pieceLen", L), ("pBase", pb), ("wBase", wb), ("addrZone", az), ("eBase", eb),
     ("eWin", ew), ("m", m), ("numWinMul", nW), ("tSize", tSize), (ctrlN, ctrl), ("cb", cb)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

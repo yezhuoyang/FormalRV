@@ -16,8 +16,8 @@ depth.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimePrefixHandoff
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CtxCongr
 open ResourceProof (gDefs)
 open HoarePrimeCoherentInput HoarePrimeStepAdmission HoareContributionValues
 open HoareDlogTables (Tables)

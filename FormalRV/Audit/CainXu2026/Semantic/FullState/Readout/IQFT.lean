@@ -16,21 +16,21 @@ set_option autoImplicit false
 
 /-! ## CainXu2026's `cxIQFTRead` row, an instance of the generic read row -/
 
-namespace CxIQFT
+namespace FormalRV.Audit.CainXu2026.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqrCom iqrFloor iqrDepth IQRParamsAt)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqrCom iqrFloor iqrDepth IQRParamsAt)
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def sIQR from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   for "cxIQFTRead"
 
-theorem cx_iqr_lk : IQRLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs :=
+theorem cx_iqr_lk : SharedGadgets.IQFT.IQRLk FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs :=
   ⟨rfl, rfl, rfl, rfl, rfl⟩
 
 def cxIQRDef : GadgetDef :=
@@ -45,30 +45,31 @@ theorem cxIQR_parsedCall (F G dim w E m nA : Nat) (c : Ctx) (h : IQRParamsAt c w
         (Circ.call "cxIQFTRead" [GExpr.lit w, GExpr.lit E, GExpr.lit m, GExpr.lit nA]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sIQR FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4) c dim C :=
-  ⟨_, iqr_lower_gen _ "cxIQFTRead" cxIQRDef rfl rfl rfl rfl dim w E m nA G venv env,
-    iqr_block cx_iqr_lk sIQR rfl rfl rfl rfl F dim w E m nA c h hd⟩
+  ⟨_, GidneyEkera2021.IQFT.iqr_lower_gen _ "cxIQFTRead" cxIQRDef rfl rfl rfl rfl dim w E m nA G venv
+    env,
+    SharedGadgets.IQFT.iqr_block cx_iqr_lk sIQR rfl rfl rfl rfl F dim w E m nA c h hd⟩
 
 #verify_clean cxIQR_parsedCall
 
-end CxIQFT
+end FormalRV.Audit.CainXu2026.IQFT
 
 /-! ## `cxIQFT` from its `cxIQFTRead` rows
 
 `cxIQFT(wExp, expWire, nE, nA, …)` runs one `cxIQFTRead(1, expWire, p, nA)` per exponent bit
-`p < nE`. Its ensures is GE2021's per-bit text (`GEIQFTBit`); the fold is `iqft_fold_of_facts` at
+`p < nE`. Its ensures is GE2021's per-bit text (`IQFTBit`); the fold is `iqft_fold_of_facts` at
 `w = 1`. -/
 
-namespace CxIQFT
+namespace FormalRV.Audit.CainXu2026.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (IQRParamsAt)
-open GEIQFTBit (IQFTParS iqftQkS iqfs_decode iqfs_amp iqfs_block)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (IQRParamsAt)
+open FormalRV.Audit.SharedGadgets.IQFTBit (IQFTParS iqftQkS iqfs_decode iqfs_amp iqfs_block)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def sIQFT from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -120,10 +121,11 @@ theorem cxIQFT_parsedCall (F G dim w E nE nA bits gSep L wMul nWM anz addrZ : Na
     exact toBaseCom_unrollAsc aenv dim venv 0 _ Cm hlow nE
   · refine iqfs_block cx_iqr_lk sIQFT sIQFT_binders sIQFT_assumes sIQFT_ensures F dim E nE nA
       c h hd (fun a hr ↦ sIQFT_facts (iqfs_amp h a) hd hr) _
-      (fun h1 h2 h3 h4 ↦ iqft_fold_of_facts Cm Nat.one_pos (Nat.mod_one nA)
+      (fun h1 h2 h3 h4 ↦ SharedGadgets.IQFT.iqft_fold_of_facts Cm Nat.one_pos (Nat.mod_one nA)
         (by rw [Nat.mul_one]; exact h2) (by rw [Nat.mul_one]; exact h3)
         (by rw [Nat.mul_one]; exact h4) (fun p hp ↦ ?_))
-    have hr := iqr_rowAction cx_iqr_lk sIQR rfl rfl rfl rfl F dim 1 E (0 + p) nA (rc p)
+    have hr := SharedGadgets.IQFT.iqr_rowAction cx_iqr_lk sIQR rfl rfl rfl rfl F dim 1 E (0 + p) nA
+        (rc p)
       (hrc p) (hrd p) h1 Nat.one_pos (by omega) (Cm p) (hrow p)
     rwa [Nat.zero_add] at hr
 
@@ -133,7 +135,7 @@ theorem cxIQFT_lower (G dim w E nE nA bits gSep L wMul nWM anz addrZ : Nat) (aen
     (env venv : VarEnv) :
     (elabAt cxGadgets aenv (G + 8) env
       (callIQFT w E nE nA bits gSep L wMul nWM anz addrZ)).toBaseCom aenv dim venv 0 =
-      some (FormalRV.Audit.GidneyEkera2021.SemanticProof.giqftCom dim 1 E nE nA) := by
+      some (FormalRV.Audit.SharedGadgets.SemanticProof.giqftCom dim 1 E nE nA) := by
   have hel : elabAt cxGadgets aenv (G + 8) env (callIQFT w E nE nA bits gSep L wMul nWM anz addrZ)
       = unrollAsc (fun p ↦ elabAt cxGadgets aenv (G + 6)
           (("p", 0 + p) :: ("wExp", w) :: ("expWire", E) :: ("nE", nE) :: ("nA", nA)
@@ -144,12 +146,13 @@ theorem cxIQFT_lower (G dim w E nE nA bits gSep L wMul nWM anz addrZ : Nat) (aen
   rw [hel]
   simp only [Nat.sub_zero, Nat.zero_add]
   exact toBaseCom_unrollAsc aenv dim venv 0 _
-    (fun p ↦ FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrCom dim
-      (E + FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrFloor 1 p nA)
-      (FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrDepth 1 p nA) 1)
-    (fun p ↦ iqr_lower_gen _ "cxIQFTRead" cxIQRDef rfl rfl rfl rfl dim 1 E p nA G venv _) nE
+    (fun p ↦ FormalRV.Audit.SharedGadgets.SemanticProof.iqrCom dim
+      (E + FormalRV.Audit.SharedGadgets.SemanticProof.iqrFloor 1 p nA)
+      (FormalRV.Audit.SharedGadgets.SemanticProof.iqrDepth 1 p nA) 1)
+    (fun p ↦ GidneyEkera2021.IQFT.iqr_lower_gen _ "cxIQFTRead" cxIQRDef rfl rfl rfl rfl dim 1 E p nA
+      G venv _) nE
 
 #verify_clean cxIQFT_parsedCall
 #verify_clean cxIQFT_lower
 
-end CxIQFT
+end FormalRV.Audit.CainXu2026.IQFT

@@ -15,10 +15,10 @@ decodes to `(a + b) % 2^bits`, using `gidney_target_val_eq_sum_when_bits_match`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## Patched full-adder correctness
 

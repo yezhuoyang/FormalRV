@@ -11,14 +11,14 @@ GidneyEkera2021's swap rows meet these.
 
 set_option autoImplicit false
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.Shared.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-! ### `accYSwapG` from three cascade rows -/
 
@@ -69,4 +69,4 @@ theorem swap_word {n aB aS yB yS : Nat} (haS : 0 < aS) (hyS : 0 < yS)
   · push Not at hA hY
     simp only [xorRegSN_off hyS hY, xorRegSN_off haS hA]
 
-end GEFullStatePilot
+end FormalRV.Audit.Shared.FullState

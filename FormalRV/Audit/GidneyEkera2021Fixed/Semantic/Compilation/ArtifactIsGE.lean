@@ -29,7 +29,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021Fixed.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.GidneyEkera2021.Compilation (geSourceGadgets geSourceProgram geArtifact geRow
   geRow_defs geNoise gadgets_are_the_compilation program_is_the_compilation)
 

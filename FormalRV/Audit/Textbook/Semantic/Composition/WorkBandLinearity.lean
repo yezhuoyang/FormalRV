@@ -47,15 +47,15 @@ genuine 2-element support with amplitudes universally quantified and real off-di
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShorRow.WorkBand
+namespace FormalRV.Audit.Textbook.WorkBand
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_add zeroAt_pureOf)
 open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.QParam.Ex1
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open Matrix
 
 /-! # §1  `ZeroAt` is a linear condition
@@ -612,19 +612,18 @@ theorem hLayer_lit_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim f : Nat) (env 
   rw [elab_hLayer_lit genv aenv f env base n,
       FormalRV.QParam.Ex1.toBaseCom_unrollAsc_H aenv dim base venv 0 n, Nat.zero_add]
 
-end FormalRV.QParamSpec.CorpusShorRow.WorkBand
+end FormalRV.Audit.Textbook.WorkBand
 
 /-! # §B The `nparH` call, pinned — not the body; `elab_call_idM` makes those different terms -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.NparHPin
+namespace FormalRV.Audit.Textbook.NparHPin
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam
 open FormalRV.QParam.Ex1
-open FormalRV.QParamSpec.CorpusShor
 
-/- the corpus's `nparH` gadget, at the parse, is `CorpusShorRow.nparH_defines`. -/
+/- the corpus's `nparH` gadget, at the parse, is `Textbook.nparH_defines`. -/
 
 /-- `Ex1.hLayer_lowers` does not apply to a call: `elab_call_idM` substitutes the arguments as
     `GExpr.lit`s, so the body reaching `elabAt` has literals where `hLayer` has variables.  This is
@@ -671,4 +670,4 @@ theorem nparH_call_lowers_at_shor (dim fu m : Nat) (env venv : VarEnv)
   rw [nparH_call_lowers dim fu env venv (GExpr.var "m") (GExpr.lit 0), hm]
   rfl
 
-end FormalRV.QParamSpec.CorpusShorRow.NparHPin
+end FormalRV.Audit.Textbook.NparHPin

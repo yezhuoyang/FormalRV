@@ -11,15 +11,15 @@ import FormalRV.Audit.Textbook.Semantic.Composition.Proof.ModularAdder
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.28 `modMulConst`'s parse is `modmult_const_gate` — the circuit obligation
 
@@ -745,4 +745,4 @@ theorem modMulInPlace_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] _ (modMulInPlace_lower_G 15 3 3 1 1 0 [] [])
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

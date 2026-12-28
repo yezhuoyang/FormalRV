@@ -20,7 +20,7 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphValues
 
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open ReadoutGraphInsertion
 
 qparmspec_defs defs from

@@ -24,10 +24,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.ListDriver
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.Basis
 open Matrix
 
@@ -218,12 +217,11 @@ of it has `2^3 = 8` branches, matching the measured `diag = [0.125]*8`. -/
 namespace FormalRV.Examples.Lookup.ListDriverLane
 
 open FormalRV.Examples.Lookup
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Examples.Lookup.ListDriver
 open Matrix
 

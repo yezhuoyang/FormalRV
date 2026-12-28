@@ -15,12 +15,11 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §9 The first phase row — `kickbackCX`, through Rail §14
 
@@ -68,7 +67,7 @@ theorem kickbackCX_ensures : kickbackCXReq.ensures
 /-- …and therefore the `ensures` is not a writer, so the equality branch is the one that fires. -/
 theorem kickbackCX_ensures_is_not_a_writer :
     (kickbackCXReq.ensures.bind
-      FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.asWriter).isSome = false := rfl
+      FormalRV.QParamSpec.Meaning.Assertion.asWriter).isSome = false := rfl
 
 /-- **…and it lowers to one CNOT.** -/
 theorem kickbackCX_lower (dim C T off : Nat) :
@@ -87,7 +86,7 @@ theorem neg_one_pow_eq_testBit (jv : Nat) (h : jv < 2) :
     (-1 : ℂ) ^ (jv : ℤ) = if Nat.testBit jv 0 then (-1 : ℂ) else 1 := by
   interval_cases jv <;> norm_num
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`kickbackCX` meets its spec — the corpus's first phase row, proved.**
 
 `CX` into a `|−⟩` target does not entangle: it multiplies the state by `(-1)^{control}` and leaves
@@ -364,7 +363,7 @@ theorem djF_eq_maskParity_needs_the_fuel (c : Ctx) :
 theorem djOracle_binders :
     djOracleReq.binders = [("x", some (.pow (.lit 2) (.var "n")))] := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **The Deutsch–Jozsa oracle meets its spec, ∀ `dim`, ∀ `n`, ∀ secret `a`.**
 
 The oracle writes `(-1)^{a·x}` onto a basis input band with the target in `|−⟩`, and leaves the

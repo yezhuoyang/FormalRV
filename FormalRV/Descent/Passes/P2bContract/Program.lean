@@ -20,9 +20,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.SQIRPort.ControlChannel
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 
 variable {gs gs' : GadgetEnv} {ae : ArrEnv} {dim : Nat} {slots : SlotTable}

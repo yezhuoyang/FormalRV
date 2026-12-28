@@ -16,7 +16,7 @@ check matrices and the symplectic δ-pairing, so a decoding error cannot silentl
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-- Decode a bitset `Nat` into a width-`w` `BoolVec` (bit `j` = entry `j`). -/
 def bitsToVec (w : Nat) (bits : Nat) : BoolVec :=

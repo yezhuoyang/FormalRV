@@ -16,16 +16,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
-open FormalRV.Audit.GidneyEkera2021.Compilation
 
 /-- **Every gadget row of `GE2021.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`geRows`, `ge_names`), at every parameter
@@ -41,7 +40,7 @@ theorem ge2021_gadget_rows
     {d : GRow} (hd : d ∈ geRows) {dim : Nat} {ae : ArrEnv} {env : VarEnv} {c : Ctx}
     {F Q D Bmax Rmax ab mb ma : Nat} (hQD : Q ≤ D)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
-    (hpre : (Admission.K Q D d.g).pre (callEnv ae env d.xs) 0)
+    (hpre : (SharedGadgets.Compilation.Admission.K Q D d.g).pre (callEnv ae env d.xs) 0)
     (hsrc : ∀ Cs : BaseCom dim, GAt geSourceGadgets ae dim env 0 (cgOf d.g d.xs) Cs →
       SourceSemanticAt (blockOf d.src) xGE_srcDefs F c dim Cs)
     (hdata : OutcomesOnData xGE_srcDefs F c D d.src.outcomes)

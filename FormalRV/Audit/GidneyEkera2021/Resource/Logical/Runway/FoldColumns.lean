@@ -21,16 +21,17 @@ set_option autoImplicit false
 `geFoldRunways` repeats `geFoldOne` over the `P − 1` runways, `geUnfoldRunways` repeats
 `geUnfoldOne` in descending order; every trip costs the same, one runway's fold. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq popcN)
 open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsFoldAll from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "geFoldRunways"
@@ -257,7 +258,7 @@ theorem geUnfoldRunways_circuit_costs_twelve_toffoli :
       (Circ.call "geUnfoldRunways" [.lit 9, .lit 3, .lit 5, .lit 0, .lit 40] MapExpr.idM)) =
       some { t := 84, toff := 12, cliff := 56 } := rfl
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.geFoldRunways_R_count_parsed_holds
-#verify_clean GERunway.geUnfoldRunways_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geFoldRunways_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geUnfoldRunways_R_count_parsed_holds

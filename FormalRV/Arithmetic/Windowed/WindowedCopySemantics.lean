@@ -14,9 +14,10 @@ and `encodeReg_window_bit` show that the encoded qubit `yBase + j·w + i` carrie
 window digit, which `copyWindow_loads_window` combines.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. Generic parallel-CX cascade semantics.
 
@@ -204,4 +205,4 @@ theorem copyWindow_loads_window (w yBase numWin y j : Nat) (f : Nat → Bool)
   rw [copyWindow_copies w yBase j f hctrl hclean i hi, henc i hi,
       encodeReg_window_bit yBase w numWin y j i hi hj]
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

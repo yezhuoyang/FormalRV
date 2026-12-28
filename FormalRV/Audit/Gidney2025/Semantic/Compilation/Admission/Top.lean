@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM
@@ -119,7 +119,7 @@ theorem main_admitCall (u : String → Nat) (env : VarEnv)
   fun R hR ↦ admit_of_contractsP (libK (u "top") D ae (top_le_D D u N hD)) 12 env 0 R
     (main_admitted D ae u env hv N X hD R hR)
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.Audit.Gidney2025 in
+open FormalRV.QParamSpec FormalRV.Audit.Gidney2025 in
 /-- **From the parsed `requires`**: at every context whose values `u` satisfy the
 `gidney2025` row's `requires` (as the audit's decoder reads the source), with the environment
 reading the same values and the data width covering `recTop`, the program body is admitted. -/

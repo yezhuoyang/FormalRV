@@ -37,9 +37,9 @@ windowed reversible multiplier.
 
 namespace FormalRV.Shor.EGateToUnitaryBridge
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
@@ -207,7 +207,7 @@ structure MeasuredEqualsReversibleOnEncoded
       measured family — the channel side `c_eval (EGate.toCom _ (eg i))` of this
       equality is `|EGate.applyNat (eg i) (encode i x)⟩⟨…|` by `eGate_toCom_basis`. -/
   egate_matches_rev : ∀ i x, x < N →
-    Framework.uc_eval (rev.family i) * f_to_vec (bits + anc) (encode i x)
+    Core.uc_eval (rev.family i) * f_to_vec (bits + anc) (encode i x)
       = f_to_vec (bits + anc) (EGate.applyNat (eg i) (encode i x))
 
 /-- **The measured channel and the reversible unitary agree on encoded basis
@@ -223,11 +223,11 @@ theorem MeasuredEqualsReversibleOnEncoded.channel_eq_unitary_on_encoded
     (i x : Nat) (hx : x < N) :
     c_eval (EGate.toCom (bits + anc) (eg i))
         (f_to_vec (bits + anc) (encode i x) * (f_to_vec (bits + anc) (encode i x))ᴴ)
-      = Framework.uc_eval (B.rev.family i) * (f_to_vec (bits + anc) (encode i x)
+      = Core.uc_eval (B.rev.family i) * (f_to_vec (bits + anc) (encode i x)
             * (f_to_vec (bits + anc) (encode i x))ᴴ)
-          * (Framework.uc_eval (B.rev.family i))ᴴ := by
+          * (Core.uc_eval (B.rev.family i))ᴴ := by
   rw [eGate_toCom_basis (bits + anc) (eg i) (B.eg_wellTyped i) (encode i x),
-      conj_outer_product (Framework.uc_eval (B.rev.family i)) (f_to_vec (bits + anc) (encode i x)),
+      conj_outer_product (Core.uc_eval (B.rev.family i)) (f_to_vec (bits + anc) (encode i x)),
       B.egate_matches_rev i x hx]
 
 /-- **The reversible family extracted from the constrained witness** — the

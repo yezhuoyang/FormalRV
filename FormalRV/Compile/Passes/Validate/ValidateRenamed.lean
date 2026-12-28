@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval LeafAlgebra Context)
 open FormalRV.Compile.Passes.Select

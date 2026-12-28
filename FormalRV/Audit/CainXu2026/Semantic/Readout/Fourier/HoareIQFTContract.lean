@@ -17,13 +17,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareIQFTContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
-open HoareLayout HoareProof SemanticProof
+open HoareLayout HoareProof FormalRV.Audit.CainXu2026.SemanticProof
 
 def definitions : List String := ["rev", "bit"]
 

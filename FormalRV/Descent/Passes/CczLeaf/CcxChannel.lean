@@ -15,10 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom frameCom_channel pauliCom)
@@ -57,7 +57,7 @@ theorem xFrame_pad (x : GExpr) (ρ : DensityMat dim) :
     c_eval (xFrame cfg ae dim env x) ρ =
       conjBy (pad_u dim (cfg.dataOff.eval env ae + x.eval env ae) σx) ρ := by
   rw [xFrame, frameCom_channel, ← GenericQuarterCapsule.paulis_ground]
-  simp [groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, conjBy, paulis_cons,
+  simp [groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval, conjBy, paulis_cons,
     FormalRV.QParamSpecPPM.GateDictionary.pauliMatrix]
 
 theorem zxFrame_paulis (u v : GExpr) (ρ : DensityMat dim) :
@@ -65,7 +65,7 @@ theorem zxFrame_paulis (u v : GExpr) (ρ : DensityMat dim) :
       conjBy (paulis dim [⟨cfg.dataOff.eval env ae + u.eval env ae, .z⟩,
         ⟨cfg.dataOff.eval env ae + v.eval env ae, .x⟩]) ρ := by
   rw [frameCom_channel, ← GenericQuarterCapsule.paulis_ground]
-  simp [groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, conjBy]
+  simp [groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval, conjBy]
 
 /-- One `CNOT` block's allocated command, at its wires. -/
 theorem cnotCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Nat)
@@ -89,7 +89,7 @@ theorem cnotCom_eq (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : N
             (xFrame cfg ae dim env v))) := by
   simp [cnotCom, GenericQuarterCapsule.signedQuarter, GenericQuarterCapsule.quarterCom_eq,
     zFrame, xFrame, NamedQuarterAllocation.after, NamedQuarterAllocation.afterJoint,
-    GenericRotationAllocation.afterPrep, FormalRV.Symbolic.NExpr.eval, groundAxis, wireOf, hn, hs,
+    GenericRotationAllocation.afterPrep, Symbolic.NExpr.eval, groundAxis, wireOf, hn, hs,
     Nat.add_assoc]
 
 theorem hP_z' {V : Nat} : hP dim V * pad_u dim V σz * hP dim V = pad_u dim V σx := by
@@ -134,7 +134,7 @@ theorem hrel_cnot (s : ACursor) (site m : Nat → GExpr) (u v : GExpr) (n S : Na
   have fz : ComFresh V (zFrame cfg ae dim env u) := by
     refine fresh_frameCom cfg ae dim env V _ (fun f hf ↦ ?_)
     simp only [List.mem_singleton] at hf; subst hf
-    simp only [wireOf, FormalRV.Symbolic.NExpr.eval]; omega
+    simp only [wireOf, FormalRV.Core.Symbolic.NExpr.eval]; omega
   unfold czBlock2
   refine HRel.useq hVd (hrel_quarter_x2 hVd _ _ _ _ _ U (by omega) (by omega) (by omega)
     (by omega) (by omega) hF0) (HRel.useq hVd (HRel.useq hVd (HRel.fresh hVd _ ?_)
@@ -193,8 +193,8 @@ theorem ccxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GEx
         (czCom cfg ae dim env (cczB2 cfg st m) (fun i ↦ site (9 + i)) (fun i ↦ m (18 + i)) a b))
         ρ := by
   simp only [ccxAllocCom, ccxCom, resetCom, prepCom, measComX, cczPrepCom,
-    FormalRV.Framework.BaseCom.c_eval_useq]
-  simp [cczRec, cczC, afterMeas, afterCcz, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, hn,
+    FormalRV.Core.BaseCom.c_eval_useq]
+  simp [cczRec, cczC, afterMeas, afterCcz, groundAxis, wireOf, Symbolic.NExpr.eval, hn,
     hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 
 
@@ -227,7 +227,7 @@ theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
       ComFresh (qc : Nat) (zFrame cfg ae dim env w) := fun w hw ↦ by
     refine fresh_frameCom cfg ae dim env _ _ (fun f hf ↦ ?_)
     simp only [List.mem_singleton] at hf; subst hf
-    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using hw
+    simpa only [wireOf, FormalRV.Core.Symbolic.NExpr.eval] using hw
   rw [ccxAllocCom_channel cfg ae dim env st m site a b c n S hn hs qa qb qc x y z hqa hqb hqc
     hx hy hz]
   refine ccx_channel qa qb qc x y z _ _ _ _ _ _ _ _ _ _ _ _ _ (zFrame cfg ae dim env c) _
@@ -304,7 +304,7 @@ theorem ccx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n 
         (frameCom ae dim env cfg.ancBase cfg.dataOff [⟨a, .z, .q⟩, ⟨b, .z, .q⟩]) := by
       refine fresh_frameCom cfg ae dim env _ _ (fun f hf ↦ ?_)
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
-      rcases hf with rfl | rfl <;> simp only [wireOf, FormalRV.Symbolic.NExpr.eval] <;> omega
+      rcases hf with rfl | rfl <;> simp only [wireOf, FormalRV.Core.Symbolic.NExpr.eval] <;> omega
     refine ⟨⟨fresh_quarterCommand _ _ _ _ _ _ _ _ (by simp; omega) (by omega) (by omega)
         (by omega) (by omega) (by omega) (fz a (by omega)), fz a (by omega)⟩,
       ⟨fresh_quarterCommand _ _ _ _ _ _ _ _ (by simp; omega) (by omega) (by omega)

@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Link
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument
 open FormalRV.Descent.Passes
 open FormalRV.Compile.Passes.Fuse (SameOk follow_assoc follow_pureStep')

@@ -16,14 +16,14 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GuardedRegionComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.ClassicalRead FormalRV.QParamSpecPPM.RetainedConditionalFrame
 open FormalRV.QParamSpecPPM.ConditionalCapsule FormalRV.QParamSpecPPM.ConditionalFrameClosure
 open FormalRV.QParamSpecPPM.RegionComposition (pool pool_sub pool_bounds mem_pool)
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.TResourceComposition
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.JunkForget
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open scoped Matrix.Norms.L2Operator
 
 def ClassicalOn (dim : Nat) (guards : List Nat) (ρ : DensityMat dim) : Prop :=

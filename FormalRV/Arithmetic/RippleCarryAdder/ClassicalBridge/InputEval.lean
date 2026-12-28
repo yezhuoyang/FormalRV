@@ -13,10 +13,10 @@ bit-extraction helper `gidney_last_bit_post_state_in_bits`. It builds on `SumfbT
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ### Input-state evaluation for the per-bit-step induction
 

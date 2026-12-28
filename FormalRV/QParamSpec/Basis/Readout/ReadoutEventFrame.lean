@@ -16,11 +16,10 @@ namespace FormalRV.QParamSpec.BasisReadoutEventFrame
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParamSpec.BasisReadoutRecordFrame
 open FormalRV.QParamSpec.Basis

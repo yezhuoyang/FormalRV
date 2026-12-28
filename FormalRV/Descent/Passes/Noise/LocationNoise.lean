@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.LocationNoise
 
-open FormalRV.Framework FormalRV.Descent.Passes
+open FormalRV.Core FormalRV.Descent.Passes
 open Matrix
 open scoped ComplexOrder BigOperators
 

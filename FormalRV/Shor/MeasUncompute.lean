@@ -32,8 +32,8 @@ Toffoli-count theorems here valid.
 
 namespace FormalRV.Shor.MeasUncompute
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
-open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
+open FormalRV.Arithmetic.Windowed FormalRV.Shor.WindowedLookupAdd
 
 /-- Measurement-augmented gate IR. -/
 inductive EGate where
@@ -90,7 +90,7 @@ theorem toffoli_measLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat)
       Nat.mul_div_cancel _ (by norm_num)]
 
 /-- For comparison, the unitary double-read `lookupAddAt` costs `4·w·2^w + 2·bits` Toffolis
-    (`WindowedCircuit.tcount_lookupAddAt` over 7).  So measurement-uncompute saves the full
+    (`Windowed.tcount_lookupAddAt` over 7).  So measurement-uncompute saves the full
     second read `2·w·2^w`. -/
 theorem measUncompute_saves_a_read (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) :
     EGate.toffoli (measLookupAdd w W T bits q_start) + 2 * w * 2 ^ w

@@ -190,7 +190,7 @@ end FormalRV.Descent.Passes.ParityAlg
 
 namespace FormalRV.Descent.Passes.ParityMat
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk (ComFresh)
 open FormalRV.QParamSpecPPM.Junk (resourceLocal_c_eval_of_fresh)
 open FormalRV.QParamPPM.LadderConjugation (padX_conjTranspose)

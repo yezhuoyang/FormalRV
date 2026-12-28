@@ -18,12 +18,11 @@ context `blockCtx` derived from a block and its elaboration environment.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 
@@ -317,7 +316,7 @@ theorem pmMat_conjTranspose (b : Bool) : (pmMat b)ᴴ = pmMat b := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [hMatrix, Matrix.conjTranspose_apply]
   unfold pmMat
   rw [rotation_H, Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, hH,
-      FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose, Matrix.mul_assoc]
+      FormalRV.Core.BaseUCom.bool_to_matrix_conjTranspose, Matrix.mul_assoc]
 
 /-- …and idempotent — `H·H = 1` collapses the middle, then the cell's own idempotence. -/
 theorem pmMat_idem (b : Bool) : pmMat b * pmMat b = pmMat b := by
@@ -405,7 +404,7 @@ theorem writer_atom_conjTranspose (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   · intro e
     rw [writer_ketE_is_padBand]
     exact padBand_conjTranspose dim _ h _
-      (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
+      (fun j => FormalRV.Core.BaseUCom.bool_to_matrix_conjTranspose _)
 
 /-! ### §1e The channel preserves Hermiticity
 
@@ -535,7 +534,7 @@ theorem satisfiesWriter_ketConst_of_support (de : DefEnv) (fuel : Nat) (c : Ctx)
       * (Writer.proj de fuel c dim (.ketConst b band))ᴴ = c_eval C ρ
   rw [writer_ketConst_is_padBand]
   refine padBand_stabilises_of_support dim _ _
-    (fun _ => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose b) _
+    (fun _ => FormalRV.Core.BaseUCom.bool_to_matrix_conjTranspose b) _
     (c_eval_conjTranspose C ρ hρ) (fun p hp => ?_)
   have hmap : (band.wires de fuel c).zipIdx.map Prod.fst = band.wires de fuel c := by simp
   exact hcell p.1 (by rw [← hmap]; exact List.mem_map_of_mem hp)
@@ -553,7 +552,7 @@ theorem satisfiesWriter_ketE_of_support (de : DefEnv) (fuel : Nat) (c : Ctx) (di
       * (Writer.proj de fuel c dim (.ketE e band))ᴴ = c_eval C ρ
   rw [writer_ketE_is_padBand]
   exact padBand_stabilises_of_support dim _ _
-    (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose
+    (fun j => FormalRV.Core.BaseUCom.bool_to_matrix_conjTranspose
       (Nat.testBit (toN (SExpr.evalF de fuel c e)) j)) _
     (c_eval_conjTranspose C ρ hρ) hcell
 
@@ -622,16 +621,16 @@ theorem forgetRest_cons (dim w : Nat) (t : List Nat) (ρ : DensityMat dim) :
 
 theorem forgetRest_smul (dim : Nat) (rs : List Nat) (k : ℂ) (ρ : DensityMat dim) :
     forgetRest dim rs (k • ρ) = k • forgetRest dim rs ρ :=
-  FormalRV.Framework.BaseCom.c_eval_smul _ _ _
+  FormalRV.Core.BaseCom.c_eval_smul _ _ _
 
 theorem forgetRest_add (dim : Nat) (rs : List Nat) (ρ σ : DensityMat dim) :
     forgetRest dim rs (ρ + σ) = forgetRest dim rs ρ + forgetRest dim rs σ :=
-  FormalRV.Framework.BaseCom.c_eval_add _ _ _
+  FormalRV.Core.BaseCom.c_eval_add _ _ _
 
 /-- Forgetting wires sends `0` to `0`. -/
 theorem forgetRest_zero (dim : Nat) (rs : List Nat) :
     forgetRest dim rs (0 : DensityMat dim) = 0 :=
-  FormalRV.Framework.BaseCom.c_eval_zero _
+  FormalRV.Core.BaseCom.c_eval_zero _
 
 /-- **The reset cell, as two Kraus pads.** -/
 theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
@@ -650,8 +649,8 @@ theorem c_eval_resetAt (dim w : Nat) (ρ : DensityMat dim) :
         (BaseUCom.proj w dim true * ρ * (BaseUCom.proj w dim true)ᴴ)
       + c_eval (Com.cskip : BaseCom dim)
         (BaseUCom.proj w dim false * ρ * (BaseUCom.proj w dim false)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
-    FormalRV.Framework.BaseUCom.proj_conjTranspose, FormalRV.Framework.BaseUCom.proj_conjTranspose,
+  rw [FormalRV.Core.BaseCom.c_eval_embedU, FormalRV.Core.BaseCom.c_eval_skip,
+    FormalRV.Core.BaseUCom.proj_conjTranspose, FormalRV.Core.BaseUCom.proj_conjTranspose,
     hX, pad_u_conjTranspose, hσ]
   rw [← pad_u_mul_pad_u dim w (BaseUCom.bool_to_matrix true) σx,
     ← pad_u_mul_pad_u dim w σx (BaseUCom.bool_to_matrix true)]
@@ -691,8 +690,8 @@ theorem resetAt_of_support (dim w : Nat) (ρ : DensityMat dim) (hρ : ρᴴ = ρ
   rw [e1, Matrix.zero_mul, zero_add]
   show BaseUCom.proj w dim false * ρ * BaseUCom.proj w dim false = ρ
   have hs := stabilises_of_support (BaseUCom.proj w dim false) ρ
-    (FormalRV.Framework.BaseUCom.proj_conjTranspose w dim false) hρ h
-  rwa [FormalRV.Framework.BaseUCom.proj_conjTranspose] at hs
+    (FormalRV.Core.BaseUCom.proj_conjTranspose w dim false) hρ h
+  rwa [FormalRV.Core.BaseUCom.proj_conjTranspose] at hs
 
 /-- **A state already `|0⟩` on every forgotten wire is a fixed point.** -/
 theorem forgetRest_of_support (dim : Nat) :
@@ -1316,4 +1315,4 @@ theorem tensorIx_two_is_binary (de : DefEnv) (fuel : Nat) (f : BasisFn) :
   simp [Ket.denote, Writer.denote, SExpr.evalF, toN, Band.wires, Ctx.withVar,
         Ctx.lookupVar, toN_zeroC, toN_twoC, List.range_succ]
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

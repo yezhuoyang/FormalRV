@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open ReadoutGraphSupport (Meets)

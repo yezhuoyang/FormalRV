@@ -21,10 +21,10 @@ no-measurement gap theorem is stated against it; semantic results use `gidney_ad
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- Cost-only skeleton per-bit step: right Toffoli count, wrong carry (omits
 the propagation CXs). Correct version: `gidney_adder_bit_step_faithful_*`. -/

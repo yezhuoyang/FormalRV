@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackPhysical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Examples.MeasAdder (fpCell relCom)

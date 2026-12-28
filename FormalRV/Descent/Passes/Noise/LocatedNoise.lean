@@ -38,7 +38,7 @@ namespace FormalRV.Descent.Passes
 
 section Model
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire)
@@ -444,10 +444,10 @@ end Model
 
 section Ground
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open scoped ComplexOrder
@@ -550,10 +550,10 @@ end Ground
 
 section Half
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisReadoutEvent (bandProj_eq_diagonal)
 open Matrix
@@ -689,9 +689,9 @@ end Half
 
 section Congr
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr
 open FormalRV.QParamSpec.Hoare
 open scoped ComplexOrder
 
@@ -748,10 +748,10 @@ end Congr
 
 section Printed
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
 open FormalRV.QParamSpecPPM.SpecSyntaxEquality
 open FormalRV.Descent.Passes.CliffordT
   (ctPolicy ctDepthL ctDepthT ctPolicy_within ctPolicy_callFree)
@@ -785,7 +785,7 @@ noncomputable def withLoc (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) : Ctx :=
   (((((c.withVar "N_I" xI).withVar "N_T" xT).withVar "N_L" xL).withVar "pI" (pI : ℂ)).withVar
     "pT" (pT : ℂ)).withVar "pL" (pL : ℂ)
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 theorem withLoc_agree (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
     CtxAgreeOff locNames (withLoc c pL pT pI xL xT xI) c := by
   refine ⟨fun s hs ↦ ?_, rfl, rfl, rfl, rfl⟩
@@ -795,7 +795,7 @@ theorem withLoc_agree (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
   rw [ite_eq_right (Ne.symm h1), ite_eq_right (Ne.symm h2), ite_eq_right (Ne.symm h3),
     ite_eq_right (Ne.symm h4), ite_eq_right (Ne.symm h5), ite_eq_right (Ne.symm h6)]
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 theorem withLoc_lookups (c : Ctx) (pL pT pI : ℝ) (xL xT xI : ℂ) :
     (withLoc c pL pT pI xL xT xI).lookupVar "pL" = (pL : ℂ) ∧
       (withLoc c pL pT pI xL xT xI).lookupVar "pT" = (pT : ℂ) ∧

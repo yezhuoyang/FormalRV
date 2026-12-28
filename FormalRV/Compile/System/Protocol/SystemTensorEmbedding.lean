@@ -21,7 +21,7 @@ permutation, and relating a full scheduled program to these matrices, remain sep
 
 namespace FormalRV.Compile.SystemTensorEmbedding
 
-open Matrix FormalRV.PauliRotation FormalRV.BQCode FormalRV.PPM.Prog
+open Matrix FormalRV.PauliRotation FormalRV.PPM FormalRV.PPM.Prog
 open SystemTensorPermutation SystemPhasePrimitive
 open scoped BigOperators Kronecker
 

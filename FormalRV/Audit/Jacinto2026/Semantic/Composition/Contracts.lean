@@ -29,14 +29,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (ComAvoids c_eval_forgetRest_comm forgetRest_append)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open GEWordContract (Vec word setRegN getRegN testBit_setRegN testBit_getRegN Cells MargAction
-  forgetRest_sum' gapWires mem_gapRest)
-open GEFullStatePilot (hadS)
+open FormalRV.Audit.Shared.WordContract (Vec word setRegN getRegN testBit_setRegN testBit_getRegN
+  Cells MargAction forgetRest_sum' gapWires mem_gapRest)
+open FormalRV.Audit.Shared.FullState (hadS)
 open FormalRV.QParam.Ex1 (hBandCom)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpePhi qpeWord qpeWord_bit qpeRegs qpeRegs_zero
   semiAmp)
@@ -144,7 +145,7 @@ structure JcContracts (dim : Nat) (aenv : ArrEnv) (v : String → Nat) (T : Nat 
 
 section Prefix
 
-open GERunway (cosetEnc cosetEnc_one ixSet)
+open FormalRV.Audit.Shared.Runway (cosetEnc cosetEnc_one ixSet)
 
 variable {dim aB bB L G cm N xw wE sB nS rb iR R0 nE : Nat}
 
@@ -179,8 +180,8 @@ theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG
   -- the flip
   have hX : c_eval (Com.embedU (BaseUCom.X aB)) (word dim 0 * (word dim 0)ᴴ) =
       word dim (2 ^ aB) * (word dim (2 ^ aB))ᴴ := by
-    have p4 := GEWordContract.gate_pairAction dim (Gate.X aB) (by show aB < dim; omega)
-      (fun z ↦ z ^^^ 2 ^ aB) (fun z q _ ↦ GEFullStatePilot.x_gate_bits aB z q)
+    have p4 := WordContract.gate_pairAction dim (Gate.X aB) (by show aB < dim; omega)
+      (fun z ↦ z ^^^ 2 ^ aB) (fun z q _ ↦ FormalRV.Audit.SharedGadgets.FullState.x_gate_bits aB z q)
     have h := p4 0 0 (Nat.two_pow_pos _) (Nat.two_pow_pos _)
     simpa [FormalRV.QParamSpec.BasisRail.gateCom] using h
   -- the first initialiser
@@ -210,7 +211,8 @@ theorem jc_prefix (T : Nat → Nat) (wM nW tSize nA : Nat) (hL : L = G + cm) (hG
       simp only [decide_eq_false_iff_not]; omega
     · rw [decide_eq_false hi, Bool.false_and]
   have hB0 := hB.on_sum (Finset.range (2 ^ cm)) (fun _ ↦ hadS cm) u (fun j _ ↦ by
-    refine ⟨by rw [hu]; exact GEWordContract.setRegN_lt hwA (by omega), ?_, by rw [hu0 j]; omega⟩
+    refine ⟨by rw [hu]; exact Shared.WordContract.setRegN_lt hwA (by omega), ?_, by rw [hu0 j];
+        omega⟩
     rw [jcClearCells_iff]
     refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_⟩ <;> rw [hu, testBit_setRegN, ite_eq_right (by omega),
       Nat.testBit_two_pow] <;> simp only [decide_eq_false_iff_not] <;> omega)

@@ -24,23 +24,26 @@ copies the record into the copy band and resets the exponent wire. The row below
 `cxExpMeasure`'s own parsed text; its assertions read only the shared `setReg` and `getReg`
 defines, so it is checked on the shared definitions and carried to CainXu's table. -/
 
-namespace CxEM
+namespace FormalRV.Audit.CainXu2026.ExpMeasure
 
+open FormalRV.Audit.CainXu2026
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParamSpec.BasisMeasBasis (emLoop emLower emNEg)
-open GEFullStatePilot (newDefs new_setReg_lookup new_getReg_lookup emN emE emN_value emBinds
-  EMGeom emCom emPN emQN emPN_lt emQN_lt em_comOK em_action)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs new_setReg_lookup new_getReg_lookup
+  emN_value)
+open FormalRV.Audit.SharedGadgets.FullState (emN emE emBinds EMGeom emCom emPN emQN emPN_lt emQN_lt
+  em_comOK em_action)
 open Matrix
-open CxGenvCongr (block_defEnv_congr)
+open FormalRV.QParamSpec.GenvCongr (block_defEnv_congr)
 
 qparmspec_def sEMx from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -185,9 +188,9 @@ theorem em_block (F dim wE xw rb nM cb : Nat) (c : Ctx)
 theorem emx_block_congr (F dim : Nat) (c : Ctx) (C : BaseCom dim) :
     Block sEMx newDefs (F + 3) c dim C ↔ Block sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
     (F + 3) c dim C :=
-  block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs CxShared.sharedDefs
-    CxShared.shared_agree
-    CxShared.shared_closed (F + 3) sEMx (by apps_ok sEMx) (by apps_ok sEMx) dim C c
+  block_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs Transport.sharedDefs
+    FormalRV.Audit.CainXu2026.Transport.shared_agree
+    Transport.shared_closed (F + 3) sEMx (by apps_ok sEMx) (by apps_ok sEMx) dim C c
 
 /-- CainXu's call elaborates to the shared loop -/
 theorem emx_call (G wE xw rb nM cb : Nat) (aenv : ArrEnv) (eenv : VarEnv) :
@@ -241,7 +244,7 @@ theorem emx_rowAction (F dim wE xw rb nM cb : Nat) (c : Ctx)
 #verify_clean emx_parsedCall
 #verify_clean emx_rowAction
 
-end CxEM
+end FormalRV.Audit.CainXu2026.ExpMeasure
 
 /-! ## `cxExpMeasure`'s whole row: `ensures` and `outcomes`
 
@@ -251,17 +254,19 @@ output is the post word: the records read the exponent word with probability `1`
 declared width `recBase + n`. The row is proved on the shared definitions and read with CainXu's
 table. -/
 
-namespace CxEM
+namespace FormalRV.Audit.CainXu2026.ExpMeasure
 
+open FormalRV.Audit.CainXu2026
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GEWordContract
-open GEFullStatePilot (newDefs emN emE emN_value emBinds emCom emPN emQN emPN_lt emQN_lt emQN_bit
-  em_action valid_allCells bandReadsProb_word)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs emN_value)
+open FormalRV.Audit.SharedGadgets.FullState (emN emE emBinds emCom emPN emQN emPN_lt emQN_lt
+  emQN_bit em_action valid_allCells bandReadsProb_word)
 open Matrix
 
 /-- the authored row on the shared definitions, `outcomes` included, for the leaf's command -/
@@ -322,8 +327,8 @@ theorem em_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
 theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
     SemanticAt sEMx newDefs fuel c dim C ↔
       SemanticAt sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim C := by
-  have hag := CxShared.shared_agree
-  have hcl := CxShared.shared_closed
+  have hag := FormalRV.Audit.CainXu2026.Transport.shared_agree
+  have hcl := FormalRV.Audit.CainXu2026.Transport.shared_closed
   have hA : StateAssertionHolds newDefs fuel c dim sEMx.assumes =
       StateAssertionHolds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim
       sEMx.assumes := by
@@ -332,7 +337,7 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
     unfold StateAssertionHolds
     rw [assertionHolds_defEnv_congr _ _ _ hag hcl fuel dim _ (by
       simp [Assertion.appsOf, Ket.appsOf, Writer.appsOf, Band.appsOf, SExpr.appsOf, basisKet,
-        emP, emN, CxShared.sharedDefs]) c ρ]
+        emP, emN, FormalRV.Audit.CainXu2026.Transport.sharedDefs]) c ρ]
     simp [cregHolds]
   have hP : SemanticPost sEMx newDefs fuel c dim =
       SemanticPost sEMx FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fuel c dim := by
@@ -341,14 +346,14 @@ theorem emx_semAt (fuel dim : Nat) (c : Ctx) (C : BaseCom dim) :
     rw [emx_ensures, emx_outcomes,
       assertionHolds_defEnv_congr _ _ _ hag hcl fuel dim _ (by
         simp [Assertion.appsOf, Ket.appsOf, Writer.appsOf, Band.appsOf, SExpr.appsOf, basisKet,
-          emQ, emE, emN, CxShared.sharedDefs]) c ρ]
+          emQ, emE, emN, FormalRV.Audit.CainXu2026.Transport.sharedDefs]) c ρ]
     simp only [outcomesHolds,
       band_wires_defEnv_congr _ _ _ hag hcl fuel c
         (.range .c ((SExpr.var "cb").sub ((SExpr.var "recBase").add emN))
           (((SExpr.var "cb").add emN).sub ((SExpr.var "recBase").add emN))) (by
-        simp [Band.appsOf, SExpr.appsOf, emN, CxShared.sharedDefs]),
+        simp [Band.appsOf, SExpr.appsOf, emN, FormalRV.Audit.CainXu2026.Transport.sharedDefs]),
       evalF_defEnv_congr _ _ _ hag hcl fuel emE (by
-        simp [CallsWithin, SExpr.appsOf, emE, emN, CxShared.sharedDefs]) c,
+        simp [CallsWithin, SExpr.appsOf, emE, emN, Transport.sharedDefs]) c,
       evalF_defEnv_congr _ _ _ hag hcl fuel (.lit 1) (by simp [CallsWithin, SExpr.appsOf]) c]
     simp [cregHolds]
   unfold SemanticAt
@@ -367,10 +372,10 @@ theorem emx_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
   rw [emx_binders]
   intro z hz hreq
   have hbd := evalF_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
-    CxShared.sharedDefs CxShared.shared_agree CxShared.shared_closed (F + 3)
+    Transport.sharedDefs Transport.shared_agree Transport.shared_closed (F + 3)
     ((SExpr.lit 2).pow (.var "dim")) (by simp [CallsWithin, SExpr.appsOf]) c
   have hr := (holds_defEnv_congr newDefs FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
-    CxShared.sharedDefs CxShared.shared_agree CxShared.shared_closed (F + 3) sEMx.requires
+    Transport.sharedDefs Transport.shared_agree Transport.shared_closed (F + 3) sEMx.requires
     (by apps_ok sEMx) _).mpr hreq
   exact (emx_semAt (F + 3) dim _ _).mp (h z (by rw [hbd]; exact hz) hr)
 
@@ -378,4 +383,4 @@ theorem emx_semantic (F dim wE xw rb nM cb : Nat) (c : Ctx)
 #verify_clean emx_semAt
 #verify_clean emx_semantic
 
-end CxEM
+end FormalRV.Audit.CainXu2026.ExpMeasure

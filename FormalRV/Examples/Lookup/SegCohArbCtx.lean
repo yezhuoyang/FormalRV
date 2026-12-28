@@ -23,9 +23,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.ArbCtx
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.LookupGeneric
 open FormalRV.Examples.Lookup.SegToCoh
@@ -33,14 +32,14 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.StrideAssembly
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 /-! ## §1 The polarity flip
 
 `lookupVar_off_keys`, `CoversOn` and `specTriple_of_agreeOn` mention no corpus block, so they live
 beside the rest of the congruence family in `FormalRV/QParamSpec/QParam/QParamCtxCongr.lean` §5
-(namespace `FormalRV.QParamSpec.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
+(namespace `FormalRV.QParamSpec.CtxCongr`, `open`ed above).  Everything below is the
 lookup proof's use of them. -/
 
 /-! ## §2 The covering list for `Lookup.prog`'s three blocks -/

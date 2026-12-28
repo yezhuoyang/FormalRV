@@ -17,16 +17,16 @@ parallelized rotation program of a gadget denotes the gadget's Boolean semantics
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.Arithmetic
-open FormalRV.Framework (update update_apply)
+open FormalRV.Core (update update_apply)
 open FormalRV.Resource
 open Matrix
 
 /-! ## §1. The identity row and the global phase. -/
 
 theorem applyMat_I (n : Nat) :
-    applyMat n FormalRV.Framework.Gate.I = 1 := by
+    applyMat n FormalRV.Core.Gate.I = 1 := by
   ext i j
   unfold applyMat
   rw [Matrix.one_apply]
@@ -50,7 +50,7 @@ theorem applyMat_I (n : Nat) :
 
 /-- **The global phase of a compiled Gate program** — the product of the
 proven per-gate constants. -/
-noncomputable def gphase : FormalRV.Framework.Gate → ℂ
+noncomputable def gphase : FormalRV.Core.Gate → ℂ
   | .I => 1
   | .X _ => -Complex.I
   | .CX _ _ => phaseC (Real.pi / 4)
@@ -62,7 +62,7 @@ noncomputable def gphase : FormalRV.Framework.Gate → ℂ
 /-- Within width, the Boolean action of any gate on an encoded basis state
 is realized by an encoded basis state (agreeing at all bit positions). -/
 theorem applyNat_realized (n : Nat) :
-    ∀ (g : FormalRV.Framework.Gate), width g ≤ n → ∀ (j : Fin (2 ^ n)),
+    ∀ (g : FormalRV.Core.Gate), width g ≤ n → ∀ (j : Fin (2 ^ n)),
       ∃ k : Fin (2 ^ n), ∀ b : Nat,
         Gate.applyNat g (fun c => (j : Nat).testBit c) b
           = (k : Nat).testBit b := by
@@ -135,7 +135,7 @@ theorem applyNat_realized (n : Nat) :
 
 /-! ## §3. `applyMat` composes contravariantly. -/
 
-theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
+theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Core.Gate)
     (hw₁ : width g₁ ≤ n) :
     applyMat n (.seq g₁ g₂) = applyMat n g₂ * applyMat n g₁ := by
   ext i j
@@ -173,7 +173,7 @@ theorem applyMat_seq (n : Nat) (g₁ g₂ : FormalRV.Framework.Gate)
 rotation sequence denotes the gate's Boolean semantics, with the explicit
 global phase. -/
 theorem gateRots_denote_applyNat (n : Nat) :
-    ∀ (g : FormalRV.Framework.Gate), opsOK g = true → width g ≤ n →
+    ∀ (g : FormalRV.Core.Gate), opsOK g = true → width g ≤ n →
       seqDenote n (gateRots g) = gphase g • applyMat n g := by
   intro g
   induction g with
@@ -212,7 +212,7 @@ theorem gateRots_denote_applyNat (n : Nat) :
 /-- **The capstone**: the parallelized rotation program of any Gate-IR
 gadget denotes the gadget's Boolean semantics — compile → schedule →
 denote → `Gate.applyNat`, no specification seam. -/
-theorem gateRotSchedule_applyNat (n : Nat) (g : FormalRV.Framework.Gate)
+theorem gateRotSchedule_applyNat (n : Nat) (g : FormalRV.Core.Gate)
     (hops : opsOK g = true) (hw : width g ≤ n) :
     RotProg.denote n (gateRotSchedule g) = gphase g • applyMat n g := by
   rw [gateRotSchedule_denote n g hops hw, gateRots_denote_applyNat n g hops hw]

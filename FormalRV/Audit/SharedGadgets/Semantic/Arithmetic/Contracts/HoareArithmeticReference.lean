@@ -21,16 +21,19 @@ Fourier input uses. The proof reindexes the actual packed exponent word and both
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareArithmeticReference
+namespace FormalRV.Audit.SharedGadgets.HoareArithmeticReference
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
-open HoareLoadedNormalization HoarePassResidue HoareModExpError HoareLoadedModExp
-open HoareCosetIQFT HoareExponentTableValue SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
+  FormalRV.Audit.SharedGadgets.HoarePassResidue FormalRV.Audit.SharedGadgets.HoareModExpError
+  FormalRV.Audit.SharedGadgets.HoareLoadedModExp
+open FormalRV.Audit.SharedGadgets.HoareCosetIQFT
+  FormalRV.Audit.SharedGadgets.HoareExponentTableValue FormalRV.Audit.SharedGadgets.SemanticProof
 
 /-- The maintained within-register bit reversal is a bijection on bounded words. -/
 def reverseWordEquiv (n : Nat) : Fin (2 ^ n) ≃ Fin (2 ^ n) :=
@@ -220,4 +223,4 @@ theorem arithmetic_reference_eq_cosetKet
 #verify_clean ideal_family_ordered_ket
 #verify_clean arithmetic_reference_eq_cosetKet
 
-end FormalRV.Audit.GidneyEkera2021.HoareArithmeticReference
+end FormalRV.Audit.SharedGadgets.HoareArithmeticReference

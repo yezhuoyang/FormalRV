@@ -31,7 +31,7 @@ def arity : MagicSpecies → Nat
 /-- Resource states use the repository's existing T and Y vectors. CCZ has the unique
 negative amplitude on 111, in the three-port computational basis. -/
 noncomputable def ket : (species : MagicSpecies) → Fin (2 ^ arity species) → ℂ
-  | .tState => fun i ↦ FormalRV.Framework.MagicStateTeleport.tKet i 0
+  | .tState => fun i ↦ FormalRV.PPM.MagicStateTeleport.tKet i 0
   | .yState => fun i ↦ FormalRV.QParamPPM.QuarterRotChannel.yKet i 0
   | .cczState => fun i ↦ (if i.val = 7 then -1 else 1) / Real.sqrt 8
 
@@ -229,7 +229,7 @@ structure Memory (d : Type*) where
   ports : Ports
 
 noncomputable def sourcePreparation (model : DeliveryModel d) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr) :
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr) :
     Instrument.Step (Memory d) := fun state ↦
   let ports := state.quantum.ports
   .ok [{ state with quantum := {
@@ -244,7 +244,7 @@ def observe (ports : Ports) (records : Records) (initial : CReg → Nat → Bool
 /-- Exact local compiler theorem for the actual source preparation and target delivery.
 The output source ancilla map is updated even when the same source port is prepared again. -/
 theorem preparation_correct (model : DeliveryModel d) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr)
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr)
     (ports : Ports) (records : Records) (initial : CReg → Nat → Bool)
     (state : TargetExecution.State (Matrix d d ℂ)) :
     sourcePreparation model ctx species destination (observe ports records initial state) =

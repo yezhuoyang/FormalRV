@@ -21,16 +21,18 @@ set_option autoImplicit false
 The `cosetPrepFromZero` row prepares the padded coset of `k` in binary; the `geInsertRunways`
 row inserts every runway into each coset branch. The two uniform indices merge into one. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwPrep from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gePrepareRunways"
@@ -88,7 +90,7 @@ theorem pr_out (z j t : Nat) (hj : j < 2 ^ cm) :
   have hPL := pr_PL G
   have hb := pc_bounds (by have := G.hcm; have := G.hcg; omega : 0 < gSep) G.hb
   unfold irStateN
-  rw [pr_ir_clean G, rwPart_top hb.2.2]
+  rw [pr_ir_clean G, Shared.Runway.rwPart_top hb.2.2]
   unfold prYN prOutN prZ0N
   rw [getRegN_setRegN_same, Nat.mod_eq_of_lt (pr_coset_lt G hj),
     setRegN_setRegN_sub hPL, setRegN_setRegN_same,
@@ -133,7 +135,8 @@ theorem pr_action {dim bits cm gSep N Ninv k reg acc add : Nat}
   conv_rhs =>
     rw [hsplit, pow_add, ← hadS_add,
       ← smul_smul (hadS cm) (hadS (((bits + gSep - 1) / gSep - 1) * cm)),
-      ← sum_mixed (M := Vec dim) (fun u ↦ word dim (prOutN bits cm gSep N k reg acc add z u))
+      ← Shared.Runway.sum_mixed (M := Vec dim) (fun u ↦ word dim (prOutN bits cm gSep N k reg acc
+        add z u))
         (2 ^ cm) (2 ^ (((bits + gSep - 1) / gSep - 1) * cm)),
       Finset.smul_sum]
   congr 1
@@ -142,6 +145,6 @@ theorem pr_action {dim bits cm gSep N Ninv k reg acc add : Nat}
   refine Finset.sum_congr rfl (fun t _ ↦ ?_)
   rw [pr_out G z j t (Finset.mem_range.mp hj)]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.pr_action
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.pr_action

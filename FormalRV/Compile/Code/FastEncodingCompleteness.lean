@@ -11,7 +11,7 @@ This checker proves the original exact projector equality without dense matrix p
 
 namespace FormalRV.Compile.FastEncodingCompleteness
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamQEC.Syntax
 open CodeInterpretation ExactCodeEncoder EncodingCompleteness
 open scoped Matrix

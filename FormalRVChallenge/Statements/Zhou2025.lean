@@ -16,10 +16,10 @@ namespace FormalRV.Headline.Zhou2025
 section
 
 open FormalRV.Audit.Zhou2025.Compilation FormalRV.Audit.Zhou2025 FormalRV.Audit
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -70,10 +70,10 @@ end
 section
 
 open FormalRV.Audit.Zhou2025.Compilation FormalRV.Audit.Zhou2025 FormalRV.Audit
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -126,16 +126,16 @@ end
 section
 
 open FormalRV.Audit.Zhou2025.ResourceCount FormalRV.Audit.Zhou2025 FormalRV.Audit
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.Zhou2025.Driver (zWidth)
+open FormalRV.Audit.SharedGadgets.Driver (zWidth)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
-open GERunway
+open FormalRV.Audit.SharedGadgets.Runway
 open FormalRV.Audit.Zhou2025.Semantic
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 
 /-- **At Table II's point the parsed source has 6,902,206,416 Toffolis**, against the paper's
 stated `3 × 10⁹` CCZ (Sec. 3.6): in any environment whose names read Table II's values, the

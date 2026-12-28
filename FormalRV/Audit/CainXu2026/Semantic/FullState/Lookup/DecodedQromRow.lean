@@ -28,18 +28,19 @@ one loop deep and need fuel 10 themselves). -/
 
 namespace FormalRV.Audit.CainXu2026.CxDQ
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
-open GEFullStatePilot (newDefs uqHI gate_afterS wordKet_congr)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs)
+open FormalRV.Audit.SharedGadgets.FullState (uqHI gate_afterS wordKet_congr)
 open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
-open CxGenvCongr (block_defEnv_congr)
+open FormalRV.QParamSpec.GenvCongr (block_defEnv_congr)
 open Matrix
 open scoped ComplexOrder
 

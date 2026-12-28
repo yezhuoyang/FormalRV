@@ -25,13 +25,12 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohAssemble
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup.SegCohSpecSide
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ## §1 The program's own `VarEnv` — the seven `params` of `Lookup.prog`, and no more. -/
 

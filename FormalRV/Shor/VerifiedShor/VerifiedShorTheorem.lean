@@ -17,8 +17,8 @@ probability at least `κ/(log₂ N)⁴`, with no residual sizing hypothesis.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ### Task 8 — Final usable verified SQIR Shor theorem. -/
 
 /-- **Fully usable verified SQIR Shor theorem** — no residual upper

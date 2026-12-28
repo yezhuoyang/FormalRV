@@ -204,7 +204,7 @@ theorem Result.conditions
 
 theorem Result.correct
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
-    (env : Environment) (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready (EnvironmentTransport.bind env binder (env.eval lo))
@@ -240,7 +240,7 @@ theorem Result.correct
 
 theorem Result.correct_admitted
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
-    (env : Environment) (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready (EnvironmentTransport.bind env binder (env.eval lo))
@@ -279,7 +279,7 @@ theorem correct_lowered
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
     (accepted : lower cfg scope offset above depth serial caller gadgets binder lo hi source =
       some result)
-    (env : Environment) (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)
@@ -319,7 +319,7 @@ theorem correct_scoped_context
     (accepted : lower cfg scope offset above depth serial caller gadgets binder lo hi source =
       some result)
     (env : Environment) (ctx : Instrument.Context) (sourceLo sourceHi :
-      FormalRV.Shor.Program.GateLang.GExpr)
+      FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)
@@ -360,7 +360,7 @@ theorem correct_scoped
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
     (accepted : lower cfg scope offset above depth serial caller gadgets binder lo hi source =
       some result)
-    (env : Environment) (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)

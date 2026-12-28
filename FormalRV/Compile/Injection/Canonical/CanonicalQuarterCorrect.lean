@@ -12,8 +12,8 @@ data-observation theorem.
 
 namespace FormalRV.Compile.CanonicalQuarterCorrect
 
-open FormalRV.QParamPPM FormalRV.Framework Instrument
-open FormalRV.Shor.Program.GateLang FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
+open FormalRV.QParamPPM FormalRV.Core Instrument
+open FormalRV.QParam.GateLang FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
 open CanonicalSourceExecution ObservedPreparationExecution
 
 noncomputable def output {width : Nat} (negative : Bool) (C B : Density (Fin (2 ^ width)))

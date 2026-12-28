@@ -24,14 +24,15 @@ region is clear; its `addWord` is the shared `rwStep`, and the shared `rw_fold` 
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (gePieceCountBody geCeilDivBody geRegWidthBody)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.SharedGadgets.SemanticProof (gePieceCountBody geCeilDivBody geRegWidthBody)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sRunway from
@@ -273,13 +274,13 @@ only through `runway_rowAction`. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the requires, from the layout -/

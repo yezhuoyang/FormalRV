@@ -16,9 +16,9 @@ well-typedness on `2*bits + 1` qubits as `cuccaro_adder_correct_full`.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
-open FormalRV.Framework.Boolean
+open FormalRV.Core
+open FormalRV.Core.Gate
+open FormalRV.Core.Boolean
 
 /-! ## Decoders.
 

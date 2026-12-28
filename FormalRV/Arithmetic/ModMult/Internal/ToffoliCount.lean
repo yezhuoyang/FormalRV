@@ -21,8 +21,8 @@ every valid Shor base and inverse).
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## §1. Zero-Toffoli leaves: the masked/const read preparations. -/
 

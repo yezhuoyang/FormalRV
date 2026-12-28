@@ -132,7 +132,7 @@ theorem source_range (d : Lowered cfg scope offset above depth gadgets decls ser
       output)
     (env : Environment) (ctx : Instrument.Context)
     (scalars : LoopSourceContext.Scalars env ctx) (arrays : ctx.aenv = env.arrays)
-    (binder : String) (lo hi : FormalRV.Shor.Program.GateLang.GExpr)
+    (binder : String) (lo hi : FormalRV.QParam.GateLang.GExpr)
     (targetLo targetHi : FormalRV.QEC.Parametric.IdxExpr)
     (loweredLo : SourceIndex.lower lo = some targetLo)
     (loweredHi : SourceIndex.lower hi = some targetHi) (fuel : Nat)

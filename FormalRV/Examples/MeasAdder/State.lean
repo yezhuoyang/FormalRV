@@ -41,9 +41,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.Programs (measAdder)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf c_eval_embedU_pureOf)
@@ -87,7 +87,7 @@ theorem maFix_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (
     (maFix r t).toBaseCom aenv dim env off
       = some (Com.useq (Com.embedU (BaseUCom.X (off + t.eval env aenv)))
           (Com.useq
-            (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+            (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
               (off + r.eval env aenv) (off + t.eval env aenv)
               (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval env aenv)))))
             (Com.embedU (BaseUCom.X (off + t.eval env aenv))))) := rfl
@@ -102,7 +102,7 @@ theorem maFix_fixes_smul_pureOf (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off 
   rw [← Option.some.inj hPc, c_eval_smul]
   congr 1
   show c_eval (Com.embedU (BaseUCom.X (off + t.eval env aenv)))
-      (c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+      (c_eval (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
           (off + r.eval env aenv) (off + t.eval env aenv)
           (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval env aenv)))))
         (c_eval (Com.embedU (BaseUCom.X (off + t.eval env aenv))) (pureOf dim g))) = _

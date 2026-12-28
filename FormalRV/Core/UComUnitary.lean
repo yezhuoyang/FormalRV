@@ -13,7 +13,7 @@ shared copy of `BaseUCom.proj_conjTranspose` (the measurement projector is self-
 order `(q dim b)`) with the projector lemmas `proj_eq_pad`, `proj_X_swap`, `suppPush` and `PR_X`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 open scoped BigOperators
 open Matrix
@@ -232,4 +232,4 @@ theorem uc_eval_unitary_of_wellTyped {dim : Nat} (c : BaseUCom dim)
     intro _
     nomatch u
 
-end FormalRV.Framework
+end FormalRV.Core

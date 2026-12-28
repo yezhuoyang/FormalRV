@@ -14,7 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepCells (bandWidth)
 open HoareUnloop3StepLowering (flag)
 open HoareConstAddCoherent (writeBits_ite1)
@@ -91,7 +92,7 @@ noncomputable def piA (v : String → Nat) (tanf : Nat → Nat) (f : Nat → Boo
 
 /-- The swap's word map. -/
 def swT (v : String → Nat) (z : Nat) : Nat :=
-  GEFullStatePilot.swapRegSN z (v "resBase" + 1) 3 (v "helpBase" + 1) 3 (v "ell" + 1)
+  FormalRV.Audit.Shared.FullState.swapRegSN z (v "resBase" + 1) 3 (v "helpBase" + 1) 3 (v "ell" + 1)
 
 /-- The swap's label map. -/
 def piS (v : String → Nat) (f : Nat → Bool) : Nat → Bool :=

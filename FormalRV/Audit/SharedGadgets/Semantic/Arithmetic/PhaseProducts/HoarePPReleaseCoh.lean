@@ -20,15 +20,15 @@ that read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
+namespace FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.Gidney2025.PPRelease
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.Shared.PPRelease FormalRV.Audit.SharedGadgets.PPRelease
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.BasisForget
@@ -302,11 +302,11 @@ private theorem clearOn_fold {ι : Type*} (q : ι → Nat) (L : List ι) (f : Na
 private theorem clear_cells_action (k pp : Nat) (f : Nat → Bool) :
     clearOn ((cells k).map (cellQ k pp)) f = actFold (relInnerAct pp k) k f := by
   rw [clearOn_fold, cells, List.foldl_flatMap,
-    FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl]
+    FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl]
   apply List.foldl_ext
   intro h i hi
   simp only [List.foldl_map, relInnerAct, cellQ]
-  exact (FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl
+  exact (FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl
     (fun s g => update g (pp + (1 + s) + 2 ^ (k - 1 - i)) false) (relW k i) h).symm
 
 /-- The actual trailing CX copy-back and X reset act without relative phases on
@@ -597,4 +597,4 @@ theorem release_superposition_mix {ι : Type} (dim k ab pp cb : Nat)
     (haddr x hx) (haddr y hy) (hval x hx) (hval y hy) (hrec x hx) (hrec y hy)]
   simp only [mix_append, smul_smul, mul_comm]
 
-end FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
+end FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh

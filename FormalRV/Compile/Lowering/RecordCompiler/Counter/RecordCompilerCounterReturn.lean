@@ -26,7 +26,7 @@ open LoopPairContext (environment context)
 
 theorem histories
     (result : Result cfg scope offset above depth serial caller decls counter binder hi source)
-    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.QParam.GateLang.GExpr)
     (indexed : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.core.position.bindings)
     (data : cfg.dataFamily ≠ "LogicalAncilla") (positive : 0 < cfg.code.k)
@@ -125,7 +125,7 @@ theorem ready
 
 theorem correct
     (result : Result cfg scope offset above depth serial caller decls counter binder hi source)
-    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.QParam.GateLang.GExpr)
     (indexed : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.core.position.bindings)
     (data : cfg.dataFamily ≠ "LogicalAncilla") (positive : 0 < cfg.code.k)

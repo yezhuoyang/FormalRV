@@ -18,11 +18,11 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopCoherent
 
 open HoareDlogTables (Tables)
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL4Req gL4StepReq)
 open HoareLoop4Admission (stepValues stepCtx step_values stepSize LoopGuard step_guard_of_loop)

@@ -39,7 +39,7 @@ def measurement (cfg : Config) (exports : List Export) (source : List PFactorS)
   return .measure target destination.reg index
 
 def rotation (cfg : Config) (exports : List Export) (negative : Bool) (source : List PFactorS)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr) :
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr) :
     Except Unit Op := do
   let target ← factors cfg exports source
   let some e := SourceIndex.lower exponent | .error ()

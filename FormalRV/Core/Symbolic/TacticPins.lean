@@ -13,7 +13,7 @@ copied from the originals, which it does not import or change. The twins are `ba
 and checked by `#verify_clean` to add no axiom.
 -/
 
-namespace FormalRV.Symbolic.TacticPins
+namespace FormalRV.Core.Symbolic.TacticPins
 
 /-! ## §1 The tactics on elementary shapes -/
 
@@ -121,4 +121,4 @@ theorem toffL3_value (w3 W3a W3b e : Nat) :
 #verify_clean relStride_split
 #verify_clean toffL3_value
 
-end FormalRV.Symbolic.TacticPins
+end FormalRV.Core.Symbolic.TacticPins

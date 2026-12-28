@@ -18,17 +18,16 @@ set_option autoImplicit false
 
 The resource column of `ge2021Ideal` reads it twice, once for each data register. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (cosetPrepLowCost)
-open CxGenvCongr
+open FormalRV.Audit.SharedGadgets.ResourceProof (cosetPrepLowCost)
+open FormalRV.QParamSpec.GenvCongr
 
 /-! ### The preparation defines, in any context -/
 
@@ -36,4 +35,4 @@ def toffPrepN (b cm G : Nat) : Nat :=
   (cm * (2 * (b + cm)) + (b + cm) * (2 * (b + cm)) + 2 * (b + cm)) +
     ∑ k ∈ Finset.range ((b + G - 1) / G - 1), 2 * rsInsW b cm G k
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

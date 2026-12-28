@@ -30,14 +30,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract (word)
+open FormalRV.Audit.Shared.WordContract (word)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open Matrix
 
@@ -119,7 +120,7 @@ theorem bv_source_success_of_requires (F f : Nat) (env venv : VarEnv) (aenv : Ar
     ∃ B : BaseCom (v "dim"),
       (elabAt bvGadgets aenv (f + 6 * (v "wExp" + v "wMul") + 60) env bvProgram).toBaseCom
         aenv (v "dim") venv 0 = some B ∧
-      GERunway.rwComplBound (ehTail (v "ehL") (v "nA" - v "ehL") A r₀)
+      FormalRV.Audit.GidneyEkera2021.Runway.rwComplBound (ehTail (v "ehL") (v "nA" - v "ehL") A r₀)
           (2 * v "numMults" * (1 * v "numWinMul" + 1 + 1)) (v "cm") ≤
         ∑ w ∈ Finset.range (2 ^ (v "ehL" + (v "nA" - v "ehL") + v "ehL")),
           if Recoverable (v "ehL") (v "nA" - v "ehL") d A r₀
@@ -147,22 +148,22 @@ theorem bv_source_success_of_requires (F f : Nat) (env venv : VarEnv) (aenv : Ar
   have GM0 := beverland_multiplication_geometry F c v hv hreq 0 hnM0
   have hP : (v "bits" + v "gSep" - 1) / v "gSep" = 1 := by rw [hG]; exact bv_one_piece hb
   have hnWc : v "numWinMul" =
-      (GERunway.vwWidthN 1 (v "bits") (v "bits" + v "cm") + v "wMul" - 1) / v "wMul" := by
+      (Runway.vwWidthN 1 (v "bits") (v "bits" + v "cm") + v "wMul" - 1) / v "wMul" := by
     have h := GM0.hnWc
     rw [hP, hG, hL] at h
     exact h
-  have hcover : GERunway.vwWidthN 1 (v "bits") (v "bits" + v "cm") ≤
+  have hcover : FormalRV.Audit.Shared.Runway.vwWidthN 1 (v "bits") (v "bits" + v "cm") ≤
       v "numWinMul" * v "wMul" := by
     have hwM : 0 < v "wMul" := by omega
-    have h := Nat.lt_div_mul_add (a := GERunway.vwWidthN 1 (v "bits") (v "bits" + v "cm") +
+    have h := Nat.lt_div_mul_add (a := Runway.vwWidthN 1 (v "bits") (v "bits" + v "cm") +
       v "wMul" - 1) hwM
     rw [← hnWc] at h
     omega
-  have hzx : v "addrZone" + GEFullStatePilot.lwS 5 (v "wMul") ≤ v "expWire" := by
+  have hzx : v "addrZone" + FullState.lwS 5 (v "wMul") ≤ v "expWire" := by
     have h := GM0.hze
     rw [hwE] at h
     exact h
-  have hX : 2 * v "numWinMul" * GEFullStatePilot.laM (5 + v "wMul") (v "W") =
+  have hX : 2 * v "numWinMul" * FormalRV.Audit.SharedGadgets.FullState.laM (5 + v "wMul") (v "W") =
     v "windowRecords" := by
     rw [hspan, hwE]
   have hcov : ∀ k < v "numMults", k * 5 < v "nA" + v "ehL" := by
@@ -182,14 +183,14 @@ theorem bv_source_success_of_requires (F f : Nat) (env venv : VarEnv) (aenv : Ar
     fun k hk p hp j hj a ha ↦ beverland_table_word_bound (F + 2) c v T hv hT (by omega) hb
       (by rw [hW]; exact hN) hG hL hnE hreq k p j a hk hp hj (htsz a ha)
   have hTab : ∀ k < v "numMults", ∀ p, p < 2 → ∀ j, j < v "numWinMul" →
-      GEFullStatePilot.UNLTable (v "W") ((v "wExp" + v "wMul") / 2)
+      FormalRV.Audit.SharedGadgets.FullState.UNLTable (v "W") ((v "wExp" + v "wMul") / 2)
         (v "wExp" + v "wMul" - (v "wExp" + v "wMul") / 2)
         (((2 * k + p) * v "numWinMul" + j) * v "tSize") T tb :=
     fun k hk p hp j hj ↦ beverland_unlookup_table (F + 2) c v T tb hv hT hB hreq k p j hk hp hj
   have hsplit : v "ehL" + (v "nA" - v "ehL") = v "nA" := by omega
   have hTab2 : ∀ k < v "numMults", ∀ pass < 2, ∀ j < v "numWinMul", ∀ a < 2 ^ (5 + v "wMul"),
       T (((2 * k + pass) * v "numWinMul" + j) * v "tSize" + a) =
-        GERunway.tableRwN 1 (v "N") (v "g") (v "gInv") 5 (v "wMul") (v "bits") (v "bits" + v "cm")
+        Runway.tableRwN 1 (v "N") (v "g") (v "gInv") 5 (v "wMul") (v "bits") (v "bits" + v "cm")
           (v "ehL" + (v "nA" - v "ehL")) ((v "ehL" + (v "nA" - v "ehL")) + v "ehL") k pass j a := by
     intro k hk pass hp j hj a ha
     rw [hsplit, ← hwE]
@@ -257,7 +258,7 @@ theorem bv_source_success_at_assumed (F f : Nat) (env venv : VarEnv) (aenv : Arr
     have GM0 := beverland_multiplication_geometry F c v hv hreq 0 (by rw [hnM]; norm_num)
     have h := GM0.hnWc
     rw [hG, hL, hcm, hwM5, hb2048] at h
-    norm_num [GERunway.vwWidthN] at h
+    norm_num [FormalRV.Audit.Shared.Runway.vwWidthN] at h
     exact h
   rw [hm, hehL, hnM, hnW, hcm] at hbound
   exact le_trans bound_at_assumed hbound

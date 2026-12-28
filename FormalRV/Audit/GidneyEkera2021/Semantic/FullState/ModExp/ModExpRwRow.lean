@@ -14,13 +14,15 @@ set_option autoImplicit false
 
 /-! ## `gModExpIdealLoaded` with runways: the parsed row and its words' values -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwME from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gModExpIdealLoaded"
@@ -250,7 +252,7 @@ theorem rePreE_value (F : Nat) (cc : Ctx) {z : Nat}
     (h : Binds cc (meBinds dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctrl cb nA))
     (hz : cc.lookupVar "z" = (z : ℂ)) (hg : 0 < g) :
     SExpr.evalF newDefs (F + 8) cc rePreE =
-      (mrPreN ((bits + g - 1) / g) L pb wb ob az (lwS wE wM) ctrl cb
+      (SharedGadgets.Runway.mrPreN ((bits + g - 1) / g) L pb wb ob az (lwS wE wM) ctrl cb
         (nM * (2 * nW * laM (wE + wM) W)) z : ℂ) :=
   setReg_value newDefs new_setReg_lookup (F + 7) cc _ _ _ _ _ cb _ 0
     (mrClrE_value F cc (rz_of_me h) hz hg) (valN_var _ _ _ _ _ (h.get "cb" cb))
@@ -334,8 +336,8 @@ theorem reQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
 
 end REValues
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rsStep_value
-#verify_clean GERunway.rsState_value
-#verify_clean GERunway.reQE_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rsStep_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rsState_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.reQE_value

@@ -19,8 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrepLoops
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPhaseBand
@@ -68,7 +68,7 @@ theorem hband_rotations (dim : Nat) (wire : Nat → Nat) (θ : Nat → ℝ) (n :
   simpa only [Matrix.conjTranspose_mul, Matrix.mul_assoc] using h
 
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -108,7 +108,7 @@ theorem normalized_zero_marginal (dim : Nat) (L : List (Nat × Bool))
   rw [show cellsProj dim zeros = bandProj dim (List.range dim) (fun _ ↦ false) from
     (RecordOrderSelection.band_cells_physical dim (List.range dim) (fun _ ↦ false)
       (fun _ ↦ false) (fun _ _ ↦ rfl)).symm] at hsupport
-  exact FormalRV.Audit.GidneyEkera2021.HoareInitialState.normalized_zero_support dim _ ht hsupport
+  exact FormalRV.Audit.SharedGadgets.HoareInitialState.normalized_zero_support dim _ ht hsupport
 
 
 

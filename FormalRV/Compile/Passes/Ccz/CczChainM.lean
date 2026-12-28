@@ -19,8 +19,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL PLayout PFam FusedGate Trio phiF phiO phiL
   toffPorts toffRecords toffV toffVLeaves toffGItems
   vevalBody VCallAlgebra rvDatabase Visible vbinders vcalls visible_bind vbelow)
@@ -205,7 +205,7 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
       product lw [(kd, y.val)] = Fusion.zW y := by
     intro y kd hkd; rw [hkd]; exact Fusion.product_port .z y
   have hX : ∀ y : Fin lw, product lw [(.x, y.val)] =
-      wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix := fun y ↦ Fusion.product_port .x y
+      wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix := fun y ↦ Fusion.product_port .x y
   -- the surgeries
   obtain ⟨Pa, hPa⟩ := qok_surgery hqSa
   obtain ⟨Pb, hPb⟩ := qok_surgery hqSb
@@ -516,11 +516,11 @@ theorem cczPlan_sim (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
     (Fusion.zW yb * Fusion.zW xb) (env.recAt c₂.records) (πof tb).rounds hmixb _ _ h₃ _ _ tsrc e₃
   obtain ⟨f₅, h₅, e₅⟩ := stage_block E (blockKernel_additive M env _ _ _ _ _)
     (Cw * Fusion.zW xc) (env.recAt c₃.records) (πof tc).rounds hmixc _ _ h₄ _ _ tsrc e₄
-  obtain ⟨f₆, h₆, e₆⟩ := stage_readout E Qa (wireOp lw xa (FormalRV.BQCode.Pauli.X).toMatrix)
+  obtain ⟨f₆, h₆, e₆⟩ := stage_readout E Qa (wireOp lw xa (FormalRV.PPM.Pauli.X).toMatrix)
     (hM.logical_hermitian _ Qa hQa) hQVa (env.recAt (c₄.readoutBand wx).lo) wx _ _ h₅ _ _ tsrc e₅
-  obtain ⟨f₇, h₇, e₇⟩ := stage_readout E Qb (wireOp lw xb (FormalRV.BQCode.Pauli.X).toMatrix)
+  obtain ⟨f₇, h₇, e₇⟩ := stage_readout E Qb (wireOp lw xb (FormalRV.PPM.Pauli.X).toMatrix)
     (hM.logical_hermitian _ Qb hQb) hQVb (env.recAt (c₅.readoutBand wx).lo) wx _ _ h₆ _ _ tsrc e₆
-  obtain ⟨f₈, h₈, e₈⟩ := stage_readout E Qc (wireOp lw xc (FormalRV.BQCode.Pauli.X).toMatrix)
+  obtain ⟨f₈, h₈, e₈⟩ := stage_readout E Qc (wireOp lw xc (FormalRV.PPM.Pauli.X).toMatrix)
     (hM.logical_hermitian _ Qc hQc) hQVc (env.recAt (c₆.readoutBand wx).lo) wx _ _ h₇ _ _ tsrc e₇
   obtain ⟨f₉, h₉, e₉⟩ := stage_frame E env (c₄.readoutBand wx) Fa (Fusion.zW ya) hFVa _ _ h₈ _ _
     tsrc e₈ csx (fun i _ ↦ (hro3 _ _ _ _).1)

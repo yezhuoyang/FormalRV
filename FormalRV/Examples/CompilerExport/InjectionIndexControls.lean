@@ -5,13 +5,13 @@ import FormalRV.Compile.Injection.NamedInjectionPreparation
 Framework wire number as a canonical source wire number is not a valid semantic bridge. -/
 namespace FormalRV.CompilerArtifactTests.InjectionIndexControls
 
-open FormalRV.Compile FormalRV.Framework
+open FormalRV.Compile FormalRV.Core
 
 theorem canonical_zero_is_low :
     SignedPauliMatrix.signedMatrix 2 (ExactCodeEncoder.logicalWord 2 .z 0) 1 1 = -1 := by
   norm_num [SignedPauliMatrix.signedMatrix, SignedPauliMatrix.phaseScalar,
     ExactCodeEncoder.logicalWord, CodeInterpretation.kindPauli, SignedPauliMatrix.pauliAt,
-    SignedPauliMatrix.pauliBQ, FormalRV.PauliRotation.opsMat, FormalRV.BQCode.Pauli.toMatrix,
+    SignedPauliMatrix.pauliBQ, FormalRV.PauliRotation.opsMat, FormalRV.PPM.Pauli.toMatrix,
     Matrix.reindex_apply, Matrix.kroneckerMap_apply, finProdFinEquiv, Fin.divNat, Fin.modNat]
 
 theorem framework_zero_is_high : pad_u 2 0 σz 1 1 = 1 := by

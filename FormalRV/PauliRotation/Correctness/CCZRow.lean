@@ -16,7 +16,7 @@ case, where `7π/8 = −π/8 + π` flips the sign.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Diagonal infrastructure. -/

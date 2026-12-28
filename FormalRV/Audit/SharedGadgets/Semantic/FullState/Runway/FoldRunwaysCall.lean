@@ -16,14 +16,14 @@ set_option autoImplicit false
 
 /-! ## `geFoldRunways` / `geUnfoldRunways` from their per-runway rows only -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
 
 /-! ### The parsed rows -/
 
@@ -34,4 +34,4 @@ structure FaLk (cc : Ctx) (bits G L R ob : Nat) : Prop where
   R : cc.lookupVar "R" = (R : ℂ)
   out : cc.lookupVar "outBase" = (ob : ℂ)
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

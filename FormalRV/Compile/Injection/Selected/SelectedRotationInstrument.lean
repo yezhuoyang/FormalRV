@@ -28,7 +28,7 @@ variable {sourceFile : FormalRV.QParamQEC.Syntax.SourceFile}
 theorem correct (data : WireObservationChart.Certificate ports H)
     (injective : Function.Injective ports) (axis : List (FormalRV.PPM.Prog.PKind × Fin source))
     (negative : Bool) (factors : List PFactorS)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
     (capsule : sourceFile.progBody =
       some (.ppmRot negative factors exponent magic ancLo ancHi bitLo bitHi))
     (resolved : sourceWords dataCapacity sourceWidth (CheckedExecution.sourceContext environment)

@@ -22,7 +22,7 @@ set_option linter.unreachableTactic false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.IonQ.Compilation
@@ -160,7 +160,7 @@ scoped macro "upgD " t:term : tactic => `(tactic| (
   simp only [KC, String.reduceEq, or_self, or_false, false_or, ↓reduceIte]
   refine fun h1 h2 ↦ ⟨?_, h2⟩
   apply (($t) (Nat.le_of_lt hlt) _ _ h1) <;>
-    (simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+    (simp only [val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
        List.cons_append, List.nil_append, List.find?, nexpr_eval]
      try simp
      try simp only [hu]

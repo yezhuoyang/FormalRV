@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.GenericTProduction
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog FormalRV.PauliRotation
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog FormalRV.PauliRotation
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.GenericQuarterProduction
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliMeasurementChannel

@@ -24,7 +24,7 @@ variable {code : FormalRV.QParamQEC.Syntax.CodeBlock}
 theorem local_intertwines (c : CertifiedCodeBlock.Certificate code) (width : Nat)
     (place : Placement) (inventory : List GroundFactor)
     (layout : layoutValid width code.n place inventory = true)
-    (block : Fin (addresses inventory).length) (p : FormalRV.Framework.PauliSem.PauliString)
+    (block : Fin (addresses inventory).length) (p : FormalRV.PPM.PauliSem.PauliString)
     (a : Matrix (Fin (2 ^ code.k)) (Fin (2 ^ code.k)) ℂ)
     (h : signedMatrix code.n p * c.block.matrix = c.block.matrix * a) :
     signedMatrix width (ambient width code.n (place (addresses inventory)[block]) p) *

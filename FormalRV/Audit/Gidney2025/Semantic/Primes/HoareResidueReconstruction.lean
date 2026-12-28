@@ -88,7 +88,7 @@ theorem not_crtUnits_of_repeated (T : Tables) (P i k : Nat) (hp2 : ∀ j < P, 2 
 
 section clause
 open HoareContributionValues (contribOf_app_value resProd_app_value)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 

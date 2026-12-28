@@ -58,7 +58,7 @@ open FormalRV.QParamPPM (CSite CReg)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.Compile.RecursiveResourceEnvelope (levels)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase FusedGate FuseKind Trio
   toffPorts toffRecords toffV)
@@ -87,11 +87,11 @@ def Entry.slot : Entry → CSite
 
 /-- The read `b` is a constant slot that every value of `a`'s index lies above or below. -/
 def sepConst (a b : CSite) : Bool :=
-  match FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm b.idx) with
-  | some k => FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.lit (k + 1)))
-        (FormalRV.Symbolic.norm a.idx) ||
-      FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add a.idx (.lit 1)))
-        (FormalRV.Symbolic.norm (.lit k))
+  match FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm b.idx) with
+  | some k => FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.lit (k + 1)))
+        (FormalRV.Core.Symbolic.norm a.idx) ||
+      FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.add a.idx (.lit 1)))
+        (FormalRV.Core.Symbolic.norm (.lit k))
   | none => false
 
 /-- A barrier on `a` does not hide the read `b`: different registers, different literal
@@ -151,20 +151,20 @@ def litDistinct (a b : IdxExpr) : Bool :=
 
 /-- The expression normalises to a positive constant. -/
 def posConst (e : IdxExpr) : Bool :=
-  match FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm e) with
+  match FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm e) with
   | some k => decide (0 < k)
   | none => false
 
 /-- Two slots that denote one slot at every parameter point: equal normal forms (R1 keys a
 port by its folded normal form, `anc_key`). -/
 def slotEq (a b : IdxExpr) : Bool :=
-  a == b || decide (FormalRV.Symbolic.norm a = FormalRV.Symbolic.norm b)
+  a == b || decide (FormalRV.Core.Symbolic.norm a = FormalRV.Core.Symbolic.norm b)
 
 /-- One slot lies above the other as polynomials, at every point. -/
 def sepPoly (a b : IdxExpr) : Bool :=
-  FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add a (.lit 1)))
-    (FormalRV.Symbolic.norm b) ||
-    FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add b (.lit 1))) (FormalRV.Symbolic.norm a)
+  FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.add a (.lit 1)))
+    (FormalRV.Core.Symbolic.norm b) ||
+    Core.Symbolic.Poly.le? (Core.Symbolic.norm (.add b (.lit 1))) (FormalRV.Core.Symbolic.norm a)
 
 /-- Two slots that differ at every parameter point: different literals, a difference that
 normalises to a positive constant (`anc_lookup`'s `disjoint`: `i + 1` against `i`), or one above
@@ -204,9 +204,9 @@ def FactsHold (env : Env) (F : List Fact) : Prop := ∀ f ∈ F, f.Holds env
 variables, and the solution of an affine `f` at a constant read.  Any candidate is checked. -/
 def famCandidates (x : String) (f g : IdxExpr) : List IdxExpr :=
   (g.freeVars []).map .var ++
-    (match FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm g),
-        FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm (f.subst [(x, .lit 0)])),
-        FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm (f.subst [(x, .lit 1)])) with
+    (match FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm g),
+        FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm (f.subst [(x, .lit 0)])),
+        Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm (f.subst [(x, .lit 1)])) with
      | some c, some b, some b1 =>
          if b ≤ c ∧ b < b1 ∧ (c - b) % (b1 - b) = 0 then [.lit ((c - b) / (b1 - b))] else []
      | _, _, _ => [])
@@ -214,29 +214,29 @@ def famCandidates (x : String) (f g : IdxExpr) : List IdxExpr :=
 /-- The facts place `e` in `[lo, hi)`: the three are constants in order, `lo ≤ e < hi` holds
 as polynomial inequalities at every point, or `e` is a loop binder whose range lies inside. -/
 def inRange (F : List Fact) (e lo hi : IdxExpr) : Bool :=
-  (match FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm e),
-      FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm lo),
-      FormalRV.Symbolic.Poly.isConst? (FormalRV.Symbolic.norm hi) with
+  (match FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm e),
+      FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm lo),
+      FormalRV.Core.Symbolic.Poly.isConst? (FormalRV.Core.Symbolic.norm hi) with
    | some c, some l, some h => decide (l ≤ c ∧ c < h)
    | _, _, _ => false) ||
-  (FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm lo) (FormalRV.Symbolic.norm e) &&
-    FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add e (.lit 1)))
-      (FormalRV.Symbolic.norm hi)) ||
+  (Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm lo) (FormalRV.Core.Symbolic.norm e) &&
+    FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.add e (.lit 1)))
+      (FormalRV.Core.Symbolic.norm hi)) ||
   F.any fun f ↦ match f with
     | .range y lo' hi' =>
-        decide (FormalRV.Symbolic.norm e = FormalRV.Symbolic.norm (.var y)) &&
-          FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm lo) (FormalRV.Symbolic.norm lo') &&
-          FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm hi') (FormalRV.Symbolic.norm hi)
+        decide (FormalRV.Core.Symbolic.norm e = FormalRV.Core.Symbolic.norm (.var y)) &&
+          Core.Symbolic.Poly.le? (Core.Symbolic.norm lo) (FormalRV.Core.Symbolic.norm lo') &&
+          Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm hi') (FormalRV.Core.Symbolic.norm hi)
     | .nz _ => false
 
 /-- A read at `g` is none of the slots `f` of a family over `x`: `g` does not mention `x`, and
 every slot lies above or below it at every point. -/
 def famApart (x : String) (f g : IdxExpr) : Bool :=
   !(g.freeVars []).contains x &&
-    (FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add g (.lit 1)))
-        (FormalRV.Symbolic.norm f) ||
-      FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add f (.lit 1)))
-        (FormalRV.Symbolic.norm g))
+    (FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.add g (.lit 1)))
+        (FormalRV.Core.Symbolic.norm f) ||
+      FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (.add f (.lit 1)))
+        (FormalRV.Core.Symbolic.norm g))
 
 /-- Last-writer resolution of a record, under the facts `F`.  A binding is passed when its slot
 differs from the read's; a barrier only when `distinct` separates them; a family of another
@@ -250,7 +250,7 @@ def lookup (F : List Fact) (s : CSite) : List Entry → Option Band
   | .family s' x lo hi band :: rest =>
       if s'.reg != s.reg then lookup F s rest else
       match (famCandidates x s'.idx s.idx).find? (fun e ↦
-          decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Symbolic.norm s.idx) &&
+          decide (Core.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Core.Symbolic.norm s.idx) &&
             inRange F e lo hi) with
       | some e => some ⟨band.lo.subst [(x, e)], band.hi.subst [(x, e)]⟩
       | none => if famApart x s'.idx s.idx then lookup F s rest else none
@@ -693,7 +693,7 @@ def lastIf (last : Bool) (x : String) (a : IdxExpr) (start stop : LState) : List
 
 /-- A loop over `[lo, hi)` runs at least once at every point: `lo + 1 ≤ hi` as polynomials. -/
 def atLeastOnce (lo hi : IdxExpr) : Bool :=
-  FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (.add lo (.lit 1))) (FormalRV.Symbolic.norm hi)
+  Core.Symbolic.Poly.le? (Core.Symbolic.norm (.add lo (.lit 1))) (FormalRV.Core.Symbolic.norm hi)
 
 /-- A loop over `v` may export `e`, laid out from `start` to `stop`: its binder is a fresh
 reserved name; its slot increases strictly with the trip, so trips write different slots; the
@@ -708,17 +708,17 @@ def exportOK (sums : String → Option GSum) (b : VProg) (v : String) (start sto
     !(e.band.hi.freeVars []).contains v &&
     posConst (.sub (e.site.idx.subst [(e.x, .add (.var e.x) (.lit 1))]) e.site.idx) &&
     (match lookup [] ⟨atv e.site.idx, e.site.reg⟩ stop.recs with
-     | some band => decide (FormalRV.Symbolic.norm (atv e.band.lo) =
-       FormalRV.Symbolic.norm band.lo) &&
-         decide (FormalRV.Symbolic.norm (atv e.band.hi) = FormalRV.Symbolic.norm band.hi)
+     | some band => decide (FormalRV.Core.Symbolic.norm (atv e.band.lo) =
+       FormalRV.Core.Symbolic.norm band.lo) &&
+         decide (FormalRV.Core.Symbolic.norm (atv e.band.hi) = FormalRV.Core.Symbolic.norm band.hi)
      | none => false) &&
     (stop.recs.take (stop.recs.length - start.recs.length)).all (fun en ↦
       en.slot.reg != e.site.reg || match en with
-        | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
-          FormalRV.Symbolic.norm (atv e.site.idx))
+        | .bound s _ => decide (FormalRV.Core.Symbolic.norm s.idx =
+          FormalRV.Core.Symbolic.norm (atv e.site.idx))
         | _ => false) &&
     (written sums b).any (fun w ↦ w.reg == e.site.reg &&
-      decide (FormalRV.Symbolic.norm w.idx = FormalRV.Symbolic.norm (atv e.site.idx)))
+      decide (FormalRV.Core.Symbolic.norm w.idx = FormalRV.Core.Symbolic.norm (atv e.site.idx)))
 
 /-! ## §4a. Rotations -/
 
@@ -1294,12 +1294,12 @@ inductive Lays (fam : String) (π : Protocol) (nchecks : Nat) (sums : String →
 
 section bracket
 
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 open FormalRV.QParamQEC (ofGExpr ofGPred)
 open FormalRV.QParamQEC.File (ltI eqI notI)
 
 /-- The index translation preserves evaluation. -/
-theorem ofGExpr_eval : ∀ (e : FormalRV.Shor.Program.GateLang.GExpr) (e' : IdxExpr),
+theorem ofGExpr_eval : ∀ (e : FormalRV.QParam.GateLang.GExpr) (e' : IdxExpr),
     ofGExpr e = .ok e' → ∀ (σ : VarEnv) (aenv : ArrEnv), e'.eval σ aenv = e.eval σ aenv := by
   intro e
   induction e with

@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
 /-! ## §1. Templates at sites -/
@@ -341,7 +341,7 @@ theorem quarterAt_claims (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr
       | .anc => [a.eval env aenv]
       | .recd => [mb.eval env aenv + 0, mb.eval env aenv + 1] := by
   cases ρ <;> cases hn : r.neg <;>
-    simp [quarterAt, hn, claims_seqAll, claims, mAt, FormalRV.Symbolic.NExpr.eval]
+    simp [quarterAt, hn, claims_seqAll, claims, mAt, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem injectAt_claims (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (r : RotSym) :
     claims ρ aenv (injectAt a mb r) env =
@@ -353,7 +353,7 @@ theorem injectAt_claims (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr)
           (if r.neg then [mb.eval env aenv + 4 + 0, mb.eval env aenv + 4 + 1] else []) := by
   cases ρ <;> cases hn : r.neg <;>
     simp [injectAt, hn, claims_seqAll, claims, mAt, quarterAt_claims,
-      FormalRV.Symbolic.NExpr.eval]
+      FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **Each template claims exactly inside its demand**, without repetition. -/
 theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : Tmpl) :
@@ -375,28 +375,28 @@ theorem inst_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (a mb : GExpr) (t : 
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [cczTelAt, czQuartersAt, claims_seqAll, claims, mAt, quarterAt_claims, Tmpl.demand,
-          Tmpl.anc, Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+          Tmpl.anc, Tmpl.recs, base, FormalRV.Core.Symbolic.NExpr.eval] <;> omega
   | ccxTel x y z =>
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [ccxTelAt, cnotQuartersAt, czQuartersAt, claims_seqAll, claims, mAt,
           quarterAt_claims, Tmpl.demand, Tmpl.anc, Tmpl.recs, base,
-          FormalRV.Symbolic.NExpr.eval] <;> omega
+          FormalRV.Core.Symbolic.NExpr.eval] <;> omega
   | accxTel x y z =>
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [accxTelAt, accxPairAt, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc,
-          Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval]
+          Tmpl.recs, base, FormalRV.Core.Symbolic.NExpr.eval]
   | quarterX r =>
       rw [Tmpl.inst]
       cases ρ <;> cases hn : r.neg <;> refine ⟨?_, ?_⟩ <;>
         simp [quarterXAt, hn, claims_seqAll, claims, mAt, Tmpl.demand, Tmpl.anc, Tmpl.recs, base,
-          FormalRV.Symbolic.NExpr.eval]
+          FormalRV.Core.Symbolic.NExpr.eval]
   | andTel x y z =>
       rw [Tmpl.inst]
       cases ρ <;> refine ⟨?_, ?_⟩ <;>
         simp [andTelAt, cnotQuartersAt, claims_seqAll, claims, mAt, quarterAt_claims,
-          Tmpl.demand, Tmpl.anc, Tmpl.recs, base, FormalRV.Symbolic.NExpr.eval] <;> omega
+          Tmpl.demand, Tmpl.anc, Tmpl.recs, base, FormalRV.Core.Symbolic.NExpr.eval] <;> omega
 
 /-! ## §5. Cursors and blocks -/
 
@@ -441,7 +441,7 @@ theorem blockList_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) :
       have h₂ := blockList_fits ρ aenv env σ ts (n + t.anc) (mn + t.recs)
       have hb : (base ρ (.add σ.anc (.lit n)) (.add σ.recd (.lit mn))).eval env aenv =
           (σ.get ρ).eval env aenv + off ρ n mn := by
-        cases ρ <;> simp [base, Cursor.get, off, FormalRV.Symbolic.NExpr.eval]
+        cases ρ <;> simp [base, Cursor.get, off, FormalRV.Core.Symbolic.NExpr.eval]
       have ho : off ρ (n + t.anc) (mn + t.recs) = off ρ n mn + t.demand ρ := by
         cases ρ <;> simp [off, Tmpl.demand]
       have hd : Block.demand (t :: ts) ρ = t.demand ρ + Block.demand ts ρ := by
@@ -459,7 +459,7 @@ theorem blockAt_fits (ρ : Res) (aenv : ArrEnv) (env : VarEnv) (σ : Cursor) (ts
   have h0 : off ρ 0 0 = 0 := by cases ρ <;> rfl
   have hexit : ((blockAt σ ts).2.get ρ).eval env aenv =
       (σ.get ρ).eval env aenv + Block.demand ts ρ := by
-    cases ρ <;> simp [blockAt, Cursor.get, FormalRV.Symbolic.NExpr.eval]
+    cases ρ <;> simp [blockAt, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
   have hclaims : claims ρ aenv (blockAt σ ts).1 env =
       (blockList σ 0 0 ts).flatMap (fun x => claims ρ aenv x env) :=
     claims_seqAll ρ aenv env _
@@ -624,9 +624,9 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
         | recd =>
             refine ⟨⟨List.nodup_singleton _, ?_⟩, ?_⟩
             · intro x hx
-              simp [claims, mAt, Cursor.get, FormalRV.Symbolic.NExpr.eval] at hx ⊢
+              simp [claims, mAt, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval] at hx ⊢
               omega
-            · simp [Cursor.get, FormalRV.Symbolic.NExpr.eval]
+            · simp [Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
       have hPB := Fits.append hP.1 hTb hP.2 hTb'
       refine ⟨?_, le_trans hB.2 (le_trans hP.2 (le_trans hTb' hT'))⟩
       simpa [claims, List.append_assoc] using
@@ -639,7 +639,7 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
       obtain ⟨hT, hT'⟩ := ih env
       have hj : ((σ₁.join σx σy).get ρ).eval env aenv =
           (σx.get ρ).eval env aenv + ((σy.get ρ).eval env aenv - (σ₁.get ρ).eval env aenv) := by
-        cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Symbolic.NExpr.eval]
+        cases ρ <;> simp [Cursor.join, Cursor.get, FormalRV.Core.Symbolic.NExpr.eval]
       rw [hj] at hT hT'
       have hbr : Fits (if p.eval env aenv then claims ρ aenv Tx env else claims ρ aenv Ty env)
           ((σ₁.get ρ).eval env aenv)
@@ -674,7 +674,7 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
               .add (σ₁.get ρ) (.mul (.sub (.var v) lo) (pitch ρ Wa Wm)) := by
             cases ρ <;> rfl
           rw [hg]
-          simp only [FormalRV.Symbolic.NExpr.eval] at e1 e2 e3 ⊢
+          simp only [FormalRV.Core.Symbolic.NExpr.eval] at e1 e2 e3 ⊢
           rw [e1, e2, e3]
           simp
         rw [hentry] at hIH
@@ -682,7 +682,7 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
       have hafter : ((σ₁.after lo hi Wa Wm).get ρ).eval env aenv =
           (σ₁.get ρ).eval env aenv +
             (hi.eval env aenv - lo.eval env aenv) * (pitch ρ Wa Wm).eval env aenv := by
-        cases ρ <;> simp [Cursor.after, Cursor.get, pitch, FormalRV.Symbolic.NExpr.eval]
+        cases ρ <;> simp [Cursor.after, Cursor.get, pitch, FormalRV.Core.Symbolic.NExpr.eval]
       rw [hafter] at hT hT'
       have hL : Fits (claims ρ aenv (loopNode κ v lo hi Tb) env) ((σ₁.get ρ).eval env aenv)
           ((σ₁.get ρ).eval env aenv +
@@ -698,9 +698,9 @@ theorem Alloc.fits {σ : Cursor} {pend : Block} {V : TmplIR} {T : QParamPPMAST} 
                   ((σ₁.get ρ).eval env aenv + k * (pitch ρ Wa Wm).eval env aenv)
                   ((σ₁.get ρ).eval env aenv + (k + 1) * (pitch ρ Wa Wm).eval env aenv) := by
               intro k hk
-              have := trip k (by simpa [FormalRV.Symbolic.NExpr.eval] using hk)
-              simpa [FormalRV.Symbolic.NExpr.eval] using this
-            simpa [loopNode, claims, FormalRV.Symbolic.NExpr.eval] using
+              have := trip k (by simpa [FormalRV.Core.Symbolic.NExpr.eval] using hk)
+              simpa [FormalRV.Core.Symbolic.NExpr.eval] using this
+            simpa [loopNode, claims, FormalRV.Core.Symbolic.NExpr.eval] using
               Fits.flatMap_range_reverse trip'
       refine ⟨?_, le_trans hB.2 (le_trans (Nat.le_add_right _ _) hT')⟩
       simpa [claims] using Fits.append₃ hB.1 hL hT hB.2 (Nat.le_add_right _ _) hT'

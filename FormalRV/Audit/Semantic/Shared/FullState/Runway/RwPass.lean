@@ -16,7 +16,7 @@ every runway weight; `dec_coset`), so the tables see the source's true residue. 
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 open scoped BigOperators
 
@@ -273,10 +273,10 @@ theorem mult_coset {P G cm N n F Fi r au av : Nat} (T0 T1 : Nat → Nat → Nat)
       addPN P (G + cm) u (tabA G n (T1 v')) = cosetEnc G cm P N 0 au' :=
   mult_cosetJ T0 T1 hP hG hN hcap (by rwa [Nat.one_mul]) hr hFF hu hv gu gv h0 h0lt h1 h1lt
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.pass_coset
-#verify_clean GERunway.dec_cosetJ
-#verify_clean GERunway.dec_coset
-#verify_clean GERunway.mult_cosetJ
-#verify_clean GERunway.mult_coset
+#verify_clean FormalRV.Audit.Shared.Runway.pass_coset
+#verify_clean FormalRV.Audit.Shared.Runway.dec_cosetJ
+#verify_clean FormalRV.Audit.Shared.Runway.dec_coset
+#verify_clean FormalRV.Audit.Shared.Runway.mult_cosetJ
+#verify_clean FormalRV.Audit.Shared.Runway.mult_coset

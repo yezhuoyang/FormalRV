@@ -20,9 +20,9 @@ every layout the footprint fits.
 
 set_option autoImplicit false
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 
 namespace FormalRV.Examples.Shor.Compilation
 

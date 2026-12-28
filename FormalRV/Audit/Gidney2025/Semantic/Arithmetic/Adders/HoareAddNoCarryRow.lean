@@ -25,17 +25,18 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryRow
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped BigOperators Matrix ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.Examples.MeasAdder (vFwdNat vCasNat fpCell maDefs ma_vFwd_value ma_vCas_value)
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEWordContract (word wordKet PairAction MargAction ampCtx)
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.WordContract (word wordKet PairAction MargAction ampCtx)
 open HoareAddNoCarryChain
 open HoareAddNoCarryLabels
 open ResourceProof (gDefs gGadgets)
@@ -128,7 +129,7 @@ theorem sum_value (F dim n cb z a b : Nat) (c : Ctx) (h : Vals c dim n cb) :
 
 /-- the triple sum collapses to one amplitude per machine word -/
 theorem collapse {dim : Nat} (S : Finset (Nat × Nat × Nat)) (amp : Nat × Nat × Nat → ℂ)
-    (w : Nat × Nat × Nat → Nat) (hw : ∀ p ∈ S, w p < 2 ^ dim) (out : Nat → GEWordContract.Vec dim) :
+    (w : Nat × Nat × Nat → Nat) (hw : ∀ p ∈ S, w p < 2 ^ dim) (out : Nat → WordContract.Vec dim) :
     ∑ p ∈ S, amp p • out (w p) =
       ∑ x ∈ Finset.range (2 ^ dim), (∑ p ∈ S.filter (fun p ↦ w p = x), amp p) • out x := by
   rw [← Finset.sum_fiberwise_of_maps_to (g := w) (t := Finset.range (2 ^ dim))
@@ -141,7 +142,7 @@ theorem collapse {dim : Nat} (S : Finset (Nat × Nat × Nat)) (amp : Nat × Nat 
 def triples (dim n : Nat) : Finset (Nat × Nat × Nat) :=
   Finset.range (2 ^ dim) ×ˢ (Finset.range (2 ^ n) ×ˢ Finset.range (2 ^ n))
 
-theorem triple_sum {dim n : Nat} (f : Nat → Nat → Nat → GEWordContract.Vec dim) :
+theorem triple_sum {dim n : Nat} (f : Nat → Nat → Nat → WordContract.Vec dim) :
     ∑ z ∈ Finset.range (2 ^ dim), ∑ a ∈ Finset.range (2 ^ n), ∑ b ∈ Finset.range (2 ^ n),
       f z a b = ∑ p ∈ triples dim n, f p.1 p.2.1 p.2.2 := by
   simp only [triples, Finset.sum_product]
@@ -372,19 +373,19 @@ theorem member_wordP (F dim n cb off z a b : Nat) (c : Ctx) (h : Vals c dim n cb
   intro q hq
   rw [testBit_bitWord _ dim q hq]
   have hlow := fun (f : Nat → Bool) ↦
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at gDefs F
+    FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at gDefs F
       (memberCtx c z a b) (.var "z") (.lit 0) (.var "base") z 0 off q f eZ (evalF_lit_any _ _ _ _)
       (valN_var _ _ _ _ _ hb0)
   have hlo := fun (f : Nat → Bool) ↦
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at gDefs F
+    FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at gDefs F
       (memberCtx c z a b) _ dataEndE (.var "cb") (z / 2 ^ (off + 3*n)) (off + 3*n) cb q f
       (valN_shr _ _ _ _ _ _ _ eZ eE) eE (valN_var _ _ _ _ _ hv.hcb)
   have hhi := fun (f : Nat → Bool) ↦
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at gDefs F
+    FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at gDefs F
       (memberCtx c z a b) _ recEnd (.var "dim") (z / 2 ^ (cb + (n-1))) (cb + (n-1)) dim q f
       (valN_shr _ _ _ _ _ _ _ eZ eR) eR (valN_var _ _ _ _ _ hv.hdim)
   have hrec := fun (f : Nat → Bool) ↦
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeZero_at gDefs F
+    FormalRV.Audit.SharedGadgets.HoareLookupAddWriters.rangeZero_at gDefs F
       (memberCtx c z a b) (.var "cb") recEnd cb (cb + (n-1)) q f (valN_var _ _ _ _ _ hv.hcb) eR
   unfold inLP laneBit
   cases withRec
@@ -665,7 +666,7 @@ theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     obtain ⟨p, hp, _⟩ := Finset.exists_ne_zero_of_sum_ne_zero hx
     rw [← (Finset.mem_filter.mp hp).2]
     exact inWordP_clean dim J cb off _ _ _ hsep hfit
-  have hrep : ∀ (out : Nat → GEWordContract.Vec dim),
+  have hrep : ∀ (out : Nat → FormalRV.Audit.Shared.WordContract.Vec dim),
       ∑ x ∈ Finset.range (2 ^ dim), β x • out (repP J cb off x) =
         ∑ x ∈ Finset.range (2 ^ dim), β x • out x := by
     intro out
@@ -673,7 +674,7 @@ theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
     by_cases hx : β x = 0
     · rw [hx, zero_smul, zero_smul]
     · rw [repP, ite_eq_left (hsupp x hx)]
-  have hlook : (ampCtx c α).lookupAmp "α" = α := funext (GEWordContract.ampCtx_amp c α)
+  have hlook : (ampCtx c α).lookupAmp "α" = α := funext (WordContract.ampCtx_amp c α)
   have hin : Ket.toVec gDefs F (ampCtx c α) dim (fam inWP) = wordKet dim (repP J cb off) β := by
     have e := fam_toVecP F dim (J+2) cb off (ampCtx c α) hv hba (by omega) hsep hfit false
     simp only [Bool.false_eq_true, ite_false, hlook] at e
@@ -716,11 +717,11 @@ theorem block_of_partsP (F dim n cb off : Nat) (c : Ctx) (h : Vals c dim n cb)
         (Ket.toVec gDefs F (ampCtx c α) dim (fam outWP))ᴴ)
   have hperm := out_rest_permP F dim (J+2) cb off (ampCtx c α) hv hba (by omega) hsep (by omega)
   rw [hJ] at hperm
-  rw [GEWordContract.forgetRest_perm dim hperm, GEWordContract.forgetRest_perm dim hperm,
+  rw [WordContract.forgetRest_perm dim hperm, WordContract.forgetRest_perm dim hperm,
     hρ', hin, hout]
   rw [chainP dim J cb off hsep hfit Cf Cc Cr hf hc hr β (repP J cb off)
     (fun x hx ↦ rep_propsP J cb off dim x hx)]
-  refine (GEWordContract.forgetRest_wordKet_clean _ (fun w hw ↦ by
+  refine (FormalRV.Audit.SharedGadgets.WordContract.forgetRest_wordKet_clean _ (fun w hw ↦ by
     have := (mem_recsD cb (J+1) w).mp hw; omega) _ β (fun x hx w hw ↦ ?_)).symm
   exact wk_recordsP dim J cb off _ hsep hfit (rep_propsP J cb off dim x hx).1
     (rep_propsP J cb off dim x hx).2 w ((mem_recsD cb (J+1) w).mp hw)
@@ -745,7 +746,7 @@ theorem prop_pairsP (dim J off : Nat) (c : Ctx) (hoff : off < dim) (hd : off + 3
   rw [Nat.add_sub_cancel] at hb
   have hc' : ((callCtx c dim J).withVar "base" (off : ℂ)).lookupVar "nSeg" = ((J+1 : Nat) : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hc
-  exact GEWordContract.pairAction_of_block
+  exact FormalRV.Audit.Shared.WordContract.pairAction_of_block
     { gidneyForwardPropRow with binders := [("α", none)] } gDefs
     (0+(2*J+8)) dim _ _ (.var "z") (placedE "vFwd" [.sub (.var "nSeg") (.lit 1)]) (fun z ↦ z)
     (placeW off (vFwdNat J)) rfl rfl rfl (dim_value _ off dim hdim)
@@ -789,7 +790,7 @@ theorem cascade_pairsP (dim J off : Nat) (c : Ctx) (hoff : off < dim)
     (finalCxCascade_block 0 dim (J+2) _ hc hdim) off hoff
   have hc' : ((callCtx c dim J).withVar "base" (off : ℂ)).lookupVar "n" = ((J+2 : Nat) : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hc
-  exact GEWordContract.pairAction_of_block { finalCxCascadeRow with binders := [("α", none)] } gDefs
+  exact WordContract.pairAction_of_block { finalCxCascadeRow with binders := [("α", none)] } gDefs
     (0+(2*(J+2)+5)) dim _ _ (.var "z") (placedE "vCas" [.var "n"]) (fun z ↦ z)
     (placeW off (vCasNat (J+2))) rfl rfl rfl (dim_value _ off dim hdim)
     (fun a z ↦ HoareForwardSource.z_value gDefs _ _ a z)
@@ -1021,7 +1022,7 @@ theorem cells_of_row (dim W cb a x : Nat) (c : Ctx) (hW : 2 ≤ W) (hcb : 3*W �
   let α : Nat → ℂ := fun i ↦ if i = enc dim W z a x then 1 else 0
   have hva : Vals (ampCtx ac0 α) dim W cb := ⟨hv0.hdim, hv0.hn, hv0.hcb⟩
   have hba : (ampCtx ac0 α).lookupVar "base" = ((0 : Nat) : ℂ) := hb0
-  have hlook : (ampCtx ac0 α).lookupAmp "α" = α := funext (GEWordContract.ampCtx_amp ac0 α)
+  have hlook : (ampCtx ac0 α).lookupAmp "α" = α := funext (WordContract.ampCtx_amp ac0 α)
   have hblk : Block addB gDefs 0 ac0 dim (ConstAdders.addNoCarryComAt dim 0 W cb) :=
     block_of_placedRow HoareAddNoCarry.row gDefs 0 ac dim [("α", none)] rfl _
       (placed_block 0 dim W cb ac hv) 0 (by omega)
@@ -1095,8 +1096,8 @@ end FormalRV.Audit.Gidney2025.HoareAddNoCarryRow
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarry
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 
 /-- the placed row at the lowered body, at every placement, from the callees' placed rows -/

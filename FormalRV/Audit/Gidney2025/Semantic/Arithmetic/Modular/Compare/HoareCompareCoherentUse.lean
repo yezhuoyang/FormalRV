@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareCoherentUse
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareCompareWriters
 

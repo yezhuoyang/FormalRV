@@ -15,10 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt groundAfter isGround_of_groundAfter elab_ge_of_groundAfter)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gGadgets gDefs)

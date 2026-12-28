@@ -14,7 +14,7 @@ measurements are fixed, so unlike the π/8 block no selective measurement is nee
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-- **S-block branch (a=0, b=0)**: no correction. -/

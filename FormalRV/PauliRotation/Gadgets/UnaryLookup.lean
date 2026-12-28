@@ -11,7 +11,7 @@ prefix-AND compute and uncompute, at `14·n_addr` T per iteration and `14·n_add
 (`unaryLookupRot_countPi8`), and the Gray-code sawtooth read `grayLookupReadAt` (`grayLookupRot`),
 at `14·(2^w − 1)` T (`grayLookupRot_countPi8`). The selection contract of the two reads is proven
 identical in `UnaryLookupGrayCode.lean`, whose definitions live in namespace
-`FormalRV.Shor.WindowedCircuit`.
+`FormalRV.Arithmetic.Windowed`.
 -/
 
 namespace FormalRV.PauliRotation
@@ -36,12 +36,12 @@ theorem unaryLookupRot_countPi8 (n_addr : Nat)
 
 /-! ## §2. The Gray-code (sawtooth) read. -/
 
-open FormalRV.Shor.WindowedCircuit in
+open FormalRV.Arithmetic.Windowed in
 /-- The Gray-code QROM read as a rotation program. -/
 def grayLookupRot (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) : RotProg :=
   gateRotSchedule (grayLookupReadAt w pos W T)
 
-open FormalRV.Shor.WindowedCircuit in
+open FormalRV.Arithmetic.Windowed in
 /-- **Rotation T-count = `14·(2^w − 1)`** — the Gray-code saving, for every
 window size, position map, and table. -/
 theorem grayLookupRot_countPi8 (w : Nat) (pos : Nat → Nat) (W : Nat)

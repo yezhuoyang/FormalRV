@@ -17,16 +17,16 @@ The parent's proof obtains each trip's command from `maj_parsedCall` (an opaque 
 parsed MAJ row), and nothing else about MAJ. The arithmetic below is about the spec functions
 `majN`/`majSpec`; it would hold unchanged for any MAJ implementation meeting the same row. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Framework.Boolean (majority)
-open GEWordContract
+open FormalRV.Core.Boolean (majority)
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-! ### Values of the new source defines -/
@@ -43,4 +43,4 @@ theorem ChainCtx.word {c : Ctx} {dim n accBase addBase : Nat}
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]
   exacts [h.dim, h.n, h.acc, h.add]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

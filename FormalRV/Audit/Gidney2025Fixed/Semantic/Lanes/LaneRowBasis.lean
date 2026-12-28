@@ -17,7 +17,7 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.PrimesFramed
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open HoareDlogTables (Tables)
 open ResourceProof (gDefs)

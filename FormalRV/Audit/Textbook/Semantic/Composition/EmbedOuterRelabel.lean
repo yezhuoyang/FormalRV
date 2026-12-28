@@ -37,14 +37,14 @@ cannot hold at that body. `SlEmbedClosure` has the fragment closed under `.embed
 (the exhibited pair is off-diagonal on both input and output labels) and `embed_still_refuses_H`.
 -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
+namespace FormalRV.Audit.Textbook.EmbedOuter
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand
+open FormalRV.Audit.Textbook.WorkBand
 open FormalRV.Arithmetic
 open Matrix
 
@@ -331,4 +331,4 @@ theorem fragment_is_broad_except_for_embed :
     ∧ straightLine (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))) = true
     ∧ straightLine (Circ.embed (GExpr.lit 1) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl, rfl⟩
 
-end FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
+end FormalRV.Audit.Textbook.EmbedOuter

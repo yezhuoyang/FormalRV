@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Pinnacle.Semantic
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 prog_env pnGadgets from "FormalRV/Audit/Pinnacle/Pinnacle.prog"

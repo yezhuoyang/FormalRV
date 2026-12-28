@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.Shared.MeasAdder (regVal regVal_congr regVal_zero regVal_succ seg)
 

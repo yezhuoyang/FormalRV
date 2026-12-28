@@ -15,19 +15,18 @@ read no program: `giqftCom`, `giqftMat`, `c_eval_giqftCom`. CainXu2026 and Gidne
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-! ## §0 The composed circuit and its matrix -/
@@ -230,4 +229,4 @@ theorem giqft_ladders_over (dim base na nb x z : Nat) (bg : Nat → Bool)
   intro k _
   rw [smul_smul, bketOver, ← iqr_writeBits_eq_bandOverW]
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

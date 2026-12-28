@@ -24,7 +24,7 @@ namespace FormalRV.Audit.IonQ.Failure
 
 open Finset
 open FormalRV.Audit.IonQ.Compilation.Run
-open GEWordContract (setRegN testBit_setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN testBit_setRegN)
 open scoped Classical
 
 /-! ## Values below the register's top -/

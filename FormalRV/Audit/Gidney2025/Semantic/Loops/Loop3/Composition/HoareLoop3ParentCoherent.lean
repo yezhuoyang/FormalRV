@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3FinalReadout
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf update_false_of_false)
 open HoareLoop3Layout (Layout)
@@ -46,9 +46,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3FinalReadout
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3ParentCoherent
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3InnerState (inner)

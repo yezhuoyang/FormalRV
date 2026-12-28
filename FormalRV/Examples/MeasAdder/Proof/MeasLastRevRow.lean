@@ -16,17 +16,16 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §12 The shared half of the four measuring rows
 
@@ -45,7 +44,7 @@ This section holds what the four rows share: the `define` `relV` (§12a), which 
 a release, and the support driver (§12b). §13a and §16f give two variants of the driver, for a bare
 `satisfiesWriter` goal and for an explicit mixture. -/
 
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj
   zeroAt_release_cell zeroAt_X_of_oneAt)
@@ -292,7 +291,7 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
             (Com.useq (Com.meas (off+(3*(J+1)+2)) (Com.embedU (BaseUCom.X CB)) Com.cskip)
               (Com.meas CB
                 (Com.useq (Com.embedU (BaseUCom.X (off+(3*(J+1)+1))))
-                  (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+                  (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
                       (off+(3*(J+1))) (off+(3*(J+1)+1)) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
                     (Com.useq (Com.embedU (BaseUCom.X (off+(3*(J+1)+1))))
                               (Com.embedU (BaseUCom.X (off+(3*(J+1)+2)))))))
@@ -307,7 +306,7 @@ theorem gidneyMeasLastRev_lower (dim off J CB : Nat) :
 /-- the lowered `X t ; CZ r t ; X t` — the corpus's `when` body minus the reset. -/
 noncomputable def mlrFix (dim I : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
-    (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz (3*I) (3*I+1)
+    (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz (3*I) (3*I+1)
         (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
       (Com.embedU (BaseUCom.X (3*I+1))))
 
@@ -315,7 +314,7 @@ theorem mlrFix_fixes (dim I : Nat) (hd : 3*I+1 < dim) (z : ℂ) (g : Nat → Boo
     c_eval (mlrFix dim I) (z • pureOf dim g) = z • pureOf dim g := by
   have h : c_eval
       (Com.useq (Com.embedU (BaseUCom.X (0 + (3*I+1))))
-        (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+        (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
             (0 + 3*I) (0 + (3*I+1)) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
           (Com.embedU (BaseUCom.X (0 + (3*I+1)))))) (z • pureOf dim g) = z • pureOf dim g :=
     maFix_fixes_smul_pureOf dim [] ([] : VarEnv) 0 (GExpr.lit (3*I)) (GExpr.lit (3*I+1))
@@ -347,7 +346,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
           (Com.useq (Com.meas (3*I+2) (Com.embedU (BaseUCom.X CB)) Com.cskip)
             (Com.meas CB
               (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
-                (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+                (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
                     (3*I) (3*I+1) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
                   (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
                             (Com.embedU (BaseUCom.X (3*I+2))))))
@@ -397,7 +396,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
         (Com.useq (Com.meas (3*I+2) (Com.embedU (BaseUCom.X CB)) Com.cskip)
           (Com.meas CB
             (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
-              (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+              (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
                   (3*I) (3*I+1) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
                 (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
                           (Com.embedU (BaseUCom.X (3*I+2))))))
@@ -424,7 +423,7 @@ theorem gidneyMeasLastRev_correct (F : Nat) (c : Ctx) (dim I CB : Nat)
           (Com.useq (Com.meas (3*I+2) (Com.embedU (BaseUCom.X CB)) Com.cskip)
             (Com.meas CB
               (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
-                (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+                (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
                     (3*I) (3*I+1) (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
                   (Com.useq (Com.embedU (BaseUCom.X (3*I+1)))
                             (Com.embedU (BaseUCom.X (3*I+2))))))

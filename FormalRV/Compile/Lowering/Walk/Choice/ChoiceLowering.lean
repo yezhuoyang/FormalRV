@@ -15,7 +15,7 @@ syntax obligation, not an assumption of the context construction.
 namespace FormalRV.Compile.ChoiceLowering
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GPred)
+open FormalRV.QParam.GateLang (GPred)
 open TranslationValidation (Environment)
 open LocalLowering (Config State bases)
 open GuardedPreparationCursor (Cursor)

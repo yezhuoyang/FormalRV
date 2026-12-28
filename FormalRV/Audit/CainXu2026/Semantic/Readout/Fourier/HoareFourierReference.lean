@@ -14,8 +14,8 @@ the per-bit inverse QFT (`giqftMat`) of the arithmetic reference `arithmeticVect
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareFourierReference
-open FormalRV.Framework Matrix
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftMat)
+open FormalRV.Core Matrix
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqftMat)
 open HoareArithmeticReference
 
 noncomputable def fourierDensity (v : String → Nat) (T : Nat → Nat) : DensityMat (v "dim") :=

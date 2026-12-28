@@ -21,8 +21,8 @@ how `install_mult_bits_skip_j` acts at each position, e.g. `install_mult_bits_sk
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 theorem mult_control_idx_outside_modadd_workspace
     (bits j : Nat) :

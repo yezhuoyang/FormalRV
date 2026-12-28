@@ -18,10 +18,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Jacinto2026.Compilation
 

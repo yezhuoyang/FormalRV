@@ -14,8 +14,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordMixtureConsume
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open RecordPartition (ClassicalOn branch branch_smul branch_sum)
 
 theorem classical_sum {I : Type} (dim base width : Nat) (S : Finset I)

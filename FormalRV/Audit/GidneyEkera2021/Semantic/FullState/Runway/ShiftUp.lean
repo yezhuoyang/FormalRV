@@ -16,15 +16,17 @@ set_option autoImplicit false
 Descending single-qubit swaps move a band up by `s` into a clear gap above it; the gap ends up
 below the band. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 qparmspec_def rwShift from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -271,7 +273,7 @@ theorem sh_rowAction (F dim n s base : Nat) (c : Ctx) (hc : Binds c (shBinds dim
     (fun g _ ↦ fullKet_wires newDefs (F + 3) dim _ shQ (hc.get "dim" dim))
     (fun g ↦ sh_req _ _ (hc.amp g) G) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.shift_word
-#verify_clean GERunway.sh_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.shift_word
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.sh_parsedCall

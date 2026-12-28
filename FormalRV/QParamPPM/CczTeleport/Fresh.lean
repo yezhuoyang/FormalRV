@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.CczTeleport
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterProduction

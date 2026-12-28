@@ -120,9 +120,9 @@ noncomputable def observations (ports : Ports) : Kraus (Fin 4) (Fin 2) :=
   if ports.next ≤ 1 then obsFirst else obsSecond
 
 noncomputable def kindMatrix : FormalRV.PPM.Prog.PKind → Matrix (Fin 2) (Fin 2) ℂ
-  | .x => FormalRV.BQCode.Pauli.X.toMatrix
-  | .y => FormalRV.BQCode.Pauli.Y.toMatrix
-  | .z => FormalRV.BQCode.Pauli.Z.toMatrix
+  | .x => FormalRV.PPM.Pauli.X.toMatrix
+  | .y => FormalRV.PPM.Pauli.Y.toMatrix
+  | .z => FormalRV.PPM.Pauli.Z.toMatrix
 
 noncomputable def logical : LogicalModel (Fin 2) where
   product ctx factors := factors.foldl (fun M factor ↦
@@ -136,7 +136,7 @@ noncomputable def logical : LogicalModel (Fin 2) where
 
 /-- This source observable follows the actual source ancilla index and explicit Pauli syntax. -/
 theorem source_z (ctx : Instrument.Context) :
-    logical.product ctx [⟨.lit 0, .z, .anc⟩] = FormalRV.BQCode.Pauli.Z.toMatrix := by
+    logical.product ctx [⟨.lit 0, .z, .anc⟩] = FormalRV.PPM.Pauli.Z.toMatrix := by
   change (1 : Matrix (Fin 2) (Fin 2) ℂ) * kindMatrix .z = kindMatrix .z
   exact Matrix.one_mul _
 
@@ -292,12 +292,12 @@ theorem measurement_left (old : Fin 2) : obsSecond.operator old *
     rw [ho]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [kindMatrix, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
+      norm_num [kindMatrix, FormalRV.PPM.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
   · change obsSecond.operator 1 * _ = _ * obsSecond.operator 1
     rw [hi]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [kindMatrix, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
+      norm_num [kindMatrix, FormalRV.PPM.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
 
 theorem measurement_right (old : Fin 2) :
     SignedPauliMatrix.signedMatrix 2 ⟨.plus, [.Z, .I]⟩ * (obsSecond.operator old).conjTranspose =

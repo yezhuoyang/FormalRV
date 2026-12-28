@@ -20,8 +20,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InnerHandoff
 
 open scoped Classical
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 open HoareLoop3Layout (Layout values stepBase stepSize slot localEnd)
 open HoareLoop3InnerState

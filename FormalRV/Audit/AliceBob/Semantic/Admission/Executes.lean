@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam FormalRV.QParamPPM FormalRV.QParamSpecPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 

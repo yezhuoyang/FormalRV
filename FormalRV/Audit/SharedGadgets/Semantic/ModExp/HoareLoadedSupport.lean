@@ -15,17 +15,17 @@ semantics. It bounds the labelled support of a coset family under the action
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedSupport
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisCosetSupport
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic (loadedAddAction)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop (loaded_decode_off loaded_decode_target)
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic (loadedAddAction)
+open FormalRV.Audit.SharedGadgets.HoareLoadedLoop (loaded_decode_off loaded_decode_target)
 
 /-- The maintained loaded action depends only on the physical on-device basis index. -/
 theorem loaded_index_congr (dim we wm n es ss rb tOff : Nat) (T : Nat → Nat)
@@ -304,4 +304,4 @@ theorem bandCosetSupport_eq_image {α : Type*} [Fintype α]
 #verify_clean two_coset_family_injective
 #verify_clean bandCosetSupport_eq_image
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
+end FormalRV.Audit.SharedGadgets.HoareLoadedSupport

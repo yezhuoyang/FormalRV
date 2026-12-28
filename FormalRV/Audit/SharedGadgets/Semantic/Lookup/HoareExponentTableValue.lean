@@ -17,25 +17,25 @@ the Fourier theorem uses (`packed_register_product_signed`).
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareExponentTableValue
+namespace FormalRV.Audit.SharedGadgets.HoareExponentTableValue
 
 open Finset
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.QftInv
 open FormalRV.Shor.WindowedArith
-open FormalRV.Audit.GidneyEkera2021.HoareWindowValue
-open FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
+open FormalRV.Audit.SharedGadgets.HoareWindowValue
+open FormalRV.Audit.SharedGadgets.HoareModularTableValue
 
 theorem reverse_window (w count x j : Nat) (hj : j < count) :
     revN w (window w (revN (count * w) x) j) = window w x (count - 1 - j) := by
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hi : i < w
-  · rw [testBit_revN w _ i hi, Shor.WindowedCircuit.window_testBit w _ j (w - 1 - i) (by omega)]
+  · rw [testBit_revN w _ i hi, Arithmetic.Windowed.window_testBit w _ j (w - 1 - i) (by omega)]
     have hbound : (j + 1) * w ≤ count * w := Nat.mul_le_mul_right w (by omega)
     rw [Nat.add_mul, one_mul] at hbound
     rw [testBit_revN (count * w) x (j * w + (w - 1 - i)) (by omega),
-      Shor.WindowedCircuit.window_testBit w x (count - 1 - j) i hi]
+      Arithmetic.Windowed.window_testBit w x (count - 1 - j) i hi]
     have hweight : (count - 1 - j) * w + (j + 1) * w = count * w := by
       rw [← Nat.add_mul]
       congr 1
@@ -115,7 +115,8 @@ theorem packed_window_left (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) (h
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hiw : i < w
-  · rw [Shor.WindowedCircuit.window_testBit w _ j i hiw, Shor.WindowedCircuit.window_testBit w lo j i hiw]
+  · rw [Arithmetic.Windowed.window_testBit w _ j i hiw, Arithmetic.Windowed.window_testBit w lo j i
+        hiw]
     have hp : j * w + i < left * w := by
       have hb := Nat.mul_le_mul_right w (show j + 1 ≤ left by omega)
       rw [Nat.add_mul, one_mul] at hb
@@ -133,8 +134,8 @@ theorem packed_window_right (w left lo hi j : Nat) (hlo : lo < 2 ^ (left * w)) :
   apply Nat.eq_of_testBit_eq
   intro i
   by_cases hiw : i < w
-  · rw [Shor.WindowedCircuit.window_testBit w _ (left + j) i hiw,
-      Shor.WindowedCircuit.window_testBit w hi j i hiw]
+  · rw [Arithmetic.Windowed.window_testBit w _ (left + j) i hiw,
+      Arithmetic.Windowed.window_testBit w hi j i hiw]
     have hb := Nat.testBit_two_pow_mul_add hi hlo ((left + j) * w + i)
     have hp : ¬ (left + j) * w + i < left * w := by
       rw [Nat.add_mul]
@@ -232,4 +233,4 @@ theorem packed_register_product_signed (g gInv p q w left right a b : Nat)
 #verify_clean public_label_cast
 #verify_clean packed_register_product_signed
 
-end FormalRV.Audit.GidneyEkera2021.HoareExponentTableValue
+end FormalRV.Audit.SharedGadgets.HoareExponentTableValue

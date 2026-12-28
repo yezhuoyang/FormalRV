@@ -15,8 +15,8 @@ charge. The controlled adder adds the `n+2` CCX of its control mask `ctrlMaskRea
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 

@@ -19,8 +19,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisTransport
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet)
 open Matrix
@@ -113,7 +113,7 @@ theorem BasisAct.Rz (dim n : Nat) (h : n < dim) (θ : ℝ) :
   fun g => f_to_vec_Rz_uc_eval dim n h θ g
 
 theorem BasisAct.cRz (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) (lam : ℝ) :
-    BasisAct dim (uc_eval (FormalRV.Framework.BaseUCom.controlled_Rz q t lam : BaseUCom dim))
+    BasisAct dim (uc_eval (FormalRV.Core.BaseUCom.controlled_Rz q t lam : BaseUCom dim))
       (fun g => if g q ∧ g t then Complex.exp ((lam : ℂ) * Complex.I) else 1) id :=
   fun g => FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam g
 

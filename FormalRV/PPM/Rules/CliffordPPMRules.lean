@@ -20,10 +20,10 @@ measurement back-action, not a deterministic Boolean model; the byproduct of a `
 tracked classically in the Pauli frame.
 -/
 
-namespace FormalRV.Framework.CliffordPPMRules
+namespace FormalRV.PPM.CliffordPPMRules
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
 
 /-! ## §1. The `|H⟩` resource and the two measurements.
 
@@ -236,4 +236,4 @@ theorem sGadget_valid_0 :
 theorem sGadget_valid_plus :
     StabilizerState.valid (sGadget sInputPlus) 3 = true := by decide
 
-end FormalRV.Framework.CliffordPPMRules
+end FormalRV.PPM.CliffordPPMRules

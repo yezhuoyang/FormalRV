@@ -59,7 +59,7 @@ theorem cert_range {e : ℕ} {neg : Bool} {w : WordCert} (h : cert e neg = some 
   exact absurd h (by simp)
 
 /-- **Every request of depth `e` costs at most `ctDepthEps e`.** -/
-theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Request)
+theorem ctEps_le_depth (ae : FormalRV.QParam.GateLang.ArrEnv) (q : Synthesis.Request)
     (e : ℕ) (he : q.exp = .lit e) : ctEps ae q ≤ ctDepthEps e := by
   have h0 := ctDepthEps_nonneg e
   unfold ctEps
@@ -96,7 +96,7 @@ theorem ctEps_le_depth (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthes
     rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     have ht := truncEps_le_sharp ae q
     rw [he] at ht
-    simpa only [FormalRV.Symbolic.NExpr.eval] using ht
+    simpa only [FormalRV.Core.Symbolic.NExpr.eval] using ht
 
 #verify_clean ctEps_le_depth
 

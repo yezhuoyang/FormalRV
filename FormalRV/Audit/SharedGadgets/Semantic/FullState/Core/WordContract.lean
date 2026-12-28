@@ -35,31 +35,36 @@ of `GE2021.prog` (`setReg_value`, `ceilDiv_value`, `runwaySum_value`), the measu
 
 set_option autoImplicit false
 
-namespace GEWordContract
+namespace FormalRV.Audit.SharedGadgets.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open Matrix
 
 /-- two rows in sequence, the first's output map being the second's input map -/
-theorem PairAction.then {dim : Nat} {C₁ C₂ : BaseCom dim} {i m : Nat → Nat} {out : Nat → Vec dim}
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.then {dim : Nat} {C₁ C₂ : BaseCom dim}
+    {i m : Nat → Nat} {out : Nat → Vec dim}
     (h₁ : PairAction C₁ i (fun z ↦ word dim (m z))) (h₂ : PairAction C₂ m out) :
     PairAction (Com.useq C₁ C₂) i out :=
   PairAction.seq (inp₂ := m) id h₁ h₂ (fun _ hz ↦ hz)
 
-theorem PairAction.pre {dim : Nat} {C : BaseCom dim} {out : Nat → Vec dim} (p : Nat → Nat)
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.pre {dim : Nat} {C : BaseCom dim}
+    {out : Nat → Vec dim} (p : Nat → Nat)
     (h : PairAction C id out) (hp : ∀ z, z < 2 ^ dim → p z < 2 ^ dim) :
     PairAction C p (fun z ↦ out (p z)) :=
   fun z z' hz hz' ↦ h _ _ (hp z hz) (hp z' hz')
 
 /-- a row read along a relabelling of its words -/
-theorem PairAction.precomp {dim : Nat} {C : BaseCom dim} {inp : Nat → Nat} {out : Nat → Vec dim}
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.precomp {dim : Nat} {C : BaseCom dim}
+    {inp : Nat → Nat} {out : Nat → Vec dim}
     (h : PairAction C inp out) (g : Nat → Nat) (hg : ∀ z, z < 2 ^ dim → g z < 2 ^ dim) :
     PairAction C (fun z ↦ inp (g z)) (fun z ↦ out (g z)) :=
   fun z z' hz hz' ↦ h _ _ (hg z hz) (hg z' hz')
 
-theorem PairAction.skip (dim : Nat) : PairAction (Com.cskip : BaseCom dim) id (word dim) :=
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.skip (dim : Nat) : PairAction
+    (Com.cskip : BaseCom dim) id (word dim) :=
   fun _ _ _ _ ↦ rfl
 
 theorem smul_sum_outer {dim : Nat} (s : ℂ) (M : Nat) (u v : Nat → Vec dim) :
@@ -73,7 +78,8 @@ theorem smul_sum_outer {dim : Nat} (s : ℂ) (M : Nat) (u v : Nat → Vec dim) :
 
 /-- sequencing after a command whose outputs are uniform superpositions of words: the second
 command acts on each branch, by linearity of the channel. -/
-theorem PairAction.seqSum {dim : Nat} {C₁ C₂ : BaseCom dim} {inp₁ inp₂ : Nat → Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.seqSum {dim : Nat}
+    {C₁ C₂ : BaseCom dim} {inp₁ inp₂ : Nat → Nat}
     {out₂ : Nat → Vec dim} (s : ℂ) (M : Nat) (g : Nat → Nat → Nat)
     (h₁ : PairAction C₁ inp₁ (fun z ↦ s • ∑ e ∈ Finset.range M, word dim (inp₂ (g z e))))
     (h₂ : PairAction C₂ inp₂ out₂) (hg : ∀ z e, z < 2 ^ dim → e < M → g z e < 2 ^ dim) :
@@ -107,7 +113,8 @@ theorem foldWord_lt {dim : Nat} (step : Nat → Nat → Nat) (n : Nat)
     exact hs n _ (by omega) (ih (fun k w hk hw ↦ hs k w (by omega) hw))
 
 /-- A loop of whole-machine cells acts as the fold of the cells' word maps. -/
-theorem PairAction.range {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat)
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.range {dim : Nat} (cell : Nat → BaseCom
+    dim) (step : Nat → Nat → Nat)
     (n : Nat) (h : ∀ k, k < n → PairAction (cell k) id (fun z ↦ word dim (step k z)))
     (hs : ∀ k z, k < n → z < 2 ^ dim → step k z < 2 ^ dim) :
     PairAction ((List.range n).foldl (fun acc k ↦ Com.useq acc (cell k)) Com.cskip) id
@@ -124,7 +131,8 @@ theorem PairAction.range {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat �
     simp only [foldWord_succ]
 
 /-- the input map matters only on admitted words -/
-theorem PairAction.congr_inp {dim : Nat} {C : BaseCom dim} {inp inp' : Nat → Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.congr_inp {dim : Nat} {C : BaseCom dim}
+    {inp inp' : Nat → Nat}
     {out : Nat → Vec dim} (h : PairAction C inp out)
     (he : ∀ z, z < 2 ^ dim → inp z = inp' z) : PairAction C inp' out := by
   intro z z' hz hz'
@@ -142,7 +150,8 @@ theorem foldWord_clean (step : Nat → Nat → Nat) (p : Nat → Nat) (n : Nat)
 
 /-- A loop of cells whose rows admit only the clean words `p w = w` (a zeroed work band), each
 trip keeping a clean word clean, acts as the fold of the cells' word maps on the clean words. -/
-theorem PairAction.rangeOn {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat)
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.rangeOn {dim : Nat}
+    (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat)
     (p : Nat → Nat) (n : Nat)
     (h : ∀ k, k < n → PairAction (cell k) p (fun z ↦ word dim (step k (p z))))
     (hp : ∀ z, z < 2 ^ dim → p z < 2 ^ dim) (hpp : ∀ z, p (p z) = p z)
@@ -169,7 +178,8 @@ theorem PairAction.rangeOn {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat 
     simp only [foldWord_succ, hfc]
 
 /-- A fold of cells over any index list acts as the fold of the cells' word maps. -/
-theorem PairAction.foldList {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat) :
+theorem _root_.FormalRV.Audit.Shared.WordContract.PairAction.foldList {dim : Nat}
+    (cell : Nat → BaseCom dim) (step : Nat → Nat → Nat) :
     ∀ (ks : List Nat) (C0 : BaseCom dim) (w0 : Nat → Nat),
       PairAction C0 id (fun z ↦ word dim (w0 z)) → (∀ z, z < 2 ^ dim → w0 z < 2 ^ dim) →
       (∀ k ∈ ks, PairAction (cell k) id (fun z ↦ word dim (step k z))) →
@@ -195,7 +205,7 @@ defines under any define table that has them, and parameter contexts. -/
 
 section Words
 
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 
 theorem conj_pair {dim : Nat} (U : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) (v v' : Vec dim) :
     U * (v * v'ᴴ) * Uᴴ = (U * v) * (U * v')ᴴ := by
@@ -738,7 +748,7 @@ theorem rw_fold {P L rb : Nat} (w0 : Nat) : ∀ m, m ≤ P →
     foldWord (rwStep P L rb) m w0 = setRegN w0 rb (m * L) (rwSumS P L rb w0 m) :=
   rw_foldO (ob := rb + P * L) le_rfl w0
 
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geCeilDivBody gePieceCountBody geRegWidthBody
+open FormalRV.Audit.SharedGadgets.SemanticProof (geCeilDivBody gePieceCountBody geRegWidthBody
   geSlotWidthBody)
 
 theorem ceilDiv_value (de : DefEnv)
@@ -1010,7 +1020,7 @@ def posWireN (pb ps sl ss i : Nat) : Nat := pb + ss * (i / sl) + ps * (i % sl)
 /-- flip the position wires by `v`'s low `n` bits -/
 def posXorN (pb ps sl ss z v : Nat) : Nat → Nat
   | 0 => z
-  | n + 1 => FormalRV.Audit.GidneyEkera2021.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v n)
+  | n + 1 => FormalRV.Audit.SharedGadgets.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v n)
       (posWireN pb ps sl ss n) (bitN v n)
 
 /-- read the position register -/
@@ -1032,9 +1042,9 @@ theorem testBit_posXorN_off (pb ps sl ss z v : Nat) : ∀ (n q : Nat),
   | zero => intro q _; rfl
   | succ m ih =>
     intro q hq
-    show (FormalRV.Audit.GidneyEkera2021.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v m)
+    show (FormalRV.Audit.SharedGadgets.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v m)
       (posWireN pb ps sl ss m) (bitN v m)).testBit q = _
-    rw [FormalRV.Audit.GidneyEkera2021.SemanticProof.testBit_xorBitAtN_off _ _ _ _
+    rw [FormalRV.Audit.SharedGadgets.SemanticProof.testBit_xorBitAtN_off _ _ _ _
       (bitN_lt_two v m) (hq m (by omega))]
     exact ih q (fun i hi ↦ hq i (by omega))
 
@@ -1046,15 +1056,15 @@ theorem testBit_posXorN_at (pb ps sl ss z v : Nat) : ∀ (n i : Nat), PosInj pb 
   | zero => intro i _ hi; omega
   | succ m ih =>
     intro i hinj hi
-    show (FormalRV.Audit.GidneyEkera2021.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v m)
+    show (FormalRV.Audit.SharedGadgets.SemanticProof.xorBitAtN (posXorN pb ps sl ss z v m)
       (posWireN pb ps sl ss m) (bitN v m)).testBit (posWireN pb ps sl ss i) = _
     by_cases him : i = m
     · subst him
-      rw [FormalRV.Audit.GidneyEkera2021.SemanticProof.testBit_xorBitAtN_at _ _ _
+      rw [FormalRV.Audit.SharedGadgets.SemanticProof.testBit_xorBitAtN_at _ _ _
           (bitN_lt_two v i),
         testBit_posXorN_off pb ps sl ss z v i _
           (fun j hj ↦ hinj i j (by omega) (by omega) (by omega)), bitN_eq_one]
-    · rw [FormalRV.Audit.GidneyEkera2021.SemanticProof.testBit_xorBitAtN_off _ _ _ _
+    · rw [FormalRV.Audit.SharedGadgets.SemanticProof.testBit_xorBitAtN_off _ _ _ _
           (bitN_lt_two v m) (hinj i m (by omega) (by omega) him),
         ih i (fun a b ha hb hab ↦ hinj a b (by omega) (by omega) hab) (by omega)]
 
@@ -1111,7 +1121,7 @@ end Words
 #verify_clean testBit_posXorN_at
 #verify_clean regWidth_value
 
-end GEWordContract
+end FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ## Measuring rows
 
@@ -1121,10 +1131,11 @@ fact on admitted word pairs. A parent sequences such rows on positive states: fo
 earlier records commutes with the next row, because the state is supported on the next row's
 admitted words (`satCells_of_forgetRest`), where that row's own pair action is known. -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.SharedGadgets.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsInd labelOf expand_outerOf
   conj_outerOf_of_scalarAction cellsProj_mul_f_to_vec cellsInd_eq_one_iff
@@ -1155,7 +1166,8 @@ theorem forgetRest_perm (dim : Nat) {xs ys : List Nat} (h : xs.Perm ys) (ρ : De
 /-! ### The contract -/
 
 /-- a pair action is a measuring action with no records -/
-theorem MargAction.of_pair {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.of_pair {dim : Nat} {C : BaseCom dim}
+    {inp g : Nat → Nat}
     (h : PairAction C inp (fun z ↦ word dim (g z))) : MargAction C inp [] g :=
   fun z z' hz hz' ↦ h z z' hz hz'
 
@@ -1181,7 +1193,8 @@ theorem setProj_wordKet {dim : Nat} (adm : Nat → Prop) (u : Nat → Nat) (β :
   rw [← Matrix.mul_assoc, hP, Matrix.mul_assoc, ← Matrix.conjTranspose_mul, hP]
 
 /-- the retained state of a superposition of words, through a row's pair marginals -/
-theorem MargAction.on_wordKet {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.on_wordKet {dim : Nat}
+    {C : BaseCom dim} {inp g : Nat → Nat}
     {R : List Nat} (hC : MargAction C inp R g) (hR : ∀ w ∈ R, w < dim)
     (u : Nat → Nat) (β : Nat → ℂ) (hu : ∀ z, z < 2 ^ dim → u z < 2 ^ dim ∧ inp (u z) = u z)
     (hgR : ∀ z, z < 2 ^ dim → ∀ w ∈ R, (g (u z)).testBit w = false) :
@@ -1208,7 +1221,8 @@ theorem MargAction.on_wordKet {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat
 /-- **The sequencing step.** A positive state whose retained part (earlier records `B`
 forgotten) is a superposition of the row's admitted words; after the row, forgetting `R` and
 `B` leaves the superposition of the row's output words. The admitted set ignores `B`. -/
-theorem MargAction.afterS {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R B : List Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.afterS {dim : Nat} {C : BaseCom dim}
+    {inp g : Nat → Nat} {R B : List Nat}
     (adm : Nat → Prop) (hC : MargAction C inp R g)
     (hR : ∀ w ∈ R, w < dim) (hB : ∀ w ∈ B, w < dim) (hsB : ∀ w ∈ B, SetFrame adm w)
     (hinp : ∀ x, x < 2 ^ dim → adm x → inp x = x)
@@ -1228,7 +1242,8 @@ theorem MargAction.afterS {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R
     (fun z hz ↦ hgR _ (hu z hz).1 (hu z hz).2)
 
 /-- the sequencing step for a row whose admitted words are a cell list -/
-theorem MargAction.after {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R B : List Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.after {dim : Nat} {C : BaseCom dim}
+    {inp g : Nat → Nat} {R B : List Nat}
     {L : List (Nat × Bool)} (hC : MargAction C inp R g)
     (hR : ∀ w ∈ R, w < dim) (hB : ∀ w ∈ B, w < dim) (_hL : ∀ p ∈ L, p.1 < dim)
     (hLB : ∀ p ∈ L, ∀ w ∈ B, p.1 ≠ w)
@@ -1311,10 +1326,10 @@ theorem gapKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (LO HI E : SExpr) 
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
   show basisOf de fuel _ (.ketE (SExpr.shr E HI) (.range .q HI (.var "dim")))
     (basisOf de fuel _ (.ketE E (.range .q (.lit 0) LO)) (fun _ ↦ false)) q = _
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _
       (SExpr.shr E HI) HI (.var "dim") (e z / 2 ^ hi) hi dim q _
       (valN_shr _ _ _ _ _ _ _ (hE z) (hHI z)) (hHI z) (valN_var _ _ _ _ _ hd'),
-    FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0) LO
+    FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _ E (.lit 0) LO
       (e z) 0 lo q _ (hE z) (evalF_lit_any _ _ _ _) (hLO z), testBit_setRegN, Nat.zero_testBit]
   by_cases h1 : hi ≤ q ∧ q < dim
   · rw [ite_eq_left h1, ite_eq_right (by omega), ← Nat.shiftRight_eq_div_pow,
@@ -1480,7 +1495,7 @@ theorem phaseKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr) (s
   congr 2
   apply f_to_vec_congr
   intro q hq
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _
     E (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
@@ -1493,7 +1508,8 @@ theorem phaseKet_wires (de : DefEnv) (fuel dim : Nat) (c : Ctx) (S E : SExpr)
   exact fullKet_wires de fuel dim c E hd
 
 /-- the retained state of an admitted superposition, from a row's pair marginals -/
-theorem MargAction.on_input {dim : Nat} {C : BaseCom dim} {inp g : Nat → Nat} {R : List Nat}
+theorem _root_.FormalRV.Audit.Shared.WordContract.MargAction.on_input {dim : Nat} {C : BaseCom dim}
+    {inp g : Nat → Nat} {R : List Nat}
     (hC : MargAction C inp R g) (hR : ∀ w ∈ R, w < dim)
     (hgR : ∀ z, z < 2 ^ dim → ∀ w ∈ R, (g z).testBit w = false) (a : Nat → ℂ) :
     forgetRest dim R (c_eval C (wordKet dim inp a * (wordKet dim inp a)ᴴ)) =
@@ -1555,7 +1571,7 @@ theorem block_of_margAction (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (c : 
 #verify_clean phaseKet_wires
 #verify_clean block_of_margAction
 
-end GEWordContract
+end FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ## Phase-corrected release cells with opaque phase commands
 
@@ -1564,10 +1580,11 @@ a diagonal phase command `P` and flips the wire back. Only the phase `ω` of `P`
 caller reads it from `P`'s row. When `ω` carries the sign of the measured bit, the cell removes
 its bit coherently and leaves a fair record. -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.SharedGadgets.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
@@ -1575,7 +1592,7 @@ open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Basis
   (mix mix_nil mix_append mix_smul XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X cEval_mix)
 open FormalRV.QParamSpec.Basis (xConj)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_off)
 open Matrix
 
 /-- a phase command's row, as its action on every basis pair -/
@@ -1590,13 +1607,14 @@ theorem phase_outer_of_pair {dim : Nat} {P : BaseCom dim} {s : Nat → ℂ}
 
 #verify_clean phase_outer_of_pair
 
-end GEWordContract
+end FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ## Bit helpers shared by the measuring parents -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.SharedGadgets.WordContract
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract
+open FormalRV.QParamSpec.Meaning
 
 theorem testBit_setRegN_out {x b n v q : Nat} (h : q < b ∨ b + n ≤ q) :
     (setRegN x b n v).testBit q = x.testBit q := by
@@ -1680,4 +1698,4 @@ theorem gapRest_split3 {dim a b c d : Nat} (hab : a ≤ b) (hbc : b ≤ c) (hcd 
 #verify_clean setFrame_fix
 #verify_clean gapRest_split3
 
-end GEWordContract
+end FormalRV.Audit.SharedGadgets.WordContract

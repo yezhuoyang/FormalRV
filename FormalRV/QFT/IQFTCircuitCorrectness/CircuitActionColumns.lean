@@ -15,8 +15,8 @@ phase lemmas for the arbitrary-width proof (`IQFT_matrix_apply`, `IQFT_index_spl
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core FormalRV.QPE
+open FormalRV.Core.BaseUCom
 
 /-! ## §5. LHS circuit-action columns
 
@@ -30,7 +30,7 @@ column lemmas from §4. -/
 at bits 0 and 1. Recall that bit 0 is MSB (weight 2), bit 1 is LSB
 (weight 1) in the framework's `funbool_to_nat` convention. -/
 lemma f_to_vec_two_eq (f : Nat → Bool) :
-    f_to_vec 2 f = FormalRV.Framework.basis_vector 4
+    f_to_vec 2 f = FormalRV.Core.basis_vector 4
       ((if f 0 then 2 else 0) + (if f 1 then 1 else 0)) := by
   unfold f_to_vec
   congr 1
@@ -93,17 +93,17 @@ lemma sqrt_two_half_smul_sandwich (e : ℂ) :
 /-- **Column 0: candidate on `|0⟩`.** Direct chain via `f_to_vec_SWAP`,
 `f_to_vec_H_uc_eval`, `controlled_Rz_acts_on_basis_correct`. -/
 theorem real_QFTinv2_candidate_on_basis_zero :
-    FormalRV.Framework.uc_eval real_QFTinv2_candidate *
-        FormalRV.Framework.basis_vector 4 0
-      = IQFT_matrix 2 * FormalRV.Framework.basis_vector 4 0 := by
+    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+        FormalRV.Core.basis_vector 4 0
+      = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 0 := by
   rw [IQFT_matrix_two_on_basis_zero]
   unfold real_QFTinv2_candidate
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
-    rw [show (FormalRV.Framework.basis_vector 4 0 : Matrix (Fin 4) (Fin 1) ℂ)
-          = FormalRV.Framework.basis_vector (2^2) 0 from rfl]
+    rw [show (FormalRV.Core.basis_vector 4 0 : Matrix (Fin 4) (Fin 1) ℂ)
+          = FormalRV.Core.basis_vector (2^2) 0 from rfl]
     rw [basis_vector_eq_f_to_vec_nat 2 0 (by omega)]
-  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Framework.BaseUCom 2)
+  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Core.BaseUCom 2)
         = UCom.seq (BaseUCom.CNOT 0 1) (UCom.seq (BaseUCom.CNOT 1 0) (BaseUCom.CNOT 0 1))
         from rfl]
   rw [f_to_vec_SWAP 2 0 1 (by omega) (by omega) (by decide)]
@@ -126,17 +126,17 @@ theorem real_QFTinv2_candidate_on_basis_zero :
 
 /-- **Column 1: candidate on `|1⟩`.** -/
 theorem real_QFTinv2_candidate_on_basis_one :
-    FormalRV.Framework.uc_eval real_QFTinv2_candidate *
-        FormalRV.Framework.basis_vector 4 1
-      = IQFT_matrix 2 * FormalRV.Framework.basis_vector 4 1 := by
+    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+        FormalRV.Core.basis_vector 4 1
+      = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 1 := by
   rw [IQFT_matrix_two_on_basis_one]
   unfold real_QFTinv2_candidate
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
-    rw [show (FormalRV.Framework.basis_vector 4 1 : Matrix (Fin 4) (Fin 1) ℂ)
-          = FormalRV.Framework.basis_vector (2^2) 1 from rfl]
+    rw [show (FormalRV.Core.basis_vector 4 1 : Matrix (Fin 4) (Fin 1) ℂ)
+          = FormalRV.Core.basis_vector (2^2) 1 from rfl]
     rw [basis_vector_eq_f_to_vec_nat 2 1 (by omega)]
-  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Framework.BaseUCom 2)
+  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Core.BaseUCom 2)
         = UCom.seq (BaseUCom.CNOT 0 1) (UCom.seq (BaseUCom.CNOT 1 0) (BaseUCom.CNOT 0 1))
         from rfl]
   rw [f_to_vec_SWAP 2 0 1 (by omega) (by omega) (by decide)]
@@ -160,17 +160,17 @@ theorem real_QFTinv2_candidate_on_basis_one :
 
 /-- **Column 2: candidate on `|2⟩`.** -/
 theorem real_QFTinv2_candidate_on_basis_two :
-    FormalRV.Framework.uc_eval real_QFTinv2_candidate *
-        FormalRV.Framework.basis_vector 4 2
-      = IQFT_matrix 2 * FormalRV.Framework.basis_vector 4 2 := by
+    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+        FormalRV.Core.basis_vector 4 2
+      = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 2 := by
   rw [IQFT_matrix_two_on_basis_two]
   unfold real_QFTinv2_candidate
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
-    rw [show (FormalRV.Framework.basis_vector 4 2 : Matrix (Fin 4) (Fin 1) ℂ)
-          = FormalRV.Framework.basis_vector (2^2) 2 from rfl]
+    rw [show (FormalRV.Core.basis_vector 4 2 : Matrix (Fin 4) (Fin 1) ℂ)
+          = FormalRV.Core.basis_vector (2^2) 2 from rfl]
     rw [basis_vector_eq_f_to_vec_nat 2 2 (by omega)]
-  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Framework.BaseUCom 2)
+  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Core.BaseUCom 2)
         = UCom.seq (BaseUCom.CNOT 0 1) (UCom.seq (BaseUCom.CNOT 1 0) (BaseUCom.CNOT 0 1))
         from rfl]
   rw [f_to_vec_SWAP 2 0 1 (by omega) (by omega) (by decide)]
@@ -194,17 +194,17 @@ theorem real_QFTinv2_candidate_on_basis_two :
 
 /-- **Column 3: candidate on `|3⟩`.** -/
 theorem real_QFTinv2_candidate_on_basis_three :
-    FormalRV.Framework.uc_eval real_QFTinv2_candidate *
-        FormalRV.Framework.basis_vector 4 3
-      = IQFT_matrix 2 * FormalRV.Framework.basis_vector 4 3 := by
+    FormalRV.Core.uc_eval real_QFTinv2_candidate *
+        FormalRV.Core.basis_vector 4 3
+      = IQFT_matrix 2 * FormalRV.Core.basis_vector 4 3 := by
   rw [IQFT_matrix_two_on_basis_three]
   unfold real_QFTinv2_candidate
   rw [uc_eval_seq_mul, uc_eval_seq_mul, uc_eval_seq_mul]
   conv_lhs =>
-    rw [show (FormalRV.Framework.basis_vector 4 3 : Matrix (Fin 4) (Fin 1) ℂ)
-          = FormalRV.Framework.basis_vector (2^2) 3 from rfl]
+    rw [show (FormalRV.Core.basis_vector 4 3 : Matrix (Fin 4) (Fin 1) ℂ)
+          = FormalRV.Core.basis_vector (2^2) 3 from rfl]
     rw [basis_vector_eq_f_to_vec_nat 2 3 (by omega)]
-  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Framework.BaseUCom 2)
+  rw [show (BaseUCom.SWAP 0 1 : FormalRV.Core.BaseUCom 2)
         = UCom.seq (BaseUCom.CNOT 0 1) (UCom.seq (BaseUCom.CNOT 1 0) (BaseUCom.CNOT 0 1))
         from rfl]
   rw [f_to_vec_SWAP 2 0 1 (by omega) (by omega) (by decide)]
@@ -229,7 +229,7 @@ theorem real_QFTinv2_candidate_on_basis_three :
 /-- **Headline: 2-qubit IQFT matrix equality.** Lifts the four column
 lemmas to matrix equality via `matrix_eq_of_basis_action`. -/
 theorem uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix :
-    FormalRV.Framework.uc_eval real_QFTinv2_candidate = IQFT_matrix 2 := by
+    FormalRV.Core.uc_eval real_QFTinv2_candidate = IQFT_matrix 2 := by
   apply matrix_eq_of_basis_action
   intro k
   fin_cases k
@@ -245,7 +245,7 @@ theorem real_QFTinv_on_two : real_QFTinv_on 2 = real_QFTinv2_candidate := rfl
 /-- **m=2 circuit correctness.** `uc_eval (real_QFTinv_on 2) = IQFT_matrix 2`,
 the 2-qubit counterpart to `uc_eval_real_QFTinv_eq_IQFT_matrix_one`. -/
 theorem uc_eval_real_QFTinv_eq_IQFT_matrix_two :
-    FormalRV.Framework.uc_eval (real_QFTinv_on 2 : BaseUCom 2) = IQFT_matrix 2 := by
+    FormalRV.Core.uc_eval (real_QFTinv_on 2 : BaseUCom 2) = IQFT_matrix 2 := by
   rw [real_QFTinv_on_two]
   exact uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix
 
@@ -253,11 +253,11 @@ theorem uc_eval_real_QFTinv_eq_IQFT_matrix_two :
 the real 2-qubit inverse QFT applied to the Fourier-weighted superposition
 yields `qpe_phase_state 2 θ`. -/
 theorem real_QFTinv_two_on_fourier_state (θ : ℝ) :
-    FormalRV.Framework.uc_eval (real_QFTinv_on 2 : BaseUCom 2) *
+    FormalRV.Core.uc_eval (real_QFTinv_on 2 : BaseUCom 2) *
       (((1 : ℂ) / Real.sqrt (2^2 : ℝ)) •
         ∑ x : Fin (2^2),
           Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-            FormalRV.Framework.basis_vector (2^2) x.val)
+            FormalRV.Core.basis_vector (2^2) x.val)
     = qpe_phase_state 2 θ := by
   rw [uc_eval_real_QFTinv_eq_IQFT_matrix_two]
   exact IQFT_matrix_on_fourier_weighted_state 2 θ
@@ -270,9 +270,9 @@ theorem real_QFTinv_lifted_on_kron
     (ψc : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψd : Matrix (Fin (2^anc)) (Fin 1) ℂ)
     (h_wt : UCom.WellTyped m (real_QFTinv_on m))
-    (h_IQFT : FormalRV.Framework.uc_eval (real_QFTinv_on m : BaseUCom m)
+    (h_IQFT : FormalRV.Core.uc_eval (real_QFTinv_on m : BaseUCom m)
                 = IQFT_matrix m) :
-    FormalRV.Framework.uc_eval
+    FormalRV.Core.uc_eval
         (map_qubits (fun q => q) (real_QFTinv_on m) : BaseUCom (m + anc))
       * kron_vec ψc ψd
     = kron_vec (IQFT_matrix m * ψc) ψd := by
@@ -287,12 +287,12 @@ theorem fourier_weighted_kron_sum_eq_kron_vec_fourier_state
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
         Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     = kron_vec
         (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
           ∑ x : Fin (2^m),
             Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-              FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+              FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   rw [kron_vec_smul_left]
   congr 1
   rw [kron_vec_sum_left]
@@ -308,15 +308,15 @@ theorem real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct
     (θ : ℝ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ)
     (h_wt : UCom.WellTyped m (real_QFTinv_on m))
-    (h_IQFT : FormalRV.Framework.uc_eval (real_QFTinv_on m : BaseUCom m)
+    (h_IQFT : FormalRV.Core.uc_eval (real_QFTinv_on m : BaseUCom m)
                 = IQFT_matrix m) :
-    FormalRV.Framework.uc_eval
+    FormalRV.Core.uc_eval
         (map_qubits (fun q => q) (real_QFTinv_on m) : BaseUCom (m + anc))
       *
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
         Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     = kron_vec (qpe_phase_state m θ) ψ := by
   rw [fourier_weighted_kron_sum_eq_kron_vec_fourier_state]
   rw [real_QFTinv_lifted_on_kron _ ψ h_wt h_IQFT]
@@ -343,7 +343,7 @@ arbitrary-n correctness `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`,
 proved by chaining `real_QFTinv_layer_two_eq_candidate` with
 `uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix`. -/
 theorem uc_eval_real_QFTinv_layer_eq_IQFT_matrix_two :
-    FormalRV.Framework.uc_eval (real_QFTinv_layer 2 : BaseUCom 2)
+    FormalRV.Core.uc_eval (real_QFTinv_layer 2 : BaseUCom 2)
       = IQFT_matrix 2 := by
   rw [real_QFTinv_layer_two_eq_candidate]
   exact uc_eval_real_QFTinv2_candidate_eq_IQFT_matrix

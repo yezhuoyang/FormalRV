@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Grover.ArtifactIsTheCompilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
 
 prog_def groverSource from "FormalRV/Examples/Grover/Grover.prog"

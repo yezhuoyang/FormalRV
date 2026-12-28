@@ -20,16 +20,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
+open FormalRV.Audit.SharedGadgets
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisMeasChain (Frames Frames_comp)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA Frames_cxA Frames_ccxA Frames_relA)
-open GEWordContract (forgetRest_perm)
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv keyL keyBranch stage_plain)
 open HoareLoop1Lowering (copyCommand ppCommand tableCommand adderCommand mxCommand ventCommand
@@ -40,8 +41,8 @@ open HoareAddNoCarryLabels (addAct fwdAct fwdFold casFold revAct revAct0 revActI
 open HoareAddNoCarryChain (recsD mem_recsD)
 open HoareAddNoCarryRow (Vals)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAll tblOuter tblInner)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 /-! ### The label maps commute with writes to the record region -/
 
@@ -438,7 +439,7 @@ def RelAdm (f : Nat → Bool) : Prop :=
 include G in
 theorem release_frames :
     FramesIn (fun s ↦ v "cb" ≤ s) (relAct (v "w1") (v "addrBase") (v "ppBase")) :=
-  (framesIn_of_frames (GidneyEkera2021.SemanticProof.Frames_relAct (v "w1") (v "addrBase")
+  (framesIn_of_frames (SharedGadgets.SemanticProof.Frames_relAct (v "w1") (v "addrBase")
     (v "ppBase") G.addr_pp)).mono (fun _ hs ↦ le_trans G.pp_cb hs)
 
 include G hj in

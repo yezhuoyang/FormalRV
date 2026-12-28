@@ -11,8 +11,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundsLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
@@ -71,7 +71,7 @@ theorem trip_args (v : String → Nat) (u2 : Nat) (env : VarEnv) (aenv : ArrEnv)
       (fun e ↦ e.eval (("u2", u2) :: env) aenv) =
       HoareUnloop3HalfLowering.paramsB.map (trip v u2) := by
   simp [roundArgs, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+    substitution, params, HoareUnloop3HalfLowering.paramsB, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval, trip, bandWidth]
 
 theorem round_ground : groundAfter gGadgets 43 roundCall = true := by decide

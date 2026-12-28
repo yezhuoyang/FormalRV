@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SpecSyntaxEquality
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 mutual
 def exprBeq (a b : SExpr) : Bool :=

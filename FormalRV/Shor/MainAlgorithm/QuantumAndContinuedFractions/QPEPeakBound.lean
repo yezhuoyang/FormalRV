@@ -30,9 +30,9 @@ since `(r/2:ℕ) ∈ {(r-1)/2, r/2}` and `R ≤ r - 1`, the numerator's
 absolute value is bounded by `r/2`. -/
 theorem qpe_phase_discrepancy_s_closest_le_half
     (m k r : Nat) (h_r_pos : 0 < r) :
-    |FormalRV.Framework.qpe_phase_discrepancy m (s_closest m k r)
+    |FormalRV.QPE.qpe_phase_discrepancy m (s_closest m k r)
         ((k : ℝ) / (r : ℝ))| ≤ 1 / 2 := by
-  unfold FormalRV.Framework.qpe_phase_discrepancy s_closest
+  unfold FormalRV.QPE.qpe_phase_discrepancy s_closest
   set K : ℕ := k * 2^m with h_K_def
   set S : ℕ := (K + r/2) / r with h_S_def
   set R : ℕ := (K + r/2) % r with h_R_def
@@ -69,9 +69,9 @@ integer property) with the analytic `qpe_prob_peak_bound` from
 `Framework.QPEAmplitude`. -/
 theorem qpe_prob_at_s_closest_ge
     (m k r : Nat) (h_r_pos : 0 < r) :
-    FormalRV.Framework.qpe_prob m (s_closest m k r) ((k : ℝ) / (r : ℝ))
+    FormalRV.QPE.qpe_prob m (s_closest m k r) ((k : ℝ) / (r : ℝ))
       ≥ 4 / Real.pi ^ 2 :=
-  FormalRV.Framework.qpe_prob_peak_bound m _ _
+  FormalRV.QPE.qpe_prob_peak_bound m _ _
     (qpe_phase_discrepancy_s_closest_le_half m k r h_r_pos)
 
 -- `QPE_MMI_correct` is a theorem in `Shor/PostQFT/PostQFTCompletion.lean`. It chains

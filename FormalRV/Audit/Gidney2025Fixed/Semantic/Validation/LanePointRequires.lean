@@ -27,8 +27,8 @@ set_option exponentiation.threshold 5000
 namespace FormalRV.Audit.Gidney2025Fixed.LanePointRequires
 
 open FormalRV.Audit.Gidney2025
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.WitnessPoint (gAdmTopReq gAdmDefs gAdmDefs_is_gDefs)
@@ -38,7 +38,7 @@ open scoped FormalRV.Audit.Gidney2025.BlockTables.Layout
 open FormalRV.Audit.Gidney2025Fixed.LanePointTables (pctxL paramsL layoutNames ag_pctxL
   pvL_K pvL_recBase pvL_recTop)
 open FormalRV.Audit.Gidney2025Fixed.PointRequires (point_satisfies_parsed_requires)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 /-- the lane point's values, read the way the program reads its environment -/
 def uL (s : String) : Nat := (GExpr.var s).eval paramsL []
@@ -46,7 +46,7 @@ def uL (s : String) : Nat := (GExpr.var s).eval paramsL []
 theorem hu_L : ∀ s, pctxL.lookupVar s = (uL s : ℂ) := by
   intro s
   show (((pctxL.vars).find? (fun p => p.1 == s)).map (·.2)).getD 0 = _
-  rw [show pctxL.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv paramsL from
+  rw [show pctxL.vars = FormalRV.QParamSpec.Binding.natEnv paramsL from
     pointCtx_vars, TopFramed.find_natEnv]
   rfl
 

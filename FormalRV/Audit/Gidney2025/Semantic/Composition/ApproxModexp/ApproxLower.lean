@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM elab_seq groundAfter isGround_of_groundAfter
   elab_ge_of_groundAfter)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)

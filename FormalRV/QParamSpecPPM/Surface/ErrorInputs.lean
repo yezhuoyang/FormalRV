@@ -23,7 +23,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ErrorInputs
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- A structural input check. The `bound` names are supplied by enclosing sum/product binders;
 their bounds are checked before the new name enters scope. Both conditional branches are checked.

@@ -23,8 +23,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareMzFramedRow
 
 open scoped BigOperators Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -680,9 +680,9 @@ they are stated here because the framed row's family lemmas live in this module.
 namespace FormalRV.Audit.Gidney2025.HoareReadoutContracts
 
 open scoped Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
@@ -735,9 +735,9 @@ theorem mz_semantic (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names])))
     (valN_var _ _ _ _ _ (hc.values _ (by simp [names]))) hc.record_base,
     valN_toN (valN_var _ _ _ _ _ hx)]
-  have hwire : FormalRV.QParamSpec.QParamSpec.Bridge.recWires (v "cb") (v "W") =
+  have hwire : FormalRV.QParamSpec.Bridge.recWires (v "cb") (v "W") =
       strideWires (v "cb") 1 (v "W") := by
-    simp only [FormalRV.QParamSpec.QParamSpec.Bridge.recWires, strideWires, Nat.one_mul]
+    simp only [FormalRV.QParamSpec.Bridge.recWires, strideWires, Nat.one_mul]
   rw [hwire, hp, evalF_lit_any]
   norm_num
 

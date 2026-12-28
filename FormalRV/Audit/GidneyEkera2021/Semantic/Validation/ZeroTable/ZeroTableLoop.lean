@@ -29,9 +29,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTableLoop
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame

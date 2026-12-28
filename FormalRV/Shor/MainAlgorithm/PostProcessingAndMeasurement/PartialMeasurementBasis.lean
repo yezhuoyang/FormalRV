@@ -94,7 +94,7 @@ theorem prob_partial_meas_basis_kron_vec
     {p q : Nat} (s : Nat) (h_s_lt : s < 2^p)
     (a : QState (2^p)) (b : QState (2^q)) :
     prob_partial_meas (basis_vector (2^p) s)
-        (FormalRV.Framework.kron_vec a b)
+        (FormalRV.Core.kron_vec a b)
       = Complex.normSq (a ⟨s, h_s_lt⟩ 0) *
         ∑ y : Fin (2^q), Complex.normSq (b y 0) := by
   have h_dvd : (2^p : ℕ) ∣ (2^(p+q) : ℕ) := pow_dvd_pow 2 (Nat.le_add_right p q)
@@ -104,7 +104,7 @@ theorem prob_partial_meas_basis_kron_vec
   -- Step 1: identify partial_meas_index with kron_vec_combine.
   have h_idx_eq : ∀ y : Fin ((2^(p+q))/(2^p)),
       partial_meas_index h_dvd ⟨s, h_s_lt⟩ y
-        = FormalRV.Framework.kron_vec_combine ⟨s, h_s_lt⟩ (Fin.cast h_div y) := by
+        = FormalRV.Core.kron_vec_combine ⟨s, h_s_lt⟩ (Fin.cast h_div y) := by
     intro y
     apply Fin.ext
     show s * ((2^(p+q))/(2^p)) + y.val = s * 2^q + y.val
@@ -112,7 +112,7 @@ theorem prob_partial_meas_basis_kron_vec
     omega
   -- Step 2: apply kron_vec_normSq_apply_combine pointwise.
   rw [show (∑ y : Fin ((2^(p+q))/(2^p)),
-            Complex.normSq ((FormalRV.Framework.kron_vec a b)
+            Complex.normSq ((FormalRV.Core.kron_vec a b)
                               (partial_meas_index h_dvd ⟨s, h_s_lt⟩ y) 0))
         = (∑ y : Fin ((2^(p+q))/(2^p)),
             Complex.normSq (a ⟨s, h_s_lt⟩ 0) *
@@ -120,7 +120,7 @@ theorem prob_partial_meas_basis_kron_vec
       refine Finset.sum_congr rfl ?_
       intro y _
       rw [h_idx_eq y]
-      exact FormalRV.Framework.kron_vec_normSq_apply_combine a b ⟨s, h_s_lt⟩ _]
+      exact FormalRV.Core.kron_vec_normSq_apply_combine a b ⟨s, h_s_lt⟩ _]
   -- Step 3: factor out normSq(a_s) and reindex via Fin.castOrderIso h_div.
   rw [← Finset.mul_sum]
   congr 1
@@ -148,13 +148,13 @@ theorem prob_partial_meas_qpe_phase_state_kron
     {m anc : Nat} (y : Nat) (h_y_lt : y < 2^m) (θ : ℝ)
     (ψ_eigen : QState (2^anc)) :
     prob_partial_meas (basis_vector (2^m) y)
-        (FormalRV.Framework.kron_vec
-          (FormalRV.Framework.qpe_phase_state m θ) ψ_eigen)
-      = FormalRV.Framework.qpe_prob m y θ *
+        (FormalRV.Core.kron_vec
+          (FormalRV.QPE.qpe_phase_state m θ) ψ_eigen)
+      = FormalRV.QPE.qpe_prob m y θ *
         ∑ z : Fin (2^anc), Complex.normSq (ψ_eigen z 0) := by
   rw [prob_partial_meas_basis_kron_vec y h_y_lt
-        (FormalRV.Framework.qpe_phase_state m θ) ψ_eigen]
-  rw [FormalRV.Framework.normSq_qpe_phase_state_apply]
+        (FormalRV.QPE.qpe_phase_state m θ) ψ_eigen]
+  rw [FormalRV.QPE.normSq_qpe_phase_state_apply]
 
 /-- **Corollary: normalized eigenstate case**. When `ψ_eigen` is a
 `Pure_State_Vector` (`∑ ‖ψ_eigen_z‖² = 1`), the partial-measurement
@@ -162,13 +162,13 @@ probability is exactly the ideal analytic `qpe_prob m y θ`. -/
 theorem prob_partial_meas_qpe_phase_state_kron_pure
     {m anc : Nat} (y : Nat) (h_y_lt : y < 2^m) (θ : ℝ)
     (ψ_eigen : QState (2^anc))
-    (h_pure : FormalRV.Framework.Pure_State_Vector ψ_eigen) :
+    (h_pure : FormalRV.Core.Pure_State_Vector ψ_eigen) :
     prob_partial_meas (basis_vector (2^m) y)
-        (FormalRV.Framework.kron_vec
-          (FormalRV.Framework.qpe_phase_state m θ) ψ_eigen)
-      = FormalRV.Framework.qpe_prob m y θ := by
+        (FormalRV.Core.kron_vec
+          (FormalRV.QPE.qpe_phase_state m θ) ψ_eigen)
+      = FormalRV.QPE.qpe_prob m y θ := by
   rw [prob_partial_meas_qpe_phase_state_kron y h_y_lt θ ψ_eigen]
-  unfold FormalRV.Framework.Pure_State_Vector at h_pure
+  unfold FormalRV.Core.Pure_State_Vector at h_pure
   rw [h_pure, mul_one]
 
 end FormalRV.SQIRPort

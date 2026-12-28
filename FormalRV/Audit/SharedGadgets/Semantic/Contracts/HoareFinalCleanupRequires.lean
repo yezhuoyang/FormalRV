@@ -16,15 +16,15 @@ terminal record capacity extracted from the top row.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires
+namespace FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
-open HoareSourceLayoutValue
+open FormalRV.Audit.SharedGadgets.HoareSourceLayoutValue
 
 def zoneLength (v : String → Nat) : Nat :=
   v "numWinMul" * (2 * (v "wExp" + v "wMul") + 2 ^ ((v "wExp" + v "wMul") / 2) +
@@ -50,4 +50,4 @@ structure Geometry (v : String → Nat) : Prop where
   copy_control : v "recBase" + exponentLength v ≤ v "ctrl"
   terminal_records : residueRecordBase v + (2 * v "bits" + 1) ≤ v "dim"
 
-end FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires
+end FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires

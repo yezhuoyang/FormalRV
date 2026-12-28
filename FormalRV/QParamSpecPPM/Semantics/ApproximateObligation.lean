@@ -20,11 +20,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateObligation
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ApproximateSpec
 
 /-- The specification reads the execution parameters. Every declared program-array name has an

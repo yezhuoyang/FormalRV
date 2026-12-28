@@ -56,9 +56,9 @@ set_option maxHeartbeats 1000000
 
 namespace FormalRV.Examples.Grover.SClose
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)

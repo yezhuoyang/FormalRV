@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedCheckedRunBackward
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParam FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.RunCertificateProducer

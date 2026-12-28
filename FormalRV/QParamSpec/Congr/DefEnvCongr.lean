@@ -14,7 +14,7 @@ inhabited and that agreement is needed (`evalF_defEnv_congr_needs_agreement`).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 namespace DefCongr
 
@@ -338,7 +338,7 @@ theorem memR {S l r : List String} (h : ∀ x ∈ l ++ r, x ∈ S) : ∀ x ∈ r
 
 -- these are bound explicitly on every theorem below, not by `variable`: a `variable` used only
 -- inside a tactic proof is not auto-included, and the whole §4 proof is tactic-mode.
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
 /-- **A band names the same wires.** -/
 theorem band_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
@@ -512,10 +512,10 @@ The `DefEnv` twin of `QParamCtxCongr` §4d–§4e and of `RenameCongr` §6.  Sam
 The `requires` column is not here, and that is not an omission: `specTriple` reads `binders`,
 `assumes` and `ensures` only.  `requires` is `SpecBlock.pre`, a separate obligation. -/
 
-open FormalRV.Framework
+open FormalRV.Core
 open Matrix
 -- `asWriter_spec` is `QParamCtxCongr`'s, in its `CtxCongr` namespace.
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.CtxCongr
 
 def bindersAppsOf : List (String × Option SExpr) → List String
   | []                 => []
@@ -666,7 +666,7 @@ theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
 
 end DefCongr
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec
 
 /-! ## §6 Axiom audit -/
 

@@ -304,13 +304,13 @@ theorem projHalf_wireOp (A : Matrix (Fin 2) (Fin 2) ℂ) (b : Bool) :
 def col (a b : ℂ) : Matrix (Fin 2) (Fin 2) ℂ := !![a, 0; b, 0]
 
 /-- The single-wire Paulis of the source words. -/
-theorem pauliZ_eq : (FormalRV.BQCode.Pauli.Z).toMatrix = !![1, 0; 0, -1] := rfl
-theorem pauliX_eq : (FormalRV.BQCode.Pauli.X).toMatrix = !![0, 1; 1, 0] := rfl
+theorem pauliZ_eq : (FormalRV.PPM.Pauli.Z).toMatrix = !![1, 0; 0, -1] := rfl
+theorem pauliX_eq : (FormalRV.PPM.Pauli.X).toMatrix = !![0, 1; 1, 0] := rfl
 
 /-- The `Z` measurement, then the `X` measurement, on the column of `|Y+⟩` (unnormalised):
 a multiple of the column of `|±⟩`. -/
 theorem zx_col (a b : Bool) :
-    projHalf (FormalRV.BQCode.Pauli.X).toMatrix b * (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix a *
+    projHalf (FormalRV.PPM.Pauli.X).toMatrix b * (projHalf (FormalRV.PPM.Pauli.Z).toMatrix a *
       col 1 Complex.I) =
     (if a then Complex.I * (if b then -1 else 1) / 2 else 1 / 2) • col 1 (if b then -1 else 1) := by
   rw [pauliZ_eq, pauliX_eq]
@@ -342,8 +342,8 @@ noncomputable def injPhase (u : Bool) : ℂ := if u then -Complex.I else Complex
 data this is `injAmp a b · (Π₊ + injPhase u · Π₋)`, and the port is left in `|±⟩`. -/
 theorem inject_op (hP : P * P = 1) (hPy : OffWire n y P) (a b u : Bool) :
     (if xor a (xor b u) then P else 1) *
-      (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-        (projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a *
+      (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+        (projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a *
           wireOp n y (col 1 Complex.I))) =
     (injAmp a b • (eigP P + injPhase u • eigM P)) * wireOp n y (col 1 (if b then -1 else 1)) := by
   have hF : (if xor a (xor b u) then P else 1) =
@@ -434,8 +434,8 @@ def ecol (e : Bool) : Matrix (Fin 2) (Fin 2) ℂ := col (if e then 0 else 1) (if
 
 /-- `Z`, `X`, `Z` measurements on the column of `|+⟩` (unnormalised). -/
 theorem zxz_col (e s t : Bool) :
-    projHalf (FormalRV.BQCode.Pauli.Z).toMatrix e * (projHalf (FormalRV.BQCode.Pauli.X).toMatrix s *
-      (projHalf (FormalRV.BQCode.Pauli.Z).toMatrix t * col 1 1)) =
+    projHalf (FormalRV.PPM.Pauli.Z).toMatrix e * (projHalf (FormalRV.PPM.Pauli.X).toMatrix s *
+      (projHalf (FormalRV.PPM.Pauli.Z).toMatrix t * col 1 1)) =
     (if e = t then 1 / 2 else (if s then -1 else 1) / 2 : ℂ) • ecol e := by
   rw [pauliZ_eq, pauliX_eq]
   cases e <;> cases s <;> cases t <;> ext i j <;> fin_cases i <;> fin_cases j <;>
@@ -472,9 +472,9 @@ theorem projHalf_mul_wireOp (hP : A * A = 1) (hPx : OffWire n x A) (U : Matrix (
 /-- **The surgery block, expanded**: `M(Z_x)`, `M(B X_x)`, `M(A Z_x)` on `|+⟩_x`. -/
 theorem surgery_expand (hA : A * A = 1) (hB : B * B = 1) (hAx : OffWire n x A)
     (hBx : OffWire n x B) (a b e : Bool) :
-    projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-      (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-        (projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a * wireOp n x (col 1 1))) =
+    projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+      (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+        (projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a * wireOp n x (col 1 1))) =
     surgG (A := A) (B := B) a b e * wireOp n x (ecol e) := by
   rw [projHalf_wireOp, projHalf_mul_wireOp x hB hBx, projHalf_mul_wireOp x hA hAx]
   simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc,
@@ -629,17 +629,17 @@ the frames, then resetting the dead port, is `¼ · Q (reset ρ) Q†` with
 theorem inject_density (hP : P * P = 1) (hPy : OffWire n y P) (W : Fin 1 → Fin n) (hW : W 0 = y)
     (a b u : Bool) (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     reset0 n y (((if xor a (xor b u) then P else 1) *
-        (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-          projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a)) *
+        (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+          projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a)) *
         prepW n W (fun p ↦ ket .yState (bits.symm p)) ρ *
       ((if xor a (xor b u) then P else 1) *
-        (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-          projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a))ᴴ) =
+        (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+          projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a))ᴴ) =
     (1 / 4 : ℂ) • ((eigP P + injPhase u • eigM P) * reset0 n y ρ *
       (eigP P + injPhase u • eigM P)ᴴ) := by
   set K := (if xor a (xor b u) then P else 1) *
-    (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) b *
-      projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) a)
+    (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) b *
+      projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) a)
   set Q := eigP P + injPhase u • eigM P
   have hKC : K * wireOp n y (col 1 Complex.I) =
       injAmp a b • (Q * wireOp n y (col 1 (if b then -1 else 1))) := by
@@ -697,8 +697,8 @@ variable {n : Nat}
 noncomputable def injK (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (y : Fin n) (x z u : Bool) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   (if xor x (xor z u) then P else 1) *
-    (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-      projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) x)
+    (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) z *
+      projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) x)
 
 /-- One injection branch on a density: prepare the port `W`, then `injK`. -/
 noncomputable def injStep (P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) (y : Fin n)
@@ -734,21 +734,21 @@ per outcome and once more when `u`, conjugate by `injK`. -/
 theorem frames_injK {P : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} {y : Fin n} (hP : P * P = 1)
     (hPh : Pᴴ = P) (hPy : OffWire n y P) (x z u : Bool) (X : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     frameIf P u (frameIf P z (frameIf P x
-      (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-        (projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) x * X *
-          projHalf (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) x) *
-        projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) z))) =
+      (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) z *
+        (projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) x * X *
+          projHalf (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) x) *
+        projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) z))) =
       injK P y x z u * X * (injK P y x z u)ᴴ := by
-  have hZ : (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix := by
+  have hZ : (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [wireOp_conjTranspose]; congr 1; rw [pauliZ_eq]
     ext i j; fin_cases i <;> fin_cases j <;> simp
-  have hX : (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-      wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix := by
+  have hX : (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+      wireOp n y (FormalRV.PPM.Pauli.X).toMatrix := by
     rw [wireOp_conjTranspose]; congr 1; rw [pauliX_eq]
     ext i j; fin_cases i <;> fin_cases j <;> simp
-  have hPZ : (P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      P * wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix := by
+  have hPZ : (P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      P * wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [Matrix.conjTranspose_mul, hZ, hPh, hPy]
   have hPP : ∀ Y : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ, P * (P * Y) = Y := fun Y ↦ by
     rw [← Matrix.mul_assoc, hP, Matrix.one_mul]
@@ -959,26 +959,26 @@ section wires
 variable {n : Nat}
 
 theorem wireOp_pauliZ_sq (w : Fin n) :
-    wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix * wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix =
+    wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix * wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix =
       1 := by
   rw [wireOp_mul_same, pauliZ_eq,
     show (!![1, 0; 0, -1] * !![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℂ)
     = 1 by ext i j; fin_cases i <;> fin_cases j <;> simp, wireOp_one]
 
 theorem wireOp_pauliX_sq (w : Fin n) :
-    wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix * wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix =
+    wireOp n w (FormalRV.PPM.Pauli.X).toMatrix * wireOp n w (FormalRV.PPM.Pauli.X).toMatrix =
       1 := by
   rw [wireOp_mul_same, pauliX_eq, show (!![0, 1; 1, 0] * !![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) ℂ)
     = 1 by ext i j; fin_cases i <;> fin_cases j <;> simp, wireOp_one]
 
 theorem wireOp_pauliZ_herm (w : Fin n) :
-    (wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix := by
+    (wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix := by
   rw [wireOp_conjTranspose]; congr 1; rw [pauliZ_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 theorem wireOp_pauliX_herm (w : Fin n) :
-    (wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-      wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix := by
+    (wireOp n w (FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+      wireOp n w (FormalRV.PPM.Pauli.X).toMatrix := by
   rw [wireOp_conjTranspose]; congr 1; rw [pauliX_eq]; ext i j; fin_cases i <;> fin_cases j <;> simp
 
 theorem resets_smul (c : ℂ) :
@@ -1028,29 +1028,29 @@ theorem surgery_density (hA : A * A = 1) (hB : B * B = 1) (hAB : B * A = A * B)
     (hAx : OffWire n x A) (hBx : OffWire n x B) (W : Fin 1 → Fin n) (hW : W 0 = x)
     (a b e : Bool) (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     ((if b then A else 1) * ((if xor a e then B else 1) *
-        (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-          (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-            projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a)))) *
+        (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+          (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+            projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a)))) *
         prepW n W plusKet ρ *
       ((if b then A else 1) * ((if xor a e then B else 1) *
-        (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-          (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-            projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a))))ᴴ =
+        (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+          (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+            projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a))))ᴴ =
     (1 / 8 : ℂ) • ((eigP A + eigM A * B) *
       (wireOp n x (ecol e) * reset0 n x ρ * (wireOp n x (ecol e))ᴴ) *
       (eigP A + eigM A * B)ᴴ) := by
   set K := (if b then A else 1) * ((if xor a e then B else 1) *
-    (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-      (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-        projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a)))
+    (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+      (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+        projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a)))
   set κ : ℂ := if xor a e && b then -1 / 2 else 1 / 2
   have hKC : K * wireOp n x (col 1 1) = κ • ((eigP A + eigM A * B) * wireOp n x (ecol e)) := by
     have hexp := surgery_expand x hA hB hAx hBx a b e
     calc K * wireOp n x (col 1 1)
         = (if b then A else 1) * ((if xor a e then B else 1) *
-            (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-              (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-                (projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a *
+            (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+              (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+                (projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a *
                   wireOp n x (col 1 1))))) := by simp only [K, Matrix.mul_assoc]
       _ = (if b then A else 1) * ((if xor a e then B else 1) *
             (surgG (A := A) (B := B) a b e * wireOp n x (ecol e))) := by rw [hexp]
@@ -1202,9 +1202,9 @@ theorem injQ_wireOp (w : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) (u : Bool) :
 
 /-- **ppmc's `H`**: the same-sign quarters on `Z`, `X`, `Z` of one wire are `(1 + i)/2 · √2 H`. -/
 theorem injections_h (w : Fin n) :
-    injQ (wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix) false *
-        (injQ (wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix) false *
-          injQ (wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix) false) =
+    injQ (wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix) false *
+        (injQ (wireOp n w (FormalRV.PPM.Pauli.X).toMatrix) false *
+          injQ (wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix) false) =
       ((1 + Complex.I) / 2) • wireOp n w hMat := by
   rw [injQ_wireOp, injQ_wireOp, wireOp_mul_same, wireOp_mul_same, ← wireOp_smul]
   congr 1
@@ -1219,8 +1219,8 @@ theorem hMat_sq : hMat * hMat = (2 : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) :
     norm_num
 
 theorem hMat_X_hMat :
-    hMat * ((FormalRV.BQCode.Pauli.X).toMatrix * hMat) =
-      (2 : ℂ) • (FormalRV.BQCode.Pauli.Z).toMatrix := by
+    hMat * ((FormalRV.PPM.Pauli.X).toMatrix * hMat) =
+      (2 : ℂ) • (FormalRV.PPM.Pauli.Z).toMatrix := by
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;> simp [hMat, Matrix.mul_apply, Fin.sum_univ_two] <;>
     norm_num
@@ -1228,9 +1228,9 @@ theorem hMat_X_hMat :
 /-- **`H CX H` is `CZ`**: conjugating `Π₊(A) + Π₋(A) X_w` by `√2 H` on the target wire gives
 `2 (Π₊(A) + Π₋(A) Z_w)`, for `A` off that wire. -/
 theorem h_cx_h {A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} {w : Fin n} (hA : OffWire n w A) :
-    wireOp n w hMat * ((eigP A + eigM A * wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix) *
+    wireOp n w hMat * ((eigP A + eigM A * wireOp n w (FormalRV.PPM.Pauli.X).toMatrix) *
         wireOp n w hMat) =
-      (2 : ℂ) • (eigP A + eigM A * wireOp n w (FormalRV.BQCode.Pauli.Z).toMatrix) := by
+      (2 : ℂ) • (eigP A + eigM A * wireOp n w (FormalRV.PPM.Pauli.Z).toMatrix) := by
   have hP := offWire_eigP (y := w) hA
   have hM := offWire_eigM (y := w) hA
   rw [Matrix.add_mul, Matrix.mul_add, ← Matrix.mul_assoc (wireOp n w hMat) (eigP A), hP hMat,

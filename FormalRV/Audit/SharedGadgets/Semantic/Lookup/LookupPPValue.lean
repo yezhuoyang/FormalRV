@@ -18,22 +18,23 @@ them. `FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue` keeps the rows t
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.LookupPP
+namespace FormalRV.Audit.SharedGadgets.LookupPP
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Framework (update)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndoAll)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.Core (update)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (relInnerAct relUndoAct relUndoAll)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppUpto_zero)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
   (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
   bandMix_conjT)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang (GExpr ArrEnv VarEnv)
+open FormalRV.QParam.GateLang (GExpr ArrEnv VarEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 
 /-! ## §1.  Reading back an `actFold` of constant writes. -/
@@ -320,15 +321,15 @@ theorem FixesOn_foldl (P : Nat → Prop) (act : Nat → BasisFn → BasisFn) (m 
     FixesOn P (fun g => (List.range m).foldl (fun h i => act i h) g) := by
   intro g q hq
   show (List.range m).foldl (fun h i => act i h) g q = g q
-  rw [← FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl act m g]
+  rw [← FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl act m g]
   exact FixesOn_actFold P act m h g q hq
 
 /-! ### §6a.  `powerProduct` and the release touch nothing below `ppBase`. -/
 
 theorem FixesOn_ppPrefixAct (addrBase ppBase : Nat) :
     FixesOn (fun q => q < ppBase)
-      (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct addrBase ppBase) := by
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct
+      (FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct addrBase ppBase) := by
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct
   exact FixesOn_comp (F := fun g => update g ppBase (!g ppBase))
     (G := fun h => update h (ppBase + 1) (xor (h (ppBase + 1)) (h addrBase)))
     (FixesOn_write _ ppBase (fun g => !g ppBase) (by omega))
@@ -336,27 +337,27 @@ theorem FixesOn_ppPrefixAct (addrBase ppBase : Nat) :
 
 theorem FixesOn_ppOuterAct (addrBase ppBase t : Nat) :
     FixesOn (fun q => q < ppBase)
-      (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppOuterAct addrBase ppBase t) := by
+      (FormalRV.Audit.SharedGadgets.SemanticProof.ppOuterAct addrBase ppBase t) := by
   have hone : (1 : Nat) ≤ 2 ^ (1 + t) := Nat.one_le_two_pow
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppOuterAct
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppOuterAct
   refine FixesOn_comp (F := fun g => update g (ppBase + 2 ^ (1 + t))
       (xor (g (ppBase + 2 ^ (1 + t))) (g (addrBase + (1 + t)))))
     (G := fun h => (List.range (2 ^ (1 + t) - 1)).foldl
-      (fun g s => FormalRV.Audit.GidneyEkera2021.SemanticProof.ppInnerAct addrBase ppBase
+      (fun g s => FormalRV.Audit.SharedGadgets.SemanticProof.ppInnerAct addrBase ppBase
         (1 + t) s g) h)
     (FixesOn_write _ _ _ (by omega)) ?_
   refine FixesOn_foldl _ _ _ (fun s hs => ?_)
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppInnerAct
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppInnerAct
   exact FixesOn_write _ _ _ (by omega)
 
 theorem FixesOn_ppAct (a addrBase ppBase : Nat) :
     FixesOn (fun q => q < ppBase) (ppAct a addrBase ppBase) := by
   unfold ppAct
-  refine FixesOn_comp (F := FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct
+  refine FixesOn_comp (F := FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct
     addrBase ppBase)
-    (G := fun g => FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold addrBase ppBase (a - 1) g)
+    (G := fun g => FormalRV.Audit.SharedGadgets.SemanticProof.ppFold addrBase ppBase (a - 1) g)
     (FixesOn_ppPrefixAct addrBase ppBase) ?_
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppFold
   exact FixesOn_foldl _ _ _ (fun t _ => FixesOn_ppOuterAct addrBase ppBase t)
 
 theorem FixesOn_relInnerAct (ppBase k i : Nat) :
@@ -486,4 +487,4 @@ theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base 
   obtain ⟨i, hi, he⟩ := hw
   exact h i (List.mem_range.mp hi) he.symm
 
-end FormalRV.Audit.Gidney2025.LookupPP
+end FormalRV.Audit.SharedGadgets.LookupPP

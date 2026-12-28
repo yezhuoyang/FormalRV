@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareWriters
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 
 def Values (c : Ctx) (n cb dim : Nat) : Prop :=
   c.lookupVar "n" = (n : ℂ) ∧ c.lookupVar "cb" = (cb : ℂ) ∧ c.lookupVar "dim" = (dim : ℂ)

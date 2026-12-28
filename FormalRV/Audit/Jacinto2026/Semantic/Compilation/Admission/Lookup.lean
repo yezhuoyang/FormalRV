@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -74,7 +74,7 @@ theorem ok_unlookup : GadgetOK Q D ae "jcUnlookup" := by
   · obl
     all_goals (split_ifs at * <;> omega)
   · simp [paritySel, parBodyOK, srcL, srcI, parLeaf, leafFree, leafWires,
-      FormalRV.Symbolic.NExpr.freeVars, nexpr_eval, GPred.eval]
+      FormalRV.Core.Symbolic.NExpr.freeVars, nexpr_eval, GPred.eval]
     simp (disch := omega) only [jcCtl0_pos]
     simp only [ctlQ]
     obl

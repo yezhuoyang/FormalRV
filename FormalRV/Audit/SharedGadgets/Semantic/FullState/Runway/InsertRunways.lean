@@ -21,14 +21,14 @@ set_option autoImplicit false
 After `k` insertions the register holds the partial encoding `rwPartN … k` of its binary value,
 in uniform superposition over the `k` runway digits. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
 
 /-! ### The row -/
 
@@ -39,4 +39,4 @@ structure IrLk (cc : Ctx) (bits cm gSep reg add : Nat) : Prop where
   reg : cc.lookupVar "regBase" = (reg : ℂ)
   add : cc.lookupVar "addBase" = (add : ℂ)
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

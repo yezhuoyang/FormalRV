@@ -14,7 +14,7 @@ parts, and uses it to compute the action of `pad_u` on basis vectors:
 `f_to_vec_CNOT_proved` through the projector decomposition.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -459,4 +459,4 @@ theorem f_to_vec_CNOT_proved (n i j : Nat) (f : Nat → Bool)
       intro hkj; rw [hkj]
     rw [h_id]
 
-end FormalRV.Framework
+end FormalRV.Core

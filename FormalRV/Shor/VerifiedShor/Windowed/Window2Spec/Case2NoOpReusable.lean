@@ -14,8 +14,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Case-2 TT no-op via reusable helpers
 
@@ -48,24 +48,24 @@ theorem toyWindow2Case2Gate_state_eq_TT_noop
   -- Aux: state b0Idx, b1Idx values at the (false, true) intermediate Case3Input.
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx false true b0Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx false true b1Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   -- The X1-flipped state equals Case3Input acc ... false true.
   have h_state_X1 : update (toyWindow2Case3Input acc b0Idx b1Idx true true) b0Idx (!true)
                   = toyWindow2Case3Input acc b0Idx b1Idx false true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
     rfl
   -- Input b0Idx = true (for X1 read).
   have h_input_b0 : toyWindow2Case3Input acc b0Idx b1Idx true true b0Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   -- Peel the 5 layers of case-2 gate.
   unfold toyWindow2Case2Gate
   -- Convert layout-form mod-add to SQIR form (def-eq).
@@ -103,9 +103,9 @@ theorem toyWindow2Case2Gate_state_eq_TT_noop
   rw [h_state_b0]
   -- After X2: update Case3Input ... false true) b0Idx (!false) = Case3Input ... true true.
   unfold toyWindow2Case3Input
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-  rw [FormalRV.Framework.update_idem]
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+  rw [FormalRV.Core.update_idem]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
   rfl
 
 /-- **Case-2 no-op state_eq on (T, F) input** — Case 2 fires only on
@@ -129,24 +129,24 @@ theorem toyWindow2Case2Gate_state_eq_TF_noop
   -- Aux: state b0Idx, b1Idx values at the (false, false) intermediate Case3Input.
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx false false b0Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx false false b1Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   -- The X1-flipped state equals Case3Input acc ... false false.
   have h_state_X1 : update (toyWindow2Case3Input acc b0Idx b1Idx true false) b0Idx (!true)
                   = toyWindow2Case3Input acc b0Idx b1Idx false false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
     rfl
   -- Input b0Idx = true (for X1 read).
   have h_input_b0 : toyWindow2Case3Input acc b0Idx b1Idx true false b0Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   -- Peel the 5 layers of case-2 gate.
   unfold toyWindow2Case2Gate
   -- Convert layout-form mod-add to SQIR form (def-eq).
@@ -184,9 +184,9 @@ theorem toyWindow2Case2Gate_state_eq_TF_noop
   rw [h_state_b0]
   -- After X2: update Case3Input ... false false) b0Idx (!false) = Case3Input ... true false.
   unfold toyWindow2Case3Input
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-  rw [FormalRV.Framework.update_idem]
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+  rw [FormalRV.Core.update_idem]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
   rfl
 
 /-- **Case-2 no-op state_eq on (F, F) input** — Case 2 fires only on
@@ -210,24 +210,24 @@ theorem toyWindow2Case2Gate_state_eq_FF_noop
   -- Aux: state b0Idx, b1Idx values at the (true, false) intermediate Case3Input.
   have h_state_b0 : toyWindow2Case3Input acc b0Idx b1Idx true false b0Idx = true := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_state_b1 : toyWindow2Case3Input acc b0Idx b1Idx true false b1Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   -- The X1-flipped state equals Case3Input acc ... true false.
   have h_state_X1 : update (toyWindow2Case3Input acc b0Idx b1Idx false false) b0Idx (!false)
                   = toyWindow2Case3Input acc b0Idx b1Idx true false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
     rfl
   -- Input b0Idx = false (for X1 read).
   have h_input_b0 : toyWindow2Case3Input acc b0Idx b1Idx false false b0Idx = false := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   -- Peel the 5 layers of case-2 gate.
   unfold toyWindow2Case2Gate
   -- Convert layout-form mod-add to SQIR form (def-eq).
@@ -265,9 +265,9 @@ theorem toyWindow2Case2Gate_state_eq_FF_noop
   rw [h_state_b0]
   -- After X2: update Case3Input ... true false) b0Idx (!true) = Case3Input ... false false.
   unfold toyWindow2Case3Input
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
-  rw [FormalRV.Framework.update_idem]
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
+  rw [FormalRV.Core.update_idem]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ (Ne.symm h_b0_ne_b1)]
   rfl
 
 /-- **Case-2 unified state_eq** — for arbitrary `(b0, b1)`, dispatches

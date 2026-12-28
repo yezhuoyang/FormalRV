@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareConstAddPairs
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)

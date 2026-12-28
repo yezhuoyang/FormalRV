@@ -15,11 +15,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareRequirements
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
 
 qparmspec_def qftSpec from "FormalRV/Audit/Gidney2025/Gidney2025.prog"

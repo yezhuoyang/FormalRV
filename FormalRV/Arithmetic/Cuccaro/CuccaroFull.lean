@@ -18,8 +18,8 @@ writes the sum bit `c_i ⊕ b_i ⊕ a_i` at each target position, using the loca
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Reverse UMA chain & the full adder.
 

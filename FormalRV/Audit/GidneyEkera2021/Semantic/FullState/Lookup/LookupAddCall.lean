@@ -16,16 +16,17 @@ set_option autoImplicit false
 
 /-! ### `gLaRunwayAt`: requires, lowering, parsed call, row action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the requires, decoded: the layout, the entry bound and the packed table law -/
@@ -306,4 +307,4 @@ theorem la_rowAction (F dim w W bits g L ab anc pl ph rb ob ctrl tv cb : Nat) (T
 #verify_clean la_parsedCall
 #verify_clean la_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

@@ -18,9 +18,9 @@ set_option linter.unusedSectionVars false
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf cif_pair_channel cifKappa cifSem)
 open HoareQftMeasureState (Inst Geo lab dataW ctrlW kickT kickR cellAct kickAct kickTrips_le
   lab_rec kickWord)

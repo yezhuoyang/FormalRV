@@ -15,13 +15,13 @@ stays the explicit input of `SurgeryFaultTolerant`. It builds on the operator-su
 `SurgeryReadout`.
 -/
 
-namespace FormalRV.Framework.SurgeryCorrect
+namespace FormalRV.QEC.SurgeryCorrect
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMUpdate
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryReadout
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMUpdate
+open FormalRV.PPM.PPMOp
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryReadout
 
 /-! ## Signed X-row: a measured merged X-check carrying its ±1 outcome -/
 
@@ -1144,4 +1144,4 @@ example :
         [false, true]
       = signedZRow true [true, true, false] := by decide
 
-end FormalRV.Framework.SurgeryCorrect
+end FormalRV.QEC.SurgeryCorrect

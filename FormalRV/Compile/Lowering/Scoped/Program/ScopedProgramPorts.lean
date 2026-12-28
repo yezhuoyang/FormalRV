@@ -22,7 +22,7 @@ theorem loop (result : ScopedLoopLowering.Result cfg offset above depth serial c
     (accepted : ScopedLoopLowering.lower cfg scope offset above depth serial caller gadgets
       binder lo hi source = some result)
     (env : Environment) (ctx : Instrument.Context)
-    (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)

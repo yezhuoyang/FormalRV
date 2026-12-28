@@ -18,9 +18,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareProgram
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Audit.CainXu2026.ProgramProof

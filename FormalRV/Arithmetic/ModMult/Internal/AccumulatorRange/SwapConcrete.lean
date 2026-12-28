@@ -21,8 +21,8 @@ positions keep their value (`modmult_swap_acc_mult_aux_at_other`). The headline
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Per-position behavior of `modmult_swap_acc_mult_aux`. -/
 
 /-- **At a multiplier bit `i ≥ k`, swap output = input.** -/

@@ -113,7 +113,7 @@ def file (f : File) : Bool :=
   f.gadgets.all (fun g ↦ name g.gname && g.gformals.all formal && totals g.gtotals &&
     (program 0 [] g.gbody).isSome) && (program 0 [] f.body).isSome
 
-def sourceExpression (e : FormalRV.Shor.Program.GateLang.GExpr) : Bool :=
+def sourceExpression (e : FormalRV.QParam.GateLang.GExpr) : Bool :=
   (ArtifactSurface.sourceIndex e).any (fun i ↦ expressionNames i && ArtifactIndexParse.checkRaw i)
 
 def sourceProgram : FormalRV.QParamPPM.QParamPPMAST → Bool

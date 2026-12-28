@@ -38,8 +38,8 @@ def readoutLeaf (L : List IdxExpr) : VLeaf → VLeaf
   | .measure ops dst =>
       match ops with
       | [.port e kind] =>
-          if eligible kind && L.any (fun s ↦ decide (FormalRV.Symbolic.norm s =
-              FormalRV.Symbolic.norm e)) then .readout e kind dst
+          if eligible kind && L.any (fun s ↦ decide (FormalRV.Core.Symbolic.norm s =
+              FormalRV.Core.Symbolic.norm e)) then .readout e kind dst
           else .measure ops dst
       | _ => .measure ops dst
   | l => l

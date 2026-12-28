@@ -46,7 +46,7 @@ namespace FormalRV.Descent.LowerRotN
 
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.Resource
 open FormalRV.Descent.AngleDepth
 open Matrix

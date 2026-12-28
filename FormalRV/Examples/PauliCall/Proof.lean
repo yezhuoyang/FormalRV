@@ -31,12 +31,12 @@ namespace FormalRV.Examples.PauliCall
 --   it is imported rather than restated, and this `open` is what makes the citation work.
 open FormalRV.Examples.PauliCond (constLoad_row)
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
--- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+-- `c_eval` lives in `Core.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 qparmspec_defs callDefs from "FormalRV/Examples/PauliCall/PauliCall.prog"
@@ -59,7 +59,7 @@ theorem lc_ensures :
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "k"))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "w"))), none, []⟩ := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
 theorem loadConst_correct (F : Nat) (c : Ctx) (dim W K : Nat)
     (hWc : c.lookupVar "w" = (W : ℂ)) (hKc : c.lookupVar "k" = (K : ℂ))
@@ -89,7 +89,7 @@ theorem cp_ensures :
       = some ⟨.w (.ketE ((SExpr.var "v").xor (SExpr.var "cst"))
                         (Band.range Space.q (SExpr.lit 0) (SExpr.var "n"))), none, []⟩ := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
 theorem callProg_correct (F : Nat) (c : Ctx) (dim N CST : Nat)
     (hNc : c.lookupVar "n" = (N : ℂ)) (hCc : c.lookupVar "cst" = (CST : ℂ))

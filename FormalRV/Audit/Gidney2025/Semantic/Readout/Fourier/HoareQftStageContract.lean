@@ -25,10 +25,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareQftStageContract
 
 open scoped Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParam (elab_seq elab_H elab_measure)
@@ -182,7 +182,7 @@ theorem stage_lower (dim base k mb G : Nat) (env : VarEnv) (aenv : ArrEnv := [])
   obtain ⟨d, hfind, hparams, hbody⟩ := gQftStage_defines
   rw [show G + 3 = G + 2 + 1 from rfl,
     FormalRV.QParam.elab_call_idM gGadgets aenv (G + 2) env hfind _ rfl, hparams, hbody]
-  simp only [Circ.substE, FormalRV.Symbolic.NExpr.subst]
+  simp only [Circ.substE, FormalRV.Core.Symbolic.NExpr.subst]
   rw [show G + 2 = G + 1 + 1 from rfl, elab_seq, elab_H, elab_measure]
   simp [Circ.toBaseCom, nexpr_eval, stageCom, writeCell]
 

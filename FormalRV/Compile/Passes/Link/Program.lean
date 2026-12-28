@@ -19,12 +19,12 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.CczTeleport (rv)
 open FormalRV.QParamPPM.MeasureResetCore
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Descent.Passes
 open FormalRV.Compile

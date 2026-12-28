@@ -12,16 +12,17 @@ the wires outside the two data words (`multiplicationAction_off`, `modexp_fold_o
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExp
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedModExp
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf bandOf_append)
-open HoareLoadedArithmetic HoareLoadedComposition
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic
+  FormalRV.Audit.SharedGadgets.HoareLoadedComposition
 
 /-- The source alternates the roles of its two arithmetic registers. -/
 def activeBase (pb wb m : Nat) : Nat := pb + (m % 2) * (wb - pb)
@@ -83,4 +84,4 @@ theorem modexp_fold_off (we wm n pb wb eb count ts q mults : Nat)
 #verify_clean multiplicationAction_off
 #verify_clean modexp_fold_off
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedModExp
+end FormalRV.Audit.SharedGadgets.HoareLoadedModExp

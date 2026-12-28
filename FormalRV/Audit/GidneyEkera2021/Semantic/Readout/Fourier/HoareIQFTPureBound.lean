@@ -33,14 +33,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open HoareModExpError HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry
-open HoareIdealOutcome SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareModExpError
+  FormalRV.Audit.SharedGadgets.HoareArithmeticReference FormalRV.Audit.SharedGadgets.HoareCosetIQFT
+  FormalRV.Audit.SharedGadgets.HoareIQFTIsometry
+open FormalRV.Audit.SharedGadgets.HoareIdealOutcome FormalRV.Audit.SharedGadgets.SemanticProof
 
 private theorem selected_diagonal_real (dim base w : Nat) (ρ : DensityMat dim)
     (P : Nat → Prop) (hw : base + w ≤ dim) :
@@ -68,7 +70,7 @@ theorem pure_iqft_selected_ge_sixteenth
     (he : EW + mults * we ≤ ctrl) (hc : ctrl < dim)
     (htable : ∀ j < mults, ∀ pass < 2, ∀ k < count, ∀ a < ts,
       T (((2 * j + pass) * count + k) * ts + a) =
-        HoareModularTableValue.tableValueN bits N g gInv we wm bits bits (ℓ + m) mults
+        SharedGadgets.HoareModularTableValue.tableValueN bits N g gInv we wm bits bits (ℓ + m) mults
           j pass k a)
     (hwe : 0 < we) (hℓ : 0 < ℓ) (hmod : (ℓ + m) % we = 0)
     (hsize : mults * we = (ℓ + m) + ℓ)
@@ -122,7 +124,8 @@ theorem pure_iqft_selected_ge_sixteenth
       hpp hqq hpq hg hInv hwe hmod hsize (by omega) (by omega)
   have hU : U.conjTranspose * U = 1 :=
     giqftMat_isometry dim we EW mults (ℓ + m) hwe (by omega) hmod (by omega) (by omega) hfit
-  have herror := (pure_isometry_event_error dim event U hU actual ideal
+  have herror := (SharedGadgets.HoareIQFTPureBound.pure_isometry_event_error dim event U hU actual
+      ideal
     (((2 * mults * count : Nat) : ℝ) / (2 : ℝ) ^ cm) (by positivity) han hin hdist).trans
       (FormalRV.Shor.EkeraHastad.ArithmeticBudget.two_sqrt_error_le_sixteenth
         (2 * mults * count) cm hbudget)
@@ -174,7 +177,7 @@ theorem pure_iqft_selected_ge_sixteenth
         ((U * actual) * (U * actual).conjTranspose)).re else 0
   linarith
 
-#verify_clean pure_isometry_event_error
+#verify_clean SharedGadgets.HoareIQFTPureBound.pure_isometry_event_error
 #verify_clean pure_iqft_selected_ge_sixteenth
 
 end FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound

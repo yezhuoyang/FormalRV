@@ -12,15 +12,16 @@ The `define`s `bit`, `xorN`, `maj3`, `carryAt` and `majWord` read as values over
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.4 The `define` chains — `bit` and `xorN`
 
@@ -993,4 +994,4 @@ theorem majChainInv_row_is_satisfiable (F : Nat) (c : Ctx)
       (gateCom 3 (cuccaro_maj_chain_inv 1 0)) :=
   majChainInv_meets_its_spec F c 3 1 0 hnc hbc (by omega) _ (majChainInv_lower 3 1 0)
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

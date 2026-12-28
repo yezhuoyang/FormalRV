@@ -30,7 +30,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.Gidney2025.Compilation (g25SourceGadgets g25SourceProgram g25Artifact g25Row
   g25Row_defs g25Noise gadgets_are_the_compilation program_is_the_compilation)
 

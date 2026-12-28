@@ -35,7 +35,7 @@ set_option relaxedAutoImplicit false
 
 open Lean Elab
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Descent.Passes.SpecText
 
 namespace FormalRV.QParamSpecPPM.SourceRowSurface

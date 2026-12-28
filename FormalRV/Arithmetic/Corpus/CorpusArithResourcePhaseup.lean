@@ -37,16 +37,16 @@ file uses no `sorry`, `axiom` or `native_decide`.
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisRail
 
 namespace FormalRV.QParamSpec.CorpusArithResourcePhaseup
 
 open FormalRV.QParamSpec.CostSelfRec (cost_selfrec_binary_skip_fueled)
-open FormalRV.Shor.Program.GateLang.Cost (scale)
+open FormalRV.QParam.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 
 /-! ## §1 The file, as a parse -/

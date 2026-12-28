@@ -236,7 +236,7 @@ theorem cczArch_cycles_2048 :
 
 /-- **Wall clock on the one-CCZ column: 944 hours ≈ 39 days.**
 
-Vanilla Shor on GE2021's hardware constants and magic unit, under the `d`-rounds-per-merge clock.
+textbook Shor on GE2021's hardware constants and magic unit, under the `d`-rounds-per-merge clock.
 
 The clock is ours too.  GE2021 charges adder Toffolis one ~10 µs reaction each and reserves
 `d · cycle_time` for lookups only; it has no rounds-per-merge constant.  At `d = 27` our model

@@ -25,11 +25,11 @@ gives every string phase `+`, the sign of an X-type CSS check; outcome signs, ei
 and non-disturbance are left to `SurgeryCorrect`.
 -/
 
-namespace FormalRV.Framework.SurgeryReadout
+namespace FormalRV.QEC.SurgeryReadout
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMUpdate
-open FormalRV.Framework.LDPC
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMUpdate
+open FormalRV.QEC.LDPC
 
 /-! ## Lowering X-support bitvectors to Pauli strings -/
 
@@ -209,4 +209,4 @@ example : row_combination [true, true] [[true, false, true], [false, true, true]
 example : (selectedXProduct [true, true] [[true, false, true], [false, true, true]]).ops
     = (xRow [true, true, false]).ops := by decide
 
-end FormalRV.Framework.SurgeryReadout
+end FormalRV.QEC.SurgeryReadout

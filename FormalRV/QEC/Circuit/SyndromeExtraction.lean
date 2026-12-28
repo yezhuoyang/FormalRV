@@ -29,7 +29,7 @@ agreement is pinned on instances only (Steane here, the surface-3 gadget in `Ext
 
 namespace FormalRV.QEC.Circuit
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## Block builders -/
 
@@ -76,13 +76,13 @@ def _root_.FormalRV.QEC.CSSCode.extractionRound (c : FormalRV.QEC.CSSCode) : Rou
 /-- The extraction round of a surgery gadget's merged code — the per-round
     physical circuit of the lattice-surgery merge (data + surgery ancilla
     `0..merged_n−1`, one syndrome ancilla per merged check). -/
-def _root_.FormalRV.Framework.LDPC.SurgeryGadget.extractionRound
+def _root_.FormalRV.QEC.LDPC.SurgeryGadget.extractionRound
     (g : SurgeryGadget) : Round :=
   extractionBlocks g.merged_n g.merged_hx g.merged_hz
 
 /-- The full merge circuit: `tau_s` repetitions of the extraction round
     (syndrome ancillas are re-prepared each round — `prep` is a reset). -/
-def _root_.FormalRV.Framework.LDPC.SurgeryGadget.extractionCircuit
+def _root_.FormalRV.QEC.LDPC.SurgeryGadget.extractionCircuit
     (g : SurgeryGadget) : PhysCircuit :=
   (List.replicate g.tau_s (SurgeryGadget.extractionRound g)).flatMap Round.ops
 

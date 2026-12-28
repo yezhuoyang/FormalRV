@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.FrameDictionary
 
-open FormalRV.Framework FormalRV.PauliRotation
+open FormalRV.Core FormalRV.PauliRotation
 open FormalRV.Descent FormalRV.QParamSpecPPM.GateDictionary
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.GenericQuarterChannel
 open Matrix
 

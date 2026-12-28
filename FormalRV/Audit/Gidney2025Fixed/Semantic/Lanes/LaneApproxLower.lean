@@ -16,10 +16,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM elab_seq)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (SourceRow)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
 open FormalRV.Audit.Gidney2025

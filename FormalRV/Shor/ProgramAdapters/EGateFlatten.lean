@@ -19,7 +19,7 @@ mathematical import, and discharges no obligation.
 namespace FormalRV.Shor.ProgramAdapters.EGateFlatten
 
 open FormalRV.Shor.MeasUncompute (EGate)
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 
 set_option autoImplicit false

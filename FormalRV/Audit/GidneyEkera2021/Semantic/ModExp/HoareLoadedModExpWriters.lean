@@ -28,10 +28,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters
 
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters
 open scoped BigOperators
 open Matrix
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohGeneric

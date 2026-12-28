@@ -16,7 +16,7 @@ namespace FormalRV.Compile.ExecutionEncoding
 
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open TranslationValidation
 open AddressedPauliMatrix
 open SignedPauliMatrix

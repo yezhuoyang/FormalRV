@@ -21,7 +21,7 @@ namespace FormalRV.Compile.Passes.LayoutM
 
 open Matrix FormalRV.QParamQEC.Syntax FormalRV.Compile.AddressedPauliMatrix
 open FormalRV.Compile.SignedPauliMatrix FormalRV.Compile.CodeInterpretation
-open FormalRV.Compile.Passes.QecSemantics FormalRV.Framework.PauliSem
+open FormalRV.Compile.Passes.QecSemantics FormalRV.PPM.PauliSem
 
 /-- A Pauli string is supported in the wire set `W`: every non-identity position is in `W`. -/
 def supportedIn (W : Set Nat) (p : PauliString) : Prop := ∀ i, pauliAt p i ≠ .I → i ∈ W
@@ -211,7 +211,7 @@ namespace FormalRV.Compile.Passes.LayoutM
 
 open Matrix FormalRV.QParamQEC.Syntax FormalRV.Compile.AddressedPauliMatrix
 open FormalRV.Compile.SignedPauliMatrix FormalRV.Compile.CodeInterpretation
-open FormalRV.Compile.Passes.QecSemantics FormalRV.Framework.PauliSem
+open FormalRV.Compile.Passes.QecSemantics FormalRV.PPM.PauliSem
 
 /-- The wires a set of blocks occupies under a placement (blocks of a declared family only). -/
 def wiresOf (T : CodeTable) (place : Placement) (B : Set Address) : Set Nat :=

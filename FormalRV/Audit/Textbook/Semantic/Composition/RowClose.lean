@@ -54,7 +54,7 @@ open FormalRV.QParamSpec.BasisZeroAt
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.CorpusShorRow.WireA
+namespace FormalRV.Audit.Textbook.WireA
 
 /-! ## §0 The block this file closes, bound here
 
@@ -65,14 +65,14 @@ The `rfl` below proves that this `Req` is the one that
 qparmspec_def shShorReqRow from "FormalRV/Examples/Shor/Shor.prog" for "shor"
 
 theorem shShorReqRow_is_the_corpus_req :
-    shShorReqRow = FormalRV.QParamSpec.CorpusShor.shShorReq := rfl
+    shShorReqRow = FormalRV.Audit.Textbook.shShorReq := rfl
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (embed_toBaseCom)
-open FormalRV.QParamSpec.CorpusShorRow.SlEmbed
+open FormalRV.Audit.Textbook.SlEmbed
 open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.QParam (elabAt)
 open FormalRV.Arithmetic
@@ -261,24 +261,22 @@ theorem control?_gateCom_gateShift (dim m c : Nat) (hc : c < m) :
   | CCX a b t =>
       refine Com.control?_embedU_of_not_mem c (BaseUCom.CCX (m + a) (m + b) (m + t)) ?_
       intro hmem
-      rcases FormalRV.Framework.mem_support_CCX (m + a) (m + b) (m + t) c hmem with h | h | h <;>
+      rcases FormalRV.Core.mem_support_CCX (m + a) (m + b) (m + t) c hmem with h | h | h <;>
         omega
   | seq g h ihg ihh => exact Com.control?_useq c ihg ihh
 
 /-! # §3  The loop's body, pinned -/
 
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning (specTriple)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning (specTriple)
 open FormalRV.QParamSpec.BasisAncillaFreshness (KZ PZ kz_seq lower_seq_inv)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign)
-open FormalRV.QParamSpec.CorpusShorRow
-  (shModLoop shorEnv shProgC shProgTerm shProgC_eq ShorWorkClean shor_row_one_goal
-   kz_qftInv_call kz_measurePhase_call sh_rowC_at_the_smallest_legal_setting
-   sh_loop_lowers_at_the_smallest_legal_setting)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp
-open FormalRV.QParamSpec.CorpusShorRow.ControlLift
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel)
+open FormalRV.Audit.Textbook (shModLoop shorEnv shProgC shProgTerm shProgC_eq ShorWorkClean
+  shor_row_one_goal kz_qftInv_call kz_measurePhase_call sh_rowC_at_the_smallest_legal_setting
+  sh_loop_lowers_at_the_smallest_legal_setting)
+open FormalRV.Audit.Textbook.Modexp
+open FormalRV.Audit.Textbook.ControlLift
+open FormalRV.Audit.Textbook.WorkBand (OuterRelabel)
 
 /-- the `for 0 ≤ j < m` body of `shModLoop`, named. -/
 def shModCell : Circ :=
@@ -345,7 +343,7 @@ theorem elab_shModCell (m bits N aa ainv rec F k : Nat) :
   show Circ.ctrl (GExpr.lit k) (elabAt shGadgets [] (F + 27 + 1) (envJ m bits N aa ainv rec k)
       (Circ.embed (GExpr.var "m") _)) = _
   rw [FormalRV.QParam.elab_embed, envJ_m,
-      FormalRV.QParamSpec.CorpusShorRow.mcp_call_lits (envJ m bits N aa ainv rec k) F,
+      FormalRV.Audit.Textbook.mcp_call_lits (envJ m bits N aa ainv rec k) F,
       envJ_bits, envJ_cst, envJ_cstinv]
   rfl
 
@@ -432,8 +430,8 @@ theorem cell_outerRelabel (dim m bits N aa ainv k : Nat) (hk : k < m)
   exact h
 
 open Matrix in
-open FormalRV.QParamSpec.CorpusShorRow.Modexp
-  (loopCom mcpState modexpAcc shorLoop_carries_the_nparH_superposition) in
+open FormalRV.Audit.Textbook.Modexp (loopCom mcpState modexpAcc
+    shorLoop_carries_the_nparH_superposition) in
 /-- **The controlled-modexp loop, closed at the `.prog`'s own lowered cells.**
 
 `shorLoop_carries_the_nparH_superposition` is the generic rule (its cell hypothesis is an
@@ -464,9 +462,8 @@ theorem shorLoop_at_the_real_cells (dim m bits N aa ainv : Nat) (α : Nat → �
     hb1 hN hN2 hinv
 
 open Matrix in
-open FormalRV.QParamSpec.CorpusShorRow.Modexp
-  (loopCom mcpState modexpAcc bandOver_eq_mcpState) in
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (bandOver bandOver_eq_bandOverW) in
+open FormalRV.Audit.Textbook.Modexp (loopCom mcpState modexpAcc bandOver_eq_mcpState) in
+open FormalRV.Audit.Textbook.WorkBand (bandOver bandOver_eq_bandOverW) in
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over) in
 /-- **`nparH(m,0)` then the loop — the first two statements of `Shor.prog`, composed.**
 
@@ -497,7 +494,7 @@ theorem nparH_then_loop (dim m bits N aa ainv R : Nat)
   have hmcp : ∀ x, FormalRV.QParam.Ex1W.bandOverW (bandAssign m bits R) (fun i => 0 + i) m x
       = mcpState m bits x 1 := by
     intro x
-    rw [← bandOver_eq_bandOverW (bandAssign m bits R) 0 m x]
+    rw [← WorkBand.bandOver_eq_bandOverW (bandAssign m bits R) 0 m x]
     exact bandOver_eq_mcpState m bits R 1 x hR
   rw [c_eval_useq, hBandCom_makes_uniform_over dim 0 (bandAssign m bits R) m hfit hbg]
   simp only [hmcp]
@@ -509,23 +506,23 @@ theorem nparH_then_loop (dim m bits N aa ainv R : Nat)
     (fun _ => ((Real.sqrt 2 / 2 : ℂ)) ^ m) hb1 hdim hN hN2 hinv
 
 open Matrix in
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState bandOver_eq_mcpState) in
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (bandOver bandOver_eq_bandOverW) in
+open FormalRV.Audit.Textbook.Modexp (mcpState bandOver_eq_mcpState) in
+open FormalRV.Audit.Textbook.WorkBand (bandOver bandOver_eq_bandOverW) in
 open FormalRV.QParamSpec.QftInv
   (bketOver qftInvMat qftInvMat_acts_over ph revN_revN revN_lt) in
-open FormalRV.QParamSpec.CorpusShor (revN) in
+open FormalRV.QParamSpec (revN) in
 /-- the loop's output state, in the form the parametric IQFT theorem reads. -/
 theorem mcpState_is_a_bketOver (dim m bits R u v : Nat) (hR : R = revN bits u) :
     f_to_vec dim (mcpState m bits v u)
       = bketOver (FormalRV.QParam.Ex1.bandAssign m bits R) dim 0 m v := by
-  rw [bketOver, ← bandOver_eq_bandOverW (FormalRV.QParam.Ex1.bandAssign m bits R) 0 m v,
+  rw [bketOver, ← WorkBand.bandOver_eq_bandOverW (FormalRV.QParam.Ex1.bandAssign m bits R) 0 m v,
       bandOver_eq_mcpState m bits R u v hR]
 
 open Matrix in
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState) in
+open FormalRV.Audit.Textbook.Modexp (mcpState) in
 open FormalRV.QParamSpec.QftInv
   (bketOver qftInvMat qftInvMat_acts_over ph revN_revN revN_lt) in
-open FormalRV.QParamSpec.CorpusShor (revN) in
+open FormalRV.QParamSpec (revN) in
 /-- **`qftInv(m,0)` on one branch of the loop's output — at the real temporary state.**
 
 This is the step the standalone `qftInv` row could not take.  That row's `assumes` is
@@ -550,10 +547,10 @@ theorem qftInv_on_one_loop_branch (dim m bits R u x : Nat)
   rw [mcpState_is_a_bketOver dim m bits R u (revN m y) hR, revN_revN m x hx]
 
 open Matrix in
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState modexpAcc) in
+open FormalRV.Audit.Textbook.Modexp (mcpState modexpAcc) in
 open FormalRV.QParamSpec.QftInv
   (qftInvCom qftInvMat c_eval_qftInvCom ph revN_lt) in
-open FormalRV.QParamSpec.CorpusShor (revN) in
+open FormalRV.QParamSpec (revN) in
 /-- **`qftInv(m,0)` on the whole loop output.**  The state is entangled — control branch
     `x` is paired with `modexpAcc m N a m x` in the data band — so the layer is applied branch by
     branch by `c_eval` linearity, each branch carrying its own data band as the background.  That
@@ -586,7 +583,7 @@ theorem qftInv_on_the_loop_output (dim m bits N aa : Nat) (α : ℂ) (hfit : 0 +
           (modexpAcc m N aa m x) x rfl hfit hx]
   rw [c_eval_qftInvCom, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, hket]
 
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom) in
+open FormalRV.Audit.Textbook.Modexp (loopCom) in
 open FormalRV.Examples.Grover.Spec.Read (recLoop) in
 /-- one `mzInto` cell lowers to Grover's `FormalRV.QParamPPM.QuarterRotEncapsulation.mzIntoComC` —
 the same two-measurement term. -/
@@ -598,7 +595,7 @@ theorem mzInto_lowers_to_recCell (dim q r : Nat) (venv : VarEnv) :
   simp only [Circ.mzInto, Circ.toBaseCom, nexpr_eval, Nat.zero_add]
   rfl
 
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom) in
+open FormalRV.Audit.Textbook.Modexp (loopCom) in
 open FormalRV.Examples.Grover.Spec.Read (recLoop) in
 /-- …and the whole record loop is the generic left-associated chain, so
     `toBaseCom_unrollAsc_bounded` applies to it. -/
@@ -654,7 +651,7 @@ theorem measurePhase_call_lowers {dim : Nat} (env venv : VarEnv) (fu : Nat)
           (MapExpr.gen (GExpr.var "#i")))).toBaseCom [] dim venv 0
       = some (recLoop dim (cbE.eval env []) (nE.eval env [])) := by
   obtain ⟨d, hfind, hparams, hbody⟩ :=
-    FormalRV.QParamSpec.CorpusShorRow.measurePhase_defines
+    FormalRV.Audit.Textbook.measurePhase_defines
   show (elabAt shGadgets [] (fu + 5 + 1) env _).toBaseCom [] dim venv 0 = _
   rw [FormalRV.QParam.elab_call_idM shGadgets [] (fu + 5) env hfind
         [nE, bE, recE, cbE] MapExpr.idm_isId, hparams, hbody]
@@ -805,7 +802,7 @@ theorem shorWorkClean_proved (dim m bits N aa ainv rec R F : Nat) (C : BaseCom d
   obtain ⟨C2, C3, hC2, hC3, rfl⟩ := lower_seq_inv [] hCrest
   have hCn' : Cn = hBandCom dim 0 m :=
     Option.some.inj (hCn.symm.trans
-      (FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_call_lowers_at_shor dim (F + 20 + 8) m
+      (FormalRV.Audit.Textbook.NparHPin.nparH_call_lowers_at_shor dim (F + 20 + 8) m
         (shorEnv m bits N aa ainv rec) (shorEnv m bits N aa ainv rec) rfl))
   subst hCn'
   intro q hq1 hq2
@@ -920,4 +917,4 @@ theorem slEmbed_gateCom_fires_on_modMulMCP :
       = some (gateCom 19 (gateShift 4 (modmult_MCP_gate 1 1 0 0))) :=
   cell_body_lowers 19 4 1 1 0 0 0 [] []
 
-end FormalRV.QParamSpec.CorpusShorRow.WireA
+end FormalRV.Audit.Textbook.WireA

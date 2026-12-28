@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.FuelPin
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.Examples.Grover.Spec
 

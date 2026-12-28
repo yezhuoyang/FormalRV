@@ -22,9 +22,9 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.BoundContract
 
 open Lean Lean.Elab Lean.Elab.Command
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
 
 /-- Program selection is nameless and cannot accidentally select a gadget called `program`. -/
 inductive Selection where

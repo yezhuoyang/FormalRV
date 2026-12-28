@@ -23,6 +23,7 @@ set_option linter.unusedVariables false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
+open FormalRV.Core
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 open FormalRV.QParamSpec.BasisCascade

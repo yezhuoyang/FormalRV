@@ -18,8 +18,8 @@ obligations are discharged from the symbolic and decoded Cuccaro theorems of
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Bridge: `decodeReg` over the Cuccaro layout = the Cuccaro decoders. -/
 

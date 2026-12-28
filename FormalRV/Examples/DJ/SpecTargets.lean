@@ -30,7 +30,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.SpecTargets
 
-open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 -- `nparH` and `probe` are declared in the PRIMER's targets (the two artifacts carry those

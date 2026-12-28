@@ -14,7 +14,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliProductResources
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
 open FormalRV.PauliRotation (projHalf)

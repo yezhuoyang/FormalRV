@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.ScatterBandFramed
 
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandMatW bandOverW bandOverW_at bandOverW_off hBandComW
   c_eval_hBandComW bandMatW_on_band_zero sqrt2_half_pow)

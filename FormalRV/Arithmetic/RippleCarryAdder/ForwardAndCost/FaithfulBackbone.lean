@@ -18,10 +18,10 @@ reverse is the identity matrix. On cost, the forward cascade has T-count `7 * (n
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- T-count of the propagation cascade: `7n` (each bit contributes
     1 Toffoli). -/

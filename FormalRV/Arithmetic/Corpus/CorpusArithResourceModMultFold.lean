@@ -44,9 +44,8 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceModMultFold
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (popcN cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CorpusArithResourceModAdd (maG maGD)
@@ -167,7 +166,7 @@ theorem mmts_cost (F mv mbv : Nat) (A D : GExpr) (env : List (String × Nat))
         (by simp only [List.map_cons, List.map_nil, hA, hD]; rfl)
         (by omega) rfl
         ({ t := 0, toff := 0, cliff := 3, rot := 0, meas := 0 } : Cost) mbv
-        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+        (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst])
         (fun k => rfl)]
   simp [Nat.mul_comm]
 
@@ -195,10 +194,10 @@ theorem mmc_cost (F m Nv av mbv : Nat) (A B C D : GExpr) (env : List (String × 
         (fun k => by
           exact maCtrlModAddConst_cost F m Nv ((av * 2 ^ k) % Nv)
             (3 * (m + 1) + 5 + k) (3 * (m + 1) + 5 + mbv) _ _ _ _ _ (("k", 0 + k) :: env)
-            rfl rfl (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
-              (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
-            (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst]))]
-  simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
+            rfl rfl (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst])
+              (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst])
+            (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst]))]
+  simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst, Finset.sum_const, Finset.card_range]
 
 /-- ### §3c `maModMultInPlace` — three stages, `cost_seq` twice.
     Stage 3's multiplier is `(N − ainv) % N`, a different constant, so its fold is a second Σ. -/

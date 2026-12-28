@@ -27,8 +27,8 @@ set_option maxRecDepth 20000
 
 open FormalRV.QParam (elabAt)
 -- The namespace of `Circ`, `Cost`, `GExpr` and `ArrEnv` (`FormalRV/QParam/GateLang.lean`).
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
 
 namespace SpecPreflight
 
@@ -1059,7 +1059,7 @@ def gapLine (prim : Option String) (key : String) (rs : List PointRow) : String 
 
 /-! ## §8 Measuring a block -/
 
-open Exercise.Parser
+open QParamSpec.ProgParser
 
 /-- The circuit that a block describes: a gadget call or the body of a program. -/
 inductive Subject where
@@ -1261,7 +1261,7 @@ def load (path : String) (o : Opts) : IO (Except String Loaded) := do
   match parseChecked src with
   | .error e => return .error s!"parseChecked REFUSED — {e.take 200}"
   | .ok f =>
-    match FormalRV.QParamSpec.QParamSpec.Parser.parseSpecFile src with
+    match FormalRV.QParamSpec.Parser.parseSpecFile src with
     | .error e => return .error s!"parseSpecFile REFUSED — {e.take 200}"
     | .ok sf =>
         match buildTables sf.defenv o.table o.arrOvr f.arrays with

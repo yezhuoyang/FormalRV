@@ -12,13 +12,14 @@ set_option autoImplicit false
 
 /-! ### `unaryQROMSegCoh`: one level, composed -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section UQStep
@@ -173,4 +174,4 @@ theorem uq_step (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) (C1 C2 : Ba
 
 end UQStep
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

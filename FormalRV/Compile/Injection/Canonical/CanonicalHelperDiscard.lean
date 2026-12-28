@@ -15,7 +15,7 @@ discarding it leaves half of the discarded input.
 
 namespace FormalRV.Compile.CanonicalHelperDiscard
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk PreparationExecution ObservedPreparationExecution
 open scoped BigOperators Kronecker
 

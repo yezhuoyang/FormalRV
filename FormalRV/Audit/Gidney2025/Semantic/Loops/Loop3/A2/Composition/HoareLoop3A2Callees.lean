@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Callees
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open HoareLoop3A2Lowering (productC subtractC releaseC backC)
 open HoareLoop3A2Channel (releaseValues backValues)
@@ -111,8 +111,9 @@ theorem release (R : Nat) (c : Ctx) (v : String → Nat)
     (release_values c v hv)
   change Block HoarePowerProductRelease.releaseReq gDefsHere (R + 2)
     (releaseContext c v) (v "dim")
-    (PPRelease.ppReleaseCom (v "dim") (2 * v "w3") (v "addrBase") (v "ppBase")
-      (HoareLoop1Lowering.relBase (HoareLoop3A2Lowering.values v) 0) PPRelease.lamCZ) at hh
+    (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (2 * v "w3") (v "addrBase") (v "ppBase")
+      (HoareLoop1Lowering.relBase (HoareLoop3A2Lowering.values v) 0) SharedGadgets.PPRelease.lamCZ)
+        at hh
   rw [HoareLoop3A2Parameters.release_base] at hh
   exact hh
 

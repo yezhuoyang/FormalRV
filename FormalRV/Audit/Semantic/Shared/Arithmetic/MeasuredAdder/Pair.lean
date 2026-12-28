@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.MeasAdder
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_X_pair)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (embedU_CNOT_pair embedU_CCX_pair XCov_czCom XCov_writeCell
@@ -35,11 +35,10 @@ open FormalRV.QParamSpec.Basis
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA)
 open FormalRV.QParam.ExE (comAsc)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires recWires_succ recWires_append
-  recWires_length)
+open FormalRV.QParamSpec.Bridge (recWires recWires_succ recWires_append recWires_length)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (czCom_pair ind)
-open GEWordContract (relCell relCell_pair)
+open FormalRV.Audit.Shared.WordContract (relCell relCell_pair)
 
 /-! ## §1 The phases and the releases -/
 

@@ -36,11 +36,10 @@ is a fold; reading a value out of a band write (`foldl_setAt_eq`); and `flip` as
 
 namespace FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix FormalRV.Arithmetic
 
 /-! ## §1 The rule

@@ -18,8 +18,8 @@ argues its value correctness from `Lookup.unary_lookup_iteration_correct` and
 
 namespace FormalRV.Shor.WindowedLookupAdd
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.Arithmetic
 
 /-- Address-flip mask for table row `v` (babbush2018 unary iteration): X-flip every

@@ -21,18 +21,17 @@ with the same probability `1 − pr`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Vanilla.ErrorBudget
+namespace FormalRV.Audit.Textbook.ErrorBudget
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.Audit.Vanilla.Compilation (vaRow vaRow_defs vaArtifact row_facts ideal_run_success)
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.Compilation (vaRow vaRow_defs vaArtifact row_facts ideal_run_success)
 
 /-- A modulus below `2^k` with `2^m ≤ 2·N²` has at most `2·k` exponent qubits. -/
 theorem exponent_le_double {N m k : ℕ} (hN : N < 2 ^ k) (hm : 2 ^ m ≤ 2 * N ^ 2) : m ≤ 2 * k := by
@@ -104,4 +103,4 @@ theorem expected_shots_of_the_stage
 #verify_clean exponent_le_4096
 #verify_clean expected_shots_of_the_stage
 
-end FormalRV.Audit.Vanilla.ErrorBudget
+end FormalRV.Audit.Textbook.ErrorBudget

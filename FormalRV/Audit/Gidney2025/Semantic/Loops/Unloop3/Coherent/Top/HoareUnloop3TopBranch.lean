@@ -16,12 +16,13 @@ set_option linter.unusedSectionVars false
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_at cascActS_off)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct ppAct_bands relAct)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppAct_off relAct_off ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off ppUpto)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ReadoutGraphSupport (evalLin pair_of_two_family)
@@ -101,7 +102,7 @@ theorem pl_bands (v : String → Nat) (h : PLay v) (u : Nat → Bool)
     rw [ppAct_off (v "w3") (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
       h.w_pos hsH _ (v "ppBase" + j) (by rintro ⟨t, ht, he⟩; omega)]
     rw [(ppAct_bands _ _ _ _ h.w_pos hsL u lo addrL).1 j hj]
-    exact GidneyEkera2021.SemanticProof.ppUpto_congr _ _ _ _ (fun k hk ↦ by
+    exact SharedGadgets.SemanticProof.ppUpto_congr _ _ _ _ (fun k hk ↦ by
       rw [Nat.testBit_mod_two_pow, decide_eq_true hk, Bool.true_and])
   · intro j hj
     unfold HoareUnloop3StepCells.productsLabel

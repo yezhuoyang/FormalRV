@@ -18,16 +18,19 @@ set_option autoImplicit false
 
 /-! ## `gMultiplicationRwLoaded` with runways: requires, parsed call, row action -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 
@@ -382,6 +385,6 @@ theorem rm_rowAction (F dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize c
     (fun g' _ z ↦ rmHI_value (F + 3 * ((bits + g - 1) / g - 1) + 10) _ (hx g' z))
     hreq hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rm_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rm_parsedCall

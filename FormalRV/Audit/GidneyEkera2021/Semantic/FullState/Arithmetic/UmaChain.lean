@@ -17,22 +17,24 @@ The reverse chain's row starts where `relocMajChain`'s row ends (`majChainWord`)
 sum word `addWord`. Each trip's command comes from `uma_parsedCall` alone; the ripple below is
 about the spec map `umaSpec` and the arithmetic carry `carryB`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq)
+open FormalRV.Audit.SharedGadgets.SharedArithLeaves (MCtx)
+open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MGeom mReq)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (umaSpec umaA ctxOf3 ctxOf3_ctx
   umaCell_geom)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open FormalRV.Audit.CainXu2026.RelocWords (middleN carryB adder_carry_eq_carryB)
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.SharedGadgets.RelocWords (middleN carryB adder_carry_eq_carryB)
 open FormalRV.QParamSpec.BasisCarryTree (testBit_add_eq_carry_xor carryAtB_eq_adder_carry)
-open FormalRV.Framework.Boolean (majority)
-open GEWordContract
+open FormalRV.Core.Boolean (majority)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newUmaChain from
@@ -150,7 +152,7 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
   rw [hA, hB, hC, hmaj]
   by_cases qc : q = addBase + (n - 1 - k)
   · subst qc
-    rw [FormalRV.Framework.update_eq, (uma_bool _ _ _).1]
+    rw [FormalRV.Core.update_eq, (uma_bool _ _ _).1]
     unfold umaInv
     rw [ite_eq_right (show ¬(addBase + (n - 1 - k) = addBase + n) by omega),
       ite_eq_right (show ¬(accBase ≤ addBase + (n - 1 - k) ∧ addBase + (n - 1 - k) < accBase + n)
@@ -159,20 +161,20 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
         by omega),
       ite_eq_left (show n - (k + 1) ≤ addBase + (n - 1 - k) - addBase by omega),
       Nat.add_sub_cancel_left]
-  rw [FormalRV.Framework.update_neq _ _ _ _ qc]
+  rw [FormalRV.Core.update_neq _ _ _ _ qc]
   by_cases qb : q = accBase + (n - 1 - k)
   · subst qb
-    rw [FormalRV.Framework.update_eq, (uma_bool _ _ _).2.2, ← sum_bit]
+    rw [FormalRV.Core.update_eq, (uma_bool _ _ _).2.2, ← sum_bit]
     unfold umaInv
     rw [ite_eq_right (show ¬(accBase + (n - 1 - k) = addBase + n) by omega),
       ite_eq_left (show accBase ≤ accBase + (n - 1 - k) ∧ accBase + (n - 1 - k) <
       accBase + n by omega),
       ite_eq_left (show n - (k + 1) ≤ accBase + (n - 1 - k) - accBase by omega),
       Nat.add_sub_cancel_left]
-  rw [FormalRV.Framework.update_neq _ _ _ _ qb]
+  rw [FormalRV.Core.update_neq _ _ _ _ qb]
   by_cases qa : q = umaA n addBase k
   · subst qa
-    rw [FormalRV.Framework.update_eq, (uma_bool _ _ _).2.1]
+    rw [FormalRV.Core.update_eq, (uma_bool _ _ _).2.1]
     by_cases h0 : n - 1 - k = 0
     · rw [umaA_last h0, h0, carryB_zero]
       unfold umaInv
@@ -187,7 +189,7 @@ theorem umaInv_step {n accBase addBase x y k : Nat} (f : BasisFn) (hsep : accBas
         ite_eq_right (show ¬(n - (k + 1) ≤ addBase + (n - 1 - k - 1) - addBase) by omega),
         ite_eq_left (show addBase + (n - 1 - k - 1) - addBase + 1 = n - (k + 1) by omega)]
       congr 1; omega
-  rw [FormalRV.Framework.update_neq _ _ _ _ qa]
+  rw [FormalRV.Core.update_neq _ _ _ _ qa]
   have qa' : q ≠ (if n - 1 - k = 0 then addBase + n else addBase + (n - 1 - k - 1)) := qa
   unfold umaInv
   split_ifs at qa' ⊢ <;> first | rfl | (exfalso; omega)
@@ -288,9 +290,9 @@ theorem umaN_lt {dim a b cin w : Nat} (G : MGeom dim a b cin) (hw : w < 2 ^ dim)
   intro q hq
   rw [← uma_bits w a b cin G.ab G.ac G.bc q, umaSpec]
   have := G.ha; have := G.hb; have := G.hc
-  rw [FormalRV.Framework.update_neq _ _ _ _ (by omega),
-    FormalRV.Framework.update_neq _ _ _ _ (by omega),
-    FormalRV.Framework.update_neq _ _ _ _ (by omega)]
+  rw [FormalRV.Core.update_neq _ _ _ _ (by omega),
+    FormalRV.Core.update_neq _ _ _ _ (by omega),
+    FormalRV.Core.update_neq _ _ _ _ (by omega)]
   exact Nat.testBit_lt_two_pow (hw.trans_le (Nat.pow_le_pow_right (by decide) hq))
 
 /-! ### The parent's own loop, lowered to opaque calls -/
@@ -416,4 +418,4 @@ theorem uchain_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
 #verify_clean uchain_bits
 #verify_clean uchain_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

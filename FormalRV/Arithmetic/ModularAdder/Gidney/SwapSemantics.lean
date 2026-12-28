@@ -18,8 +18,8 @@ swap `reverse_register_swap` (`reverse_register_swap_wellTyped`, `reverse_regist
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ### SWAP semantics on `mult_input_F`. -/
 

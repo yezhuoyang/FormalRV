@@ -15,9 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
+open FormalRV.Audit.SharedGadgets
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open ResourceProof (gDefs)
@@ -170,8 +171,8 @@ theorem post_of_inv (Q : Inst) (G : Geo Q) (F : Nat) (cc : Ctx) (hQV : QV Q cc) 
     change satisfiesKetStab gDefs (F + 2) cc Q.dim outKet _
     unfold satisfiesKetStab
     dsimp only
-    rw [GEWordContract.forgetRest_perm _ (rest_perm Q G F cc hQV),
-      GEWordContract.forgetRest_perm _ (rest_perm Q G F cc hQV),
+    rw [FormalRV.Audit.SharedGadgets.WordContract.forgetRest_perm _ (rest_perm Q G F cc hQV),
+      FormalRV.Audit.SharedGadgets.WordContract.forgetRest_perm _ (rest_perm Q G F cc hQV),
       I.br r (by rw [Wr_length]; exact hrw), vec_out Q G F cc hQV r hrw hrv,
       FormalRV.QParamSpec.BasisTransport.superOf_eq_ket]
 

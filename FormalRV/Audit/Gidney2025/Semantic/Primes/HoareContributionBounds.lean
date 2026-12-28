@@ -14,8 +14,8 @@ contribution is a residue of `Mtrunc(modN, shT)`. The proof consumes the parsed 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareContributionBounds
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.DefCongr
 open ResourceProof (gDefs)
 
 /-- A value is a natural number at most `k - 1` (natural subtraction: `0` when `k = 0`). -/

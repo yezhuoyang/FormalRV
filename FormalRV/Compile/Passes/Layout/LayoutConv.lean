@@ -30,7 +30,7 @@ namespace FormalRV.Compile.Passes.Conv
 
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (NExpr Poly norm)
+open FormalRV.Core.Symbolic (NExpr Poly norm)
 open FormalRV.Compile.Passes.QecSemantics
 
 /-! ## §1. Canonical statements -/
@@ -51,8 +51,8 @@ def unIf : IdxExpr → IdxExpr
   | .recBand lo hi st => .recBand (unIf lo) (unIf hi) (unIf st)
   | e => e
 
-theorem unIf_eval {E : Type} [FormalRV.Symbolic.ScalarEnv E] (σ : E)
-    (aenv : FormalRV.Symbolic.ArrEnv) : ∀ e : IdxExpr, (unIf e).eval σ aenv = e.eval σ aenv
+theorem unIf_eval {E : Type} [FormalRV.Core.Symbolic.ScalarEnv E] (σ : E)
+    (aenv : FormalRV.Core.Symbolic.ArrEnv) : ∀ e : IdxExpr, (unIf e).eval σ aenv = e.eval σ aenv
   | .var _ | .lit _ => rfl
   | .add a b | .sub a b | .mul a b | .div a b | .pow a b | .mod a b => by
       simp only [unIf, NExpr.eval, unIf_eval σ aenv a, unIf_eval σ aenv b]
@@ -86,8 +86,8 @@ def foldStep : IdxExpr → IdxExpr
   | .mul y (.lit 1) => y
   | e => e
 
-theorem foldStep_eval {E : Type} [FormalRV.Symbolic.ScalarEnv E] (σ : E)
-    (aenv : FormalRV.Symbolic.ArrEnv) (e : IdxExpr) : (foldStep e).eval σ aenv = e.eval σ aenv := by
+theorem foldStep_eval {E : Type} [FormalRV.Core.Symbolic.ScalarEnv E] (σ : E)
+    (aenv : Core.Symbolic.ArrEnv) (e : IdxExpr) : (foldStep e).eval σ aenv = e.eval σ aenv := by
   unfold foldStep
   split <;> simp only [NExpr.eval, Nat.sub_zero, Nat.zero_sub, Nat.zero_mul, Nat.mul_zero,
     Nat.one_mul, Nat.mul_one]
@@ -107,8 +107,8 @@ def rfold : IdxExpr → IdxExpr
   | .recBand lo hi st => .recBand (rfold lo) (rfold hi) (rfold st)
   | e => e
 
-theorem rfold_eval {E : Type} [FormalRV.Symbolic.ScalarEnv E] (σ : E)
-    (aenv : FormalRV.Symbolic.ArrEnv) : ∀ e : IdxExpr, (rfold e).eval σ aenv = e.eval σ aenv
+theorem rfold_eval {E : Type} [FormalRV.Core.Symbolic.ScalarEnv E] (σ : E)
+    (aenv : FormalRV.Core.Symbolic.ArrEnv) : ∀ e : IdxExpr, (rfold e).eval σ aenv = e.eval σ aenv
   | .var _ | .lit _ => rfl
   | .add a b | .div a b | .pow a b | .mod a b => by
       simp only [rfold, NExpr.eval, rfold_eval σ aenv a, rfold_eval σ aenv b]
@@ -126,9 +126,9 @@ theorem rfold_eval {E : Type} [FormalRV.Symbolic.ScalarEnv E] (σ : E)
 /-- The canonical spelling of an index expression. -/
 def ce (e : IdxExpr) : IdxExpr := Poly.toExpr (norm (rfold (unIf e)))
 
-theorem ce_eval {E : Type} [FormalRV.Symbolic.ScalarEnv E] (σ : E)
-    (aenv : FormalRV.Symbolic.ArrEnv) (e : IdxExpr) : (ce e).eval σ aenv = e.eval σ aenv :=
-  (FormalRV.Symbolic.canon_eval (rfold (unIf e)) σ aenv).trans
+theorem ce_eval {E : Type} [FormalRV.Core.Symbolic.ScalarEnv E] (σ : E)
+    (aenv : FormalRV.Core.Symbolic.ArrEnv) (e : IdxExpr) : (ce e).eval σ aenv = e.eval σ aenv :=
+  (FormalRV.Core.Symbolic.canon_eval (rfold (unIf e)) σ aenv).trans
     ((rfold_eval σ aenv _).trans (unIf_eval σ aenv e))
 
 theorem eval_ce (env : Env) (e : IdxExpr) : env.eval (ce e) = env.eval e :=

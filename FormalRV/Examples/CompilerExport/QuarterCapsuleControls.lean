@@ -5,7 +5,7 @@ import FormalRV.Examples.CompilerExport.FullInjectionCertificate
 canonical instrument theorem, on arbitrary six-wire inputs and external record stores. -/
 namespace FormalRV.CompilerExportTests.QuarterCapsuleControls
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.Core Instrument
 open FormalRV.QParamSpecPPM.Junk
 
 def destination (negative : Bool) : Nat := if negative then 2 else 1

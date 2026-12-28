@@ -21,17 +21,19 @@ that read no program: `pure_isometry_event_error`. CainXu2026 and GidneyEkera202
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound
+namespace FormalRV.Audit.SharedGadgets.HoareIQFTPureBound
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPureEventDistance
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open HoareModExpError HoareArithmeticReference HoareCosetIQFT HoareIQFTIsometry
-open HoareIdealOutcome SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareModExpError
+  FormalRV.Audit.SharedGadgets.HoareArithmeticReference FormalRV.Audit.SharedGadgets.HoareCosetIQFT
+  FormalRV.Audit.SharedGadgets.HoareIQFTIsometry
+open FormalRV.Audit.SharedGadgets.HoareIdealOutcome FormalRV.Audit.SharedGadgets.SemanticProof
 
 /-- The diagonal of a pure projector is the Born weight of the vector entry. -/
 private theorem pure_diagonal_re {n : Nat} (ψ : Matrix (Fin n) (Fin 1) ℂ) (i : Fin n) :
@@ -62,4 +64,4 @@ theorem pure_isometry_event_error (dim : Nat) (event : Finset (Fin (2 ^ dim)))
     (by rw [heq]; exact hd)
   simpa only [pure_diagonal_re] using he
 
-end FormalRV.Audit.GidneyEkera2021.HoareIQFTPureBound
+end FormalRV.Audit.SharedGadgets.HoareIQFTPureBound

@@ -12,11 +12,11 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.Compile.Passes.Fusion FormalRV.QParamPPM.CczTeleport
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 
 variable {n : Nat}
 

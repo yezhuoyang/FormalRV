@@ -15,7 +15,7 @@ Signed dependency checking uses full signed Pauli multiplication, including Y ph
 namespace FormalRV.Compile.CodeRankCertificate
 
 open FormalRV.QParamQEC.Syntax
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open CodeInterpretation
 open scoped BigOperators
 

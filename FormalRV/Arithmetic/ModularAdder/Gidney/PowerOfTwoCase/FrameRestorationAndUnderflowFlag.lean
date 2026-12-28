@@ -15,8 +15,8 @@ of `Gidney.PowerOfTwoCase`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ### Frame / restoration / WellTyped deliverables
 

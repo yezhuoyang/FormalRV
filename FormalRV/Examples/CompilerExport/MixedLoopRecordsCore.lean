@@ -208,7 +208,7 @@ theorem body_row (n i : Nat) :
     ite_true, List.append_nil, List.map_cons, List.map_nil]
   simp [RecordLedger.shifted, SymbolicLoopRecords.pairs, RecordFamilies.Family.context,
     RecordFamilies.Family.entry, family_shape, Environment.eval, environment, nexpr_eval,
-    ResourcePitch.band, Symbolic.Env.update, Nat.add_assoc]
+    ResourcePitch.band, Core.Symbolic.Env.update, Nat.add_assoc]
 
 theorem loop_record_ceiling (n : Nat) (caller : ExecutionSimulation.Records)
     (bounded : ∀ pair ∈ caller.used, pair.2 ≤ 4) :

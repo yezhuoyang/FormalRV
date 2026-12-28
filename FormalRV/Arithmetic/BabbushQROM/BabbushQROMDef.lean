@@ -33,8 +33,8 @@ either the reverse gate (another `2^nAddr - 1` Toffoli) or a measurement-based u
 
 namespace FormalRV.Arithmetic.BabbushQROM
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Contiguous ancilla indexing
 

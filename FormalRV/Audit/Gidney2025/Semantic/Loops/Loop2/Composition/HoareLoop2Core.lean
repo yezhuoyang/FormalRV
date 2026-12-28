@@ -13,10 +13,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop2
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisMxLCFold
 open FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.QParamSpec.BasisRail (pureOf)

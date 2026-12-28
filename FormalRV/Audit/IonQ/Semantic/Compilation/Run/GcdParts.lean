@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)

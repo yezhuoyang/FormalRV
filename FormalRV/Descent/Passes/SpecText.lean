@@ -48,8 +48,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Lean Elab
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Parser
 open FormalRV.QParamSpecPPM
 
 namespace FormalRV.Descent.Passes.SpecText
@@ -129,7 +129,7 @@ def relax (E : SExpr) (o : Outcomes) : Option Outcomes :=
   if noNeB o then some (renest (widen E o)) else none
 
 section Renest
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParamSpec.Meaning
 
 theorem holds_nestRight (de : DefEnv) (fuel : Nat) (c : Ctx) {dim : Nat} (ρ : DensityMat dim) :
     ∀ os : List Outcomes,

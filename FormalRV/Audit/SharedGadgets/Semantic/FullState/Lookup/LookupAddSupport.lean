@@ -19,13 +19,13 @@ set_option autoImplicit false
 The runway add's row as a pair action, the unlookup's `requires` from its geometry and table law,
 and frames for the maps that run while the lookup's records wait to be forgotten. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (holds_defEnv_congr)
-open GEWordContract
+open FormalRV.QParamSpec.DefCongr (holds_defEnv_congr)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section LASupport
@@ -89,4 +89,4 @@ theorem gapRest_split2 {dim a b c : Nat} (hab : a ≤ b) (hbc : b ≤ c) (hc : c
 
 end LASupport
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

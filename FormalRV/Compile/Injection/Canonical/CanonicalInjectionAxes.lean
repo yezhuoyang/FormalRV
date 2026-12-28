@@ -14,7 +14,7 @@ matrix `localAxis`, and `product` identifies the canonical source product with t
 
 namespace FormalRV.Compile.CanonicalInjectionAxes
 
-open FormalRV.Framework FormalRV.PauliRotation FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.PauliRotation FormalRV.PPM.Prog
 open scoped Kronecker
 
 noncomputable def localAxis : PKind → Matrix (Fin 2) (Fin 2) ℂ
@@ -24,7 +24,7 @@ noncomputable def localAxis : PKind → Matrix (Fin 2) (Fin 2) ℂ
 
 theorem one_wire (kind : PKind) : axisMat 1 [⟨0, kind⟩] = localAxis kind := by
   cases kind <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [axisMat, opsMat, kindFn_single, pkindToBQ, FormalRV.BQCode.Pauli.toMatrix,
+    norm_num [axisMat, opsMat, kindFn_single, pkindToBQ, FormalRV.PPM.Pauli.toMatrix,
       localAxis, σx, σy, σz, Matrix.reindex_apply, Matrix.kroneckerMap_apply,
       finProdFinEquiv, Fin.divNat, Fin.modNat]
 

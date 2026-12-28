@@ -14,10 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
 /-- This adapter admits exact assertions only; `specTriple` ignores error fields. -/

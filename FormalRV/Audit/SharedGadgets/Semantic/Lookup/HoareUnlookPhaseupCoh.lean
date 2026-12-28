@@ -14,16 +14,16 @@ grid's basis-vector sign determines its action on arbitrary pairs.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
+namespace FormalRV.Audit.SharedGadgets.HoareUnlookPhaseupCoh
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.QParamSpec.BasisCZ
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.ListDriver
@@ -50,4 +50,4 @@ theorem masked_phase_pair (dim : Nat) (msk : Nat → Nat → Bool) (pl ph nL nH 
 
 #verify_clean masked_phase_pair
 
-end FormalRV.Audit.GidneyEkera2021.HoareUnlookPhaseupCoh
+end FormalRV.Audit.SharedGadgets.HoareUnlookPhaseupCoh

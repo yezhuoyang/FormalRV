@@ -8,13 +8,13 @@ import FormalRV.Verifier.ProofGate
 This module proves, once and in the namespace of `FormalRV/QParam/GateLang.lean`, that a zero
 `gateShift` is the identity on gates (`gateShift_zero`) and a nonzero one is not
 (`gateShift_succ_ne`). It also re-exports the variable-lookup lemmas `eval_var_cons_ne` and
-`eval_var_cons_self` from `FormalRV.Symbolic.NExpr`. Consumers in `QParam/`, `Examples/` and
+`eval_var_cons_self` from `FormalRV.Core.Symbolic.NExpr`. Consumers in `QParam/`, `Examples/` and
 `Shor/ProgramAdapters/` import them from here.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- **A zero shift is the identity on gates.**  `gateShift` adds its offset on the left of every
 wire index, so this is `Nat.zero_add` at each leaf and the IH at `seq`. -/
@@ -28,14 +28,14 @@ theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
 
 -- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
 -- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`)
-export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
+export FormalRV.Core.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-- And a nonzero shift is not the identity, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
 
 /-! ## The CI gates for the shared lemmas. -/
 
-#verify_clean FormalRV.Shor.Program.GateLang.gateShift_zero
-#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_ne
+#verify_clean FormalRV.QParam.GateLang.gateShift_zero
+#verify_clean FormalRV.Core.Symbolic.NExpr.eval_var_cons_ne
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

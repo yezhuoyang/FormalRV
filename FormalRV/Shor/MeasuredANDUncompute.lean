@@ -33,9 +33,9 @@ structural (non-semantic) form of the pattern is `FormalRV/PPM/Magic/GidneyAND.l
 
 namespace FormalRV.Shor.MeasuredANDUncompute
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
 open Matrix
 
 noncomputable section

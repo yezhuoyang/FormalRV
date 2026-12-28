@@ -17,7 +17,7 @@ namespace FormalRV.Compile.SourceExecution
 
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- A verification execution tree, with source contexts attached before any leaf is run. -/
 inductive Action where

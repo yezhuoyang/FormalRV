@@ -18,8 +18,8 @@ set_option maxRecDepth 2048
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)
-open FormalRV.QParamSpec.QParamSpec ResourceUsage
+open FormalRV.QParam.GateLang (GExpr VarEnv ArrEnv)
+open FormalRV.QParamSpec ResourceUsage
 
 /-- Count expressions read loop bounds, with each body checked in its shadowed context.
 Operand indices and guard values do not affect reserved counts. Prefix-sum emission evaluates

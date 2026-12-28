@@ -58,8 +58,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExH (circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)
@@ -441,7 +441,7 @@ theorem measAdder_peval_costN (env : VarEnv) (hn : 2 ≤ nOf env) :
       = some { t := 7 * nOf env, toff := nOf env, cliff := 14 * nOf env - 6, rot := 0,
                meas := nOf env } := by
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 := ⟨nOf env - 2, by omega⟩
-  rw [FormalRV.Shor.Program.GateLang.costSymN_sound [] (Circ.pevalAt genv [] [] rFuel measAdder)
+  rw [FormalRV.QParam.GateLang.costSymN_sound [] (Circ.pevalAt genv [] [] rFuel measAdder)
     0 _ env measAdder_costSym_eq]
   have eN : GExpr.eval env [] (GExpr.var "n") = nOf env := rfl
   have eN1 : GExpr.eval env [] (GExpr.sub (GExpr.var "n") (GExpr.lit 1)) = nOf env - 1 := rfl
@@ -489,7 +489,7 @@ theorem measAdder_R_holds :
       Circ.costSym (Circ.pevalAt genv [] [] rFuel measAdder) = some ce ∧ measAdder_R_count ce := by
   refine ⟨_, measAdder_costSym_eq, ?_⟩
   intro n hn
-  have hsound := FormalRV.Shor.Program.GateLang.costSymN_sound []
+  have hsound := FormalRV.QParam.GateLang.costSymN_sound []
     (Circ.pevalAt genv [] [] rFuel measAdder) 0 _ [("n", n)] measAdder_costSym_eq
   have hdirect := measAdder_peval_costN [("n", n)] (by exact hn)
   exact Option.some.inj (hsound.symm.trans hdirect)

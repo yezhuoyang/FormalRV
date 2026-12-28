@@ -27,11 +27,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM
 open FormalRV.QParamPPM.MeasureResetCore (SuppAt suppAt_add suppAt_proj_other)
 open FormalRV.QParamSpecPPM.Junk (CleanOn ComFresh suppAt_c_eval_of_fresh)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open Matrix

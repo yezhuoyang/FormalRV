@@ -15,7 +15,7 @@ conventions.
 -/
 
 namespace FormalRV.Compile.CallScopeBoundary
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
 def uncaptured (implicitNames : List String) (locals : VarEnv) : Bool :=

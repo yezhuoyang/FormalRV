@@ -12,12 +12,12 @@ program: `hadamardsCost`. GidneyEkera2021 and Zhou2025 use them.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
+namespace FormalRV.Audit.SharedGadgets.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ## §4 The cost witnesses — read off the frozen leaf costs -/
@@ -25,4 +25,4 @@ open FormalRV.QParam (elabAt)
 /-- `n` Hadamards: `hCtrlCost 0 = some { cliff := 1 }`. -/
 def hadamardsCost (n : Nat) : Cost := { cliff := n }
 
-end FormalRV.Audit.GidneyEkera2021.ResourceProof
+end FormalRV.Audit.SharedGadgets.ResourceProof

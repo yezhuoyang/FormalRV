@@ -31,16 +31,17 @@ records forgotten (`MargAction.on_sum`). The inverse QFT row commutes with forge
 distribution to the exponent records and clear the exponent band (`top_meas`). Every callee
 enters through its row's action only. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
+open FormalRV.Audit.Shared FormalRV.Audit.Shared.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open CxIQFT (iqftState)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the top-level layout, in the source's order -/
@@ -70,7 +71,7 @@ def topOut5 (T : Nat → Nat) (bits pb wb az nZ ctrl xw nM wE wM nW tSize MR z :
 /-- the state after the inverse QFT, its mod-exp records forgotten -/
 noncomputable def topV6 (dim : Nat) (T : Nat → Nat)
     (bits cm N pb wb az nZ ctrl xw nM wE wM nW tSize MR nA : Nat) : Vec dim :=
-  ∑ x ∈ GERunway.ixSet cm (nM * wE),
+  ∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm (nM * wE),
     topB4 cm (nM * wE) • BandSup dim xw (nM * wE) (iqftK wE nA nM)
       (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
         (topU4 bits N pb wb xw (nM * wE) ctrl x.2 x.1.1 x.1.2))
@@ -192,7 +193,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega)])
   -- statement 5
-  have hmp : ∀ x ∈ GERunway.ixSet cm n, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
+  have hmp : ∀ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm n, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
   have hout5' : ∀ x, out5 (u4 x) =
       topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x) :=
@@ -203,7 +204,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     have := hR5 w hw
     unfold topOut5
     rw [testBit_setRegN_in (by omega) (by omega), Nat.zero_testBit]
-  have s5 := m5.on_sum hR5lt (GERunway.ixSet cm n) (fun _ ↦ topB4 cm n) u4 hmp
+  have s5 := m5.on_sum hR5lt (FormalRV.Audit.Shared.Runway.ixSet cm n) (fun _ ↦ topB4 cm n) u4 hmp
     (fun x _ w hw ↦ by rw [hout5']; exact hout0 _ w hw)
   beta_reduce at s5
   simp only [hout5'] at s5
@@ -212,9 +213,9 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
   have hρ5 : ρ5.PosSemidef := c_eval_psd_preserving _ _
     (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _
       (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)))))
-  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ GERunway.ixSet cm n, topB4 cm n •
+  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm n, topB4 cm n •
       word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))) *
-      (∑ x ∈ GERunway.ixSet cm n, topB4 cm n •
+      (∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm n, topB4 cm n •
         word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x)))ᴴ := by
     rw [hρ5d, s4]
     exact s5
@@ -223,7 +224,7 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
     rw [← iqftState_bandSup dim xw wE nA nM hnA]; exact i6
   have c6 := forget_comm_bandSup (iqftK wE nA nM) i6' R5 hR5lt
     (fun w hw ↦ Or.inr (by have := hR5 w hw; omega)) ρ5
-  have s6 := i6'.on_sum (GERunway.ixSet cm n) (fun _ ↦ topB4 cm n)
+  have s6 := i6'.on_sum (FormalRV.Audit.Shared.Runway.ixSet cm n) (fun _ ↦ topB4 cm n)
     (fun x ↦ topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))
     (fun x _ ↦ ⟨topOut5_lt T (dim := dim) (by omega) (by omega) (by omega) (by omega) (lt4 x),
       rfl⟩)
@@ -310,4 +311,4 @@ theorem top_chain {dim bits cm N pb wb acc add az nZ xw rb ctrl wE wM nM nW tSiz
 
 #verify_clean top_chain
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

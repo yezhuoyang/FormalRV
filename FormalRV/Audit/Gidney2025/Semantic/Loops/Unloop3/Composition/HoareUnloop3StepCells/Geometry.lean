@@ -29,9 +29,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -174,10 +174,10 @@ def ppRestZ (v : String → Nat) : List (Nat × Bool) :=
   zeroBandCells (v "ppBase" + 2 ^ v "w3" + 2 ^ v "w3") (2 ^ (2 * v "w3") - 2 ^ v "w3" - 2 ^ v "w3")
 def ppLoP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ v "w3")).map (fun S ↦ (v "ppBase" + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto a S (v "w3")))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto a S (v "w3")))
 def ppHiP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ v "w3")).map (fun S ↦ (v "ppBase" + 2 ^ v "w3" + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto a S (v "w3")))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto a S (v "w3")))
 /-- the helper's three rails: rail 0 `r0`, rail 1 `r1`, rail 2 clean -/
 def helper (v : String → Nat) (r0 r1 : Nat) : List (Nat × Bool) :=
   HoareAddNoCarry.dataCellsAt (v "helpBase") (v "ell" + 1) r0 r1

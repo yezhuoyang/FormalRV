@@ -19,7 +19,7 @@ Mosca that Shor's algorithm for discrete logarithms uses on each of its two regi
 
 set_option autoImplicit false
 
-namespace FormalRV.Framework
+namespace FormalRV.QPE
 
 /-! ## The outcome modulo `2^m` -/
 
@@ -302,4 +302,4 @@ theorem qpe_prob_two_nearest_mod (m : Nat) (θ : ℝ) (hθ : 0 ≤ θ) :
 #verify_clean qpe_prob_two_nearest
 #verify_clean qpe_prob_two_nearest_mod
 
-end FormalRV.Framework
+end FormalRV.QPE

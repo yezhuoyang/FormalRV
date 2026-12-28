@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PendingCertifiedSpec
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ApproximateSpec
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.PendingCertificate

@@ -32,7 +32,7 @@ namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open HoareDlogTables (Tables)
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open ResourceProof (gDefs)
 open PrimesFramed (pre)
 open FormalRV.Shor.Program.Gidney2025Residue (cycInterval_injOn)

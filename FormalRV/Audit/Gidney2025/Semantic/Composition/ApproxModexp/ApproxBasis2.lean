@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ApproxFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open OnePrimeFramed (mod3 e3D e3f2 e3f1 eM zs clr clr3 pW)

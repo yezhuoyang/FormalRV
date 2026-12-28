@@ -14,8 +14,8 @@ as its inverse. `our_modmult_family` is the instance on `modMultInPlaceShor` (an
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.SQIRPort
 
 /-- The Shor-shaped modular multiplication family indexed by QPE

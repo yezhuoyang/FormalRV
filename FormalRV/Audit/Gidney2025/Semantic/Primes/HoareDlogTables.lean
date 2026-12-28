@@ -16,7 +16,7 @@ to the base `gpAt(i)` modulo `pAt(i)` (`top_table_powers`). `winProd` evaluates 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogTables
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gBit_app_value)
 open FormalRV.Shor.Witness (winExpG winExpH winProd)

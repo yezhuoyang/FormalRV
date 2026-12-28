@@ -29,7 +29,7 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Jacinto2026.PaperPointRequires
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Audit.Jacinto2026.Driver (JcReq JcReqRest jc_requires_of_req JcContracts
   JcCosetContracts)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
@@ -65,7 +65,8 @@ def v (s : String) : Nat := paramOf params s
 
 /-- the table formula the table clause reads, at one runway piece -/
 def tableF : Nat → Nat → Nat → Nat → Nat :=
-  GERunway.tableRwN ((v "bits" + v "bits" - 1) / v "bits") (v "N") (v "g") (v "gInv") (v "wExp")
+  SharedGadgets.Runway.tableRwN ((v "bits" + v "bits" - 1) / v "bits") (v "N") (v "g") (v "gInv")
+    (v "wExp")
     (v "wMul") (v "bits") (v "jL") (v "nA") (v "nA" + v "ehL")
 
 /-- the lookup table: entry `((2m + pass)·numWinMul + k)·tSize + a` is `tableF m pass k a` -/
@@ -138,17 +139,17 @@ theorem requires_holds (F : Nat) : SProp'.holds jcDefs (F + 6) context jcTop.req
 noncomputable def contextR : Ctx := { context with rbase := 8280 }
 
 /-- The program's scalar environment at the point. -/
-def env : FormalRV.Shor.Program.GateLang.VarEnv := params
+def env : FormalRV.QParam.GateLang.VarEnv := params
 
 /-- The program's arrays at the point: the three tables. -/
-def aenv : FormalRV.Shor.Program.GateLang.ArrEnv := [("T", T), ("KC", KC), ("KCbar", KCbar)]
+def aenv : FormalRV.QParam.GateLang.ArrEnv := [("T", T), ("KC", KC), ("KCbar", KCbar)]
 
 /-- **The source row of `jacinto2026` at the monolithic point**: if the coset initialiser and
 the windowed multiplication meet their contracts there, the parsed program lowers to a command
 that meets `assumes`/`ensures` and reads a recoverable outcome with probability at least
 `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−3}`. -/
 theorem source_row_at_point (F fuel f0 : Nat) (hcon : JcContracts (v "dim") aenv v T f0) :
-    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+    ∃ B : FormalRV.Core.BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
           (fuel + f0 + 13) env
           FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧
@@ -168,13 +169,13 @@ theorem source_row_at_point (F fuel f0 : Nat) (hcon : JcContracts (v "dim") aenv
     vbits, ← Nat.cast_add, toN_natCast]
 
 /-- the program's table array at the point is `T` -/
-theorem aenv_T (r : Nat) : FormalRV.Symbolic.tableOf aenv "T" r = T r := rfl
+theorem aenv_T (r : Nat) : FormalRV.Core.Symbolic.tableOf aenv "T" r = T r := rfl
 
 /-- **The source row at the monolithic point, from the coset initialiser's contract alone**: the
 windowed multiplication's contract is discharged there (`MulContract.jc_mult_contract`). -/
 theorem source_row_at_point_of_cosets (F fuel f0 : Nat)
     (hc : JcCosetContracts (v "dim") aenv v f0) :
-    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+    ∃ B : FormalRV.Core.BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
           (fuel + (f0 + 184) + 13) env
           FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧
@@ -188,7 +189,7 @@ gadgets' contracts are discharged there (`MulContract.jc_mult_contract`,
 program lowers to a command that meets `assumes`/`ensures` and reads a recoverable outcome with
 probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) − 2^{−3}`. -/
 theorem source_row_at_point_full (F fuel : Nat) :
-    ∃ B : FormalRV.Framework.BaseCom (v "dim"),
+    ∃ B : FormalRV.Core.BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv
           (fuel + (40 + 184) + 13) env
           FormalRV.Audit.Jacinto2026.Semantic.jcProgram).toBaseCom aenv (v "dim") [] 0 = some B ∧

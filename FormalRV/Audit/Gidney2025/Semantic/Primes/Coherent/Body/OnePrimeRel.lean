@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
 open HoareDlogTables (Tables)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop3Coherent (givenW savedN spanN endN mzB recPosV nRec tripsW)
 
 /-! ### the third loop's call values at the unit's names -/

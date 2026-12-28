@@ -19,7 +19,7 @@ either order (`monomialTarget_comm`), so the two halves of `H_X H_Zᵀ` are equa
 
 namespace FormalRV.QEC.Algebraic
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. Kronecker products and sums of tables -/
 

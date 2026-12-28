@@ -16,8 +16,8 @@ these chains, so both are count-only and the `2·bits` multiplicity is structura
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- A chain of `m` out-of-place multipliers `modmult_const_gate`, where step `k` multiplies by
 `a^(2^k)`. It is a counting model: an out-of-place multiplier has no feedback, so the chain is not a

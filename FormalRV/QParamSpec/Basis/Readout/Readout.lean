@@ -12,11 +12,10 @@ untouched (`roFold_wire`, `roFold_slot`, `roFold_slot_above`); the channel `roCh
 
 set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisReadout
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pureOf)
 
 /-! ## §1  One cell — the flip is an assignment when the slot is clean. -/

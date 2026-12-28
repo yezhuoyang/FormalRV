@@ -11,12 +11,12 @@ assumption.
 
 namespace FormalRV.Compile.EncoderZeroState
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open Matrix FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open SignedPauliMatrix EncoderWirePlacement SignedEncoderTableau
 
 def state (n : Nat) : Fin (2 ^ n) → ℂ := Pi.single 0 1
 
-theorem zero_column (n : Nat) (f : Nat → FormalRV.BQCode.Pauli)
+theorem zero_column (n : Nat) (f : Nat → FormalRV.PPM.Pauli)
     (h : ∀ i < n, f i = .I ∨ f i = .Z) (row : Fin (2 ^ n)) :
     opsMat n f row 0 = if row = 0 then 1 else 0 := by
   induction n generalizing f with
@@ -28,7 +28,7 @@ theorem zero_column (n : Nat) (f : Nat → FormalRV.BQCode.Pauli)
       rw [opsMat_succ_apply, ih (fun i ↦ f (i + 1)) (fun i hi ↦ h (i + 1) (by omega))]
       have low : (f 0).toMatrix b 0 = if b = 0 then 1 else 0 := by
         rcases h 0 (by omega) with hh | hh <;>
-          rw [hh] <;> fin_cases b <;> simp [FormalRV.BQCode.Pauli.toMatrix]
+          rw [hh] <;> fin_cases b <;> simp [FormalRV.PPM.Pauli.toMatrix]
       rw [low]
       change ((if a = 0 then (1 : ℂ) else 0) * if b = 0 then 1 else 0) =
         if finProdFinEquiv (a, b) = finProdFinEquiv ((0 : Fin (2 ^ n)), (0 : Fin 2))
@@ -36,7 +36,7 @@ theorem zero_column (n : Nat) (f : Nat → FormalRV.BQCode.Pauli)
       simp only [Equiv.apply_eq_iff_eq, Prod.mk.injEq]
       by_cases ha : a = 0 <;> by_cases hb : b = 0 <;> simp [ha, hb]
 
-theorem zero_stabilized (n : Nat) (f : Nat → FormalRV.BQCode.Pauli)
+theorem zero_stabilized (n : Nat) (f : Nat → FormalRV.PPM.Pauli)
     (h : ∀ i < n, f i = .I ∨ f i = .Z) : opsMat n f *ᵥ state n = state n := by
   ext i
   simp [state, Matrix.mulVec_single, zero_column n f h, Pi.single_apply, eq_comm]

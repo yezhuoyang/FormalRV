@@ -14,7 +14,7 @@ Code-family and virtual placement choices stay in the receipt.
 
 namespace FormalRV.Compile.CertifiedInjectionInstrument
 
-open FormalRV.Framework FormalRV.QParamPPM Instrument QuarterRotEncapsulation
+open FormalRV.Core FormalRV.QParamPPM Instrument QuarterRotEncapsulation
 open ObservedPreparationExecution CanonicalSourceExecution CanonicalDataDiscard
 open CertifiedRotationInstrument (outputs observed)
 open AddressedPauliMatrix TranslationValidation
@@ -32,7 +32,7 @@ variable {source : Nat} {H : Type*} [Fintype H] [DecidableEq H]
 theorem correct (data : WireObservationChart.Certificate ports H)
     (injective : Function.Injective ports) (axis : List (FormalRV.PPM.Prog.PKind × Fin source))
     (hd : CanonicalCompatibleAxes.Compatible axis)
-    (a b d : FormalRV.Shor.Program.GateLang.GExpr) (r : RotSym)
+    (a b d : FormalRV.QParam.GateLang.GExpr) (r : RotSym)
     (resolved : sourceWords dataCapacity sourceWidth (CheckedExecution.sourceContext environment)
       r.axis =
       some (SelectedDataAction.words ports axis))

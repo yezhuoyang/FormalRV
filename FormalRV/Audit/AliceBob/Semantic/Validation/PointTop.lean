@@ -25,7 +25,7 @@ namespace FormalRV.Audit.AliceBob.Semantic.Validation
 
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.TopFramed
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Descent.Passes (TracePres)
 open ResourceProof (gDefs)

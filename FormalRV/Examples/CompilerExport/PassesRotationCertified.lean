@@ -66,7 +66,7 @@ theorem valid : validateProgram "LogicData" π code.stabs.length code.k source.1
   decide +kernel
 
 /-- The parameter point: two trips, rotations by `π/2^3`. -/
-def params : FormalRV.Shor.Program.GateLang.VarEnv := [("n", 2), ("e", 3)]
+def params : FormalRV.QParam.GateLang.VarEnv := [("n", 2), ("e", 3)]
 
 theorem fuel_needed :
     programFuel "LogicData" π code.stabs.length code.k source.1 source.2 params [] = 2 := by
@@ -122,8 +122,8 @@ every logical-ancilla block is allocated once; each surgery helper is one qubit 
 has one check ancilla per check measurement, both allocated before use; each extraction's
 workspace has one qubit per stabilizer measurement; each delivery fills logical-ancilla blocks
 allocated just before it; and every band fits the header's totals. -/
-theorem allocated (fuel : Nat) (env : FormalRV.Shor.Program.GateLang.VarEnv)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+theorem allocated (fuel : Nat) (env : FormalRV.QParam.GateLang.VarEnv)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv)
     (hfuel : programFuel "LogicData" π code.stabs.length code.k source.1 source.2 env aenv ≤ fuel) :
     ∃ L, Allocation.allocRun target.gadgets fuel (qenv { env := env, aenv := aenv, base := 0 })
         target.body {} = .ok L ∧

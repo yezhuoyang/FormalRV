@@ -21,10 +21,10 @@ this module, so the refresh covers this binding and its consumers.
 
 namespace FormalRV.Audit.CainXu2026.ProgramProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file -/

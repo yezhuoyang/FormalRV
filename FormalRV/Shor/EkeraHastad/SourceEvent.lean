@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.EkeraHastad.SourceEvent
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid EHGoodPair)
 
 /-- The source's natural-valued conditional computes the absolute balanced residue. -/

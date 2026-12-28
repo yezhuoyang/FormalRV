@@ -12,8 +12,8 @@ eigenstate theorem `QPE_pre_QFT_on_eigenstate`, stated with `phase_projector_pro
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## H-on-zeros uniform superposition
 
@@ -43,10 +43,10 @@ theorem pad_u_shifted_kron_vec_factors {m anc n : Nat} (hn : n < anc)
 /-- **`kron_zeros (m+1) = kron_vec (kron_zeros m) (kron_zeros 1)`.**
 Both sides reduce to `basis_vector (2^(m+1)) 0`. -/
 theorem kron_zeros_succ (m : Nat) :
-    FormalRV.Framework.kron_zeros (m + 1)
-      = kron_vec (FormalRV.Framework.kron_zeros m)
-                 (FormalRV.Framework.kron_zeros 1) := by
-  unfold FormalRV.Framework.kron_zeros
+    FormalRV.Core.kron_zeros (m + 1)
+      = kron_vec (FormalRV.Core.kron_zeros m)
+                 (FormalRV.Core.kron_zeros 1) := by
+  unfold FormalRV.Core.kron_zeros
   rw [kron_vec_of_basis_combine m 1
         (⟨0, Nat.two_pow_pos m⟩) (⟨0, Nat.two_pow_pos 1⟩)]
   congr 1
@@ -71,16 +71,16 @@ theorem inv_sqrt_pow_two_succ (m : Nat) :
 /-- **Sum split over the last bit:** the uniform basis sum on `m+1`
 qubits splits into pairs along the highest-bit / lowest-bit alternative. -/
 theorem uniform_sum_succ_split (m : Nat) :
-    ∑ z : Fin (2^(m+1)), FormalRV.Framework.basis_vector (2^(m+1)) z.val
+    ∑ z : Fin (2^(m+1)), FormalRV.Core.basis_vector (2^(m+1)) z.val
       = ∑ x : Fin (2^m),
-          (kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
-                    (FormalRV.Framework.basis_vector (2^1) 0)
-            + kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
-                       (FormalRV.Framework.basis_vector (2^1) 1)) := by
+          (kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
+                    (FormalRV.Core.basis_vector (2^1) 0)
+            + kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
+                       (FormalRV.Core.basis_vector (2^1) 1)) := by
   rw [← Fintype.sum_equiv (kronEquiv m 1)
       (fun p : Fin (2^m) × Fin (2^1) =>
-        FormalRV.Framework.basis_vector (2^(m+1)) (kronEquiv m 1 p).val)
-      (fun z => FormalRV.Framework.basis_vector (2^(m+1)) z.val)
+        FormalRV.Core.basis_vector (2^(m+1)) (kronEquiv m 1 p).val)
+      (fun z => FormalRV.Core.basis_vector (2^(m+1)) z.val)
       (fun _ => rfl)]
   rw [Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
@@ -90,7 +90,7 @@ theorem uniform_sum_succ_split (m : Nat) :
   have h1 : (kronEquiv m 1 (x, (⟨1, by simp⟩ : Fin (2^1)))).val
             = (kron_vec_combine x (⟨1, by simp⟩ : Fin (2^1))).val := rfl
   show ∑ y : Fin 2,
-        FormalRV.Framework.basis_vector (2^(m+1)) (kronEquiv m 1 (x, y)).val = _
+        FormalRV.Core.basis_vector (2^(m+1)) (kronEquiv m 1 (x, y)).val = _
   rw [Fin.sum_univ_two]
   rw [show ((0 : Fin 2) : Fin (2^1)) = ⟨0, Nat.two_pow_pos 1⟩ from rfl]
   rw [show ((1 : Fin 2) : Fin (2^1)) = ⟨1, by simp⟩ from rfl]
@@ -122,29 +122,29 @@ superposition `(1/√2^m) · ∑_x |x⟩`. Requires `0 < m` because at
   `uniform_sum_succ_split`. -/
 theorem npar_H_kron_zeros_pure_eq_uniform_sum :
     ∀ (m : Nat), 0 < m →
-      FormalRV.Framework.uc_eval
-          (npar_H m : FormalRV.Framework.BaseUCom m) *
-          FormalRV.Framework.kron_zeros m
+      FormalRV.Core.uc_eval
+          (npar_H m : FormalRV.Core.BaseUCom m) *
+          FormalRV.Core.kron_zeros m
         = ((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
-          ∑ x : Fin (2^m), FormalRV.Framework.basis_vector (2^m) x.val := by
+          ∑ x : Fin (2^m), FormalRV.Core.basis_vector (2^m) x.val := by
   intro m hm
   induction m with
   | zero => omega
   | succ k ih =>
       by_cases hk : k = 0
       · subst hk
-        rw [show (npar_H 1 : FormalRV.Framework.BaseUCom 1) =
-              UCom.seq (npar_H 0) (FormalRV.Framework.BaseUCom.H 0) from rfl]
-        show FormalRV.Framework.uc_eval _ * FormalRV.Framework.uc_eval _ *
-              FormalRV.Framework.kron_zeros 1 = _
+        rw [show (npar_H 1 : FormalRV.Core.BaseUCom 1) =
+              UCom.seq (npar_H 0) (FormalRV.Core.BaseUCom.H 0) from rfl]
+        show FormalRV.Core.uc_eval _ * FormalRV.Core.uc_eval _ *
+              FormalRV.Core.kron_zeros 1 = _
         rw [uc_eval_npar_H_zero_eq_one (by omega : 0 < 1)]
         rw [Matrix.mul_one]
         rw [H_zero_eq_plus]
         rw [inv_sqrt_two_pow_one]
         congr 1
-        show FormalRV.Framework.basis_vector 2 0 +
-              FormalRV.Framework.basis_vector 2 1
-            = ∑ x : Fin 2, FormalRV.Framework.basis_vector 2 x.val
+        show FormalRV.Core.basis_vector 2 0 +
+              FormalRV.Core.basis_vector 2 1
+            = ∑ x : Fin 2, FormalRV.Core.basis_vector 2 x.val
         rw [Fin.sum_univ_two]
         rfl
       · have hk_pos : 0 < k := Nat.pos_of_ne_zero hk
@@ -152,14 +152,14 @@ theorem npar_H_kron_zeros_pure_eq_uniform_sum :
         rw [uc_eval_npar_H_succ]
         rw [kron_zeros_succ]
         rw [Matrix.mul_assoc]
-        rw [uc_eval_npar_H_kron_vec k 1 hk_pos (FormalRV.Framework.kron_zeros k)
-            (FormalRV.Framework.kron_zeros 1)]
+        rw [uc_eval_npar_H_kron_vec k 1 hk_pos (FormalRV.Core.kron_zeros k)
+            (FormalRV.Core.kron_zeros 1)]
         rw [ih_app]
         rw [show pad_u (k + 1) k hMatrix = pad_u (k + 1) (k + 0) hMatrix from by rfl]
         rw [pad_u_shifted_kron_vec_factors (by omega : 0 < 1) hMatrix _ _]
         rw [pad_u_dim_eq_one]
-        rw [show (FormalRV.Framework.kron_zeros 1 : Matrix (Fin 2) (Fin 1) ℂ)
-              = FormalRV.Framework.basis_vector 2 0 from rfl]
+        rw [show (FormalRV.Core.kron_zeros 1 : Matrix (Fin 2) (Fin 1) ℂ)
+              = FormalRV.Core.basis_vector 2 0 from rfl]
         rw [hMatrix_mul_basis_zero]
         rw [kron_vec_smul_left, kron_vec_smul_right]
         rw [smul_smul]
@@ -178,12 +178,12 @@ the unchanged data state `ψ`. Combines the pure theorem with
 `uc_eval_npar_H_kron_vec` (the m-qubit H factorization across kron). -/
 theorem npar_H_kron_zeros_eq_uniform_sum {m anc : Nat} (hm : 0 < m)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval (npar_H m : FormalRV.Framework.BaseUCom (m + anc))
-        * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (npar_H m : FormalRV.Core.BaseUCom (m + anc))
+        * kron_vec (FormalRV.Core.kron_zeros m) ψ
       = ((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
           ∑ x : Fin (2^m),
-            kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
-  rw [uc_eval_npar_H_kron_vec m anc hm (FormalRV.Framework.kron_zeros m) ψ]
+            kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
+  rw [uc_eval_npar_H_kron_vec m anc hm (FormalRV.Core.kron_zeros m) ψ]
   rw [npar_H_kron_zeros_pure_eq_uniform_sum m hm]
   rw [kron_vec_smul_left]
   rw [kron_vec_sum_left]
@@ -204,31 +204,31 @@ product over the scalar and the sum, applying
 reassembling via `smul_comm`. -/
 theorem shifted_oracle_eigen_on_uniform_control_sum
     {m anc : Nat}
-    (f : FormalRV.Framework.BaseUCom anc)
+    (f : FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ)
     (ζ : ℂ)
     (h_wt : UCom.WellTyped anc f)
-    (h_eig_data : FormalRV.Framework.uc_eval f * ψ = ζ • ψ) :
-    FormalRV.Framework.uc_eval
-        (map_qubits (fun q => m + q) f : FormalRV.Framework.BaseUCom (m + anc))
+    (h_eig_data : FormalRV.Core.uc_eval f * ψ = ζ • ψ) :
+    FormalRV.Core.uc_eval
+        (map_qubits (fun q => m + q) f : FormalRV.Core.BaseUCom (m + anc))
       *
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
-        kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+        kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     =
     ζ •
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
-        kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ) := by
+        kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ) := by
   rw [Matrix.mul_smul]
   rw [Matrix.mul_sum]
   rw [show ∑ x : Fin (2^m),
-        FormalRV.Framework.uc_eval
+        FormalRV.Core.uc_eval
             (map_qubits (fun q => m + q) f :
-              FormalRV.Framework.BaseUCom (m + anc))
-          * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+              FormalRV.Core.BaseUCom (m + anc))
+          * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
         = ∑ x : Fin (2^m),
-            ζ • kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ from by
+            ζ • kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ from by
     apply Finset.sum_congr rfl
     intro x _
     exact lifted_oracle_eigen_on_kron_basis_control_vec f x ψ ζ h_wt h_eig_data]
@@ -256,20 +256,20 @@ theorem `QPE_pre_QFT_on_eigenstate_conditional` from earlier
 sessions is now subsumed by this unconditional version. -/
 theorem QPE_pre_QFT_on_eigenstate
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (ζ : Nat → ℂ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
-    (h_eig_data : ∀ i, i < m → FormalRV.Framework.uc_eval (f i) * ψ = ζ i • ψ) :
-    FormalRV.Framework.uc_eval (controlled_powers
+    (h_eig_data : ∀ i, i < m → FormalRV.Core.uc_eval (f i) * ψ = ζ i • ψ) :
+    FormalRV.Core.uc_eval (controlled_powers
         (fun i => (map_qubits (fun q => m + q) (f i) :
-          FormalRV.Framework.BaseUCom (m + anc))) m)
-      * (FormalRV.Framework.uc_eval
-            (npar_H m : FormalRV.Framework.BaseUCom (m + anc))
-          * kron_vec (FormalRV.Framework.kron_zeros m) ψ)
+          FormalRV.Core.BaseUCom (m + anc))) m)
+      * (FormalRV.Core.uc_eval
+            (npar_H m : FormalRV.Core.BaseUCom (m + anc))
+          * kron_vec (FormalRV.Core.kron_zeros m) ψ)
     = @phase_projector_product (m + anc) ζ m
         * (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
             ∑ x : Fin (2^m),
-              kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ) := by
+              kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ) := by
   rw [npar_H_kron_zeros_eq_uniform_sum hm ψ]
   apply uc_eval_controlled_powers_shifted_on_common_eigenstate hmanc f h_wt_all _ ζ
   intro i hi

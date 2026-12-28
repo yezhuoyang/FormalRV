@@ -20,9 +20,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExH (circDepth)
 open FormalRV.Shor.Program.Layering (opSupports)
@@ -834,11 +834,11 @@ noncomputable def djSpecProved : FormalRV.QParamSpec.GadgetSpec := djSpec djObli
     ∀ record base, at every `W`-admitted point: the program lowers, does at least one operation,
     and its record band reads all-zero **iff `f_a` is constant** — with one oracle query. -/
 theorem dj_decides_constancy_final (dim : Nat) (env : VarEnv) (hw : dj_W dim env) :
-    ∃ C : FormalRV.Framework.BaseCom dim,
+    ∃ C : FormalRV.Core.BaseCom dim,
       (FormalRV.QParam.elabAt djGenv [] (djFuel env) env djProg).toBaseCom [] dim env 0 = some C
         ∧ 0 < FormalRV.QParamSpec.comOps C
         ∧ (probAllRecordsZero dim
-              (FormalRV.Framework.BaseCom.c_eval C
+              (FormalRV.Core.BaseCom.c_eval C
                 (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false)))
               (djRecBase env) (djN env) = 1
             ↔ ∀ x, djF (djN env) (djA env) x = false) :=
@@ -865,9 +865,9 @@ agreement; `scripts/checks/check_one_semantics.py` requires them as the pins of 
 
 section CoreBridge
 
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandProj bandReadsProb bandProj_eq_padBand
-  padBand_trace_sandwich bool_to_matrix_idem pmProj pmMat)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires bandProj_recWires recWires_nodup)
+open FormalRV.QParamSpec.Meaning (bandProj bandReadsProb bandProj_eq_padBand padBand_trace_sandwich
+  bool_to_matrix_idem pmProj pmMat)
+open FormalRV.QParamSpec.Bridge (recWires bandProj_recWires recWires_nodup)
 
 /-- The bit pattern of `0` is `false` everywhere, so the core's `bandProj … (Nat.testBit 0)` on
     the record band is DJ's all-zeros `recProj`. -/
@@ -897,7 +897,7 @@ theorem dj_probAllRecordsZero_is_bandReadsProb (dim rec n : Nat) (ρ : DensityMa
   unfold bandReadsProb
   rw [bandProj_eq_padBand]
   rw [padBand_trace_sandwich dim _ (recWires_nodup rec n) _
-        (fun j => FormalRV.Framework.BaseUCom.bool_to_matrix_conjTranspose _)
+        (fun j => FormalRV.Core.BaseUCom.bool_to_matrix_conjTranspose _)
         (fun j => bool_to_matrix_idem _)]
 
 /-- DJ's `|−⟩` projector is the core's `pmProj … true`, by `rfl`. -/

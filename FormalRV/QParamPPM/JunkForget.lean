@@ -31,13 +31,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamPPM.JunkForget
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.HLoopEncapsulation
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open Matrix
 
 /-! ## §0 `forgetRest` is linear (it is a `c_eval`) -/

@@ -25,9 +25,10 @@ accumulator is read by `decodeAccOf A` with the adder block starting at `1 + 2*w
 `sorry`, `native_decide` or axioms beyond the standard ones.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. The generic input state. -/
 
@@ -549,4 +550,4 @@ theorem windowedMulCircuit_correct_gidney (w bits a numWin y : Nat)
   windowedMulCircuitOf_correct gidneyAdder w bits a numWin y hw hy
     (ancClean_mulInputOf_gidney w bits numWin y)
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

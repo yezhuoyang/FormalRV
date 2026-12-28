@@ -12,7 +12,7 @@ set_option warn.sorry false
 
 namespace FormalRV.Headline
 
-open FormalRV.Framework
+open FormalRV.Core
 
 theorem qpe_prob_peak_bound (m y : ℕ) (θ : ℝ) (hφ : |qpe_phase_discrepancy m y θ| ≤ 1 / 2) :
     qpe_prob m y θ ≥ 5 / Real.pi ^ 2 := sorry

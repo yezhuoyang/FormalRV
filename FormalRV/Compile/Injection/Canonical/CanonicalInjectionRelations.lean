@@ -16,7 +16,7 @@ is Hermitian and commutes at the helper wire, and `joint` collects these laws.
 
 namespace FormalRV.Compile.CanonicalInjectionRelations
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PPM.Prog
 open CanonicalSourceExecution CanonicalInjectionAxes
 open PauliBasisConjugation PauliMeasurementChannel PauliProductResources
 open GenericQuarterChannel

@@ -19,8 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework
-open GEFullStatePilot (hadS)
+open FormalRV.Core
+open FormalRV.Audit.Shared.FullState (hadS)
 
 /-- The work amplitudes of the Kraus branch `J` when the exponent read so far is `e`: window `k`'s
 chosen operator acts by its block on the bits of `e` at the window's position. -/

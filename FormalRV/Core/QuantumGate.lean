@@ -14,7 +14,7 @@ measurement-carrying programs `Com` with `BaseCom`. Its matrix semantics is in
 `Core/UnitarySem.lean`; the reversible classical IR is `Core/Gate.lean`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-! ## Base unitary gate set
 
@@ -54,7 +54,7 @@ inductive UCom (U : Nat → Type) (dim : Nat) : Type
 abbrev BaseUCom (dim : Nat) := UCom BaseUnitary dim
 
 namespace BaseUCom
-open BaseUnitary
+open FormalRV.Core.BaseUnitary
 
 -- All gate definitions below depend on `Real.pi`, which is noncomputable
 -- (π is an irrational real). The matrix semantics in `UnitarySem` is
@@ -237,4 +237,4 @@ abbrev BaseCom (dim : Nat) := Com BaseUnitary dim
 instance {U : Nat → Type} {dim : Nat} : Coe (UCom U dim) (Com U dim) :=
   ⟨Com.embedU⟩
 
-end FormalRV.Framework
+end FormalRV.Core

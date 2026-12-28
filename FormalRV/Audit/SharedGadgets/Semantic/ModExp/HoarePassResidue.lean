@@ -20,18 +20,18 @@ Exchanging the roles of the two coset seeds reindexes them without moving any qu
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePassResidue
+namespace FormalRV.Audit.SharedGadgets.HoarePassResidue
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core FormalRV.Arithmetic
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.WindowedArith
-open FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedPassError
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
+open FormalRV.Audit.SharedGadgets.HoareModularTableValue
+open FormalRV.Audit.SharedGadgets.HoareLoadedPassError
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
+open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
 open FormalRV.QParamSpec.BasisCosetReadout
 
 /-- The actual packed lookup address lies in the source's table block. -/
@@ -241,4 +241,4 @@ theorem two_coset_roles_ket (dim bits cm N sourceBase targetBase EW expBits : Na
 #verify_clean two_coset_roles_support
 #verify_clean two_coset_roles_ket
 
-end FormalRV.Audit.GidneyEkera2021.HoarePassResidue
+end FormalRV.Audit.SharedGadgets.HoarePassResidue

@@ -26,17 +26,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding (natEnv)
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.ProgramProof
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostPieces (cost?_of_pieces)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Audit.CainXu2026.RequiresExact (CxTopReq cxP cx_requires_of_req)
 open FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound (tableValueSN)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN)
 open FormalRV.Shor.Witness (decodeTable decodePhase decodeTable_clause decodePhase_clause
   mod_lt_pow)
 

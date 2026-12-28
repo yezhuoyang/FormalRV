@@ -15,10 +15,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAnfSubCleanup
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_succ bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -28,8 +28,8 @@ open HoareLoop1AdderContract (recordBase)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareAddNoCarryLabels (addAct)
 open HoareAnfReadoutRelease (cleared)
-open PPRelease (wsum relW)
-open LookupPP (relAct)
+open FormalRV.Audit.SharedGadgets.PPRelease (wsum relW)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct)
 open ResourceProof (gDefs)
 
 noncomputable def cleanup (v : String → Nat) (j : Nat) (aenv : ArrEnv) :

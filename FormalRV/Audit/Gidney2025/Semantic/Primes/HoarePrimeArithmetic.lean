@@ -16,7 +16,7 @@ the Fermat clause at an index (`source_prime_unit_power`). `gpAtN`, `prime_table
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeArithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof
 

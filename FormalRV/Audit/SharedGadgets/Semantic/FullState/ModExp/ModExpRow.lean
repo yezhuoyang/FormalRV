@@ -19,13 +19,13 @@ set_option autoImplicit false
 
 /-! ### `gModExpIdealLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
-open GEWordContract
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### `measLaChain` and `geModState`, through the production value lemmas -/
@@ -65,4 +65,4 @@ abbrev meBindsC (ctrlN expN : String) (dim wE wM W bits g L pb wb az xw nM nW tS
 /-- the defines the mod-exp words read besides the machine word they are given -/
 def meBuild : List String := lwBuild ++ ["measLaChain"]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

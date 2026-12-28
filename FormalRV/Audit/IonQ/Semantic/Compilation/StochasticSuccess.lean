@@ -45,10 +45,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
@@ -88,7 +88,7 @@ theorem success_probability_printed
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqRow_defs (F + 6) c width))
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
-      c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
+      c.lookupArr nm r = (FormalRV.Core.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →
@@ -162,7 +162,7 @@ theorem success_probability_fault
     (hrecord : ∃ width, iqRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF iqRow_defs (F + 6) c width))
     (harr : ∀ nm, countA.contains nm = true → ∀ r,
-      c.lookupArr nm r = (FormalRV.Symbolic.tableOf aenv nm r : ℂ))
+      c.lookupArr nm r = (FormalRV.Core.Symbolic.tableOf aenv nm r : ℂ))
     (hreq : SProp'.holds iqRow_defs (F + 6) c iqRow.requires)
     (hgood : ∀ Cs : BaseCom (v "dim"),
       GAt iqInlinedGadgets aenv (v "dim") env 0 iqInlinedProgram Cs →

@@ -21,7 +21,7 @@ namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.Shor.WindowedCircuit
+open FormalRV.Arithmetic.Windowed
 open FormalRV.Arithmetic
 
 /-! ## §1. The windowed multiplier (mod `2^bits` accumulator). -/

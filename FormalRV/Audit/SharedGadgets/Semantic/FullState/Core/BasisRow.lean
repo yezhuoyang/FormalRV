@@ -54,11 +54,12 @@ state lies on that word). With the command's well-formedness the output is the p
 A caller carries record marginals and cleared cells through such a row with the dual-positivity
 argument of `record_marginal_of_full_basis_rows`: only the row's words and `ComOK` are used. -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.SharedGadgets.WordContract
 
+open FormalRV.Audit.Shared.WordContract
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
@@ -328,11 +329,11 @@ theorem cells_of_wordAction {dim : Nat} (L M : List (Nat × Bool)) (hL : ∀ p �
       _ = 0 := by rw [hFZ, Matrix.zero_mul, Matrix.zero_mul, Matrix.trace_zero]
   exact proj_conj_eq_self_of_trace_compl_zero hYH hYI (c_eval_psd_preserving C ρ hρ) htr
 
-end GEWordContract
+end FormalRV.Audit.SharedGadgets.WordContract
 
-#verify_clean GEWordContract.cellsProj_allCells
-#verify_clean GEWordContract.satCells_allCells
-#verify_clean GEWordContract.block_of_basisAction
-#verify_clean GEWordContract.basisAction_of_block
-#verify_clean GEWordContract.marginal_of_wordAction
-#verify_clean GEWordContract.cells_of_wordAction
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.cellsProj_allCells
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.satCells_allCells
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.block_of_basisAction
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.basisAction_of_block
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.marginal_of_wordAction
+#verify_clean FormalRV.Audit.SharedGadgets.WordContract.cells_of_wordAction

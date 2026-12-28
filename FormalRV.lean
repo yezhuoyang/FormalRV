@@ -2,7 +2,7 @@
 -- Examples and the paper audits are separate targets under FormalRV/Targets/ (target split of 2026-10-03):
 --   lake build FormalRV.Targets.All         everything (what `lake build` built before the split)
 --   lake build FormalRV.Targets.Examples    regression examples and compiler fixtures
---   lake build FormalRV.Targets.<Paper>     Gidney2025, GidneyEkera2021, CainXu2026, Vanilla, AuditShared
+--   lake build FormalRV.Targets.<Paper>     Gidney2025, GidneyEkera2021, CainXu2026, Textbook, AuditShared
 -- Add an import here only for a general (non-example, non-paper) module; add example and audit modules to
 -- the matching FormalRV/Targets/*.lean file. See docs/codemap/README.md.
 /-

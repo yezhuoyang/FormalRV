@@ -11,7 +11,7 @@ leaves (`axisOf`, `gateOf`, `rotOf`, `mapOf`, `predOf`), the body (`renderBody`)
 
 namespace FormalRV.QParamPPM.Render
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.PPM.Prog
 open FormalRV.Descent
 
 /-! ## §1. Leaves. -/

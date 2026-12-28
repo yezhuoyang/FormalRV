@@ -16,8 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisStridedBand
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The wire list of a strided `q`-band

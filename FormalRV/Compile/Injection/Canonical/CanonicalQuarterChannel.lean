@@ -12,7 +12,7 @@ terms and arbitrary entangled inputs.
 
 namespace FormalRV.Compile.CanonicalQuarterChannel
 
-open FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.QParamPPM FormalRV.Core Instrument
 open FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
 open CanonicalSourceExecution ObservedPreparationExecution
 open scoped BigOperators

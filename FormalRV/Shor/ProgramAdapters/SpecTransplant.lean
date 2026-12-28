@@ -17,12 +17,9 @@ verified family lives.
 namespace FormalRV.Shor.ProgramAdapters.SpecTransplant
 
 
--- These modules are adapters in `ProgramAdapters`, outside the frozen layer
--- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
--- explicitly.
 open FormalRV.Shor.Program
-open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
-open FormalRV.Shor.Program.GateLang FormalRV.Shor.ProgramAdapters.Equiv
+open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Core
+open FormalRV.QParam.GateLang FormalRV.Shor.ProgramAdapters.Equiv
 
 /-- **The AST program's per-iterate oracle family.**
 

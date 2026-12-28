@@ -15,6 +15,7 @@ scope while keeping every real allocation and active port.
 
 namespace FormalRV.Compile.LoopBinderContext
 
+open FormalRV.Core
 open FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)

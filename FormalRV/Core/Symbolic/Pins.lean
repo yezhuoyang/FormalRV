@@ -15,14 +15,14 @@ after `Poly.toExpr`. The pins run in the interpreter with `#guard`; the indicato
 folds are also checked in the kernel with `decide`.
 -/
 
-namespace FormalRV.Symbolic
+namespace FormalRV.Core.Symbolic
 
 #verify_clean norm_eval
 #verify_clean eq_of_norm_eq
 #verify_clean canon_eval
 #verify_clean le_of_norm_le
 
-open NExpr
+open FormalRV.Core.Symbolic.NExpr
 
 private def v (s : String) : NExpr := .var s
 private def n (k : Nat) : NExpr := .lit k
@@ -88,4 +88,4 @@ example : norm indicator = [([], 1)] := by decide
 example : norm (.add (.mul (v "a") (v "p")) (.mul (v "a") (v "q")))
         = norm (.mul (v "a") (.add (v "p") (v "q"))) := by decide
 
-end FormalRV.Symbolic
+end FormalRV.Core.Symbolic

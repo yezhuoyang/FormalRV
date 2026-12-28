@@ -16,8 +16,8 @@ describe the output at the working positions only. It also proves the flag-copy 
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Widened modular-addition arithmetic pipeline (width `bits + 1`)
 

@@ -14,7 +14,7 @@ any set of encodings is injective.
 
 namespace FormalRV.Shor.GidneyInPlace.GateReversible
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-- The inverse circuit: reverse the sequence; each generator is its own inverse. -/
 def Gate.reverse : Gate → Gate

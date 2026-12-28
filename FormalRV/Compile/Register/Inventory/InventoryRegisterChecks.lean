@@ -47,7 +47,7 @@ theorem full_check_exists (width n k : Nat) (place : Placement) (inventory : Lis
 
 theorem placed_signed (width n : Nat) (place : Placement) (inventory : List GroundFactor)
     (layout : layoutValid width n place inventory = true)
-    (block : Fin (addresses inventory).length) (p : FormalRV.Framework.PauliSem.PauliString) :
+    (block : Fin (addresses inventory).length) (p : FormalRV.PPM.PauliSem.PauliString) :
     placedOperator width n place inventory layout
         (BlockRegister.onPort (signedMatrix n p) (addresses inventory).length block) =
       signedMatrix width (ambient width n (place (addresses inventory)[block]) p) := by

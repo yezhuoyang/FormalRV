@@ -22,21 +22,22 @@ proposed source carries GE2021's spec text byte for byte, with the defines its k
 reach. `parsedCall_transport` moves each checked GE2021 row to CainXu's gadget and define
 tables. Nothing about a gadget's gates is restated here. -/
 
-namespace CxShared
+namespace FormalRV.Audit.CainXu2026.Transport
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx)
-open GEFullStatePilot (ChainCtx cpcBinds cpmBinds aciBinds cacBinds macBinds maclBinds ccBinds
-  stridedBinds mflBinds hadBinds cwBinds mppBinds ppBinds pprBinds)
-open GEWordContract (Binds)
-open CxGenvCongr
+open FormalRV.Audit.SharedGadgets.SharedArithLeaves (MCtx)
+open FormalRV.Audit.SharedGadgets.FullState (ChainCtx cpcBinds cpmBinds aciBinds cacBinds macBinds
+  maclBinds ccBinds stridedBinds mflBinds hadBinds cwBinds mppBinds ppBinds pprBinds)
+open FormalRV.Audit.SharedGadgets.WordContract (Binds)
+open FormalRV.QParamSpec.GenvCongr
 open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
 
 /-! ### The two tables agree on the shared closure -/
@@ -77,13 +78,13 @@ theorem shared_genv : GenvAgree geGadgets cxGadgets sharedGadgets where
     rcases hn with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
       | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
 
-theorem shared_agree : DefAgreeOn GEFullStatePilot.newDefs cxNewDefs sharedDefs := by
+theorem shared_agree : DefAgreeOn FullState.newDefs cxNewDefs sharedDefs := by
   intro nm hnm
   simp only [sharedDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
-theorem shared_closed : DefClosedOn GEFullStatePilot.newDefs sharedDefs := by
+theorem shared_closed : DefClosedOn FullState.newDefs sharedDefs := by
   intro nm hnm d hd
   simp only [sharedDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -130,7 +131,7 @@ theorem shared_transport {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (hcall : ∀ x ∈ callNames call, x ∈ sharedGadgets)
     {dim : Nat} {venv : List (String × Nat)} {fuel : Nat} {c : Ctx}
     (h : ∃ C : BaseCom dim, (elabAt geGadgets aenv F env call).toBaseCom aenv dim venv 0 = some C
-      ∧ Block b1 GEFullStatePilot.newDefs fuel c dim C) :
+      ∧ Block b1 FormalRV.Audit.GidneyEkera2021.FullState.newDefs fuel c dim C) :
     ∃ C : BaseCom dim, (elabAt cxGadgets aenv F env call).toBaseCom aenv dim venv 0 = some C
       ∧ Block b2 cxNewDefs fuel c dim C := by
   obtain ⟨C, hl, hB⟩ := parsedCall_transport shared_genv shared_agree shared_closed rfl
@@ -143,8 +144,8 @@ theorem shared_back {b1 b2 : SpecBlock} (hb : SameRow b1 b2)
     (hbl : ∀ x ∈ SpecBlock.appsOf b2, x ∈ sharedDefs)
     (hreq : ∀ x ∈ SProp'.appsOf b2.requires, x ∈ sharedDefs)
     {dim fuel : Nat} {c : Ctx} {C : BaseCom dim} (h : Block b2 cxNewDefs fuel c dim C) :
-    Block b1 GEFullStatePilot.newDefs fuel c dim C :=
-  (block_defEnv_congr GEFullStatePilot.newDefs cxNewDefs sharedDefs shared_agree shared_closed
+    Block b1 FormalRV.Audit.GidneyEkera2021.FullState.newDefs fuel c dim C :=
+  (block_defEnv_congr FullState.newDefs cxNewDefs sharedDefs shared_agree shared_closed
     fuel b1 (by rw [hb.apps]; exact hbl) (by rw [hb.requires]; exact hreq) dim C c).mpr
     (hb.block.mpr h)
 
@@ -182,10 +183,10 @@ theorem aci_parsedCall (F dim bits cst acc add : Nat) (c : Ctx)
         (Circ.call "addConstInto" [GExpr.lit bits, GExpr.lit cst, GExpr.lit acc, GExpr.lit add]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sACI cxNewDefs (F + 3) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newACI) (b2 := sACI) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newACI) (b2 := sACI) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sACI) (by apps_ok sACI)
     (call_in (by decide))
-    (GEFullStatePilot.aci_parsedCall F dim bits cst acc add c hc aenv env venv)
+    (FullState.aci_parsedCall F dim bits cst acc add c hc aenv env venv)
 
 theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)
     (hc : Binds c (mflBinds dim bits low cst cstInv reg acc add)) (aenv : ArrEnv)
@@ -196,10 +197,10 @@ theorem mfl_parsedCall (F dim bits low cst cstInv reg acc add : Nat) (c : Ctx)
           GExpr.lit cstInv, GExpr.lit reg, GExpr.lit acc, GExpr.lit add]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sMFL cxNewDefs (F + 6) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newMFL) (b2 := sMFL) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newMFL) (b2 := sMFL) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sMFL) (by apps_ok sMFL)
     (call_in (by decide))
-    (GEFullStatePilot.mfl_parsedCall F dim bits low cst cstInv reg acc add c hc aenv env venv)
+    (FullState.mfl_parsedCall F dim bits low cst cstInv reg acc add c hc aenv env venv)
 
 theorem had_parsedCall (F G dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds dim base n))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
@@ -208,10 +209,10 @@ theorem had_parsedCall (F G dim base n : Nat) (c : Ctx) (hc : Binds c (hadBinds 
         (Circ.call "hadamards" [GExpr.lit base, GExpr.lit n] MapExpr.idM)).toBaseCom
           aenv dim venv 0 = some C
       ∧ Block sHad cxNewDefs (F + 1) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newHad) (b2 := sHad) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newHad) (b2 := sHad) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sHad) (by apps_ok sHad)
     (call_in (by decide))
-    (GEFullStatePilot.had_parsedCall F G dim base n c hc aenv env venv)
+    (FormalRV.Audit.GidneyEkera2021.FullState.had_parsedCall F G dim base n c hc aenv env venv)
 
 theorem cw_parsedCall (F G dim w yBase j addrBase : Nat) (c : Ctx)
     (hc : Binds c (cwBinds dim w yBase j addrBase)) (aenv : ArrEnv)
@@ -221,14 +222,14 @@ theorem cw_parsedCall (F G dim w yBase j addrBase : Nat) (c : Ctx)
         (Circ.call "copyWindowTo" [GExpr.lit w, GExpr.lit yBase, GExpr.lit j,
           GExpr.lit addrBase] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sCW cxNewDefs (F + 2 * w + 2) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newCW) (b2 := sCW) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newCW) (b2 := sCW) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sCW) (by apps_ok sCW)
     (call_in (by decide))
-    (GEFullStatePilot.cw_parsedCall F G dim w yBase j addrBase c hc aenv env venv)
+    (FullState.cw_parsedCall F G dim w yBase j addrBase c hc aenv env venv)
 
 theorem cx_maskedPhase_lookup : cxNewDefs.find? (fun p => p.1 == "maskedPhase") =
     some ("maskedPhase",
-      { params := GEFullStatePilot.mpfParams, body := GEFullStatePilot.mpfPhaseBody }) := rfl
+      { params := FullState.mpfParams, body := FullState.mpfPhaseBody }) := rfl
 
 /-- `maskedPhaseParity`, CainXu's parsed call and its row, transported from GE2021 -/
 theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c : Ctx)
@@ -240,10 +241,10 @@ theorem mpp_parsedCall (F G dim W kL kH pl ph tv cb : Nat) (tb : Nat → Nat) (c
         (Circ.call "maskedPhaseParity" [GExpr.lit W, GExpr.lit kL, GExpr.lit kH, GExpr.lit pl,
           GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sMPP cxNewDefs (F + 3) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newMPP) (b2 := sMPP) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newMPP) (b2 := sMPP) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sMPP) (by apps_ok sMPP)
     (call_in (by decide))
-    (GEFullStatePilot.mpp_parsedCall F G dim W kL kH pl ph tv cb tb c hc aenv htb harr eenv venv)
+    (FullState.mpp_parsedCall F G dim W kL kH pl ph tv cb tb c hc aenv htb harr eenv venv)
 
 theorem pp_parsedCall (F G dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds dim k ab pp))
     (aenv : ArrEnv) (env venv : List (String × Nat)) :
@@ -252,10 +253,10 @@ theorem pp_parsedCall (F G dim k ab pp : Nat) (c : Ctx) (hc : Binds c (ppBinds d
         (Circ.call "powerProduct" [GExpr.lit k, GExpr.lit ab, GExpr.lit pp] MapExpr.idM)).toBaseCom
           aenv dim venv 0 = some C
       ∧ Block sPP cxNewDefs (F + 4) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newPP) (b2 := sPP) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newPP) (b2 := sPP) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sPP) (by apps_ok sPP)
     (call_in (by decide))
-    (GEFullStatePilot.pp_parsedCall F G dim k ab pp c hc aenv env venv)
+    (FormalRV.Audit.GidneyEkera2021.FullState.pp_parsedCall F G dim k ab pp c hc aenv env venv)
 
 theorem ppr_parsedCall (F G dim k ab pp cb : Nat) (c : Ctx)
     (hc : Binds c (pprBinds dim k ab pp cb)) (aenv : ArrEnv) (env venv : List (String × Nat)) :
@@ -264,10 +265,10 @@ theorem ppr_parsedCall (F G dim k ab pp cb : Nat) (c : Ctx)
         (Circ.call "powerProductRelease" [GExpr.lit k, GExpr.lit ab, GExpr.lit pp, GExpr.lit cb]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block sPPR cxNewDefs (F + 5) c dim C :=
-  shared_transport (b1 := GEFullStatePilot.newPPR) (b2 := sPPR) ⟨rfl, rfl, rfl, rfl⟩
+  shared_transport (b1 := FullState.newPPR) (b2 := sPPR) ⟨rfl, rfl, rfl, rfl⟩
     (by apps_ok sPPR) (by apps_ok sPPR)
     (call_in (by decide))
-    (GEFullStatePilot.ppr_parsedCall F G dim k ab pp cb c hc aenv env venv)
+    (FormalRV.Audit.GidneyEkera2021.FullState.ppr_parsedCall F G dim k ab pp cb c hc aenv env venv)
 
 #verify_clean shared_genv
 #verify_clean shared_agree
@@ -280,4 +281,4 @@ theorem ppr_parsedCall (F G dim k ab pp cb : Nat) (c : Ctx)
 #verify_clean pp_parsedCall
 #verify_clean ppr_parsedCall
 
-end CxShared
+end FormalRV.Audit.CainXu2026.Transport

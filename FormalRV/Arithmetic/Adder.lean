@@ -15,8 +15,8 @@ Gidney patched ripple adder and the Cuccaro adder instantiate the interface in `
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- Decode the `n`-bit register sitting at positions `idx 0 … idx (n-1)`,
     LSB-first: bit `i` (at qubit `idx i`) carries weight `2^i`. -/

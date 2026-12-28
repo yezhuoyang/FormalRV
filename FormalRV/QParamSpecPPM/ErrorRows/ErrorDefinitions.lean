@@ -27,7 +27,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ErrorDefinitions
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open ApproximateSpec
 
 /-- The existing expression syntax, with only the two call cases parameterized. -/

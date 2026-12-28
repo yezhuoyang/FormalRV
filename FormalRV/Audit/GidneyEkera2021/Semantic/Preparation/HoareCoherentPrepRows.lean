@@ -24,16 +24,16 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep (cosetCom)
 open FormalRV.QParamSpec.BasisCosetReadout (write_bands_commute)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-  (geDefs geGadgets giqftBg iqr_writeBits_eq_bandOverW)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geDefs geGadgets giqftBg)
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqr_writeBits_eq_bandOverW)
 
 open Matrix
 
@@ -42,7 +42,7 @@ open Matrix
 /-- `1/sqrt(2^v)` is `(√2/2)^v`, and the amplitude reads the binder `z`. -/
 theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
     (hm : cc.lookupVar v = ((m : Nat) : ℂ)) (hz : cc.lookupVar "z" = ((zv : Nat) : ℂ)) :
-    SExpr.evalF geDefs Fu cc (amplitudeOver v)
+    SExpr.evalF geDefs Fu cc (SharedGadgets.HoareCoherentPrepRows.amplitudeOver v)
       = cc.lookupAmp "α" zv * (Real.sqrt 2 / 2 : ℂ) ^ m := by
   have hpow : SExpr.evalF geDefs Fu cc ((SExpr.lit 2).pow (.var v)) = ((2 ^ m : Nat) : ℂ) :=
     valN_pow _ _ _ _ _ 2 m (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
@@ -63,7 +63,8 @@ theorem amplitudeOver_eval (Fu : Nat) (cc : Ctx) (v : String) (m zv : Nat)
   have hamp : SExpr.evalF geDefs Fu cc (SExpr.amp "α" (.var "z"))
       = cc.lookupAmp "α" (toN (SExpr.evalF geDefs Fu cc (.var "z"))) := by
     simp only [SExpr.evalF]
-  rw [amplitudeOver, evalF_mul_any, hamp, valN_toN (valN_var _ _ _ _ _ hz), hA]
+  rw [SharedGadgets.HoareCoherentPrepRows.amplitudeOver, evalF_mul_any, hamp, valN_toN
+      (valN_var _ _ _ _ _ hz), hA]
 
 end FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
 

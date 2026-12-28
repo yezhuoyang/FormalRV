@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
@@ -73,7 +73,7 @@ theorem command_avoids (dim off n cb q : Nat) (hn : 2 ≤ n)
   · split
     · exact .cskip
     · exact .embedU _ ⟨by omega, hc⟩
-  · exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.release_cell_avoids
+  · exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.release_cell_avoids
       dim q _ _ _ _ _ (sep.1 _ hi) (sep.2.1 _ hi) hc hr
 
 #verify_clean command_avoids

@@ -42,9 +42,9 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Examples.Shor.Slots
 
 open FormalRV.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt isGround unitaryFrag)
 open FormalRV.Shor.ProgramAdapters.Denote (ShorCfg)
 open FormalRV.Shor.ProgramAdapters.DenoteU (denoteProbU)

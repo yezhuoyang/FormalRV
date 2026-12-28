@@ -46,16 +46,16 @@ theorem ket_normalized (species : MagicSpecies) :
     ∑ i, ket species i * star (ket species i) = 1 := by
   cases species with
   | tState =>
-      change (∑ i : Fin 2, FormalRV.Framework.MagicStateTeleport.tKet i 0 *
-        star (FormalRV.Framework.MagicStateTeleport.tKet i 0)) = 1
+      change (∑ i : Fin 2, FormalRV.PPM.MagicStateTeleport.tKet i 0 *
+        star (FormalRV.PPM.MagicStateTeleport.tKet i 0)) = 1
       have hphase : ∀ i : Fin 2,
-          (![1, FormalRV.Framework.EightTToCCZ.ω] i) *
-            star (![1, FormalRV.Framework.EightTToCCZ.ω] i) = 1 := by
+          (![1, FormalRV.PPM.EightTToCCZ.ω] i) *
+            star (![1, FormalRV.PPM.EightTToCCZ.ω] i) = 1 := by
         intro i
         fin_cases i
         · simp
-        · simpa [FormalRV.Framework.EightTToCCZ.ω] using exp_phase_unit (Real.pi / 4)
-      simpa [ket, arity, FormalRV.Framework.MagicStateTeleport.tKet,
+        · simpa [FormalRV.PPM.EightTToCCZ.ω] using exp_phase_unit (Real.pi / 4)
+      simpa [ket, arity, FormalRV.PPM.MagicStateTeleport.tKet,
         Fin.sum_univ_two] using normalized_phases 2 (by decide) _ hphase
   | yState =>
       change (∑ i : Fin 2, FormalRV.QParamPPM.QuarterRotChannel.yKet i 0 *

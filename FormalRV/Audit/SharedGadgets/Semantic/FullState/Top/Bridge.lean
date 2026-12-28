@@ -16,13 +16,12 @@ set_option autoImplicit false
 
 /-! ## The mod-exp row's output words and the reference family -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec (writeBits)
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
+open FormalRV.QParamSpec (writeBits)
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 theorem writeBits_one_apply (a v n : Nat) (f : Nat → Bool) (q : Nat) :
@@ -65,7 +64,7 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
     word dim (setRegN (meQN T bits pb wb az nZ ctrl xw nM wE wM nW tSize
         (topU4 bits N pb wb xw (nM * wE) ctrl e j j')) cb MR 0) =
       f_to_vec dim (HoareModExpError.actualFamily bits cm N g gInv wE wM nA nM nW tSize pb wb xw
-        (nM * wE) nM T (FormalRV.Framework.update (fun _ ↦ false) ctrl true)
+        (nM * wE) nM T (FormalRV.Core.update (fun _ ↦ false) ctrl true)
         ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩)) := by
   set n := nM * wE
   set U := topU4 bits N pb wb xw n ctrl e j j' with hU
@@ -88,10 +87,10 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
   have hSv : S = HoareLoadedStateValue.stateN bits wE wM (1 + j * N) (j' * N) e nW tSize T nM := by
     rw [hS, meSN, gP, gW, gE]
   -- the production seed, bit by bit
-  set bg : Nat → Bool := FormalRV.Framework.update (fun _ ↦ false) ctrl true with hbg
+  set bg : Nat → Bool := FormalRV.Core.update (fun _ ↦ false) ctrl true with hbg
   have hbg1 : ∀ q, bg q = decide (q = ctrl) := fun q ↦ by
     by_cases h : q = ctrl
-    · subst h; simp [hbg, FormalRV.Framework.update_eq]
+    · subst h; simp [hbg, FormalRV.Core.update_eq]
     · simp [hbg, h]
   set f0 := HoareLoadedNormalization.twoCosetBasis bits cm N pb wb xw n bg (fun _ ↦ 1) (fun _ ↦ 0)
     ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩) with hf0
@@ -178,4 +177,4 @@ theorem top_word_actual {dim bits cm N g gInv wE wM nA nM nW tSize pb wb az nZ x
 
 #verify_clean top_word_actual
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

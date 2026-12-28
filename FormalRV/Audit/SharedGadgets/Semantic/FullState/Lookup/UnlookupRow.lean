@@ -14,27 +14,26 @@ set_option autoImplicit false
 
 /-! ### `ge2021Unlookup`: the row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr
-  holds_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr holds_defEnv_congr)
 open FormalRV.QParam (elabAt)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-! #### The table defines, read through the source's own evaluation lemmas -/
 
 theorem appsOf_var (s : String) :
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf (.var s) = [] := by
-  simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf (.var s) = [] := by
+  simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
 
 theorem appsOf_add2 (a b : String) :
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf ((SExpr.var a).add (.var b)) = [] := by
-  simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf ((SExpr.var a).add (.var b)) = [] := by
+  simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
 
 /-! #### The packed table law, both ways -/
 
@@ -48,7 +47,7 @@ def tbarLaw (A O : SExpr) : SProp' :=
 
 /-- `A` calls no define and reads `w` under the conjunct's two binders -/
 def ReadsAt (c : Ctx) (A : SExpr) (w : Nat) : Prop :=
-  FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A = [] ∧ ∀ (de : DefEnv) (fu i lo : Nat),
+  FormalRV.QParamSpec.DefCongr.SExpr.appsOf A = [] ∧ ∀ (de : DefEnv) (fu i lo : Nat),
     SExpr.evalF de fu (c.withVar "i" (i : ℂ)) A = (w : ℂ) ∧
       SExpr.evalF de fu ((c.withVar "i" (i : ℂ)).withVar "lo" (lo : ℂ)) A = (w : ℂ)
 
@@ -94,4 +93,4 @@ abbrev unlBinds (dim W pb ps sl ss w ab pl ph tv cb : Nat) : List (String × Nat
     ("segStride", ss), ("w", w), ("addrBase", ab), ("ppLow", pl), ("ppHigh", ph), ("tOff", tv),
     ("cb", cb)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

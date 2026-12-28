@@ -13,11 +13,10 @@ Clifford+T approximation for off-lattice rotations (the Solovay–Kitaev contrac
 `FormalRV.Core.ApproxQFT` drops those rotations and derives the resulting error.
 -/
 
-namespace FormalRV.Framework.CliffordTRotations
+namespace FormalRV.Core.CliffordTRotations
 
 open Complex
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core.BaseUCom
 
 /-! ## §1. `R_z(λ) = diag(1, e^{iλ})`. -/
 
@@ -98,4 +97,4 @@ theorem exact_rotation_no_approx (k : ℕ) :
     (rotation 0 0 (Real.pi / 4)) ^ k = rotation 0 0 (k * (Real.pi / 4)) :=
   tPow_eq_rotation k
 
-end FormalRV.Framework.CliffordTRotations
+end FormalRV.Core.CliffordTRotations

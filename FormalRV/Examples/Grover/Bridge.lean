@@ -19,9 +19,9 @@ open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisTransport
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open FormalRV.QParam (elabAt unrollAsc comUnitary_useq)
 open FormalRV.Shor.ProgramAdapters.SignedBasis

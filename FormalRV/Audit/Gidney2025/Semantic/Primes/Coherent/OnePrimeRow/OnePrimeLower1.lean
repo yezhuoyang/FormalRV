@@ -21,8 +21,8 @@ namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
 open HoareLoop3CallerLayout (parameters)
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM groundAfter groundAfter_substE isGround_of_groundAfter
   elab_ge_of_groundAfter)
 open ResourceProof (gGadgets)

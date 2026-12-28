@@ -15,7 +15,7 @@ a trusted input.
 
 namespace FormalRV.Compile.ExactCodeEncoder
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.Compile.EncodingIsometry
@@ -24,19 +24,19 @@ open scoped BigOperators
 
 local notation "GI" => GaussianInt
 
-def exactPauli : FormalRV.BQCode.Pauli → Matrix (Fin 2) (Fin 2) GI
+def exactPauli : FormalRV.PPM.Pauli → Matrix (Fin 2) (Fin 2) GI
   | .I => 1
   | .X => !![0, 1; 1, 0]
   | .Y => !![0, -⟨0, 1⟩; ⟨0, 1⟩, 0]
   | .Z => !![1, 0; 0, -1]
 
-theorem exactPauli_correct (p : FormalRV.BQCode.Pauli) :
+theorem exactPauli_correct (p : FormalRV.PPM.Pauli) :
     (exactPauli p).map GaussianInt.toComplex = p.toMatrix := by
   cases p <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [exactPauli, FormalRV.BQCode.Pauli.toMatrix, Matrix.map_apply,
+    simp [exactPauli, FormalRV.PPM.Pauli.toMatrix, Matrix.map_apply,
       GaussianInt.toComplex, Zsqrtd.lift]
 
-def exactOps : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) →
+def exactOps : (n : Nat) → (Nat → FormalRV.PPM.Pauli) →
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) GI
   | 0, _ => 1
   | n + 1, f =>
@@ -44,7 +44,7 @@ def exactOps : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) →
         (Matrix.kroneckerMap (· * ·) (exactOps n (fun i ↦ f (i + 1))) (exactPauli (f 0)))
 
 set_option backward.isDefEq.respectTransparency false in
-theorem exactOps_correct (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
+theorem exactOps_correct (n : Nat) (f : Nat → FormalRV.PPM.Pauli) :
     (exactOps n f).map GaussianInt.toComplex = FormalRV.PauliRotation.opsMat n f := by
   induction n generalizing f with
   | zero => simp [exactOps, FormalRV.PauliRotation.opsMat]

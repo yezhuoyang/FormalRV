@@ -18,7 +18,7 @@ tensor.
 The fresh check occupies high wire `n`, while each data wire `q` must satisfy `q < n`; both matrix
 indices use the explicit surgery tensor equivalence. The proof reuses the two existing CNOT rotation
 theorems and cancels their common nonzero global phase. No gate, circuit, or channel interpreter is
-defined here. `Framework.Gate` has no CZ or CY constructor, so this Boolean endpoint makes no claim
+defined here. `Core.Gate` has no CZ or CY constructor, so this Boolean endpoint makes no claim
 about their phases. Physical address placement, preparation, readout and routing remain separate
 contracts.
 -/
@@ -26,7 +26,7 @@ contracts.
 namespace FormalRV.Compile.SystemPrimitive
 
 open Matrix FormalRV.PauliRotation
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.Compile.SystemSurgery FormalRV.Compile.SystemSurgeryTensor
 open FormalRV.Compile.SignedPauliMatrix FormalRV.Compile.CodeInterpretation
@@ -56,7 +56,7 @@ theorem axis_data_reindex (n q : Nat) (kind : PKind) (hq : q < n) :
       (surgeryIndex n (i, a)) (surgeryIndex n (j, b)) =
     opsMat n (kindFn [⟨q, kind⟩]) i j * (1 : Matrix (Fin 2) (Fin 2) ℂ) a b
   rw [opsMat_highBit, kindFn_single, ite_eq_right (by omega),
-    FormalRV.BQCode.Pauli.toMatrix_I_eq_one]
+    FormalRV.PPM.Pauli.toMatrix_I_eq_one]
 
 /-- An axis on the fresh high wire acts only on the canonical check tensor factor. -/
 theorem axis_check_reindex (n : Nat) (kind : PKind) :
@@ -65,7 +65,7 @@ theorem axis_check_reindex (n : Nat) (kind : PKind) :
       (1 : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) ⊗ₖ (pkindToBQ kind).toMatrix := by
   have hprefix : opsMat n (kindFn [⟨n, kind⟩]) = 1 := by
     calc
-      _ = opsMat n (fun _ => FormalRV.BQCode.Pauli.I) := by
+      _ = opsMat n (fun _ => FormalRV.PPM.Pauli.I) := by
         apply opsMat_congr
         intro i hi
         rw [kindFn_single, ite_eq_right (by omega)]

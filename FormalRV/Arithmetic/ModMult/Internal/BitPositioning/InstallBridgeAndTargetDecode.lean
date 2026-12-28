@@ -23,8 +23,8 @@ is set and `acc` otherwise.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Bridge: `modmult_input_F` as install over `F_j` -/
 
 /-- **`modmult_input_F` decomposes as `install_mult_bits_skip_j` applied

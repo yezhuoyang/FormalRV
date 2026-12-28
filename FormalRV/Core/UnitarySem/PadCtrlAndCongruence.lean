@@ -11,7 +11,7 @@ cubes of the padded Paulis and H, `ID_equiv_SKIP` with the skip unit laws `SKIP_
 `SKIP_id_r`, and that sequencing is congruent for circuit equivalence (`useq_congruence`).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
@@ -115,7 +115,7 @@ theorem pad_u_hMatrix_pow_three (dim n : Nat) :
     pad_u dim n hMatrix * pad_u dim n hMatrix * pad_u dim n hMatrix = pad_u dim n hMatrix :=
   pad_u_pow_three_eq dim n hMatrix hMatrix hMatrix_pow_three
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `ID n ≡ SKIP` for any well-typed `n < dim`.
     SQIR/Equivalences.v line 11. -/
 theorem ID_equiv_SKIP {dim : Nat} {n : Nat} (h : n < dim) (h0 : 0 < dim) :
@@ -123,7 +123,7 @@ theorem ID_equiv_SKIP {dim : Nat} {n : Nat} (h : n < dim) (h0 : 0 < dim) :
   show pad_u dim n (rotation 0 0 0) = pad_u dim 0 (rotation 0 0 0)
   rw [rotation_I, pad_u_id h, pad_u_id h0]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `SKIP ; c ≡ c` — left identity. Follows from `pad_u_id` and `Matrix.one_mul`. -/
 theorem SKIP_id_l {dim : Nat} (c : BaseUCom dim) (h : 0 < dim) :
     UCom.equiv (UCom.seq (SKIP : BaseUCom dim) c) c := by
@@ -131,7 +131,7 @@ theorem SKIP_id_l {dim : Nat} (c : BaseUCom dim) (h : 0 < dim) :
   show uc_eval c * pad_u dim 0 (rotation 0 0 0) = uc_eval c
   rw [rotation_I, pad_u_id h, Matrix.mul_one]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `c ; SKIP ≡ c` — right identity. -/
 theorem SKIP_id_r {dim : Nat} (c : BaseUCom dim) (h : 0 < dim) :
     UCom.equiv (UCom.seq c (SKIP : BaseUCom dim)) c := by
@@ -161,4 +161,4 @@ theorem useq_congruence_r {dim : Nat} {c₁ c₁' : BaseUCom dim} (c₂ : BaseUC
     UCom.equiv (UCom.seq c₁ c₂) (UCom.seq c₁' c₂) :=
   useq_congruence h₁ (UCom.equiv_refl c₂)
 
-end FormalRV.Framework
+end FormalRV.Core

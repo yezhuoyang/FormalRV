@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.OutcomeErrorEmission
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Parser
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Parser
+open FormalRV.QParamSpec.Meaning
 
 /-- Keep the original outcome conjunction byte-for-byte, adding one shared suffix at its end.
 Only basis-writer inputs get an automatic bound. An authored annotation is retained after the

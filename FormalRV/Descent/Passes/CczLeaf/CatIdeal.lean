@@ -25,9 +25,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.Junk (conjBy)
@@ -164,14 +164,14 @@ theorem ideal_cons_rotU (r : RotSym) (rs : List RotSym) (h : AxisOn dim env ae o
 theorem frameMatrix_one (f : PFactorS) (hf : f.reg = .q) :
     frameMatrix ae dim env (.lit 0) (.lit off) [f] =
       pad_u dim (off + f.qubit.eval env ae) (pauliMatrix f.kind) := by
-  simp [frameMatrix, ToCirc.wireOf, hf, FormalRV.Symbolic.NExpr.eval]
+  simp [frameMatrix, ToCirc.wireOf, hf, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- The frame matrix of two data factors on distinct wires is the product of their Paulis. -/
 theorem frameMatrix_two (f g : PFactorS) (hf : f.reg = .q) (hg : g.reg = .q) :
     frameMatrix ae dim env (.lit 0) (.lit off) [f, g] =
       pad_u dim (off + g.qubit.eval env ae) (pauliMatrix g.kind) *
         pad_u dim (off + f.qubit.eval env ae) (pauliMatrix f.kind) := by
-  simp [frameMatrix, ToCirc.wireOf, hf, hg, FormalRV.Symbolic.NExpr.eval]
+  simp [frameMatrix, ToCirc.wireOf, hf, hg, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **[M-CxPCx] is an equality of products**: `CX(c,t) P CX(c,t)` for a rotation `P` (of any
 angle) about one Pauli `Z` or `X` on `c` or `t` has the ideal of the one rotation about the
@@ -304,7 +304,7 @@ theorem ideal_cxPair (c t u : GExpr) (z : RotSym) (hz : z.axis = [⟨c, .z, .q�
     simp only [rotU]
     rw [hZ, hz, frameMatrix_one (f := ⟨c, .z, .q⟩) rfl, rotOf_mul_same hZZ, rotSym_theta,
       rotSym_theta, hze]
-    simp only [pauliMatrix, hZm, ite_true, FormalRV.Symbolic.NExpr.eval]
+    simp only [pauliMatrix, hZm, ite_true, FormalRV.Core.Symbolic.NExpr.eval]
     have h4 : -(Real.pi / 2 ^ 2) + -(Real.pi / 2 ^ 2) = -(Real.pi / 2) := by ring
     rw [h4]
     cases z.neg

@@ -37,7 +37,7 @@ theorem source_descending
     (d : Receipt cfg scope offset above depth [] decls serial before source output)
     (env : Environment) (ctx : Instrument.Context)
     (scalars : LoopSourceContext.Scalars env ctx) (arrays : ctx.aenv = env.arrays)
-    (counter binder : String) (hi : FormalRV.Shor.Program.GateLang.GExpr) (targetHi : IdxExpr)
+    (counter binder : String) (hi : FormalRV.QParam.GateLang.GExpr) (targetHi : IdxExpr)
     (indexed : SourceIndex.lower hi = some targetHi) (free : counter ∉ source.scalarNames)
     (fuel : Nat) (cursors : Nat → List Cursor)
     (steps : ∀ i < env.eval targetHi,

@@ -3,7 +3,7 @@ import FormalRV.QParamPPM.Parser
 /- Runtime compatibility controls for the shared, partial program-expression reader.
 Kernel-checked raw-file equations live in CompilerExport.PowerAssociativity. -/
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 #eval show IO Unit from do
   for (text, expected) in [("2^3^2", 512), ("(2^3)^2", 64), ("2^(3^2)", 512),

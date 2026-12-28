@@ -19,16 +19,16 @@ counts add to the number of the window's positions below `vwWidth`. The source's
 `min(wMul, vwWidth − k·wMul)` subtracts without truncation, so the column holds on the windows the
 callers use, `k·wMul ≤ vwWidth`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Audit.Shared.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_const)
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-- the three loops' trip counts -/
 def cfTrips (P G L W k : Nat) : Nat :=
@@ -45,4 +45,4 @@ theorem cfTrips_eq {P G L W k : Nat} (hk : k * W ≤ vwWidthN P G L) :
   simp only [Nat.min_def, Nat.max_def]
   split_ifs <;> omega
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

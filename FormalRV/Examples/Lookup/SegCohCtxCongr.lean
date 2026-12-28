@@ -30,15 +30,14 @@ or the fuel. -/
 
 namespace FormalRV.Examples.Lookup.SegToCoh
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.LookupD1Run
 open FormalRV.Examples.Lookup.LookupGeneric
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 
 /-! ### §5a The segment block's two assertions, off the parse -/
@@ -257,12 +256,11 @@ point follows with no hypothesis and no new circuit content. -/
 
 namespace FormalRV.Examples.Lookup.SegToCoh
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriverLane
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- **`Lookup.prog`'s own `define` table never mentions `u`** — the seven bodies use
     `e k n x b s m ss ps sl off j rows wd` and the array `T`, and nothing else. -/

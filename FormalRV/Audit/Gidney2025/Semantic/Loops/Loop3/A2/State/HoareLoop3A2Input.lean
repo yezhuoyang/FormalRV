@@ -17,7 +17,7 @@ set_option maxErrors 8
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Input
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 open HoareLoop3LookupContract (StepLayout)
 open HoareLoop3State

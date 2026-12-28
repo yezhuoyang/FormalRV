@@ -47,9 +47,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.Rows
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.LookupGeneric
 open FormalRV.Examples.Lookup.SegToCoh
@@ -58,8 +57,8 @@ open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.StrideAssembly
 open FormalRV.Examples.Lookup.ArbCtx
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 /-! ## §0 The ledger binding
 

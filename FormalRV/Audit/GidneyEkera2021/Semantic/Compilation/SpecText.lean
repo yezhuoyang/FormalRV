@@ -16,7 +16,6 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.SpecTransport
 
 open FormalRV.QParamPPM FormalRV.Descent.Passes FormalRV.Descent.Passes.SpecText
-open FormalRV.Audit.GidneyEkera2021.Compilation
 
 spec_transport_audit geSpecs from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   to "FormalRV/Audit/GidneyEkera2021/GE2021.qppm"

@@ -25,10 +25,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop4Admission
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.CtxCongr
 open ResourceProof (gDefs gGadgets gL4Req gL4StepReq gOnePrimeReq)
 open HoareUnloop3RecordSource (forwardBase loopWidth fourthWidth parentEnv)
 open HoarePrimeStepAdmission (recordWidth scratchWidth)
@@ -710,7 +710,7 @@ theorem step_accumulator_value (F : Nat) (c : Ctx) (v : String → Nat)
     (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "acc")) hx)
     (valN_var _ _ _ _ _ (hv "trunc")) hp
 
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.DefCongr
 
 private def lookupDefinitionNames : List String :=
   ["lookup4Val", "contribOf", "resProd", "pAt", "modInv", "powMod", "Mtrunc"]

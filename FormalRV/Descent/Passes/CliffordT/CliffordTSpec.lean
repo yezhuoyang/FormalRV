@@ -167,7 +167,7 @@ theorem mode_drop {q : Synthesis.Request} (h : mode q = .drop) (e : ℕ) (he : q
       exact ⟨by omega, hc⟩
 
 /-- **Every request with a literal depth costs at most `2·10⁻⁹`.** -/
-theorem ctEps_le (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Request)
+theorem ctEps_le (ae : FormalRV.QParam.GateLang.ArrEnv) (q : Synthesis.Request)
     (hq : ∃ e, q.exp = .lit e) : ctEps ae q ≤ 2 / 10 ^ 9 := by
   obtain ⟨e, he⟩ := hq
   unfold ctEps
@@ -189,7 +189,7 @@ theorem ctEps_le (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Req
     simp only
     have ht := truncEps_le ae q
     rw [he] at ht
-    simp only [FormalRV.Symbolic.NExpr.eval] at ht
+    simp only [FormalRV.Core.Symbolic.NExpr.eval] at ht
     have hpi := Real.pi_le_four
     have hpow : (2 : ℝ) ^ 33 ≤ 2 ^ e := pow_le_pow_right₀ (by norm_num) (by omega)
     have hpos : (0 : ℝ) < 2 ^ 33 := by positivity
@@ -200,7 +200,7 @@ theorem ctEps_le (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (q : Synthesis.Req
 
 /-- **The Clifford+T policy is certified**, with no hypothesis. -/
 theorem ct_cert_checked (genv : FormalRV.QParamPPM.PPMGadgetEnv)
-    (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (dim D Bmax Rmax : Nat) :
+    (ae : FormalRV.QParam.GateLang.ArrEnv) (dim D Bmax Rmax : Nat) :
     FormalRV.Descent.Passes.SynthCert genv ae dim D Bmax Rmax (ctPolicy ae) (ctEps ae) :=
   ct_cert genv ae D Bmax Rmax certsOK
 

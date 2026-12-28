@@ -12,7 +12,7 @@ dual's X-logical is the original code's Z-logical, every X-surgery result (`veri
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework FormalRV.Framework.LDPC
+open FormalRV.Framework FormalRV.QEC.LDPC
 
 /-- The CSS dual of a code: swap the X- and Z-check matrices.  A Z-logical of
 `qec` is an X-logical of `cssDual qec`. -/

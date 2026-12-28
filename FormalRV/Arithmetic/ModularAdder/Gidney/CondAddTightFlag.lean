@@ -22,7 +22,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1 The two preps are `WellTyped (3 * bits)` too
 

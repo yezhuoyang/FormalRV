@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.BasisAdaptiveReadout (sum_range_pow_succ_high)
 open FormalRV.QParamSpec.Hoare (ComAvoids)

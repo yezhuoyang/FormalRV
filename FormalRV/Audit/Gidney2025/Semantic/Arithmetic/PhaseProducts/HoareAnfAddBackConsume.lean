@@ -16,10 +16,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAnfAddBackConsume
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop1Lowering (mxBase relBase releaseCommand)
@@ -34,8 +34,8 @@ open HoareModAddBackFamily (label)
 open HoareModAddBackChain (wrap result)
 open ResourceProof (gDefs)
 open TransplantedLeafSpecs.Row (gDefsHere)
-open GidneyEkera2021.SemanticProof (ppUpto)
-open LookupPP (relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct)
 
 def backBase (v : String → Nat) (j : Nat) : Nat := endRecord (values v (relBase v j))
 

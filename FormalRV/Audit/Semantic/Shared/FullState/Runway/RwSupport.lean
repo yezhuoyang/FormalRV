@@ -14,7 +14,7 @@ count.
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 open scoped BigOperators symmDiff
 open FormalRV.QParamSpec.BasisPermutationOverlap (card_symmDiff_add_twice_inter
@@ -64,7 +64,7 @@ theorem steps_symmDiff {α : Type*} [DecidableEq α] (phys ideal : Nat → Finse
       _ ≤ (∑ i ∈ Finset.range k, err i) + err k := Nat.add_le_add ih (hstep k)
       _ = ∑ i ∈ Finset.range (k + 1), err i := (Finset.sum_range_succ _ _).symm
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.step_symmDiff
-#verify_clean GERunway.steps_symmDiff
+#verify_clean FormalRV.Audit.Shared.Runway.step_symmDiff
+#verify_clean FormalRV.Audit.Shared.Runway.steps_symmDiff

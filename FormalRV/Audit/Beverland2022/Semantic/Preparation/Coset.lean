@@ -16,15 +16,18 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
-open GEWordContract
-open CxGenvCongr
-open GEFullStatePilot (cosetBinds CosetGeom prepZeroN newDefs newCoset hadS)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.QParamSpec.GenvCongr
+open FormalRV.Audit.SharedGadgets.FullState (cosetBinds CosetGeom prepZeroN)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newCoset)
+open FormalRV.Audit.Shared.FullState (hadS)
 
 qparmspec_def bvCoset from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
   for "cosetPrepFromZero"
@@ -47,7 +50,7 @@ theorem beverland_coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c
           GExpr.lit Ninv, GExpr.lit k, GExpr.lit reg, GExpr.lit acc, GExpr.lit add]
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C
       ∧ Block bvCoset bvDefs (F + 5) c dim C := by
-  obtain ⟨C, hl, hr⟩ := GEFullStatePilot.coset_parsedCall
+  obtain ⟨C, hl, hr⟩ := FormalRV.Audit.GidneyEkera2021.FullState.coset_parsedCall
     F dim bits cm N Ninv k reg acc add c hc aenv env venv
   refine ⟨C, ?_, ?_⟩
   · rw [beverland_arithmetic_elab aenv (F + 20) env _ (by
@@ -71,7 +74,7 @@ theorem beverland_coset_action (F dim bits cm N Ninv k reg acc add : Nat) (c : C
   obtain ⟨C, hl, hr⟩ := beverland_coset_parsedCall
     F dim bits cm N Ninv k reg acc add c hc aenv env venv
   refine ⟨C, hl, ?_⟩
-  apply GEFullStatePilot.coset_rowAction F dim bits cm N Ninv k reg acc add c hc G C
+  apply FullState.coset_rowAction F dim bits cm N Ninv k reg acc add c hc G C
   simpa only [beverland_coset_contract, beverland_arithmetic_definitions] using! hr
 
 #verify_clean beverland_main_record_base
@@ -102,8 +105,8 @@ theorem beverland_preparation_action (F dim bits cm N Ninv pb wb acc add ctrl : 
           MapExpr.idM)).toBaseCom aenv dim venv 0 = some C₂ ∧
       c_eval (Com.useq C₁ (Com.useq C₂ (gateCom dim (Gate.X ctrl))))
         (word dim 0 * (word dim 0).conjTranspose) =
-        GEFullStatePilot.topV4 dim bits cm N pb wb ctrl 0 ctrl *
-          (GEFullStatePilot.topV4 dim bits cm N pb wb ctrl 0 ctrl).conjTranspose := by
+        FormalRV.Audit.SharedGadgets.FullState.topV4 dim bits cm N pb wb ctrl 0 ctrl *
+          (FullState.topV4 dim bits cm N pb wb ctrl 0 ctrl).conjTranspose := by
   obtain ⟨C₁, hl₁, p₁⟩ := beverland_coset_action
     F dim bits cm N Ninv 1 pb acc add c₁ hc₁ G₁ aenv env venv
   obtain ⟨C₂, hl₂, p₂⟩ := beverland_coset_action
@@ -117,10 +120,10 @@ theorem beverland_preparation_action (F dim bits cm N Ninv pb wb acc add ctrl : 
     simpa only [hadS, pow_zero, Finset.range_one, Finset.sum_singleton, clear, one_smul]
       using! PairAction.skip dim z z' hz hz'
   have p₄ := gate_pairAction dim (Gate.X ctrl) hcd (fun z ↦ z ^^^ 2 ^ ctrl)
-    (fun z q _ ↦ GEFullStatePilot.x_gate_bits ctrl z q)
-  exact GEFullStatePilot.top_prefix hpw hwa hac hctrl (by omega) hcd hj hj'
+    (fun z q _ ↦ FormalRV.Audit.SharedGadgets.FullState.x_gate_bits ctrl z q)
+  exact FormalRV.Audit.SharedGadgets.FullState.top_prefix hpw hwa hac hctrl (by omega) hcd hj hj'
     C₁ C₂ Com.cskip (gateCom dim (Gate.X ctrl)) p₁ p₂ p₃ _ p₄
-    (fun z hz ↦ GEFullStatePilot.x_gate_set ctrl z hz)
+    (fun z hz ↦ FormalRV.Audit.SharedGadgets.FullState.x_gate_set ctrl z hz)
 
 #verify_clean beverland_preparation_action
 

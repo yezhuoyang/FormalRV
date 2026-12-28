@@ -20,7 +20,7 @@ import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.SourceSpecs

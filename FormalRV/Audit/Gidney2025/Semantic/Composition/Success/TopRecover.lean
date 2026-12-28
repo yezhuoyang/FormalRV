@@ -27,7 +27,7 @@ namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open HoareDlogTables (Tables)
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open ResourceProof (gDefs)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 

@@ -19,10 +19,10 @@ per-code obligation is `z_in_ker_hx`.
 namespace FormalRV.QEC.LogicalMeasurementGeneral
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.SurgeryCorrect
+open FormalRV.QEC.LDPC
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
+open FormalRV.QEC.SurgeryCorrect
 
 /-! ## §2. The code state with its logical-X generators -/
 

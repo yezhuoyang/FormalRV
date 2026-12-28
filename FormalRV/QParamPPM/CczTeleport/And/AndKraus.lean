@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliProductResources
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
 open FormalRV.PauliRotation (projHalf)
@@ -113,9 +113,9 @@ theorem andK_rv (hW : Function.Injective W) (m0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m
       rv dim (andKW W m0 m1 m2 m3 m4 m5 m6 m7 m8 m9 m10 m11) := by
   have hne : ∀ i j : Fin 9, i ≠ j → W i ≠ W j := fun i j h e ↦ h (hW e)
   have nn : ∀ i j : Fin 9, i ≠ j → (W i : Nat) ≠ W j := fun i j h e ↦ hne i j h (Fin.ext e)
-  have hZ : (FormalRV.BQCode.Pauli.Z).toMatrix = σz := by
+  have hZ : (FormalRV.PPM.Pauli.Z).toMatrix = σz := by
     ext i j; fin_cases i <;> fin_cases j <;> rfl
-  have hX : (FormalRV.BQCode.Pauli.X).toMatrix = σx := by
+  have hX : (FormalRV.PPM.Pauli.X).toMatrix = σx := by
     ext i j; fin_cases i <;> fin_cases j <;> rfl
   unfold andK andKW andMeasK andPrepP
   simp only [hZ, hX, rv_mul, rv_projHalf, rv_wireOp, rv_ifte, rv_one,

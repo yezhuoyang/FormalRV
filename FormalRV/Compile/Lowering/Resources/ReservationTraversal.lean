@@ -87,7 +87,7 @@ theorem Windows.widen (valid : Windows lo hi bands) (lower : Ordered start lo)
     valid.logical.widen lower.2.2.2 upper.2.2.2⟩
 
 theorem Windows.append (first : Windows a b left) (second : Windows b c right) :
-    Windows a c (append left right) :=
+    Windows a c (ReservationTraversal.append left right) :=
   ⟨first.ordered.trans second.ordered,
     first.physical.append second.physical first.ordered.1 second.ordered.1,
     first.records.append second.records first.ordered.2.1 second.ordered.2.1,

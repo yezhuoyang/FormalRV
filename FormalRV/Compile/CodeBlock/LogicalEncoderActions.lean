@@ -105,7 +105,7 @@ theorem candidate_z (code : CodeBlock) (hc : checkCode code = true)
   simpa only [Matrix.mul_apply, candidate_entry, Pi.smul_apply, smul_eq_mul, mul_comm] using!
     congrFun (column_eigen code hc i seed b) a
 
-theorem exact_logical_y (n : Nat) (p q : FormalRV.Framework.PauliSem.PauliString)
+theorem exact_logical_y (n : Nat) (p q : FormalRV.PPM.PauliSem.PauliString)
     (hp : p.ops.length = n) (hq : q.ops.length = n) :
     exactSigned n (logicalY p q) =
       (⟨0, 1⟩ : GI) • (exactSigned n p * exactSigned n q) := by

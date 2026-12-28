@@ -37,7 +37,7 @@ what remains is index bookkeeping through `pKron` and `pHcat`, for which `getEle
 
 namespace FormalRV.QEC.Algebraic
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. Modular reductions (so `omega` can finish — variable modulus is nonlinear) -/
 

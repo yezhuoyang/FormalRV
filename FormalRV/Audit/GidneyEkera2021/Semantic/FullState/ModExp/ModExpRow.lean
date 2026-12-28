@@ -20,14 +20,15 @@ set_option autoImplicit false
 
 /-! ### `gModExpIdealLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### `measLaChain` and `geModState`, through the production value lemmas -/
@@ -49,7 +50,7 @@ theorem mlc_closed : DefClosedOn geDefs mlcNames := by
   · rw [FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChain_lookup] at hd
     cases hd
     revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, mlcNames, laNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, mlcNames, laNames]
   · exact List.mem_cons_of_mem _ (la_closed nm h d (by rw [geDefs_same]; exact hd) x hx)
 
 /-- GE2021's `gModExpIdealLoaded` names, with its lookup-output area -/
@@ -68,7 +69,7 @@ theorem meBuild_closed : DefClosedOn newDefs meBuild := by
     List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl <;> (conv at hd => lhs; whnf) <;> cases hd <;>
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, meBuild, lwBuild, laBuild]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, meBuild, lwBuild, laBuild]
 
 theorem meBuild_lw {de : DefEnv} (hde : DefAgreeOn newDefs de meBuild) :
     DefAgreeOn newDefs de lwBuild :=
@@ -76,7 +77,7 @@ theorem meBuild_lw {de : DefEnv} (hde : DefAgreeOn newDefs de meBuild) :
 
 /-- a closed word reads the same in any table that agrees on `meBuild` -/
 theorem me_ev (de : DefEnv) (hde : DefAgreeOn newDefs de meBuild) (fuel : Nat) (e : SExpr)
-    (he : FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin meBuild e) (cc : Ctx) :
+    (he : FormalRV.QParamSpec.DefCongr.CallsWithin meBuild e) (cc : Ctx) :
     SExpr.evalF de fuel cc e = SExpr.evalF newDefs fuel cc e :=
   (evalF_defEnv_congr newDefs de meBuild hde meBuild_closed fuel e he cc).symm
 
@@ -103,15 +104,15 @@ theorem meNR_valueC (F : Nat) (cc : Ctx)
     (fun f ↦ evalF_lit_any _ _ _ _)
     (fun f ↦ evalF_lit_any _ _ _ _) (fun f ↦ evalF_lit_any _ _ _ _)).trans ?_
   congr 1
-  unfold FormalRV.Audit.GidneyEkera2021.ResourceProof.measLaChainN
+  unfold FormalRV.Audit.SharedGadgets.ResourceProof.measLaChainN
   show 2 * nM * nW * laM (wE + wM) W = nM * (2 * nW * laM (wE + wM) W)
   ring
 
 theorem meNR_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de meBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (meBindsC ctrlN expN dim wE wM W bits g L pb wb az xw nM nW tSize ctrl cb)) :
     SExpr.evalF de (F + 6) cc meNRE = ((nM * (2 * nW * laM (wE + wM) W) : Nat) : ℂ) := by
-  rw [me_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, meNRE, meBuild, lwBuild, laBuild]) cc]
+  rw [me_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, meNRE, meBuild, lwBuild, laBuild]) cc]
   exact meNR_valueC F cc h
 
 theorem mePreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de meBuild) (F : Nat) (cc : Ctx)
@@ -139,4 +140,4 @@ end MEValues
 #verify_clean mePreEc_valueD
 #verify_clean meHI_valueCD
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

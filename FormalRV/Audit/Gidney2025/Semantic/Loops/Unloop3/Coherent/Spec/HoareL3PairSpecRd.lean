@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open HoareUnloop3StepCells (widthE addrBand carryBand flagBand rail0Band rail1Band)
 
 /-- The round's record band width `2*W3b*S`. -/

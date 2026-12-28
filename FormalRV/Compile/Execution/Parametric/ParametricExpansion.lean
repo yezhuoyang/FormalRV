@@ -14,7 +14,7 @@ namespace FormalRV.Compile.ParametricExpansion
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock Prog Gadget)
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open GuardedPreparationCursor (Cursor)
 
 theorem mapM_success (xs : List α) (f : α → Except String β) (g : α → β)
@@ -87,7 +87,7 @@ theorem target_call (gadgets : List Gadget) (budget fuel : Nat)
       GuardedTargetExecution.Action.seq action .skip)) body
 
 theorem source_call (gadgets : PPMGadgetEnv) (fuel : Nat) (ctx : Instrument.Context)
-    (name : String) (args : List GExpr) (placement : FormalRV.Shor.Program.GateLang.MapExpr)
+    (name : String) (args : List GExpr) (placement : FormalRV.QParam.GateLang.MapExpr)
     (gadget : PPMGadget)
     (resolved : gadgets.find? (fun g ↦ g.name == name) = some gadget)
     (arity : gadget.params.length = args.length) :

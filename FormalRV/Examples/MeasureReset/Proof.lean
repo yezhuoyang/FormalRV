@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.MeasureReset
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare
-open FormalRV.Framework.BaseUCom (X)
+open FormalRV.Core FormalRV.QParamSpec.Hoare
+open FormalRV.Core.BaseUCom (X)
 open FormalRV.QParamPPM.MeasureResetCore
 
 variable {dim : Nat} {q : Nat}

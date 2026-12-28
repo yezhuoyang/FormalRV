@@ -20,7 +20,7 @@ namespace FormalRV.QEC.LogicalLayout
 
 open FormalRV.QEC
 open FormalRV.QEC.Circuit
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.Resource
 
 /-! ## §1. The composite code and the multi-block merge. -/
@@ -187,11 +187,11 @@ theorem mergeCircuit_correct (blocks : List CodeBlock) (jointSupp : BoolVec)
     (hshape : ∀ r ∈ (mergeGadget blocks jointSupp d bound).merged_hx, r.length = n)
     (hsig : signs.length = (mergeGadget blocks jointSupp d bound).merged_hx.length)
     (hverify : (mergeGadget blocks jointSupp d bound).verify_surgery_gadget = true) :
-    Framework.SurgeryCorrect.selectedSignedProduct
+    QEC.SurgeryCorrect.selectedSignedProduct
         (mergeGadget blocks jointSupp d bound).span_witness
         (mergeGadget blocks jointSupp d bound).merged_hx signs
-      = Framework.SurgeryCorrect.signedXRow
-          (Framework.SurgeryCorrect.selectedParity
+      = QEC.SurgeryCorrect.signedXRow
+          (QEC.SurgeryCorrect.selectedParity
             (mergeGadget blocks jointSupp d bound).span_witness signs)
           (mergeGadget blocks jointSupp d bound).target_pauli :=
   logicalXMeasurement_correct (mergeGadget blocks jointSupp d bound) n signs

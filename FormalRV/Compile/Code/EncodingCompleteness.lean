@@ -11,7 +11,7 @@ commutation lemma, or codespace-surjectivity claim is assumed by this receipt.
 
 namespace FormalRV.Compile.EncodingCompleteness
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamQEC.Syntax
 open CodeInterpretation SignedPauliMatrix EncodingIsometry ExactCodeEncoder
 open scoped Matrix BigOperators

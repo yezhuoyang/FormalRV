@@ -16,9 +16,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -38,17 +38,18 @@ open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open ReadoutGraphChannel (graphKet signedKet)
 open HoareProductFamilyConsume (above)
 open HoareProductSuperpositionConsume (canonical)
-open GidneyEkera2021.SemanticProof (ppUpto)
-open LookupPP (ppAct ppAct_bands relAct)
-open GidneyEkera2021.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k
+  ppUpto)
 
 section
 
 set_option autoImplicit false
 
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareUnloop3StepLowering
 open HoareModAddBackChain (wrap result)
@@ -214,8 +215,7 @@ section
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
@@ -316,9 +316,7 @@ section
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam Matrix
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -442,9 +440,7 @@ section
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam Matrix
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -488,8 +484,7 @@ section
 
 set_option autoImplicit false
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open HoareUnloop3StepLowering
@@ -651,11 +646,9 @@ section
 
 set_option autoImplicit false
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)
@@ -767,7 +760,7 @@ section
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open HoareUnloop3StepLowering
 
@@ -834,8 +827,8 @@ section
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
+open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open HoareUnloop3StepLowering
@@ -955,11 +948,9 @@ section
 
 set_option autoImplicit false
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open ResourceProof (gDefs)

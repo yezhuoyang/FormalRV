@@ -16,14 +16,15 @@ spectators.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutDischarge
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisReadout
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 
-open ResourceProof (geDefs regWidthN)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)
+open FormalRV.Audit.SharedGadgets.ResourceProof (regWidthN)
 
 def names : List String := ["bits", "gSep", "pieceLen", "pBase", "wBase", "numMults", "cb", "dim"]
 

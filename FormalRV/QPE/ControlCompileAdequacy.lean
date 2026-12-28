@@ -49,8 +49,8 @@ gates and two CX, five Cliffords. The finding is reported here, not fixed.
 
 namespace FormalRV.SQIRPort
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## §1 — Adequacy against the wire footprint -/
 
@@ -62,7 +62,7 @@ open FormalRV.Framework.BaseUCom
     written with projectors as `pad_u q proj0 + pad_u q proj1 * ·`. The proof is
     `uc_eval_control_eq_proj_decomp` (`FormalRV/QPE/ControlledGates.lean`) through the bridge
     `not_mem_support_iff_is_fresh`. The hypothesis `q ∉ u.support` is needed:
-    `Framework.control_formula_fails_on_support_wire` (`Core/ControlCompile.lean`) shows that the
+    `Core.control_formula_fails_on_support_wire` (`Core/ControlCompile.lean`) shows that the
     formula fails when `q ∈ u.support`. -/
 theorem control_compile_adequate {dim : Nat} (q : Nat) (u : BaseUCom dim)
     (hq : q < dim) (hsupp : q ∉ u.support) (hwt : UCom.WellTyped dim u) :
@@ -83,7 +83,7 @@ example :
 /-! ## §2 — The hand-written controlled-phase arm is subsumed -/
 
 /-- **One convention, not two.**  The hand-written 5-gate controlled-phase
-    route (`Framework.BaseUCom.controlled_Rz` — definitionally the term the
+    route (`Core.BaseUCom.controlled_Rz` — definitionally the term the
     frozen lowering emits for `.ctrl q (.Rz t k)`, `Shor/Program/GateLangLower.lean`)
     has exactly the semantics of the general compiled route
     `control q (Rz λ t)`; both equal `pad_ctrl q t (rotation 0 0 λ)`.
@@ -125,18 +125,18 @@ end FormalRV.SQIRPort
     `sorry` / custom axioms fail the build). -/
 
 -- §A  the compiler surface (Core/ControlCompile.lean)
-#verify_clean FormalRV.Framework.not_mem_support_iff_is_fresh
-#verify_clean FormalRV.Framework.control_X_ne_X
-#verify_clean FormalRV.Framework.control_CNOT_eq_CCX
-#verify_clean FormalRV.Framework.control_formula_fails_on_support_wire
-#verify_clean FormalRV.Framework.witness_wire_mem_support
+#verify_clean FormalRV.Core.not_mem_support_iff_is_fresh
+#verify_clean FormalRV.Core.control_X_ne_X
+#verify_clean FormalRV.Core.control_CNOT_eq_CCX
+#verify_clean FormalRV.Core.control_formula_fails_on_support_wire
+#verify_clean FormalRV.Core.witness_wire_mem_support
 
 -- §B  adequacy (this file) + the reused keystones it consumes
 #verify_clean FormalRV.SQIRPort.control_compile_adequate
 #verify_clean FormalRV.SQIRPort.controlled_Rz_eq_control_route
 #verify_clean FormalRV.SQIRPort.uc_eval_control_eq_proj_decomp
 #verify_clean FormalRV.SQIRPort.uc_eval_controlled_R_eq_pad_ctrl
-#verify_clean FormalRV.Framework.f_to_vec_CCX_proved
+#verify_clean FormalRV.Core.f_to_vec_CCX_proved
 
 -- §C  costs (Resource/ControlCount.lean)
 #verify_clean FormalRV.Resource.oneQCountU_controlled_R

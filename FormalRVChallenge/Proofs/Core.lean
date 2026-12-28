@@ -23,7 +23,7 @@ theorem hoare_seq : type_of% @QParamSpec.Hoare.Triple.seq := @QParamSpec.Hoare.T
 
 theorem hoare_range : type_of% @QParamSpec.Hoare.Triple.range := @QParamSpec.Hoare.Triple.range
 
-theorem qpe_prob_peak_bound : type_of% @Framework.qpe_prob_peak_bound := @Framework.qpe_prob_peak_bound
+theorem qpe_prob_peak_bound : type_of% @QPE.qpe_prob_peak_bound := @QPE.qpe_prob_peak_bound
 
 theorem cuccaro_adder_correct_full : type_of% @Arithmetic.cuccaro_adder_correct_full :=
   @Arithmetic.cuccaro_adder_correct_full
@@ -32,8 +32,8 @@ theorem syndrome_circuit_implements_code : type_of% @QEC.CSSCode.syndrome_circui
   @QEC.CSSCode.syndrome_circuit_implements_code
 
 theorem surgery_implements_logical_measurement :
-    type_of% @Framework.SurgeryCorrect.surgery_implements_logical_measurement :=
-  @Framework.SurgeryCorrect.surgery_implements_logical_measurement
+    type_of% @QEC.SurgeryCorrect.surgery_implements_logical_measurement :=
+  @QEC.SurgeryCorrect.surgery_implements_logical_measurement
 
 theorem surgery_run_eq_source : type_of% @QEC.Semantics.CanonicalSurgery.run_eq_source :=
   @QEC.Semantics.CanonicalSurgery.run_eq_source

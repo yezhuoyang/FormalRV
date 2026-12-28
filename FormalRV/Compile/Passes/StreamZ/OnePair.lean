@@ -23,7 +23,7 @@ open FormalRV.PauliRotation
 
 section Main
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
@@ -236,7 +236,7 @@ end Main
 
 section Assembly
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
@@ -370,7 +370,7 @@ end Assembly
 
 section Core
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
@@ -473,7 +473,7 @@ end Core
 
 section Pauli
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]

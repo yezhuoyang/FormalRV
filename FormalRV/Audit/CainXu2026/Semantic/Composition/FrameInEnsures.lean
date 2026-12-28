@@ -31,8 +31,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.FrameInEnsures
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning (Assertion.asWriter)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning.Assertion (asWriter)
 
 qparmspec_def cxModExpReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cxModExp"
 end FormalRV.Audit.CainXu2026.FrameInEnsures

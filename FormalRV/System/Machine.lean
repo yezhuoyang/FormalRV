@@ -201,7 +201,7 @@ theorem deviceQubits_is_itemised (M : Machine) (patches : Nat) :
 
 /-- **GE2021's machine**, every field sourced.
 
-Board: sized to host the unwindowed Vanilla Shor register (10 240 patches) plus the 2 548-tile
+Board: sized to host the unwindowed textbook Shor register (10 240 patches) plus the 2 548-tile
 factory bank, with a tile of routing headroom per patch.
 Clocks, factory footprint, period and count: `anc/estimate_costs.py`.
 Classical services are an assumption of this model, set to the load of this board, `12 788 ·

@@ -21,8 +21,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (VProg VLeaf Operand VContext vWordL vWordsL vLeafL PLayout
   PFam FusedGate phiF phiO phiL vevalBody VCallAlgebra)
 open FormalRV.Compile.Passes.QecSemantics
@@ -236,7 +236,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
   obtain ⟨i₀, hi₀⟩ := List.exists_mem_of_ne_nil _ hsel
   obtain ⟨hvc, hcl, hcd, -⟩ := hfacts i₀ hi₀
   set yc : Fin lw := ⟨dataWire N vctx c, hcl⟩ with hyc
-  set A : Density lw := wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix with hAdef
+  set A : Density lw := wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix with hAdef
   have hA_prod : product lw [(c.lkind, dataWire N vctx c)] = A := by
     rw [hkc]; exact Fusion.product_port .z yc
   have hAsq : A * A = 1 := Fusion.wireOp_pauliZ_sq yc
@@ -246,7 +246,7 @@ theorem simK_fan_all (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.
   set Bw : Nat → Density lw := fun i ↦ product lw [tw i] with hBw
   set tws : List Word := trips.map tw with htws
   have hX : ∀ i ∈ trips, ∃ y : Fin lw, y.val = dataWire N (ctx i) t ∧ y ≠ yc ∧
-      Bw i = wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix := fun i hi' ↦ by
+      Bw i = wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix := fun i hi' ↦ by
     obtain ⟨-, -, -, -, htl, -, hne, -⟩ := hfacts i hi'
     refine ⟨⟨dataWire N (ctx i) t, htl⟩, rfl, fun h ↦ hne (congrArg Fin.val h).symm, ?_⟩
     show product lw [(t.lkind, dataWire N (ctx i) t)] = _

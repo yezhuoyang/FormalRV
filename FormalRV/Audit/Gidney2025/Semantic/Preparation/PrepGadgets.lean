@@ -43,9 +43,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PrepGadgets
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Arithmetic (shiftGate)
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_unrollAsc_gate ascGate)

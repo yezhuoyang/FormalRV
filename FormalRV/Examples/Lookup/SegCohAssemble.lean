@@ -30,12 +30,11 @@ open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide
 open FormalRV.Examples.Lookup.RealiserGeneric
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_useq c_eval_skip)
 open Matrix
 
 /-! ## §1 The leaf at an arbitrary table
@@ -253,7 +252,7 @@ theorem segB_lowering_gen (d : Nat) :
         segElabStep_toBaseCom aenv dim env d addrB ancB ct cb _ _ C1 C2 hC1 hC2, ?_⟩
       intro ρ
       rw [segChanG_succ]
-      simp only [FormalRV.Framework.BaseCom.c_eval_useq, hCe1, hCe2]
+      simp only [FormalRV.Core.BaseCom.c_eval_useq, hCe1, hCe2]
 
 /-- **Residual 1 at a symbolic `d` *and* an arbitrary table.**  Same shape as
     `SegCohLowering.segChan_is_the_lowering_at_generic`, with the `T ≡ 1` hypothesis gone and

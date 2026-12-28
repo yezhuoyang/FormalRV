@@ -20,8 +20,8 @@ open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.PrimesFramed
 open FormalRV.Audit.AliceBob.Semantic.OnePrime (abBodyR)
 open HoareDlogTables (Tables)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 
 /-- the first `n` primes' lowered bodies in sequence -/
 noncomputable def abLoopC (TB : Tables) (u : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)

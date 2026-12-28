@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
@@ -26,8 +26,9 @@ open HoareUnloop3StepCells (cascade_congr)
 open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant supported_of_satCells satCells_of_marginal)
-open LookupPP (ppAct ppAct_bands)
-open GidneyEkera2021.SemanticProof (ppAct_off ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off ppUpto)
 open scoped BigOperators ComplexOrder
 
 /-- The copy's action on a label: the residue window XORed onto the address band. -/
@@ -110,7 +111,7 @@ theorem ventSign_congr (v : String → Nat) (tb : Nat → Nat) (base b : Nat) (u
     (hhi : ∀ i < 2 ^ rest v, u (v "ppBase" + 2 ^ half v + i) =
       u' (v "ppBase" + 2 ^ half v + i)) :
     ventSign v tb base b u = ventSign v tb base b u' := by
-  unfold ventSign GidneyEkera2021.HoareUnlookPhaseupCoh.phaseExponent
+  unfold ventSign SharedGadgets.HoareUnlookPhaseupCoh.phaseExponent
   congr 1
   apply Finset.sum_congr rfl
   intro i hi

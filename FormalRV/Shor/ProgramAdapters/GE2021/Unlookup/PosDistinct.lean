@@ -18,7 +18,7 @@ is a fact about emitted wire indices, not about their action.
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupPosDistinct
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (unlkPos)
 
 set_option autoImplicit false

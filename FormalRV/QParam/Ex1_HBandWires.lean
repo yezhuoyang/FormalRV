@@ -17,8 +17,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.Ex1W
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_embedU)
 
 /-! ## §1 The assignment -/
 

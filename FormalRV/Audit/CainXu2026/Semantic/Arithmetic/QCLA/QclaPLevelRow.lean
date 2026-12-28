@@ -18,11 +18,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.QclaPLevelRow
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
 open FormalRV.QParamSpec.BasisCcxLevel FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBase_step pBase_mono pBlock_lt_n pLevelGate
   pLevel_one_value pLevel_up_value pLevelGate_off pLevelGate_involutive pLevelGate_wellTyped

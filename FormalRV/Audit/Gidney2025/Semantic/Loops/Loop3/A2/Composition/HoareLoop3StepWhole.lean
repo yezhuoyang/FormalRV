@@ -17,11 +17,11 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -32,7 +32,7 @@ open HoareLoop3A2Lowering (backBase productC tableC subtractC readoutC ventC rel
 open HoareLoop3CopyContract (copyC)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open ReadoutGraphSupport (Meets Supported)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open HoareUnloop3StepCells (accW)
 
 /-! ### The input family's cells -/

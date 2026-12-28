@@ -21,11 +21,12 @@ set_option autoImplicit false
 `geCopyFoldedWindow` reads window `k` of the folded register at `R` in the full state; the source
 define `rwPassSum` indexes its table by window `k` of `vwWord` of the register's pieces. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 theorem bitN_high {z n k : Nat} (hz : z < 2 ^ n) (hk : n ≤ k) : bitN z k = 0 := by
   unfold bitN
@@ -124,6 +125,6 @@ theorem vwWindow_fold {P G L R W k z : Nat} (hP : 0 < P) (hGL : G ≤ L) :
     exact fold_agree hx (P - 1) (by omega) _ (vwPos_cases hP hGL hv)
   · rw [bitN_high (vwWord_lt P G L _) (by omega)]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.vwWindow_fold
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.vwWindow_fold

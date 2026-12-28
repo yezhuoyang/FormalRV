@@ -28,7 +28,7 @@ parity of those outcomes.
 namespace FormalRV.QEC.Semantics.BD
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 open FormalRV.QEC.Semantics.LPSuite (lpX0 lpX0_verifies lpBatch2 lpBatch2_verifies)

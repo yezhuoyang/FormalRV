@@ -43,17 +43,18 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctEps_le_depth ctDepthL ctDepthT)
 open FormalRV.Audit.Jacinto2026.Semantic (jcDefs jcTop)
 open FormalRV.Audit.Jacinto2026.Driver (JcReq jc_req_of_requires jacinto_resource_definitions
   source_outcomes)
-open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound recBound_value)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (recBound)
+open FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent (recBound_value)
 open FormalRV.Audit.ReadBaseEvent (eventRec eventWidth_value)
 
 qppm_tracenorm_def jcRow from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm" for "program"
@@ -172,7 +173,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : jcNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh jcRow_defs locNames ∧
@@ -188,11 +189,11 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r) :
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r) :
     AgreeOff countS countA env aenv c := by
   refine ⟨fun s hs ↦ ?_, fun nm hn j ↦ ?_⟩
   · have : s ≠ "dim" := by simpa [countS] using hs
@@ -200,9 +201,9 @@ theorem count_agree (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat
   · simp only [countA, List.contains_cons, List.contains_nil, Bool.or_false, Bool.or_eq_true,
       beq_iff_eq] at hn
     rcases hn with rfl | rfl | rfl
-    · rw [hT, ← hTT, FormalRV.Symbolic.NExpr.eval_idx]; rfl
-    · rw [hKC, ← hKCT, FormalRV.Symbolic.NExpr.eval_idx]; rfl
-    · rw [hKCb, ← hKCbT, FormalRV.Symbolic.NExpr.eval_idx]; rfl
+    · rw [hT, ← hTT, FormalRV.Core.Symbolic.NExpr.eval_idx]; rfl
+    · rw [hKC, ← hKCT, FormalRV.Core.Symbolic.NExpr.eval_idx]; rfl
+    · rw [hKCb, ← hKCbT, FormalRV.Core.Symbolic.NExpr.eval_idx]; rfl
 
 /-- The row's record base is the quantum width, `tBase + bits`. -/
 theorem record_base (F : Nat) (c : Ctx) (v : String → Nat)
@@ -248,11 +249,11 @@ theorem artifact_meets_printed_spec
     (hrecord : ∃ width, jcRow.qWidth = some width ∧
       c.recBase = toN (SExpr.evalF jcRow_defs (F + 6) c width))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (hKC : ∀ r, c.lookupArr "KC" r = (KC r : ℂ))
     (hKCb : ∀ r, c.lookupArr "KCbar" r = (KCbar r : ℂ))
-    (hKCT : ∀ r, FormalRV.Symbolic.tableOf aenv "KC" r = KC r)
-    (hKCbT : ∀ r, FormalRV.Symbolic.tableOf aenv "KCbar" r = KCbar r)
+    (hKCT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KC" r = KC r)
+    (hKCbT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "KCbar" r = KCbar r)
     (hreq : SProp'.holds jcRow_defs (F + 6) c jcRow.requires)
     (hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re)
     (hwL : ∀ d, (ctDepthL d : ℝ) ≤ (c.lookupArr "synthBits" d).re)

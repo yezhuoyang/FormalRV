@@ -9,7 +9,7 @@ sequential `Gate.depth`, all `decide`-computable on small instances. This is the
 under a bit-vector semantics, arithmetic correctness over it can be proved without complex matrices.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-- Reversible classical / Clifford+Toffoli circuit IR.
 
@@ -77,4 +77,4 @@ example : gcount (seq (X 0) (CCX 0 1 2)) = 2  := by decide
 example : depth  (seq (X 0) (CCX 0 1 2)) = 2  := by decide
 
 end Gate
-end FormalRV.Framework
+end FormalRV.Core

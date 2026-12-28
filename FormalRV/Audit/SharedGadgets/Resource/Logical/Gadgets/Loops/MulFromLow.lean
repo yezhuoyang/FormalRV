@@ -16,12 +16,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
+namespace FormalRV.Audit.SharedGadgets.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ### §16c The cost witnesses
@@ -53,4 +53,4 @@ def cosetPrepLowCost (bits cm nn ninv kk : Nat) : Cost :=
     cliff := cm + mulFromLowCliffN bits nn ninv cm
              + (2 * FormalRV.QParamSpec.BasisCostAlgebra.popcN kk bits + 4 * bits) }
 
-end FormalRV.Audit.GidneyEkera2021.ResourceProof
+end FormalRV.Audit.SharedGadgets.ResourceProof

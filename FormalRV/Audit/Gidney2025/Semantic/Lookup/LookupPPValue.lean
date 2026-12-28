@@ -23,13 +23,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.LookupPP
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Framework (update)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndoAll)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppUpto_zero)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.LookupPP
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.Core (update)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (relInnerAct relUndoAct relUndoAll)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppUpto_zero)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
   (writerCells strideWires valN_var valN_pow valN_toN writer_proj_support)
 open FormalRV.Examples.MeasAdder (specTriple_of_basis_mixture bandMix_support
@@ -38,7 +40,7 @@ open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.AnfFold (anfFuel anfFoldN)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang (GExpr ArrEnv VarEnv)
+open FormalRV.QParam.GateLang (GExpr ArrEnv VarEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
@@ -81,11 +83,11 @@ theorem ppAct_bands (a addrBase ppBase addr : Nat) (ha : 0 < a) (hsep : addrBase
     (∀ S, S < 2 ^ a → ppAct a addrBase ppBase g (ppBase + S) = ppUpto addr S a)
     ∧ (∀ j, j < a → ppAct a addrBase ppBase g (addrBase + j) = Nat.testBit addr j) := by
   obtain ⟨plow, phigh, paddr⟩ :=
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefix_bands addrBase ppBase a addr ha hsep g
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefix_bands addrBase ppBase a addr ha hsep g
       hz haddr
   obtain ⟨flow, _, faddr⟩ :=
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold_bands addrBase ppBase a addr hsep
-      (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct addrBase ppBase g)
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppFold_bands addrBase ppBase a addr hsep
+      (FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct addrBase ppBase g)
       plow phigh paddr (a - 1) (by omega)
   have he : a - 1 + 1 = a := by omega
   rw [he] at flow
@@ -171,7 +173,7 @@ theorem lookupPPAct_bands (a W addrBase ppBase posBase posStride tOff addr : Nat
     refine FormalRV.Audit.Gidney2025.TableLoop.tblAcc_eq_anfFold_bit tanf a W tOff addr
       (fun S => ppUpto addr S a) (fun S => ?_) j hj (2 ^ a)
     rw [FormalRV.Audit.Gidney2025.SubmaskPP.subProd_eq_ppProd addr S a,
-      FormalRV.Audit.GidneyEkera2021.SemanticProof.ppProd_eq addr S a]
+      FormalRV.Audit.SharedGadgets.SemanticProof.ppProd_eq addr S a]
 
 /-! ## §8.  The spec block, read from the file. -/
 
@@ -253,24 +255,24 @@ theorem lookupPP_flips_the_output_bit (g : BasisFn)
   rw [h, anfFold_is_one_at_the_witness_table]
   cases g 0 <;> rfl
 
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.update_read_eq
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.actFold_clear_miss
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.actFold_clear_hit
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relInnerAct_hit
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relInnerAct_miss
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relFold_hit
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relFold_miss
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.between_powers
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relPhase_clears
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relPhase_keeps
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.ppUpto_two_pow
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relUndoFold_miss
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relUndoFold_hit
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.FixesOn_ppAct
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.FixesOn_relAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.update_read_eq
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.actFold_clear_miss
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.actFold_clear_hit
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relInnerAct_hit
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relInnerAct_miss
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relFold_hit
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relFold_miss
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.between_powers
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relPhase_clears
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relPhase_keeps
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.ppUpto_two_pow
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relUndoFold_miss
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relUndoFold_hit
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.FixesOn_ppAct
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.FixesOn_relAct
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.FixesOn_tblAll
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.ppAct_bands
-#verify_clean FormalRV.Audit.Gidney2025.LookupPP.relAct_clears_pp
+#verify_clean FormalRV.Audit.SharedGadgets.LookupPP.relAct_clears_pp
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.tblAcc_congr
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.lookupPPAct_bands
 #verify_clean FormalRV.Audit.Gidney2025.LookupPP.anfFold_is_one_at_the_witness_table

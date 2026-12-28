@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2VentLowering
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_cif)
 open HoareLoop3AdderReadout (callEnv)

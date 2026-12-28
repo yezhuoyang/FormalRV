@@ -56,7 +56,7 @@ theorem canonical_z : (CanonicalPreparation.model 0 1).product (CheckedExecution
   rw [hm]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Matrix.map_apply, kindMatrix, FormalRV.BQCode.Pauli.toMatrix]
+    norm_num [Matrix.map_apply, kindMatrix, FormalRV.PPM.Pauli.toMatrix]
 
 theorem canonical_first :
     AtomCompatible (CanonicalPreparation.model 0 1) (AddressedExecution.model 2 place)

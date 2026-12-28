@@ -20,8 +20,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
 open FormalRV.Audit.Shared.MeasAdder
@@ -48,8 +48,8 @@ variable (a b c : Nat) (aenv : ArrEnv) (env venv : VarEnv) (dim : Nat)
 
 /-- The simp set that evaluates a placed body's wires. -/
 macro "tri_simp" : tactic => `(tactic| simp [elabAt, Circ.instantiate, Circ.toBaseCom, triE,
-  FormalRV.Symbolic.NExpr.eval, MapExpr.freeVars, FormalRV.Symbolic.NExpr.freeVars,
-  FormalRV.Symbolic.NExpr.subst, idxVar, GPred.eval, GPred.subst, div3_1, div3_2])
+  FormalRV.Core.Symbolic.NExpr.eval, MapExpr.freeVars, FormalRV.Core.Symbolic.NExpr.freeVars,
+  FormalRV.Core.Symbolic.NExpr.subst, idxVar, GPred.eval, GPred.subst, div3_1, div3_2])
 
 theorem first_lower (M : MapExpr) (hM : M = triMap a b c) (F : Nat) :
     (elabAt jcGadgets aenv (F + 4) env (.call "gidneyFirst" [] M)).toBaseCom aenv dim
@@ -82,7 +82,7 @@ theorem last_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (i F : Nat)
     (hp := rfl)]
   by_cases hi : e.eval env aenv = 0
   · tri_simp; simp [fwdLast, hi, Circ.toBaseCom]
-  · tri_simp; simp [fwdLast, hi, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval]
+  · tri_simp; simp [fwdLast, hi, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem prop_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (m F : Nat)
     (he : e.eval env aenv = m) :
@@ -93,17 +93,17 @@ theorem prop_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (m F : Nat)
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 7) env (h := rfl) _ (hm := rfl)
     (hp := rfl)]
   rw [show F + 7 = (F + 6) + 1 by rfl, FormalRV.QParam.elab_forRange]
-  simp only [FormalRV.Symbolic.NExpr.eval]
+  simp only [FormalRV.Core.Symbolic.NExpr.eval]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
   rw [show F + 6 = (F + 5) + 1 by rfl, FormalRV.QParam.elab_ite]
   by_cases hk0 : k = 0
   · subst hk0
     have h := first_lower a b c aenv (("i", 0) :: env) venv dim _ rfl F
     simp only [GPred.eval, GPred.subst] at h ⊢
-    simpa [fwdCell, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst] using! h
+    simpa [fwdCell, FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst] using! h
   · have h := int_lower a b c aenv (("i", 0 + k) :: env) venv dim _ rfl (.var "i") k (F + 0)
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get]) hk0
-    simp [GPred.eval, GPred.subst, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst,
+      (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get]) hk0
+    simp [GPred.eval, GPred.subst, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst,
       fwdCell, hk0] at h ⊢
     exact h
 
@@ -116,11 +116,11 @@ theorem fwd_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (n F : Nat)
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 9) env (h := rfl) _ (hm := rfl)
     (hp := rfl), show F + 9 = (F + 8) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
-    (prop_lower a b c aenv env venv dim _ rfl _ _ F (by simp [FormalRV.Symbolic.NExpr.eval,
-      FormalRV.Symbolic.NExpr.subst])) ?_
+    (prop_lower a b c aenv env venv dim _ rfl _ _ F (by simp [FormalRV.Core.Symbolic.NExpr.eval,
+      FormalRV.Core.Symbolic.NExpr.subst])) ?_
   rw [show F + 8 = (F + 4) + 4 by rfl]
-  exact last_lower a b c aenv env venv dim _ rfl _ _ (F + 4) (by simp [FormalRV.Symbolic.NExpr.eval,
-    FormalRV.Symbolic.NExpr.subst])
+  exact last_lower a b c aenv env venv dim _ rfl _ _ (F + 4) (by simp [Symbolic.NExpr.eval,
+    FormalRV.Core.Symbolic.NExpr.subst])
 
 theorem cas_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (n F : Nat)
     (he : e.eval env aenv = n) :
@@ -130,7 +130,7 @@ theorem cas_lower (M : MapExpr) (hM : M = triMap a b c) (e : GExpr) (n F : Nat)
   rw [show F + 3 = (F + 2) + 1 by rfl,
     FormalRV.QParam.elab_call_placed jcGadgets aenv (F + 2) env (h := rfl) _ (hm := rfl)
     (hp := rfl), show F + 2 = (F + 1) + 1 by rfl, FormalRV.QParam.elab_forRange]
-  simp only [FormalRV.Symbolic.NExpr.eval]
+  simp only [FormalRV.Core.Symbolic.NExpr.eval]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k _ ↦ ?_)
   tri_simp
 
@@ -148,7 +148,7 @@ theorem lastRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri 
       FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
   · tri_simp
     simp [revLast, revRelease, revFix, czCom, czUCom, hi, Circ.toBaseCom,
-      FormalRV.Symbolic.NExpr.eval, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
+      Symbolic.NExpr.eval, FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.writeCell]
 
 theorem intRev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (i ri F : Nat)
     (he : e.eval env aenv = i) (hr : r.eval env aenv = ri) (hi : i ≠ 0) :
@@ -185,24 +185,24 @@ theorem rev_lower (M : MapExpr) (hM : M = triMap a b c) (e r : GExpr) (n ri F : 
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (by rw [show F + 13 = (F + 4) + 9 by rfl]
         exact lastRev_lower a b c aenv env venv dim _ rfl _ _ _ _ (F + 4)
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst])
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst])) ?_
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst])
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst])) ?_
   rw [show F + 13 = (F + 12) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _ ?_
     (by rw [show F + 12 = (F + 2) + 10 by rfl]
         exact firstRev_lower a b c aenv env venv dim _ rfl _ _ (F + 2)
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]))
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst]))
   rw [show F + 12 = (F + 11) + 1 by rfl, FormalRV.QParam.elab_forRange]
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip, List.zipWith,
-    List.map, List.filter, List.find?, FormalRV.Symbolic.ScalarEnv.get]
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, List.zip, List.zipWith,
+    List.map, List.filter, List.find?, FormalRV.Core.Symbolic.ScalarEnv.get]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
   exact intRev_lower a b c aenv _ venv dim _ rfl _ _ (e.eval env aenv - 2 - k)
     (r.eval env aenv + 1 + k) (F + 0)
-    (by simp [FormalRV.Symbolic.NExpr.eval,
-      FormalRV.Symbolic.ScalarEnv.get])
-    (by simp [FormalRV.Symbolic.NExpr.eval,
-      FormalRV.Symbolic.ScalarEnv.get])
-    (by simp [FormalRV.Symbolic.NExpr.eval] at hk; omega)
+    (by simp [FormalRV.Core.Symbolic.NExpr.eval,
+      FormalRV.Core.Symbolic.ScalarEnv.get])
+    (by simp [FormalRV.Core.Symbolic.NExpr.eval,
+      FormalRV.Core.Symbolic.ScalarEnv.get])
+    (by simp [FormalRV.Core.Symbolic.NExpr.eval] at hk; omega)
 
 theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
     (elabAt jcGadgets aenv (F + 12) env
@@ -213,7 +213,7 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
   rw [show F + 11 = (F + 10) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 10 = (F + 9) + 1 by rfl, FormalRV.QParam.elab_forRange]
-    simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip,
+    simp only [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, List.zip,
       List.zipWith, List.map, List.find?]
     refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
     tri_simp
@@ -224,10 +224,10 @@ theorem tail_lower (nn nL yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) :
     · tri_simp
       rw [show cB + nL - 2 = cB + (nL - 2) by omega, show yB + nL - 1 = yB + (nL - 1) by omega]
     · rw [show F + 9 = (F + 8) + 1 by rfl, FormalRV.QParam.elab_forRange]
-      simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, List.zip,
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, List.zip,
         List.zipWith, List.map, List.find?]
       refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
-      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Symbolic.NExpr.eval] using hk
+      have hk' : k < nL - 1 - nn := by simpa [FormalRV.Core.Symbolic.NExpr.eval] using hk
       tri_simp
       rw [show cB + nL - 3 - k = cB + (nL - 3 - k) by omega,
         show cB + nL - 2 - k = cB + (nL - 2 - k) by omega,
@@ -247,21 +247,21 @@ theorem adder_lower (nn nL tB yB cB cb F : Nat) (h2 : 2 ≤ nn) (hlt : nn < nL) 
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (by rw [show F + 18 = (F + 8) + 10 by rfl]
         exact fwd_lower tB yB cB aenv env venv dim _ rfl _ nn (F + 8)
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst])) ?_
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst])) ?_
   rw [show F + 18 = (F + 17) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (by rw [show F + 17 = (F + 5) + 12 by rfl]
-        simp only [FormalRV.Symbolic.NExpr.subst, List.zip, List.zipWith, List.find?, List.map]
+        simp only [FormalRV.Core.Symbolic.NExpr.subst, List.zip, List.zipWith, List.find?, List.map]
         exact tail_lower aenv env venv dim nn nL yB cB cb (F + 5) h2 hlt) ?_
   rw [show F + 17 = (F + 16) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine FormalRV.QParamSpec.BasisRail.toBaseCom_seq aenv venv 0 _ _ _ _
     (by rw [show F + 16 = (F + 13) + 3 by rfl]
         exact cas_lower tB yB cB aenv env venv dim _ rfl _ nn (F + 13)
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]))
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst]))
     (by rw [show F + 16 = (F + 1) + 15 by rfl]
         exact rev_lower tB yB cB aenv env venv dim _ rfl _ _ nn (cb + nL - nn - 1) (F + 1)
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst])
-          (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]) h2)
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst])
+          (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst]) h2)
 
 end Members
 

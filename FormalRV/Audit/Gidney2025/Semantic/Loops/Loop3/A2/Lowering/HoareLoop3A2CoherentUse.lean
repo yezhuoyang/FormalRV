@@ -16,11 +16,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2CoherentUse
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.DefCongr
 open HoareLoop3A2Family (row input family ampIdx)
 open HoareLoop3A2PostFamily (target)
 open HoareModAddBackDelta (reading values reading_values)

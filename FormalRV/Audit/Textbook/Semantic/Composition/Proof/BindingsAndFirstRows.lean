@@ -35,12 +35,13 @@ every `⊕`/`*` ensures uses.
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file
@@ -141,7 +142,7 @@ with `cw` for `cin` and its `define` table taken from this file (`shDefs`).
 The lowering pins below fix every wire of these cells, so a wrong wire reference in the `.prog`
 breaks them. A `.prog` edit alone does not rebuild this module (§1). -/
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 theorem swapW_binders : shSwapWReq.binders
     = [("u", some (.lit 2)), ("v", some (.lit 2))] := rfl
@@ -711,4 +712,4 @@ theorem majinv_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     rw [hfin]
     rfl
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

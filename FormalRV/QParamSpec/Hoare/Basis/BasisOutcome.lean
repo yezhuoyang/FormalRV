@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open scoped BigOperators Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires bitWord_lt)
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)

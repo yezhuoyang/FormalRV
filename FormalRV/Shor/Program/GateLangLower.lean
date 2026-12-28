@@ -24,10 +24,10 @@ that the lowering cannot enforce, and each slot is written at most once, which `
 `FormalRV/QParamSpec/Parser.lean` enforces.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
-open FormalRV.Framework
-open FormalRV.Arithmetic (Gate.toUCom)
+open FormalRV.Core
+open FormalRV.Arithmetic.Gate (toUCom)
 
 /-- The fragment `toBaseCom` accepts: anything except an un-inlined `call`, an unresolved
     `inv`, or a `prim` (a named unitary has no `BaseCom` body — lowering it would silently
@@ -47,7 +47,7 @@ def Circ.comReady : Circ → Bool
     or a `prim`, or a quantum `ctrl` whose body does not itself lower, lowers to a measurement (a
     controlled measurement is not a controlled unitary), or has the control wire inside the wire
     footprint of one of its gates (where the projector formula for a control is false,
-    `Framework.control_formula_fails_on_support_wire`).
+    `Core.control_formula_fails_on_support_wire`).
 
     `Rz q k` carries the angle `-π/2^k`, the language's documented meaning. -/
 noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
@@ -121,7 +121,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore
   -- `phaseupPP`.
   --
-  -- The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz`
+  -- The emitted term is definitionally `FormalRV.Core.BaseUCom.controlled_Rz`
   -- (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) at the same arguments, so the link to the proved
   -- controlled-phase theory is `rfl` in any module that can see both.  It is
   -- written out rather than imported because this module belongs to the program
@@ -228,4 +228,4 @@ theorem measStep_toBaseCom (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat
               (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) := by
   simp only [measStep, Circ.toBaseCom, hb]
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

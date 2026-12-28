@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.UnaryQROM
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.ParityGridPair (ind)
 open FormalRV.QParamSpec.Basis
@@ -28,8 +28,8 @@ open FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.Basis (xConj xConj_smul)
 open FormalRV.QParamSpec.Hoare (XCov_comAsc)
 open FormalRV.QParam.ExE (comAsc)
-open GEWordContract (relLoop0 relLoopParL_pair recs relCell0 relCell0_xcov)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
+open FormalRV.Audit.Shared.WordContract (relLoop0 relLoopParL_pair recs relCell0 relCell0_xcov)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_off)
 
 /-! ## The phase on a one-hot register -/
 

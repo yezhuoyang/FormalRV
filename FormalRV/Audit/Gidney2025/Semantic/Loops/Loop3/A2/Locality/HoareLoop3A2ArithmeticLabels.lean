@@ -87,10 +87,10 @@ theorem read_word (off bits : Nat) (f : Nat → Bool) (hw : 1 ≤ bits)
 theorem release_facts (off bits backBase rOff b width addr pp : Nat) (f : Nat → Bool)
     (hsep : addr + width ≤ pp) (hd : off + 3 * (bits + 2) ≤ pp)
     (hr : pp + 2 ^ width ≤ backBase) (hf : InputFacts off bits backBase rOff b f) :
-    InputFacts off bits backBase rOff b (LookupPP.relAct width addr pp f) := by
+    InputFacts off bits backBase rOff b (SharedGadgets.LookupPP.relAct width addr pp f) := by
   have outside (q : Nat) (hq : q < pp ∨ pp + 2 ^ width ≤ q) :
-      LookupPP.relAct width addr pp f q = f q := by
-    apply GidneyEkera2021.SemanticProof.relAct_off width addr pp hsep f q
+      SharedGadgets.LookupPP.relAct width addr pp f q = f q := by
+    apply SharedGadgets.SemanticProof.relAct_off width addr pp hsep f q
     rintro ⟨i, hi, he⟩
     omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩

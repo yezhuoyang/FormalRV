@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 qppm_file_def_kernel iqArtifact from "FormalRV/Audit/IonQ/IonQ.qppm"
 

@@ -27,9 +27,9 @@ set_option relaxedAutoImplicit false
 
 open Lean Elab
 
-namespace FormalRV.QParamSpec.QParamSpec.FromProg
+namespace FormalRV.QParamSpec.FromProg
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec.Parser
 
 /-- Read a `QParamSpec` file and return the named spec block, or a diagnostic naming the blocks the
     file does declare — a missing unit is otherwise reported as a bare failure and sends the
@@ -115,4 +115,4 @@ def elabQParamDefs : CommandElab := fun stx => do
               safety      := .safe })
   | _ => throwUnsupportedSyntax
 
-end FormalRV.QParamSpec.QParamSpec.FromProg
+end FormalRV.QParamSpec.FromProg

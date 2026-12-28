@@ -19,8 +19,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
@@ -182,7 +182,7 @@ theorem simK_toffoli {vctx : VContext} {env : Env} (hA : Agrees fams vctx env) {
     rw [hv]
     exact ⟨htd, yt.isLt⟩
   have hPz : product lw [(.z, yt.val)] = Fusion.zW yt := Fusion.product_port .z yt
-  have hPx : product lw [(.x, yt.val)] = wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix :=
+  have hPx : product lw [(.x, yt.val)] = wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix :=
     Fusion.product_port .x yt
   set x₁V := Fusion.quartV dc lw vctx x₁ hfx₁ with hx₁V
   set x₂V := Fusion.quartV dc lw vctx x₂ hfx₂ with hx₂V

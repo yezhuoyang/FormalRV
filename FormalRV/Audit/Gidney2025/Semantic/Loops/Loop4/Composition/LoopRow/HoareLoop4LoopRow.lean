@@ -21,12 +21,12 @@ open HoareDlogTables (Tables)
 
 open ResourceProof (gL4StepReq gL4Req)
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (basisOf_eq_foldl foldl_setAt_cells writerCells_map_fst)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -325,7 +325,7 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       rcases List.mem_append.mp hw with hw | hw
       · exact hRkdim w hw
       · exact hBkdim w hw
-    rw [tripsCmd_succ, FormalRV.Framework.BaseCom.c_eval_useq]
+    rw [tripsCmd_succ, FormalRV.Core.BaseCom.c_eval_useq]
     show forgetRest (v "dim") Bk1
       (c_eval (HoareLoop4LoopLowering.stepCmd v aenv tb k 0) sigma) = _
     rw [← forgetRest_absorb_subset (v "dim") _ Bk1 hsub hfit

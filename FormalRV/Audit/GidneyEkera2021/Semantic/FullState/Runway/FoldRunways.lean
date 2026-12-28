@@ -20,15 +20,17 @@ Fold `p` reads piece `p`'s runway and piece `p + 1`'s low band, writes that low 
 cell `p` after the pieces, with the shared lookup-output area as its scratch. Distinct runways
 touch distinct cells, so the loop is the composition of the per-runway rows, trip by trip. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 /-- a loop whose `k`-th cell maps the word after `k` trips to the word after `k + 1` -/
 theorem PairAction.rangeSeq {dim : Nat} (cell : Nat → BaseCom dim) (Fk : Nat → Nat → Nat) :
@@ -213,8 +215,8 @@ theorem unfold_fold {dim cm rB acc zP add : Nat} (G : FoldGeom dim cm rB acc zP 
   · rw [ite_eq_left hq3, Nat.zero_testBit, xa q hq3.1 hq3.2]
   rw [ite_eq_right hq3, ite_eq_right hq1, ite_eq_right hq2]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.PairAction.rangeSeq
-#verify_clean GERunway.PairAction.rangeSeqDown
-#verify_clean GERunway.unfold_fold
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.PairAction.rangeSeq
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.PairAction.rangeSeqDown
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.unfold_fold

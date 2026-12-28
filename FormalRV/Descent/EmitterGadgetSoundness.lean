@@ -45,7 +45,7 @@ open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Descent.LowerRotN
 open FormalRV.Descent.AngleDepth
-open FormalRV.Shor.Program.GateLang (Circ)
+open FormalRV.QParam.GateLang (Circ)
 open Matrix
 
 set_option autoImplicit false

@@ -22,14 +22,14 @@ One level is `CCX`, the upper half, `CX`, the lower half, `CX`, then a measure-u
 ancilla. The cell is the release cell already used for the phase-up, with a `CZ` phase. The
 `d = 0` leaf XORs the table entry into the position wires under the control. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg bodyComg)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section UQCells
@@ -158,7 +158,8 @@ theorem cell_margAction {dim q ct ad r : Nat} (hq : q < dim) (hr : r < dim) (hct
     (outerOf dim (update (Nat.testBit (cellPreN q ct ad r z)) q false)
       (update (Nat.testBit (cellPreN q ct ad r z')) q false))
   rw [List.length_singleton, pow_one] at hmix
-  rw [word_outer, blockComg_eval, relCell_pair (ω := ω) hq hr hqr (hcxh_outer hct had hca) hωq
+  rw [word_outer, Shared.FullState.blockComg_eval, relCell_pair (ω := ω) hq hr hqr
+      (Shared.FullState.hcxh_outer hct had hca) hωq
       hωr _ _ (cellPre_bits (z := z) hqr hqc hqa hrc hra).1
       (cellPre_bits (z := z') hqr hqc hqa hrc hra).1 (hfv z) (hfv z'), hmix]
   congr 1
@@ -274,4 +275,4 @@ theorem leaf_pairAction {dim W pb ps sl ss ctl t : Nat} (hinj : PosInj pb ps sl 
 
 end UQCells
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

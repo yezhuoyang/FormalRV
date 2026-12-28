@@ -16,7 +16,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
@@ -300,10 +300,10 @@ theorem portSlot_freeVars {slot : IdxExpr} {j : Nat} {x : String}
     (h : x ∈ (portSlot slot j).freeVars []) : x ∈ slot.freeVars [] := by
   unfold portSlot at h
   split at h
-  · simp [FormalRV.Symbolic.NExpr.freeVars] at h
+  · simp [FormalRV.Core.Symbolic.NExpr.freeVars] at h
   · split at h
     · exact h
-    · simpa [FormalRV.Symbolic.NExpr.freeVars] using h
+    · simpa [FormalRV.Core.Symbolic.NExpr.freeVars] using h
 
 /-- The masks name only source names. -/
 theorem pmasks_free (pcs : String → List IdxExpr → IdxExpr → List IdxExpr) :

@@ -23,14 +23,15 @@ output is the post word: the records read the exponent word with probability `1`
 `c[cb − (expWire + n), cb + n − (expWire + n))` is read from the row's record base, the gadget's
 declared width `expWire + n`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 theorem er_outcomes :
@@ -92,4 +93,4 @@ theorem er_semantic (F dim wE xw nM cb : Nat) (c : Ctx)
 
 #verify_clean er_semantic
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

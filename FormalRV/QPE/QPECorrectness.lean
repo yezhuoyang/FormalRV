@@ -15,8 +15,8 @@ is in `QPEAmplitude`, and Shor's modular-exponentiation instance is in
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core FormalRV.QPE
+open FormalRV.Core.BaseUCom
 /-! ### Lifted real-IQFT-layer post-QFT theorem
 
 The arbitrary-n analogue of `real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct`,
@@ -32,9 +32,9 @@ theorem real_QFTinv_layer_lifted_on_kron
     {m anc : Nat} (hm : 0 < m)
     (ψc : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψd : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
+    FormalRV.Core.uc_eval
         (map_qubits (fun q => q) (real_QFTinv_layer m)
-          : FormalRV.Framework.BaseUCom (m + anc))
+          : FormalRV.Core.BaseUCom (m + anc))
       * kron_vec ψc ψd
     = kron_vec (IQFT_matrix m * ψc) ψd := by
   rw [uc_eval_control_register_circuit_kron_vec (real_QFTinv_layer m)
@@ -48,14 +48,14 @@ now unconditional: the `h_IQFT` hypothesis is discharged by
 theorem real_QFTinv_layer_on_fourier_weighted_kron_state
     {m anc : Nat} (hm : 0 < m) (θ : ℝ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
+    FormalRV.Core.uc_eval
         (map_qubits (fun q => q) (real_QFTinv_layer m)
-          : FormalRV.Framework.BaseUCom (m + anc))
+          : FormalRV.Core.BaseUCom (m + anc))
       *
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
         Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     = kron_vec (qpe_phase_state m θ) ψ := by
   rw [fourier_weighted_kron_sum_eq_kron_vec_fourier_state]
   rw [real_QFTinv_layer_lifted_on_kron hm _ ψ]
@@ -72,14 +72,14 @@ no `h_IQFT` hypothesis — the matrix correctness is now built into
 `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem real_QPE_layer_on_eigenstate
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_data : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         qpeEigenvalue m i θ • ψ) :
-    FormalRV.Framework.uc_eval (real_QPE_layer m anc f)
-      * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (real_QPE_layer m anc f)
+      * kron_vec (FormalRV.Core.kron_zeros m) ψ
     = kron_vec (qpe_phase_state m θ) ψ := by
   unfold real_QPE_layer
   rw [uc_eval_seq_mul, uc_eval_seq_mul]
@@ -103,21 +103,21 @@ polymorphic-lift bridge to convert to the dim-`m` version via
 theorem QFTinv_on_fourier_weighted_kron_state
     {m anc : Nat} (hm : 0 < m) (θ : ℝ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (FormalRV.Framework.BaseUCom.QFTinv m
-          : FormalRV.Framework.BaseUCom (m + anc))
+    FormalRV.Core.uc_eval
+        (FormalRV.Core.BaseUCom.QFTinv m
+          : FormalRV.Core.BaseUCom (m + anc))
       *
     (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
       ∑ x : Fin (2^m),
         Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     = kron_vec (qpe_phase_state m θ) ψ := by
-  unfold FormalRV.Framework.BaseUCom.QFTinv
+  unfold FormalRV.Core.BaseUCom.QFTinv
   rw [real_QFTinv_layer_map_id_bridge m anc m]
-  rw [show (@FormalRV.Framework.BaseUCom.real_QFTinv_layer m m
-              : FormalRV.Framework.BaseUCom m)
+  rw [show (@FormalRV.Core.BaseUCom.real_QFTinv_layer m m
+              : FormalRV.Core.BaseUCom m)
         = (FormalRV.SQIRPort.real_QFTinv_layer m
-            : FormalRV.Framework.BaseUCom m) from
+            : FormalRV.Core.BaseUCom m) from
         (real_QFTinv_layer_bridge m).symm]
   exact real_QFTinv_layer_on_fourier_weighted_kron_state hm θ ψ
 
@@ -132,17 +132,17 @@ Proof: unfold `QPE_var` and `BaseUCom.QPE`; chain through
 `QFTinv_on_fourier_weighted_kron_state`. -/
 theorem QPE_var_on_eigenstate_from_real_QFTinv
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_data : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         qpeEigenvalue m i θ • ψ) :
-    FormalRV.Framework.uc_eval (FormalRV.SQIRPort.QPE_var m anc f)
-      * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (FormalRV.SQIRPort.QPE_var m anc f)
+      * kron_vec (FormalRV.Core.kron_zeros m) ψ
     = kron_vec (qpe_phase_state m θ) ψ := by
   unfold FormalRV.SQIRPort.QPE_var
-  rw [FormalRV.Framework.BaseUCom.QPE_def_unfold]
+  rw [FormalRV.Core.BaseUCom.QPE_def_unfold]
   rw [uc_eval_seq_mul, uc_eval_seq_mul]
   rw [QPE_pre_QFT_on_eigenstate_fourier_form hmanc hm f ψ θ h_wt_all h_eig_data]
   exact QFTinv_on_fourier_weighted_kron_state hm θ ψ
@@ -197,14 +197,14 @@ with the index-arithmetic identity `m - 1 - (m-1-j) = j` (equivalently
 matches the LSB-first weight at the reversed index). -/
 theorem QPE_var_lsb_on_eigenstate_from_real_QFTinv
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_lsb : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         Complex.exp (((2 * Real.pi * ((2^i : Nat) : ℝ) * θ : ℝ) : ℂ) * Complex.I) • ψ) :
-    FormalRV.Framework.uc_eval (QPE_var_lsb m anc f)
-      * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (QPE_var_lsb m anc f)
+      * kron_vec (FormalRV.Core.kron_zeros m) ψ
     = kron_vec (qpe_phase_state m θ) ψ := by
   unfold QPE_var_lsb
   refine QPE_var_on_eigenstate_from_real_QFTinv hmanc hm
@@ -231,14 +231,14 @@ phase-register state.  The oracle `f` is a black box (any `WellTyped` family
 with the eigenvalue property); modular exponentiation is just one instance. -/
 theorem qpe_on_eigenstate_correct
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_lsb : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         Complex.exp (((2 * Real.pi * ((2^i : Nat) : ℝ) * θ : ℝ) : ℂ) * Complex.I) • ψ) :
-    FormalRV.Framework.uc_eval (QPE_var_lsb m anc f)
-      * kron_vec (FormalRV.Framework.kron_zeros m) ψ
+    FormalRV.Core.uc_eval (QPE_var_lsb m anc f)
+      * kron_vec (FormalRV.Core.kron_zeros m) ψ
     = kron_vec (qpe_phase_state m θ) ψ :=
   QPE_var_lsb_on_eigenstate_from_real_QFTinv hmanc hm f ψ θ h_wt_all h_eig_lsb
 

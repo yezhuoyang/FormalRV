@@ -13,8 +13,8 @@ gives the region formula for the bit-reversal swaps (`applySwapsFrom_apply_regio
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ### Recursive countdown output + composition with bit reversal
 
@@ -30,8 +30,8 @@ to expose the Hadamard expansion as a sum of two `f_to_vec` terms. -/
 theorem inverse_qft_phase_ladder_explicit_on_f_to_vec
     (n target : Nat) (h_target : target < n)
     (f : Nat → Bool) :
-    FormalRV.Framework.uc_eval
-        (inverse_qft_phase_ladder n target : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval
+        (inverse_qft_phase_ladder n target : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = inverse_qft_ladder_phase n target f •
       (((Real.sqrt 2 / 2 : ℂ) • f_to_vec n (update f target false))
@@ -60,8 +60,8 @@ the recursively-defined expected output. Proof by induction on k,
 using `countdown_succ_acts` and the explicit ladder action. -/
 theorem countdown_acts_on_f_to_vec (n : Nat) (hn : 0 < n) :
     ∀ k, k ≤ n → ∀ (f : Nat → Bool),
-      FormalRV.Framework.uc_eval
-          (real_QFTinv_layer.countdown n k : FormalRV.Framework.BaseUCom n)
+      FormalRV.Core.uc_eval
+          (real_QFTinv_layer.countdown n k : FormalRV.Core.BaseUCom n)
         * f_to_vec n f
       = countdown_output n k f := by
   intro k
@@ -84,7 +84,7 @@ and countdown: the layer applied to `f_to_vec n f` equals
 `countdown_output n n (applySwapsFrom n 0 f)`. -/
 theorem real_QFTinv_layer_output_on_f_to_vec
     (n : Nat) (hn : 0 < n) (f : Nat → Bool) :
-    FormalRV.Framework.uc_eval (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval (real_QFTinv_layer n : FormalRV.Core.BaseUCom n)
       * f_to_vec n f
     = countdown_output n n (applySwapsFrom n 0 f) := by
   rw [real_QFTinv_layer_acts]
@@ -95,35 +95,35 @@ theorem real_QFTinv_layer_output_on_f_to_vec
 `bit_reversal_swaps 1 = SKIP`, `countdown 1 = H 0 ; SKIP`, and the
 matrix theorem for `H 0` is already in place. -/
 theorem uc_eval_real_QFTinv_layer_eq_IQFT_matrix_one :
-    FormalRV.Framework.uc_eval (real_QFTinv_layer 1 : FormalRV.Framework.BaseUCom 1)
+    FormalRV.Core.uc_eval (real_QFTinv_layer 1 : FormalRV.Core.BaseUCom 1)
       = IQFT_matrix 1 := by
   rw [real_QFTinv_layer_decomp]
-  show FormalRV.Framework.uc_eval
+  show FormalRV.Core.uc_eval
         (UCom.seq (bit_reversal_swaps 1) (real_QFTinv_layer.countdown 1 1)) = IQFT_matrix 1
-  rw [show (bit_reversal_swaps 1 : FormalRV.Framework.BaseUCom 1) = SKIP from by
+  rw [show (bit_reversal_swaps 1 : FormalRV.Core.BaseUCom 1) = SKIP from by
     unfold bit_reversal_swaps
     rw [bit_reversal_loop_base 1 0 (by omega)]]
   rw [countdown_succ]
-  rw [show real_QFTinv_layer.countdown 1 0 = (SKIP : FormalRV.Framework.BaseUCom 1)
+  rw [show real_QFTinv_layer.countdown 1 0 = (SKIP : FormalRV.Core.BaseUCom 1)
        from countdown_zero 1]
-  rw [show (inverse_qft_phase_ladder 1 0 : FormalRV.Framework.BaseUCom 1)
-        = FormalRV.Framework.BaseUCom.H 0 from by
+  rw [show (inverse_qft_phase_ladder 1 0 : FormalRV.Core.BaseUCom 1)
+        = FormalRV.Core.BaseUCom.H 0 from by
     unfold inverse_qft_phase_ladder
     rw [ladder_loop_base 1 0 1 (by omega)]]
-  show FormalRV.Framework.uc_eval (UCom.seq (SKIP : FormalRV.Framework.BaseUCom 1)
-        (UCom.seq (FormalRV.Framework.BaseUCom.H 0) (SKIP))) = IQFT_matrix 1
-  rw [show (SKIP : FormalRV.Framework.BaseUCom 1) = ID 0 from rfl]
-  show FormalRV.Framework.uc_eval (UCom.seq (ID 0) (UCom.seq (BaseUCom.H 0) (ID 0)))
+  show FormalRV.Core.uc_eval (UCom.seq (SKIP : FormalRV.Core.BaseUCom 1)
+        (UCom.seq (FormalRV.Core.BaseUCom.H 0) (SKIP))) = IQFT_matrix 1
+  rw [show (SKIP : FormalRV.Core.BaseUCom 1) = ID 0 from rfl]
+  show FormalRV.Core.uc_eval (UCom.seq (ID 0) (UCom.seq (BaseUCom.H 0) (ID 0)))
       = IQFT_matrix 1
-  rw [show FormalRV.Framework.uc_eval (UCom.seq (ID 0)
-        (UCom.seq (BaseUCom.H 0) (ID 0)) : FormalRV.Framework.BaseUCom 1)
-        = FormalRV.Framework.uc_eval (UCom.seq (BaseUCom.H 0) (ID 0))
-          * FormalRV.Framework.uc_eval (ID 0) from rfl]
+  rw [show FormalRV.Core.uc_eval (UCom.seq (ID 0)
+        (UCom.seq (BaseUCom.H 0) (ID 0)) : FormalRV.Core.BaseUCom 1)
+        = FormalRV.Core.uc_eval (UCom.seq (BaseUCom.H 0) (ID 0))
+          * FormalRV.Core.uc_eval (ID 0) from rfl]
   rw [uc_eval_ID_eq_one (show (0:Nat) < 1 from by omega), Matrix.mul_one]
-  rw [show FormalRV.Framework.uc_eval (UCom.seq (BaseUCom.H 0) (ID 0) :
-        FormalRV.Framework.BaseUCom 1)
-        = FormalRV.Framework.uc_eval (ID 0)
-          * FormalRV.Framework.uc_eval (BaseUCom.H 0) from rfl]
+  rw [show FormalRV.Core.uc_eval (UCom.seq (BaseUCom.H 0) (ID 0) :
+        FormalRV.Core.BaseUCom 1)
+        = FormalRV.Core.uc_eval (ID 0)
+          * FormalRV.Core.uc_eval (BaseUCom.H 0) from rfl]
   rw [uc_eval_ID_eq_one (show (0:Nat) < 1 from by omega), Matrix.one_mul]
   exact uc_eval_real_QFTinv_eq_IQFT_matrix_one
 
@@ -137,15 +137,15 @@ arbitrary-n induction. -/
 /-- **Entry formula for IQFT_matrix · basis_vector.** Picks out the
 `(y, x)` entry of `IQFT_matrix`. -/
 theorem IQFT_matrix_mul_basis_apply (n : Nat) (x y : Fin (2^n)) :
-    (IQFT_matrix n * FormalRV.Framework.basis_vector (2^n) x.val) y 0
+    (IQFT_matrix n * FormalRV.Core.basis_vector (2^n) x.val) y 0
     = IQFT_matrix n y x := by
   rw [Matrix.mul_apply]
   rw [Finset.sum_eq_single x]
-  · rw [show (FormalRV.Framework.basis_vector (2^n) x.val) x 0 = 1 from by
+  · rw [show (FormalRV.Core.basis_vector (2^n) x.val) x 0 = 1 from by
       rw [basis_vector_apply]; simp]
     ring
   · intro i _ hix
-    rw [show (FormalRV.Framework.basis_vector (2^n) x.val) i 0 = 0 from by
+    rw [show (FormalRV.Core.basis_vector (2^n) x.val) i 0 = 0 from by
       rw [basis_vector_apply]
       have : i.val ≠ x.val := fun h => hix (Fin.ext h)
       simp [this]]
@@ -156,33 +156,33 @@ theorem IQFT_matrix_mul_basis_apply (n : Nat) (x y : Fin (2^n)) :
 correctness via the `real_QFTinv_layer_output_on_f_to_vec` bridge. -/
 theorem countdown_output_eq_IQFT_column_one (x : Fin (2^1)) :
     countdown_output 1 1 (applySwapsFrom 1 0 (nat_to_funbool 1 x.val))
-    = IQFT_matrix 1 * FormalRV.Framework.basis_vector (2^1) x.val := by
+    = IQFT_matrix 1 * FormalRV.Core.basis_vector (2^1) x.val := by
   rw [← real_QFTinv_layer_output_on_f_to_vec 1 (by omega) _]
   rw [uc_eval_real_QFTinv_layer_eq_IQFT_matrix_one]
   rw [show f_to_vec 1 (nat_to_funbool 1 x.val)
-        = FormalRV.Framework.basis_vector (2^1) x.val from
+        = FormalRV.Core.basis_vector (2^1) x.val from
       (basis_vector_eq_f_to_vec_nat_to_funbool 1 x).symm]
 
 /-- **`n = 2` column equality**: derived from the n=2 layer matrix
 correctness. -/
 theorem countdown_output_eq_IQFT_column_two (x : Fin (2^2)) :
     countdown_output 2 2 (applySwapsFrom 2 0 (nat_to_funbool 2 x.val))
-    = IQFT_matrix 2 * FormalRV.Framework.basis_vector (2^2) x.val := by
+    = IQFT_matrix 2 * FormalRV.Core.basis_vector (2^2) x.val := by
   rw [← real_QFTinv_layer_output_on_f_to_vec 2 (by omega) _]
   rw [uc_eval_real_QFTinv_layer_eq_IQFT_matrix_two]
   rw [show f_to_vec 2 (nat_to_funbool 2 x.val)
-        = FormalRV.Framework.basis_vector (2^2) x.val from
+        = FormalRV.Core.basis_vector (2^2) x.val from
       (basis_vector_eq_f_to_vec_nat_to_funbool 2 x).symm]
 
 /-- **`n = 1` column equality** in `countdownColumn` form. -/
 theorem countdownColumn_eq_IQFT_column_one (x : Fin (2^1)) :
-    countdownColumn 1 x = IQFT_matrix 1 * FormalRV.Framework.basis_vector (2^1) x.val := by
+    countdownColumn 1 x = IQFT_matrix 1 * FormalRV.Core.basis_vector (2^1) x.val := by
   unfold countdownColumn bitReversedBasisFun basisFunOfIndex
   exact countdown_output_eq_IQFT_column_one x
 
 /-- **`n = 2` column equality** in `countdownColumn` form. -/
 theorem countdownColumn_eq_IQFT_column_two (x : Fin (2^2)) :
-    countdownColumn 2 x = IQFT_matrix 2 * FormalRV.Framework.basis_vector (2^2) x.val := by
+    countdownColumn 2 x = IQFT_matrix 2 * FormalRV.Core.basis_vector (2^2) x.val := by
   unfold countdownColumn bitReversedBasisFun basisFunOfIndex
   exact countdown_output_eq_IQFT_column_two x
 
@@ -206,17 +206,17 @@ kron product of `f_to_vec n f` (using the lower n bits) and a
 theorem f_to_vec_dim_split (n : Nat) (f : Nat → Bool) :
     f_to_vec (n+1) f
     = kron_vec (f_to_vec n f)
-        (FormalRV.Framework.basis_vector 2 (if f n then 1 else 0)) := by
+        (FormalRV.Core.basis_vector 2 (if f n then 1 else 0)) := by
   unfold f_to_vec
   have h_fb_ne_pow : funbool_to_nat n f < 2^n := funbool_to_nat_lt n f
   have h_bit_lt : (if f n then 1 else 0) < 2 := by split_ifs <;> omega
-  rw [show (FormalRV.Framework.basis_vector (2^n) (funbool_to_nat n f)
+  rw [show (FormalRV.Core.basis_vector (2^n) (funbool_to_nat n f)
         : Matrix (Fin (2^n)) (Fin 1) ℂ)
-        = FormalRV.Framework.basis_vector (2^n)
+        = FormalRV.Core.basis_vector (2^n)
             (⟨funbool_to_nat n f, h_fb_ne_pow⟩ : Fin (2^n)).val from rfl]
-  rw [show (FormalRV.Framework.basis_vector 2 (if f n then 1 else 0)
+  rw [show (FormalRV.Core.basis_vector 2 (if f n then 1 else 0)
         : Matrix (Fin 2) (Fin 1) ℂ)
-        = FormalRV.Framework.basis_vector (2^1)
+        = FormalRV.Core.basis_vector (2^1)
             (⟨if f n then 1 else 0, h_bit_lt⟩ : Fin (2^1)).val from by simp]
   rw [kron_vec_of_basis_combine n 1
         ⟨funbool_to_nat n f, h_fb_ne_pow⟩ ⟨if f n then 1 else 0, h_bit_lt⟩]

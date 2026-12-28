@@ -15,10 +15,10 @@ reverse at `target_idx j` to the single interior reverse step `j - 1`. It builds
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ### Per-step reverse cascade frame conditions
 

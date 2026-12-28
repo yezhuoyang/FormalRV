@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisUniformSupport
 
 open scoped BigOperators Classical
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- A finite sum of distinct computational basis vectors has its coefficient
 exactly on the selected support. -/

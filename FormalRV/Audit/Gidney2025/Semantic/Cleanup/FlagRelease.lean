@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ModAddBackRow
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Core FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.BasisMeasChain FormalRV.Examples.MeasAdder.Spec
 
 /-- the flag wire: the top carry slot of the width-`bits+1` layout. -/
 def flagW (BITS : Nat) : Nat := 3 * (BITS + 1) + 2

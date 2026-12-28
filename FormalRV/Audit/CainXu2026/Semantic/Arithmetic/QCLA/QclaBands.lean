@@ -15,14 +15,14 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 qparmspec_def cxNotBReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaNotB"
 qparmspec_def cxInitPReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "qclaInitP"

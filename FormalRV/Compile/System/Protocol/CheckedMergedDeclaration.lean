@@ -14,7 +14,7 @@ declaration, and retains the existing complete source/target instrument equality
 
 namespace FormalRV.Compile.CheckedMergedDeclaration
 
-open FormalRV.Framework.PauliSem FormalRV.QParamQEC.Syntax
+open FormalRV.PPM.PauliSem FormalRV.QParamQEC.Syntax
 open AddressedPauliMatrix SignedPauliMatrix CanonicalStabilizer TranslationValidation
 open MergedDeclarationSemantics
 open FormalRV.QEC.Semantics.CanonicalSurgery
@@ -34,7 +34,7 @@ private theorem word_length (ps : List PauliString) (initial : PauliString)
   | cons p ps ih =>
       exact ih (initial.mul p)
         (fun q hq ↦ hps q (List.mem_cons_of_mem p hq))
-        (FormalRV.Framework.PPMUpdate.mul_length_eq _ _ width hi (hps p List.mem_cons_self))
+        (FormalRV.PPM.PPMUpdate.mul_length_eq _ _ width hi (hps p List.mem_cons_self))
 
 noncomputable def branch (width : Nat) (d : Interpretation) (ρ : Density width)
     (connection bare : Bool) := flatten width (mergeBranch (observable width d) ρ connection bare)

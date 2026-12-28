@@ -22,8 +22,8 @@ at the relaxed setting with canonical bit width.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- Iterate `i` of the verified family is, by
 definition, `Gate.toUCom` of exactly the gate the count below is taken on. -/

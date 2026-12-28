@@ -30,7 +30,7 @@ layer and is not modelled here.
 
 namespace FormalRV.QEC.Time
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## Operations with footprint and duration -/
 
@@ -147,9 +147,9 @@ private theorem foldl_add_init (l : List Nat) :
     omega
 
 private theorem scheduleTotalRounds_cons (g : SurgeryGadget) (gs : List SurgeryGadget) :
-    FormalRV.Framework.SurgerySchedule.scheduleTotalRounds (g :: gs)
-      = g.tau_s + FormalRV.Framework.SurgerySchedule.scheduleTotalRounds gs := by
-  unfold FormalRV.Framework.SurgerySchedule.scheduleTotalRounds
+    FormalRV.QEC.SurgerySchedule.scheduleTotalRounds (g :: gs)
+      = g.tau_s + FormalRV.QEC.SurgerySchedule.scheduleTotalRounds gs := by
+  unfold FormalRV.QEC.SurgerySchedule.scheduleTotalRounds
   simp only [List.map_cons, List.foldl_cons]
   rw [foldl_add_init]
   omega
@@ -160,14 +160,14 @@ private theorem scheduleTotalRounds_cons (g : SurgeryGadget) (gs : List SurgeryG
     algebra. -/
 theorem seqGadgets_duration (base : Nat) (gs : List SurgeryGadget) :
     duration (seqGadgets base gs)
-      = FormalRV.Framework.SurgerySchedule.scheduleTotalRounds gs := by
+      = FormalRV.QEC.SurgerySchedule.scheduleTotalRounds gs := by
   induction gs with
   | nil => rfl
   | cons g rest ih =>
     cases rest with
     | nil =>
       simp [seqGadgets, CycleOp.cycles,
-            FormalRV.Framework.SurgerySchedule.scheduleTotalRounds]
+            FormalRV.QEC.SurgerySchedule.scheduleTotalRounds]
     | cons g' rest' =>
       rw [scheduleTotalRounds_cons]
       show duration (.seq (.op (.ppmVia g base)) (seqGadgets base (g' :: rest'))) = _

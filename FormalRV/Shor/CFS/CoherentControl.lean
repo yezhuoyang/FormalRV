@@ -17,7 +17,7 @@ circuit conditioned on a flag qubit.
 
 namespace FormalRV.CFS
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-- `q` is not any qubit index touched by `g`. -/
 def Avoids (q : Nat) : Gate → Prop
@@ -52,7 +52,7 @@ theorem applyNat_avoids (q : Nat) :
       rw [applyNat_avoids q g₂ _ h.2]; exact applyNat_avoids q g₁ f h.1
 
 /-- **Frame law**: a gate that avoids `q` commutes with an update at `q` (reuses core
-    `Framework.update_comm`). -/
+    `Core.update_comm`). -/
 theorem applyNat_update_avoids (q : Nat) :
     ∀ (g : Gate) (f : Nat → Bool) (v : Bool), Avoids q g →
       Gate.applyNat g (update f q v) = update (Gate.applyNat g f) q v

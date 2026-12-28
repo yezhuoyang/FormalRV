@@ -21,9 +21,9 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Shared.Semiclassical
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList)
-open GEWordContract (Vec word word_inner)
+open FormalRV.Audit.Shared.WordContract (Vec word word_inner)
 open Matrix
 
 /-! ## Words with clear exponent wires and records -/

@@ -14,9 +14,10 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
+open FormalRV.Audit.Shared
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareDlogTables (Tables)
@@ -191,7 +192,7 @@ theorem round_family {T : Tables} (v : String → Nat) (ms R : Nat) (tanf tb : N
       ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z (v "ell" + 1) *
         star ((-1 : ℂ) ^ HoareVent.cnt (vvOf v R) z' (v "ell" + 1))) •
         outerOf (v "dim") (HoareVent.lab (vvOf v R) z) (HoareVent.lab (vvOf v R) z'))
-    (rS : GEWordContract.PairAction cmdS id (fun z ↦ GEWordContract.word (v "dim") (swT v z)))
+    (rS : WordContract.PairAction cmdS id (fun z ↦ WordContract.word (v "dim") (swT v z)))
     (rB : ∀ p ∈ hbIdxS (vbOf v ms), ∀ q ∈ hbIdxS (vbOf v ms),
       forgetRest (v "dim") (bandB v ms) (c_eval cmdB (outerOf (v "dim")
         (hLabB (vbOf v ms) (vbOf v ms "ms") p.1 p.2.1 p.2.2.1 p.2.2.2)

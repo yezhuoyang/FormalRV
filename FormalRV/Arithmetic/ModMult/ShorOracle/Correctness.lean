@@ -13,8 +13,8 @@ Shor's `ModMulImpl` oracle.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.SQIRPort
 
 /-- **WellTyped for `modMultInPlaceShor`.** -/

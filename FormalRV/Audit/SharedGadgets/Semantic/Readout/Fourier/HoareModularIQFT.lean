@@ -16,16 +16,16 @@ semantics.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareModularIQFT
+namespace FormalRV.Audit.SharedGadgets.HoareModularIQFT
 
 open scoped BigOperators
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 
 /-- The matrix lowered from the parsed `gIdealIQFT` has the same background-preserving
 action. The geometry is exactly that of the maintained matrix split theorem. -/
@@ -119,4 +119,4 @@ theorem parsed_matrix_uniform_fourier (dim we base nm ℓ m : Nat)
 #verify_clean uniform_fourier_coefficient
 #verify_clean parsed_matrix_uniform_fourier
 
-end FormalRV.Audit.GidneyEkera2021.HoareModularIQFT
+end FormalRV.Audit.SharedGadgets.HoareModularIQFT

@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bind_values)
@@ -103,7 +103,8 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
       (fun f a ↦ hte _ (fun s hs ↦ by
         have := bind_values _ _ hvk "addr" a s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Core.Symbolic.Env.update] using
+            this)
           f)).mp
       (by
         have hf : FormalRV.Audit.Gidney2025.HoareUnloop3StepCells.rowFuel F v =
@@ -123,7 +124,8 @@ theorem halfB_facts (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → 
         have := bind_values _ _ (bind_values _ _ (bind_values _ _ (bind_values _ _ hvk "cube" k)
           "b" b) "mL" lo) "mH" hi s
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hs
-        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Symbolic.Env.update] using this)
+        rcases hs with rfl | rfl | rfl | rfl | rfl | rfl <;> simpa [Core.Symbolic.Env.update] using
+            this)
           f)).mp
       hvB
     intro k hk b hb' lo hlo hi' hhi

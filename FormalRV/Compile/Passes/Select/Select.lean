@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Select
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
 open FormalRV.QParamQEC.Syntax (LFactor)

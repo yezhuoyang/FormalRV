@@ -24,8 +24,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.ResourceColumn
 
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
 open FormalRV.QParamSpecPPM.ResourceUsage
 
 inductive Bound where | exact | upper

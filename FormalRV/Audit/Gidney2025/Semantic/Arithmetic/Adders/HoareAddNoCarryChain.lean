@@ -10,7 +10,7 @@ cascade act on machine words as their full-register rows say; each measured rele
 words of its relation class as its relation-class row says, forgetting its fresh record. The words
 reaching release `k` are of class `0` (the carry wire holds `read ∧ ¬target`,
 `HoareAddNoCarryLabels.rev_release_int`/`rev_release_first`; here `wk_props`), so the chain of
-marginals (`GEWordContract.MargAction.afterS`) carries any superposition of clean input words to the
+marginals (`WordContract.MargAction.afterS`) carries any superposition of clean input words to the
 superposition of their added words, every record forgotten: `chain`. `chainP` is the chain at a
 placement, where the label maps are the base-0 maps shifted (`fwdFold_shift`, `casFold_shift`,
 `revAct_shift`). No callee body is read: the callees enter only through their word actions.
@@ -20,13 +20,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryChain
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped BigOperators Matrix ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.MeasAdder (vFwdNat vIntNat vCasNat)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
-open GEWordContract (word wordKet PairAction MargAction)
+open FormalRV.Audit.Shared.WordContract (word wordKet PairAction MargAction)
 open HoareRelClassCore (clr1 joinW testBit_joinW testBit_clr1 inpOf testBit_cxNat_fun
   testBit_ccxNat_fun clsL)
 open HoareAddNoCarryLabels
@@ -231,7 +232,7 @@ theorem wk_props (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ di
       exact hc.2 (k+1) hk'
   intro k hk
   obtain ⟨hb, ha⟩ := hbits k hk
-  refine ⟨hb, ha, GEWordContract.lt_of_bits (fun q hq ↦ ?_)⟩
+  refine ⟨hb, ha, FormalRV.Audit.Shared.WordContract.lt_of_bits (fun q hq ↦ ?_)⟩
   rw [hb, (hrev k hk).rest _ (fun j hj ↦ by omega)]
   exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hq))
 
@@ -248,7 +249,7 @@ theorem mem_recsD (cb k w : Nat) : w ∈ recsD cb k ↔ cb ≤ w ∧ w < cb + k 
   | succ k ih => simp only [recsD, List.mem_cons, ih]; omega
 
 theorem setFrame_adm (J cb k w : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (hw : cb ≤ w)
-    (hwk : w ≠ cb + k) : GEWordContract.SetFrame (adm J cb k) w := by
+    (hwk : w ≠ cb + k) : FormalRV.Audit.Shared.WordContract.SetFrame (adm J cb k) w := by
   intro x y hxy
   have hcl := clsVal_congr (branch J k) (J - k) x y (branch_ok J k)
     (fun q hq ↦ hxy q (by have := branch_width J k hk; omega))
@@ -266,13 +267,13 @@ theorem outK_keep (J cb k x w : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (hx :
 
 theorem outK_clrN (J cb k : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (B : List Nat)
     (hB : ∀ w ∈ B, cb ≤ w ∧ w ≠ cb + k) (x : Nat) (hx : adm J cb k x) :
-    outK J cb k (GEWordContract.clrN B x) = GEWordContract.clrN B (outK J cb k x) := by
-  have hx' : adm J cb k (GEWordContract.clrN B x) :=
-    GEWordContract.SetFrame.clrN_adm B (fun w hw ↦ setFrame_adm J cb k w hk hcb (hB w hw).1
+    outK J cb k (WordContract.clrN B x) = WordContract.clrN B (outK J cb k x) := by
+  have hx' : adm J cb k (FormalRV.Audit.Shared.WordContract.clrN B x) :=
+    WordContract.SetFrame.clrN_adm B (fun w hw ↦ setFrame_adm J cb k w hk hcb (hB w hw).1
       (hB w hw).2) x hx
   apply Nat.eq_of_testBit_eq
   intro q
-  rw [outK_bits J cb k _ hk hcb hx', GEWordContract.testBit_clrN, outK_bits J cb k _ hk hcb hx]
+  rw [outK_bits J cb k _ hk hcb hx', WordContract.testBit_clrN, outK_bits J cb k _ hk hcb hx]
   have hloc : WindowLocal (fun q ↦ q < 3*(J+2)) (revAct 0 J k) := by
     rw [← action_branch J k hk]
     exact (HoareReverseSource.action_local _ _).mono (fun q hq ↦ by
@@ -281,8 +282,8 @@ theorem outK_clrN (J cb k : Nat) (hk : k ≤ J) (hcb : 3*(J+2) ≤ cb) (B : List
   · have hqB : q ∉ B := fun h ↦ by have := (hB q h).1; omega
     rw [ite_eq_right hqB]
     exact hloc.1 _ _ (fun r hr ↦ by
-      rw [GEWordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
-  · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
+      rw [WordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
+  · rw [hloc.2 _ q hq, hloc.2 _ q hq, FormalRV.Audit.Shared.WordContract.testBit_clrN]
 
 /-- The chain: the cascade and the releases carry any superposition of clean words to the
 superposition of their added words, once every record is forgotten. -/
@@ -300,7 +301,7 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
         (wordKet dim (fun z ↦ wk J cb (J+1) (u z)) β)ᴴ := by
   have hlt : ∀ z, z < 2 ^ dim → vFwdNat J (u z) < 2 ^ dim := by
     intro z hz
-    apply GEWordContract.lt_of_bits
+    apply FormalRV.Audit.Shared.WordContract.lt_of_bits
     intro q hq
     rw [fwd_bits]
     have hf' := fwd_props 0 (J+1) (Nat.testBit (u z)) (fun j hj ↦ by
@@ -308,15 +309,15 @@ theorem chain (dim J cb : Nat) (hcb : 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim)
     rw [hf'.rest q (fun j hj ↦ by omega) (fun j hj ↦ by omega)]
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (hu z hz).1 (Nat.pow_le_pow_right (by omega) hq))
   -- the unitary part, exactly
-  have h1 := (GEWordContract.MargAction.of_pair hf).on_wordKet (by simp) u β
+  have h1 := (FormalRV.Audit.Shared.WordContract.MargAction.of_pair hf).on_wordKet (by simp) u β
     (fun z hz ↦ ⟨(hu z hz).1, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
-  have h2 := (GEWordContract.MargAction.of_pair hc).on_wordKet (by simp)
+  have h2 := (FormalRV.Audit.Shared.WordContract.MargAction.of_pair hc).on_wordKet (by simp)
     (fun z ↦ vFwdNat J (u z)) β (fun z hz ↦ ⟨hlt z hz, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
     apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
-    exact GEWordContract.wordKet_posSemidef dim u β
+    exact FormalRV.Audit.SharedGadgets.WordContract.wordKet_posSemidef dim u β
   -- the releases, one marginal at a time
   have hloop : ∀ k, k ≤ J + 1 →
       forgetRest dim (recsD cb k)
@@ -623,12 +624,12 @@ theorem wk_propsP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (
       exact hc.2 (k+1) hk'
   intro k hk
   obtain ⟨hb, ha⟩ := hbits k hk
-  refine ⟨hb, ha, GEWordContract.lt_of_bits (fun q hq ↦ ?_)⟩
+  refine ⟨hb, ha, FormalRV.Audit.Shared.WordContract.lt_of_bits (fun q hq ↦ ?_)⟩
   rw [hb, (hrev k hk).rest _ (fun j hj ↦ by omega)]
   exact Nat.testBit_lt_two_pow (lt_of_lt_of_le hx (Nat.pow_le_pow_right (by omega) hq))
 
 theorem setFrame_admP (J cb off k w : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ cb)
-    (hw : cb ≤ w) (hwk : w ≠ cb + k) : GEWordContract.SetFrame (admP J cb off k) w := by
+    (hw : cb ≤ w) (hwk : w ≠ cb + k) : WordContract.SetFrame (admP J cb off k) w := by
   intro x y hxy
   have hcl := clsVal_congr (branch J k) (J - k) (x / 2 ^ off) (y / 2 ^ off) (branch_ok J k)
     (fun q hq ↦ by
@@ -645,21 +646,21 @@ theorem outK_keepP (J cb off k x w : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) �
 
 theorem outK_clrNP (J cb off k : Nat) (hk : k ≤ J) (hcb : off + 3*(J+2) ≤ cb) (B : List Nat)
     (hB : ∀ w ∈ B, cb ≤ w ∧ w ≠ cb + k) (x : Nat) (hx : admP J cb off k x) :
-    outP J cb off k (GEWordContract.clrN B x) = GEWordContract.clrN B (outP J cb off k x) := by
-  have hx' : admP J cb off k (GEWordContract.clrN B x) :=
-    GEWordContract.SetFrame.clrN_adm B (fun w hw ↦ setFrame_admP J cb off k w hk hcb (hB w hw).1
+    outP J cb off k (WordContract.clrN B x) = WordContract.clrN B (outP J cb off k x) := by
+  have hx' : admP J cb off k (FormalRV.Audit.Shared.WordContract.clrN B x) :=
+    WordContract.SetFrame.clrN_adm B (fun w hw ↦ setFrame_admP J cb off k w hk hcb (hB w hw).1
       (hB w hw).2) x hx
   apply Nat.eq_of_testBit_eq
   intro q
-  rw [outP_bits J cb off k _ hk hcb hx', GEWordContract.testBit_clrN,
+  rw [outP_bits J cb off k _ hk hcb hx', FormalRV.Audit.Shared.WordContract.testBit_clrN,
     outP_bits J cb off k _ hk hcb hx]
   have hloc := revAct_localP off J k hk
   by_cases hq : q < off + 3*(J+2)
   · have hqB : q ∉ B := fun h ↦ by have := (hB q h).1; omega
     rw [ite_eq_right hqB]
     exact hloc.1 _ _ (fun r hr ↦ by
-      rw [GEWordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
-  · rw [hloc.2 _ q hq, hloc.2 _ q hq, GEWordContract.testBit_clrN]
+      rw [WordContract.testBit_clrN, ite_eq_right (fun h ↦ by have := (hB r h).1; omega)]) q hq
+  · rw [hloc.2 _ q hq, hloc.2 _ q hq, FormalRV.Audit.Shared.WordContract.testBit_clrN]
 
 /-- The chain at a placement: the placed cascade and releases carry any superposition of
 clean words to the superposition of their added words, once every record is forgotten. -/
@@ -678,22 +679,22 @@ theorem chainP (dim J cb off : Nat) (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1
         (wordKet dim (fun z ↦ wkP J cb off (J+1) (u z)) β)ᴴ := by
   have hlt : ∀ z, z < 2 ^ dim → placeW off (vFwdNat J) (u z) < 2 ^ dim := by
     intro z hz
-    apply GEWordContract.lt_of_bits
+    apply FormalRV.Audit.Shared.WordContract.lt_of_bits
     intro q hq
     rw [testBit_placeW_shift off _ _ (fun y ↦ fwd_bits y J), ← fwdFold_shift]
     have hf' := fwd_props off (J+1) (Nat.testBit (u z)) (fun j hj ↦ (hu z hz).2.1 j (by omega))
     rw [hf'.rest q (fun j hj ↦ by omega) (fun j hj ↦ by omega)]
     exact Nat.testBit_lt_two_pow (lt_of_lt_of_le (hu z hz).1 (Nat.pow_le_pow_right (by omega) hq))
-  have h1 := (GEWordContract.MargAction.of_pair hf).on_wordKet (by simp) u β
+  have h1 := (FormalRV.Audit.Shared.WordContract.MargAction.of_pair hf).on_wordKet (by simp) u β
     (fun z hz ↦ ⟨(hu z hz).1, rfl⟩) (fun _ _ w hw ↦ by simp at hw)
-  have h2 := (GEWordContract.MargAction.of_pair hc).on_wordKet (by simp)
+  have h2 := (FormalRV.Audit.Shared.WordContract.MargAction.of_pair hc).on_wordKet (by simp)
     (fun z ↦ placeW off (vFwdNat J) (u z)) β (fun z hz ↦ ⟨hlt z hz, rfl⟩)
     (fun _ _ w hw ↦ by simp at hw)
   simp only [forgetRest_nil] at h1 h2
   have hpos0 : (c_eval Cc (c_eval Cf (wordKet dim u β * (wordKet dim u β)ᴴ))).PosSemidef := by
     apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
     apply FormalRV.Shor.ProgramAdapters.BaseComCPTP.c_eval_psd_preserving
-    exact GEWordContract.wordKet_posSemidef dim u β
+    exact FormalRV.Audit.SharedGadgets.WordContract.wordKet_posSemidef dim u β
   have hloop : ∀ k, k ≤ J + 1 →
       forgetRest dim (recsD cb k)
         (c_eval ((List.range k).foldl (fun acc k ↦ Com.useq acc (Cr k)) Com.cskip)

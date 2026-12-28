@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec.L1.BandSpanProof
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParam.Ex1 (bandMat bandAssign bandMat_succ bandUpd)
 open Matrix
 
@@ -160,7 +160,7 @@ theorem bandSpan_holds : FormalRV.Examples.Grover.Spec.L1.BandSpan := by
 /-! ## §5. The unconditional forms -/
 
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary)
 open FormalRV.Examples.Grover.Spec (groverGenv)

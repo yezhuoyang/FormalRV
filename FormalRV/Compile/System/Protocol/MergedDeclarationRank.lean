@@ -14,7 +14,7 @@ declaration's full physical binary supports.
 
 namespace FormalRV.Compile.MergedDeclarationRank
 
-open FormalRV.Framework.PauliSem CodeRankCertificate CodeRankPlaced
+open FormalRV.PPM.PauliSem CodeRankCertificate CodeRankPlaced
 open CanonicalStabilizer SignedPauliMatrix
 open scoped Classical
 

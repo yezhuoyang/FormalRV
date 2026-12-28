@@ -25,7 +25,7 @@ statement is weakened to equality on the range of the loop.
 
 namespace FormalRV.QParamSpec.Core.PlacementLimit
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core
 
 private def V (s : String) : GExpr := .var s

@@ -18,9 +18,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Descent.Passes.DefCongrExt
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Descent.Passes
 
@@ -74,7 +74,7 @@ theorem stateAssertionHolds_defEnv_congr (fuel : Nat) (c : Ctx) (a : Option Asse
     simp only [stateAppsOf] at ha
     simp only [StateAssertionHolds]
     refine and_congr ?_ (cregHolds_defEnv_congr de1 de2 S hag hcl fuel c ρ post.creg (memR ha))
-    exact CxGenvCongr.assertionHolds_defEnv_congr de1 de2 S hag hcl fuel dim c (some post)
+    exact GenvCongr.assertionHolds_defEnv_congr de1 de2 S hag hcl fuel dim c (some post)
       (by simpa using memL ha) ρ
 
 include hag hcl in

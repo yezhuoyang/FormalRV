@@ -20,8 +20,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Shor.Program.Layering.Serial
 
+open FormalRV.QParam.Layering.Serial
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §H. F1 — `opSupports` on a loop, equationally. -/
 

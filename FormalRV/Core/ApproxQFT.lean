@@ -15,11 +15,10 @@ the cutoff `c` onward into the closed-form tail bound `2π/2^c`, and `aqft_error
 shows that the bound decreases as the cutoff grows; no existence axiom is used.
 -/
 
-namespace FormalRV.Framework.ApproxQFT
+namespace FormalRV.Core.ApproxQFT
 
 open Complex
-open FormalRV.Framework
-open FormalRV.Framework.CliffordTRotations
+open FormalRV.Core.CliffordTRotations
 
 /-! ## §1. The exact per-rotation drop error. -/
 
@@ -92,4 +91,4 @@ theorem aqft_error_budget_antitone {c c' : ℕ} (h : c ≤ c') :
   apply div_le_div_of_nonneg_left (by positivity) (by positivity)
   exact pow_le_pow_right₀ (by norm_num) h
 
-end FormalRV.Framework.ApproxQFT
+end FormalRV.Core.ApproxQFT

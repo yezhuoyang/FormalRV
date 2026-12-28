@@ -22,10 +22,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom)
 open FormalRV.QParamPPM.CczTeleport
@@ -33,7 +33,7 @@ open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.QParamSpecPPM.RegionComposition (pool mem_pool)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt)
+open FormalRV.QParamSpec.Meaning (resetAt)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 
@@ -83,7 +83,7 @@ noncomputable def andPlaced (n : Nat) (W : Fin 9 → Fin dim) : BaseCom dim :=
 theorem andCk12_base (n : Nat) (hn : st.base.eval env ae = n) :
     (andCk cfg st m 12).base.eval env ae = n + 18 := by
   simp [andCk, afterMeas, afterCcz, GenericRotationAllocation.afterPrep,
-    FormalRV.Symbolic.NExpr.eval, hn, Nat.add_assoc]
+    FormalRV.Core.Symbolic.NExpr.eval, hn, Nat.add_assoc]
 
 theorem andB1_base (n : Nat) (hn : st.base.eval env ae = n) :
     (andB1 cfg st m).base.eval env ae = n + 27 := by

@@ -25,8 +25,7 @@ namespace FormalRV.Examples.Lookup.RealiserGeneric
 open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.SegCohNonConst
 open FormalRV.Examples.Lookup.SegCohSpecSide
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
+open FormalRV.Core
 open Matrix
 
 /-! ## §1 Locality — the only hypothesis the constructor needs -/

@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
 open FormalRV.QParam.ExE (comAsc)
@@ -45,7 +45,7 @@ structure JcEnv (env : VarEnv) (aenv : ArrEnv) (W tB E eB cB jL wM aB bB nF nW t
 theorem var_cons {x a : String} (h : x ≠ a) (n : Nat) (env : VarEnv) (aenv : ArrEnv) :
     (GExpr.var a).eval ((x, n) :: env) aenv = (GExpr.var a).eval env aenv := by
   have hb : (x == a) = false := beq_false_of_ne h
-  simp [FormalRV.Symbolic.NExpr.eval, List.find?, hb]
+  simp [FormalRV.Core.Symbolic.NExpr.eval, List.find?, hb]
 
 /-- the globals, under the window binder `k` -/
 theorem JcEnv.k {env : VarEnv} {aenv : ArrEnv} {W tB E eB cB jL wM aB bB nF nW tS S : Nat}
@@ -113,23 +113,23 @@ theorem maf_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m p
         (jL := jL) (wM := wM) (aB := aB) (bB := bB) (nW := nW) (tS := tS) (S := S) m p cbP)
         nF) := by
   have hnF := He.numFullMul
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hnF
+  simp only [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at hnF
   rw [show F + 12 * (E + wM) + 58 = (F + 12 * (E + wM) + 57) + 1 by ring,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
   rw [show F + 12 * (E + wM) + 57 = (F + 12 * (E + wM) + 56) + 1 by ring,
     FormalRV.QParam.elab_forRange]
-  simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hnF]
+  simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, hnF]
   refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
   have Hk := He.k k
   have h1 := He.wExp; have h2' := He.wMul; have h3 := He.aBase; have h4 := He.bBase
   have h5 := He.numWinMul; have h6 := He.tSize; have h7 := He.stepRec
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h1 h2' h3 h4
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h5 h6 h7
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at h1 h2' h3 h4
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at h5 h6 h7
   rw [show F + 12 * (E + wM) + 56 = (F + 12 * (E + wM) + 55) + 1 by ring, call_lits aenv _ rfl _
     [E + wM, wM, jcSrc aB bB m p + k * wM, jcTgt aB bB m p, ((2 * m + p) * nW + k) * tS,
     cbP + k * S] (M' := MapExpr.idM) (by rfl) rfl
-    (by simp [FormalRV.Symbolic.NExpr.eval, jcSrc, jcTgt, h1,
+    (by simp [FormalRV.Core.Symbolic.NExpr.eval, jcSrc, jcTgt, h1,
       h2', h3, h4, h5, h6, h7]) _ rfl,
     show F + 12 * (E + wM) + 55 + 1 = (F + 18) + 12 * (E + (wM - 1)) + 50 by omega]
   exact la_lower' aenv _ venv dim W tB E eB cB jL (E + (wM - 1)) (wM - 1) _ _ _ _ _ _ (F + 18)
@@ -146,8 +146,8 @@ theorem madd_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m 
   have h1 := He.wExp; have h2' := He.wMul; have h3 := He.aBase; have h4 := He.bBase
   have h5 := He.numWinMul; have h6 := He.tSize; have h7 := He.stepRec; have h8 := He.jL
   have h9 := He.numFullMul
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h1 h2' h3 h4
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h5 h6 h7 h8 h9
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at h1 h2' h3 h4
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at h5 h6 h7 h8 h9
   rw [show F + 12 * (E + wM) + 60 = (F + 12 * (E + wM) + 59) + 1 by ring,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
@@ -155,12 +155,12 @@ theorem madd_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m 
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 12 * (E + wM) + 58 = (F + 12 * (E + wM) + 57) + 1 by ring, call_lits aenv env rfl _
       [m, p, cbP] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]) _ rfl]
+      (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst]) _ rfl]
     exact maf_lower aenv venv dim He m p cbP F hwM h2 hWj
   · rw [show F + 12 * (E + wM) + 58 = (F + 12 * (E + wM) + 57) + 1 by ring, call_lits aenv env rfl _
       [E + jL - nF * wM, jL - nF * wM, jcSrc aB bB m p + nF * wM, jcTgt aB bB m p,
         ((2 * m + p) * nW + nF) * tS, cbP + nF * S] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, jcSrc, jcTgt, h1,
+      (by simp [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, jcSrc, jcTgt, h1,
         h2', h3, h4, h5, h6, h7, h8, h9]) _ rfl,
       show F + 12 * (E + wM) + 57 + 1 = (F + 12 * (E + wM) + 8 - 12 * (E + (jL - nF * wM - 1))) +
         12 * (E + (jL - nF * wM - 1)) + 50 by omega]
@@ -172,7 +172,7 @@ end Lower
 
 /-- GE2021's `hadamards` elaborates in Jacinto's table as in GE2021's -/
 theorem jc_hadamards_environment :
-    CxGenvCongr.GenvAgree jcGadgets FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets
+    QParamSpec.GenvCongr.GenvAgree jcGadgets FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets
       ["hadamards"] where
   find n hn := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
@@ -182,7 +182,7 @@ theorem jc_hadamards_environment :
     subst hn
     (conv at hd => lhs; whnf)
     cases hd
-    simp_all [CxGenvCongr.callNames]
+    simp_all [FormalRV.QParamSpec.GenvCongr.callNames]
   resolve n hn := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
     subst hn; decide
@@ -197,9 +197,9 @@ theorem jc_hadamards_lower (aenv : ArrEnv) (dim eB cnt F : Nat) (env venv : VarE
       elabAt FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets aenv (F + 3) env
         (Circ.call "hadamards" [GExpr.lit eB, GExpr.lit cnt] MapExpr.idM) := by
     simp only [FormalRV.QParam.elabAt_eq_instantiate]
-    exact CxGenvCongr.instantiate_genv_congr jc_hadamards_environment aenv _ env _
+    exact FormalRV.QParamSpec.GenvCongr.instantiate_genv_congr jc_hadamards_environment aenv _ env _
       (fun x hx ↦ by
-        simp only [CxGenvCongr.callNames, List.mem_singleton] at hx
+        simp only [FormalRV.QParamSpec.GenvCongr.callNames, List.mem_singleton] at hx
         subst hx; decide)
   rw [h]
   exact FormalRV.Audit.GidneyEkera2021.SemanticProof.hadamards_lower dim eB cnt F env venv
@@ -221,7 +221,7 @@ theorem mul_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m c
             (wM := wM) (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m 1
             (cb + nW * S)))) := by
   have h1 := He.expWire; have h5 := He.numWinMul; have h7 := He.stepRec
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at h1 h5 h7
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at h1 h5 h7
   rw [show F + 12 * (E + wM) + 64 = (F + 12 * (E + wM) + 63) + 1 by ring,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
@@ -229,17 +229,17 @@ theorem mul_lower (He : JcEnv env aenv W tB E eB cB jL wM aB bB nF nW tS S) (m c
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 12 * (E + wM) + 62 = (F + 12 * (E + wM) + 61) + 1 by ring, call_lits aenv env rfl _
       [eB, cnt] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, h1]) _ rfl,
+      (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, h1]) _ rfl,
       show F + 12 * (E + wM) + 61 + 1 = (F + 12 * (E + wM) + 59) + 3 by ring]
     exact jc_hadamards_lower aenv dim eB cnt _ env venv
   rw [show F + 12 * (E + wM) + 62 = (F + 12 * (E + wM) + 61) + 1 by ring, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [call_lits aenv env rfl _ [m, 0, cb] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst]) _ rfl,
+      (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst]) _ rfl,
       show F + 12 * (E + wM) + 60 + 1 = (F + 1) + 12 * (E + wM) + 60 by ring]
     exact madd_lower aenv venv dim He m 0 cb (F + 1) hwM hl1 hl2 h2 hWj
   · rw [call_lits aenv env rfl _ [m, 1, cb + nW * S] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, h5, h7]) _ rfl,
+      (by simp [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, h5, h7]) _ rfl,
       show F + 12 * (E + wM) + 60 + 1 = (F + 1) + 12 * (E + wM) + 60 by ring]
     exact madd_lower aenv venv dim He m 1 (cb + nW * S) (F + 1) hwM hl1 hl2 h2 hWj
 

@@ -29,11 +29,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.MapInline
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.Contract.CircIR (eval_subst)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 
 variable (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat)
 
@@ -135,14 +135,14 @@ theorem subst_eq_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions
     (e : GExpr) (h : e.subst σ = .var idxVar) : e = .var idxVar := by
   cases e with
   | var s =>
-      simp only [FormalRV.Symbolic.NExpr.subst] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst] at h
       split at h
       · rename_i p hp
         have := hσ p (List.mem_of_find?_eq_some hp)
         rw [h] at this
         simp [mentions] at this
       · exact h
-  | _ => simp [FormalRV.Symbolic.NExpr.subst] at h
+  | _ => simp [FormalRV.Core.Symbolic.NExpr.subst] at h
 
 /-- **A kept call's map is the identity**, for a source with no shift placement. -/
 theorem kept_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions idxVar p.2 = false)
@@ -151,7 +151,7 @@ theorem kept_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions idx
   cases x with
   | var s =>
       have hm := affine_mentions _ ha
-      simp only [FormalRV.Symbolic.NExpr.subst] at hm ha
+      simp only [FormalRV.Core.Symbolic.NExpr.subst] at hm ha
       split at hm
       · rename_i p hp
         rw [hσ p (List.mem_of_find?_eq_some hp)] at hm
@@ -159,7 +159,7 @@ theorem kept_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions idx
       · simp only [mentions, beq_iff_eq] at hm
         rw [hm]
   | add a b =>
-      simp only [FormalRV.Symbolic.NExpr.subst, affine, Bool.or_eq_true, Bool.and_eq_true,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, affine, Bool.or_eq_true, Bool.and_eq_true,
         beq_iff_eq] at ha
       have hns' : addIdx (.add a b) = false := by
         simpa using hns
@@ -167,7 +167,7 @@ theorem kept_idx {σ : List (String × GExpr)} (hσ : ∀ p ∈ σ, mentions idx
       rcases ha with ⟨h, _⟩ | ⟨h, _⟩
       · exact absurd (subst_eq_idx hσ a h) hns'.1
       · exact absurd (subst_eq_idx hσ b h) hns'.2
-  | _ => simp [FormalRV.Symbolic.NExpr.subst, affine] at ha
+  | _ => simp [FormalRV.Core.Symbolic.NExpr.subst, affine] at ha
 
 /-! ## The inlined library, from the source's side -/
 

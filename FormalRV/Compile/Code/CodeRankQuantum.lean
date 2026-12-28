@@ -15,7 +15,7 @@ from such an encoder.
 namespace FormalRV.Compile.CodeRankQuantum
 
 open FormalRV.QParamQEC.Syntax
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open CodeInterpretation CodeRankCertificate
 
 private theorem signedMatrix_of_identity_ops (p : PauliString)

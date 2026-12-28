@@ -15,9 +15,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.FrameLeaf
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.ToCirc
 

@@ -22,13 +22,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareCopyWindow
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParam
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame (satCells)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
 open Matrix

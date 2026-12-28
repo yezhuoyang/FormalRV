@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ReadoutContractRegression
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open MzOutcomes HoareOutcomes
@@ -39,7 +39,7 @@ theorem dirty_record_defeats_old_row :
   simp only [↓reduceIte, one_smul]
   intro hs
   have h := meets_of_satCells_pure 2 [(0, false)] (by simp) _ hs (0, false) (by simp)
-  simp [FormalRV.Framework.update] at h
+  simp [FormalRV.Core.update] at h
 
 #verify_clean dirty_record_defeats_old_row
 

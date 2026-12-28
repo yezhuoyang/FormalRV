@@ -13,8 +13,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.FoldInduction
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 /-! ## §3 The two inductions every parametric rung needs
 

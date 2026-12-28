@@ -25,7 +25,7 @@ preparation/measurement/routing contracts. The output is the final pair's XOR (`
 namespace FormalRV.Compile.SystemSurgery
 
 open FormalRV.System.SysProg FormalRV.QEC.Parametric
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamSpecSys
 open FormalRV.QEC.Circuit (MeasBasis)
 

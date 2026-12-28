@@ -54,8 +54,8 @@ induction through a `2^d`-node tree rather than a fold. Discharging `R` does not
 
 namespace FormalRV.Examples.Lookup.Spec
 open FormalRV.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 
 /-! ## §1. The gadget body at symbolic arguments — pinned to the frozen gadget -/
@@ -270,7 +270,7 @@ theorem peval1_segLeafE (hj : (known.map (·.1)).contains "j" = false)
                  (.sub (.sub a1 (.lit 1)) (.var "j")))).isEmpty then _ else _) = _
   rw [ite_eq_right ?hne]
   case hne =>
-    simp only [GPred.freeVars, FormalRV.Symbolic.NExpr.freeVars, hj, ite_false, Bool.false_eq_true]
+    simp only [GPred.freeVars, Symbolic.NExpr.freeVars, hj, ite_false, Bool.false_eq_true]
     simp
   rfl
 
@@ -349,7 +349,7 @@ theorem seg_ConvC (hj : (known.map (·.1)).contains "j" = false) :
         show a0.eval known aenv - 1 = d
         rw [h0]; omega
       have hsubfv : ((GExpr.sub a0 (.lit 1)).freeVars (known.map (·.1))).isEmpty = true := by
-        simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_nil]
+        simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.append_nil]
         exact hfv
       have hstab : ∀ (c : Circ) (ce : CostExpr), c.peval1 lookupGenv aenv known = c →
           Circ.costSymN 0 c = some ce → ConvC aenv known (d + 1 + e) c ce :=

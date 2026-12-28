@@ -23,8 +23,8 @@ measured release, per outcome) and does not mention `Circ` (see `SignedCircBridg
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open Matrix
 

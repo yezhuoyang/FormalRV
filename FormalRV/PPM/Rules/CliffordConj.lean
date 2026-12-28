@@ -26,12 +26,12 @@ The proofs live in the symplectic Pauli algebra (pure `Bool`/`Nat`/`List`, no Ma
 picture is faithful to the action on states is the Gottesman–Knill correspondence, cited and not
 proved here. The rungs above this one are the code
 (`FormalRV.QEC.CSSCode.syndrome_circuit_implements_code`) and logical measurement by lattice surgery
-(`FormalRV.Framework.SurgeryCorrect.surgery_implements_logical_measurement`).
+(`FormalRV.QEC.SurgeryCorrect.surgery_implements_logical_measurement`).
 -/
 
-namespace FormalRV.Framework.CliffordConj
+namespace FormalRV.PPM.CliffordConj
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 
 /-! ## (1) Single-qubit symplectic encode/decode -/
 
@@ -515,4 +515,4 @@ theorem xMeasGadget_characterization
   intro j hja hjs
   exact xgadget_untouched supp a j hja p hjs
 
-end FormalRV.Framework.CliffordConj
+end FormalRV.PPM.CliffordConj

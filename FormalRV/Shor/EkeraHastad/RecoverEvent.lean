@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.EkeraHastad.RecoverEvent
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 open FormalRV.Shor.EkeraHastad.SourceEvent (bmodAbsBody evalF_bmodAbs)
 open FormalRV.Shor.EkeraHastad.TailBound (arg)

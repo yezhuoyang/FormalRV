@@ -17,11 +17,11 @@ the recycled-window readout reads them.
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-- the virtual word's width: non-top mains, the top piece, the carries -/
 def vwWidthN (P G L : Nat) : Nat := (P - 1) * (G + 1) + L
@@ -32,13 +32,12 @@ def vwPosN (P G L R v : Nat) : Nat :=
   else if v < (P - 1) * G + L then R + (P - 1) * L + v - (P - 1) * G
   else R + P * L + (v - (P - 1) * G - L)
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEWordContract
+open FormalRV.QParamSpec.DefCongr
 
 /-! ### Words -/
 
@@ -150,7 +149,6 @@ def physT (T : Nat → Nat) (P G L cm N wE W nW tSize k : Nat) (x : (Nat × Nat)
     rsStateN T P G L wE W (cosetEnc G cm P N 1 x.1.1) (cosetEnc G cm P N 0 x.1.2) x.2 nW tSize k
       / 2 ^ (P * L))
 
-open FormalRV.Framework
 open FormalRV.QParamSpec.BasisPermutationOverlap (sum_normSq_sub_eq_card_symmDiff)
 open FormalRV.QParamSpec.BasisUniformSupport (family_coeff family_normalized)
 
@@ -196,4 +194,4 @@ theorem rtw_bit (pb wb xw n ctrl PL : Nat) (t : Nat × Nat × Nat) (q : Nat) :
   simp only [testBit_setRegN, Nat.zero_testBit]
   split_ifs <;> first | rfl | (simp; omega) | simp_all
 
-end GERunway
+end FormalRV.Audit.Shared.Runway

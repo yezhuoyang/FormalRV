@@ -15,18 +15,18 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAnfReadoutRelease
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.Basis (mix)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_superposition_mix)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_superposition_mix)
 open HoareLoop1Lowering (mxBase mxCommand ventCommand)
-open PPRelease (ppReleaseCom lamCZ wsum relW)
+open FormalRV.Audit.SharedGadgets.PPRelease (ppReleaseCom lamCZ wsum relW)
 open AnfFold (anfFoldN)
-open LookupPP (relAct)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct)
 
 def cleared (v : String → Nat) (f : Nat → Bool) : Nat → Bool :=
   bandOverW f (fun k ↦ v "dlogBase" + 3 * k) (v "D") 0

@@ -15,13 +15,13 @@ agree (`GenvAgree`) on the names a circuit calls (`callNames`), `block_defEnv_co
 -/
 
 set_option autoImplicit false
-namespace CxGenvCongr
+namespace FormalRV.QParamSpec.GenvCongr
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.CtxCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-- the gadget a call node resolves to -/
@@ -283,4 +283,4 @@ theorem parsedCall_transport {genv1 genv2 : GadgetEnv} {Sg : List String}
 #verify_clean block_defEnv_congr
 #verify_clean parsedCall_transport
 
-end CxGenvCongr
+end FormalRV.QParamSpec.GenvCongr

@@ -17,13 +17,14 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.TailFramed
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req)
 open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth halves_le relStride_eq
@@ -31,7 +32,7 @@ open HoareTailRow (Layout relBase mzBase relStride kL kH tailWidth halves_le rel
 open HoareLoop1LookupContract (recordStride)
 open HoareLoop1Coherent (trunc trunc_lt copyAct width_le slice_bound)
 open HoareLoop3Coherent (BrInv)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open HoareDlogTables (Tables)
 
 /-! ### The tail's family -/
@@ -111,9 +112,9 @@ theorem family_stage {dim : Nat} {ι : Type} (C : BaseCom dim) (R : List Nat) (S
       forgetRest dim R (outerOf dim (L' x) (L' y))) :
     forgetRest dim R (c_eval C (superOf dim S a L)) = forgetRest dim R (superOf dim S a L') := by
   unfold superOf
-  rw [c_eval_finset_sum, GEWordContract.forgetRest_sum', GEWordContract.forgetRest_sum']
+  rw [c_eval_finset_sum, WordContract.forgetRest_sum', WordContract.forgetRest_sum']
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [c_eval_finset_sum, GEWordContract.forgetRest_sum', GEWordContract.forgetRest_sum']
+  rw [c_eval_finset_sum, WordContract.forgetRest_sum', WordContract.forgetRest_sum']
   refine Finset.sum_congr rfl (fun y hy ↦ ?_)
   rw [c_eval_smul, forgetRest_smul, forgetRest_smul,
     hp x hx y hy]
@@ -554,7 +555,7 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun m _ x hx ↦ adm_relL v j h hj (T x) (hTa x hx) (hTp x hx) (hTo x hx))
     (HoareTailRow.relLow v j) (fun _ ↦ 1) (fun _ _ _ _ _ ↦ rfl)
     (LookupPP.relAct (kL v) (v "addrBase") (v "ppBase"))
-    ((framesIn_of_frames (GidneyEkera2021.SemanticProof.Frames_relAct (kL v) (v "addrBase")
+    ((framesIn_of_frames (SharedGadgets.SemanticProof.Frames_relAct (kL v) (v "addrBase")
       (v "ppBase") (by omega))).mono (fun _ hs ↦ by omega))
     (relL_rows F c v h hv j hj _)
   -- the high half's release
@@ -590,7 +591,7 @@ theorem window_step (F : Nat) (j : Nat) (hj : j < v "W1") (ρ : DensityMat (v "d
     (fun m _ x hx ↦ adm_relH v j h hj (T x) (hTa x hx) (hTp x hx) (hTo x hx))
     (HoareTailRow.relHigh v j) (fun _ ↦ 1) (fun _ _ _ _ _ ↦ rfl)
     (LookupPP.relAct (kH v) (v "addrBase" + kL v) (v "ppBase" + 2 ^ kL v))
-    ((framesIn_of_frames (GidneyEkera2021.SemanticProof.Frames_relAct (kH v)
+    ((framesIn_of_frames (SharedGadgets.SemanticProof.Frames_relAct (kH v)
       (v "addrBase" + kL v) (v "ppBase" + 2 ^ kL v) (by omega))).mono (fun _ hs ↦ by omega))
     (relH_rows F c v h hv j hj _)
   -- the uncopy

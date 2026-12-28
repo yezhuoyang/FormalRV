@@ -154,13 +154,13 @@ set_option maxHeartbeats 4000000 in
 /-- **The `H` gadget on two wires**: `|+⟩` on `x`, `M(X_q Z_x)`, `M(Z_q)`, `X_q^b`, `M(X_x X_q)`,
 `M(Z_x)`, then `X_q^(a ⊕ e)` and `Z_q^(b ⊕ c)`, is `± ¼ · (√2 H ⊗ |e⟩)` on every branch. -/
 theorem hgadget4 (a b c e : Bool) :
-    (if xor b c then k2 (FormalRV.BQCode.Pauli.Z).toMatrix 1 else 1) *
-      ((if xor a e then k2 (FormalRV.BQCode.Pauli.X).toMatrix 1 else 1) *
-        (projHalf (k2 1 (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-          (projHalf (k2 (FormalRV.BQCode.Pauli.X).toMatrix (FormalRV.BQCode.Pauli.X).toMatrix) c *
-            ((if b then k2 (FormalRV.BQCode.Pauli.X).toMatrix 1 else 1) *
-              (projHalf (k2 (FormalRV.BQCode.Pauli.Z).toMatrix 1) b *
-                (projHalf (k2 (FormalRV.BQCode.Pauli.X).toMatrix (FormalRV.BQCode.Pauli.Z).toMatrix)
+    (if xor b c then k2 (FormalRV.PPM.Pauli.Z).toMatrix 1 else 1) *
+      ((if xor a e then k2 (FormalRV.PPM.Pauli.X).toMatrix 1 else 1) *
+        (projHalf (k2 1 (FormalRV.PPM.Pauli.Z).toMatrix) e *
+          (projHalf (k2 (FormalRV.PPM.Pauli.X).toMatrix (FormalRV.PPM.Pauli.X).toMatrix) c *
+            ((if b then k2 (FormalRV.PPM.Pauli.X).toMatrix 1 else 1) *
+              (projHalf (k2 (FormalRV.PPM.Pauli.Z).toMatrix 1) b *
+                (projHalf (k2 (FormalRV.PPM.Pauli.X).toMatrix (FormalRV.PPM.Pauli.Z).toMatrix)
                 a * k2 1 (col 1 1))))))) =
     (if c && xor a e then -1 / 4 else 1 / 4 : ℂ) • k2 hMat (ecol e) := by
   rw [pauliZ_eq, pauliX_eq]
@@ -199,22 +199,22 @@ theorem wireOp_mul_wireOp_eq_wire2' {y x : Fin n} (hyx : y ≠ x) (U V : Matrix 
 /-- **The `H` gadget on the register**: on the data wire `y` and the ancilla wire `x`, the
 branch `a b c e` of the gadget, applied to `|0⟩` on `x`, is `± ¼ · √2 H_y |e⟩_x`. -/
 theorem had_op {y x : Fin n} (hyx : y ≠ x) (a b c e : Bool) :
-    (if xor b c then wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix else 1) *
-      ((if xor a e then wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix else 1) *
-        (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-          (projHalf (wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix *
-              wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix) c *
-            ((if b then wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix else 1) *
-              (projHalf (wireOp n y (FormalRV.BQCode.Pauli.Z).toMatrix) b *
-                (projHalf (wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix *
-                    wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a *
+    (if xor b c then wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix else 1) *
+      ((if xor a e then wireOp n y (FormalRV.PPM.Pauli.X).toMatrix else 1) *
+        (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+          (projHalf (wireOp n x (FormalRV.PPM.Pauli.X).toMatrix *
+              wireOp n y (FormalRV.PPM.Pauli.X).toMatrix) c *
+            ((if b then wireOp n y (FormalRV.PPM.Pauli.X).toMatrix else 1) *
+              (projHalf (wireOp n y (FormalRV.PPM.Pauli.Z).toMatrix) b *
+                (projHalf (wireOp n y (FormalRV.PPM.Pauli.X).toMatrix *
+                    wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a *
                   wireOp n x (col 1 1))))))) =
     (if c && xor a e then -1 / 4 else 1 / 4 : ℂ) •
       (wireOp n y hMat * wireOp n x (ecol e)) := by
   rw [wireOp_mul_wireOp_eq_wire2 hyx, wireOp_mul_wireOp_eq_wire2' hyx,
-    wireOp_mul_wireOp_eq_wire2 hyx, wireOp_eq_wire2_left hyx (FormalRV.BQCode.Pauli.Z).toMatrix,
-    wireOp_eq_wire2_left hyx (FormalRV.BQCode.Pauli.X).toMatrix,
-    wireOp_eq_wire2_right hyx (FormalRV.BQCode.Pauli.Z).toMatrix,
+    wireOp_mul_wireOp_eq_wire2 hyx, wireOp_eq_wire2_left hyx (FormalRV.PPM.Pauli.Z).toMatrix,
+    wireOp_eq_wire2_left hyx (FormalRV.PPM.Pauli.X).toMatrix,
+    wireOp_eq_wire2_right hyx (FormalRV.PPM.Pauli.Z).toMatrix,
     wireOp_eq_wire2_right hyx (col 1 1)]
   simp only [projHalf_wire2 hyx, ite_wire2 hyx, wire2_mul hyx, wire2_smul]
   exact congrArg (wire2 n y x) (hgadget4 a b c e)

@@ -18,20 +18,20 @@ GidneyEkera2021 and Gidney2025 use them at their parsed programs.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_CX toBaseCom_CCX toBaseCom_X)
--- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Core.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §6 The `ppSpec` model — `Nat` and `Bool`, and no parse in it
 
@@ -679,11 +679,11 @@ theorem ppWhole_basis (dim addrBase ppBase k : Nat) (hk : 0 < k)
       ppOuterLoop_basis dim addrBase ppBase k hk hsep hdim _]
   rfl
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
+namespace FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh
 
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 
 private theorem ppUpto_stable (av S n k : Nat) (hS : S < 2 ^ n) (hn : n ≤ k) :
     ppUpto av S k = ppUpto av S n := by
@@ -702,4 +702,4 @@ theorem ppUpto_release_bit (av S i k : Nat) (hS : S < 2 ^ i) (hik : i < k) :
 
 #verify_clean ppUpto_release_bit
 
-end FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh
+end FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh

@@ -22,7 +22,7 @@ import FormalRV.QParamSpec.Core.SourceLoad
 import FormalRV.Descent.CoherentPPM
 import FormalRV.QParamSpec.Core.ProgramSource
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM
 open FormalRV.QParamSpec.Core
@@ -55,7 +55,7 @@ def stripEmitted (lines : List String) : Option (List String) :=
 
 /-- `stripEmitted` after a valid `within probability <=` suffix is removed. An invalid or misplaced
 suffix is an error. -/
-def stripEmittedChecked (pc : FormalRV.QParamSpec.QParamSpec.Parser.PCtx)
+def stripEmittedChecked (pc : FormalRV.QParamSpec.Parser.PCtx)
     (lines : List String) : Except String (List String) := do
   let (cleaned, _) ← FormalRV.QParamSpecPPM.OutcomeErrorSurface.read pc lines
   match stripEmitted cleaned with
@@ -89,7 +89,7 @@ def checkFile (nm : String) : IO (Nat × Nat × List Fail) := do
   if src.startsWith "\x00" || src.isEmpty then
     return (0, 0, [⟨nm, "<source>", s!"SOURCE UNREADABLE — {srcOf nm}"⟩])
   let progName :=
-    match Exercise.Parser.parseFile src with
+    match QParamSpec.ProgParser.parseFile src with
     | .ok pf   => pf.progName
     | .error _ => "program"
   let srcSpecs := specBlocksOf src

@@ -504,19 +504,19 @@ theorem slots_order (t' t k' k : Nat) (htt : t' < t) (hk' : k' < u "K") :
   rw [Nat.succ_mul] at this
   simp only [rest]; omega
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning in
-open FormalRV.Framework FormalRV.Framework.BaseCom in
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning in
+open FormalRV.Core FormalRV.Core.BaseCom in
 open HoareDlogTables (Tables) in
 open HoareDlogValues (dAtN) in
 open AnfFold (anfFoldN) in
-open FormalRV.Shor.Program.GateLang (ArrEnv) in
+open FormalRV.QParam.GateLang (ArrEnv) in
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt) in
 open HoareLoop3Coherent (BrInv) in
 /-- the lane program's prime loop at a valuation meeting the lane facts, from its tables
 and its rests' contexts: the trips and the tail leave every prime's contributions in the
 accumulator, the last lane's register holding the last prime's dlog word, the other lanes clean,
 and every record forgotten -/
-theorem prime_loop (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
+theorem prime_loop (TB : Tables) (aenv : QParam.GateLang.ArrEnv) (tb : Nat → Nat)
     (Cs : ∀ t, t < u "P" / u "K" → ∀ k, k < u "K" →
       RestCtx TB ((lanes u).vr (rest u) k t) aenv tb)
     (htabF : ∀ k < u "K", ∀ j < u "W1", ∀ a < 2 ^ u "w1",
@@ -532,10 +532,10 @@ theorem prime_loop (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat)
       anfFoldN (arrAt aenv "Tanf") (u "w1") (u "D")
         ((u "P" + 1 + (u "K" - 1)) * u "primeStride" + u "offL1" + j * 2 ^ u "w1") a
           (2 ^ u "w1") = 0)
-    (F : Nat) (c : Ctx) (hv : ∀ s, c.lookupVar s = (u s : ℂ))
+    (F : Nat) (c : QParamSpec.Ctx) (hv : ∀ s, c.lookupVar s = (u s : ℂ))
     {κ : Type} (T : Finset κ) (a : κ → ℂ) (zf yf sf : κ → Nat)
     (hT : ∀ x ∈ T, zf x < 2 ^ u "dim" ∧ yf x < 2 ^ u "m" ∧ sf x < u "trunc")
-    (ρ : DensityMat (u "dim"))
+    (ρ : Core.DensityMat (u "dim"))
     (I : BrInv [] [] T (fun _ ↦ a)
       (fun _ x ↦ ((trips u).trip (rest u) 0).mlab (arrAt aenv "Tanf")
         ((lanes u).spE (zf x) (sf x)) (fun _ ↦ 0) (yf x) (fun _ ↦ 0) none) ρ) :

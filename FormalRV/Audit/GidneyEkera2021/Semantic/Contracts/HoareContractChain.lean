@@ -48,9 +48,9 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareContractChain
 
 open scoped BigOperators Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
 open FormalRV.QParam.Ex1 (zeroKet)
@@ -62,10 +62,13 @@ open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open HoareLoadedModExpWriters HoareLoadedModExpContractUse HoareModExpPreparationHandoff
-open HoareLoadedNormalization
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters
+  FormalRV.Audit.SharedGadgets.HoareLoadedModExpContractUse
+  FormalRV.Audit.SharedGadgets.HoareModExpPreparationHandoff
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 open HoareIQFTFamily
-open HoareFinalCleanupRequires (exponentLength measurementBase residueRecordBase)
+open FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires (exponentLength measurementBase
+  residueRecordBase)
 
 open ResourceProof (geDefs geTopReq geModExpReq)
 

@@ -15,10 +15,10 @@ source weights supply the modular-window table values.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareWindowValue
+namespace FormalRV.Audit.SharedGadgets.HoareWindowValue
 
 open Finset
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPhaseBand
 open FormalRV.Shor.WindowedArith
@@ -43,7 +43,7 @@ theorem sourceWindow_on_window (n w k y : Nat) (hn : 0 < n) (hy : y < 2 ^ n) :
   have hz (i : Nat) (hi : i < w) (hout : ¬ k * w + i < n) :
       bitN (window w y k) i = 0 := by
     unfold bitN
-    rw [Shor.WindowedCircuit.window_testBit w y k i hi,
+    rw [Arithmetic.Windowed.window_testBit w y k i hi,
       Nat.testBit_eq_false_of_lt
         (hy.trans_le (Nat.pow_le_pow_right (by decide) (by omega : n ≤ k * w + i)))]
     rfl
@@ -84,4 +84,4 @@ theorem window_table_sum_correct (n w count factor N y : Nat)
 #verify_clean sourceWindow_on_window
 #verify_clean window_table_sum_correct
 
-end FormalRV.Audit.GidneyEkera2021.HoareWindowValue
+end FormalRV.Audit.SharedGadgets.HoareWindowValue

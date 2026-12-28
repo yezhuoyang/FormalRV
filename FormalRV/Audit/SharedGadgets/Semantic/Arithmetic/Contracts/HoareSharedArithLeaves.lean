@@ -16,16 +16,16 @@ that read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
+namespace FormalRV.Audit.SharedGadgets.SharedArithLeaves
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCascade
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
-open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.Framework.Boolean (majority)
+open FormalRV.QParam.GateLang FormalRV.Core FormalRV.Arithmetic
+open FormalRV.Core.Boolean (majority)
 open FormalRV.QParam (elabAt)
 
 /-! ## §3 The two rows, pinned; context; geometry -/
@@ -44,4 +44,4 @@ theorem MCtx.bind {c : Ctx} {dim a b cin : Nat} (h : MCtx c dim a b cin) (name :
     by rw [lookupVar_withVar_ne' _ _ _ _ (hne "b" (by simp))]; exact h.b,
     by rw [lookupVar_withVar_ne' _ _ _ _ (hne "cin" (by simp))]; exact h.cin⟩
 
-end FormalRV.Audit.GidneyEkera2021.SharedArithLeaves
+end FormalRV.Audit.SharedGadgets.SharedArithLeaves

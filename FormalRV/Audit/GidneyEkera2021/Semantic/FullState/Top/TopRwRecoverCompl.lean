@@ -15,16 +15,17 @@ number of additions: twice `2^{-cm}` per step. No padding guard is needed.
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPureEventDistance
-open FormalRV.Audit.GidneyEkera2021
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 
 /-- The failure budget of the runway family: the tail and the deviation, added in the root. -/
@@ -106,14 +107,14 @@ theorem rw_pure_selected_ge_recoverableJ_compl
         good hfitw)
     simp only [Complex.re_sum, apply_ite, Complex.zero_re, event, Finset.sum_filter] at h ⊢
     exact h
-  have hrefpost : FormalRV.Framework.BaseCom.c_eval
+  have hrefpost : FormalRV.Core.BaseCom.c_eval
       (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
       (reference * reference.conjTranspose) =
       (U * reference) * (U * reference).conjTranspose := by
     rw [SemanticProof.c_eval_giqftCom]
     simp only [U, Matrix.conjTranspose_mul, Matrix.mul_assoc]
   have hin' : (∑ i, Complex.normSq (reference i 0)) = 1 := by rw [← hreference]; exact hin
-  have htrace : (Matrix.trace (FormalRV.Framework.BaseCom.c_eval
+  have htrace : (Matrix.trace (FormalRV.Core.BaseCom.c_eval
       (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
       (reference * reference.conjTranspose))).re = 1 := by
     rw [hrefpost, Matrix.trace, Complex.re_sum]
@@ -128,7 +129,7 @@ theorem rw_pure_selected_ge_recoverableJ_compl
   change 1 - ehTail ℓ m A r₀ ≤ ∑ v ∈ Finset.range (2 ^ width),
     if good v then
       (bandReadsProb dim ((List.range width).map (fun i ↦ xw + i)) v
-        (FormalRV.Framework.BaseCom.c_eval (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
+        (FormalRV.Core.BaseCom.c_eval (SemanticProof.giqftCom dim 1 xw ((ℓ + m) + ℓ) (ℓ + m))
           (reference * reference.conjTranspose))).re else 0
     at hideal
   rw [hrefpost] at hideal
@@ -150,6 +151,6 @@ theorem rw_pure_selected_ge_recoverableJ_compl
   unfold rwComplBound
   linarith
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_pure_selected_ge_recoverableJ_compl
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_pure_selected_ge_recoverableJ_compl

@@ -29,8 +29,8 @@ the explicit qubit `flagPos`, which must lie outside the workspace; well-typedne
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Inverse MAJ at the gate level. -/
 

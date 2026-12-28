@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GenericTAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.TInjectionPin FormalRV.QParamPPM.TPreparation
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.PauliBasisPin
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.FrameDictionary

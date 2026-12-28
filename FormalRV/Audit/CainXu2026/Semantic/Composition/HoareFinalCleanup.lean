@@ -24,14 +24,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareFinalCleanup
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open HoareTerminalAdmission
 open HoareFourierReference
-open GidneyEkera2021.HoareLoadedModExp (activeBase activeBase_cases)
-open GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExp (activeBase activeBase_cases)
+open FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires (measurementBase)
 open ProgramProof (cxDefs cxTopReq cxExpMeasureReq)
 
 private def exponent : SExpr := .mul (.var "numMults") (.var "wExp")

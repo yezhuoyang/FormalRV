@@ -20,8 +20,8 @@ along a program is not proved here.
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open Matrix
 
@@ -90,9 +90,9 @@ theorem c_eval_of_comUnitary {dim : Nat} (hd : 0 < dim) :
 /-- The `Circ`-level side condition: the program lowers, and its lowering is measurement-free with
 composite unitary `u`.  One decidable hypothesis, and it forces the lowering to succeed — `bind` on
 `none` is `none` — which is why it can carry the `Circ` into the conclusion below. -/
-def LowersToUnitary (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (dim : Nat)
-    (c : FormalRV.Shor.Program.GateLang.Circ)
-    (env : FormalRV.Shor.Program.GateLang.VarEnv) (off : Nat) (u : BaseUCom dim) : Prop :=
+def LowersToUnitary (aenv : FormalRV.QParam.GateLang.ArrEnv) (dim : Nat)
+    (c : FormalRV.QParam.GateLang.Circ)
+    (env : FormalRV.QParam.GateLang.VarEnv) (off : Nat) (u : BaseUCom dim) : Prop :=
   (c.toBaseCom aenv dim env off).bind comUnitary = some u
 
 /-- **A lowered `Circ` and its signed action.**  A `Circ` that lowers to a measurement-free
@@ -100,8 +100,8 @@ def LowersToUnitary (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (dim : Nat)
 `(σ, π)`. The conclusion mentions the lowering itself, so it is a statement about the program and
 not only about `u`. -/
 theorem circ_channel_of_signedAction {dim : Nat} (hd : 0 < dim)
-    {aenv : FormalRV.Shor.Program.GateLang.ArrEnv} {c : FormalRV.Shor.Program.GateLang.Circ}
-    {env : FormalRV.Shor.Program.GateLang.VarEnv} {off : Nat} {u : BaseUCom dim} {σ π}
+    {aenv : FormalRV.QParam.GateLang.ArrEnv} {c : FormalRV.QParam.GateLang.Circ}
+    {env : FormalRV.QParam.GateLang.VarEnv} {off : Nat} {u : BaseUCom dim} {σ π}
     (hlow : LowersToUnitary aenv dim c env off u)
     (hsig : SignedBasisAction u σ π) :
     ∃ C : BaseCom dim, c.toBaseCom aenv dim env off = some C
@@ -121,8 +121,8 @@ output register mod `M` on the support (`hval`), and the sign is trivial there (
 program denotes conjugation by a unitary that prepares the masked state, the paper's `|ψ̃₁⟩`. The
 four hypotheses are obligations about the program and are not proved here. -/
 theorem circ_preparesMaskedState {dim : Nat} (hd : 0 < dim)
-    {aenv : FormalRV.Shor.Program.GateLang.ArrEnv} {c : FormalRV.Shor.Program.GateLang.Circ}
-    {env : FormalRV.Shor.Program.GateLang.VarEnv} {off : Nat} {u : BaseUCom dim} {σ π}
+    {aenv : FormalRV.QParam.GateLang.ArrEnv} {c : FormalRV.QParam.GateLang.Circ}
+    {env : FormalRV.QParam.GateLang.VarEnv} {off : Nat} {u : BaseUCom dim} {σ π}
     (hlow : LowersToUnitary aenv dim c env off u)
     (hsig : SignedBasisAction u σ π)
     (enc : Nat → Nat → (Nat → Bool)) (E W M : Nat) (V : Nat → Nat) (cc : ℂ)

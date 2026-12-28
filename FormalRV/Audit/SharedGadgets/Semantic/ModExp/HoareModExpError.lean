@@ -21,18 +21,22 @@ family.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareModExpError
+namespace FormalRV.Audit.SharedGadgets.HoareModExpError
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisPermutationOverlap
 open FormalRV.QParamSpec.BasisUniformSupport
 open FormalRV.Shor.WindowedArith
 open HoareLoadedArithmetic (loadedAddAction)
-open HoareLoadedSupport HoareLoadedNormalization HoareLoadedPassError HoarePassResidue
-open HoareModularTableValue HoareModExpSupport HoareLoadedModExp HoareWindowValue
+open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
+  FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
+  FormalRV.Audit.SharedGadgets.HoareLoadedPassError FormalRV.Audit.SharedGadgets.HoarePassResidue
+open FormalRV.Audit.SharedGadgets.HoareModularTableValue
+  FormalRV.Audit.SharedGadgets.HoareModExpSupport FormalRV.Audit.SharedGadgets.HoareLoadedModExp
+  FormalRV.Audit.SharedGadgets.HoareWindowValue
 
 /-- Declared zero padding supplies the part of the source word beyond the actual
 coset register; the underlying writes are the maintained basis operations. -/
@@ -63,7 +67,7 @@ theorem exponent_background_bits (bits base EW expBits word exp we m : Nat)
       (window we exp m).testBit i := by
   intro i hi
   rw [writeBits_stride_off base 1 word bits _ (EW + m * we + i) (by intros; omega),
-    Shor.WindowedCircuit.window_testBit we exp m i hi]
+    Arithmetic.Windowed.window_testBit we exp m i hi]
   have hm : m * we + i < expBits := by nlinarith
   simpa only [Nat.one_mul, Nat.add_assoc] using
     writeBits_stride_at EW 1 exp (by omega) expBits bg (m * we + i) hm
@@ -436,4 +440,4 @@ theorem modexp_vector_error
 #verify_clean ideal_index_injective
 #verify_clean modexp_vector_error
 
-end FormalRV.Audit.GidneyEkera2021.HoareModExpError
+end FormalRV.Audit.SharedGadgets.HoareModExpError

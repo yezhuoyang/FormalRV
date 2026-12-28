@@ -21,7 +21,7 @@ set_option linter.unreachableTactic false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -183,7 +183,7 @@ theorem main_admitCall (v : String → Nat) (env : VarEnv)
   exact admit_of_contractsP (libK (iqQ v) D ae (iqQ_le_D D v hD)) _ env 0 R
     (main_admitted D ae _ env hu A' hD R hR)
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.Audit.IonQ.Semantic.Bindings in
+open FormalRV.QParamSpec FormalRV.Audit.IonQ.Semantic.Bindings in
 /-- **From the parsed `requires`**: at every context whose values `v` satisfy the `ionq` row's
 `requires`, with the environment reading the same values and the data width covering the
 records, the program body is admitted. -/

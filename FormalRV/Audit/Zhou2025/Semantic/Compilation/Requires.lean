@@ -18,12 +18,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs measLookupAddN measLookupAdd_value)
-open GEWordContract (ceilDiv_value pieceCount_value slotWidth_value)
-open GEFullStatePilot (new_ceilDiv_lookup new_pieceCount_lookup new_regWidth_lookup
-  new_outWidth_lookup)
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs measLookupAdd_value)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLookupAddN)
+open FormalRV.Audit.SharedGadgets.WordContract (ceilDiv_value pieceCount_value slotWidth_value)
+open FormalRV.Audit.GidneyEkera2021.FullState (new_ceilDiv_lookup new_pieceCount_lookup
+  new_regWidth_lookup new_outWidth_lookup)
 open FormalRV.Audit.Zhou2025.Semantic (zhDefs zhTop zhou_resource_definitions)
 
 /-- The number of runway pieces at the point, `⌈bits / gSep⌉`. -/
@@ -137,7 +138,7 @@ abbrev zhJ0 (v : String → Nat) : Nat :=
 structure ZhSrcReq (v : String → Nat) (T tb : Nat → Nat) : Prop extends ZhReq v where
   ts : v "tSize" = 2 ^ (v "wExp" + v "wMul")
   numWin : v "numWin" = v "numMults"
-  nWc : v "numWinMul" = (GERunway.vwWidthN (zhP v) (v "gSep") (v "pieceLen") + v "wMul" - 1) /
+  nWc : v "numWinMul" = (Shared.Runway.vwWidthN (zhP v) (v "gSep") (v "pieceLen") + v "wMul" - 1) /
     v "wMul"
   budget : 4 ^ (v "ehB" + 1) * (2 * v "numMults" * (zhP v * v "numWinMul" + zhJ0 v + 1)) ≤
     2 ^ v "cm"
@@ -160,7 +161,7 @@ structure ZhSrcReq (v : String → Nat) (T tb : Nat → Nat) : Prop extends ZhRe
     2 * (v "ehD" + 2 ^ v "ehM" + 1) = p + q
   table : ∀ m, m < v "numMults" → ∀ pass, pass < 2 → ∀ k, k < v "numWinMul" →
     ∀ a, a < v "tSize" → T (((2 * m + pass) * v "numWinMul" + k) * v "tSize" + a) =
-      GERunway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
+      Runway.tableRwN (zhP v) (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
         (v "pieceLen") (v "nA") (v "nA" + v "ehL") m pass k a
   phase : ∀ b, b < 2 * v "numMults" * v "numWinMul" → ∀ i, i < v "W" →
     ∀ lo, lo < 2 ^ ((v "wExp" + v "wMul") / 2) →
@@ -195,7 +196,7 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
   have numWin := eq_of_holds _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") h13
   have nWc := eq_of_holds _ _ _ _ _ _ _ (x _ "numWinMul")
     (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ _ (v "wMul")
-      (GERunway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
+      (Runway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
         (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) h14
   have odd := eq_of_holds _ _ _ _ _ _ _
     (valN_mod _ _ _ _ _ _ _ (x _ "N") (evalF_lit_any _ _ _ 2) (by decide))
@@ -226,9 +227,9 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
     (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (x _ "ehM")) r16
   have guard := HoareSuccessRequires.period_guard_of_clause geDefs (F + 6) c (v "nA") (v "ehD")
     (v "ehL") (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) r17
-  have hfields : SProp'.holds GEFullStatePilot.newDefs (F + 4 + 2) c GERunway.factorFieldsO :=
+  have hfields : SProp'.holds FullState.newDefs (F + 4 + 2) c Runway.factorFieldsO :=
     ⟨f1, f2, f3, f4, f5, f6, f7, trivial⟩
-  have factors := GERunway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
+  have factors := Runway.factorization_of_fieldsO (F + 4) (v "ehD") (v "ehM") (v "N") c
     (hv _) (hv _) (hv _) hfields
   obtain ⟨-, -, -, -, hoffN⟩ := FormalRV.Shor.EkeraHastad.OffsetReduction.offset_of_factor_sum
       _ _ (v "ehD") (v "ehM") (v "N") factors.1
@@ -236,9 +237,9 @@ theorem zh_src_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : 
   have hnA := R.nA
   have hL := R.ehL
   have hM := R.ehM
-  have table := GERunway.table_of_clause F c v hv T hT (by omega) hb hG (by omega)
+  have table := Runway.table_of_clause F c v hv T hT (by omega) hb hG (by omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) t1
-  have phase := GERunway.phase_of_clause (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
+  have phase := Runway.phase_of_clause (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
     (v "numWinMul") (v "tSize") c T tb (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) hT hB t2
   -- the padding guard, its coset floor read through `ceilDiv`
   have hpc := pieceCount_value geDefs new_pieceCount_lookup new_ceilDiv_lookup (F + 4) c _ _
@@ -320,15 +321,15 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
   have hnA := R0.nA
   have hL := R0.ehL
   have hM := R0.ehM
-  have table := GERunway.clause_of_table F c v hv T hT (by omega) hb hG (by omega)
+  have table := Runway.clause_of_table F c v hv T hT (by omega) hb hG (by omega)
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by omega]; exact hoffN) R.table
-  have phase := GERunway.clause_of_phase (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
+  have phase := Runway.clause_of_phase (F + 1) (v "wExp") (v "wMul") (v "W") (v "numMults")
     (v "numWinMul") (v "tSize") c T tb (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) hT hB R.phase
-  have guard := GERunway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
+  have guard := Runway.clause_of_period_guard geDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
     (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) (by omega) R.guard
-  have hfields := GERunway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
+  have hfields := Runway.fields_of_factorizationO (F + 4) (v "ehD") (v "ehM") (v "N") c (hv _)
     (hv _) (hv _) R.factors
-  simp only [GERunway.factorFieldsO, List.foldr, SProp'.holds] at hfields
+  simp only [FormalRV.Audit.SharedGadgets.Runway.factorFieldsO, List.foldr, SProp'.holds] at hfields
   obtain ⟨f1, f2, f3, f4, f5, f6, f7, -⟩ := hfields
   rw [zhou_resource_definitions]
   unfold zhTop
@@ -352,7 +353,7 @@ theorem zh_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     holds_eq _ _ _ _ _ _ _ (x _ "numWin") (x _ "numMults") R.numWin,
     holds_eq _ _ _ _ _ _ _ (x _ "numWinMul")
       (ceilDiv_value geDefs new_ceilDiv_lookup (F + 5) c _ _ _ (v "wMul")
-        (GERunway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
+        (Runway.vwWidth_value (F + 1) c _ _ _ (v "bits") (v "gSep") (v "pieceLen") hb hG
           (x _ "bits") (x _ "gSep") (x _ "pieceLen")) (x _ "wMul") wM) R.nWc,
     holds_le _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 4 _ (evalF_lit_any _ _ _ _)

@@ -16,7 +16,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
 open scoped BigOperators
-open Matrix FormalRV.Framework
+open Matrix FormalRV.Core
 open HoareQftMeasureState (Inst Geo lab dataW kickWord a bitN ω P P_split lab_data_lo
   testBit_low_top testBit_top)
 open HoareQftMeasureSteps (amp preAmp nrm amp_split amp_succ shift_sum)

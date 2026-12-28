@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
 
 /-- The maintained sum meaning, expressed as a finite set sum. -/
 theorem sum_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (v : String)

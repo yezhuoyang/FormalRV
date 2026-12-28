@@ -17,15 +17,18 @@ set_option autoImplicit false
 
 /-! ### The `ge2021UnlookPhaseup` row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets posOf tripOff)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff)
+open FormalRV.Audit.GidneyEkera2021.WordContract FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 def phaseBitsParams : List String := ["W", "kL", "kH", "ppLow", "ppHigh", "tOff", "z"]
@@ -374,4 +377,4 @@ theorem upp_rowAction (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (tb : Nat â†
 #verify_clean upp_callAction
 #verify_clean upp_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

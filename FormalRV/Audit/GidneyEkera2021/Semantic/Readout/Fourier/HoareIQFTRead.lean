@@ -25,15 +25,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 open Matrix

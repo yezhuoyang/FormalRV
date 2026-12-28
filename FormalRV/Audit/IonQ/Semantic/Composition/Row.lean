@@ -43,12 +43,12 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Driver
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Descent.Passes (GAt)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqTop iqDefs iqGadgets iqProgram)
@@ -57,7 +57,7 @@ open FormalRV.Audit.IonQ.Success
 open FormalRV.Shor.DiscreteLog
 open FormalRV.QParam.Ex1 (hBandCom zeroKet)
 open FormalRV.QParam.ExE (comAsc)
-open GEWordContract (Vec word)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open Matrix
 
 /-! ## The parsed clauses -/
@@ -98,7 +98,7 @@ theorem assumes_eq_zero (hdim : c.lookupVar "dim" = (v "dim" : ℂ)) (ρ : Densi
     (bandProj (v "dim") ((Band.range .q (.lit 0) (.var "dim")).wires iqDefs F c)
       (fun _ ↦ false)).conjTranspose = ρ at hquantum
   rw [hwires] at hquantum
-  have h0 := FormalRV.Audit.GidneyEkera2021.HoareInitialState.normalized_zero_support (v "dim") ρ
+  have h0 := FormalRV.Audit.SharedGadgets.HoareInitialState.normalized_zero_support (v "dim") ρ
     hvalid.2 hquantum
   have hz : zeroKet (v "dim") = word (v "dim") 0 := by
     unfold zeroKet word

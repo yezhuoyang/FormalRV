@@ -25,7 +25,7 @@ open FormalRV.Compile.SystemTensorEmbedding
 open FormalRV.PauliRotation
 open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.Compile.AddressedPauliMatrix
-open FormalRV.Framework.PauliSem (PauliString)
+open FormalRV.PPM.PauliSem (PauliString)
 
 /-! ## §1. The tensor product of two operators on bits -/
 
@@ -54,7 +54,7 @@ theorem embed_eq_opCat (n k : Nat) (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) 
   simp [embed, opCat, Matrix.coe_reindexAlgEquiv, Matrix.reindex_apply]
 
 /-- The tensor of the Pauli operators of two parts is the Pauli operator of the whole. -/
-theorem opsMat_cat (n k : Nat) (g : Nat → FormalRV.BQCode.Pauli) :
+theorem opsMat_cat (n k : Nat) (g : Nat → FormalRV.PPM.Pauli) :
     opCat (opsMat n g) (opsMat k (fun i ↦ g (n + i))) = opsMat (n + k) g := by
   ext row col
   obtain ⟨⟨i, a⟩, rfl⟩ := (paddingIndex n k).surjective row

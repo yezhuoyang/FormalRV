@@ -45,17 +45,16 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CallFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisCcxLevel
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self outerOf_self_ne_zero
   conj_outerOf_of_basisAction)
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
 /-! ## §1  `WindowLocalRW` — locality with the read and the write window separated

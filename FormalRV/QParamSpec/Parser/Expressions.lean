@@ -10,9 +10,9 @@ realises `not` by swapping branches; and the parse of a wire map at a use site a
 map table (`useMap`).
 -/
 
-namespace Exercise.Parser
+namespace FormalRV.QParamSpec.ProgParser
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (normE)
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
@@ -359,12 +359,12 @@ The Unicode spelling is canonical, and `FormalRV/QParamSpec/Show.lean` prints it
 accepts ASCII. -/
 
 /-- The six comparisons, longest spelling first so `<=` is never read as `<` followed by `=`. -/
-private def cmpOps : List (String × CmpOp) :=
+private def cmpOps : List (String × Core.CmpOp) :=
   [("<=", .le), (">=", .ge), ("!=", .ne), ("≤", .le), ("≥", .ge), ("≠", .ne),
    ("=", .eq), ("<", .lt), (">", .gt)]
 
 /-- The single top-level comparison of an atom, if there is one. -/
-private def splitCmp (s : String) : Option (String × CmpOp × String) := Id.run do
+private def splitCmp (s : String) : Option (String × Core.CmpOp × String) := Id.run do
   let cs := s.toList
   let n := cs.length
   let mut depth : Nat := 0
@@ -591,4 +591,4 @@ where
     | .gen e    => .gen (normE e)
     | .table es => .table (es.map normE)
 
-end Exercise.Parser
+end FormalRV.QParamSpec.ProgParser

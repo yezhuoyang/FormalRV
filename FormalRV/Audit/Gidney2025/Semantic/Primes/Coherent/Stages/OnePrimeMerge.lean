@@ -12,6 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
+open FormalRV.Core
 open HoareUnloop3Coherent (sgnS phaseN)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open HoareLoop3Coherent (nRec givenW)

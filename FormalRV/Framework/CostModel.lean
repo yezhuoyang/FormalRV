@@ -26,7 +26,6 @@ arXiv:2407.18393).
 
 namespace FormalRV.Framework.Resource
 
-open FormalRV.Framework
 
 /-! ## (1) Purpose-tagged ancilla budget
 

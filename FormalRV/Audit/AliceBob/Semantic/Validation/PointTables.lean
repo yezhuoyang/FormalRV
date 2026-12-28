@@ -47,7 +47,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Validation
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)

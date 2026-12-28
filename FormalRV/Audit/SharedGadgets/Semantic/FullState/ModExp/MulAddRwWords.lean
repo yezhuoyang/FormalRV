@@ -20,12 +20,13 @@ set_option autoImplicit false
 The source register is folded, each window's `gLaRwAtLoaded` row adds its entry into the target
 piece by piece, and the source is unfolded. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -84,4 +85,4 @@ theorem bandFrame_mrPreN {P L pb wb ob az nZ ctrl cb nR lo hi : Nat}
   (bandFrame_mrClrN hp hw ho ha hc).comp
     (bandFrame_setRegN _ _ 0 _ _ hr)
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

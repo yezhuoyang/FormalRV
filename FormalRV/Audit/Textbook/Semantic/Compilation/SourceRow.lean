@@ -32,11 +32,11 @@ set_option autoImplicit false
 
 /-! ## `shor`'s `assumes` pins its input -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame (satCells satisfiesWriter_iff_satCells writerCells_tensor
   cellsEq_ketE_stride cellsEq_ketConst_stride)
@@ -106,27 +106,25 @@ theorem shAssW_pins (de : DefEnv) (F : Nat) (cx : Ctx) (dim m bits R : Nat)
       show (m + bits + 1 * (q - (m + bits)), false) = (q, false)
       rw [show m + bits + 1 * (q - (m + bits)) = q from by omega]
 
-end FormalRV.QParamSpec.CorpusShorRow
+end FormalRV.Audit.Textbook
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.Passes.P2bContract
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
-  (vanillaShor_outcomes_direct evalF_var_fuel_blind)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (shor_R_is_revN)
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.ChainOutcomes (vanillaShor_outcomes_direct evalF_var_fuel_blind)
+open FormalRV.Audit.Textbook.Modexp (shor_R_is_revN)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1 (bandAssign)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated gadgets_ok
   shift_free)
-open FormalRV.Audit.Vanilla.Compilation.ControlElimination (Wadd vanilla_ctrlElim_sound)
-open FormalRV.Audit.Vanilla.Compilation.Admission (elaborated_admitted four_le_exponent)
+open FormalRV.Audit.Textbook.Compilation.ControlElimination (Wadd vanilla_ctrlElim_sound)
+open FormalRV.Audit.Textbook.Compilation.Admission (elaborated_admitted four_le_exponent)
 open Matrix
 
 /-- Every gadget of the control-eliminated library has a lowered form and no raw shift. -/
@@ -229,7 +227,7 @@ theorem elaborated_semantic (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
   · rw [heq]
     exact hout
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation
 
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.shAssW_pins
-#verify_clean FormalRV.Audit.Vanilla.Compilation.elaborated_semantic
+#verify_clean FormalRV.Audit.Textbook.shAssW_pins
+#verify_clean FormalRV.Audit.Textbook.Compilation.elaborated_semantic

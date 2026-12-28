@@ -5,7 +5,7 @@ import FormalRV.Verifier.ProofGate
 /-!
 # Merge and cycle counts licensed by a verified lp15 schedule
 
-This module states Cain–Xu's architecture with the Vanilla-Shor PPM workload and the small `lp15`
+This module states Cain–Xu's architecture with the textbook Shor PPM workload and the small `lp15`
 code, with the parallel cost column licensed by a verified gadget rather than assumed. A
 `Schedule g` is a list of layers on the gadget `g` with merge, bit, qubit and cycle counts
 (`Schedule.merges`, `Schedule.bits`, `Schedule.qubits`, `Schedule.cycles`), all decoding by

@@ -81,13 +81,13 @@ theorem index_bound (env : Environment) (binder : String) (value : Nat)
 
 theorem bound_eval (env : Environment) (binder : String) (value : Nat) (e : IdxExpr) :
     (EnvironmentTransport.bind env binder value).eval e =
-      e.eval (Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) binder value)
+      e.eval (Core.Symbolic.Env.update (fun name ↦ (env.vars.lookup name).getD 0) binder value)
         env.arrays := by
   change e.eval _ env.arrays = _
   congr 1
   funext name
   by_cases same : name = binder <;>
-    simp [EnvironmentTransport.bind, Symbolic.Env.update, List.lookup, same,
+    simp [EnvironmentTransport.bind, Core.Symbolic.Env.update, List.lookup, same,
       beq_eq_false_iff_ne.mpr]
 
 #verify_clean scalar

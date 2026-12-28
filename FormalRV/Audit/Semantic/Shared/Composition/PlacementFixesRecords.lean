@@ -39,7 +39,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.PlacementFixesRecords
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1  The two arms, at an arbitrary map. -/
 
@@ -114,7 +114,7 @@ rule once, over every map and every circuit in the language, so there is no arm 
 private copy, so this invariant constrains the very function the checker trusts.  Both had to
 lose `partial` to be inducted on; nothing about what they return changed. -/
 
-open Exercise.Parser (recWrites recReads)
+open FormalRV.QParamSpec.ProgParser (recWrites recReads)
 
 /-- **No placement, anywhere, changes the slots a circuit writes.**
 

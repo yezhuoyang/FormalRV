@@ -37,9 +37,9 @@ so no `n ≤ rec` hypothesis is needed.
 namespace FormalRV.Examples.Grover.Spec.Read
 open FormalRV.QParamSpec
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandAssign)
@@ -57,13 +57,13 @@ theorem meas_outer {dim : Nat} (q : Nat) (c₁ c₂ : BaseCom dim)
     c_eval (Com.meas q c₁ c₂) (u * vᴴ)
       = c_eval c₁ ((proj q dim true * u) * (proj q dim true * v)ᴴ)
         + c_eval c₂ ((proj q dim false * u) * (proj q dim false * v)ᴴ) := by
-  rw [FormalRV.Framework.BaseCom.c_eval_meas,
+  rw [FormalRV.Core.BaseCom.c_eval_meas,
     FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂,
     FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂]
 
 theorem embedU_outer {dim : Nat} (u : BaseUCom dim) (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     c_eval (Com.embedU u) (x * yᴴ) = (uc_eval u * x) * (uc_eval u * y)ᴴ := by
-  rw [FormalRV.Framework.BaseCom.c_eval_embedU]
+  rw [FormalRV.Core.BaseCom.c_eval_embedU]
   exact FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ _ _ _
 
 /-- The cell, on an arbitrary outer product — the bipartite generalisation of
@@ -121,11 +121,11 @@ theorem recCell_outer {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
       proj r dim false * (proj q dim false * w) = proj q dim false * w := by
     intro w hw; rw [proj_pair_comm dim q r hqr, hcomp w hw]
   show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (u * vᴴ)) = _
-  rw [meas_outer, embedU_outer, FormalRV.Framework.BaseCom.c_eval_skip,
-    FormalRV.Framework.BaseCom.c_eval_add, meas_outer, meas_outer,
+  rw [meas_outer, embedU_outer, FormalRV.Core.BaseCom.c_eval_skip,
+    FormalRV.Core.BaseCom.c_eval_add, meas_outer, meas_outer,
     hA1 u hu, hA1 v hv, hA0 u hu, hA0 v hv, hB1 u hu, hB1 v hv, hB0 u hu, hB0 v hv]
   simp only [Matrix.conjTranspose_zero, Matrix.mul_zero,
-    FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_skip,
+    FormalRV.Core.BaseCom.c_eval_zero, FormalRV.Core.BaseCom.c_eval_skip,
     add_zero, zero_add]
   rw [embedU_outer]
 
@@ -270,7 +270,7 @@ theorem recLoop_outerOf (dim rec : Nat) : ∀ (m : Nat), m ≤ rec → rec + m �
         · rw [ite_eq_right hfg, ite_eq_right]
           intro hc
           exact hfg (hc k (by omega))
-      · rw [ite_eq_right hagree, FormalRV.Framework.BaseCom.c_eval_zero, ite_eq_right]
+      · rw [ite_eq_right hagree, FormalRV.Core.BaseCom.c_eval_zero, ite_eq_right]
         intro hc
         exact hagree (fun i hi => hc i (by omega))
 
@@ -412,7 +412,7 @@ theorem readsProb_recLoop_superOf (dim n rec s : Nat) (hnr : n ≤ rec) (hfit : 
   show readsProb dim rec n s (c_eval (recLoop dim rec n)
     (∑ x ∈ Finset.range (2 ^ n), ∑ y ∈ Finset.range (2 ^ n),
       (α x * star (α y)) • outerOf dim (bandAssign 0 n x) (bandAssign 0 n y))) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_finset_sum, readsProb_sum]
+  rw [FormalRV.Core.BaseCom.c_eval_finset_sum, readsProb_sum]
   have hstep : ∀ x ∈ Finset.range (2 ^ n),
       readsProb dim rec n s (c_eval (recLoop dim rec n)
         (∑ y ∈ Finset.range (2 ^ n),
@@ -420,14 +420,14 @@ theorem readsProb_recLoop_superOf (dim n rec s : Nat) (hnr : n ≤ rec) (hfit : 
         = if x = s then α x * star (α x) else 0 := by
     intro x hxmem
     have hx : x < 2 ^ n := Finset.mem_range.mp hxmem
-    rw [FormalRV.Framework.BaseCom.c_eval_finset_sum, readsProb_sum]
+    rw [FormalRV.Core.BaseCom.c_eval_finset_sum, readsProb_sum]
     have hinner : ∀ y ∈ Finset.range (2 ^ n),
         readsProb dim rec n s (c_eval (recLoop dim rec n)
           ((α x * star (α y)) • outerOf dim (bandAssign 0 n x) (bandAssign 0 n y)))
           = if y = x then (if x = s then α x * star (α x) else 0) else 0 := by
       intro y hymem
       have hy : y < 2 ^ n := Finset.mem_range.mp hymem
-      rw [FormalRV.Framework.BaseCom.c_eval_smul, readsProb_smul,
+      rw [FormalRV.Core.BaseCom.c_eval_smul, readsProb_smul,
         pair_read dim n rec s x y hnr hfit hx hy hs]
       by_cases hxy : x = y
       · subst hxy
@@ -468,7 +468,7 @@ theorem recLoop_eq_foldl (dim rec : Nat) : ∀ m : Nat,
       rw [ih]
       rfl
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-- The elaborated record band lowers to a fold of

@@ -12,8 +12,8 @@ the split `gateCountU_eq_oneQ_add_cnot`, and the counts of the named gates used 
 
 namespace FormalRV.Resource
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## §1. The BaseUCom counters, by recursion on the circuit -/
 
@@ -166,7 +166,7 @@ noncomputable def sCountU {dim : Nat} : BaseUCom dim → Nat
 
 /-! ### Angle-distinctness facts needed to discharge the `if` on the leaf nodes.
     Each is a single differing-angle contradiction on `BaseUnitary.R.injEq`
-    (`open FormalRV.Framework.BaseUCom` to see `U_H`, `U_X`, `U_T`). -/
+    (`open FormalRV.Core.BaseUCom` to see `U_H`, `U_X`, `U_T`). -/
 
 theorem U_X_ne_U_H : (U_X : BaseUnitary 1) ≠ U_H := by
   rw [U_X, U_H]; intro h; rw [BaseUnitary.R.injEq] at h

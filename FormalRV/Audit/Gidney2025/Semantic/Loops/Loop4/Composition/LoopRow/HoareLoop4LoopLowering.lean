@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareLoop4Admission (stepValues stepSize stepArguments stepParameters loopParameters)
@@ -65,7 +65,7 @@ theorem trip_args (v : String → Nat) (j a : Nat) (env : VarEnv) (aenv : ArrEnv
       (fun e ↦ e.eval (("j", j) :: env) aenv) =
       HoareLoop4StepLowering.params.map (stepValues v j a) := by
   simp [stepArgs, sizeG, substitution, params, loopParameters, HoareLoop4StepLowering.params,
-    stepParameters, FormalRV.Symbolic.NExpr.subst, nexpr_eval, stepValues, stepSize]
+    stepParameters, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, stepValues, stepSize]
 
 theorem step_ground : groundAfter gGadgets 34 stepCallC = true := by decide
 

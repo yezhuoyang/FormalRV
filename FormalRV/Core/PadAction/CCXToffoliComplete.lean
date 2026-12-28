@@ -17,7 +17,7 @@ and control symmetry `CCX_control_symm`. The matrix form `CCX_eq_toffoliMatrix` 
 `GateDecompositions`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -884,4 +884,4 @@ theorem f_to_vec_CCX_control_symm (dim a b c : Nat)
       = uc_eval (BaseUCom.CCX b a c : BaseUCom dim) * f_to_vec dim f := by
   rw [CCX_control_symm a b c ha hb hc hab hac hbc]
 
-end FormalRV.Framework
+end FormalRV.Core

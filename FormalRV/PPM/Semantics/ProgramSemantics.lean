@@ -17,8 +17,8 @@ counts `useT` and `useCCZ`; `run` takes the outcomes from a stream `ω : Nat →
 
 namespace FormalRV.PPM.Prog
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
 open FormalRV.Resource
 
 /-! ## §1. Sparse → dense bridge (into the proven Gottesman machinery). -/

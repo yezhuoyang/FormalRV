@@ -12,7 +12,7 @@ namespace FormalRV.Compile.FastCodeEncoder
 
 open FormalRV.Compile.ExactCodeEncoder
 open FormalRV.Compile.CodeInterpretation
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamQEC.Syntax
 open scoped BigOperators
 

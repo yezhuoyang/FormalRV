@@ -13,8 +13,8 @@ gate is both `MultiplyCircuitProperty`-correct (`modmult_correct`) and exactly `
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **SQIR modular multiplier — resource (the headline, exact).**
 T-count `= 112 · bits²` for the verified MCP oracle, for any valid Shor base

@@ -20,13 +20,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisRelocAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §12 `relocAdder` — the existing Cuccaro development proves its arithmetic
 
@@ -157,7 +156,7 @@ Substituting `i := n-1-k` into the cell of §12a turns its two branches into tho
 /-- the MAJ chain, relabelled, is the head-first tree over §12a's cells.
 The induction generalises the base (`q ↦ q+2`), because the library recursion shifts it. -/
 theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
-    ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
+    ∀ (n q : Nat) (gt : Nat → FormalRV.Core.Gate),
       (∀ k, k < n → gt k = FormalRV.Arithmetic.relabelGate σ
         (FormalRV.Arithmetic.cuccaro_MAJ (q + 2*k) (q + 2*k + 1) (q + 2*k + 2))) →
       FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_maj_chain n q) =
@@ -167,11 +166,11 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
   | zero => intro q gt _; rfl
   | succ m ih =>
       intro q gt h
-      show FormalRV.Framework.Gate.seq
+      show FormalRV.Core.Gate.seq
              (FormalRV.Arithmetic.relabelGate σ
                (FormalRV.Arithmetic.cuccaro_MAJ q (q+1) (q+2)))
              (FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_maj_chain m (q+2)))
-           = FormalRV.Framework.Gate.seq (gt 0) (headGate (fun k => gt (k+1)) m)
+           = FormalRV.Core.Gate.seq (gt 0) (headGate (fun k => gt (k+1)) m)
       have h0 : gt 0 = FormalRV.Arithmetic.relabelGate σ
           (FormalRV.Arithmetic.cuccaro_MAJ q (q+1) (q+2)) := by
         have := h 0 (by omega); simpa using this
@@ -186,7 +185,7 @@ theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
 /-- the reversed UMA chain, relabelled, is the ascending tree over the reversed cells —
 no nesting bridge needed. -/
 theorem relabel_umaChainRev_eq_ascGate (σ : Nat → Nat) :
-    ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
+    ∀ (n q : Nat) (gt : Nat → FormalRV.Core.Gate),
       (∀ k, k < n → gt k = FormalRV.Arithmetic.relabelGate σ
         (FormalRV.Arithmetic.cuccaro_UMA (q + 2*(n-1-k)) (q + 2*(n-1-k) + 1) (q + 2*(n-1-k) + 2))) →
       FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_uma_chain_reverse n q)
@@ -196,11 +195,11 @@ theorem relabel_umaChainRev_eq_ascGate (σ : Nat → Nat) :
   | zero => intro q gt _; rfl
   | succ m ih =>
       intro q gt h
-      show FormalRV.Framework.Gate.seq
+      show FormalRV.Core.Gate.seq
              (FormalRV.Arithmetic.relabelGate σ
                (FormalRV.Arithmetic.cuccaro_uma_chain_reverse m (q+2)))
              (FormalRV.Arithmetic.relabelGate σ (FormalRV.Arithmetic.cuccaro_UMA q (q+1) (q+2)))
-           = FormalRV.Framework.Gate.seq (ascGate gt m) (gt m)
+           = FormalRV.Core.Gate.seq (ascGate gt m) (gt m)
       have hlast : gt m = FormalRV.Arithmetic.relabelGate σ
           (FormalRV.Arithmetic.cuccaro_UMA q (q+1) (q+2)) := by
         have e : m + 1 - 1 - m = 0 := by omega
@@ -241,12 +240,12 @@ Fuel `F+9`, a chain of nine consumers with none skippable: `.call relocAdder`, t
 `.seq`s and its leaves. -/
 
 /-- the MAJ cell family the `.prog` writes, as a `Gate` — §12a's right-hand side. -/
-def relocMajGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
+def relocMajGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Core.Gate :=
   if k = 0 then FormalRV.Arithmetic.cuccaro_MAJ (addBase + n) accBase addBase
   else FormalRV.Arithmetic.cuccaro_MAJ (addBase + k - 1) (accBase + k) (addBase + k)
 
 /-- the UMA cell family, at the `.prog`'s reversed index. -/
-def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
+def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Core.Gate :=
   if n - 1 - k = 0 then FormalRV.Arithmetic.cuccaro_UMA (addBase + n) accBase addBase
   else FormalRV.Arithmetic.cuccaro_UMA (addBase + n - 2 - k) (accBase + n - 1 - k)
          (addBase + n - 1 - k)
@@ -294,7 +293,7 @@ distributing over `seq` (definitional). -/
 theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addBase)
     (f : Nat → Bool) :
     FormalRV.Arithmetic.Gate.applyNat
-        (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
+        (FormalRV.Core.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
           (ascGate (relocUmaGt n accBase addBase) n)) f
       = FormalRV.Arithmetic.Gate.applyNat
           (FormalRV.Arithmetic.relocatedAdderCircuit accBase addBase n) f := by
@@ -319,7 +318,7 @@ theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addB
 restatement of `rfl`.  At `n = 2, accBase = 0, addBase = 4` — the smallest width where the MAJ
 chain has two cells and its nesting can differ — they are checked unequal. -/
 theorem relocAdder_gate_ne_legacy_as_terms :
-    FormalRV.Framework.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
+    FormalRV.Core.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
       ≠ FormalRV.Arithmetic.relocatedAdderCircuit 0 4 2 := by decide
 
 /-! ### §12e The row — §12c's transplant, with the arithmetic quoted and none re-proved
@@ -374,7 +373,7 @@ bound.  Bounded at `k < n`: a cell above the trip count is never built. -/
 theorem relocAdder_wellTyped (dim n accBase addBase : Nat)
     (hv : accBase + n ≤ addBase) (hdim : addBase + n + 1 ≤ dim) :
     FormalRV.Arithmetic.Gate.WellTyped dim
-      (FormalRV.Framework.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
+      (FormalRV.Core.Gate.seq (ascGate (relocMajGt n accBase addBase) n)
         (ascGate (relocUmaGt n accBase addBase) n)) := by
   -- `Gate.WellTyped` and `cuccaro_MAJ` are both `def`s that whnf, so the anonymous constructor
   --   reaches the six wire facts directly; `simp only […, ite_eq_left, ite_eq_right]` does not fire
@@ -580,7 +579,7 @@ theorem relocAdder_lower_gen {aenv : ArrEnv}
     (elabAt genv aenv (F+9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
           MapExpr.idM)).toBaseCom aenv dim venv 0
-      = some (gateCom dim (FormalRV.Framework.Gate.seq
+      = some (gateCom dim (FormalRV.Core.Gate.seq
                 (ascGate (relocMajGt n accBase addBase) n)
                 (ascGate (relocUmaGt n accBase addBase) n))) := by
   rw [hseq]

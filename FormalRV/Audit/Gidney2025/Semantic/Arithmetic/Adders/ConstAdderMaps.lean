@@ -32,17 +32,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ConstAdderMaps
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.Core
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_below shiftMap_comp shiftMap_id
   vCas vFwd vMFirst vRevSeg Cng Frm Cng_vMFirst Cng_vRevSeg Cng_vCas Cng_vFwd
   Frm_vMFirst Frm_vRevSeg Frm_vCas Frm_vFwd)
 open FormalRV.Arithmetic (shiftGate applyNat_shiftGate)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead carry_idx read_idx target_idx
-  adder_input_F_at_carry_idx
-  adder_input_F Gate.applyNat addConstGate conditionalAddConstGate addConstGate_state_eq_general
-  prepareConstRead_preserves_outside prepareMaskedConstRead_preserves_outside
-  condAddGate_state_eq_tight)
+  adder_input_F_at_carry_idx adder_input_F addConstGate conditionalAddConstGate
+  addConstGate_state_eq_general prepareConstRead_preserves_outside
+  prepareMaskedConstRead_preserves_outside condAddGate_state_eq_tight)
+open FormalRV.Arithmetic.Gate (applyNat)
 open FormalRV.Audit.Gidney2025.AddConstIsAddition (addConstAll_eq_addConstGate_off_carry
   condAddAll_eq_condAddGate_off_band adder_input_F_target Ptw_prepareConstRead)
 open FormalRV.Audit.Gidney2025.CarryClean (ncChain_carry_clean)
@@ -510,7 +510,7 @@ theorem cB2_wide (m P Y : Nat) :
 /-! ## §8 The input encoding at an offset — shared by both rows -/
 
 theorem input_shiftAt (dlogBase W xv : Nat) :
-    (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
+    (fun i => FormalRV.QParamSpec.writeBits
         (FormalRV.QParamSpec.BasisRail.strideWires (dlogBase + 1) 3 W) xv
         (fun _ => false) (i + dlogBase))
       = adder_input_F W 0 xv := by
@@ -537,7 +537,7 @@ theorem input_shiftAt (dlogBase W xv : Nat) :
 
 /-- the unit's own cell count — the instance both step rows use. -/
 theorem input_shift (dlogBase m xv : Nat) :
-    (fun i => FormalRV.QParamSpec.QParamSpec.writeBits
+    (fun i => FormalRV.QParamSpec.writeBits
         (FormalRV.QParamSpec.BasisRail.strideWires (dlogBase + 1) 3 (m + 4)) xv
         (fun _ => false) (i + dlogBase))
       = adder_input_F (m + 4) 0 xv :=
@@ -596,7 +596,7 @@ theorem overlap_refutes_the_ensures :
   have h11 := congrArg (fun M => M ⟨1, by norm_num⟩ ⟨1, by norm_num⟩) hEq
   simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, pureOf, Matrix.mul_apply,
     Matrix.conjTranspose_apply, Finset.univ_unique, Finset.sum_singleton] at h11
-  norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h11
+  norm_num [f_to_vec, FormalRV.Core.basis_vector, funbool_to_nat, update] at h11
 
 end AntiVacuity
 

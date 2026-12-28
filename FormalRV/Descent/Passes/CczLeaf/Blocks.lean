@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
@@ -193,7 +193,7 @@ variable (pol : Synthesis.Policy) (eps : Synthesis.Request → ℝ)
 
 /-- **The run rule, as a hypothesis**: every admitted run, at any block offsets, from any state
 and with any read, is sound against its block. -/
-def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop) (ccz : Bool)
+def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Core.BaseCom dim → Prop) (ccz : Bool)
     (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
   ∀ (cfg : Placement) (env : VarEnv) (σ : Cursor) (n mn : Nat) (c : Circ) (st : ACursor)
     (bb : Nat) (am : AMap), GLayout cfg ae dim D Bmax Rmax → ClosedE ae st.base →
@@ -205,7 +205,7 @@ def RunSoundR (L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim �
 abbrev RunSound (ccz : Bool) (tof : TofForm) (adm : Circ → VarEnv → Nat → Prop) : Prop :=
   RunSoundR genv ae dim D Bmax Rmax pol eps (GAt gs ae dim) ccz tof adm
 
-variable {L : VarEnv → Nat → Circ → FormalRV.Framework.BaseCom dim → Prop} [Lowers gs ae dim L]
+variable {L : VarEnv → Nat → Circ → FormalRV.Core.BaseCom dim → Prop} [Lowers gs ae dim L]
 include gs
 
 /-- Without the window rules: exact runs and admitted synthesised runs. -/

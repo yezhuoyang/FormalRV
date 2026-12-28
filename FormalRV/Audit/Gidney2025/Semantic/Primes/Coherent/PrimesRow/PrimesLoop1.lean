@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogTables (Tables)
@@ -31,7 +31,7 @@ def pFuel (F : Nat) (u : String → Nat) : Nat :=
 theorem ovh_vk (u : String → Nat) (k : Nat) :
     OnePrimeFramed.ovh (vk u k) = OnePrimeFramed.ovh u := by
   simp [OnePrimeFramed.ovh, OnePrimeFramed.o1, OnePrimeFramed.o2, OnePrimeFramed.o3,
-    OnePrimeFramed.o4, OnePrimeFramed.o5, vk, Symbolic.Env.update]
+    OnePrimeFramed.o4, OnePrimeFramed.o5, vk, Core.Symbolic.Env.update]
 
 /-- the `k`-th prime's unit fuel is the row's fuel -/
 theorem unit_fuel_k (F : Nat) (u : String → Nat) (k : Nat) (hk : k ≤ u "P") :

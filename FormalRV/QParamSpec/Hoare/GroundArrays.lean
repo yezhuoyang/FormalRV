@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 
 private theorem literal_eval_arrays (e : GExpr) (h : isLitE e = true)
     (env : VarEnv) (aenv benv : ArrEnv) : e.eval env aenv = e.eval env benv := by
@@ -58,7 +58,7 @@ theorem ground_toBaseCom_arrays (dim : Nat) (aenv benv : ArrEnv) :
       have peel (arr : ArrEnv) (c : Circ) (hc : ∀ t k, c ≠ .Rz t k) :
           (Circ.ctrl q c).toBaseCom arr dim env off =
             match c.toBaseCom arr dim env off with
-            | some C => FormalRV.Framework.Com.control? (off + q.eval env arr) C
+            | some C => FormalRV.Core.Com.control? (off + q.eval env arr) C
             | none => none := by
         cases c <;> first | rfl | exact absurd rfl (hc _ _)
       cases b with

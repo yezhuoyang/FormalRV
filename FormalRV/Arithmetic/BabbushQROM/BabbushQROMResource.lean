@@ -16,9 +16,9 @@ proves `babbushQROMRead_wellTyped` from it via `wellTyped_qromTree`.
 
 namespace FormalRV.Arithmetic.BabbushQROM
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
-open FormalRV.Shor.WindowedCircuit (toffoliCount)
+open FormalRV.Core
+open FormalRV.Core.Gate
+open FormalRV.Arithmetic.Windowed (toffoliCount)
 
 /-! ## Closed forms for the two size functions -/
 
@@ -99,7 +99,7 @@ theorem tcount_babbushQROMRead (nAddr nWord : Nat) (addr word anc : Nat → Nat)
 
 /-- **The Babbush QROM read has `2^nAddr − 1` Toffoli.**
     Bridges to `Gate.tcount` via the shared `toffoliCount = tcount / 7` API
-    (`FormalRV.Shor.WindowedCircuit.toffoliCount`).  Independent of `T`,
+    (`FormalRV.Arithmetic.Windowed.toffoliCount`).  Independent of `T`,
     `nWord`, and all wire placements: the shared selection tree has exactly
     `2^nAddr − 1` internal `CCX` split nodes; leaf word-copies are `CX`
     (Toffoli-free).  This is the number GE2021 / babbush2018 charge. -/

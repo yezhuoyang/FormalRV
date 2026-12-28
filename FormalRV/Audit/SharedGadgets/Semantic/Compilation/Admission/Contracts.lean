@@ -11,9 +11,9 @@ Zhou2025 use them.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
+namespace FormalRV.Audit.SharedGadgets.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 
 /-- The records one runway lookup-add writes. -/
@@ -258,10 +258,9 @@ def K : String → Contract
 
 variable (ae : ArrEnv)
 
-open FormalRV.Audit.GidneyEkera2021.Compilation
 
 attribute [admission] span prePhaseup preUnlookup preQROM pieces regW Runway preRunwayAt
   preRunwayAdd preLaRwAt Geo preMulAdd preMult preModExp preShiftUp preSubRunway preInsert
   preFoldOne preFold preCopyFolded preExpMeas preReadout K
 
-end FormalRV.Audit.GidneyEkera2021.Compilation.Admission
+end FormalRV.Audit.SharedGadgets.Compilation.Admission

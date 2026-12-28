@@ -23,17 +23,19 @@ set_option autoImplicit false
 
 /-! ### `gLaRwAtLoaded`: the parsed row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets copyWindowN)
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### `zoneStride` and `zoneBase` -/
@@ -67,7 +69,7 @@ theorem lwBuild_closed : DefClosedOn newDefs lwBuild := by
     List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     <;> (conv at hd => lhs; whnf) <;> cases hd <;>
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, lwBuild, laBuild]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, lwBuild, laBuild]
 
 theorem lwBuild_la {de : DefEnv} (hde : DefAgreeOn newDefs de lwBuild) :
     DefAgreeOn newDefs de laBuild :=
@@ -75,7 +77,7 @@ theorem lwBuild_la {de : DefEnv} (hde : DefAgreeOn newDefs de lwBuild) :
 
 /-- a closed word reads the same in any table that agrees on `lwBuild` -/
 theorem lw_ev (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (fuel : Nat) (e : SExpr)
-    (he : FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin lwBuild e) (cc : Ctx) :
+    (he : FormalRV.QParamSpec.DefCongr.CallsWithin lwBuild e) (cc : Ctx) :
     SExpr.evalF de fuel cc e = SExpr.evalF newDefs fuel cc e :=
   (evalF_defEnv_congr newDefs de lwBuild hde lwBuild_closed fuel e he cc).symm
 
@@ -143,8 +145,8 @@ theorem lwClrZc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : 
     valN_var de fu cc s x hs
   have hs := (hde _ (by simp [lwBuild, laBuild])).symm.trans new_setReg_lookup
   have hzs : SExpr.evalF de (F + 4) cc lwZsE = (lwS wE wM : ℂ) := by
-    rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, lwZsE, lwBuild, laBuild]) cc]
+    rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, lwZsE, lwBuild, laBuild]) cc]
     exact lwZs_valueC (F + 1) cc h
   exact setReg_value de hs (F + 5) cc _ _ _ _ _ ctrl 1 1
     (setReg_value de hs (F + 4) cc _ _ _ _ _ zb (lwS wE wM) 0
@@ -156,16 +158,16 @@ theorem lwM_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat
     (h : Binds cc (lwBindsC ctrlN dim wE wM W bits g L sb tg az eb ew k ctrl tv cb)) :
     SExpr.evalF de (F + 4) cc (.app "measLookupAdd" [lwWE, .var "W"]) =
       ((laM (wE + wM) W : Nat) : ℂ) := by
-  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, lwWE, lwBuild, laBuild]) cc]
+  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, lwWE, lwBuild, laBuild]) cc]
   exact lwM_valueC F cc h
 
 theorem lwPc_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (lwBindsC ctrlN dim wE wM W bits g L sb tg az eb ew k ctrl tv cb))
     (hg : 0 < g) :
     SExpr.evalF de (F + 2) cc laPcE = (((bits + g - 1) / g : Nat) : ℂ) := by
-  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laPcE, lwBuild, laBuild]) cc]
+  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laPcE, lwBuild, laBuild]) cc]
   exact lwPc_valueC F cc h hg
 
 theorem lwPreZc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
@@ -350,4 +352,4 @@ end LWValues
 
 #verify_clean zb_valueD
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

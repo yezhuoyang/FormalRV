@@ -16,8 +16,8 @@ is an assumed input, not a verified preparation.
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoCNOT
 
-open FormalRV.Framework
-open FormalRV.Framework.LDPC
+open FormalRV.QEC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.LogicalFinder
 open FormalRV.LatticeSurgery.SurgeryDemoMerge
 

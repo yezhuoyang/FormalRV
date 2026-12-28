@@ -22,7 +22,7 @@ References: Nielsen–Chuang §5.1 (QFT); Coppersmith (approximate, banded QFT).
 
 namespace FormalRV.SQIRPort
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## The inverse-QFT circuit and its ideal target.
 

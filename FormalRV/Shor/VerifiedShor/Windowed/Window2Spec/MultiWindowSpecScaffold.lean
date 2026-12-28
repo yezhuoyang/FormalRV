@@ -19,8 +19,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Multi-window spec scaffold
 
@@ -299,7 +299,7 @@ theorem windowed2Input_succ_read_b1
     (acc : Nat) (b0Idx b1Idx : Nat → Nat) (b0 b1 : Nat → Bool) (n : Nat) :
     windowed2Input acc b0Idx b1Idx b0 b1 (n + 1) (b1Idx n) = b1 n := by
   rw [windowed2Input_succ]
-  exact FormalRV.Framework.update_eq _ _ _
+  exact FormalRV.Core.update_eq _ _ _
 
 /-- Latest-window readback for `b0`: strip the outer `update` at
 `b1Idx n` (requires `b0Idx n ≠ b1Idx n`), then read the inner one. -/
@@ -308,8 +308,8 @@ theorem windowed2Input_succ_read_b0
     (h_ne : b0Idx n ≠ b1Idx n) :
     windowed2Input acc b0Idx b1Idx b0 b1 (n + 1) (b0Idx n) = b0 n := by
   rw [windowed2Input_succ]
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_ne]
-  exact FormalRV.Framework.update_eq _ _ _
+  rw [FormalRV.Core.update_neq _ _ _ _ h_ne]
+  exact FormalRV.Core.update_eq _ _ _
 
 /-- **General `b0` readback** for any installed window `k < numWin`,
 under universal index-disjointness. -/
@@ -325,12 +325,12 @@ theorem windowed2Input_read_b0
     rw [windowed2Input_succ]
     by_cases hkn : k = n
     · subst hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_b1 k k)]
-      exact FormalRV.Framework.update_eq _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_b1 k k)]
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_b1 k n)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_distinct k n hkn)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_b1 k n)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_distinct k n hkn)]
       exact ih hk_lt_n
 
 /-- **General `b1` readback** for any installed window `k < numWin`. -/
@@ -346,11 +346,11 @@ theorem windowed2Input_read_b1
     rw [windowed2Input_succ]
     by_cases hkn : k = n
     · subst hkn
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b1_distinct k n hkn)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm (h_b0_b1 n k))]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b1_distinct k n hkn)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm (h_b0_b1 n k))]
       exact ih hk_lt_n
 
 /-- **Target extraction.** The Cuccaro target decoder ignores all
@@ -396,8 +396,8 @@ theorem windowed2Input_at_low
       have := h_hi1 n; omega
     have h_q_ne_b0 : q ≠ b0Idx n := by
       have := h_hi0 n; omega
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_q_ne_b1]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_q_ne_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_q_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_q_ne_b0]
     exact ih
 
 /-! ## q_start-parametric windowed input layout

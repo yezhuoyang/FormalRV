@@ -15,12 +15,12 @@ namespace FormalRV.QParamPPM
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Resource
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.AngleDepth
 open FormalRV.Descent.LowerRotN
 open FormalRV.Descent.ExactQFTInPPM
 open FormalRV.Descent
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 
 set_option autoImplicit false
 

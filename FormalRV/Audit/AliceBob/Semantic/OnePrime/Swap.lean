@@ -29,13 +29,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Audit.Shared
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open FormalRV.Audit.Gidney2025.ResourceProof (elab_call_lit_args)
 open FormalRV.Audit.Gidney2025.HoareLoop3Coherent (BrInv brInv_congr stage_plain)
 
@@ -63,7 +64,7 @@ theorem swap_call_lower (G : Nat) (aenv : ArrEnv) (env : VarEnv) (dim a b : Nat)
       some (swapCom dim a b) := by
   rw [ab_g25_elab aenv (G + 6) env _ (by
     intro x hx
-    simp [callNames, CxGenvCongr.resolved, isRev, dropRev] at hx
+    simp [callNames, FormalRV.QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx
     subst hx
     decide)]
   rw [elab_call_lit_args (n := "accYSwapG") (aenv := aenv) (f := G + 5) (env := env) rfl args rfl,
@@ -129,9 +130,9 @@ theorem swap_geometry {dim a b : Nat} (hab : a ≠ b) (ha : a < dim) (hb : b < d
 
 /-- the one-bit swap word exchanges the bits `a` and `b` of a word and keeps every other bit -/
 theorem swapWord_testBit {dim a b : Nat} (hab : a ≠ b) (ha : a < dim) (hb : b < dim) (w : Nat) :
-    (GEFullStatePilot.swapRegSN w a 3 b 3 1).testBit a = w.testBit b ∧
-    (GEFullStatePilot.swapRegSN w a 3 b 3 1).testBit b = w.testBit a ∧
-    ∀ q, q ≠ a → q ≠ b → (GEFullStatePilot.swapRegSN w a 3 b 3 1).testBit q = w.testBit q := by
+    (FormalRV.Audit.Shared.FullState.swapRegSN w a 3 b 3 1).testBit a = w.testBit b ∧
+    (FormalRV.Audit.Shared.FullState.swapRegSN w a 3 b 3 1).testBit b = w.testBit a ∧
+    ∀ q, q ≠ a → q ≠ b → (FullState.swapRegSN w a 3 b 3 1).testBit q = w.testBit q := by
   have t := HoareSwapFullRow.swap_testBit (swapVals dim a b) (swap_geometry hab ha hb) w
   refine ⟨t.1 0 Nat.one_pos, t.2.1 0 Nat.one_pos, fun q h1 h2 ↦ t.2.2 q ⟨fun i hi ↦ ?_,
     fun i hi ↦ ?_⟩⟩
@@ -145,9 +146,9 @@ theorem swapWord_testBit {dim a b : Nat} (hab : a ≠ b) (ha : a < dim) (hb : b 
 /-- the swap word of a label's word is the word of the exchanged label -/
 theorem swapWord_label {dim a b : Nat} (hab : a ≠ b) (ha : a < dim) (hb : b < dim)
     (f : Nat → Bool) :
-    GEWordContract.word dim (GEFullStatePilot.swapRegSN (bitWord f dim) a 3 b 3 1) =
+    WordContract.word dim (FormalRV.Audit.Shared.FullState.swapRegSN (bitWord f dim) a 3 b 3 1) =
       f_to_vec dim (swapLab a b f) := by
-  unfold GEWordContract.word
+  unfold FormalRV.Audit.Shared.WordContract.word
   apply f_to_vec_congr
   intro q hq
   obtain ⟨t1, t2, t3⟩ := swapWord_testBit hab ha hb (bitWord f dim)
@@ -163,8 +164,8 @@ theorem swap_pair (dim a b : Nat) (hab : a ≠ b) (ha : a < dim) (hb : b < dim)
     (f g : Nat → Bool) :
     c_eval (swapCom dim a b) (outerOf dim f g) =
       outerOf dim (swapLab a b f) (swapLab a b g) := by
-  have hw (f : Nat → Bool) : f_to_vec dim f = GEWordContract.word dim (bitWord f dim) := by
-    unfold GEWordContract.word
+  have hw (f : Nat → Bool) : f_to_vec dim f = WordContract.word dim (bitWord f dim) := by
+    unfold FormalRV.Audit.Shared.WordContract.word
     exact f_to_vec_congr dim _ _ (fun q hq ↦ (testBit_bitWord f dim q hq).symm)
   have hp := HoareSwapFullRow.swap_pairAction 0 {} (swapVals dim a b)
     (swap_geometry hab ha hb) (bitWord f dim) (bitWord g dim) (bitWord_lt f dim)

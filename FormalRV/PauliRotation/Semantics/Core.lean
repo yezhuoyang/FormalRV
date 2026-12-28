@@ -20,7 +20,7 @@ with program-level laws such as `RotProg.denote_append` and `Rot.denote_mul_inv`
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Angle values. -/
@@ -123,7 +123,7 @@ def toDenseOps (n : Nat) (P : PauliProduct) : PauliString :=
 
 /-- The `2^n × 2^n` Kronecker interpretation of a dense qubit-indexed Pauli
 assignment — the same recursion shape as the proven
-`BQCode.PauliString.toMatrix` (qubit 0 is the innermost factor), but indexed
+`PPM.PauliString.toMatrix` (qubit 0 is the innermost factor), but indexed
 by a function `Nat → Pauli`, so that two axes can be inducted on
 simultaneously without dependent-length friction. -/
 noncomputable def opsMat : (n : Nat) → (Nat → Pauli) → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ

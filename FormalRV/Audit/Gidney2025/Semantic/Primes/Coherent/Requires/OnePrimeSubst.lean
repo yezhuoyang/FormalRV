@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed.Subst
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.CtxCongr
 
 /-- `nm`, called with `n` arguments, binds every parameter it declares -/
 def arityOK (de : DefEnv) (nm : String) (n : Nat) : Bool :=

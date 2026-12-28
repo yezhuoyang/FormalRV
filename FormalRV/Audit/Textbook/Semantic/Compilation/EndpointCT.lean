@@ -23,12 +23,12 @@ Admission at every parameter point of the row's layout is `Admission/Top.lean`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ground_endpoint_ct)
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated witness
   ctrlElim_accepts gadgets_ok shift_free admitted)
 
@@ -104,4 +104,4 @@ theorem vanilla_endpoint_ct_at_witness (dim Bmax Rmax ab mb ma : Nat)
 #verify_clean vanilla_endpoint_ct
 #verify_clean vanilla_endpoint_ct_at_witness
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

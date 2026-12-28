@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 
 section l2
 variable (v : String → Nat) (h : OPGeo v) (W : List Nat) (cbx : Nat) (hc1 : v "cb" ≤ cbx)

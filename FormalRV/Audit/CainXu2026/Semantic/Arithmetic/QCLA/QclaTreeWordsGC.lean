@@ -18,9 +18,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.QclaTreeWords
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Audit.CainXu2026.SemanticProof (boolN bitN_eq_boolN bitWord_eq_foldl boolN_xor_mul)
+open FormalRV.Audit.SharedGadgets.SemanticProof (boolN bitN_eq_boolN bitWord_eq_foldl boolN_xor_mul)
 
 /-! ## §1 Lean mirrors -/
 
@@ -83,7 +83,8 @@ abbrev cTreeWordBody : SExpr :=
       ((SExpr.lit 2).pow (.var "j")))
 
 structure GCTreeDefs (de : DefEnv) : Prop where
-  bit : de.find? (fun p => p.1 == "bit") = some ("bit", { params := ["e", "k"], body := bitBody })
+  bit : de.find? (fun p => p.1 == "bit") = some ("bit", { params := ["e", "k"], body :=
+    SharedGadgets.QclaTreeWords.bitBody })
   gBlock : de.find? (fun p => p.1 == "gBlock")
     = some ("gBlock", { params := ["m", "p", "g", "a"], body := gBlockBody })
   lowPow : de.find? (fun p => p.1 == "lowPow")

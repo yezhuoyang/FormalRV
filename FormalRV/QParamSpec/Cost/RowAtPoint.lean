@@ -15,10 +15,10 @@ A row that holds for all sizes needs a proof by induction; see `FormalRV.QParamS
 
 set_option autoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
 open Lean Elab Term
-open FormalRV.QParamSpec.QParamSpec FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- The context of a block has the sizes as its variables, over some record base. -/
 theorem blockCtx_eq (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (env : VarEnv) :
@@ -63,4 +63,4 @@ macro "row_at_point " spec:ident functions:ident : tactic => `(tactic| (
   all_goals try norm_cast
   all_goals rfl))
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

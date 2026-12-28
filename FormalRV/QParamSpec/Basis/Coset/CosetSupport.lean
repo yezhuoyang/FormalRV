@@ -22,7 +22,7 @@ open scoped BigOperators symmDiff Classical
 open FormalRV.QParamSpec.BasisCosetAdditionValidity
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisRelocAdder
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 
 private theorem mem_image_iff_indicator_pos {α β : Type*} [DecidableEq β]
     (s : Finset α) (f : α → β) (z : β) :

@@ -31,9 +31,9 @@ namespace FormalRV.Audit.AliceBob.Semantic.Admission
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.TopFramed
 open HoareDlogTables (Tables)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes (TracePres GAt gadgetsOK_of_b)

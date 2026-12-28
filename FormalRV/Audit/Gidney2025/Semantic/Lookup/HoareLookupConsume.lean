@@ -20,8 +20,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupConsume
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
@@ -29,7 +29,7 @@ open HoareLookupWriters HoareLookupContract
 open HoareConstAddConsume (superOf_reindex)
 open HoareCascadeConsume (superOf_congr_on)
 open ResourceProof (gDefs)
-open LookupPP AnfFold
+open FormalRV.Audit.Gidney2025.LookupPP AnfFold
 
 def ampCtx (c : Ctx) (g : Nat → ℂ) : Ctx := { c with amps := ("α", g) :: c.amps }
 
@@ -196,8 +196,7 @@ section
 set_option autoImplicit false
 
 open scoped BigOperators Classical ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -205,7 +204,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open HoareLookupWriters HoareLookupContract
 open ResourceProof (gDefs)
-open LookupPP AnfFold
+open AnfFold
 
 /-- The lookup assertion's canonical output retains every unaffected label bit. -/
 theorem canonical_output_off (v : String → Nat) (h : Layout v) (tanf : Nat → Nat)

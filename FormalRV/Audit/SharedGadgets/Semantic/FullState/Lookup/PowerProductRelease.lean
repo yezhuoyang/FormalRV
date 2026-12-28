@@ -20,19 +20,19 @@ Each release cell measures a power-product wire in the `X` basis and corrects th
 `CZ`; the tail undoes the seed `CX`s and the `X`. Forgetting the records, the band is clear and
 every other wire keeps its value. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
-open FormalRV.Audit.Gidney2025.LookupPP (relAct FixesOn_relAct)
-open FormalRV.Audit.Gidney2025.PPRelease (wsum relW ppReleaseCom lamCZ)
-open FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh (release_pair)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct FixesOn_relAct)
+open FormalRV.Audit.SharedGadgets.PPRelease (wsum relW ppReleaseCom lamCZ)
+open FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh (release_pair)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 /-- the record count -/
@@ -56,4 +56,4 @@ structure PPRGeom (dim k ab pp cb : Nat) : Prop where
   hcb : pp + 2 ^ k ≤ cb
   hcbd : cb + pprM k ≤ dim
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

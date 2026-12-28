@@ -14,10 +14,9 @@ checks the text clause by clause and proves the five theorems every audit states
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.SpecTransport
+namespace FormalRV.Audit.Textbook.Compilation.SpecTransport
 
 open FormalRV.QParamPPM FormalRV.Descent.Passes FormalRV.Descent.Passes.SpecText
-open FormalRV.Audit.Vanilla.Compilation
 
 spec_transport_audit vaSpecs from "FormalRV/Audit/Textbook/Textbook.prog"
   to "FormalRV/Audit/Textbook/Textbook.qppm"
@@ -28,4 +27,4 @@ spec_transport_audit vaSpecs from "FormalRV/Audit/Textbook/Textbook.prog"
     "!ctl!encodeAdapter", "!ctl!modMulMCP"]
   counts 26 47 2
 
-end FormalRV.Audit.Vanilla.Compilation.SpecTransport
+end FormalRV.Audit.Textbook.Compilation.SpecTransport

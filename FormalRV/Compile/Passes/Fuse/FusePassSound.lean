@@ -227,9 +227,9 @@ variable {dc lw k : Nat} (vcall : VCallAlgebra (Density lw))
 
 theorem sameE_eval {a b : IdxExpr} (h : sameE a b = true) (ctx : VContext) :
     ctx.eval a = ctx.eval b := by
-  have h' : FormalRV.Symbolic.norm a = FormalRV.Symbolic.norm b := of_decide_eq_true h
-  have := congrArg (fun q ↦ FormalRV.Symbolic.Poly.eval ctx.scope ctx.aenv q) h'
-  simp only [FormalRV.Symbolic.norm_eval] at this
+  have h' : FormalRV.Core.Symbolic.norm a = FormalRV.Core.Symbolic.norm b := of_decide_eq_true h
+  have := congrArg (fun q ↦ FormalRV.Core.Symbolic.Poly.eval ctx.scope ctx.aenv q) h'
+  simp only [FormalRV.Core.Symbolic.norm_eval] at this
   exact this
 
 theorem sameR_cell {r s : CSite} (h : sameR r s = true) (ctx : VContext) :

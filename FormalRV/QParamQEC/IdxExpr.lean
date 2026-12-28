@@ -5,7 +5,7 @@ import FormalRV.Core.Symbolic.EvalSimpCore
 # The `.qec` index expression `IdxExpr`
 
 This module defines `IdxExpr`, the index algebra of the `.qec` language, as an `abbrev` of
-`FormalRV.Symbolic.NExpr`, with the constructor names this layer uses (`arr` for a table read, an
+`FormalRV.Core.Symbolic.NExpr`, with the constructor names this layer uses (`arr` for a table read, an
 alias of `idx`) and its evaluator equations (`eval_lit`, `eval_add`, `eval_arr`, ...) and printer
 (`fmt`, `pretty`) re-exported. The namespace stays `FormalRV.QEC.Parametric`, so every existing
 `(lo hi : IdxExpr)` in `QEC/`, `System/` and `Audit/` keeps resolving.
@@ -36,7 +36,7 @@ printability requirement: `sd3[j+1]` is checkable by a human, `sd3[#0+1]` is not
 /-- The `.qec` index expression: the one carrier.  Constructors: `lit var add sub mul pow arr
 (= idx) div mod tableMax ifLt recBand`; `Nat` semantics throughout (`x / 0 = 0`, `x % 0 = x`,
 truncated subtraction, an unbound name or table reads `0`). -/
-abbrev IdxExpr : Type := FormalRV.Symbolic.NExpr
+abbrev IdxExpr : Type := FormalRV.Core.Symbolic.NExpr
 
 namespace IdxExpr
 
@@ -45,38 +45,38 @@ namespace IdxExpr
 through a restricted `open … (IdxExpr)`).  The binders are typed `IdxExpr`, not `NExpr`: field
 notation on a receiver typed `IdxExpr` (`recE.add x`) accepts a function only if one of its
 parameters is typed literally like the receiver. -/
-@[match_pattern] abbrev var (s : String) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.var s
-@[match_pattern] abbrev lit (n : Nat) : FormalRV.Symbolic.NExpr := FormalRV.Symbolic.NExpr.lit n
-@[match_pattern] abbrev add (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.add a b
-@[match_pattern] abbrev sub (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.sub a b
-@[match_pattern] abbrev mul (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.mul a b
-@[match_pattern] abbrev div (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.div a b
-@[match_pattern] abbrev pow (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.pow a b
-@[match_pattern] abbrev mod (a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.mod a b
-@[match_pattern] abbrev idx (name : String) (i : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.idx name i
-@[match_pattern] abbrev ifLt (x y a b : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.ifLt x y a b
-@[match_pattern] abbrev tableMax (name : String) (bound : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.tableMax name bound
-@[match_pattern] abbrev recBand (lo hi stride : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.recBand lo hi stride
+@[match_pattern] abbrev var (s : String) : Core.Symbolic.NExpr := FormalRV.Core.Symbolic.NExpr.var s
+@[match_pattern] abbrev lit (n : Nat) : Core.Symbolic.NExpr := FormalRV.Core.Symbolic.NExpr.lit n
+@[match_pattern] abbrev add (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.add a b
+@[match_pattern] abbrev sub (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.sub a b
+@[match_pattern] abbrev mul (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.mul a b
+@[match_pattern] abbrev div (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.div a b
+@[match_pattern] abbrev pow (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.pow a b
+@[match_pattern] abbrev mod (a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.mod a b
+@[match_pattern] abbrev idx (name : String) (i : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev ifLt (x y a b : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.ifLt x y a b
+@[match_pattern] abbrev tableMax (name : String) (bound : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.tableMax name bound
+@[match_pattern] abbrev recBand (lo hi stride : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.recBand lo hi stride
 /-- the `.qec` layer's spelling of the table read -/
-@[match_pattern] abbrev arr (name : String) (i : IdxExpr) : FormalRV.Symbolic.NExpr :=
-  FormalRV.Symbolic.NExpr.idx name i
+@[match_pattern] abbrev arr (name : String) (i : IdxExpr) : FormalRV.Core.Symbolic.NExpr :=
+  FormalRV.Core.Symbolic.NExpr.idx name i
 
--- Reference finite table maximum (`FormalRV.Symbolic.tableMaximum`); no monotonicity of the
+-- Reference finite table maximum (`FormalRV.Core.Symbolic.tableMaximum`); no monotonicity of the
 -- supplied table is assumed.
-export FormalRV.Symbolic (tableMaximum)
+export FormalRV.Core.Symbolic (tableMaximum)
 
 /-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  The one evaluator,
-`FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is defaulted, so every
+`FormalRV.Core.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is defaulted, so every
 existing call site compiles unchanged; `simp [nexpr_eval, …]` (the equations below) gives
 every proof the shapes it was written against.  A token, not a declaration, for the reason
 `GateLang.lean` gives: every spelling elaborates to the one constant.
@@ -84,7 +84,7 @@ An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent 
 reason `witness` must declare every table a file mentions; the parser is what refuses the gap, not
 this function. -/
 syntax "IdxExpr.eval" (ppSpace colGt term:max)+ : term
-macro_rules | `(IdxExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
+macro_rules | `(IdxExpr.eval $args*) => `(FormalRV.Core.Symbolic.NExpr.eval $args*)
 
 /-! ### The evaluator's equations, in this layer's spelling and in the shapes its proofs use
 
@@ -92,51 +92,51 @@ macro_rules | `(IdxExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
 equations the former definition generated, spelled in `IdxExpr.eval` on both sides and, for the
 table reads, in the `getD (fun _ => 0)` shape the former arms had.  Every `simp … [IdxExpr.eval,
 …]` of the tree names these instead. -/
-theorem eval_lit (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (n : Nat) :
+theorem eval_lit (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (n : Nat) :
     IdxExpr.eval env aenv (.lit n) = n := rfl
-theorem eval_var (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (s : String) :
+theorem eval_var (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (s : String) :
     IdxExpr.eval env aenv (.var s) = env s := rfl
-theorem eval_add (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_add (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.add a b) = IdxExpr.eval env aenv a + IdxExpr.eval env aenv b := rfl
-theorem eval_sub (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_sub (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.sub a b) = IdxExpr.eval env aenv a - IdxExpr.eval env aenv b := rfl
-theorem eval_mul (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_mul (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.mul a b) = IdxExpr.eval env aenv a * IdxExpr.eval env aenv b := rfl
-theorem eval_pow (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_pow (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.pow a b) = IdxExpr.eval env aenv a ^ IdxExpr.eval env aenv b := rfl
-theorem eval_div (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_div (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.div a b) = IdxExpr.eval env aenv a / IdxExpr.eval env aenv b := rfl
-theorem eval_mod (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (a b : IdxExpr) :
+theorem eval_mod (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (a b : IdxExpr) :
     IdxExpr.eval env aenv (.mod a b) = IdxExpr.eval env aenv a % IdxExpr.eval env aenv b := rfl
-theorem eval_arr (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String)
+theorem eval_arr (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (nm : String)
     (i : IdxExpr) : IdxExpr.eval env aenv (.arr nm i)
       = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0))
       (IdxExpr.eval env aenv i) := by
-  show FormalRV.Symbolic.NExpr.eval env aenv (.idx nm i) = _
-  rw [FormalRV.Symbolic.NExpr.eval_idx]
-  unfold FormalRV.Symbolic.tableOf
+  show FormalRV.Core.Symbolic.NExpr.eval env aenv (.idx nm i) = _
+  rw [FormalRV.Core.Symbolic.NExpr.eval_idx]
+  unfold FormalRV.Core.Symbolic.tableOf
   cases aenv.find? (fun p => p.1 == nm) <;> rfl
-theorem eval_idx (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String)
+theorem eval_idx (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (nm : String)
     (i : IdxExpr) : IdxExpr.eval env aenv (.idx nm i)
       = (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0))
       (IdxExpr.eval env aenv i) :=
   eval_arr env aenv nm i
-theorem eval_tableMax (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (nm : String)
+theorem eval_tableMax (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (nm : String)
     (bound : IdxExpr) :
     IdxExpr.eval env aenv (.tableMax nm bound)
       = tableMaximum (((aenv.find? (fun p => p.1 == nm)).map Prod.snd).getD (fun _ => 0))
           (IdxExpr.eval env aenv bound) := by
-  show FormalRV.Symbolic.NExpr.eval env aenv (.tableMax nm bound) = _
-  simp only [FormalRV.Symbolic.NExpr.eval]
-  unfold FormalRV.Symbolic.tableOf
+  show FormalRV.Core.Symbolic.NExpr.eval env aenv (.tableMax nm bound) = _
+  simp only [FormalRV.Core.Symbolic.NExpr.eval]
+  unfold FormalRV.Core.Symbolic.tableOf
   cases aenv.find? (fun p => p.1 == nm) <;> rfl
-theorem eval_ifLt (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (x y a b : IdxExpr) :
+theorem eval_ifLt (env : String → Nat) (aenv : FormalRV.Core.Symbolic.ArrEnv) (x y a b : IdxExpr) :
     IdxExpr.eval env aenv (.ifLt x y a b)
       = if IdxExpr.eval env aenv x < IdxExpr.eval env aenv y then IdxExpr.eval env aenv
       a else IdxExpr.eval env aenv b := rfl
-theorem eval_recBand (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (lo hi st : IdxExpr) :
+theorem eval_recBand (env : String → Nat) (aenv : Core.Symbolic.ArrEnv) (lo hi st : IdxExpr) :
     IdxExpr.eval env aenv (.recBand lo hi st)
-      = FormalRV.Symbolic.decodeRecBand (FormalRV.Symbolic.recRegsOf aenv)
+      = FormalRV.Core.Symbolic.decodeRecBand (FormalRV.Core.Symbolic.recRegsOf aenv)
       (IdxExpr.eval env aenv lo) (IdxExpr.eval env aenv hi) (IdxExpr.eval env aenv st) := rfl
 
 /-- Parenthesise when the context binds tighter than the operator. -/

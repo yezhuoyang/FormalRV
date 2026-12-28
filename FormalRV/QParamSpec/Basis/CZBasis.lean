@@ -16,12 +16,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCZ
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisAsc
-open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
+open FormalRV.Core.BaseCom (c_eval c_eval_embedU)
 
 /-- the five-gate term `Circ.CZ` lowers to, at `k = 0` (so `lam = -π`). -/
 noncomputable def czUCom (dim a b : Nat) : BaseUCom dim :=
@@ -77,10 +76,10 @@ theorem f_to_vec_cz (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hne : a ≠ b
   --   matrices still to its left, so the next lemma sees a bare `M * f_to_vec _`.
   rw [hE, f_to_vec_Rz_uc_eval dim a ha _ f]
   simp only [Matrix.mul_smul]
-  rw [FormalRV.Framework.f_to_vec_CNOT_proved dim a b f ha hb hne,
+  rw [FormalRV.Core.f_to_vec_CNOT_proved dim a b f ha hb hne,
     f_to_vec_Rz_uc_eval dim b hb _ _]
   simp only [Matrix.mul_smul]
-  rw [FormalRV.Framework.f_to_vec_CNOT_proved dim a b _ ha hb hne, hupd,
+  rw [FormalRV.Core.f_to_vec_CNOT_proved dim a b _ ha hb hne, hupd,
     f_to_vec_Rz_uc_eval dim b hb _ f]
   simp only [smul_smul]
   rw [exp_neg_half_pi, exp_half_pi, update_eq]

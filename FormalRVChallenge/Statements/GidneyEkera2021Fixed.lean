@@ -15,10 +15,10 @@ namespace FormalRV.Headline.GidneyEkera2021Fixed
 section
 
 open FormalRV.Audit.GidneyEkera2021Fixed.Compilation FormalRV.Audit.GidneyEkera2021Fixed FormalRV.Audit
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -64,7 +64,7 @@ theorem success_at_point
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (v "dim") (pool ma mb (mb + r)) ρ) :
     (9423 : ℝ) / 10 ^ 4 ≤
       (eventProb fxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
-        FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec).re := sorry
+        FormalRV.Audit.SharedGadgets.HoareReadoutEvent.eventRec).re := sorry
 
 end
 

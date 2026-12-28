@@ -41,14 +41,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Descent.Passes (GAt)
 open FormalRV.QParamSpec.Hoare (ComAvoids ChanPar)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 
 /-! ## The layout -/
 
@@ -120,7 +120,7 @@ def IqEnv (env : VarEnv) (v : String → Nat) : Prop :=
 theorem IqEnv.cons {env : VarEnv} {v : String → Nat} (he : IqEnv env v) (x : String) (n : Nat)
     (hx : x = "m" ∨ x = "i" ∨ x = "d") : IqEnv ((x, n) :: env) v := by
   intro s h1 h2 h3 h4
-  rw [FormalRV.Symbolic.ScalarEnv.get_cons, ite_eq_right]
+  rw [FormalRV.Core.Symbolic.ScalarEnv.get_cons, ite_eq_right]
   · exact he s h1 h2 h3 h4
   · rcases hx with rfl | rfl | rfl
     · exact Ne.symm h2

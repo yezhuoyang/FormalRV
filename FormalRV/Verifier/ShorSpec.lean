@@ -37,11 +37,11 @@ def LogicalShorSucceeds (a r N m bits : Nat)
     `True` placeholder; it forces a genuine physical implementation. -/
 def OracleRealizedOnCode (code : CSSCode) {k : Nat} (_L : LogicalBasis code k)
     {dim : Nat} (u : Nat → BaseUCom dim) : Prop :=
-  ∀ i, ∃ (physical : FormalRV.Framework.Gate)
+  ∀ i, ∃ (physical : FormalRV.Core.Gate)
          (enc : Matrix (Fin (2 ^ code.n)) (Fin (2 ^ dim)) ℂ),
     enc.conjTranspose * enc = (1 : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ) ∧
-    FormalRV.Framework.uc_eval (FormalRV.Arithmetic.Gate.toUCom code.n physical) * enc
-      = enc * FormalRV.Framework.uc_eval (u i)
+    FormalRV.Core.uc_eval (FormalRV.Arithmetic.Gate.toUCom code.n physical) * enc
+      = enc * FormalRV.Core.uc_eval (u i)
 
 /-- **The verifier obligation.**  A complete, correct Shor implementation on the user's LP code
     `code` with logical operators `L`, factoring `N`.  The implementer must provide a term of this

@@ -38,7 +38,7 @@ written, which is the object being priced.
 
 namespace FormalRV.Shor.Program.Layering
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1. Extracting the operation supports.
 
@@ -283,7 +283,7 @@ audits would inherit. -/
 private def rep (name : String) (ok : Bool) : Bool :=
   if ok then true else dbg_trace s!"  ****FAIL**** {name}"; false
 
-open GExpr Circ
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-- A chain of `n` Toffolis all writing the same target: fully serial, depth `n`, every width 1. -/
 private def serialChain (n : Nat) : Circ :=

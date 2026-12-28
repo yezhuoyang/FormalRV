@@ -17,10 +17,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.QclaTreeWords
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisCarryTree
-open FormalRV.Audit.CainXu2026.SemanticProof (pBase boolN boolN_mul bitN_eq_boolN bitWord_eq_foldl
-  pBase_step pBase_mono)
+open FormalRV.Audit.CainXu2026.SemanticProof (pBase pBase_step pBase_mono)
+open FormalRV.Audit.SharedGadgets.SemanticProof (boolN boolN_mul bitN_eq_boolN bitWord_eq_foldl)
 
 /-! ## §1 Lean mirrors of the source words -/
 
@@ -70,7 +70,8 @@ abbrev pTreeWordBody : SExpr :=
 
 /-- the four defines the propagate word reads, as a definition environment must declare them -/
 structure PTreeDefs (de : DefEnv) : Prop where
-  bit : de.find? (fun p => p.1 == "bit") = some ("bit", { params := ["e", "k"], body := bitBody })
+  bit : de.find? (fun p => p.1 == "bit") = some ("bit", { params := ["e", "k"], body :=
+    SharedGadgets.QclaTreeWords.bitBody })
   pAnd : de.find? (fun p => p.1 == "pAnd")
     = some ("pAnd", { params := ["m", "p", "a"], body := pAndBody })
   pTreeBit : de.find? (fun p => p.1 == "pTreeBit")

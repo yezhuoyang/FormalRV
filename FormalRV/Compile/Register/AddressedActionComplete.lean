@@ -15,7 +15,7 @@ premise.
 
 namespace FormalRV.Compile.AddressedActionComplete
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.QParamQEC.Syntax (CodeBlock)
 open TranslationValidation CodeInterpretation AddressedPauliMatrix SignedPauliMatrix
 

@@ -33,9 +33,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.ProgramAdapters.CircPairRail
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircMzFragment
 open Matrix
@@ -291,10 +291,10 @@ coefficient of a pair can be `0`. -/
 `0`. This is the case for `|f⟩⟨g|` when the labels disagree on the measured wire, because then both
 projections vanish. -/
 theorem meas_pair_vanishes (dim : Nat) (n : Nat) (t e : BaseCom dim) (ρ : DensityMat dim)
-    (h1 : c_eval t (FormalRV.Framework.BaseUCom.proj n dim true * ρ *
-      (FormalRV.Framework.BaseUCom.proj n dim true).conjTranspose) = 0)
-    (h0 : c_eval e (FormalRV.Framework.BaseUCom.proj n dim false * ρ *
-      (FormalRV.Framework.BaseUCom.proj n dim false).conjTranspose) = 0) :
+    (h1 : c_eval t (FormalRV.Core.BaseUCom.proj n dim true * ρ *
+      (FormalRV.Core.BaseUCom.proj n dim true).conjTranspose) = 0)
+    (h0 : c_eval e (FormalRV.Core.BaseUCom.proj n dim false * ρ *
+      (FormalRV.Core.BaseUCom.proj n dim false).conjTranspose) = 0) :
     c_eval (Com.meas n t e) ρ = 0 := by
   rw [c_eval_meas, h1, h0, add_zero]
 
@@ -308,14 +308,14 @@ labels agree on the guard wire, and is zero when they do not. -/
     `P_b |f⟩⟨g| P_bᴴ = [f n = b]·[g n = b] · |f⟩⟨g|` — so the result vanishes when the two labels
     disagree on the measured wire. -/
 theorem proj_outerOf (dim n : Nat) (h : n < dim) (b : Bool) (f g : Nat → Bool) :
-    FormalRV.Framework.BaseUCom.proj n dim b * outerOf dim f g
-        * (FormalRV.Framework.BaseUCom.proj n dim b).conjTranspose
+    FormalRV.Core.BaseUCom.proj n dim b * outerOf dim f g
+        * (FormalRV.Core.BaseUCom.proj n dim b).conjTranspose
       = ((if f n = b then (1 : ℂ) else 0) * star (if g n = b then (1 : ℂ) else 0))
           • outerOf dim f g := by
-  have hsplit : FormalRV.Framework.BaseUCom.proj n dim b * outerOf dim f g
-        * (FormalRV.Framework.BaseUCom.proj n dim b).conjTranspose
-      = (FormalRV.Framework.BaseUCom.proj n dim b * f_to_vec dim f)
-        * (FormalRV.Framework.BaseUCom.proj n dim b * f_to_vec dim g)ᴴ := by
+  have hsplit : FormalRV.Core.BaseUCom.proj n dim b * outerOf dim f g
+        * (FormalRV.Core.BaseUCom.proj n dim b).conjTranspose
+      = (FormalRV.Core.BaseUCom.proj n dim b * f_to_vec dim f)
+        * (FormalRV.Core.BaseUCom.proj n dim b * f_to_vec dim g)ᴴ := by
     rw [Matrix.conjTranspose_mul]
     simp only [outerOf, Matrix.mul_assoc]
   rw [hsplit, f_to_vec_proj dim n h b f, f_to_vec_proj dim n h b g,
@@ -390,20 +390,20 @@ theorem measure_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
     c_eval (Com.meas n Com.cskip Com.cskip : BaseCom dim) (outerOf dim f g)
       = (if f n = g n then (1 : ℂ) else 0) • outerOf dim f g := by
   rw [c_eval_meas]
-  show (FormalRV.Framework.BaseUCom.proj n dim true * outerOf dim f g *
-          (FormalRV.Framework.BaseUCom.proj n dim true).conjTranspose)
-      + (FormalRV.Framework.BaseUCom.proj n dim false * outerOf dim f g *
-          (FormalRV.Framework.BaseUCom.proj n dim false).conjTranspose) = _
+  show (FormalRV.Core.BaseUCom.proj n dim true * outerOf dim f g *
+          (FormalRV.Core.BaseUCom.proj n dim true).conjTranspose)
+      + (FormalRV.Core.BaseUCom.proj n dim false * outerOf dim f g *
+          (FormalRV.Core.BaseUCom.proj n dim false).conjTranspose) = _
   rw [proj_outerOf dim n hn true f g, proj_outerOf dim n hn false f g]
   cases hf : f n <;> cases hg : g n <;> simp
 
 /-- The `X` gate's pair action, in the shape `cif_pair_channel` consumes. -/
 theorem embedU_X_pair (dim n : Nat) (hn : n < dim) (f g : Nat → Bool) :
-    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.X n) : BaseCom dim) (outerOf dim f g)
+    c_eval (Com.embedU (FormalRV.Core.BaseUCom.X n) : BaseCom dim) (outerOf dim f g)
       = (1 : ℂ) • outerOf dim (update f n (!f n)) (update g n (!g n)) := by
   rw [one_smul]
-  show uc_eval (FormalRV.Framework.BaseUCom.X n : BaseUCom dim) * outerOf dim f g *
-      (uc_eval (FormalRV.Framework.BaseUCom.X n : BaseUCom dim)).conjTranspose = _
+  show uc_eval (FormalRV.Core.BaseUCom.X n : BaseUCom dim) * outerOf dim f g *
+      (uc_eval (FormalRV.Core.BaseUCom.X n : BaseUCom dim)).conjTranspose = _
   exact conj_outerOf_of_basisAction dim _ _
     (fun h => f_to_vec_X_uc_eval dim n hn h) f g
 
@@ -435,10 +435,10 @@ theorem conj_outerOf_of_scaledBasisAction (dim : Nat) (M : Square dim)
 
 /-- **The pair action of `Rz`**, in the form `cif_pair_channel` uses (`π = id`). -/
 theorem embedU_Rz_pair (dim n : Nat) (hn : n < dim) (θ : ℝ) (f g : Nat → Bool) :
-    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.Rz θ n) : BaseCom dim) (outerOf dim f g)
+    c_eval (Com.embedU (FormalRV.Core.BaseUCom.Rz θ n) : BaseCom dim) (outerOf dim f g)
       = (rzPhase θ (f n) * star (rzPhase θ (g n))) • outerOf dim f g := by
-  show uc_eval (FormalRV.Framework.BaseUCom.Rz θ n : BaseUCom dim) * outerOf dim f g *
-      (uc_eval (FormalRV.Framework.BaseUCom.Rz θ n : BaseUCom dim)).conjTranspose = _
+  show uc_eval (FormalRV.Core.BaseUCom.Rz θ n : BaseUCom dim) * outerOf dim f g *
+      (uc_eval (FormalRV.Core.BaseUCom.Rz θ n : BaseUCom dim)).conjTranspose = _
   exact conj_outerOf_of_scaledBasisAction dim _ (fun h => rzPhase θ (h n))
     (fun h => f_to_vec_Rz_uc_eval dim n hn θ h) f g
 
@@ -469,11 +469,11 @@ noncomputable def ventCellKappa (mw tw : Nat) (f g : Nat → Bool) : ℂ :=
     the coefficient `ventCellKappa`, leaving both labels unchanged. -/
 theorem ventCell_pair (dim mw tw : Nat) (hm : mw < dim) (ht : tw < dim) (f g : Nat → Bool) :
     c_eval (Com.meas mw
-              (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim) Com.cskip)
+              (Com.embedU (FormalRV.Core.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim) Com.cskip)
             (outerOf dim f g)
       = ventCellKappa mw tw f g • outerOf dim f g := by
   have hbody : ∀ f' g' : Nat → Bool,
-      c_eval (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim)
+      c_eval (Com.embedU (FormalRV.Core.BaseUCom.Rz (-Real.pi) tw) : BaseCom dim)
         (outerOf dim f' g')
         = (rzPhase (-Real.pi) (f' tw) * star (rzPhase (-Real.pi) (g' tw)))
           • outerOf dim (id f') (id g') :=
@@ -507,7 +507,7 @@ theorem ventCellKappa_trivial_off (mw tw : Nat) (f g : Nat → Bool)
 
 /-- The `BaseCom` one `ventCorrectAt` cell lowers to: guard wire `p.1`, `Z` target `p.2`. -/
 noncomputable def ventCellCom (dim : Nat) (p : Nat × Nat) : BaseCom dim :=
-  Com.meas p.1 (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) p.2)) Com.cskip
+  Com.meas p.1 (Com.embedU (FormalRV.Core.BaseUCom.Rz (-Real.pi) p.2)) Com.cskip
 
 /-- The accumulate-shaped chain `toBaseCom` builds for a `Circ.forRange`
     (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`: `foldl` of `Com.useq` from
@@ -608,8 +608,8 @@ theorem ventCellCirc_toBaseCom (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (off :
         | some b' => some (Com.meas (mE.eval env aenv) b' Com.cskip)
         | none => none) = _
   have hz : (Circ.Z tE).toBaseCom aenv dim env off
-      = some (Com.embedU (FormalRV.Framework.BaseUCom.Rz (-Real.pi) (off + tE.eval env aenv))) := by
-    show some (Com.embedU (FormalRV.Framework.BaseUCom.Rz
+      = some (Com.embedU (FormalRV.Core.BaseUCom.Rz (-Real.pi) (off + tE.eval env aenv))) := by
+    show some (Com.embedU (FormalRV.Core.BaseUCom.Rz
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit 0).eval env aenv))) (off + tE.eval env aenv))) = _
     norm_num [nexpr_eval]
   rw [hz]
@@ -681,9 +681,9 @@ theorem resetCell_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
         (outerOf dim f g)
       = (if f j = g j then (1 : ℂ) else 0)
         • outerOf dim (update f j false) (update g j false) := by
-  show c_eval (Com.meas j (Com.embedU (FormalRV.Framework.BaseUCom.X j)) Com.cskip : BaseCom dim)
+  show c_eval (Com.meas j (Com.embedU (FormalRV.Core.BaseUCom.X j)) Com.cskip : BaseCom dim)
       (outerOf dim f g) = _
-  rw [cif_pair_channel dim j hj (Com.embedU (FormalRV.Framework.BaseUCom.X j))
+  rw [cif_pair_channel dim j hj (Com.embedU (FormalRV.Core.BaseUCom.X j))
       (fun h => update h j (!h j)) (fun _ _ => 1)
       (fun a b => embedU_X_pair dim j hj a b) f g]
   cases hf : f j
@@ -744,7 +744,7 @@ theorem outer_of_two_term {N : Nat} (a b c d : ℂ)
 /-- `H`'s action on an outer product: the four-term expansion, with the `√2/2` factors already
     multiplied out to `½`. -/
 theorem embedU_H_outer (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
-    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.H j) : BaseCom dim) (outerOf dim f g)
+    c_eval (Com.embedU (FormalRV.Core.BaseUCom.H j) : BaseCom dim) (outerOf dim f g)
       = ((1 : ℂ) / 2) • outerOf dim (update f j false) (update g j false)
         + ((if g j then (-1 : ℂ) else 1) * (1 / 2))
             • outerOf dim (update f j false) (update g j true)
@@ -752,12 +752,12 @@ theorem embedU_H_outer (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
             • outerOf dim (update f j true) (update g j false)
           + ((if f j then (-1 : ℂ) else 1) * (if g j then (-1 : ℂ) else 1) * (1 / 2))
             • outerOf dim (update f j true) (update g j true)) := by
-  have hsplit : c_eval (Com.embedU (FormalRV.Framework.BaseUCom.H j) : BaseCom dim)
+  have hsplit : c_eval (Com.embedU (FormalRV.Core.BaseUCom.H j) : BaseCom dim)
         (outerOf dim f g)
-      = (uc_eval (FormalRV.Framework.BaseUCom.H j : BaseUCom dim) * f_to_vec dim f)
-        * (uc_eval (FormalRV.Framework.BaseUCom.H j : BaseUCom dim) * f_to_vec dim g)ᴴ := by
-    show uc_eval (FormalRV.Framework.BaseUCom.H j : BaseUCom dim) * outerOf dim f g *
-      (uc_eval (FormalRV.Framework.BaseUCom.H j : BaseUCom dim)).conjTranspose = _
+      = (uc_eval (FormalRV.Core.BaseUCom.H j : BaseUCom dim) * f_to_vec dim f)
+        * (uc_eval (FormalRV.Core.BaseUCom.H j : BaseUCom dim) * f_to_vec dim g)ᴴ := by
+    show uc_eval (FormalRV.Core.BaseUCom.H j : BaseUCom dim) * outerOf dim f g *
+      (uc_eval (FormalRV.Core.BaseUCom.H j : BaseUCom dim)).conjTranspose = _
     rw [Matrix.conjTranspose_mul]
     simp only [outerOf, Matrix.mul_assoc]
   have hs : (Real.sqrt 2 / 2 : ℂ) * star (Real.sqrt 2 / 2 : ℂ) = 1 / 2 :=
@@ -793,7 +793,7 @@ theorem mxChanX_pair (dim j : Nat) (hj : j < dim) (f g : Nat → Bool) :
       = (if f j = g j then (1 : ℂ) else 0)
         • outerOf dim (update f j false) (update g j false) := by
   show c_eval (FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.mzChan dim j)
-        (c_eval (Com.embedU (FormalRV.Framework.BaseUCom.H j) : BaseCom dim)
+        (c_eval (Com.embedU (FormalRV.Core.BaseUCom.H j) : BaseCom dim)
           (outerOf dim f g)) = _
   rw [embedU_H_outer dim j hj f g]
   rw [c_eval_add, c_eval_add, c_eval_add, c_eval_smul, c_eval_smul, c_eval_smul, c_eval_smul,
@@ -893,7 +893,7 @@ theorem embedU_H_then_pair (dim j : Nat) (hj : j < dim) (S : BaseCom dim)
     (κ : (Nat → Bool) → (Nat → Bool) → ℂ) (π : (Nat → Bool) → (Nat → Bool))
     (hS : ∀ f g, c_eval S (outerOf dim f g) = κ f g • outerOf dim (π f) (π g))
     (f g : Nat → Bool) :
-    c_eval (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.H j)) S) (outerOf dim f g)
+    c_eval (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.H j)) S) (outerOf dim f g)
       = ((1 / 2 : ℂ) * κ (update f j false) (update g j false))
           • outerOf dim (π (update f j false)) (π (update g j false))
         + ((if g j then (-1 : ℂ) else 1) * (1 / 2) *
@@ -905,7 +905,7 @@ theorem embedU_H_then_pair (dim j : Nat) (hj : j < dim) (S : BaseCom dim)
           + ((if f j then (-1 : ℂ) else 1) * (if g j then (-1 : ℂ) else 1) * (1 / 2) *
               κ (update f j true) (update g j true))
             • outerOf dim (π (update f j true)) (π (update g j true))) := by
-  show c_eval S (c_eval (Com.embedU (FormalRV.Framework.BaseUCom.H j) : BaseCom dim)
+  show c_eval S (c_eval (Com.embedU (FormalRV.Core.BaseUCom.H j) : BaseCom dim)
       (outerOf dim f g)) = _
   rw [embedU_H_outer dim j hj f g, c_eval_add, c_eval_add, c_eval_add,
     c_eval_smul, c_eval_smul, c_eval_smul, c_eval_smul, hS, hS, hS, hS,
@@ -931,11 +931,11 @@ theorem mxRzCell_fixup_is_guarded_by_its_own_reset
     (q : GExpr) (P : Circ) (Pc : BaseCom dim)
     (hPc : P.toBaseCom aenv dim env off = some Pc) :
     (mxRzCell q P).toBaseCom aenv dim env off
-      = some (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.H (off + q.eval env aenv)))
+      = some (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.H (off + q.eval env aenv)))
           (Com.useq (Com.meas (off + q.eval env aenv)
-                      (Com.embedU (FormalRV.Framework.BaseUCom.X (q.eval env aenv))) Com.cskip)
+                      (Com.embedU (FormalRV.Core.BaseUCom.X (q.eval env aenv))) Com.cskip)
             (Com.meas (q.eval env aenv)
-              (Com.useq Pc (Com.embedU (FormalRV.Framework.BaseUCom.X (off + q.eval env aenv))))
+              (Com.useq Pc (Com.embedU (FormalRV.Core.BaseUCom.X (off + q.eval env aenv))))
               Com.cskip))) := by
   simp only [mxRzCell, Circ.toBaseCom, hPc]
 

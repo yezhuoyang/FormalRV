@@ -18,8 +18,8 @@ verified Shor multiplier uses the Cuccaro/SQIR family `ModularAdder.Cuccaro`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Boolean-level specifications -/
 

@@ -24,22 +24,23 @@ The parsed program is the two runway preparations followed by the unchanged stat
 text for text. The `ensures` clears the exponent band, the address zones and the lookup-output
 area. The outcome reads only unchanged defines. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 
-def topSt0R : Circ := Circ.call "gePrepareRunways" topA0R topId
-def topSt1R : Circ := Circ.call "gePrepareRunways" topA1R topId
+def topSt0R : Circ := Circ.call "gePrepareRunways" SharedGadgets.Runway.topA0R topId
+def topSt1R : Circ := Circ.call "gePrepareRunways" SharedGadgets.Runway.topA1R topId
 
 /-- the parsed program is these eight statements, text for text -/
 theorem rwProg_split :
@@ -139,7 +140,7 @@ theorem rw_event_eq (F dim : Nat) (c : Ctx) (ρ : DensityMat dim) :
       eventProb ResourceProof.geDefs F c dim ρ HoareReadoutEvent.eventNE :=
   by rw [newDefs_eq_geDefs]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rwProg_split
-#verify_clean GERunway.rw_ensures_iff_cells
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rwProg_split
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_ensures_iff_cells

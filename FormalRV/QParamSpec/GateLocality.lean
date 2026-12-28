@@ -22,18 +22,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CallFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self outerOf_self_ne_zero
   conj_outerOf_of_basisAction)
 open Matrix
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
+open FormalRV.Core.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 
 /-! ## §1  `gIn` — every wire of a gate satisfies a predicate
 

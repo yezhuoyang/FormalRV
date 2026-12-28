@@ -14,16 +14,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductFamilyChannels
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.Basis (mix)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily
-open GidneyEkera2021.HoarePowerProductCoh (command whole_superposition)
-open GidneyEkera2021.SemanticProof (relAct_clears_pp_at_every_k relAct_off)
-open PPRelease (ppReleaseCom lamCZ wsum relW)
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (command whole_superposition)
+open FormalRV.Audit.SharedGadgets.SemanticProof (relAct_clears_pp_at_every_k relAct_off)
+open FormalRV.Audit.SharedGadgets.PPRelease (ppReleaseCom lamCZ wsum relW)
 
 theorem member_basis (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String)
@@ -75,7 +75,7 @@ theorem label_above (v : String → Nat) (computed : Bool) (p : Index)
 
 theorem release_label (v : String → Nat) (p : Index)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase") :
-    LookupPP.relAct (v "k") (v "addrBase") (v "ppBase") (label v true p) =
+    SharedGadgets.LookupPP.relAct (v "k") (v "addrBase") (v "ppBase") (label v true p) =
       label v false p := by
   funext q
   by_cases hp : ∃ j < 2 ^ v "k", q = v "ppBase" + j
@@ -100,8 +100,8 @@ theorem release_family (v : String → Nat)
       (superOf (v "dim") (indices v "cb") α (label v true)) =
       (1 / 2 : ℂ) ^ (records v).length • mix (v "dim") (records v)
         (superOf (v "dim") (indices v "cb") α (label v false)) := by
-  have hwidth := PPRelease.wsum_relW_full (v "k")
-  have hh := GidneyEkera2021.HoarePPReleaseCoh.release_superposition
+  have hwidth := SharedGadgets.PPRelease.wsum_relW_full (v "k")
+  have hh := SharedGadgets.HoarePPReleaseCoh.release_superposition
     (v "dim") (v "k") (v "addrBase") (v "ppBase") (v "cb") hsep hcb (by omega)
     (indices v "cb") α (label v true) Prod.snd
     (fun p _ ↦ label_address v true p hsep)

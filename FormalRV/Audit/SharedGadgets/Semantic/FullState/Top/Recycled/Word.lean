@@ -16,11 +16,12 @@ and moves their registers by its `rmPN`/`rmWN` (`zhWord_mult`).
 set_option autoImplicit false
 set_option maxHeartbeats 1000000
 
-namespace FormalRV.Audit.Zhou2025.Driver
+namespace FormalRV.Audit.SharedGadgets.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open GEWordContract (setRegN getRegN testBit_setRegN Cells)
-open GERunway (rmPN rmWN rmQN mrClrN mrPreN rm_bounds)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.Audit.Shared.WordContract (setRegN getRegN testBit_setRegN Cells)
+open FormalRV.Audit.Shared.Runway (rmPN rmWN rm_bounds)
+open FormalRV.Audit.SharedGadgets.Runway (rmQN mrClrN mrPreN)
 open FormalRV.Audit.Shared.Semiclassical (qpeWord qpeWord_bit QPELayout)
 
 /-- Zhou's word: the two registers, the window wires `a`, the control and the records `r`. -/
@@ -109,4 +110,4 @@ end Words
 #verify_clean zhWord_mult
 #verify_clean zhWord_cells
 
-end FormalRV.Audit.Zhou2025.Driver
+end FormalRV.Audit.SharedGadgets.Driver

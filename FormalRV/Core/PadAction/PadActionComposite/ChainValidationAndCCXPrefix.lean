@@ -9,7 +9,7 @@ and then computes the action of growing prefixes of the Toffoli decomposition on
 through `f_to_vec_CCX_prefix_10`. `CCXPrefixContinued` extends the chain to fourteen gates.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -398,4 +398,4 @@ theorem f_to_vec_CCX_prefix_10 (dim a b c : Nat)
   congrm ?_ • _ + ?_ • _ <;> ring
 
 
-end FormalRV.Framework
+end FormalRV.Core

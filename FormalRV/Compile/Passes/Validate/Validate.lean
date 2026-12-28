@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)
@@ -924,10 +924,10 @@ def totalsB (fam : String) (π : Protocol) (nchecks k : Nat) (gs : PPMGadgetEnv)
               ⟨zeroCursors, [], [], 0, π.mirror⟩ 0 v with
           | none => false
           | some (_, Γ2, _) =>
-              FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (ce Γ2.cur.phys))
-                  (FormalRV.Symbolic.norm (ce anc)) &&
-                FormalRV.Symbolic.Poly.le? (FormalRV.Symbolic.norm (ce Γ2.cur.logical))
-                  (FormalRV.Symbolic.norm (ce blocks))
+              FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (ce Γ2.cur.phys))
+                  (FormalRV.Core.Symbolic.norm (ce anc)) &&
+                FormalRV.Core.Symbolic.Poly.le? (FormalRV.Core.Symbolic.norm (ce Γ2.cur.logical))
+                  (FormalRV.Core.Symbolic.norm (ce blocks))
 
 theorem withinTotals_of_good {env : Env} {Γ : LState} {L : Ledger} (h : Good env Γ L)
     {anc blocks : Nat} (hp : env.physAt Γ.cur.phys ≤ anc)
@@ -967,11 +967,11 @@ theorem ledger_sound_program {fam : String} {π : Protocol} {nchecks k : Nat}
   simp only [totalsB, hc, hv, hd, Bool.and_eq_true] at htot
   set qe := qenv { env := env, aenv := aenv, base := 0 } with hqe
   refine ⟨L, hrun, withinTotals_of_good hgood ?_ ?_⟩
-  · have := FormalRV.Symbolic.le_of_norm_le htot.1 (qe.vars ++ qe.globals) qe.arrays
+  · have := FormalRV.Core.Symbolic.le_of_norm_le htot.1 (qe.vars ++ qe.globals) qe.arrays
     show 0 + qe.eval Γ2.cur.phys ≤ qe.eval anc
     rw [Nat.zero_add, ← eval_ce qe Γ2.cur.phys, ← eval_ce qe anc]
     exact this
-  · have := FormalRV.Symbolic.le_of_norm_le htot.2 (qe.vars ++ qe.globals) qe.arrays
+  · have := FormalRV.Core.Symbolic.le_of_norm_le htot.2 (qe.vars ++ qe.globals) qe.arrays
     show 0 + qe.eval Γ2.cur.logical ≤ qe.eval blocks
     rw [Nat.zero_add, ← eval_ce qe Γ2.cur.logical, ← eval_ce qe blocks]
     exact this

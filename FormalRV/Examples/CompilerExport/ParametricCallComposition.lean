@@ -33,7 +33,7 @@ noncomputable def sourceDerivation (count exponent : Nat) :
         (.var "e") (.lit 5) (.lit 0) (.lit 2) (.lit 0) (.lit 4) (request exponent i) := by
       simp [ExecutionMatch.RotationValid, BandRelocation.Relocated, context,
         ParametricRotationCertificate.context, source, ParametricRotationCall.source,
-        FormalRV.Shor.Program.GateLang.idxVar, request,
+        FormalRV.QParam.GateLang.idxVar, request,
         environment, CheckedExecution.sourceContext, Instrument.Context.index,
         Instrument.Context.called, Instrument.mapAt, ParametricRotationCertificate.code,
         ParametricRotationLoop.target, factorsCommute,
@@ -46,7 +46,7 @@ noncomputable def sourceDerivation (count exponent : Nat) :
         GuardedPreparationCursor.Cursor.matching, GuardedPreparationCursor.Cursor.ports,
         CheckedExecution.addressing, CheckedExecution.sourceContext, environment, context,
         ParametricRotationCertificate.context,
-        FormalRV.Shor.Program.GateLang.idxVar, source, ParametricRotationCall.source,
+        FormalRV.QParam.GateLang.idxVar, source, ParametricRotationCall.source,
         Instrument.Context.site, Instrument.Context.index, Instrument.Context.called,
         Instrument.mapAt,
         nexpr_eval, Except.toOption]

@@ -52,7 +52,7 @@ theorem valid : validateProgram "LogicData" π code.stabs.length code.k source.1
   decide +kernel
 
 /-- The parameter point: two trips of each loop. -/
-def params : FormalRV.Shor.Program.GateLang.VarEnv := [("n", 2)]
+def params : FormalRV.QParam.GateLang.VarEnv := [("n", 2)]
 
 theorem fuel_needed :
     programFuel "LogicData" π code.stabs.length code.k source.1 source.2 params [] = 1 := by

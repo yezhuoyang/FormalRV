@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordMarginalRow
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires)
 open RecordPartition
 

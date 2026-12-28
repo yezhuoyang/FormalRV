@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareRunwayValue
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRunwayAdd
 open FormalRV.Audit.GidneyEkera2021.HoareLookupAddContract
 

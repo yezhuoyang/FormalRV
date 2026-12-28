@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open GEWordContract (setRegN getRegN testBit_setRegN testBit_getRegN setRegN_lt)
+open FormalRV.Audit.Shared.WordContract (setRegN getRegN testBit_setRegN testBit_getRegN setRegN_lt)
 
 /-- The four bands of a recycled-window phase estimation are disjoint. -/
 structure QPELayout (p1 p2 PL xw wE R0 nE : Nat) : Prop where

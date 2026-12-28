@@ -18,16 +18,16 @@ set_option autoImplicit false
 The `cosetPrepFromZero` row prepares the padded coset of `k` in binary; the `geInsertRunways`
 row inserts every runway into each coset branch. The two uniform indices merge into one. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
 
 /-! ### Words -/
 
@@ -38,7 +38,7 @@ def prZ0N (bits cm gSep reg acc add z : Nat) : Nat :=
 /-- branch `t`: coset seed `t mod 2^cm`, runway digits `t / 2^cm` -/
 def prOutN (bits cm gSep N k reg acc add z t : Nat) : Nat :=
   setRegN (prepZeroN (bits + cm) reg acc add z) reg ((bits + gSep - 1) / gSep * (gSep + cm))
-    (rwEncN gSep cm ((bits + gSep - 1) / gSep) (k + t % 2 ^ cm * N) (t / 2 ^ cm))
+    (Shared.Runway.rwEncN gSep cm ((bits + gSep - 1) / gSep) (k + t % 2 ^ cm * N) (t / 2 ^ cm))
 
 structure PrGeom (dim bits cm gSep N Ninv k reg acc add : Nat) : Prop where
   hcm : 0 < cm
@@ -53,4 +53,4 @@ structure PrGeom (dim bits cm gSep N Ninv k reg acc add : Nat) : Prop where
   hac : acc + bits + cm ≤ add
   hfit : add + bits + cm + 1 ≤ dim
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

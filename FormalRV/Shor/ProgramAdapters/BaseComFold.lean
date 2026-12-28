@@ -18,8 +18,8 @@ that mentions only `BaseCom`, `Com.useq` and `c_eval` and says nothing about wha
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComFold
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 set_option autoImplicit false
 

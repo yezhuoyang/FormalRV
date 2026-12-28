@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.ReadoutGraphSupport
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
@@ -66,8 +66,8 @@ end FormalRV.Audit.Gidney2025.ReadoutGraphSupport
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa cif_pair_channel)
 open HoareUnloop3StepLowering
@@ -185,16 +185,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
 open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin pair_of_two_family marginal_stage
   meets_invariant)
-open LookupPP (ppAct ppAct_bands)
-open GidneyEkera2021.SemanticProof (ppAct_off ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off ppUpto)
 open scoped BigOperators ComplexOrder
 
 /-- Both uncopies of the reverse step (statements 22-23) on a pair, through the parsed cascade
@@ -273,7 +274,7 @@ theorem ventSign_congr (v : String → Nat) (tb : Nat → Nat) (base b : Nat) (u
     (hhi : ∀ i < 2 ^ v "w3", u (v "ppBase" + 2 ^ v "w3" + i) =
       u' (v "ppBase" + 2 ^ v "w3" + i)) :
     ventSign v tb base b u = ventSign v tb base b u' := by
-  unfold ventSign GidneyEkera2021.HoareUnlookPhaseupCoh.phaseExponent
+  unfold ventSign SharedGadgets.HoareUnlookPhaseupCoh.phaseExponent
   congr 1
   apply Finset.sum_congr rfl
   intro i hi
@@ -325,8 +326,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_succ)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
@@ -334,7 +335,7 @@ open HoareUnloop3StepLowering
 open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open scoped BigOperators ComplexOrder
 
 /-- A cascade's output on wires of a predicate closed over its controls and targets depends
@@ -385,15 +386,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open HoareUnloop3StepLowering
 open FormalRV.QParamSpec.Hoare (fit_app)
 open ReadoutGraphSupport (Meets Supported evalLin marginal_stage meets_invariant
   supported_of_satCells satCells_of_marginal)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open scoped BigOperators ComplexOrder
 
 /-- The product band and the release records must be clean before statements 16-21. -/
@@ -551,11 +552,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -723,11 +724,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open HoareUnloop3StepLowering
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (ppUpto_split)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppProd_eq)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (ppUpto_split)
 open TableLoop (tblAcc_eq_anfFold_bit)
 open SubmaskPP (subProd_eq_ppProd)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (cifKappa)
@@ -755,7 +756,7 @@ theorem ventSign_eq (v : String → Nat) (tanf tb : Nat → Nat) (cube b ad : Na
     rw [subProd_eq_ppProd, ppProd_eq]
   rw [← tblAcc_eq_anfFold_bit tanf (2 * v "w3") (v "ell" + 1) cube ad _ hsel b hb,
     ← HoareLoop1Coherent.prod_sign tanf cube b]
-  unfold ventSign GidneyEkera2021.HoareUnlookPhaseupCoh.phaseExponent
+  unfold ventSign SharedGadgets.HoareUnlookPhaseupCoh.phaseExponent
   simp only [← Finset.prod_pow_eq_pow_sum]
   have he : (∏ lo ∈ Finset.range (2 ^ v "w3"), ∏ hi ∈ Finset.range (2 ^ v "w3"),
       (-1 : ℂ) ^ (if (tb (cube * 4096 + b * 2 ^ v "w3" + lo)).testBit hi &&
@@ -834,7 +835,7 @@ theorem cifKappa_records (rec n : Nat) (s : Nat → (Nat → Bool) → ℂ) (f g
   rw [ite_eq_left e, ← e]
   cases f (rec + b) <;> simp
 
-open GidneyEkera2021.SemanticProof (ppUpto_congr)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto_congr)
 
 /-- A readout's sign of the table word at a label's own address. -/
 noncomputable def tableSign (v : String → Nat) (tanf : Nat → Nat) (cube m : Nat)
@@ -918,11 +919,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareUnloop3StepLowering
 open HoareModAddBackFamily (label)
@@ -1053,11 +1054,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareUnloop3StepLowering
 open ReadoutGraphSupport (Meets)
@@ -1146,11 +1147,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open ResourceProof (gDefs gCmpReq)
@@ -1249,11 +1250,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)

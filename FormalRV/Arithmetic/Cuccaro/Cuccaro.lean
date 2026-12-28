@@ -17,8 +17,8 @@ identity elimination, their combination `optimize_full`, the well-founded fixpoi
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Paper claims (state first; verify below) -/
 

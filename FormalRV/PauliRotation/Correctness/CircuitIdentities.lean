@@ -20,7 +20,7 @@ dictionary's three rotations at any wire `q < n` denote the generalized Hadamard
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 variable {m : Type*} [Fintype m] [DecidableEq m]

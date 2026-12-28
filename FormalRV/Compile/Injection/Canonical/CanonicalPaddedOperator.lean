@@ -15,7 +15,7 @@ entangled spectator inputs.
 
 namespace FormalRV.Compile.CanonicalPaddedOperator
 
-open FormalRV.Framework CanonicalPreparationChart
+open FormalRV.Core CanonicalPreparationChart
 open scoped Kronecker BigOperators
 
 theorem pad_index (start extra : Nat) (high : Fin (2 ^ extra)) (low : Fin (2 ^ start))

@@ -15,10 +15,10 @@ induction. It also gives the frame lemmas of the patched steps, such as
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## Parametric per-step carry-clearance theorems
 

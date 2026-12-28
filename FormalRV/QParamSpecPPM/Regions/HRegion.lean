@@ -14,7 +14,7 @@ set_option maxHeartbeats 200000
 
 namespace FormalRV.QParamSpecPPM.HRegion
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.QuarterFrameClosure

@@ -21,8 +21,8 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.PPM.Prog (PKind PFactor PauliProduct)
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.ScopedCalls

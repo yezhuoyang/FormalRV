@@ -100,7 +100,7 @@ Every lemma here is about ℕ alone.  Together they say: a unit mod `N` times a 
 never `≡ 0 (mod N)` when `N` is odd and `N > 1` — which is exactly the shape of both `isZero`
 predicates the census found in `Shor.prog`'s cost expression. -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
 /-- **`2` is a unit mod an odd modulus.**  Proved from `N % 2 = 1` by one step of `Nat.gcd_rec`
     rather than through `Odd`, so the hypothesis is literally the artifact's parity condition. -/
@@ -172,13 +172,13 @@ theorem modinv_zero_test_false {y N k w : Nat} (hN : 1 < N) (hodd : N % 2 = 1)
   refine coprime_sub_of_coprime _ _ (Nat.le_of_lt (Nat.mod_lt _ (by omega))) ?_
   exact coprime_mod_left _ _ (hcop.pow_left _)
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds
 
 /-! ## §2-§4. The refined floor itself
 
 Declared in the namespace of the type it extends, as `CostBounds` does. -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ### §2. The predicate-level pieces
 
@@ -586,9 +586,9 @@ theorem evalFloorR_le_eval :
         have hfold := scale_le_foldl_add_mem _ _ _ hpoint ({} : Cost)
         simpa [costEmptyAdd] using hfold
 
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_le_eval
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_congr
-#verify_clean FormalRV.Shor.Program.GateLang.zeroTestsFalse_of_B
+#verify_clean FormalRV.QParam.GateLang.evalFloorR_le_eval
+#verify_clean FormalRV.QParam.GateLang.evalFloorR_congr
+#verify_clean FormalRV.QParam.GateLang.zeroTestsFalse_of_B
 
 /-- Per-field monotonicity of `Cost.min` — the `testBit`/`nonzero` case of the containment
     theorem below. -/
@@ -663,7 +663,7 @@ theorem evalFloor_le_evalFloorR :
       · simp only [ite_eq_right hread]
         exact Cost.scale_le_scale _ (ih _ aenv)
 
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloor_le_evalFloorR
+#verify_clean FormalRV.QParam.GateLang.evalFloor_le_evalFloorR
 
 /-- The two-sided bracket `evalFloorR ≤ eval ≤ evalCeil` under the side condition — the sandwich
     the downstream headlines cite.  Its containment in the unconditional bracket
@@ -674,7 +674,7 @@ theorem evalFloorR_sandwich (e : CostExpr) (env : VarEnv) (aenv : ArrEnv)
     Cost.le (e.eval env aenv) (e.evalCeil env aenv) :=
   ⟨evalFloorR_le_eval e env aenv hside, eval_le_evalCeil e env aenv⟩
 
-#verify_clean FormalRV.Shor.Program.GateLang.evalFloorR_sandwich
+#verify_clean FormalRV.QParam.GateLang.evalFloorR_sandwich
 
 /-! ### §4b. The syntactic half — which `isZero` guards an expression is allowed to contain
 
@@ -737,15 +737,13 @@ def CostExpr.guardsAreUnitWindows : CostExpr → Bool
   | .sum v _ _ b   => v != "N" && v != "a" && v != "ainv" && CostExpr.guardsAreUnitWindows b
   | .sumDown v _ b => v != "N" && v != "a" && v != "ainv" && CostExpr.guardsAreUnitWindows b
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang
 
 /-! ## §5. The controls — on the parse, and on the statement itself -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShorRow
+open FormalRV.QParam.GateLang
 
 /-- **The subject — the symbolic cost of the parsed `Shor.prog`.**
 
@@ -775,7 +773,7 @@ theorem floorR_not_eq_ceil_witness :
     (shCEparse.evalFloorR floorRWitnessEnv []).t ≠ (shCEparse.evalCeil floorRWitnessEnv []).t := by
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_not_eq_ceil_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_not_eq_ceil_witness
 
 /-- The same fact with the order pinned, so "non-degenerate" cannot be read as "in either
     direction": the floor is below the ceiling. -/
@@ -783,7 +781,7 @@ theorem floorR_lt_ceil_witness :
     (shCEparse.evalFloorR floorRWitnessEnv []).t < (shCEparse.evalCeil floorRWitnessEnv []).t := by
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_lt_ceil_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_lt_ceil_witness
 
 /-- The refined floor is strictly above the unconditional floor at the witness: `33522 > 762` on the
 `t` column, a factor of 44. -/
@@ -792,14 +790,14 @@ theorem floorR_strictly_above_unconditional_floor_witness :
   decide
 
 #verify_clean
-  FormalRV.Audit.Vanilla.SystemBounds.floorR_strictly_above_unconditional_floor_witness
+  FormalRV.Audit.Textbook.SystemBounds.floorR_strictly_above_unconditional_floor_witness
 
 /-- The refined floor's `t` column at the witness. The five-field vector is a `#guard` at the end of
 this file. -/
 theorem floorR_t_at_witness : (shCEparse.evalFloorR floorRWitnessEnv []).t = 33522 := by
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_t_at_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_t_at_witness
 
 /-! ### §5b. The side condition is inhabited at the parse's witness
 
@@ -816,8 +814,8 @@ theorem shCEparse_zeroTestsFalseB_witness :
 theorem shCEparse_zeroTestsFalse_witness : shCEparse.zeroTestsFalse floorRWitnessEnv [] :=
   zeroTestsFalse_of_B shCEparse floorRWitnessEnv [] shCEparse_zeroTestsFalseB_witness
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalseB_witness
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalse_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_zeroTestsFalseB_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_zeroTestsFalse_witness
 
 /-- …the headline applies to the parse at that point.  This is `evalFloorR_le_eval` used, not
     restated: the `Cost.le` below is produced by the general theorem, not by `decide`. -/
@@ -825,7 +823,7 @@ theorem floorR_le_eval_at_witness :
     Cost.le (shCEparse.evalFloorR floorRWitnessEnv []) (shCEparse.eval floorRWitnessEnv []) :=
   evalFloorR_le_eval shCEparse floorRWitnessEnv [] shCEparse_zeroTestsFalse_witness
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_le_eval_at_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_le_eval_at_witness
 
 /-- The two-sided bracket on the parse, both sides from the general theorems. -/
 theorem floorR_sandwich_at_witness :
@@ -833,7 +831,7 @@ theorem floorR_sandwich_at_witness :
     Cost.le (shCEparse.eval floorRWitnessEnv []) (shCEparse.evalCeil floorRWitnessEnv []) :=
   evalFloorR_sandwich shCEparse floorRWitnessEnv [] shCEparse_zeroTestsFalse_witness
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_sandwich_at_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_sandwich_at_witness
 
 /-! ### §5b′. The same at a second parameter point — a one-point control is a coincidence
 
@@ -855,8 +853,8 @@ theorem shCEparse_zeroTestsFalseB_second_point :
 theorem shCEparse_zeroTestsFalse_second_point : shCEparse.zeroTestsFalse floorRSecondEnv [] :=
   zeroTestsFalse_of_B shCEparse floorRSecondEnv [] shCEparse_zeroTestsFalseB_second_point
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalseB_second_point
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalse_second_point
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_zeroTestsFalseB_second_point
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_zeroTestsFalse_second_point
 
 /-- At the second point too, the refined floor's `t` (25141) is
     strictly under the ceiling's, so the bracket is non-degenerate here too. -/
@@ -864,7 +862,7 @@ theorem floorR_lt_ceil_second_point :
     (shCEparse.evalFloorR floorRSecondEnv []).t < (shCEparse.evalCeil floorRSecondEnv []).t := by
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_lt_ceil_second_point
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_lt_ceil_second_point
 
 /-- …and the headline applies there, from the general theorem. -/
 theorem floorR_sandwich_at_second_point :
@@ -872,7 +870,7 @@ theorem floorR_sandwich_at_second_point :
     Cost.le (shCEparse.eval floorRSecondEnv []) (shCEparse.evalCeil floorRSecondEnv []) :=
   evalFloorR_sandwich shCEparse floorRSecondEnv [] shCEparse_zeroTestsFalse_second_point
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_sandwich_at_second_point
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_sandwich_at_second_point
 
 /-! ### §5b″. The side condition at symbolic parameters — the reflection
 
@@ -972,7 +970,7 @@ theorem zeroTestsFalse_of_unitWindowGuards {N a ainv : Nat}
         (by rw [envLook_cons_ne _ _ hvA, hlookA])
         (by rw [envLook_cons_ne _ _ hvAinv, hlookAinv])
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.zeroTestsFalse_of_unitWindowGuards
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.zeroTestsFalse_of_unitWindowGuards
 
 /-- **The parse passes the syntactic check.**  Note what this `decide` does not depend on: no
     parameter point, no environment, no arithmetic.  `shCEparse` is a closed term, so this is a
@@ -982,7 +980,7 @@ theorem zeroTestsFalse_of_unitWindowGuards {N a ainv : Nat}
 theorem shCEparse_guardsAreUnitWindows :
     CostExpr.guardsAreUnitWindows shCEparse = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_guardsAreUnitWindows
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_guardsAreUnitWindows
 
 /-- **The side condition on the parse, at symbolic parameters.**  At every
     `shorEnv m bits N a ainv rec` with `N` odd and `> 1` and `a`, `ainv` units mod `N` — hypotheses
@@ -994,7 +992,7 @@ theorem shCEparse_zeroTestsFalse_symbolic (m bits N a ainv rec : Nat)
   zeroTestsFalse_of_unitWindowGuards hN hodd hcopA hcopAinv shCEparse
     (shorEnv m bits N a ainv rec) [] shCEparse_guardsAreUnitWindows rfl rfl rfl
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalse_symbolic
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_zeroTestsFalse_symbolic
 
 /-- **The refined floor is a lower bound on the parse, at every parameter point with `N`
     odd, `N > 1` and `a`, `ainv` units mod `N`.** The `Cost.le` is produced by
@@ -1019,7 +1017,7 @@ theorem shCEparse_floorR_le_eval (m bits N a ainv rec : Nat)
   evalFloorR_le_eval shCEparse (shorEnv m bits N a ainv rec) []
     (shCEparse_zeroTestsFalse_symbolic m bits N a ainv rec hN hodd hcopA hcopAinv)
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_floorR_le_eval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_floorR_le_eval
 
 /-- The two-sided bracket on the parse at symbolic parameters. -/
 theorem shCEparse_floorR_sandwich_symbolic (m bits N a ainv rec : Nat)
@@ -1031,7 +1029,7 @@ theorem shCEparse_floorR_sandwich_symbolic (m bits N a ainv rec : Nat)
   evalFloorR_sandwich shCEparse (shorEnv m bits N a ainv rec) []
     (shCEparse_zeroTestsFalse_symbolic m bits N a ainv rec hN hodd hcopA hcopAinv)
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_floorR_sandwich_symbolic
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEparse_floorR_sandwich_symbolic
 
 /-! ### §5b‴. The symbolic headline reaches RSA-sized parameters
 
@@ -1054,14 +1052,14 @@ theorem coprime_of_two_mul_eq_succ {y N : Nat} (hdouble : 2 * y = N + 1) : Nat.C
   have hdvdOne : Nat.gcd y N ∣ (N + 1) - N := Nat.dvd_sub hdvdDouble hdvdN
   simpa using hdvdOne
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.coprime_of_two_mul_eq_succ
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.coprime_of_two_mul_eq_succ
 
 /-- `2^(k+1) + 1` is odd — the parity half of the RSA point's precondition, at every `k`. -/
 theorem two_pow_succ_add_one_odd (k : Nat) : (2 ^ (k + 1) + 1) % 2 = 1 := by
   obtain ⟨c, hc⟩ : (2 : Nat) ∣ 2 ^ (k + 1) := dvd_pow_self 2 (Nat.succ_ne_zero k)
   omega
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.two_pow_succ_add_one_odd
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.two_pow_succ_add_one_odd
 
 /-- **The lower bound holds at the papers'-sized parameter family.**  For every `k` (the RSA-2048
     point is `k = 2046`, `m = 4096`, `bits = 2049`), the refined floor of the parsed `Shor.prog` is
@@ -1081,7 +1079,7 @@ theorem floorR_le_eval_at_rsa_shaped_points (k m bits rec : Nat) :
   have hsplit : 2 ^ (k + 1) = 2 ^ k * 2 := by rw [Nat.pow_succ]
   omega
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_le_eval_at_rsa_shaped_points
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_le_eval_at_rsa_shaped_points
 
 /-! ### §5b⁗. Controls on the reflection itself
 
@@ -1100,7 +1098,7 @@ theorem floorR_le_eval_at_witness_via_symbolic :
     Cost.le (shCEparse.evalFloorR floorRWitnessEnv []) (shCEparse.eval floorRWitnessEnv []) :=
   floorR_le_eval_at_rsa_shaped_points 0 4 3 19
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_le_eval_at_witness_via_symbolic
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_le_eval_at_witness_via_symbolic
 
 /-- An expression that only the shadowing conjunct refuses. Its `isZero` is the first guard tree, so
 the shape half of the check passes, but a `sum` binder named `"N"` rebinds the modulus. The guard
@@ -1111,14 +1109,14 @@ def shadowingSumProbe : CostExpr :=
 theorem shadowingSumProbe_is_refused :
     CostExpr.guardsAreUnitWindows shadowingSumProbe = false := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shadowingSumProbe_is_refused
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shadowingSumProbe_is_refused
 
 /-- …and the shape half alone would have passed it, which is what makes the previous theorem a
     control on the shadowing conjunct specifically rather than on the shape check again. -/
 theorem shadowingSumProbe_passes_the_shape_half :
     GPred.isUnitWindowGuard (.isZero unitWindowGuard) = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shadowingSumProbe_passes_the_shape_half
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shadowingSumProbe_passes_the_shape_half
 
 /-! ### §5c. Negative controls: the hypotheses are needed -/
 
@@ -1132,13 +1130,13 @@ def zeroGuardProbe : CostExpr :=
 theorem evalFloorR_needs_the_side_condition :
     ¬ Cost.le (zeroGuardProbe.evalFloorR [] []) (zeroGuardProbe.eval [] []) := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalFloorR_needs_the_side_condition
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.evalFloorR_needs_the_side_condition
 
 /-- …and the side condition is exactly what that probe fails. -/
 theorem zeroGuardProbe_fails_the_side_condition :
     zeroGuardProbe.zeroTestsFalseB [] [] = false := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.zeroGuardProbe_fails_the_side_condition
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.zeroGuardProbe_fails_the_side_condition
 
 /-- **The syntactic check refuses a foreign guard.**  `zeroGuardProbe`'s `isZero` is on `lit 0`,
     not on either guard tree, so `guardsAreUnitWindows` rejects it — as it must, since the two
@@ -1149,7 +1147,7 @@ theorem zeroGuardProbe_fails_the_side_condition :
 theorem zeroGuardProbe_is_refused_by_the_shape_check :
     CostExpr.guardsAreUnitWindows zeroGuardProbe = false := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.zeroGuardProbe_is_refused_by_the_shape_check
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.zeroGuardProbe_is_refused_by_the_shape_check
 
 /-- **The coprimality pair from the parsed conjunct.**  The parsed `requires` (`shCons_decode`)
     carries `(a·ainv) % N = 1`; this turns that one conjunct into the two `Nat.Coprime` hypotheses
@@ -1172,7 +1170,7 @@ theorem coprime_of_mul_mod_eq_one {a ainv N : Nat} (hunit : (a * ainv) % N = 1) 
     exact Nat.eq_one_of_dvd_one hdvdOne
   exact ⟨key a ainv hunit, key ainv a (by rw [Nat.mul_comm]; exact hunit)⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.coprime_of_mul_mod_eq_one
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.coprime_of_mul_mod_eq_one
 
 /-- **A point the parsed `requires` admits and `N` odd refuses.**  `m = 4, bits = 3, N = 4,
     a = ainv = 3, rec = 19`.  Every conjunct of `Parse.lean`'s `ShorPt.legalAt 27` — the
@@ -1188,7 +1186,7 @@ theorem evenLegalEnv_meets_the_parsed_requires_arithmetic :
     0 < 4 ∧ 1 ≤ 3 ∧ 2 * 4 ≤ 2 ^ 3 ∧ (3 * 3) % 4 = 1 ∧ 4 + 4 * 3 + 3 ≤ 19 ∧ 19 + 4 + 4 ≤ 27
       ∧ 3 % 4 ≠ 1 := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.evenLegalEnv_meets_the_parsed_requires_arithmetic
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.evenLegalEnv_meets_the_parsed_requires_arithmetic
 
 /-- **`N` odd is necessary, on the parse.**  At `evenLegalEnv` the refined floor is not below
     the exact cost: refined `t = 33522` against exact `t = 23610` (the `#guard`s at the end of this
@@ -1203,7 +1201,7 @@ theorem floorR_needs_N_odd :
     ¬ Cost.le (shCEparse.evalFloorR evenLegalEnv []) (shCEparse.eval evenLegalEnv []) := by
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_needs_N_odd
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_needs_N_odd
 
 /-- **The arithmetic lemma is not vacuous** — its hypotheses are inhabited at the artifact's own
     witness parameters (`N = 3`, `a = 2`), and the conclusion is a real non-zero residue there. -/
@@ -1213,7 +1211,7 @@ theorem modexp_zero_test_false_is_not_vacuous :
   refine ⟨rfl, by omega, by decide, ?_⟩
   exact modexp_zero_test_false (by omega) rfl (by decide)
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.modexp_zero_test_false_is_not_vacuous
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.modexp_zero_test_false_is_not_vacuous
 
 /-- **`N > 1` is necessary** in `modexp_zero_test_false`: at `N = 1` — which is odd, and to which
     every `x` is coprime — the residue is zero, so dropping the hypothesis would make the lemma
@@ -1222,10 +1220,10 @@ theorem modexp_zero_test_needs_N_gt_one :
     (1 : Nat) % 2 = 1 ∧ Nat.Coprime 2 1 ∧ ((2 ^ (2 ^ 1) % 1) * 2 ^ 2) % 1 = 0 := by
   refine ⟨rfl, by decide, by decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.modexp_zero_test_needs_N_gt_one
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.modexp_zero_test_needs_N_gt_one
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.modexp_zero_test_false
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.modinv_zero_test_false
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.modexp_zero_test_false
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.modinv_zero_test_false
 
 /-! ### Computed, not verified
 
@@ -1251,4 +1249,4 @@ depends on are also proved by `decide` above. -/
 #guard (shCEparse.eval evenLegalEnv []).t == 23610
 #guard shCEparse.zeroTestsFalseB evenLegalEnv [] == false
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

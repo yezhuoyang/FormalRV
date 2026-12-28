@@ -52,7 +52,7 @@ theorem Chained.le {b e : ℕ} {bs : List Band} (h : Chained b bs e) : b ≤ e :
 
 /-- A chain from `b` to `e` covers exactly `[b, e)`, each position once. -/
 theorem Chained.hits {b e : ℕ} {bs : List Band} (h : Chained b bs e) (x : ℕ) :
-    hits bs x = if b ≤ x ∧ x < e then 1 else 0 := by
+    Records.hits bs x = if b ≤ x ∧ x < e then 1 else 0 := by
   induction h with
   | nil b =>
       have : ¬ (b ≤ x ∧ x < b) := by omega

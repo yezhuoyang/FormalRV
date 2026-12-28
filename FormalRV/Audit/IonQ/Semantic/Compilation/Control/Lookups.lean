@@ -13,7 +13,7 @@ set_option linter.unusedTactic false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.IonQ.Compilation

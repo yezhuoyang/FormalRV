@@ -11,10 +11,10 @@ the windows (`zLoopCom`). Zhou2025's and Beverland2022's drivers are lowered to 
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Zhou2025.Driver
+namespace FormalRV.Audit.SharedGadgets.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.Shared.Semiclassical (windowCells qpeAngle rdRec rdQ)
 open FormalRV.QParam.Ex1 (hBandCom)
 
@@ -44,7 +44,7 @@ theorem win_var (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (k : Nat)
     (GExpr.var s).eval (winEnv env0 k) aenv = v s := by
   have hb : ("m" == s) = false := by simpa using Ne.symm hm
   have h1 : (GExpr.var s).eval (winEnv env0 k) aenv = (GExpr.var s).eval env0 aenv := by
-    simp only [winEnv, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp only [winEnv, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv,
       List.find?, hb]
   rw [h1, hargs s hs]
 
@@ -67,4 +67,4 @@ noncomputable def zLoopCom (dim nM xw : Nat) (aenv : ArrEnv) (env0 : VarEnv) (c0
     (Com.useq (hBandCom dim xw (zWidth.eval (winEnv env0 k) aenv))
       (Com.useq (Mf k) (zWinCells dim aenv env0 c0 k)))) Com.cskip
 
-end FormalRV.Audit.Zhou2025.Driver
+end FormalRV.Audit.SharedGadgets.Driver

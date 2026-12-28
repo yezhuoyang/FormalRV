@@ -5,7 +5,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.Compilation.GadgetRows.InstFacts
 # The GE2021 library theorem, discharged at `ge2021UnlookPhaseup`
 
 `ge2021_gadget_rows` applied to the gadget whose source row has a full-strength proof
-(`GEFullStatePilot.upp_parsedCall`): the conditional premise `hsrc` is discharged by the paper's
+(`FullState.upp_parsedCall`): the conditional premise `hsrc` is discharged by the paper's
 proof, the contract precondition by `Admission.prePhaseup`, the data window, the count-table
 agreement and the zero budget as in `InstFacts`.  What remains are the model's hypotheses: the
 binder instance and the row's `requires`, the context and tables, the contract's wire/record layout
@@ -17,16 +17,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+  FormalRV.Audit.SharedGadgets.Compilation
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
-open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 
 /-- The row's context at one instance of its binders `∀ i < W . ∀α .`. -/
@@ -43,13 +44,13 @@ theorem bctx_i (c : Ctx) (i : Nat) (α : Nat → ℂ) : (bctx c i α).lookupVar 
 
 /-- The call's arguments at the parameter point. -/
 theorem upp_args (dim W pb ps sl ss kL kH pl ph tv cb : Nat) (c : Ctx)
-    (hc : GEWordContract.Binds c (GEFullStatePilot.uppBinds dim W pb ps sl ss kL kH pl ph tv cb))
+    (hc : WordContract.Binds c (FullState.uppBinds dim W pb ps sl ss kL kH pl ph tv cb))
     (aenv : ArrEnv) (i : Nat) (α : Nat → ℂ) (env : VarEnv) (v : String → Nat)
     (hv : ∀ name, (bctx c i α).lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name) :
     (uppXs.map GExpr.var).map (fun e ↦ e.eval env aenv) =
       [W, pb, ps, sl, ss, kL, kH, pl, ph, tv, cb] := by
-  have hval : ∀ p ∈ GEFullStatePilot.uppBinds dim W pb ps sl ss kL kH pl ph tv cb, p.1 ≠ "i" →
+  have hval : ∀ p ∈ FullState.uppBinds dim W pb ps sl ss kL kH pl ph tv cb, p.1 ≠ "i" →
       v p.1 = p.2 := by
     intro p hp hpi
     have h1 := hv p.1
@@ -81,7 +82,7 @@ contract precondition `prePhaseup Q D …` and the machine layout: the conclusio
 theorem upp_row_lib
     (d : GRow) (hfind : geRows.find? (·.g == uppName) = some d)
     (F dim W pb ps sl ss kL kH pl ph tv cb : Nat) (T tb : Nat → Nat) (c : Ctx)
-    (hc : GEWordContract.Binds c (GEFullStatePilot.uppBinds dim W pb ps sl ss kL kH pl ph tv cb))
+    (hc : WordContract.Binds c (FullState.uppBinds dim W pb ps sl ss kL kH pl ph tv cb))
     (hrb : c.recBase = cb) (aenv : ArrEnv)
     (htb : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
@@ -91,8 +92,8 @@ theorem upp_row_lib
     (i : Nat) (hi : i < W) (α : Nat → ℂ) (env : VarEnv) (v : String → Nat)
     (hv : ∀ name, (bctx c i α).lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hreq : SProp'.holds GEFullStatePilot.newDefs (F + 2 * W + 5) (bctx c i α)
-      GEFullStatePilot.newUPP.requires)
+    (hreq : SProp'.holds FullState.newDefs (F + 2 * W + 5) (bctx c i α)
+      FormalRV.Audit.GidneyEkera2021.FullState.newUPP.requires)
     (Q D Bmax Rmax ab mb ma : Nat) (hQD : Q ≤ D)
     (hpre : Admission.prePhaseup Q D W pb ps sl ss kL kH pl ph cb)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
@@ -122,7 +123,7 @@ theorem upp_row_lib
   · -- the contract precondition
     rw [hg, hxs]
     simp only [callEnv, hargsx]
-    simp only [uppName, uppXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp only [uppName, uppXs, Admission.K, Admission.val, Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp only [Admission.prePhaseup, SharedGadgets.Admission.preFlips, Admission.Disj,
       SharedGadgets.Admission.pos] at hpre ⊢
@@ -130,17 +131,17 @@ theorem upp_row_lib
   · -- the source row, from the paper's proof
     intro Cs hCs
     rw [hg, hxs] at hCs
-    have hgiven : GEFullStatePilot.newUPP.given = none := rfl
-    refine (sourceSemanticAt_fields (b := blockOf d.src) (b' := GEFullStatePilot.newUPP) ha he ho
+    have hgiven : FormalRV.Audit.GidneyEkera2021.FullState.newUPP.given = none := rfl
+    refine (sourceSemanticAt_fields (b := blockOf d.src) (b' := FullState.newUPP) ha he ho
       hgv _ _ _ _).mpr ?_
     rw [sourceSemanticAt_none _ _ _ _ _ _ hgiven, src_defs_paper]
     refine semanticAt_of_gAt (k := 12) (reader := env) (fun f ↦ ?_) hCs
-    obtain ⟨C, hlow, -, hrw⟩ := GEFullStatePilot.upp_parsedCall F f dim W pb ps sl ss kL kH pl ph
+    obtain ⟨C, hlow, -, hrw⟩ := FullState.upp_parsedCall F f dim W pb ps sl ss kL kH pl ph
       tv cb tb c hc aenv htb harr env env
     obtain ⟨dd, hdd⟩ : ∃ dd, GadgetEnv.find FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets
         uppName = some dd := Option.isSome_iff_exists.mp (by qppm_kernel_rfl)
     refine ⟨C, ?_, ?_⟩
-    · have e := GEFullStatePilot.call_lit_bridge hdd (f + 11) aenv env (uppXs.map GExpr.var) .idM rfl
+    · have e := FullState.call_lit_bridge hdd (f + 11) aenv env (uppXs.map GExpr.var) .idM rfl
       have e2 : (uppXs.map GExpr.var).map (fun e ↦ GExpr.lit (e.eval env aenv)) =
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit kL,
             GExpr.lit kH, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] := by
@@ -151,8 +152,8 @@ theorem upp_row_lib
         show cgOf uppName uppXs = Circ.call uppName (uppXs.map GExpr.var) MapExpr.idM from rfl, e]
       exact hlow
     · have hU := hrw hrb
-      rw [GEFullStatePilot.upp_binders] at hU
-      have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
+      rw [FormalRV.Audit.GidneyEkera2021.FullState.upp_binders] at hU
+      have hWv : toN (SExpr.evalF FullState.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
         rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
@@ -185,13 +186,13 @@ theorem upp_row_lib
 #verify_clean upp_row_lib
 
 theorem unl_args (dim W pb ps sl ss w adr pl ph tv cb : Nat) (c : Ctx)
-    (hc : GEWordContract.Binds c (GEFullStatePilot.unlBinds dim W pb ps sl ss w adr pl ph tv cb))
+    (hc : WordContract.Binds c (FullState.unlBinds dim W pb ps sl ss w adr pl ph tv cb))
     (aenv : ArrEnv) (i : Nat) (α : Nat → ℂ) (env : VarEnv) (v : String → Nat)
     (hv : ∀ name, (bctx c i α).lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name) :
     (unlXs.map GExpr.var).map (fun e ↦ e.eval env aenv) =
       [W, pb, ps, sl, ss, w, adr, pl, ph, tv, cb] := by
-  have hval : ∀ p ∈ GEFullStatePilot.unlBinds dim W pb ps sl ss w adr pl ph tv cb, p.1 ≠ "i" →
+  have hval : ∀ p ∈ FullState.unlBinds dim W pb ps sl ss w adr pl ph tv cb, p.1 ≠ "i" →
       v p.1 = p.2 := by
     intro p hp hpi
     have h1 := hv p.1
@@ -223,7 +224,7 @@ contract precondition `preUnlookup Q D …` and the machine layout: the conclusi
 theorem unl_row_lib
     (d : GRow) (hfind : geRows.find? (·.g == unlName) = some d)
     (F dim W pb ps sl ss w adr pl ph tv cb : Nat) (T tb : Nat → Nat) (c : Ctx)
-    (hc : GEWordContract.Binds c (GEFullStatePilot.unlBinds dim W pb ps sl ss w adr pl ph tv cb))
+    (hc : WordContract.Binds c (FullState.unlBinds dim W pb ps sl ss w adr pl ph tv cb))
     (hrb : c.recBase = cb) (aenv : ArrEnv)
     (htb : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
@@ -233,8 +234,8 @@ theorem unl_row_lib
     (i : Nat) (hi : i < W) (α : Nat → ℂ) (env : VarEnv) (v : String → Nat)
     (hv : ∀ name, (bctx c i α).lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hreq : SProp'.holds GEFullStatePilot.newDefs (F + 2 * W + 5) (bctx c i α)
-      GEFullStatePilot.newUNL.requires)
+    (hreq : SProp'.holds FullState.newDefs (F + 2 * W + 5) (bctx c i α)
+      FormalRV.Audit.GidneyEkera2021.FullState.newUNL.requires)
     (Q D Bmax Rmax ab mb ma : Nat) (hQD : Q ≤ D)
     (hpre : Admission.preUnlookup Q D W pb ps sl ss w adr pl ph cb)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < dim)
@@ -264,24 +265,24 @@ theorem unl_row_lib
   · -- the contract precondition
     rw [hg, hxs]
     simp only [callEnv, hargsx]
-    simp only [unlName, unlXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp only [unlName, unlXs, Admission.K, Admission.val, Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp only [Admission.preUnlookup, SharedGadgets.Admission.pos] at hpre ⊢
     simpa using hpre
   · -- the source row, from the paper's proof
     intro Cs hCs
     rw [hg, hxs] at hCs
-    have hgiven : GEFullStatePilot.newUNL.given = none := rfl
-    refine (sourceSemanticAt_fields (b := blockOf d.src) (b' := GEFullStatePilot.newUNL) ha he ho
+    have hgiven : FormalRV.Audit.GidneyEkera2021.FullState.newUNL.given = none := rfl
+    refine (sourceSemanticAt_fields (b := blockOf d.src) (b' := FullState.newUNL) ha he ho
       hgv _ _ _ _).mpr ?_
     rw [sourceSemanticAt_none _ _ _ _ _ _ hgiven, src_defs_paper]
     refine semanticAt_of_gAt (k := 16) (reader := env) (fun f ↦ ?_) hCs
-    obtain ⟨C, hlow, -, hrw⟩ := GEFullStatePilot.unl_parsedCall F f dim W pb ps sl ss w adr pl ph
+    obtain ⟨C, hlow, -, hrw⟩ := FullState.unl_parsedCall F f dim W pb ps sl ss w adr pl ph
       tv cb T tb c hc aenv htb hT harr env env
     obtain ⟨dd, hdd⟩ : ∃ dd, GadgetEnv.find FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets
         unlName = some dd := Option.isSome_iff_exists.mp (by qppm_kernel_rfl)
     refine ⟨C, ?_, ?_⟩
-    · have e := GEFullStatePilot.call_lit_bridge hdd (f + 15) aenv env (unlXs.map GExpr.var) .idM rfl
+    · have e := FullState.call_lit_bridge hdd (f + 15) aenv env (unlXs.map GExpr.var) .idM rfl
       have e2 : (unlXs.map GExpr.var).map (fun e ↦ GExpr.lit (e.eval env aenv)) =
           [GExpr.lit W, GExpr.lit pb, GExpr.lit ps, GExpr.lit sl, GExpr.lit ss, GExpr.lit w,
             GExpr.lit adr, GExpr.lit pl, GExpr.lit ph, GExpr.lit tv, GExpr.lit cb] := by
@@ -292,12 +293,12 @@ theorem unl_row_lib
         show cgOf unlName unlXs = Circ.call unlName (unlXs.map GExpr.var) MapExpr.idM from rfl, e]
       exact hlow
     · have hU := hrw hrb
-      rw [GEFullStatePilot.unl_binders] at hU
-      have hWv : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
+      rw [FormalRV.Audit.GidneyEkera2021.FullState.unl_binders] at hU
+      have hWv : toN (SExpr.evalF FullState.newDefs (F + 2 * W + 5) c (.var "W")) = W := by
         rw [evalF_var_any, hc.get "W" W, toN_natCast]
       exact hU i (by rw [hWv]; exact hi) α hreq
   · -- the outcome records are data
-    rw [ho, GEFullStatePilot.unl_outcomes]
+    rw [ho, FormalRV.Audit.GidneyEkera2021.FullState.unl_outcomes]
     simp only [OutcomesOnData]
     intro w hw
     simp only [Band.wires, beq_self_eq_true, ite_true, List.mem_singleton] at hw

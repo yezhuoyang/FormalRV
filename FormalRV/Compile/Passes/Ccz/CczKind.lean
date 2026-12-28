@@ -36,7 +36,7 @@ noncomputable def kW (κ : PKind) (y : Fin n) : Matrix (Fin (2 ^ n)) (Fin (2 ^ n
 
 theorem kW_z (y : Fin n) : kW .z y = zW y := product_port .z y
 
-theorem kW_x (y : Fin n) : kW .x y = wireOp n y (FormalRV.BQCode.Pauli.X).toMatrix :=
+theorem kW_x (y : Fin n) : kW .x y = wireOp n y (FormalRV.PPM.Pauli.X).toMatrix :=
   product_port .x y
 
 theorem kW_wireOp (κ : PKind) (y : Fin n) :
@@ -91,8 +91,8 @@ section conj
 variable (w : Fin n)
 
 theorem hMat_Z_hMat :
-    hMat * ((FormalRV.BQCode.Pauli.Z).toMatrix * hMat) =
-      (2 : ℂ) • (FormalRV.BQCode.Pauli.X).toMatrix := by
+    hMat * ((FormalRV.PPM.Pauli.Z).toMatrix * hMat) =
+      (2 : ℂ) • (FormalRV.PPM.Pauli.X).toMatrix := by
   rw [pauliZ_eq, pauliX_eq]
   ext i j; fin_cases i <;> fin_cases j <;> simp [hMat, Matrix.mul_apply, Fin.sum_univ_two] <;>
     norm_num
@@ -155,7 +155,7 @@ theorem hc_conjTranspose (M : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) : hc w M�
   congr 1
   simp
 
-theorem hc_zW : hc w (zW w) = wireOp n w (FormalRV.BQCode.Pauli.X).toMatrix := by
+theorem hc_zW : hc w (zW w) = wireOp n w (FormalRV.PPM.Pauli.X).toMatrix := by
   rw [hc, zW, wireOp_mul_same, wireOp_mul_same, Matrix.mul_assoc, hMat_Z_hMat, wireOp_smul,
     smul_smul]
   norm_num

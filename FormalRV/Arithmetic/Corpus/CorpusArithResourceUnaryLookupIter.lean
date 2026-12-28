@@ -29,9 +29,9 @@ this file's text must change, or the `rfl`-pinned parses keep the old text. The 
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisRail
 
@@ -269,7 +269,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = true from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = true
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = true
           rw [hm]; exact h) _ _]
     rfl
   · rw [ite_eq_right h,
@@ -277,7 +277,7 @@ theorem wcCell_cost {genv : GadgetEnv} (F : Nat) (ctrl : GExpr) (WD PB PS TV : N
         (show (GPred.testBit mask
             (GExpr.sub (GExpr.sub (GExpr.lit WD) (GExpr.lit 1)) (GExpr.var "k"))).eval
               (("k", k) :: env) aenv = false from by
-          show Nat.testBit (FormalRV.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = false
+          show Nat.testBit (FormalRV.Core.Symbolic.NExpr.eval (("k", k) :: env) aenv mask) _ = false
           rw [hm]; simpa using! h) _ _]
     rfl
 

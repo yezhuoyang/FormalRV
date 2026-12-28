@@ -26,7 +26,7 @@ namespace FormalRV.QEC.LogicalLayout
 
 open FormalRV.QEC
 open FormalRV.QEC.Circuit
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.Resource
 
 /-! ## §1. The IR qubit-shifter — disjoint placement. -/
@@ -181,7 +181,7 @@ merged-code extraction circuit (`SurgeryGadget.extractionRound`) is the
 physical lattice surgery. -/
 def logicalXMeasurementGadget {c : CSSCode} {k : Nat}
     (L : LogicalBasis c k) (kdims dd : Nat) (S : List (Fin k))
-    (tau bound : Nat) : Framework.LDPC.SurgeryGadget :=
+    (tau bound : Nat) : QEC.LDPC.SurgeryGadget :=
   canonicalXSurgery (c.toQECCode kdims dd) (L.selectX S) tau bound
 
 /-- The surgery gadget's `target_pauli` is the addressed logical-X operator
@@ -198,7 +198,7 @@ theorem logicalXMeasurementGadget_target {c : CSSCode} {k : Nat}
 /-- The physical circuit of the surgery (the merged-code syndrome
 extraction over `tau_s` rounds — the detailed lattice merge; the split is
 the symmetric ancilla detachment, the same extraction structure). -/
-def surgeryPhysicalCircuit (g : Framework.LDPC.SurgeryGadget) : PhysCircuit :=
+def surgeryPhysicalCircuit (g : QEC.LDPC.SurgeryGadget) : PhysCircuit :=
   g.extractionCircuit
 
 /-! ## §5. The Stim-emittable board circuit.
@@ -213,7 +213,7 @@ def boardStim (blocks : List CodeBlock) (rounds : Nat) : String :=
   toStim (boardExtraction blocks 0 rounds)
 
 /-- A surgery (merge) as a Stim program. -/
-def surgeryStim (g : Framework.LDPC.SurgeryGadget) : String :=
+def surgeryStim (g : QEC.LDPC.SurgeryGadget) : String :=
   toStim (surgeryPhysicalCircuit g)
 
 /-! ## §6. Worked example: a distance-3 rotated-surface patch. -/
@@ -313,15 +313,15 @@ the eigenvalue = parity of the selected merged-X-check outcomes (the
 directly; the gadget we emit (`logicalXMeasurementGadget`) is a
 `canonicalXSurgery`, the exact verified shape. -/
 theorem logicalXMeasurement_correct
-    (g : Framework.LDPC.SurgeryGadget) (n : Nat) (signs : List Bool)
+    (g : QEC.LDPC.SurgeryGadget) (n : Nat) (signs : List Bool)
     (hn : 0 < n) (hshape : ∀ r ∈ g.merged_hx, r.length = n)
     (hsig : signs.length = g.merged_hx.length)
     (hverify : g.verify_surgery_gadget = true) :
-    Framework.SurgeryCorrect.selectedSignedProduct g.span_witness g.merged_hx signs
-      = Framework.SurgeryCorrect.signedXRow
-          (Framework.SurgeryCorrect.selectedParity g.span_witness signs)
+    QEC.SurgeryCorrect.selectedSignedProduct g.span_witness g.merged_hx signs
+      = QEC.SurgeryCorrect.signedXRow
+          (QEC.SurgeryCorrect.selectedParity g.span_witness signs)
           g.target_pauli :=
-  (Framework.SurgeryCorrect.surgery_implements_logical_measurement
+  (QEC.SurgeryCorrect.surgery_implements_logical_measurement
     g n signs hn hshape hsig hverify).1
 
 /-! ## §8. The uniform board — proved once for all patches.

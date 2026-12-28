@@ -22,9 +22,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Semantic
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
-open CxGenvCongr
+open FormalRV.QParamSpec.GenvCongr
 
 prog_env jcGadgets from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"
 prog_def jcProgram from "FormalRV/Audit/Jacinto2026/Jacinto2026.prog"

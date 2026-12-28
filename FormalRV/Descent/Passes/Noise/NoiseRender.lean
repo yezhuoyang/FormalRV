@@ -26,9 +26,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-! ## Index arithmetic -/
 
@@ -389,21 +389,21 @@ theorem gFree_eval (v : String) (j : Nat) (env : VarEnv) (ae : ArrEnv) :
   | .lit _, _ => rfl
   | .add a b, h | .sub a b, h | .mul a b, h | .div a b, h | .pow a b, h | .mod a b, h => by
       simp only [gFree, Bool.and_eq_true] at h
-      simp only [FormalRV.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1,
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1,
         gFree_eval v j env ae b h.2]
   | .idx n i, h => by
       simp only [gFree] at h
-      simp only [FormalRV.Symbolic.NExpr.eval, gFree_eval v j env ae i h]
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, gFree_eval v j env ae i h]
   | .ifLt a b x y, h => by
       simp only [gFree, Bool.and_eq_true] at h
-      simp only [FormalRV.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1.1.1,
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1.1.1,
         gFree_eval v j env ae b h.1.1.2, gFree_eval v j env ae x h.1.2, gFree_eval v j env ae y h.2]
   | .tableMax n b, h => by
       simp only [gFree] at h
-      simp only [FormalRV.Symbolic.NExpr.eval, gFree_eval v j env ae b h]
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, gFree_eval v j env ae b h]
   | .recBand a b c, h => by
       simp only [gFree, Bool.and_eq_true] at h
-      simp only [FormalRV.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1.1,
+      simp only [FormalRV.Core.Symbolic.NExpr.eval, gFree_eval v j env ae a h.1.1,
         gFree_eval v j env ae b h.1.2, gFree_eval v j env ae c h.2]
 
 theorem instOver_sum_le (F : QParamPPMAST → Nat) (ks : List Nat)
@@ -694,7 +694,7 @@ theorem renderLin_sound (k : CountKind) {genv : PPMGadgetEnv} {ae : ArrEnv} {de 
               simp only [Lin.val, Nat.cast_zero, List.map_cons, List.map_nil, List.sum_cons,
                 List.sum_nil, add_zero, zero_add]
               rw [evalF_sum_any, vh, toN_natCast, sum_foldl_re]
-              simp only [FormalRV.Symbolic.NExpr.eval, Nat.sub_zero, zero_add,
+              simp only [FormalRV.Core.Symbolic.NExpr.eval, Nat.sub_zero, zero_add,
                 Lin.toExpr_val] at htot ⊢
               exact htot
             · cases hsl : sidx lo with

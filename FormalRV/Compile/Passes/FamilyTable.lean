@@ -25,7 +25,7 @@ open FormalRV.Compile.SignedPauliMatrix FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.Select
 open FormalRV.QParamPPM.Instrument (SurgeryPlan)
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 
 /-! ## §1. Check counts by family -/
 

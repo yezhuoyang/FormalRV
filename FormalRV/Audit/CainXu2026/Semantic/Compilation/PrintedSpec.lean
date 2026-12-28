@@ -65,10 +65,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -107,8 +107,8 @@ theorem row_bounds :
 /-- The source outcome: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB`. -/
 theorem source_outcomes :
     FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes =
-    .prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
-      GidneyEkera2021.HoareReadoutEvent.recBound := rfl
+    .prPred SharedGadgets.HoareReadoutEvent.eventRec .ge
+      SharedGadgets.HoareReadoutEvent.recBound := rfl
 
 /-! ## The synthesis requests of the artifact -/
 
@@ -180,9 +180,9 @@ theorem program_budget (aenv : ArrEnv) (f : Nat) (env : VarEnv) (v : String → 
 
 theorem event_width_new (F : Nat) (c : Ctx) :
     eventWidth FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs
-    (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec =
+    (F + 6) c SharedGadgets.HoareReadoutEvent.eventRec =
       eventWidth GidneyEkera2021.ResourceProof.geDefs (F + 6) c
-        GidneyEkera2021.HoareReadoutEvent.eventRec :=
+        SharedGadgets.HoareReadoutEvent.eventRec :=
   HoareReadoutEvent.event_width_same F c
 
 /-- The success event reads records below the data bound. -/
@@ -197,9 +197,9 @@ theorem outcomes_on_data (F : Nat) (c : Ctx) (v : String → Nat) (D : Nat)
     (v "wMul") (v "W") (v "numMults") (v "numWinMul") (v "nA") (v "ehL") (hv "wExp")
     (hv "wMul") (hv "W") (hv "numMults") (hv "numWinMul") (hv "nA") (hv "ehL")
   have hw' : eventWidth GidneyEkera2021.ResourceProof.geDefs (F + 6) c
-      GidneyEkera2021.HoareReadoutEvent.eventRec = _ := hw
+      SharedGadgets.HoareReadoutEvent.eventRec = _ := hw
   rw [source_outcomes]
-  show c.recBase + eventWidth cxRow_defs (F + 6) c GidneyEkera2021.HoareReadoutEvent.eventRec ≤ D
+  show c.recBase + eventWidth cxRow_defs (F + 6) c SharedGadgets.HoareReadoutEvent.eventRec ≤ D
   rw [row_defs, event_width_new, hw', hbase]
   have := hg.record_slots
   rw [HoareTerminalAdmission.chain_records_eq] at this
@@ -233,7 +233,7 @@ theorem noise_program :
 /-- **The printed `N_I` is the idle bound `V`**, a free name of the noise specification. -/
 theorem noise_idle : cxNoise.nI = .var "V" := rfl
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr in
+open FormalRV.QParamSpec.CtxCongr in
 /-- The row's clauses and definitions read no name of the noise specification. -/
 theorem noise_fresh :
     DefEnvFresh cxRow_defs locNames ∧
@@ -444,10 +444,10 @@ theorem success_probability {dim D : Nat} {pool' : List Nat} {c : Ctx} {F : Nat}
     (ρ : DensityMat dim) (hv : ValidState ρ)
     (ha : StateAssertionHolds cxRow_defs (F + 6) c dim cxRow.assumes ρ)
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn dim pool' ρ) :
-    (SExpr.evalF cxRow_defs (F + 6) c GidneyEkera2021.HoareReadoutEvent.recBound).re -
+    (SExpr.evalF cxRow_defs (F + 6) c SharedGadgets.HoareReadoutEvent.recBound).re -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
         (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
-      (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re :=
+      (eventProb cxRow_defs (F + 6) c dim (N ρ) SharedGadgets.HoareReadoutEvent.eventRec).re :=
     by
   have h2 := (h.2.2 ρ hv ha hcl).2
   rw [row_clauses.2.2.2.2, source_outcomes] at h2
@@ -482,7 +482,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
     1 - FormalRV.Shor.EkeraHastad.Recover.ehTail ℓ m A r - 1 / 2 ^ B -
         (SExpr.evalF cxRow_defs (F + 6) c readBound).re -
         (SExpr.evalF cxRow_defs (F + 6) c SpecText.programLterm).re ≤
-      (eventProb cxRow_defs (F + 6) c dim (N ρ) GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
+      (eventProb cxRow_defs (F + 6) c dim (N ρ) SharedGadgets.HoareReadoutEvent.eventRec).re := by
   have h1 := success_probability h ρ hv ha hcl
   have hdefs : cxRow_defs = cxDefs := rfl
   rw [hdefs] at h1 ⊢

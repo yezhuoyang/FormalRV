@@ -18,7 +18,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1 The shifted map, and the two ways to read it -/
 

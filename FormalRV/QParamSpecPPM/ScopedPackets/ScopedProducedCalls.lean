@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedProducedCalls
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 
 structure Linked (gs : GadgetEnv) (pgs : PPMGadgetEnv) (name : String)
     (args : List GExpr) (g : GadgetDef) (pg : PPMGadget) : Prop where

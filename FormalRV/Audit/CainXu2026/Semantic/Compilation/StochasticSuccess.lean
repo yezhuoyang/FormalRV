@@ -36,10 +36,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -58,13 +58,13 @@ same bound. -/
 theorem fault_clauses :
     cxNoise.faults = some NoiseSurface.paperFaults ∧
       cxNoise.success = some (widen readBound FormalRV.Audit.CainXu2026.CxTop.sTop.outcomes) ∧
-      cxNoise.shots = some (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound) :=
+      cxNoise.shots = some (.sub SharedGadgets.HoareReadoutEvent.recBound readBound) :=
   ⟨rfl, rfl, rfl⟩
 
 /-- The printed `success` line, unfolded: `Pr[ ehRecoverable(…) ] ≥ exp(−Λ)·(recBound − E)`. -/
 theorem success_line :
-    cxNoise.success = some (.prPred GidneyEkera2021.HoareReadoutEvent.eventRec .ge
-      (.sub GidneyEkera2021.HoareReadoutEvent.recBound readBound)) := by
+    cxNoise.success = some (.prPred SharedGadgets.HoareReadoutEvent.eventRec .ge
+      (.sub SharedGadgets.HoareReadoutEvent.recBound readBound)) := by
   rw [fault_clauses.2.1, source_outcomes]; rfl
 
 /-- **The printed `success` line of `CainXu2026.qppm`, proved.**  Under the hypotheses of
@@ -143,12 +143,12 @@ theorem success_probability_printed
     hfo).mpr hd
   rw [source_outcomes] at hd0
   have hw0 : (zeroCtx F c).recBase + eventWidth cxRow_defs (F + 6) (zeroCtx F c)
-      GidneyEkera2021.HoareReadoutEvent.eventRec ≤ D := hd0
+      SharedGadgets.HoareReadoutEvent.eventRec ≤ D := hd0
   have hwd : (zeroCtx F c).recBase + eventWidth cxRow_defs (F + 6) (zeroCtx F c)
-      GidneyEkera2021.HoareReadoutEvent.eventRec ≤ v "dim" := by
+      SharedGadgets.HoareReadoutEvent.eventRec ≤ v "dim" := by
     omega
   exact fault_event_ge hden hN hlt Λ hΛ cxRow_defs (F + 6) (zeroCtx F c)
-    GidneyEkera2021.HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
+    SharedGadgets.HoareReadoutEvent.eventRec hwd ρ hvρ.1 _ hsucc
 
 /-- **`CainXu2026.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
@@ -189,7 +189,7 @@ theorem success_probability_fault
         (1 - FormalRV.Shor.EkeraHastad.Recover.ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") -
           1 / 2 ^ v "ehB" - (SExpr.evalF cxRow_defs (F + 6) (zeroCtx F c) readBound).re) ≤
       (eventProb cxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
-        GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
+        SharedGadgets.HoareReadoutEvent.eventRec).re := by
   have h := success_probability_printed F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
     hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs hN
     hlt Λ hΛ ρ hvρ ha hcl _ _ success_line

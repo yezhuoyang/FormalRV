@@ -27,9 +27,9 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.Examples.PauliCall
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra
   (popcN popcN_succ sum_bitmask cost_unrollAsc_const cost_unrollAsc_sum)

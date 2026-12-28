@@ -28,7 +28,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.AliceBob.Compilation
 
 variable {ae : ArrEnv} {dim : Nat}
@@ -632,7 +632,7 @@ theorem ppSt_bits_base {S : Know} {B m : Nat} {P : Nat → Option Nat} :
 /-- A power product agrees with its start above the band. -/
 theorem Agree.ppSt {T : Nat} {R : Nat → Bool} {K S : Know} {A B k : Nat} (h : Agree T R K S)
     (hBT : B + 2 ^ k ≤ T) :
-    Agree T R K (ppSt S B (2 ^ k) (powPars A B
+    Agree T R K (Clean.ppSt S B (2 ^ k) (powPars A B
       (S.forget (fun w ↦ decide (B ≤ w ∧ w < B + 2 ^ k))).pars k)) := by
   have := Nat.one_le_two_pow (n := k)
   refine ⟨fun w c h1 h2 h3 ↦ ppSt_bits.mpr (Or.inr ⟨by omega, by omega, h.1 w c h1 h2 h3⟩),
@@ -707,7 +707,7 @@ theorem zeroOn_twoSt₂ {Z : Nat → Bool} (hC : ZeroOn C Z) (hB' : B' = B + 2 ^
 
 /-- Both power products keep an agreement with the start above the two bands. -/
 theorem Agree.twoSt₂ {T : Nat} {R : Nat → Bool} {K : Know} (hA : Agree T R K C)
-    (hB' : B' = B + 2 ^ h) (hT : B' + 2 ^ m ≤ T) : Agree T R K (twoSt₂ C A B A₂ B' h m) := by
+    (hB' : B' = B + 2 ^ h) (hT : B' + 2 ^ m ≤ T) : Agree T R K (Clean.twoSt₂ C A B A₂ B' h m) := by
   have := Nat.one_le_two_pow (n := m)
   exact Agree.ppSt (Agree.ppSt hA (by omega)) hT
 

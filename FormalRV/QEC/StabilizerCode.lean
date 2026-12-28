@@ -31,8 +31,8 @@ No `sorry`, no `axiom`.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
 
 /-- An arbitrary stabilizer code: `n` qubits and a list of phased Pauli
     check generators. -/

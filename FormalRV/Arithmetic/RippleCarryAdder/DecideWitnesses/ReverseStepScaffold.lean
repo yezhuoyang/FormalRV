@@ -14,10 +14,10 @@ into its target. It builds on `FinalCXLayer`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- **The step-indexed invariant at `k = 0`** holds for every `post`: the range `n - 0 ≤ j ∧ j < n`
 of its quantifier is empty. `Gidney.reverse_step_invariant_n_iff_post_full_reverse_invariant` below

@@ -14,8 +14,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPartition
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandProj)
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning (bandProj)
 open FormalRV.QParamSpec.BasisRail (strideWires)
 
 theorem projector_one (dim q : Nat) (m : Fin (2 ^ 1)) :

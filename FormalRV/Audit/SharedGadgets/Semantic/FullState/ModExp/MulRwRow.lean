@@ -18,13 +18,13 @@ set_option autoImplicit false
 
 /-! ## `gMultiplicationRwLoaded` with runways: the parsed row and its words' values -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### The row's words -/
 
@@ -33,4 +33,4 @@ abbrev rmBinds (dim wE wM W bits g L pb wb ob az eb ew m nWin nW tSize ctrl cb :
     List (String × Nat) :=
   mulBinds dim wE wM W bits g L pb wb az eb ew m nWin nW tSize ctrl cb ++ [("outBase", ob)]
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

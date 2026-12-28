@@ -15,12 +15,12 @@ set_option autoImplicit false
 
 /-! ### `gLaRunwayAt`: the words along its three rows -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 section LAIds
 
@@ -200,4 +200,4 @@ theorem la_sum_eq (G : LAGeom dim W g L P rb ob w ab anc pl ph ctrl cb) (z : Nat
 
 end LAIds
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

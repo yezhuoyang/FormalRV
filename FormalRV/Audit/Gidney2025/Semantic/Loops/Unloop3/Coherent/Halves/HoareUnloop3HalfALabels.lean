@@ -14,8 +14,8 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareUnloop3StepCells (Member famIdx inLabel outLabel swOf Layout bandWidth)
 open HoareUnloop3StepLowering (flag)

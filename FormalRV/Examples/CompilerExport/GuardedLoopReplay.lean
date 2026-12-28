@@ -11,7 +11,7 @@ namespace FormalRV.CompilerExportTests.GuardComposition.Loop
 open FormalRV.Compile FormalRV.QParamPPM FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 def code : CodeBlock := target.codes[0]
 def targetBody : Prog := match target.body with | .forRange _ _ _ body => body | _ => .skip

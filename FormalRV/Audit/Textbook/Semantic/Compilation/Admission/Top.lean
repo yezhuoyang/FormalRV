@@ -21,9 +21,9 @@ uses: the copied control, its scratch and the outer control sit on wires `m + 4Â
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.Admission
+namespace FormalRV.Audit.Textbook.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -145,4 +145,4 @@ theorem witness_meets_layout :
 #verify_clean four_le_exponent
 #verify_clean vanilla_endpoint_ct_of_layout
 
-end FormalRV.Audit.Vanilla.Compilation.Admission
+end FormalRV.Audit.Textbook.Compilation.Admission

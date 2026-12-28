@@ -25,20 +25,22 @@ they implement, and gives the gadget its full-state row. -/
 
 namespace FormalRV.Audit.CainXu2026.CxDQ
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
-open GEWordContract CxLevelWords
-open GEFullStatePilot (newDefs new_setReg_lookup new_getReg_lookup new_bit_lookup)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs new_setReg_lookup new_getReg_lookup
+  new_bit_lookup)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (cxWN_at cxWN_off ccxWN_at ccxWN_off)
 open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
-open CxGenvCongr (block_defEnv_congr)
+open FormalRV.QParamSpec.GenvCongr (block_defEnv_congr)
 open Matrix
 
 qparmspec_def sLVx from

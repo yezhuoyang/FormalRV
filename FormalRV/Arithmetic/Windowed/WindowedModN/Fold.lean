@@ -11,8 +11,9 @@ in the accumulator, provided `0 < w`, `0 < N`, `2·N ≤ 2^bits` and `y < 2^(w·
 `N` after every window as in Gidney (arXiv:1905.07682).
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §10. The fold: the invariant holds after every prefix of window steps. -/
 
@@ -105,4 +106,4 @@ theorem windowedModNMulCircuit_correct (w bits a N numWin y : Nat)
   exact hval
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

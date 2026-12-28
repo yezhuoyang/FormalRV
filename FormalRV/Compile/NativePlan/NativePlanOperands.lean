@@ -20,7 +20,7 @@ open FormalRV.QEC.Parametric (IdxExpr)
 
 def normal (e : IdxExpr) : IdxExpr := IndexNormalization.normalize (ArtifactSurface.foldIndex e)
 
-theorem normal_eval (e : IdxExpr) (vars : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+theorem normal_eval (e : IdxExpr) (vars : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     (normal e).eval vars arrays = e.eval vars arrays := by
   simp [normal, IndexNormalization.normalize_correct, ArtifactSurface.foldIndex_correct]
 

@@ -14,12 +14,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PrimesFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bind_values)
 open OnePrimeFramed (conj holds_conj oprow e3D e3f2 e3f1 eM zs clr clr3 core cwE pW)
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 open OnePrimeFramed.Subst (Ag av appFree)
 
 qparmspec_def prow from

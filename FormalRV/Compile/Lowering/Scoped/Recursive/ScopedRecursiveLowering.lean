@@ -67,7 +67,7 @@ inductive Lowered : Config → Nat → Nat → State → QParamPPMAST → Output
       (body : Lowered cfg depth serial before source output) :
       Lowered cfg depth serial before (.cond site source) (guarded before pair output)
   | choice {cfg : Config} {depth serial : Nat} {before : State}
-      {predicate : FormalRV.Shor.Program.GateLang.GPred} {guard : IdxExpr}
+      {predicate : FormalRV.QParam.GateLang.GPred} {guard : IdxExpr}
       {first second : QParamPPMAST} {a b : Output}
       (indexed : ProductionPredicate.lower predicate = some guard)
       (left : Lowered cfg depth (serial + 1) before first a)

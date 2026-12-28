@@ -27,10 +27,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
-attribute [admission] FormalRV.Symbolic.ScalarEnv.get_varEnv
+attribute [admission] FormalRV.Core.Symbolic.ScalarEnv.get_varEnv
 
 variable {gs : GadgetEnv} {D : Nat} {ae : ArrEnv} {K : String → Contract}
 
@@ -58,7 +58,7 @@ theorem callK_intro {g : String} (ps : List String)
 namespace Admission
 
 /-- The value a name has in an environment. -/
-abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Symbolic.ScalarEnv.get env x
+abbrev val (env : VarEnv) (x : String) : Nat := FormalRV.Core.Symbolic.ScalarEnv.get env x
 
 /-- Two wire intervals `[a, a + n)` and `[b, b + m)` are disjoint. -/
 def Disj (a n b m : Nat) : Prop := a + n ≤ b ∨ b + m ≤ a

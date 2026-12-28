@@ -21,14 +21,14 @@ files and gadgets are checked against them (`FormalRV/QParamSpec/ProgramsQ.lean`
 
 namespace FormalRV.QParamSpec.GadgetLibrary
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 /-- The full environment the exercises draw on: our own oracles, the Gidney library, and the
     vanilla-Shor gadgets (`modMulMCP` and its tree).  A call in a `.prog` file whose name is
-    missing from the file's own `gadget` blocks is refused by `Exercise.Parser.checkFile`; a
+    missing from the file's own `gadget` blocks is refused by `QParamSpec.ProgParser.checkFile`; a
     `gadget` block whose body disagrees with the entry here is refused by
     `FormalRV/QParamSpec/ProgramsQ.lean`.  Between them, incompleteness is caught rather than
     shipped. -/

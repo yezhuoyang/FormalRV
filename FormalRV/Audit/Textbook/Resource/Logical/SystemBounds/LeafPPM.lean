@@ -67,14 +67,14 @@ such.
 -/
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent
 
 /-! The tight table `⟨6, 0, 8, 16, 1⟩` sets `perToff` to zero. This is valid only when
 `7 * c.toff ≤ c.t`, that is, when every charged `toff` comes with its seven `t`s.
 `seamsTight_is_only_sound_under_the_toffoli_t_invariant` gives a cost vector where it fails.
 `ppmFloor6` is a floor at the leaves only and is false for the program. -/
-namespace FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
+namespace FormalRV.Audit.Textbook.SystemBounds.LeafPPM
 
 /-! ## §0. The two counters, applied to the emitter's own output
 
@@ -251,7 +251,7 @@ theorem rz_leaf_tallies_by_index (q : GExpr) :
     simp [rotToPPM, rzRotSym, closedE, nexpr_eval, ppmRotSynth,
           measOf_quarterRot, measOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_tallies_by_index
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.rz_leaf_tallies_by_index
 
 /-- Negative control for the row above, on the emitter's own lowering: the value `2` at `k = 2` is
 refuted. -/
@@ -259,7 +259,7 @@ theorem rz_leaf_at_index_two_refuses_the_probes_two (q : GExpr) :
     ¬ (measOf (rotToPPM q (rzRotSym q (.lit 2))) = 2) := by
   rw [(rz_leaf_tallies_by_index q).2.2.1]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_at_index_two_refuses_the_probes_two
+#verify_clean LeafPPM.rz_leaf_at_index_two_refuses_the_probes_two
 
 /-- **The synthesis stub hides its magic demand too.**  At `k = 2` the leaf consumes one `|T⟩`;
 at `k = 3` the emitter writes `.ppmRot … (.idx "tSynth" exp) …`, whose magic column is an array
@@ -271,7 +271,7 @@ theorem rz_leaf_synthesis_stub_hides_its_magic (q : GExpr) :
   refine ⟨?_, ?_⟩ <;>
     simp [rotToPPM, rzRotSym, closedE, nexpr_eval, ppmRotSynth, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.rz_leaf_synthesis_stub_hides_its_magic
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.rz_leaf_synthesis_stub_hides_its_magic
 
 /-! ## §2. The leaves of `Shor.prog`, lowered by the emitter itself
 
@@ -378,7 +378,7 @@ theorem ccx_ppm_tally :
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_ppm_tally
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ccx_ppm_tally
 
 /-- **The 46 → 42 merge needs no distinctness witness** — the same Toffoli rotation list, merged
 under the empty witness, still lowers to 42.  So the §2 wires being named and distinct is a
@@ -396,7 +396,7 @@ theorem ccx_merge_is_witness_independent :
         rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
         rotToPPM, measOf_quarterRot, measOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_merge_is_witness_independent
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ccx_merge_is_witness_independent
 
 /-- **One `T` gate is 6 PPMs and 1 magic state** — the coefficient `ppmFloor6` is named for.
 
@@ -413,7 +413,7 @@ theorem t_ppm_tally : measOf (tToPPM wireA) = 6 ∧ magicOf (tToPPM wireA) = 1 :
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           rotToPPM, measOf_injectTRot, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.t_ppm_tally
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.t_ppm_tally
 
 /-- **One coherent controlled-`Rz` at index 1 is 16 PPMs and 3 magic states.**
 
@@ -436,7 +436,7 @@ theorem crz1_ppm_tally :
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           rotToPPM, measOf_injectTRot, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_ppm_tally
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.crz1_ppm_tally
 
 /-- **One control-eliminated controlled-`H` is 36 PPMs and 2 magic states**, on the term that is
 lowered.
@@ -468,7 +468,7 @@ theorem ctrlH_ppm_tally :
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_ppm_tally
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ctrlH_ppm_tally
 
 /-- **The raw `ctrl (H)` is refused — and that is not the `ctrlH` tally's subject.**
 
@@ -483,7 +483,7 @@ theorem ctrlH_emitter_refuses (a q : GExpr) :
     Circ.toQParamPPMAST (.ctrl a (.H q)) = none := by
   simp [Circ.toQParamPPMAST, Circ.toPPMPending]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_emitter_refuses
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ctrlH_emitter_refuses
 
 /-- The raw and the eliminated `ctrlH` are different inputs to the emitter: on the same wires one
 gives `none` and the other `some`. -/
@@ -492,7 +492,7 @@ theorem ctrlH_raw_and_eliminated_differ_at_the_emitter :
       ∧ Circ.toQParamPPMAST (CtrlGadget.ctrlH wireA wireB) = some (ctrlHToPPM wireA wireB) :=
   ⟨ctrlH_emitter_refuses _ _, ctrlH_is_the_emitters_output _ _⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_raw_and_eliminated_differ_at_the_emitter
+#verify_clean LeafPPM.ctrlH_raw_and_eliminated_differ_at_the_emitter
 
 /-! ### §2b. The anti-vacuity controls for §2a
 
@@ -514,7 +514,7 @@ alone is not. -/
 theorem ccx_ppm_tally_refuses_41 : ¬ (measOf (ccxToPPM wireA wireB wireT) = 41) := by
   rw [ccx_ppm_tally.1]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_ppm_tally_refuses_41
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ccx_ppm_tally_refuses_41
 
 /-- Negative control: the lowering is not the zero function, on all four tallied leaf shapes at
 once (and the Toffoli's magic column is not zero either). -/
@@ -529,7 +529,7 @@ theorem leaf_lowerings_are_nonzero :
   · rw [ctrlH_ppm_tally.1]; decide
   · rw [ccx_ppm_tally.2]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leaf_lowerings_are_nonzero
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.leaf_lowerings_are_nonzero
 
 /-- The `simp` set of `ccx_ppm_tally`, run against the wrong numbers `41` and `6`, refutes them. The
 controls above are derived from `ccx_ppm_tally`, so they test only `42 ≠ 41`. This one computes the
@@ -548,7 +548,7 @@ theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_tally_route_recomputes_and_refuses_the_wrong_numbers
+#verify_clean LeafPPM.ccx_tally_route_recomputes_and_refuses_the_wrong_numbers
 
 /-! ## §3. The tight seam table, and the per-T floor of 6 -/
 
@@ -622,7 +622,7 @@ theorem tightening_shrinks_the_interval (c : Cost) :
   constructor <;> simp [LeafSeamTable.ops, seamsTight, seamsEmitterLoose, ppmFloor2, ppmFloor6]
   omega
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.tightening_shrinks_the_interval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.tightening_shrinks_the_interval
 
 /-- Anti-vacuity for the theorem above: the shrink is strict somewhere — at one Toffoli the
 ceiling falls by 42 and the floor rises by 28, so neither inequality is an identity. -/
@@ -631,7 +631,7 @@ theorem tightening_is_strict_at_a_toffoli :
       ∧ ppmFloor2 { t := 7, toff := 1 } + 28 = ppmFloor6 { t := 7, toff := 1 } := by
   constructor <;> decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.tightening_is_strict_at_a_toffoli
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.tightening_is_strict_at_a_toffoli
 
 /-- **The side condition `perToff := 0` depends on, exhibited as its own counterexample.**
 
@@ -649,7 +649,7 @@ theorem seamsTight_is_only_sound_under_the_toffoli_t_invariant :
   rw [ccx_ppm_tally.1]
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_is_only_sound_under_the_toffoli_t_invariant
+#verify_clean LeafPPM.seamsTight_is_only_sound_under_the_toffoli_t_invariant
 
 /-! ## §4. `seamsTight` and `ppmFloor6` are sound at the thirteen leaves `Shor` contains
 (and at the `ctrlH` leaf)
@@ -676,20 +676,20 @@ theorem leafBracket_CCX : leafBracket (.CCX wireA wireB wireT) := by
           ccx_is_the_emitters_output _ _ _, ?_, ?_⟩ <;>
     rw [ccx_ppm_tally.1] <;> decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_CCX
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.leafBracket_CCX
 
 theorem leafBracket_T : leafBracket (.Rz wireA (.lit 2)) := by
   refine ⟨{ t := 1 }, tToPPM wireA, rfl, t_is_the_emitters_output _, ?_, ?_⟩ <;>
     rw [t_ppm_tally.1] <;> decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_T
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.leafBracket_T
 
 theorem leafBracket_crz1 : leafBracket (.ctrl wireA (.Rz wireB (.lit 1))) := by
   refine ⟨{ t := 2, cliff := 2 }, crz1ToPPM wireA wireB, rfl,
           crz1_is_the_emitters_output _ _, ?_, ?_⟩ <;>
     rw [crz1_ppm_tally.1] <;> decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_crz1
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.leafBracket_crz1
 
 /-- The control-eliminated `ctrlH` leaf, bracketed against its own price `{ t := 2, cliff := 15 }`
 (`ppmFloor6 = 12 ≤ 36 ≤ 132`).  Not `Shor`'s leaf — the artifact has no `H` under `ctrl` — but the
@@ -699,7 +699,7 @@ theorem leafBracket_ctrlH : leafBracket (CtrlGadget.ctrlH wireA wireB) := by
           ctrlH_is_the_emitters_output _ _, ?_, ?_⟩ <;>
     rw [ctrlH_ppm_tally.1] <;> decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.leafBracket_ctrlH
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.leafBracket_ctrlH
 
 /-! ### §4a. The Clifford and synthesis leaves
 
@@ -743,7 +743,7 @@ theorem clifford_leaves_bracketed : cliffordLeafBrackets := by
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
           ppmFloor6, LeafSeamTable.ops, seamsTight, rotToPPM, measOf_quarterRot, ppmRotSynth]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.clifford_leaves_bracketed
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.clifford_leaves_bracketed
 
 /-- **Both tables are sound at the thirteen leaves `Shor` contains, and at the `ctrlH`
 leaf.**
@@ -769,7 +769,7 @@ theorem seamsTight_sound_at_leaves :
       ∧ cliffordLeafBrackets :=
   ⟨leafBracket_CCX, leafBracket_T, leafBracket_crz1, leafBracket_ctrlH, clifford_leaves_bracketed⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_sound_at_leaves
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.seamsTight_sound_at_leaves
 
 /-- Anti-vacuity: `leafBracket` is refutable — lowering `perT` from 6 to 5 breaks the Toffoli leaf.
 So the coefficient 6 is not slack that happens to hold; it is the smallest one that does. -/
@@ -778,7 +778,7 @@ theorem perT_cannot_be_five :
     (LeafSeamTable.mk 5 0 8 16 1).ops { t := 7, toff := 1 }) := by
   rw [ccx_ppm_tally.1]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.perT_cannot_be_five
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.perT_cannot_be_five
 
 /-- Anti-vacuity: and the floor cannot be raised to 7 either — the Toffoli leaf is exactly 6 per
 `t`.  Together with `perT_cannot_be_five` this pins the coefficient at 6 from both sides. -/
@@ -786,7 +786,7 @@ theorem ppmFloor_coefficient_cannot_be_seven :
     ¬ (7 * ({ t := 7, toff := 1 } : Cost).t ≤ measOf (ccxToPPM wireA wireB wireT)) := by
   rw [ccx_ppm_tally.1]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ppmFloor_coefficient_cannot_be_seven
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ppmFloor_coefficient_cannot_be_seven
 
 /-! ## §5. Four limits of §4
 
@@ -809,7 +809,7 @@ theorem ccx_leaf_local_rule_is_looser :
           rotToPPM, measOf_quarterRot, measOf_injectTRot]
   exact ⟨hleaf, by rw [hleaf]; decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_leaf_local_rule_is_looser
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ccx_leaf_local_rule_is_looser
 
 /-- **The magic demand `c.t + c.rot` under-counts the coherent `CRz` rung by one state.**
 `Circ.cost?` prices `ctrl a (Rz b 1)` as `{ t := 2, cliff := 2 }` (the ABC identity, two
@@ -821,7 +821,7 @@ theorem crz1_magic_exceeds_the_cost_column :
              + ({ t := 2, cliff := 2 } : Cost).rot) := by
   exact ⟨crz1_ppm_tally.2, by rw [crz1_ppm_tally.2]; decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_magic_exceeds_the_cost_column
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.crz1_magic_exceeds_the_cost_column
 
 /-! ### §5c. `ppmFloor6` is false at two Toffolis
 
@@ -867,7 +867,7 @@ theorem ppmFloor6_fails_at_two_toffolis :
   · rw [hmeas]; decide
   · rw [hmeas]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ppmFloor6_fails_at_two_toffolis
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.ppmFloor6_fails_at_two_toffolis
 
 /-- The emitter does lower the pair: `0 < measOf twoCCXppm`, while the `.getD` default `.nop`
 counts 0. The deficit `2 * 42 = 80 + 4` is the one `quarterRot` pair (4 PPMs) that the merge across
@@ -880,7 +880,7 @@ theorem two_toffolis_are_really_lowered :
   · rw [ppmFloor6_fails_at_two_toffolis.2.1]; decide
   · rw [ppmFloor6_fails_at_two_toffolis.2.1, ccx_ppm_tally.1]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.two_toffolis_are_really_lowered
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.LeafPPM.two_toffolis_are_really_lowered
 
 /-! ### §5d. The same failure at program scale, on transcribed numbers
 
@@ -912,7 +912,7 @@ theorem ppmFloor6_is_not_a_program_floor_on_transcribed_literals :
       ∧ ppmFloor2 witnessCostTranscribed ≤ artifactMeasTranscribed := by
   refine ⟨by decide, by decide, by decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ppmFloor6_is_not_a_program_floor_on_transcribed_literals
+#verify_clean LeafPPM.ppmFloor6_is_not_a_program_floor_on_transcribed_literals
 
 /-- The ceiling `seamsTight` covers the transcribed count at the witness (140880 ≥ 137920, 2.1 %
 slack), and the witness satisfies the side condition `7 * c.toff ≤ c.t` with 6 units to spare. -/
@@ -921,7 +921,8 @@ theorem seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcrib
       ∧ 7 * witnessCostTranscribed.toff ≤ witnessCostTranscribed.t := by
   refine ⟨by decide, by decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcribed_literals
+#verify_clean
+  LeafPPM.seamsTight_ceiling_still_covers_the_artifact_at_the_witness_on_transcribed_literals
 
 /-! ## Computed, not verified
 
@@ -977,4 +978,4 @@ PPM count. -/
 #guard 7 * 3324 ≤ 23274
 #guard 23274 - 7 * 3324 == 6
 
-end FormalRV.Audit.Vanilla.SystemBounds.LeafPPM
+end FormalRV.Audit.Textbook.SystemBounds.LeafPPM

@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Arithmetic FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)

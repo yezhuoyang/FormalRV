@@ -38,14 +38,12 @@ artifact makes these `rfl`/`decide` proofs fail.
 structure's recursor; `ShorPt.env` still binds it to the artifact's key `"rec"`.
 -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.Audit.Vanilla.CtrlDescend
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.CtrlDescend FormalRV.Examples.Shor.CtrlDescend
 open FormalRV.Descent.CtrlGadget
 
 /-! # §1a  The two cost handles, both bound to the parse -/
@@ -67,7 +65,7 @@ def shCE : CostExpr :=
 theorem shCE_isSome :
     (Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)).isSome = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_isSome
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_isSome
 
 /-- The control-elimination pass accepts the parsed program, so `shProgCtrlFree`'s
 `.getD .skip` arm (`shProgCtrlFree` in
@@ -75,14 +73,14 @@ theorem shCE_isSome :
 every `shCEfree` statement below could be a statement about the empty circuit. -/
 theorem elimCtrl_isSome : (elimCtrlG shSlots shAnc shProgC).isSome = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.elimCtrl_isSome
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.elimCtrl_isSome
 
 /-- and the gadget environment the control-free program calls into really closes: `ctlClose`
 returns `none` on any failure, so `isSome` is the whole claim (`shGadgetsCtl` in
 `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean`). -/
 theorem ctlClose_isSome : (ctlClose shSlots shGadgetsV 64 ["modMulMCP"]).isSome = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.ctlClose_isSome
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.ctlClose_isSome
 
 /-- **The control-free cost handle** — the cost of what the PPM emitter actually sees.
 `shProgCtrlFree = (elimCtrlG shSlots shAnc shProgC).getD .skip`
@@ -98,7 +96,7 @@ def shCEfree : CostExpr :=
 theorem shCEfree_isSome :
     (Circ.costSym (Circ.pevalAt shGadgetsCtl [] [] 40 shProgCtrlFree)).isSome = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_isSome
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_isSome
 
 /-! # §1b  The parameter point
 
@@ -133,12 +131,12 @@ def ShorPt.env (p : ShorPt) : VarEnv := shorEnv p.m p.bits p.N p.a p.ainv p.recW
 /-- The cost of the parsed program does not read `rec`. -/
 theorem shCE_readsVar_rec : shCE.readsVar "rec" = false := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_readsVar_rec
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_readsVar_rec
 
 /-- the same for the control-free handle. -/
 theorem shCEfree_readsVar_rec : shCEfree.readsVar "rec" = false := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_readsVar_rec
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_readsVar_rec
 
 /-- **Legality is the parsed `requires`.**  This conjunction is, conjunct for conjunct and in
 order, the conclusion of `shCons_decode`
@@ -164,7 +162,7 @@ theorem legalAt_of_holds (de : DefEnv) (F : Nat) (c : Ctx) (p : ShorPt) (dim : N
     (h : SProp'.holds de F (c.withVar "r" z) shCons) : p.legalAt dim :=
   shCons_decode de F c p.m p.bits p.N p.a p.ainv p.recWidth dim G hN0 z h
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.legalAt_of_holds
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.legalAt_of_holds
 
 /-- **The witness point** — the smallest setting the artifact's own `requires` admits, and the point
 at which the `rfl`/`decide` checks of these modules are taken. It is also the point that the
@@ -177,7 +175,7 @@ theorem witnessPt_legal : witnessPt.legalAt 27 := by
   unfold ShorPt.legalAt witnessPt
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.witnessPt_legal
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.witnessPt_legal
 
 /-! # §1c  The witness-point cost, and the same numbers about `Circ.cost?` -/
 
@@ -187,29 +185,29 @@ theorem shCE_witness :
     shCE.eval witnessPt.env []
       = { t := 35370, toff := 5052, cliff := 10494, rot := 20742, meas := 4 } := by rfl
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_witness
 
 /-- the T column at the witness. -/
 theorem shCE_t_witness : (shCE.eval witnessPt.env []).t = 35370 := by rw [shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_t_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_t_witness
 /-- the Toffoli column at the witness. -/
 theorem shCE_toff_witness : (shCE.eval witnessPt.env []).toff = 5052 := by rw [shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_toff_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_toff_witness
 /-- the Clifford column at the witness. -/
 theorem shCE_cliff_witness : (shCE.eval witnessPt.env []).cliff = 10494 := by rw [shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_cliff_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_cliff_witness
 /-- the rotation column at the witness — a phantom of the ABC decomposition, see
 `rot_is_phantom_witness`. -/
 theorem shCE_rot_witness : (shCE.eval witnessPt.env []).rot = 20742 := by rw [shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_rot_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_rot_witness
 /-- the measurement column at the witness: the program's four terminal measurements. -/
 theorem shCE_meas_witness : (shCE.eval witnessPt.env []).meas = 4 := by rw [shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_meas_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_meas_witness
 /-- an `Option` whose `isSome` is known is its `getD`, spelled once. -/
 private theorem option_eq_some_getD {α : Type _} {o : Option α} (d : α) (h : o.isSome = true) :
     o = some (o.getD d) := by
@@ -231,7 +229,7 @@ theorem shCE_cost?_witness :
       = some { t := 35370, toff := 5052, cliff := 10494, rot := 20742, meas := 4 } := by
   rw [costSym_sound [] witnessPt.env _ shCE shCE_costSym_eq, shCE_witness]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_cost?_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_cost?_witness
 
 /-! # §1d  The controls -/
 
@@ -251,7 +249,7 @@ theorem rot_is_phantom_witness :
       ∧ (witnessPt.m - 1) * (witnessPt.m - 2) = 6 :=
   ⟨by decide, shCE_rot_witness, by decide⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.rot_is_phantom_witness
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.rot_is_phantom_witness
 
 /-- **Fuel is not a knob.**  An under-fuelled `Circ.pevalAt` leaves calls unresolved
 and prices a truncated program plausibly.  At 23, 24 and 25 the symbolic walk succeeds. -/
@@ -259,7 +257,7 @@ theorem shCE_fuel_stable :
     ∀ f ∈ [23, 24, 25],
       (Circ.costSym (Circ.pevalAt shGadgets [] [] f shProgC)).isSome = true := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_fuel_stable
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_fuel_stable
 
 /-- and one fuel below the handle's own gives the very same partially evaluated circuit — so 24
 is past the fixed point, not at its edge.  (`Circ.pevalAt` stops as soon as `hasCall` is false, so
@@ -267,7 +265,7 @@ equality here says the program was fully resolved already at 23.) -/
 theorem shCE_fuel23_eq :
     Circ.pevalAt shGadgets [] [] 23 shProgC = Circ.pevalAt shGadgets [] [] 24 shProgC := by rfl
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_fuel23_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_fuel23_eq
 
 /-! ### Computed, not verified
 
@@ -278,4 +276,4 @@ theorems. -/
         == { t := 23274, toff := 3324, cliff := 142, rot := 6, meas := 4 }
 #guard (shCE.eval (shorEnv 4 3 3 2 2 19) []).t > (shCEfree.eval (shorEnv 4 3 3 2 2 19) []).t
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

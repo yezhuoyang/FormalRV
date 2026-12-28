@@ -18,8 +18,8 @@ read register 0, top carry and flag `false`, control preserved, with `q_start`-p
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Control preservation helpers + control=true work. -/
 

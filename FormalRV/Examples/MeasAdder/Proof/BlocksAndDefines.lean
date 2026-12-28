@@ -29,13 +29,12 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
@@ -170,7 +169,7 @@ theorem vFirst_lookup : maDefs.find? (fun p => p.1 == "vFirst")
                                   SExpr.app "cxV" [.lit 2, .lit 3,
                                     SExpr.app "ccxV" [.lit 0, .lit 1, .lit 2, .var "x"]]] }) := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §4b The cell model — `cxV`/`ccxV` as Nat functions, and their bits
 

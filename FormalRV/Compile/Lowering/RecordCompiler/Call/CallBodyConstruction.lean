@@ -15,7 +15,7 @@ context.
 namespace FormalRV.Compile.CallBodyConstruction
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr idxVar)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open LocalLowering (Config)

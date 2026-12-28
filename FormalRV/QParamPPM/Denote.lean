@@ -29,7 +29,7 @@ carry `basisDefinedN`.
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-! ## §1. The state. -/
 
@@ -88,7 +88,7 @@ there. -/
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
 
 /-- The value of one Pauli factor's wire. -/
 def factorVal (env : VarEnv) (aenv : ArrEnv) (s : PSt) (f : PFactorS) : Bool :=

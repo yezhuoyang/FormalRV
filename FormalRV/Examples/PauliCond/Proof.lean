@@ -27,12 +27,12 @@ block is an exact claim, with no `within` bound.
 
 namespace FormalRV.Examples.PauliCond
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
--- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+-- `c_eval` lives in `Core.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 qparmspec_def condReq from "FormalRV/Examples/PauliCond/PauliCond.prog" for "program"
@@ -107,8 +107,8 @@ theorem condflip_lt (CST : Nat) : ∀ (N : Nat) (f : BasisFn) (w : Nat), w < N �
         · rw [ite_eq_right hb]
           exact ih f w (by omega)
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.Arithmetic Matrix in
 /-- **The constant-load row, proved once — A caller cites it, it does not re-derive it.**
 
 This is what a gadget spec is for.  `PauliCond`'s program, `PauliCall`'s `loadConst`
@@ -134,7 +134,7 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
     (hWv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var wv) = ((W : Nat) : ℂ))
     (hKv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var kv) = ((K : Nat) : ℂ))
     (hdim : W ≤ dim) :
-    specTriple b de F c dim
+    Meaning.specTriple b de F c dim
       ((List.range W).foldl (fun acc i => Com.useq acc
         (if Nat.testBit K i then Com.embedU (BaseUCom.X i) else Com.cskip)) Com.cskip) := by
   have hxv : ∀ j : Nat, SExpr.evalF de F (c.withVar xv (j : ℂ)) (SExpr.var xv) = ((j : Nat) : ℂ) :=
@@ -161,7 +161,7 @@ theorem constLoad_row (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim W K
     · rw [condflip_ge K W _ w (by omega), writeBits_range, writeBits_range, ite_eq_right hw,
         ite_eq_right hw]
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliCond`'s program satisfies its file's spec**, at a symbolic trip count and a
 symbolic constant — so neither the loop bound nor the conditional is instantiated away.
 

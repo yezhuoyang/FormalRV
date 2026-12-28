@@ -30,7 +30,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.MeasAdder
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- The word `f` with the values `a i` on the wires `b + i`, `i < n`. -/
 def seg (b n : Nat) (a : Nat → Bool) (f : Nat → Bool) : Nat → Bool :=

@@ -16,7 +16,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCostPieces
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq cost_seq)
 

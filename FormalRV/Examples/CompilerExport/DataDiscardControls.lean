@@ -6,10 +6,10 @@ import FormalRV.Examples.CompilerExport.TCompositionControls
 executed and skipped helpers are absent from the observed quantum register. -/
 namespace FormalRV.CompilerExportTests.DataDiscardControls
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.Core Instrument
 open FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
 open TCompositionControls CanonicalSourceExecution
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open scoped Kronecker
 
 def data (negative : Bool) := CanonicalPreparationChart.fromBound (width negative) 0 3

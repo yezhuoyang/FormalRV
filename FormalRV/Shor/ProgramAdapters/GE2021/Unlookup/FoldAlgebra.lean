@@ -30,10 +30,10 @@ unlookup gadget (c) is discharged by `unlkPos_inj`. Working pointwise, `c_eval (
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseUCom (npar)
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseUCom (npar)
 
 set_option autoImplicit false
 

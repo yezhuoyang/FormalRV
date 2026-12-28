@@ -15,15 +15,15 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResetAmplification
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning Matrix
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning Matrix
 open scoped Matrix.Norms.L2Operator
 
 theorem resetAt_factor_le_two (dim r : Nat) (hr : r < dim) :
     ExactChannelBounds.factor (resetAt dim r) ≤ 2 := by
   have hu : (uc_eval (BaseUCom.X r : BaseUCom dim))ᴴ *
       uc_eval (BaseUCom.X r : BaseUCom dim) = 1 :=
-    FormalRV.Framework.uc_eval_unitary_of_wellTyped _ (.app1 hr)
+    FormalRV.Core.uc_eval_unitary_of_wellTyped _ (.app1 hr)
   have hx : ExactChannelBounds.conjugationFactor (uc_eval (BaseUCom.X r : BaseUCom dim)) = 1 := by
     unfold ExactChannelBounds.conjugationFactor
     rw [Matrix.l2_opNorm_conjTranspose, ← CStarRing.norm_star_mul_self]

@@ -17,7 +17,7 @@ target-window SWAP cascade (`swapTargetWindows_wellTyped`), the SWAP loader
 namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed

@@ -14,7 +14,7 @@ statement- and program-level forms `stmtDenote_tensorHigh` and `progDenote_tenso
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Vector linearity of the split. -/

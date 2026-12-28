@@ -4,7 +4,7 @@ import FormalRV.Audit.Textbook.Resource.Logical.SystemBounds.CostBounds
 # The IQFT ladder's cost in closed form
 
 `CostBounds` makes the ceiling reachable at the papers' parameters by replacing an index-free loop
-body by `Cost.scale (hi − lo) body`. Exactly one loop in the parsed Vanilla-Shor cost expression
+body by `Cost.scale (hi − lo) body`. Exactly one loop in the parsed textbook Shor cost expression
 defeats that collapse: the inverse QFT ladder of `gadget qftInv` in `Shor.prog`, whose inner bound
 and rotation index both read the outer binder `i`, so folding it is quadratic in `m` (`m = 4096` at
 RSA-2048). This module replaces that fold by a closed form proved for all `m` by induction.
@@ -63,9 +63,9 @@ controls: `iqft_ladder_at_four` (`iqftFold 4 = { t := 6, cliff := 12, rot := 6 }
 `iqftLadderExpr_at_four`. The `#guard`s under §6 are computed, not verified.
 -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §0. Cost record plumbing
 
@@ -248,7 +248,7 @@ theorem iqft_ladder : ∀ m : Nat, iqftFold m = iqftForm m := by
       unfold iqftForm
       rw [hone, htwo]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqft_ladder
 
 /-! ## §4. The bridge — the fold is the PARSE's sub-expression, not a hand-written twin
 
@@ -295,7 +295,7 @@ theorem iqftLadderExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
   rw [hbase]
   exact iqftInner_eval k env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftLadderExpr_eval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftLadderExpr_eval
 
 /-- **The splice.**  The parse's ladder node in closed form — `iqftLadderExpr_eval` composed
     with `iqft_ladder`.  `Papers` rewrites with this equation at `nE = .var "m"`. -/
@@ -303,7 +303,7 @@ theorem iqftLadderExpr_closed (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (iqftLadderExpr nE).eval env aenv = iqftForm (nE.eval env aenv) := by
   rw [iqftLadderExpr_eval, iqft_ladder]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftLadderExpr_closed
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftLadderExpr_closed
 
 /-! ## §4b. The `.prog`'s own `define` lines, transcribed
 
@@ -400,7 +400,7 @@ theorem iqftGadgetExpr_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
   rw [hrows, hswaps]
   exact iqftGadgetFold (nE.eval env aenv)
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_eval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftGadgetExpr_eval
 
 /-! ## §4c. What `pevalAt` actually leaves where the `swapW` call was
 
@@ -446,34 +446,34 @@ theorem iqftGadgetExprInlined_eval (nE : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     exact foldl_add_congr_pointwise _ _ _ _ (fun _ => rfl)
   rw [hbodies, iqftGadgetExpr_eval]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExprInlined_eval
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftGadgetExprInlined_eval
 
 /-! ## §5. Anti-vacuity controls — kernel-checked theorems, not `#eval` -/
 
 /-- The ladder at `m = 4` is `{ t := 6, toff := 0, cliff := 12, rot := 6, meas := 0 }`. -/
 theorem iqft_ladder_at_four : iqftFold 4 = { t := 6, cliff := 12, rot := 6 } := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder_at_four
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqft_ladder_at_four
 
 /-- The ladder is not constant — a closed form equal to `{}` for every `m`, paired with a
     `{}`-valued fold, would satisfy `iqft_ladder` and mean nothing. -/
 theorem iqft_ladder_is_not_constant : iqftFold 4 ≠ iqftFold 5 := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder_is_not_constant
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqft_ladder_is_not_constant
 
 /-- The three `crzCost` arms are pairwise different, so the case split the induction
     performs is a real trichotomy and not one price widened over all indices. -/
 theorem crzCost_refuses_uniform_price :
     crzCost 0 ≠ crzCost 1 ∧ crzCost 1 ≠ crzCost 2 ∧ crzCost 0 ≠ crzCost 2 := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.crzCost_refuses_uniform_price
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.crzCost_refuses_uniform_price
 
 /-- The closed form is strictly quadratic on `rot`: doubling `m` more than doubles the
     ladder.  A linear (or constant) mis-statement would fail here. -/
 theorem iqft_ladder_grows_superlinearly :
     2 * (iqftForm 8).rot < (iqftForm 16).rot := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqft_ladder_grows_superlinearly
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqft_ladder_grows_superlinearly
 
 /-- The bridge is inhabited: the parse-shaped node at bound `.var "m"`, under an environment
     binding `m ↦ 4`, evaluates to that vector.  A bridge lemma that held only of
@@ -483,7 +483,7 @@ theorem iqftLadderExpr_at_four :
   rw [iqftLadderExpr_eval]
   exact iqft_ladder_at_four
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftLadderExpr_at_four
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftLadderExpr_at_four
 
 /-- …and so is the gadget bridge: the whole `qftInv` node at `m ↦ 4` is
     `{ t := 6, cliff := 4 + 12 + 6 = 22, rot := 6 }` — ladder Cliffords `12`, four `H`s, two
@@ -493,7 +493,7 @@ theorem iqftGadgetExpr_at_four :
   rw [iqftGadgetExpr_eval]
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftGadgetExpr_at_four
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftGadgetExpr_at_four
 
 /-- Seeding the inner fold with the outer accumulator gives the same cost, checked at `m = 4`: the
     left-hand side threads the outer accumulator into it, while `CostExpr.eval` seeds every `sum` at
@@ -505,7 +505,7 @@ theorem iqftFold_agrees_with_probe_shape_at_four :
         (fun acc i => (List.range i).foldl (fun a s => Cost.add a (crzCost (i - s))) acc) {}
       = iqftFold 4 := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.iqftFold_agrees_with_probe_shape_at_four
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.iqftFold_agrees_with_probe_shape_at_four
 
 /-! ### Computed, not verified
 
@@ -525,4 +525,4 @@ evaluation, not a kernel-checked theorem — the verified statements are `iqft_l
       (fun acc i => (List.range i).foldl (fun a s => Cost.add a (crzCost (i - s))) acc) {}
     == iqftFold m)
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

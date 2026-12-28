@@ -40,13 +40,13 @@ forces `c ∉ u.support` at every `embedU` leaf, a unitary fresh at `c` commutes
 `hfix_is_load_bearing` shows so.
 -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
+namespace FormalRV.Audit.Textbook.ControlLift
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
 open FormalRV.Arithmetic
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_useq)
+open FormalRV.Audit.Textbook.WorkBand (OuterRelabel outerRelabel_useq)
 open FormalRV.QParamSpec.BasisRail (gateCom)
 open FormalRV.SQIRPort.ControlChannel (leafWT_useq_iff leafWT_embedU_iff)
 open Matrix
@@ -298,7 +298,7 @@ theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
     (hctl : Com.control? c C2 = some C2') (hwt : Com.LeafWT C2) (hrel : Relabels C2 g)
     (hR2 : ∀ x ∈ Finset.range (2 ^ m),
       Shor.ProgramAdapters.CircPairRail.cifSem c g
-      (FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver
+      (FormalRV.Audit.Textbook.WorkBand.bandOver
         (FormalRV.QParam.Ex1.bandAssign m bits R) 0 m x) q = false)
     (htail : ∀ ρ : DensityMat dim,
       FormalRV.QParamSpec.BasisZeroAt.ZeroAt dim q ρ →
@@ -307,7 +307,7 @@ theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
       (c_eval (Com.useq (FormalRV.QParam.Ex1.hBandCom dim 0 m) (Com.useq C2' C3))
         (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim
           (FormalRV.QParam.Ex1.bandAssign m bits R))) :=
-  FormalRV.QParamSpec.CorpusShorRow.WorkBand.shorWorkClean_wire_of_R2 dim m bits R q hfit hq
+  FormalRV.Audit.Textbook.WorkBand.shorWorkClean_wire_of_R2 dim m bits R q hfit hq
     C2' C3 (Shor.ProgramAdapters.CircPairRail.cifSem c g)
     (outerRelabel_control? C2 C2' g hc hctl hwt hrel).1 hR2 htail
 
@@ -594,8 +594,8 @@ theorem h_in_domain :
       = some (Com.embedU (control 1 (BaseUCom.H 0))) :=
   Com.control?_embedU_of_not_mem 1 _ (by simp [BaseUCom.H])
 
-end FormalRV.QParamSpec.CorpusShorRow.ControlLift
+end FormalRV.Audit.Textbook.ControlLift
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
+namespace FormalRV.Audit.Textbook.ControlLift
 
-end FormalRV.QParamSpec.CorpusShorRow.ControlLift
+end FormalRV.Audit.Textbook.ControlLift

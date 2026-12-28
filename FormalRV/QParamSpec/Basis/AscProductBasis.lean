@@ -16,11 +16,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisAsc
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
+open FormalRV.Core.BaseCom (c_eval c_eval_embedU)
 
 /-! ## §1 The fold, as a recursion -/
 

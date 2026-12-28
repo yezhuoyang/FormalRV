@@ -51,10 +51,10 @@ matching `Circ.runAt`'s `rd s.c (c.eval env aenv)` against `rd s.q (off + …)`.
 
 namespace FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open Matrix
 
@@ -100,7 +100,7 @@ Note what this is about.  `Circ.measure` does not lower to this shape — its `|
 record write `embedU (X c)` (see §3b).  A two-`cskip` measurement occurs inside `Com`, and this is
 the fact about it, but it is not the image of a `Circ` constructor. -/
 theorem measure_pureOf (dim n : Nat) (hn : n < dim) (f : Nat → Bool) :
-    c_eval (FormalRV.Framework.BaseCom.measure n : BaseCom dim) (pureOf dim f) = pureOf dim f := by
+    c_eval (FormalRV.Core.BaseCom.measure n : BaseCom dim) (pureOf dim f) = pureOf dim f := by
   show c_eval (Com.meas n Com.cskip Com.cskip) (pureOf dim f) = _
   rw [c_eval_meas_pureOf dim n hn Com.cskip Com.cskip f]
   by_cases h : f n = true <;> simp [h]

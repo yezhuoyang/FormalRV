@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3HalfLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gGadgets)
 open HoareUnloop3StepCells (bandWidth)
@@ -154,7 +154,7 @@ theorem trip_args (v : String → Nat) (high : Bool) (k2 : Nat) (env : VarEnv) (
   cases high <;>
     simp [stepArgs, jG, kG, tOffA, tOffB, rOffA, rOffB, cbG, widthG, lkG, relG, pow2wG,
       substitution, params, paramsA, paramsB, HoareUnloop3StepLowering.params,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, trip, bandWidth]
+      FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, trip, bandWidth]
 
 /-- the step call is ground once elaborated: the certificate the environment move needs -/
 theorem step_ground (high : Bool) : groundAfter gGadgets 37 (stepCall high) = true := by

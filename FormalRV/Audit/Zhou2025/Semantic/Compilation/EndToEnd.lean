@@ -21,7 +21,7 @@ The source contract is this module's premise: `SourceContract`, every elaboratio
 program at the point meets `zhou2025`'s row (its `ensures` and its `outcomes`,
 `Pr[ ehRecoverable(…) ] ≥ 1 − ehTail − 2^{−ehB}`).  The recycled-window driver's semantic proof
 discharges it (`Driver.source_contract`, through `sourceContract_of_elab`, as GE2021's
-`GERunway.rw_top_semantic` is read through `semanticAt_of_gAt`); `StochasticSuccess.source_holds`
+`Runway.rw_top_semantic` is read through `semanticAt_of_gAt`); `StochasticSuccess.source_holds`
 reads it off the row's premises.
 
 The remaining hypotheses are the row's `requires` and context, and the machine's layout: a data
@@ -34,10 +34,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps)

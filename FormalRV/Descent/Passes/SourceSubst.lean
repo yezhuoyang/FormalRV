@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.QParamSpecPPM.SourceExecution (At)
 
 /-! ## Agreement on free variables -/
@@ -42,50 +42,50 @@ theorem eval_agree (ae : ArrEnv) :
   induction e with
   | var s =>
       intro e₁ e₂ h
-      have := h s (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      have := h s (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
       simpa [nexpr_eval] using this
   | lit n => intro _ _ _; rfl
   | add a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | sub a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | mul a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | div a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | pow a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | mod a b iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, iha e₁ e₂ h.append_left, ihb e₁ e₂ h.append_right]
   | idx n i ih =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, ih e₁ e₂ h]
   | ifLt x y a b ihx ihy iha ihb =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, ihx e₁ e₂ h.append_left.append_left.append_left,
         ihy e₁ e₂ h.append_left.append_left.append_right, iha e₁ e₂ h.append_left.append_right,
         ihb e₁ e₂ h.append_right]
   | tableMax n b ih =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, ih e₁ e₂ h]
   | recBand lo hi st ihlo ihhi ihst =>
       intro e₁ e₂ h
-      simp only [FormalRV.Symbolic.NExpr.freeVars] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars] at h
       simp only [nexpr_eval, ihlo e₁ e₂ h.append_left.append_left,
         ihhi e₁ e₂ h.append_left.append_right, ihst e₁ e₂ h.append_right]
 
@@ -132,24 +132,24 @@ theorem eval_subst_lit (β : List (String × Nat)) (env : VarEnv) (ae : ArrEnv) 
   intro e
   induction e with
   | var s =>
-      simp only [FormalRV.Symbolic.NExpr.subst, find_litSub]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, find_litSub]
       rw [eval_var_any (β ++ env) ae [] s, get_append]
       cases β.find? (fun p ↦ p.1 == s) with
       | none => simp [nexpr_eval]
       | some p => simp [nexpr_eval]
   | lit n => rfl
-  | add a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | sub a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | mul a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | div a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | pow a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | mod a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
-  | idx n i ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
+  | add a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | sub a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | mul a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | div a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | pow a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | mod a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, iha, ihb]
+  | idx n i ih => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ih]
   | ifLt x y a b ihx ihy iha ihb =>
-      simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
-  | tableMax n b ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
+  | tableMax n b ih => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ih]
   | recBand lo hi st ihlo ihhi ihst =>
-      simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
 
 theorem pred_subst_lit (β : List (String × Nat)) (env : VarEnv) (ae : ArrEnv) (p : GPred) :
     (p.subst (litSub β)).eval env ae = p.eval (β ++ env) ae := by
@@ -255,37 +255,37 @@ theorem fv_subst_lit (β : List (String × Nat)) :
   induction e with
   | var s =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, find_litSub] at hx
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, find_litSub] at hx
       cases hf : β.find? (fun p ↦ p.1 == s) with
       | none =>
           simp only [hf, Option.map_none] at hx
-          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
+          simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
             ite_false, List.mem_singleton] at hx ⊢
           subst hx
           exact ⟨rfl, (find_none_iff β x).mp hf⟩
-      | some p => simp [hf, FormalRV.Symbolic.NExpr.freeVars] at hx
+      | some p => simp [hf, FormalRV.Core.Symbolic.NExpr.freeVars] at hx
   | lit n =>
       intro x hx
-      simp [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars] at hx
+      simp [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars] at hx
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
   | mod a b iha ihb =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars,
         List.mem_append] at hx ⊢
       rcases hx with hx | hx
       · exact ⟨Or.inl (iha x hx).1, (iha x hx).2⟩
       · exact ⟨Or.inr (ihb x hx).1, (ihb x hx).2⟩
   | idx n i ih =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars] at hx ⊢
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars] at hx ⊢
       exact ih x hx
   | tableMax n b ih =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars] at hx ⊢
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars] at hx ⊢
       exact ih x hx
   | ifLt p q a b ihp ihq iha ihb =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars,
         List.mem_append] at hx ⊢
       rcases hx with ((hx | hx) | hx) | hx
       · exact ⟨Or.inl (Or.inl (Or.inl (ihp x hx).1)), (ihp x hx).2⟩
@@ -294,7 +294,7 @@ theorem fv_subst_lit (β : List (String × Nat)) :
       · exact ⟨Or.inr (ihb x hx).1, (ihb x hx).2⟩
   | recBand lo hi st ihlo ihhi ihst =>
       intro x hx
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars,
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars,
         List.mem_append] at hx ⊢
       rcases hx with (hx | hx) | hx
       · exact ⟨Or.inl (Or.inl (ihlo x hx).1), (ihlo x hx).2⟩
@@ -368,7 +368,7 @@ theorem fvC_subst_lit (gs : GadgetEnv) : ∀ (c : Circ) (β : List (String × Na
         rcases hx with hx | hx
         · exact ⟨Or.inl (fvs_subst_lit β args x hx).1, (fvs_subst_lit β args x hx).2⟩
         · exact absurd hx (by
-            simp [MapExpr.idM, MapExpr.freeVars, FormalRV.Symbolic.NExpr.freeVars])
+            simp [MapExpr.idM, MapExpr.freeVars, FormalRV.Core.Symbolic.NExpr.freeVars])
   | ite p a b iha ihb =>
       intro β x hc hx
       simp only [callOK, Bool.and_eq_true] at hc
@@ -818,7 +818,7 @@ theorem elab_subst (gs : GadgetEnv) (ae : ArrEnv)
           intro p hp
           simp only [litSub, List.mem_map] at hp
           obtain ⟨p', _, rfl⟩ := hp
-          simp [FormalRV.Symbolic.NExpr.freeVars]
+          simp [FormalRV.Core.Symbolic.NExpr.freeVars]
         have hkeq := parKeeps_substE v _ hkS hvS b
         rw [Circ.substE, litSub_filter, elab_cifPar, elab_cifPar, eval_subst_lit, hkeq]
         by_cases hkp : parKeeps v b = true
@@ -865,7 +865,7 @@ open FormalRV.QParamSpecPPM.SourceExecution (At)
 theorem GAt.subst_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat)
     (hok : ∀ n d, gs.find n = some d → callOK gs d.body = true) (hS : NoCapture gs S)
     (c : Circ) (β : List (String × Nat)) (env : VarEnv) (off : Nat)
-    (C : FormalRV.Framework.BaseCom dim)
+    (C : FormalRV.Core.BaseCom dim)
     (hc : callOK gs c = true) (hβ : ∀ m ∈ calleesC c, ∀ x ∈ S m, x ∉ β.map Prod.fst) :
     GAt gs ae dim env off (c.substE (litSub β)) C ↔ GAt gs ae dim (β ++ env) off c C := by
   have key : ∀ g, depth c ≤ g →
@@ -885,7 +885,7 @@ omit S in
 /-- **A call executes as its body with the parameters bound**, for a `GadgetsOK` library. -/
 theorem GAt.call_iff (gs : GadgetEnv) (ae : ArrEnv) (dim : Nat) (hgs : GadgetsOK gs)
     {n : String} {args : List GExpr} {d : GadgetDef} (hd : gs.find n = some d)
-    (hr : isRev n = false) (env : VarEnv) (off : Nat) (C : FormalRV.Framework.BaseCom dim) :
+    (hr : isRev n = false) (env : VarEnv) (off : Nat) (C : FormalRV.Core.BaseCom dim) :
     GAt gs ae dim env off (.call n args MapExpr.idM) C ↔
       GAt gs ae dim (d.params.zip (args.map (fun e ↦ e.eval env ae)) ++ env) off d.body C := by
   obtain ⟨hok, S, hS⟩ := hgs

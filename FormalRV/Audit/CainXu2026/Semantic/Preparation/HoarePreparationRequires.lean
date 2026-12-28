@@ -18,11 +18,11 @@ extra geometric hypotheses.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoarePreparationRequires
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ProgramProof
-open FormalRV.Audit.GidneyEkera2021.HoarePreparationRequires (Conditions)
+open FormalRV.Audit.SharedGadgets.HoarePreparationRequires (Conditions)
 
 def registerWidth : SExpr := .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]
 

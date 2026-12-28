@@ -15,7 +15,7 @@ open AddressedPauliMatrix
 
 theorem correct (dataCapacity width : Nat) (gadgets : PPMGadgetEnv) (fuel : Nat)
     (ctx : Context) (negative : Bool) (factors : List PFactorS)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
     (words : List Word) (resolved : sourceWords dataCapacity width ctx factors = some words)
     (state : State (Density width)) :
     eval (CanonicalPreparation.sourceLeaf dataCapacity width) gadgets fuel ctx

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CopyContract
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open HoareLoop3AdderReadout (callEnv)
 open HoareLoop3LookupContract (StepLayout)
 open HoareCascadeContract (Geometry)
@@ -28,7 +28,7 @@ def values (v : String → Nat) (high : Bool) : String → Nat
   | s => v s
 
 /-- The copy cascade at the copy's call values. -/
-noncomputable def copyC (v : String → Nat) (high : Bool) : FormalRV.Framework.BaseCom (v "dim") :=
+noncomputable def copyC (v : String → Nat) (high : Bool) : FormalRV.Core.BaseCom (v "dim") :=
   HoareCascadeContract.command (values v high)
 
 theorem argument_values (v : String → Nat) (high : Bool) (aenv : ArrEnv) :

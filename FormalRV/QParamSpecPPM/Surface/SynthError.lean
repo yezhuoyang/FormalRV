@@ -32,7 +32,7 @@ exists.
 
 namespace FormalRV.QParamSpecPPM.SynthError
 
-open FormalRV.Framework.ApproxQFT
+open FormalRV.Core.ApproxQFT
 
 -- The norm is scoped and must be opened.  `‖·‖` on matrices is not a default instance; without
 --   this the statements below fail to elaborate at all.  It is the L2 operator norm — the same one

@@ -12,16 +12,16 @@ the rows that read `Gidney2025.prog`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.TableLoop
+namespace FormalRV.Audit.SharedGadgets.TableLoop
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_cx_pure toBaseCom_unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_CX)
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold)
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Audit.Shared.PPRelease (actFold)
 
 /-! ## §2b.  `actFold` is the action fold `LookupTableLoop` is stated over. -/
 
@@ -36,4 +36,4 @@ theorem actFold_eq_foldl (act : Nat → BasisFn → BasisFn) :
       rw [ih f, List.range_succ, List.foldl_append]
       rfl
 
-end FormalRV.Audit.Gidney2025.TableLoop
+end FormalRV.Audit.SharedGadgets.TableLoop

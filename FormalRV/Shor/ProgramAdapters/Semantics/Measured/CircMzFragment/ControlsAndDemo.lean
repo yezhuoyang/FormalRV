@@ -10,9 +10,9 @@ show which circuits `dFrag` accepts and refuses (`dFrag_mz`, `dFrag_refuses_cros
 
 namespace FormalRV.Shor.ProgramAdapters.CircMzFragment
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge

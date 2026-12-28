@@ -21,8 +21,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -94,9 +94,9 @@ theorem simK_fusedPair (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck 
   have hct' : yc ≠ yt := fun h ↦ hct (congrArg Fin.val h)
   have hcu' : yc ≠ yu := fun h ↦ hcu (congrArg Fin.val h)
   have htu' : yt ≠ yu := fun h ↦ htu (congrArg Fin.val h)
-  set A : Density lw := wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix with hAdef
-  set Xt : Density lw := wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix with hXtdef
-  set Xu : Density lw := wireOp lw yu (FormalRV.BQCode.Pauli.X).toMatrix with hXudef
+  set A : Density lw := wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix with hAdef
+  set Xt : Density lw := wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix with hXtdef
+  set Xu : Density lw := wireOp lw yu (FormalRV.PPM.Pauli.X).toMatrix with hXudef
   have hA_prod : product lw [(c.lkind, dataWire N vctx c)] = A := by
     rw [hkc]; exact Fusion.product_port .z yc
   have hXt_prod : product lw [(t.lkind, dataWire N vctx t)] = Xt := by

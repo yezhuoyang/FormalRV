@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.PaddingRegression
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geTopReq)
 
 /-- The source's integer budget reserves `2^{-ehB}` for the finite-coset approximation loss. -/

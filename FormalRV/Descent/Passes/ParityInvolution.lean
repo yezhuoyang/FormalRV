@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.ParityInvolution
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open Matrix
 
 /-- A unitary whose square is the identity is, as a channel, its own inverse. -/

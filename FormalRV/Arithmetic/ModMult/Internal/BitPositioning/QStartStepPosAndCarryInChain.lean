@@ -23,8 +23,8 @@ at `q_start` `false`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## q_start-parametric step-gate position helpers
        (above-layout / flag0 / carry-in restored).
 

@@ -15,8 +15,9 @@ set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL4Req)
 open HoareDlogTables (Tables)

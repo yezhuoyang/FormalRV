@@ -44,8 +44,8 @@ classical component is arbitrary.
 
 namespace FormalRV.Shor.ProgramAdapters.CircEGateBridge
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.EGateShift (shiftEGate applyNat_shiftEGate)

@@ -21,14 +21,14 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupCells
 
 open scoped BigOperators Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisForget (restWires_lt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
 open ResourceProof (gDefs)
-open HoareLookupWriters HoareLookupContract LookupPP
+open HoareLookupWriters HoareLookupContract FormalRV.Audit.Gidney2025.LookupPP
 
 noncomputable def cells (v : String → Nat) (fresh : Bool) (addr y : Nat) : List (Nat × Bool) :=
   (owned v fresh).map (fun q ↦ (q, state v addr y q))

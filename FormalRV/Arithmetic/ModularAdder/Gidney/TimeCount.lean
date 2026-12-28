@@ -18,8 +18,8 @@ controlled gate (five conditional adds and two Toffolis).
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## §1. The patched (carry-clearing) adder is still `14·bits`.
 

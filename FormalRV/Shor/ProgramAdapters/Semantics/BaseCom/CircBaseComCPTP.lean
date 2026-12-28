@@ -24,9 +24,9 @@ hypothesis is needed only for the trace half. `wireOK` constrains wires, not rec
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComCPTP
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComBridge
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 

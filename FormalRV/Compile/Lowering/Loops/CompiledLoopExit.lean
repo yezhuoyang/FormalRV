@@ -14,7 +14,7 @@ namespace FormalRV.Compile.CompiledLoopExit
 open TranslationValidation (Environment)
 open LocalLowering (Config State bases)
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open HierarchicalLowering (SparseInvariant)
 open LoopBinderContext (environment context)
 open CompiledLoopIterations (entry)

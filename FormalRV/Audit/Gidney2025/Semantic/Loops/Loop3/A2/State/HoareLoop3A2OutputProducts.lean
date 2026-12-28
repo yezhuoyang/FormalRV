@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2OutputProducts
 
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW_off)
@@ -32,7 +32,7 @@ theorem retained_products (k bits off ab pp tOff ad : Nat) (tanf : Nat → Nat)
     ∀ i < 2 ^ k, retained k bits off ab pp tOff tanf f (pp + i) = false := by
   intro i hi
   unfold retained
-  apply LookupPP.relAct_clears_pp k ab pp ad i hk ha _ hi
+  apply SharedGadgets.LookupPP.relAct_clears_pp k ab pp ad i hk ha _ hi
   · intro j hj
     rw [bandOverW_off _ _ _ _ _ (fun t ht ↦ by omega)]
     exact HoareAnfLoadedCore.add_tree k bits off ab pp tOff tanf f hk hw hd ha hc ad hp had j hj

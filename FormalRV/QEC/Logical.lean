@@ -23,8 +23,8 @@ The module uses no Mathlib.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.LDPC       -- BoolVec, BoolMat, dotBit, zero_vec
-open FormalRV.Framework.PauliSem   -- Pauli, PauliString
+open FormalRV.QEC.LDPC       -- BoolVec, BoolMat, dotBit, zero_vec
+open FormalRV.PPM.PauliSem   -- Pauli, PauliString
 
 /-! ## The logical basis -/
 

@@ -11,8 +11,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ProductRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open HoareLoop4StepCells (Layout relW)
 open HoareLoop4StepLowering (half rest relBase relLCmd relHCmd)
@@ -35,8 +35,8 @@ theorem releases (F : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
   · exact hh
   · change Block HoarePowerProductRelease.releaseReq TransplantedLeafSpecs.Row.gDefsHere
       (F + 2) (context c v true) (v "dim")
-      (PPRelease.ppReleaseCom (v "dim") (rest v) (v "addrBase" + half v)
-        (v "ppBase" + 2 ^ half v) (relBase v + relW v) PPRelease.lamCZ) at hh
+      (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (rest v) (v "addrBase" + half v)
+        (v "ppBase" + 2 ^ half v) (relBase v + relW v) SharedGadgets.PPRelease.lamCZ) at hh
     have he : relBase v + relW v = relBase v + 2 ^ half v - half v - 1 := by
       have hp := h.half_pow
       unfold relW

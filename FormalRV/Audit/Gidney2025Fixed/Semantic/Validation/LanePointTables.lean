@@ -26,7 +26,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.LanePointTables
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail (valN_mod holds_eq)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
@@ -34,7 +34,8 @@ open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta)
 open FormalRV.Audit.Gidney2025.HoareDlogValues (dAtN dwAtP_app_value)
 open FormalRV.Audit.Gidney2025.WitnessTablesAt (holds_allLt)
 open FormalRV.Audit.Gidney2025.BlockTables.Layout
-open FormalRV.Audit.Gidney2025.PointContext (GoodAt GoodAt.wv goodAt_pointCtx pointCtx ag_pointCtx)
+open FormalRV.Audit.Gidney2025.PointContext (GoodAt goodAt_pointCtx pointCtx ag_pointCtx)
+open FormalRV.Audit.Gidney2025.PointContext.GoodAt (wv)
 open FormalRV.Audit.Gidney2025Fixed.PointTables
   (TR tanfR tbarR fl tab_first tab_tail tab_zero layout pctx_at
   params pctx)

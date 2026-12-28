@@ -16,7 +16,7 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareLoop4StepCoherent (lab0 onRail railIdx)
 open HoareLoop4Admission (stepSize)
 open HoareLoop4StepCells (zr)

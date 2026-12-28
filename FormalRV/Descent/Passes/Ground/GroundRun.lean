@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.GroundExec
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare (Word)
 
 /-! ## Signs -/

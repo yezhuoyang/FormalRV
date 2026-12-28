@@ -19,14 +19,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSweep
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.Arithmetic
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.GidneyInPlace.GateReversible
 open HoareForwardSource
-open PPRelease (lamCZ)
+open FormalRV.Audit.SharedGadgets.PPRelease (lamCZ)
 open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupFoldAlgebra
@@ -81,7 +81,8 @@ noncomputable def compareCell (dim off n cb k : Nat) : BaseCom dim :=
         (.embedU (BaseUCom.CNOT (off + (3 * i + 2)) (off + (3 * (n - k))))))
     (.useq (if i = 0 then .cskip else
       .embedU (BaseUCom.CNOT (off + (3 * (n - 2 - k) + 2)) (off + (3 * i + 2))))
-      (PPRelease.relCell dim (off + (3 * i)) (off + (3 * i + 1)) (off + (3 * i + 2)) (cb + k)
+      (SharedGadgets.PPRelease.relCell dim (off + (3 * i)) (off + (3 * i + 1)) (off + (3 * i + 2))
+        (cb + k)
         (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
 
 /-- The CX gates following this cell's AND computation, in their forward order. -/
@@ -120,7 +121,8 @@ theorem cell_forward_action (off n k : Nat) (hn : 2 ≤ n) (hk : k < n)
 
 theorem cell_eval (dim off n cb k : Nat) (hk : k < n) (ρ : DensityMat dim) :
     c_eval (compareCell dim off n cb k) ρ =
-      c_eval (PPRelease.relCell dim (off + (3 * (n - 1 - k))) (off + (3 * (n - 1 - k) + 1))
+      c_eval (SharedGadgets.PPRelease.relCell dim (off + (3 * (n - 1 - k)))
+        (off + (3 * (n - 1 - k) + 1))
         (off + (3 * (n - 1 - k) + 2)) (cb + k) lamCZ)
         (c_eval (gateCom dim (Gate.reverse (cellTail off n k))) ρ) := by
   have hnext : n - k = n - 1 - k + 1 := by omega
@@ -167,7 +169,7 @@ theorem cell_inverse_pair (dim off n cb k : Nat) (hn : 2 ≤ n) (hk : k < n)
         (Gate.applyNat (.CCX a b q) u a && Gate.applyNat (.CCX a b q) u b) := by
     simp only [Gate.applyNat, update_eq, update_neq _ _ _ _ haq,
       update_neq _ _ _ _ hbq, hu, Bool.false_xor]
-  rw [FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair
+  rw [FormalRV.Audit.SharedGadgets.HoarePPReleaseCoh.release_cell_pair
     dim a b q r ha hb hq hr hab haq hbq har hbr hqr _ _
     (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using hfr)
     (by simpa only [Gate.applyNat, update_neq _ _ _ _ (Ne.symm hqr)] using hgr)

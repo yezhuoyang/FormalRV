@@ -13,8 +13,8 @@ that each file's parsed gadgets agree with the library entries (`gadgetsAgree`),
 
 namespace FormalRV.QParamSpec.ProgramsQ
 
-open FormalRV.Shor.Program.GateLang
-open Exercise.Parser (nSeq)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.ProgParser (nSeq)
 
 /-! ## §1. The gadget blocks, as parsed -/
 

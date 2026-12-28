@@ -18,7 +18,7 @@ emitter repairs with a gated π/4 rotation.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Branch projectors and linearity helpers. -/

@@ -16,10 +16,10 @@ simplified step 0 and derives `BitDisjointness` from a single dimension bound
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## Correctness theorems
 

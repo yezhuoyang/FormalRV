@@ -14,7 +14,7 @@ pinned inside the parsed `grover` by `grover_contains_the_diffusion`. Builds mus
 repository root, because `prog_def` reads paths relative to it.
 
 The `.prog` file is the one definition of its program. `prog_def` (`FromProg.lean`) reads the file
-at elaboration time, runs `Exercise.Parser.parseChecked` (the parse together with the `q:`/`c:`
+at elaboration time, runs `QParamSpec.ProgParser.parseChecked` (the parse together with the `q:`/`c:`
 width and call-resolution checks), reflects the resulting `Circ` into a term and declares the
 constant to be exactly that parse. There is therefore no second, hand-written copy to reconcile, and
 none should be added here; the CI step `scripts/checks/check_prog_sole_source.py` refuses one.
@@ -22,8 +22,8 @@ none should be added here; the CI step `scripts/checks/check_prog_sole_source.py
 
 namespace FormalRV.QParamSpec.Programs
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -48,7 +48,7 @@ transitive closure of every gadget its program calls, so one file tells you exac
   §2 Grover, one solution          `FormalRV/Examples/Grover/GroverLegacy.prog`
   §3 Measurement-uncompute adder   `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog`
   §4 Windowed table lookup / QROM  `FormalRV/Examples/Lookup/LookupLegacy.prog`
-  §5 Vanilla Shor                  `FormalRV/Examples/Shor/ShorLegacy.prog`
+  §5 Textbook Shor                  `FormalRV/Examples/Shor/ShorLegacy.prog`
 -/
 
 prog_def dj        from "FormalRV/Examples/DJ/DJLegacy.prog"

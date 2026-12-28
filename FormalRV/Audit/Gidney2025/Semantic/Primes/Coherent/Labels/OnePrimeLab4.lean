@@ -16,7 +16,7 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open HoareUnloop3Coherent (tpIn tpOut tpInIn_ite tpOutIn_ite slotA topW RWn recWires oldN S0R)
 open HoareUnloop3StepLowering (flag)
 open HoareUnloop3RoundsCells (withU2)

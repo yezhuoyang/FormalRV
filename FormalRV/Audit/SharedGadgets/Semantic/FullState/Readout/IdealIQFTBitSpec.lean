@@ -8,8 +8,8 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTRead
 # The spec text of GE2021's `gIdealIQFT`, for any define table
 
 This module states the spec of `gIdealIQFT(expWire, nE, nA)`, the inverse QFT over the `nE` exponent
-wires with one read per bit, in namespace `GEIQFTBit`. Its ensures is the two-register transform of
-`CxIQFT` with the exponent width named `nE`, and the state is `iqftState` at `w = 1`, `M = nE`
+wires with one read per bit, in namespace `IQFTBit`. Its ensures is the two-register transform of
+`IQFT` with the exponent width named `nE`, and the state is `iqftState` at `w = 1`, `M = nE`
 (`iqftState_bit`). The module proves the column's values, decodes and encodes the `requires`
 (`iqfs_decode`, `iqfs_encode`), and gives the row for any table and spec carrying this text
 (`iqfs_block`, `iqfs_rowAct`).
@@ -20,20 +20,21 @@ set_option autoImplicit false
 /-! ## GE2021's `gIdealIQFT(expWire, nE, nA)`: the spec text, for any define table
 
 The inverse QFT over the `nE` exponent wires, one read per bit. Its ensures is the two-register
-transform of `CxIQFT` with the exponent width named `nE` instead of `numMults·wExp`; the column
-values here are `CxIQFT`'s with that one name changed, and the state is `iqftState` at `w = 1`,
+transform of `IQFT` with the exponent width named `nE` instead of `numMults·wExp`; the column
+values here are `IQFT`'s with that one name changed, and the state is `iqftState` at `w = 1`,
 `M = nE`. -/
 
-namespace GEIQFTBit
+namespace FormalRV.Audit.SharedGadgets.IQFTBit
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqft_toI_sub)
-open CxIQFT (IQRLk omega_val invSqrt_val iqftState aRevE vLoE vHiE rev_value
-  fullKet2_toVecF)
-open GEWordContract
+open FormalRV.QParamSpec.QftInv
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqft_toI_sub)
+open FormalRV.Audit.SharedGadgets.IQFT (IQRLk omega_val invSqrt_val iqftState aRevE vLoE vHiE
+  rev_value fullKet2_toVecF)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The spec's expressions -/
@@ -49,7 +50,7 @@ def fcoefS : SExpr :=
 def fampS : SExpr := (SExpr.amp "α" (.var "z")).mul fcoefS
 def foutS : SExpr := .app "setReg" [.var "z", .var "expWire", nEE, .var "v"]
 def iqftQkS : Ket :=
-  .sum "z" ((SExpr.lit 2).pow (.var "dim")) (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS)
+  .sum "z" ((SExpr.lit 2).pow (.var "dim")) (FullState.fullKet2Body "v" nEE fampS foutS)
 
 structure IQFTParS (cc : Ctx) (E nE nA : Nat) : Prop where
   le : cc.lookupVar "expWire" = (E : ℂ)
@@ -216,7 +217,7 @@ include L in
 theorem iqfs_colQ (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (hlt : nA < nE) (a : Nat → ℂ) :
     Ket.toVec de (F + 3) (ampCtx c a) dim (.sum "z" ((SExpr.lit 2).pow (.var "dim"))
-      (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS)) =
+      (FormalRV.Audit.SharedGadgets.FullState.fullKet2Body "v" nEE fampS foutS)) =
       outKet dim (iqftState dim E 1 nA nE) a := by
   have hp := fun (z v : Nat) ↦ iqfs_zv (iqfs_amp h a) (z : ℂ) (v : ℂ)
   rw [fullKet2_toVecF de (F + 3) dim (ampCtx c a) "v" nEE fampS foutS nE _ _ (by decide)
@@ -231,8 +232,8 @@ theorem iqfs_colQ (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
 theorem iqfs_colW {de : DefEnv} (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (hd : c.lookupVar "dim" = (dim : ℂ)) (a : Nat → ℂ) :
     restWires dim (Ket.wires de (F + 3) (ampCtx c a) (.sum "z" ((SExpr.lit 2).pow (.var "dim"))
-      (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS))) = [] :=
-  GEFullStatePilot.fullKet2_wires de (F + 3) dim _ "v" _ _ _ nE (by decide) hd
+      (FormalRV.Audit.SharedGadgets.FullState.fullKet2Body "v" nEE fampS foutS))) = [] :=
+  FormalRV.Audit.SharedGadgets.FullState.fullKet2_wires de (F + 3) dim _ "v" _ _ _ nE (by decide) hd
     (ne_val (iqfs_z (iqfs_amp h a) (0 : ℂ)) _)
 
 include L hA hE hbind in
@@ -245,7 +246,7 @@ theorem iqfs_block (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
       PairAction C id (iqftState dim E 1 nA nE)) :
     Block b de (F + 3) c dim C := by
   refine block_of_pairActionR b de (F + 3) dim c C (.var "z")
-    (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
+    (FullState.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
     hbind hA hE hd ?_ ?_ ?_ ?_
   · intro a _ z
     exact valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _)
@@ -266,7 +267,7 @@ theorem iqfs_rowAct (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
     (C : BaseCom dim) (hrow : Block b de (F + 3) c dim C) :
     PairAction C id (iqftState dim E 1 nA nE) :=
   pairAction_of_blockR b de (F + 3) dim c C (.var "z")
-    (GEFullStatePilot.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
+    (FullState.fullKet2Body "v" nEE fampS foutS) id (iqftState dim E 1 nA nE)
     hbind hA hE hd (fun _ _ _ ↦ valN_var _ _ _ _ _ (lookupVar_withVar_shadows _ _ _))
     (fun a _ ↦ iqfs_colQ L F dim E nE nA c h hd hlt a)
     (fun a _ ↦ iqfs_colW F dim E nE nA c h hd a) hreq hrow
@@ -280,4 +281,4 @@ end Row
 #verify_clean iqfs_block
 #verify_clean iqfs_rowAct
 
-end GEIQFTBit
+end FormalRV.Audit.SharedGadgets.IQFTBit

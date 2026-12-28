@@ -14,10 +14,10 @@ capsule.
 
 namespace FormalRV.Compile.CanonicalDataDiscard
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument QuarterRotEncapsulation
 open PreparationExecution ObservedPreparationExecution CanonicalSourceExecution
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 variable {source width : Nat} {H : Type*} [Fintype H]
 variable {ports : Fin source → Fin width}

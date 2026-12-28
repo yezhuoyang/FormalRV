@@ -19,10 +19,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureRow
 
 open scoped Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisForget
 open FormalRV.QParamSpec.CallFrame (satCells satCells_of_sub)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_cons cellsProj_nil)

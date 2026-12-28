@@ -31,9 +31,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Shor.NF4
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 
 /-! §A  The post-processor at outcome `0`. -/
 

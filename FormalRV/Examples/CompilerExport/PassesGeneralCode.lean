@@ -111,14 +111,14 @@ noncomputable abbrev M : Model (Fin (2 ^ (code.n * (1 + 0)))) :=
 noncomputable def E : Encoding M "LogicData" (code.k * 1) (code.k * (1 + 0)) code.k :=
   multiBlock GeneralCodeBlockControls.receipt 1 0 "LogicData"
 
-theorem leaves (callOK : VContext → String → List FormalRV.Symbolic.NExpr →
-    FormalRV.Symbolic.NExpr → Prop) :
+theorem leaves (callOK : VContext → String → List FormalRV.Core.Symbolic.NExpr →
+    FormalRV.Core.Symbolic.NExpr → Prop) :
     LeavesOK (code.k * 1) (code.k * (1 + 0)) code.k callOK { env := [], aenv := [], base := 0 }
       vbody :=
   ⟨⟨_, rfl⟩, ⟨_, rfl⟩⟩
 
 /-- The printed body's model obligations: its targets are represented; it makes no call. -/
-theorem obligations (qcallOK : Env → String → List FormalRV.Symbolic.NExpr → Prop) :
+theorem obligations (qcallOK : Env → String → List FormalRV.Core.Symbolic.NExpr → Prop) :
     QOK M qcallOK (qenv { env := [], aenv := [], base := 0 }) target.body :=
   qokBody_sound (fun t h ↦ codeLogicalB_sound t h) (fun d b h ↦ encDeliverB_sound _ _ _ d b h)
     (qcb := fun _ _ _ ↦ false) (fun _ _ _ h ↦ by cases h) target.body _ (by decide +kernel)

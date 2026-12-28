@@ -40,10 +40,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Parsed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-  FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Grover.Spec
 
 /-! ## §1 The context — Grover's five `params`, in the spec language's ℂ-valued form
@@ -354,7 +353,7 @@ noncomputable def grover_A_parsed (dim n k s anc rec : Nat) : Prop :=
     and `0 + 0 + j` is not defeq to `j` (`Nat.add` recurses on its second argument), so this is a
     real step. -/
 theorem grover_assumes_band_wires_lt (dim n k s anc rec : Nat) (q : Nat)
-    (hq : q ∈ FormalRV.QParamSpec.QParamSpec.Band.wires groverDefs 64
+    (hq : q ∈ FormalRV.QParamSpec.Band.wires groverDefs 64
       (groverCtx dim n k s anc rec)
       (.range .q (.lit 0) (.add (.var "rec") (.var "n")))) :
     q < rec + n := by
@@ -368,7 +367,7 @@ theorem grover_assumes_band_wires_lt (dim n k s anc rec : Nat) (q : Nat)
   --   `if` only discharges under a full `simp` (constructor disequality), not `simp only`.
   -- the full `simp` discharges the offset `if` and collapses the `∃ j, j < rec+n ∧ 0+0+j = q`
   --   membership straight to the bound, so there is nothing left to `obtain`.
-  simp [FormalRV.QParamSpec.QParamSpec.Band.wires, ha, hb] at hq
+  simp [FormalRV.QParamSpec.Band.wires, ha, hb] at hq
   omega
 
 /-- **`grover_A_parsed` holds under `GroverW`.** The hypothesis is needed: `grover_A_parsed` ranges
@@ -384,14 +383,14 @@ theorem grover_A_parsed_holds (dim n k s anc rec : Nat)
     (hW : FormalRV.Examples.Grover.Spec.GroverW dim n k s anc rec) :
     grover_A_parsed dim n k s anc rec := by
   intro C hC
-  have hpre : FormalRV.QParamSpec.QParamSpec.Meaning.Assertion.toVec groverDefs 64
+  have hpre : FormalRV.QParamSpec.Meaning.Assertion.toVec groverDefs 64
       (groverCtx dim n k s anc rec) dim
       { ket := .w (.ketConst false (.range .q (.lit 0) (.add (.var "rec") (.var "n")))) }
       = f_to_vec dim (fun _ => false) :=
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_ketConst_false _ _ _ _ _
-  refine FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesWriter_ketConst_of_support
+    FormalRV.QParamSpec.Meaning.toVec_ketConst_false _ _ _ _ _
+  refine FormalRV.QParamSpec.Meaning.satisfiesWriter_ketConst_of_support
     groverDefs 64 (groverCtx dim n k s anc rec) dim _ false C _ ?_ (fun q hq => ?_)
-  · rw [hpre]; exact FormalRV.QParamSpec.QParamSpec.Meaning.outer_conjTranspose _
+  · rw [hpre]; exact FormalRV.QParamSpec.Meaning.outer_conjTranspose _
   · rw [hpre]
     exact FormalRV.Examples.Grover.Readout.grover_zeroAt_below_records
       dim n k s anc rec hW q (grover_assumes_band_wires_lt dim n k s anc rec q hq) C hC
@@ -439,7 +438,7 @@ noncomputable def grover_S_parsed (fuel dim n k s anc rec : Nat) : Prop :=
     (FormalRV.Examples.Grover.Spec.groverElab n k s anc rec).toBaseCom []
         dim (FormalRV.Examples.Grover.Spec.groverEnv n k s anc rec) 0 = some C →
       specOutcomes groverReq groverDefs fuel (groverCtx dim n k s anc rec) dim
-        (FormalRV.Framework.BaseCom.c_eval C
+        (FormalRV.Core.BaseCom.c_eval C
           (FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf dim (fun _ => false)))
 
 /-! ## §V What this file does not claim

@@ -6,7 +6,7 @@ import FormalRV.Compile.Preparation.PreparationStates
 phases and the old-one Kraus term of a named-state reset. -/
 namespace FormalRV.CompilerArtifactTests.InjectionBridgeControls
 
-open FormalRV.Compile FormalRV.Framework
+open FormalRV.Compile FormalRV.Core
 open CanonicalPaddedOperator PreparationExecution
 open scoped BigOperators
 

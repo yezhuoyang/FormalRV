@@ -43,11 +43,11 @@ duration `d`, started one after the other and all ended by `T`, have `k·d ≤ T
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Audit.Vanilla.ErrorBudget (paperIdleRate paperIdleRate_eq)
-open FormalRV.Audit.Vanilla.Compilation.Admission (vaLib)
+open FormalRV.QParam.GateLang
+open FormalRV.Audit.Textbook.ErrorBudget (paperIdleRate paperIdleRate_eq)
+open FormalRV.Audit.Textbook.Compilation.Admission (vaLib)
 
 /-! ## The model -/
 
@@ -212,4 +212,4 @@ theorem failures_above_control_floor (T : ℕ) (hT : 31944497961369600 ≤ T) :
 #verify_clean failures_above_magic_floor
 #verify_clean failures_above_control_floor
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

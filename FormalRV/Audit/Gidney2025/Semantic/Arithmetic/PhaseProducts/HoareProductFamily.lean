@@ -19,16 +19,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareProductFamily
 
 open scoped BigOperators
-open FormalRV.Framework Matrix
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core Matrix
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
-open GidneyEkera2021.SemanticProof
-  (pprAddrBand pprPPBand pprWordE ppWordN ppUpto testBit_ppWordN ppAct_off ppOut)
+open FormalRV.Audit.SharedGadgets.SemanticProof (pprAddrBand pprPPBand pprWordE ppWordN ppUpto
+  testBit_ppWordN ppAct_off ppOut)
 
 abbrev Index := Nat × Nat
 
@@ -222,9 +222,9 @@ theorem label_off (v : String → Nat) (computed : Bool) (p : Index) (q : Nat)
 
 theorem compute_label (v : String → Nat) (p : Index) (hk : 0 < v "k")
     (hsep : v "addrBase" + v "k" ≤ v "ppBase") :
-    GidneyEkera2021.HoarePowerProductCoh.action (v "addrBase") (v "ppBase") (v "k")
+    SharedGadgets.HoarePowerProductCoh.action (v "addrBase") (v "ppBase") (v "k")
       (label v false p) = label v true p := by
-  have hh := GidneyEkera2021.HoarePowerProductCoh.action_bands
+  have hh := SharedGadgets.HoarePowerProductCoh.action_bands
     (v "addrBase") (v "ppBase") (v "k") p.2 hk hsep (label v false p)
     (fun j hj ↦ label_product v false p j hj) (label_address v false p hsep)
   funext q
@@ -235,7 +235,7 @@ theorem compute_label (v : String → Nat) (p : Index) (hk : 0 < v "k")
   · have hq : ∀ j < 2 ^ v "k", q ≠ v "ppBase" + j := by
       intro j hj he
       exact hp ⟨j, hj, he⟩
-    change LookupPP.ppAct (v "k") (v "addrBase") (v "ppBase") (label v false p) q = _
+    change SharedGadgets.LookupPP.ppAct (v "k") (v "addrBase") (v "ppBase") (label v false p) q = _
     rw [ppAct_off _ _ _ hk hsep _ q (by
       rintro ⟨j, hj, he⟩
       exact hq j hj he), label_off v false p q hq, label_off v true p q hq]

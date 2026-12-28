@@ -16,12 +16,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisCascade (cascActS cascActS_at cascActS_off)
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct ppAct_bands relAct)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppAct_off relAct_off ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off ppUpto)
 open ResourceProof (gDefs)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf cifKappa)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -276,9 +277,10 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
           rw [star_mul', sg]; ring
       _ = 1 := by rw [cf, cg, star_one, mul_one]
   -- (4) the assembly
-  have hrelH : HoareUnloop3TopLowering.relHCmd v = PPRelease.ppReleaseCom (v "dim") (v "w3")
+  have hrelH : HoareUnloop3TopLowering.relHCmd v = SharedGadgets.PPRelease.ppReleaseCom (v "dim")
+      (v "w3")
       (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3") (rb + HoareUnloop3StepCells.relW v)
-      PPRelease.lamCZ := by
+      SharedGadgets.PPRelease.lamCZ := by
     unfold HoareUnloop3TopLowering.relHCmd HoareUnloop3StepCells.relW
     rw [show bT + 2 * v "ell" + 2 + 2 ^ v "w3" - v "w3" - 1 =
       rb + (2 ^ v "w3" - v "w3" - 1) by omega]

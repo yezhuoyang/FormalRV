@@ -14,12 +14,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
+namespace FormalRV.Audit.SharedGadgets.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ## §15 The leaf sum of `unaryQROMSegCoh`
@@ -39,4 +39,4 @@ def popW (Wv x : Nat) : Nat := ∑ j ∈ Finset.range Wv, (if x.testBit j then 1
 def qromLeafSum (Wv tOff : Nat) (tb : Nat → Nat) (base dv : Nat) : Nat :=
   ∑ a ∈ Finset.range (2 ^ dv), popW Wv (tb (tOff + base + a))
 
-end FormalRV.Audit.GidneyEkera2021.ResourceProof
+end FormalRV.Audit.SharedGadgets.ResourceProof

@@ -16,9 +16,9 @@ collapses to the addressed row (`xor_value_windowed_rows`). The proofs build on
 `Lookup.unary_lookup_multi_iteration_correct` from `UnaryLookupIterationCorrectness`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 open FormalRV.Shor.WindowedLookupAdd
 
 /-! ## §1. `Gate.applyNat` ↔ Boolean post-state model bridge.
@@ -534,4 +534,4 @@ theorem lookupReadAt_selects
       hpos_high hpos_inj j hj,
    fun p hp => lookupReadAt_frame w W T pos f hpos_high p hp⟩
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

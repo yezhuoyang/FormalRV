@@ -32,10 +32,10 @@ set_option maxRecDepth 100000
 namespace FormalRV.Audit.Gidney2025Fixed.PointSuccess
 
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -77,7 +77,7 @@ theorem point_layout_satisfiable :
 theorem hu_S : ∀ s, pctx.lookupVar s = (uS s : ℂ) := by
   intro s
   show (((pctx.vars).find? (fun p => p.1 == s)).map (·.2)).getD 0 = _
-  rw [show pctx.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv params from pointCtx_vars,
+  rw [show pctx.vars = FormalRV.QParamSpec.Binding.natEnv params from pointCtx_vars,
     find_natEnv]
   rfl
 

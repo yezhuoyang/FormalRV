@@ -13,11 +13,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.SQIRPort.ControlChannel
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
-open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
+open FormalRV.Core.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 
 variable {gs : GadgetEnv} {ae : ArrEnv} {dim : Nat}
 
@@ -93,7 +93,7 @@ theorem srcChk_sound (hgs : GadgetsOK gs) {bd : Nat} (hbd : bd ≤ dim) :
           rw [GAt.unique hC (gat_CCX gs ae dim env off a b t)]
           obtain ⟨ha, hb, ht, hab, hat, hbt⟩ := gateOK_three hbd hg
           refine ⟨fun w hw ↦ ?_, fun _ ↦
-            FormalRV.Framework.BaseUCom.CCX_well_typed _ _ _ ha hb ht hab hat hbt⟩
+            FormalRV.Core.BaseUCom.CCX_well_typed _ _ _ ha hb ht hab hat hbt⟩
           rcases mem_support_CCX _ _ _ w hw with h | h | h <;> simp [h]
         · cases hr
     | measure q k =>

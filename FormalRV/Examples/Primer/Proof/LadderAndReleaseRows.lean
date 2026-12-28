@@ -14,12 +14,11 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.QParamSpec.CorpusPrimer
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §13 `rzLadder` — a relative phase on a superposition input
 
@@ -76,7 +75,7 @@ theorem rzLadder_lower (dim : Nat) (env : VarEnv) (f Q N J : Nat)
   rw [FormalRV.QParam.ExB.rzLadder_lowers primerGadgets [] f dim env "q0" "n" "i" (.var "j")
         (by decide) Q N hq hn, hth]
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`rzLadder` meets its spec**, ∀ `dim`, ∀ `n`, ∀ `q0 < dim`, ∀ rotation index `j`.
 
 `n` `Rz`s on one wire multiply the `|1⟩` branch by `exp(i·Σθ)` and leave `|0⟩` alone — that is
@@ -103,12 +102,12 @@ theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (h
   have hw : Band.wires primerDefs F c (Band.one Space.q (SExpr.var "q0")) = [Q] := by
     simp [Band.wires, valN_toN hq0]
   have hz : basisOf primerDefs F c (Writer.ketConst false (.one .q (SExpr.var "q0")))
-      (fun _ => false) = FormalRV.Framework.update (fun _ => false) Q false := by
+      (fun _ => false) = FormalRV.Core.update (fun _ => false) Q false := by
     simp only [basisOf, hw]
-    rw [FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
-    funext k; simp [FormalRV.Framework.update]
+    rw [FormalRV.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
+    funext k; simp [FormalRV.Core.update]
   have ho : basisOf primerDefs F c (Writer.ketConst true (.one .q (SExpr.var "q0")))
-      (fun _ => false) = FormalRV.Framework.update (fun _ => false) Q true := by
+      (fun _ => false) = FormalRV.Core.update (fun _ => false) Q true := by
     simp only [basisOf, hw, List.foldl_cons, List.foldl_nil]
     exact BasisRail.setAt_eq_update _ _ _
   show uc_eval _ * Ket.toVec primerDefs F c dim _ = Ket.toVec primerDefs F c dim _
@@ -159,7 +158,7 @@ theorem rzLadder_correct (F : Nat) (c : Ctx) (dim Q N J : Nat) (hQ : Q < dim) (h
   push_cast
   field_simp
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **The anti-vacuity witness**, at `q0 = 0`, `n = 1`, `j = 0`, `dim = 1`.
 
 `n = 1` and `j = 0`, not `n = 0`: at `n = 0` the chain is `cskip` and the row holds for the
@@ -226,7 +225,7 @@ theorem rungCell_lower (dim : Nat) (env : VarEnv) (B K : Nat)
   simp only [Nat.zero_add]
   rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`rungCell` meets its spec**, ∀ `dim`, ∀ `base`, ∀ `k`, ∀ `u v < 2`.
 
 A controlled `Rz` is diagonal: it multiplies the basis state by `exp(iλ)` exactly when both wires
@@ -335,7 +334,7 @@ theorem rungCell_correct (F : Nat) (c : Ctx) (dim B K : Nat) (hlt : B + 1 + K < 
     field_simp
     ring
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **The anti-vacuity witness**, at `base = 0`, `k = 0`, `dim = 2`.
 
 At `k = 0` the angle is `-π/2` — the gate is a controlled-`S` — and `ω(-1, 4) = exp(-iπ/2) = -i`,
@@ -411,7 +410,7 @@ theorem mz_lower (dim Q CB off : Nat) :
       = some (Com.useq (Com.meas (off+Q) (Com.embedU (BaseUCom.X CB)) Com.cskip)
                        (Com.meas CB (Com.embedU (BaseUCom.X (off+Q))) Com.cskip)) := rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix in
+open Matrix in
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt) in
 open FormalRV.Examples.MeasAdder.Ancilla (zeroAt_mzInto_cell) in
 /-- **`mz` meets its `ensures` — the measured wire is released to `|0⟩`**, ∀ `dim`, ∀ `q0`,

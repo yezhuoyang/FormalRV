@@ -33,9 +33,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.ExB
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam
 open FormalRV.Shor.Program.Layering (opSupports supportsOf stepSched SchedSt layerWidthsOf
   layerWidths toffoliDepth)
@@ -683,7 +683,7 @@ against `Layering.toffoliDepth` on the circuits where the two questions coincide
   * on a mixed circuit `gateDepth` must exceed `toffoliDepth` by exactly the Clifford layers. -/
 
 section UntrustedGuards
-open GExpr Circ
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 -- Toffoli-only, disjoint: both analyses say one layer.
 #guard gateDepth [] [] (Circ.CCX (lit 0) (lit 1) (lit 2) ⨾ Circ.CCX (lit 3) (lit 4) (lit 5))

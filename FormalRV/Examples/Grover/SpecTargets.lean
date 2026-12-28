@@ -32,7 +32,6 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.SpecTargets
 
-open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 

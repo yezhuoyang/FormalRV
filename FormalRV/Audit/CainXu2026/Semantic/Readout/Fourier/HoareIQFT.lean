@@ -9,7 +9,7 @@ import FormalRV.QParamSpec.Basis.Readout.IQFTLadder
 
 This module proves that the parsed zone stride of the Cain–Xu IQFT is nonnegative, the sign fact
 that keeps the workspace bands below the exponent band: `iqft_zoneStride_lookup` pins the parsed
-`zoneStride` define (`GEFullStatePilot.zsBody`), and `iqft_zoneStride_nonneg` shows that at every
+`zoneStride` define (`FullState.zsBody`), and `iqft_zoneStride_nonneg` shows that at every
 fuel its value has nonnegative real part on natural parameters, using `iqft_pow_two_re_nonneg`.
 
 `spec cxIQFT` carries GE2021's coherent `∀α .` row, whose `assumes` is a `Σ`-family.
@@ -22,26 +22,27 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareProof
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.QftInv
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.HoareLayout
 open FormalRV.Audit.CainXu2026.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open Matrix
 
 /-! ## The workspace bands sit below the exponent band -/
 
 /-- The exact source definition; the arithmetic sign proof does not assume a zone width. -/
 theorem iqft_zoneStride_lookup : cxDefs.find? (fun p ↦ p.1 == "zoneStride") =
-    some ("zoneStride", { params := ["wExp", "wMul"], body := GEFullStatePilot.zsBody }) := rfl
+    some ("zoneStride", { params := ["wExp", "wMul"], body := FullState.zsBody }) := rfl
 
 theorem iqft_pow_two_re_nonneg (z : Int) : 0 ≤ ((2 : ℂ) ^ z).re := by
   rw [show (2 : ℂ) = Complex.ofReal (2 : ℝ) from rfl, ← Complex.ofReal_zpow]
@@ -56,7 +57,7 @@ theorem iqft_zoneStride_nonneg (fuel wExp wMul : Nat) (c : Ctx)
   | zero => simp only [SExpr.evalF]; norm_num
   | succ fuel =>
       rw [SExpr.evalF, iqft_zoneStride_lookup]
-      unfold GEFullStatePilot.zsBody
+      unfold FormalRV.Audit.SharedGadgets.FullState.zsBody
       simp only [List.map_cons, List.map_nil, evalF_var_any, hw, hm]
       simp only [evalF_add_any, evalF_mul_any, evalF_pow_any, evalF_lit_any, evalF_var_any]
       simp only [List.zip_cons_cons, List.zip_nil_left, List.cons_append, List.nil_append,

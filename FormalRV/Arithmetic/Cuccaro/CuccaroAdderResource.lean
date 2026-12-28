@@ -14,8 +14,8 @@ the correctness bundle `cuccaro_adder_correct_full`, and has that T-count.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **Cuccaro adder — verified-with-resource (resource after correctness).**
 

@@ -10,7 +10,7 @@ import FormalRV.Descent.Passes.Budget.BudgetCount
 
 set_option maxRecDepth 100000
 namespace ExportCirc
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamPPM.ToCirc
 
 partial def ctor : Circ → List String

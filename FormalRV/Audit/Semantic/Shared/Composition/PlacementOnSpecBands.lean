@@ -35,7 +35,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.PlacementOnSpecBands
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail (valN_toN)
 
 /-! ## §1  The band shift. -/

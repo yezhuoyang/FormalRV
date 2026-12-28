@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 
 abbrev definitions := ResourceProof.geDefs

@@ -12,8 +12,8 @@ algorithm with its three primitives replaced by their definitions, not the `shor
 
 namespace FormalRV.QParamSpec.Oracles
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

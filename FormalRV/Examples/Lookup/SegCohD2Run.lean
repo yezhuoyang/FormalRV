@@ -48,12 +48,11 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriver FormalRV.QParamSpec.Basis
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohD2
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open Matrix
 
@@ -318,15 +317,15 @@ theorem block_run (an ct ad tg r : Nat)
     have h := congrArg (fun M : Square 10 => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
       (SegCohGeneric.recC5g 10 an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
     simpa only [Matrix.mul_assoc] using h
-  rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
-  rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [SegCohGeneric.blockComg, FormalRV.Core.BaseCom.c_eval_useq]
+  rw [c_eval_embedU_pure, FormalRV.Core.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 10 an, hP0, hP1, c_eval_embedU_pure,
-    FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
+    FormalRV.Core.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [BaseCom.c_eval_meas_pure2 10 r]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hR1, hQ1, hR0, hQ0]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, SegCohGeneric.bodyComg_pure, Matrix.mul_smul, hbody]
+  rw [FormalRV.Core.BaseCom.c_eval_skip, SegCohGeneric.bodyComg_pure, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, hh_star, hh_sq, add_comm]
 
 
@@ -428,8 +427,8 @@ theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
     simp only [vU, Matrix.mul_assoc]
   rw [innerCom, show FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 3 0 2)
     = (BaseUCom.CCX 3 0 2 : BaseUCom 10) from rfl]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_skip]
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
     c_eval_embedU_pure, hv]
 
@@ -576,16 +575,16 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
     exact pushComm (X_vU 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
   rw [segCom, show FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 6 1 3)
     = (BaseUCom.CCX 6 1 3 : BaseUCom 10) from rfl]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure]
   rw [inner_run 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S1 S2]
-  simp only [FormalRV.Framework.BaseCom.c_eval_add, FormalRV.Framework.BaseCom.c_eval_smul,
+  simp only [FormalRV.Core.BaseCom.c_eval_add, FormalRV.Core.BaseCom.c_eval_smul,
     c_eval_embedU_pure]
   rw [pushComm (X_CNOT 7 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num)).symm]
   rw [inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S3 S4,
     inner_run 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S5 S6]
-  simp only [FormalRV.Framework.BaseCom.c_eval_add, FormalRV.Framework.BaseCom.c_eval_smul,
+  simp only [FormalRV.Core.BaseCom.c_eval_add, FormalRV.Core.BaseCom.c_eval_smul,
     c_eval_embedU_pure]
   rw [hT1, hT2, hT3, hT4]
   rw [block_run 3 6 1 4 9 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)

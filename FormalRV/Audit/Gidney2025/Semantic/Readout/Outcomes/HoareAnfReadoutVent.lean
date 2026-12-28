@@ -15,11 +15,11 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAnfReadoutVent
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto ppProd_eq)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppProd_eq)
 open HoareLoop1Lowering (zRow ventCommand mxBase mxCommand)
 open HoareLoop1Coherent (zph prod_sign fold_phase_pair cif_phase_superOf)
 open HoareXReadoutInstrument (branch phase chain_family branch_record branch_off)

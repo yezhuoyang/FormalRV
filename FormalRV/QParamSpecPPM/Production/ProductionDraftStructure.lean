@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ProductionDraft
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.ScopedProductionCore
 open FormalRV.QParamSpecPPM.ScopedPacketProducer

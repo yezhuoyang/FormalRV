@@ -23,7 +23,7 @@ environment only in the `Rz` angle, the `ite` predicate and the loop bounds, and
 
 namespace FormalRV.QParamSpec.CostEnvCongr
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 
 theorem litE_eval_congr (e : GExpr) (h : isLitE e = true)

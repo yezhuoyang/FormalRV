@@ -14,8 +14,8 @@ belongs in `RelaxedQPE_MMI`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **The assembly up to the totient.**  The weighted sum is at least `(4/(π² r))·φ(r)`: the
 `φ(r)` outcomes `s_closest i`, `gcd(i, r) = 1`, are distinct, each has `r_found = 1` and each has
@@ -145,7 +145,7 @@ theorem Shor_correct_var_relaxed_invFact
       ≥ 4 / (Real.pi^2 * (FormalRV.SQIRPort.invFact N : ℝ)) :=
   shor_bound_of_peak_invFact a r N m n
     (fun x => FormalRV.SQIRPort.prob_partial_meas
-      (FormalRV.Framework.basis_vector (2 ^ m) x)
+      (FormalRV.Core.basis_vector (2 ^ m) x)
       (FormalRV.SQIRPort.Shor_final_state m n anc u))
     h_basic_r
     (fun _ => FormalRV.SQIRPort.prob_partial_meas_nonneg _ _)

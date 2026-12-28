@@ -19,14 +19,14 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_succ bandOverW_off)
-open GEWordContract (forgetRest_perm)
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 open HoareLoop3Coherent (BrInv keyL keyBranch MxAdm mxPhi)
 open HoareLoop1Lowering (copyCommand ppCommand tableCommand adderCommand mxCommand ventCommand
   releaseCommand iterationCommand mxBase relBase)
@@ -365,7 +365,7 @@ theorem window_step (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ n, c.look
         exact hf.2 q h1 h2)
     (fun M _ x _ ↦ ⟨fun s hs ↦ by
         show g5 v tanf (sp x) (x0 x) (y x) j M (v "ppBase" + s) =
-          GidneyEkera2021.SemanticProof.ppUpto (HoareProductSuperpositionConsume.canonical
+          SharedGadgets.SemanticProof.ppUpto (HoareProductSuperpositionConsume.canonical
             (Loop1ProductRows.values v j) "cb" (g5 v tanf (sp x) (x0 x) (y x) j M)).2 s (v "w1")
         rw [g5_pp v tanf (sp x) (x0 x) (y x) j M G hj s hs,
           Loop1ProductRows.release_address v G j hj tanf (sp x) (x0 x) (y x) M],

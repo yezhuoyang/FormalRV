@@ -17,8 +17,8 @@ layout close the file.
 
 namespace FormalRV.Arithmetic.BabbushQROM
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Leaf copy semantics
 

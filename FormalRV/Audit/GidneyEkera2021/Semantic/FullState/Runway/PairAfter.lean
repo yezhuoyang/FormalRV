@@ -18,12 +18,12 @@ set_option autoImplicit false
 not fixed points of a map, so the sequencing step `MargAction.afterS` is read through a choice of
 preimage; the row itself makes the output independent of that choice. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -116,6 +116,6 @@ theorem PairAction.afterImg {dim : Nat} {C : BaseCom dim} {f g : Nat → Nat} {B
     rw [PairAction.inj h hgl hl (hw z hz') he]
   rw [s, hk]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.PairAction.afterImg
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.PairAction.afterImg

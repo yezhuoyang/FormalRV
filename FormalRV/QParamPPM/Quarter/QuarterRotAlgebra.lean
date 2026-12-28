@@ -12,7 +12,7 @@ state this, `corrOp_sq` gives the square law, and `condCorr_odd_is_not_identity`
 
 namespace FormalRV.QParamPPM.QuarterRotAlgebra
 
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.PPM.Semantics.PPMDenote
 
 /-- The operator that a single `when m: frame <P>` contributes, as a function of the outcome: `P`

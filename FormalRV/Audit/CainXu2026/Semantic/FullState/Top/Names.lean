@@ -19,8 +19,8 @@ they stand. `cxModExp`'s `requires` is read with the same table. -/
 
 namespace FormalRV.Audit.CainXu2026.CxTop
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Audit.CainXu2026.ProgramProof (cxDefs cxTopReq)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
@@ -42,15 +42,15 @@ theorem top_ens_iff (F dim : Nat) (c : Ctx) (ρ : DensityMat dim) :
 
 /-- the top outcome's event, read with the row's table -/
 theorem top_event_eq (F dim : Nat) (c : Ctx) (ρ : DensityMat dim) :
-    eventProb cxNewDefs F c dim ρ FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec =
-      eventProb cxDefs F c dim ρ FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec :=
+    eventProb cxNewDefs F c dim ρ FormalRV.Audit.SharedGadgets.HoareReadoutEvent.eventRec =
+      eventProb cxDefs F c dim ρ FormalRV.Audit.SharedGadgets.HoareReadoutEvent.eventRec :=
   rfl
 
 /-- `cxModExp`'s `requires`, read with the row's table -/
 theorem modexp_req_of (F : Nat) (c : Ctx)
     (h : SProp'.holds cxDefs F c
       FormalRV.Audit.CainXu2026.FrameInEnsures.cxModExpReq.requires) :
-    SProp'.holds cxNewDefs F c CxME.sMEx.requires :=
+    SProp'.holds cxNewDefs F c FormalRV.Audit.CainXu2026.ModExp.sMEx.requires :=
   h
 
 #verify_clean top_req_iff

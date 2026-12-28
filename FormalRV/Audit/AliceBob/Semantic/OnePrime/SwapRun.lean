@@ -28,8 +28,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.OnePrimeFramed (oneLab OPGeo one_off_dlog)
 open FormalRV.Audit.Gidney2025.HoareLoop3Coherent (BrInv brInv_congr)

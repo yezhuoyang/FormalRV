@@ -33,7 +33,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 

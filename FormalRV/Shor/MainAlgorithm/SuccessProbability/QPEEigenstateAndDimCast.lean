@@ -28,14 +28,14 @@ data register is non-empty). Direct unfolding: `QPE_var 0 anc f` is
 three components are `SKIP`, evaluating to the `dim = anc` identity. -/
 theorem QPE_var_zero_eq_one (anc : Nat) (h : 0 < anc)
     (f : Nat → BaseUCom anc) :
-    FormalRV.Framework.uc_eval (QPE_var 0 anc f) =
-      (1 : FormalRV.Framework.Square (0 + anc)) := by
+    FormalRV.Core.uc_eval (QPE_var 0 anc f) =
+      (1 : FormalRV.Core.Square (0 + anc)) := by
   unfold QPE_var
-  rw [FormalRV.Framework.BaseUCom.uc_eval_QPE]
+  rw [FormalRV.Core.BaseUCom.uc_eval_QPE]
   have hd : 0 < 0 + anc := by omega
-  rw [FormalRV.Framework.BaseUCom.uc_eval_QFTinv_zero_eq_one hd,
-      FormalRV.Framework.BaseUCom.uc_eval_controlled_powers_zero_eq_one _ hd,
-      FormalRV.Framework.BaseUCom.uc_eval_npar_H_zero_eq_one hd,
+  rw [FormalRV.Core.BaseUCom.uc_eval_QFTinv_zero_eq_one hd,
+      FormalRV.Core.BaseUCom.uc_eval_controlled_powers_zero_eq_one _ hd,
+      FormalRV.Core.BaseUCom.uc_eval_npar_H_zero_eq_one hd,
       Matrix.one_mul, Matrix.one_mul]
 
 /-- **QPE_var_on_eigenstate — m = 0 base case**.
@@ -55,33 +55,33 @@ because `qpe_amp 0 0 θ = 1` (the empty `Fin 1`-sum collapses to
 theorem QPE_var_on_eigenstate_zero (anc : Nat) (h : 0 < anc)
     (f : Nat → BaseUCom anc) (θ : ℝ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval (QPE_var 0 anc f) *
-        (FormalRV.Framework.kron_vec
-          (FormalRV.Framework.kron_zeros 0) ψ :
+    FormalRV.Core.uc_eval (QPE_var 0 anc f) *
+        (FormalRV.Core.kron_vec
+          (FormalRV.Core.kron_zeros 0) ψ :
          Matrix (Fin (2^(0 + anc))) (Fin 1) ℂ)
-      = FormalRV.Framework.kron_vec
-          (FormalRV.Framework.qpe_phase_state 0 θ) ψ := by
+      = FormalRV.Core.kron_vec
+          (FormalRV.QPE.qpe_phase_state 0 θ) ψ := by
   rw [QPE_var_zero_eq_one anc h f, Matrix.one_mul]
   ext i j
-  rw [FormalRV.Framework.kron_vec_apply,
-      FormalRV.Framework.kron_vec_apply]
+  rw [FormalRV.Core.kron_vec_apply,
+      FormalRV.Core.kron_vec_apply]
   have h_idx :
-      (FormalRV.Framework.kron_vec_high i :
+      (FormalRV.Core.kron_vec_high i :
         Fin (2^0)).val = 0 := by
-    have hlt := (FormalRV.Framework.kron_vec_high i :
+    have hlt := (FormalRV.Core.kron_vec_high i :
                  Fin (2^0)).isLt
     have h2 : (2^0 : Nat) = 1 := pow_zero 2
     omega
   have h_zeros :
-      FormalRV.Framework.kron_zeros 0
-        (FormalRV.Framework.kron_vec_high i) 0 = 1 := by
-    unfold FormalRV.Framework.kron_zeros
-    exact FormalRV.Framework.basis_vector_apply_eq _ _ _ _ h_idx
+      FormalRV.Core.kron_zeros 0
+        (FormalRV.Core.kron_vec_high i) 0 = 1 := by
+    unfold FormalRV.Core.kron_zeros
+    exact FormalRV.Core.basis_vector_apply_eq _ _ _ _ h_idx
   have h_phase :
-      FormalRV.Framework.qpe_phase_state 0 θ
-        (FormalRV.Framework.kron_vec_high i) 0 = 1 := by
-    rw [FormalRV.Framework.qpe_phase_state_apply, h_idx]
-    unfold FormalRV.Framework.qpe_amp
+      FormalRV.QPE.qpe_phase_state 0 θ
+        (FormalRV.Core.kron_vec_high i) 0 = 1 := by
+    rw [FormalRV.QPE.qpe_phase_state_apply, h_idx]
+    unfold FormalRV.QPE.qpe_amp
     simp [pow_zero]
   rw [h_zeros, h_phase]
 
@@ -146,8 +146,8 @@ noncomputable def shor_orbit_state (a r N m n anc : Nat) :
     Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ :=
   fun i j => (1 / (Real.sqrt r : ℂ)) *
     ((∑ j_idx : Fin r,
-       FormalRV.Framework.kron_vec
-         (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+       FormalRV.Core.kron_vec
+         (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
          (modmult_eigenstate_combined a r N n anc j_idx))
       i j)
 

@@ -18,7 +18,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookup4Regression
 
 open Lean Elab Tactic Qq
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open HoareContributionValues
 open ResourceProof (gDefs pAtN)
 open HoareDlogTables (Tables)

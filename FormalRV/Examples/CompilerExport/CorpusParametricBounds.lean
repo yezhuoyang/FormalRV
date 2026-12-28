@@ -8,7 +8,7 @@ namespace FormalRV.CompilerExportTests.CorpusParametricBounds
 
 open FormalRV.Compile FormalRV.QParamPPM
 open TranslationValidation
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 def environment (count base : Nat) : Environment := { vars := [("n", count), ("base", base)] }
 

@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordOrderSelection
 
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_cons)
 
 theorem cellsProj_perm (dim : Nat) {xs ys : List (Nat × Bool)} (h : xs.Perm ys) :

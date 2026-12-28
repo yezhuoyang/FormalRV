@@ -24,25 +24,29 @@ production bound `fourier_success_of_top` controls. -/
 
 namespace FormalRV.Audit.CainXu2026.CxTop
 
+open FormalRV.Audit.CainXu2026
 open scoped ComplexOrder BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisReadout (roChain)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxDefs cxTopReq)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (cxNewDefs)
-open CxIQFT (iqftState IQFTPar iqxBinds)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState IQFTPar)
+open FormalRV.Audit.CainXu2026.IQFT (iqxBinds)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open FormalRV.Shor.EkeraHastad.Recover (ehTail)
-open GEFullStatePilot (TopGeom topZc topOut5 topOut5_lt topV6 top_pre_fix topU4 topU4_bit
-  topB4 x_gate_bits x_gate_set lwS laM pprM hadS hadBinds prepZeroN
-  CosetGeom MEGeom EMGeom emBinds emPN emQN ROGeom roA roA_le roW roPN roQN ro_action ro_comOK
-  had_rowAction zeroKet_word iqftState_bandSup iqftK)
+open FormalRV.Audit.SharedGadgets.FullState (TopGeom topZc topOut5 topOut5_lt topV6 top_pre_fix
+  topU4 topU4_bit x_gate_bits x_gate_set lwS laM pprM hadBinds prepZeroN CosetGeom MEGeom EMGeom
+  emBinds emPN emQN ROGeom roA roA_le roW roPN roQN ro_action ro_comOK zeroKet_word
+  iqftState_bandSup)
+open FormalRV.Audit.Shared.FullState (topB4 hadS iqftK)
+open FormalRV.Audit.GidneyEkera2021.FullState (had_rowAction)
 open Matrix
 
 /-- the zone band the composition clears: from `ancZone` to the end of the address zones -/
@@ -152,16 +156,16 @@ theorem cx_top_semantic
   have hcm0v : ∀ name, cm0.lookupVar name =
       (FormalRV.Audit.CainXu2026.HoareModExpIQFT.modValues v name : ℂ) :=
     FormalRV.Audit.CainXu2026.HoareModExpIQFT.modCtx_values c v hv
-  have hmb : Binds cm0 (CxME.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
+  have hmb : Binds cm0 (ModExp.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
       (v "gSep") (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone")
       (v "addrZone") (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire")
       (v "ctrlWire" + 1)) := by
     intro p hp'
-    simp only [CxME.mexBinds, List.mem_cons, List.not_mem_nil, or_false] at hp'
+    simp only [ModExp.mexBinds, List.mem_cons, List.not_mem_nil, or_false] at hp'
     rcases hp' with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
       rfl | rfl | rfl | rfl | rfl <;>
       simp [hcm0v, FormalRV.Audit.CainXu2026.HoareModExpIQFT.modValues]
-  obtain ⟨G5, hTW, hTab, hMF⟩ := CxME.mex_geom F cm0 hmb (fun j ↦ hT j) (fun j ↦ hB j)
+  obtain ⟨G5, hTW, hTab, hMF⟩ := ModExp.mex_geom F cm0 hmb (fun j ↦ hT j) (fun j ↦ hB j)
     (modexp_req_of (F + 6) cm0 (hpre (fun _ ↦ 0)))
   -- the callees' contexts and geometries
   let c1 := bindCtx c (FormalRV.Audit.CainXu2026.CxCoset.cosetBinds "kOff" (v "dim") (v "bits")
@@ -177,10 +181,10 @@ theorem cx_top_semantic
   let c3 := bindCtx c (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL"))
   have hc3 : Binds c3 (hadBinds (v "dim") (v "expWire") (v "nA" + v "ehL")) := by
     simp [c3, Binds, bindCtx, Ctx.lookupVar]
-  let c5 := bindCtx c (CxME.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
+  let c5 := bindCtx c (ModExp.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
     (v "gSep") (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone") (v "addrZone")
     (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire") (v "ctrlWire" + 1))
-  have hc5 : Binds c5 (CxME.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
+  have hc5 : Binds c5 (ModExp.mexBinds (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits")
       (v "gSep") (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone")
       (v "addrZone") (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire")
       (v "ctrlWire" + 1)) := by simp [c5, Binds, bindCtx, Ctx.lookupVar]
@@ -219,17 +223,17 @@ theorem cx_top_semantic
     FormalRV.Audit.CainXu2026.CxCoset.coset_parsedCall (fuel + 6 * (v "wExp" + v "wMul") + 26)
     (v "dim") (v "bits") (v "cm") (v "N") (v "Ninv") 0 (v "wBase") (v "accBase") (v "addBase")
     c2 hc2 aenv env venv
-  obtain ⟨C3, hl3, hb3⟩ := CxShared.had_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 42)
+  obtain ⟨C3, hl3, hb3⟩ := Transport.had_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 42)
     (v "dim") (v "expWire") (v "nA" + v "ehL") c3 hc3 aenv env venv
-  obtain ⟨C5, hl5, hb5⟩ := CxME.mex_parsedCall F fuel (v "dim") (v "wExp") (v "wMul") (v "W")
+  obtain ⟨C5, hl5, hb5⟩ := ModExp.mex_parsedCall F fuel (v "dim") (v "wExp") (v "wMul") (v "W")
     (v "bits") (v "gSep") (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone")
     (v "addrZone") (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire")
     (v "ctrlWire" + 1) T tb c5 hc5 aenv hTT hTB hT hB env venv
-  obtain ⟨C6, hl6, hb6⟩ := CxIQFT.cxIQFT_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 34)
+  obtain ⟨C6, hl6, hb6⟩ := IQFT.cxIQFT_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 34)
     (v "dim") (v "wExp") (v "expWire") (v "nA" + v "ehL") (v "nA") (v "bits") (v "gSep")
     (v "pieceLen") (v "wMul") (v "numWinMul") (v "ancZone") (v "addrZone") c6
-    (CxIQFT.iqx_par hc6) (hc6.get "dim" (v "dim")) aenv env venv
-  obtain ⟨C7, hl7, hb7, ok7⟩ := CxEM.emx_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 34)
+    (FormalRV.Audit.CainXu2026.IQFT.iqx_par hc6) (hc6.get "dim" (v "dim")) aenv env venv
+  obtain ⟨C7, hl7, hb7, ok7⟩ := ExpMeasure.emx_parsedCall F (fuel + 6 * (v "wExp" + v "wMul") + 34)
     (v "dim") 1 (v "expWire") (v "recBase") (v "nA" + v "ehL") (v "ctrlWire" + 1 + cxMR v)
     c7 hc7 G7 aenv env venv
   -- the statements lower to them
@@ -367,20 +371,20 @@ theorem cx_top_semantic
     (fuel + 6 * (v "wExp" + v "wMul") + 26) _ _ _ _ _ _ _ _ _ c2
     hc2 G2 C2 hb2
   have p3 := had_rowAction F _ _ _ c3 hc3 (by omega) (by omega) C3
-    (CxShared.shared_back (b1 := GEFullStatePilot.newHad) (b2 := CxShared.sHad)
-      ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sHad) (by apps_ok CxShared.sHad) hb3)
+    (Transport.shared_back (b1 := GidneyEkera2021.FullState.newHad) (b2 := Transport.sHad)
+      ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok Transport.sHad) (by apps_ok Transport.sHad) hb3)
   have p4 := gate_pairAction (v "dim") (Gate.X (v "ctrlWire")) (by
     show v "ctrlWire" < v "dim"; omega) (fun z ↦ z ^^^ 2 ^ v "ctrlWire")
     (fun z q _ ↦ x_gate_bits (v "ctrlWire") z q)
-  have m5 := CxME.mex_rowAction F (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits") (v "gSep")
+  have m5 := ModExp.mex_rowAction F (v "dim") (v "wExp") (v "wMul") (v "W") (v "bits") (v "gSep")
     (v "pieceLen") (v "lgPiece") (v "pBase") (v "wBase") (v "ancZone") (v "addrZone")
     (v "expWire") (v "numMults") (v "numWinMul") (v "tSize") (v "ctrlWire") (v "ctrlWire" + 1)
     T tb c5 hc5 hT hB G5 hTW hTab hMF C5 hb5
-  have i6 := CxIQFT.iqx_rowAction F (v "dim") (v "wExp") (v "expWire") (v "nA" + v "ehL")
+  have i6 := IQFT.iqx_rowAction F (v "dim") (v "wExp") (v "expWire") (v "nA" + v "ehL")
     (v "nA") (v "bits") (v "gSep") (v "pieceLen") (v "wMul") (v "numWinMul") (v "ancZone")
     (v "addrZone") c6 hc6 hq.nA_pos (by omega) (by omega) (by omega) hnW hgS hL2 hgL hanc hzoneE
     C6 hb6
-  have a7 := fun z hz ↦ CxEM.emx_rowAction F (v "dim") 1 (v "expWire") (v "recBase")
+  have a7 := fun z hz ↦ ExpMeasure.emx_rowAction F (v "dim") 1 (v "expWire") (v "recBase")
     (v "nA" + v "ehL") (v "ctrlWire" + 1 + cxMR v) c7 hc7 G7 C7 ok7 hb7 z hz
   simp only [Nat.mul_one] at a7
   have a8 : ∀ z, z < 2 ^ v "dim" →
@@ -431,12 +435,12 @@ theorem cx_top_semantic
         (hU0 e j j')])
     i6 ok7 a7 ok8 a8
   -- the rows' state is production's Fourier reference
-  have hC6 : C6 = FormalRV.Audit.GidneyEkera2021.SemanticProof.giqftCom (v "dim") 1
+  have hC6 : C6 = FormalRV.Audit.SharedGadgets.SemanticProof.giqftCom (v "dim") 1
       (v "expWire") (v "nA" + v "ehL") (v "nA") :=
-    Option.some.inj (hl6.symm.trans (CxIQFT.cxIQFT_lower (fuel + 6 * (v "wExp" + v "wMul") + 34)
+    Option.some.inj (hl6.symm.trans (IQFT.cxIQFT_lower (fuel + 6 * (v "wExp" + v "wMul") + 34)
       (v "dim") (v "wExp") (v "expWire") (v "nA" + v "ehL") (v "nA") (v "bits") (v "gSep")
       (v "pieceLen") (v "wMul") (v "numWinMul") (v "ancZone") (v "addrZone") aenv env venv))
-  have i6g : PairAction (FormalRV.Audit.GidneyEkera2021.SemanticProof.giqftCom (v "dim") 1
+  have i6g : PairAction (FormalRV.Audit.SharedGadgets.SemanticProof.giqftCom (v "dim") 1
       (v "expWire") (v "nA" + v "ehL") (v "nA")) id (BandSup (v "dim") (v "expWire")
         (v "nA" + v "ehL") (iqftK 1 (v "nA") (v "nA" + v "ehL"))) := by
     have h := iqftState_bandSup (v "dim") (v "expWire") 1 (v "nA") (v "nA" + v "ehL") (by omega)
@@ -450,7 +454,7 @@ theorem cx_top_semantic
         (v "ancZone") (cxNZ v) (v "ctrlWire") (v "expWire") (v "numMults") (v "wExp") (v "wMul")
         (v "numWinMul") (v "tSize") (cxMR v) (v "nA") (v "nA" + v "ehL"))ᴴ =
       FormalRV.Audit.CainXu2026.HoareFourierReference.fourierDensity v T := by
-    have h := i6g.on_sum (GERunway.ixSet (v "cm") (v "nA" + v "ehL"))
+    have h := i6g.on_sum (FormalRV.Audit.Shared.Runway.ixSet (v "cm") (v "nA" + v "ehL"))
       (fun _ ↦ topB4 (v "cm") (v "nA" + v "ehL"))
       (fun x ↦ topOut5 T (v "bits") (v "pBase") (v "wBase") (v "ancZone") (cxNZ v)
         (v "ctrlWire") (v "expWire") (v "numMults") (v "wExp") (v "wMul") (v "numWinMul")
@@ -463,14 +467,14 @@ theorem cx_top_semantic
     beta_reduce at h
     rw [cx_arith_eq T hN hcap hcover (by rw [hwidth] at hnwr; exact hnwr) hdw hwa
       (by simp only [cxNZ]; omega) (by omega) hq.cover,
-      FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_giqftCom, ← arith_vec_eq] at h
+      FormalRV.Audit.SharedGadgets.SemanticProof.c_eval_giqftCom, ← arith_vec_eq] at h
     exact h.symm
   -- the outcome
   have hbound : 1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" ≤
       (eventProb cxNewDefs (F + 6) c (v "dim")
       (c_eval B (FormalRV.QParam.Ex1.zeroKet (v "dim") *
         (FormalRV.QParam.Ex1.zeroKet (v "dim"))ᴴ))
-      FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
+      FormalRV.Audit.SharedGadgets.HoareReadoutEvent.eventRec).re := by
     rw [top_event_eq, FormalRV.Audit.CainXu2026.HoareReadoutEvent.probability_eq_records_of_top F
       c v hv htop hrec]
     have hbnd := FormalRV.Audit.CainXu2026.HoareSuccessBound.fourier_success_of_top (F + 1) c v T
@@ -479,7 +483,7 @@ theorem cx_top_semantic
     rw [Finset.mem_range] at hw
     split_ifs
     · congr 1
-      have hm : FormalRV.Audit.GidneyEkera2021.HoareFinalCleanupRequires.measurementBase
+      have hm : FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires.measurementBase
           (FormalRV.Audit.CainXu2026.HoareTerminalAdmission.terminalValues v) =
           v "ctrlWire" + 1 + cxMR v := by
         rw [← hMR]; rfl
@@ -540,13 +544,13 @@ theorem cx_top_semantic
   · unfold specOutcomes
     rw [sTop_eq, FormalRV.Audit.CainXu2026.HoareReadoutEvent.outcomes_shape]
     have hrb : (SExpr.evalF cxDefs (F + 6) c
-        FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound).re =
+        FormalRV.Audit.SharedGadgets.HoareReadoutEvent.recBound).re =
         1 - ehTail (v "ehL") (v "ehM") (v "ehA") (v "ehR0") - 1 / 2 ^ v "ehB" :=
       FormalRV.Audit.CainXu2026.HoareReadoutEvent.recBound_value (F + 5) c (v "ehM") (v "ehL")
         (v "ehA") (v "ehR0") (v "ehB") (by have := hs.first_word; have := hs.first_width; omega)
         (hv "ehM") (hv "ehL") (hv "ehA") (hv "ehR0") (hv "ehB")
     change (SExpr.evalF cxDefs (F + 6) c
-      FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.recBound).re ≤ _
+      FormalRV.Audit.SharedGadgets.HoareReadoutEvent.recBound).re ≤ _
     rw [hrb]
     exact hbound
 

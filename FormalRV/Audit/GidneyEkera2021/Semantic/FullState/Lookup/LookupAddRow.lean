@@ -20,17 +20,18 @@ set_option autoImplicit false
 
 /-! ### `gLaRunwayAt`: the parsed row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geDefs)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newLA from
@@ -80,30 +81,30 @@ theorem la_closed : DefClosedOn geDefs laNames := by
   simp only [laNames, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · rw [ge_measLookupAdd_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geMLABody, laNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geMLABody, laNames]
   · rw [ge_measQROM_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geMQBody]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geMQBody]
   · rw [ge_measUnlookup_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geMUBody, laNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geMUBody, laNames]
   · rw [ge_measPPRelease_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geMPBody, laNames]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geMPBody, laNames]
   · rw [ge_toffPP_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, geTPBody]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, geTPBody]
   · rw [ge_halfLo_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
   · rw [ge_halfHi_lookup] at hd; cases hd; revert x
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf]
 
 /-- the lookup-add's record count at any argument expressions that call no define -/
 theorem measLookupAdd_newA (F : Nat) (cc : Ctx) (A B : SExpr) {w W : Nat}
-    (hsA : FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf A = [])
-    (hsB : FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf B = [])
+    (hsA : FormalRV.QParamSpec.DefCongr.SExpr.appsOf A = [])
+    (hsB : FormalRV.QParamSpec.DefCongr.SExpr.appsOf B = [])
     (hA : ∀ f, SExpr.evalF geDefs f cc A = (w : ℂ))
     (hB : ∀ f, SExpr.evalF geDefs f cc B = (W : ℂ)) :
     SExpr.evalF newDefs (F + 4) cc (.app "measLookupAdd" [A, B]) = ((laM w W : Nat) : ℂ) := by
   rw [(evalF_defEnv_congr geDefs newDefs laNames la_agree la_closed (F + 4) _
-    (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, hsA, hsB, laNames]) cc).symm]
+    (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, hsA, hsB, laNames]) cc).symm]
   exact FormalRV.Audit.GidneyEkera2021.ResourceProof.measLookupAdd_value F cc _ _ w W hA hB
 
 theorem measLookupAdd_new (F : Nat) (cc : Ctx) {w W : Nat} (hw : cc.lookupVar "w" = (w : ℂ))
@@ -139,11 +140,11 @@ theorem laBuild_closed : DefClosedOn newDefs laBuild := by
   simp only [laBuild, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     (conv at hd => lhs; whnf) <;> cases hd <;>
-    simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laBuild]
+    simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laBuild]
 
 /-- a closed word reads the same in any table that agrees on `laBuild` -/
 theorem la_ev (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (fuel : Nat) (e : SExpr)
-    (he : FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin laBuild e) (cc : Ctx) :
+    (he : FormalRV.QParamSpec.DefCongr.CallsWithin laBuild e) (cc : Ctx) :
     SExpr.evalF de fuel cc e = SExpr.evalF newDefs fuel cc e :=
   (evalF_defEnv_congr newDefs de laBuild hde laBuild_closed fuel e he cc).symm
 
@@ -258,12 +259,12 @@ theorem laClrEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : 
     valN_var de fu cc s x hs
   have hs := (hde _ (by simp [laBuild])).symm.trans new_setReg_lookup
   have hlo : SExpr.evalF de (F + 4) cc (.app "halfLo" [.var "w"]) = ((w / 2 : Nat) : ℂ) := by
-    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
+    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
     exact halfLo_new (F + 3) cc (h.get "w" w)
   have hhi : SExpr.evalF de (F + 5) cc (.app "halfHi" [.var "w"]) = ((w - w / 2 : Nat) : ℂ) := by
-    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
+    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
     exact halfHi_new (F + 4) cc (h.get "w" w)
   exact setReg_value de hs (F + 6) cc _ _ _ _ _ ctrl 1 1
     (setReg_value de hs (F + 5) cc _ _ _ _ _ ph (2 ^ (w - w / 2)) 0
@@ -291,8 +292,8 @@ theorem laPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : 
       (laPreN ((bits + g - 1) / g) L ob w anc pl ph ctrl cb W z : ℂ) := by
   have hm : SExpr.evalF de (F + 7) cc (.app "measLookupAdd" [.var "w", .var "W"]) =
       ((laM w W : Nat) : ℂ) := by
-    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-      FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
+    rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+      FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laBuild]) cc]
     exact measLookupAdd_new (F + 3) cc (h.get "w" w) (h.get "W" W)
   exact setReg_value de ((hde _ (by simp [laBuild])).symm.trans new_setReg_lookup) (F + 7) cc
     _ _ _ _ _ cb (laM w W) 0 (laClrEc_valueD de hde F cc h hZ hOb hOw)
@@ -385,8 +386,8 @@ theorem laHI_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de laBuild) (F : Nat
     {ctrlN : String} {dim w W bits g L ab anc pl ph rb ctrl tv cb : Nat}
     (h : Binds cc (laBindsN ctrlN dim w W bits g L ab anc pl ph rb ctrl tv cb)) :
     SExpr.evalF de (F + 4) cc laHI = ((cb + laM w W : Nat) : ℂ) := by
-  rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, laHI, laBuild]) cc]
+  rw [la_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, laHI, laBuild]) cc]
   exact evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (h.get "cb" cb))
     (measLookupAdd_new F cc (h.get "w" w) (h.get "W" W))
 
@@ -407,4 +408,4 @@ theorem laHI_value (F : Nat) (cc : Ctx) {ctrlN : String}
 #verify_clean measLookupAdd_new
 #verify_clean rla_valueD
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

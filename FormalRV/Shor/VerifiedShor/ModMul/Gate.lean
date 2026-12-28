@@ -17,21 +17,21 @@ namespace FormalRV.Shor.VerifiedShor
 namespace ModMul
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 
 /-- **Ancilla width** for the verified modular multiplier at width
 `bits` (`3*bits + 11`, the SQIR layout). -/

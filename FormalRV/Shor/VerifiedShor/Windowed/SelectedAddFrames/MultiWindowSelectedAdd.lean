@@ -14,8 +14,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Per-window selected-add on multi-window input
 
@@ -109,10 +109,10 @@ theorem toyWindow2SelectedAddGate_active_extended
       = update (update (update (update W (b0Idx k) (b0 k)) (b1Idx k) (b1 k))
             (b0Idx j) (b0 j)) (b1Idx j) (b1 j) := by
       intro W
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1j_ne_b0k]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0j_ne_b0k]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1j_ne_b1k]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0j_ne_b1k]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1j_ne_b0k]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0j_ne_b0k]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1j_ne_b1k]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0j_ne_b1k]
     -- Unfold `windowed2Input ... (j+1)` on both sides via simp on the
     -- @[simp] succ unfold (covers both LHS acc and RHS acc' instances).
     simp only [windowed2Input_succ]

@@ -25,15 +25,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.AllocatedNormalization (controlWire alloc_condNot_eq)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
-open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
+open FormalRV.Core.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 open scoped Matrix ComplexOrder
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
@@ -398,9 +398,9 @@ theorem progOKB_prepCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env : Var
     (ha : (GExpr.add cfg.ancBase a).eval env ae + 2 < dim)
     (hr : (GExpr.add cfg.mBase s.base).eval env ae + 2 < dim) :
     progOKB cfg s ae dim env (.prepMagic .cczState a) = true := by
-  simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
+  simp only [FormalRV.Core.Symbolic.NExpr.eval] at ha hr
   simp [progOKB, locShape, isLeaf, allocCircAt, prepCirc, Circ.mzInto, circOKB]
-  simp only [FormalRV.Symbolic.NExpr.eval]
+  simp only [FormalRV.Core.Symbolic.NExpr.eval]
   omega
 
 /-- A `|AutoCCZ>` preparation: the nine ancillas `ancBase + a + i` and the nine reset records
@@ -409,9 +409,9 @@ theorem progOKB_prepAutoCcz (cfg : Placement) (s : ACursor) (ae : ArrEnv) (env :
     (a : GExpr) (ha : (GExpr.add cfg.ancBase a).eval env ae + 8 < dim)
     (hr : (GExpr.add cfg.mBase s.base).eval env ae + 8 < dim) :
     progOKB cfg s ae dim env (.prepAutoCcz a) = true := by
-  simp only [FormalRV.Symbolic.NExpr.eval] at ha hr
+  simp only [FormalRV.Core.Symbolic.NExpr.eval] at ha hr
   simp [progOKB, locShape, isLeaf, allocCircAt, prepAutoCirc, autoPairCirc, Circ.mzInto, circOKB]
-  simp only [FormalRV.Symbolic.NExpr.eval]
+  simp only [FormalRV.Core.Symbolic.NExpr.eval]
   omega
 
 /-- A record parity: the fresh destination wire `mBase + base` and every source record on the

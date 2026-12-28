@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3RoundLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open ResourceProof (gGadgets)
@@ -136,7 +136,7 @@ theorem halfA_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
       aenv (v "dim") env 0 = some (HoareUnloop3HalfLowering.command v false aenv tb) := by
   refine HoareUnloop3HalfLowering.call_lower G v false aenv env tb hT hell _ ?_ hG
   simp [halfAArgs, HoareUnloop3HalfLowering.params, paramsA, substitution,
-    HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+    HoareUnloop3HalfLowering.paramsB, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval]
 
 theorem halfB_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat → Nat)
@@ -147,7 +147,7 @@ theorem halfB_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv
       some (HoareUnloop3HalfLowering.command (halfBValues v) true aenv tb) := by
   refine HoareUnloop3HalfLowering.call_lower G (halfBValues v) true aenv env tb hT hell _ ?_ hG
   simp [halfBArgs, HoareUnloop3HalfLowering.params, paramsB, substitution,
-    HoareUnloop3HalfLowering.paramsB, FormalRV.Symbolic.NExpr.subst,
+    HoareUnloop3HalfLowering.paramsB, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval, halfBValues, withCb, widthG, HoareUnloop3HalfLowering.lkG,
     HoareUnloop3HalfLowering.relG, bandWidth]
 
@@ -162,7 +162,7 @@ theorem vent_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     owG, widthG,
     HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution,
     HoareUnloop3HalfLowering.paramsB,
-    FormalRV.Symbolic.NExpr.subst, nexpr_eval, ventValues, ventBase, bandWidth, h1, h2, h3]
+    FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ventValues, ventBase, bandWidth, h1, h2, h3]
 
 theorem swap_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt gGadgets aenv (G + 6) env (swapCall.substE (substitution v))).toBaseCom
@@ -173,7 +173,7 @@ theorem swap_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
       [.lit (swapValues v "bits"), .lit (swapValues v "aBase"), .lit (swapValues v "aStride"),
         .lit (swapValues v "yBase"), .lit (swapValues v "yStride")] := by
     simp [HoareLoop3RoundCalls.swapArgs, substitution, HoareUnloop3HalfLowering.paramsB,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, swapValues]
+      FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, swapValues]
   have he : elabAt gGadgets aenv (G + 6) env (swapCall.substE (substitution v)) =
       elabAt gGadgets aenv (G + 6) env
         (FormalRV.Audit.HoareSwapContracts.call (swapValues v)) := by

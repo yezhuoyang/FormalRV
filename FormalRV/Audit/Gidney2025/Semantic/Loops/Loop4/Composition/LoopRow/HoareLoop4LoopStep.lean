@@ -15,9 +15,9 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4LoopStep
 
 open HoareDlogTables (Tables)
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang (ArrEnv)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParam.GateLang (ArrEnv)
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame (CellStep)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

@@ -15,14 +15,14 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Audit.Gidney2025
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open OnePrimeFramed (conj holds_conj oprow cwE pW rs OPNum OPGeo)
 open OnePrimeFramed.Subst (Ag)
 open PrimesFramed (body nconj nconj_op holds_of_conjs holds_agree okFree holds_free cw_at mt_at)
 open HoareLoop4LawNumeric (bind_values)
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 
 namespace Concrete
 

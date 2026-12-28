@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceAmplificationBounds
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.MeasureResetCore
 open FormalRV.QParamSpecPPM.ExactChannelBounds
 open FormalRV.QParamSpecPPM.ResourceAmplification

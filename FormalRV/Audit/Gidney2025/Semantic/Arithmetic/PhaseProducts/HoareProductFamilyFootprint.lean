@@ -14,13 +14,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductFamilyFootprint
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily
 open HoareProductReleaseFamily (input recordBand record_wires)
-open GidneyEkera2021.SemanticProof (pprAddrBand pprPPBand)
+open FormalRV.Audit.SharedGadgets.SemanticProof (pprAddrBand pprPPBand)
 
 theorem writer_wires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (scope : String) (computed : Bool) :
@@ -112,15 +112,15 @@ theorem release_avoids_unnamed (F : Nat) (c : Ctx) (v : String → Nat)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
     (hcb : v "ppBase" + 2 ^ v "k" ≤ v "cb") (q : Nat)
     (hq : q ∈ restWires (v "dim") (Ket.wires gDefsHere F c (family "cb" input))) :
-    ComAvoids q (PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
-      (v "ppBase") (v "cb") PPRelease.lamCZ) := by
+    ComAvoids q (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
+      (v "ppBase") (v "cb") SharedGadgets.PPRelease.lamCZ) := by
   have hn : q ∉ Ket.wires gDefsHere F c (family "cb" input) :=
     of_decide_eq_true (List.mem_filter.mp hq).2
   have hb : v "cb" + (2 ^ v "k" - v "k" - 1) ≤ q := by
     have := mt (release_input_mem F c v hv hsep hcb q).mpr hn
     omega
   have hpow := Nat.two_pow_pos (v "k")
-  apply GidneyEkera2021.HoarePowerProductSupport.release_avoids
+  apply SharedGadgets.HoarePowerProductSupport.release_avoids
   · intro j hj; omega
   · intro j hj; omega
   · intro j hj; omega

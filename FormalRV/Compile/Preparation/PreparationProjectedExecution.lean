@@ -52,7 +52,7 @@ theorem projector_support (checks : List (Matrix P P ℂ))
 def PreparationCompatible (checks : List (Matrix P P ℂ))
     (logical : LogicalModel L) (services : DeliveryModel P)
     (observations : Ports → Kraus P L) (ports : Ports) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr) : Prop :=
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr) : Prop :=
   ∃ carrier : LogicalCarrier L species,
     logical.preparation species (ctx.index destination) = some carrier ∧
     Nonempty (KrausDiagram.Certificate
@@ -77,7 +77,7 @@ theorem preparation_natural (checks : List (Matrix P P ℂ))
     (hermitian : ∀ S ∈ checks, S.conjTranspose = S)
     (logical : LogicalModel L) (services : DeliveryModel P)
     (observations : Ports → Kraus P L) (ports : Ports) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr)
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr)
     (h : PreparationCompatible checks logical services observations ports ctx species destination)
     (state : Instrument.State (Matrix P P ℂ))
     (hs : ∀ S ∈ checks, S * state.quantum = state.quantum ∧ state.quantum * S = state.quantum) :

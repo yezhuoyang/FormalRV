@@ -25,12 +25,14 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (bitWord)
-open GEWordContract (word setRegN testBit_setRegN PairAction MargAction)
-open GEFullStatePilot (prepZeroN hadS)
+open FormalRV.Audit.Shared.WordContract (word setRegN testBit_setRegN PairAction MargAction)
+open FormalRV.Audit.SharedGadgets.FullState (prepZeroN)
+open FormalRV.Audit.Shared.FullState (hadS)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeLoop qpePhi qpeRegs qpeRecs qpeRecs_mem
   QPELayout)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
@@ -43,8 +45,8 @@ theorem bv_one_piece {bits : Nat} (hb : 0 < bits) : (bits + bits - 1) / bits = 1
 /-- **At one piece the runway preparation's admitted input is the coset preparation's.** -/
 theorem bv_prZ0N {bits cm pb ob add : Nat} (hb : 0 < bits) (hpo : pb + (bits + cm) ≤ ob)
     (hoa : ob + (bits + cm) ≤ add) (z : Nat) :
-    GERunway.prZ0N bits cm bits pb ob add z = prepZeroN (bits + cm) pb ob add z := by
-  unfold GERunway.prZ0N
+    Runway.prZ0N bits cm bits pb ob add z = prepZeroN (bits + cm) pb ob add z := by
+  unfold FormalRV.Audit.SharedGadgets.Runway.prZ0N
   rw [bv_one_piece hb, Nat.one_mul]
   apply Nat.eq_of_testBit_eq
   intro q
@@ -59,15 +61,15 @@ theorem bv_prZ0N {bits cm pb ob add : Nat} (hb : 0 < bits) (hpo : pb + (bits + c
 /-- **At one piece the runway preparation's branches are the coset branches** `k + j·N`. -/
 theorem bv_prOut {dim bits cm N k pb ob add : Nat} (hb : 0 < bits) (hk : k < N)
     (hN : N < 2 ^ bits) (z : Nat) :
-    GERunway.prOut dim bits cm bits N k pb ob add z =
+    FormalRV.Audit.SharedGadgets.Runway.prOut dim bits cm bits N k pb ob add z =
       hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN (bits + cm) pb ob add z) pb (bits + cm) (k + j * N)) := by
-  unfold GERunway.prOut GERunway.prOutN
+  unfold FormalRV.Audit.SharedGadgets.Runway.prOut FormalRV.Audit.SharedGadgets.Runway.prOutN
   rw [bv_one_piece hb, Nat.one_mul, Nat.one_mul]
   congr 1
   refine Finset.sum_congr rfl (fun t ht ↦ ?_)
   have ht' : t < 2 ^ cm := Finset.mem_range.mp ht
-  rw [Nat.mod_eq_of_lt ht', Nat.div_eq_of_lt ht', GERunway.rwEncN_one]
+  rw [Nat.mod_eq_of_lt ht', Nat.div_eq_of_lt ht', FormalRV.Audit.Shared.Runway.rwEncN_one]
   have hlt : k + t * N < 2 ^ (bits + cm) := by
     have h1 : k + t * N < (t + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; omega
     have h2 : (t + 1) * N ≤ 2 ^ cm * N := Nat.mul_le_mul_right N ht'
@@ -83,11 +85,11 @@ theorem bv_prep_pairAction {dim bits cm N k pb ob add : Nat} (hb : 0 < bits) (hk
     (p : PairAction C (fun z ↦ prepZeroN (bits + cm) pb ob add z)
       (fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN (bits + cm) pb ob add z) pb (bits + cm) (k + j * N)))) :
-    PairAction C (fun z ↦ GERunway.prZ0N bits cm bits pb ob add z)
-      (GERunway.prOut dim bits cm bits N k pb ob add) := by
-  have e1 : (fun z ↦ GERunway.prZ0N bits cm bits pb ob add z) =
+    PairAction C (fun z ↦ FormalRV.Audit.SharedGadgets.Runway.prZ0N bits cm bits pb ob add z)
+      (FormalRV.Audit.SharedGadgets.Runway.prOut dim bits cm bits N k pb ob add) := by
+  have e1 : (fun z ↦ FormalRV.Audit.SharedGadgets.Runway.prZ0N bits cm bits pb ob add z) =
       fun z ↦ prepZeroN (bits + cm) pb ob add z := funext (bv_prZ0N hb hpo hoa)
-  have e2 : GERunway.prOut dim bits cm bits N k pb ob add = fun z ↦ hadS cm •
+  have e2 : Runway.prOut dim bits cm bits N k pb ob add = fun z ↦ hadS cm •
       ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN (bits + cm) pb ob add z) pb (bits + cm) (k + j * N)) :=
     funext (bv_prOut hb hk hN)
@@ -115,9 +117,9 @@ theorem bv_chain {dim : Nat} (T : Nat → Nat) {bits cm N pb wb ob add az xw wE 
       (fun z ↦ hadS (qpeW wE nE k) • ∑ a ∈ Finset.range (2 ^ qpeW wE nE k),
         word dim (setRegN z xw (qpeW wE nE k) a)))
     (hM : ∀ k < nM, MargAction (Mf k)
-      (GERunway.mrPreN 1 (bits + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
-      (restWires dim (GEWordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
-      (FormalRV.Audit.Zhou2025.Driver.mulOut T 1 bits (bits + cm) pb wb ob az nZ ctrl xw k nW tSize
+      (Runway.mrPreN 1 (bits + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
+      (restWires dim (WordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
+      (Driver.mulOut T 1 bits (bits + cm) pb wb ob az nZ ctrl xw k nW tSize
         wE wM (ctrl + 1 + k * X) X)) :
     forgetRest dim (qpeRecs dim (ctrl + 1) X nM)
         (c_eval (qpeLoop dim xw R0 nA wE nE Mf nM) (c_eval (Com.embedU (BaseUCom.X ctrl))
@@ -127,7 +129,7 @@ theorem bv_chain {dim : Nat} (T : Nat → Nat) {bits cm N pb wb ob add az xw wE 
             (qpeRegs T 1 bits (bits + cm) cm N wE wM nW tSize nM) (1 * cm) nA nE r *
           (qpePhi dim (2 ^ ctrl) pb wb (1 * (bits + cm)) xw wE R0 nE
             (qpeRegs T 1 bits (bits + cm) cm N wE wM nW tSize nM) (1 * cm) nA nE r)ᴴ :=
-  FormalRV.Audit.Zhou2025.Driver.zh_chain T (bits := bits) (G := bits) (cm := cm) (N := N)
+  FormalRV.Audit.SharedGadgets.Driver.zh_chain T (bits := bits) (G := bits) (cm := cm) (N := N)
     (pb := pb) (wb := wb) (ob := ob) (add := add) (az := az) (xw := xw) (wE := wE) (ctrl := ctrl)
     (R0 := R0) (nE := nE) (P := 1) (L := bits + cm) (nZ := nZ) (X := X) (wM := wM) (nW := nW)
     (tSize := tSize) (nM := nM) (nA := nA) (bv_one_piece hb).symm rfl (by omega) (by omega)
@@ -151,10 +153,10 @@ theorem bv_source_success_of_actions {dim : Nat} (T : Nat → Nat)
     (hD : 2 * (d + 2 ^ m + 1) = p + q)
     (hg : g.Coprime N) (hInv : g * gInv % N = 1 % N)
     (hcap : N ≤ 2 ^ (1 * bits))
-    (hcover : GERunway.vwWidthN 1 bits (bits + cm) ≤ nW * wM)
+    (hcover : FormalRV.Audit.Shared.Runway.vwWidthN 1 bits (bits + cm) ≤ nW * wM)
     (hT : ∀ k < nM, ∀ pass < 2, ∀ j < nW, ∀ a < 2 ^ (wE + wM),
       T (((2 * k + pass) * nW + j) * tSize + a) =
-        GERunway.tableRwN 1 N g gInv wE wM bits (bits + cm) (ℓ + m) ((ℓ + m) + ℓ) k pass j a)
+        Runway.tableRwN 1 N g gInv wE wM bits (bits + cm) (ℓ + m) ((ℓ + m) + ℓ) k pass j a)
     (hℓ : 0 < ℓ) (hexp : (ℓ + m) + ℓ ≤ nM * wE) (hsum : d < 2 ^ m)
     (hguard : ∀ t : Nat, t < 2 ^ (ℓ + m) + d * (2 ^ ℓ - 1) → t = 0 ∨ g ^ t % N ≠ 1)
     (hℓm : 5 ≤ ℓ + m) (hA : 0 < A) (hr0 : 0 < r₀) (hr : r₀ ≤ 2 ^ m)
@@ -170,11 +172,11 @@ theorem bv_source_success_of_actions {dim : Nat} (T : Nat → Nat)
       (fun z ↦ hadS (qpeW wE (ℓ + m + ℓ) k) • ∑ a ∈ Finset.range (2 ^ qpeW wE (ℓ + m + ℓ) k),
         word dim (setRegN z xw (qpeW wE (ℓ + m + ℓ) k) a)))
     (hM : ∀ k < nM, MargAction (Mf k)
-      (GERunway.mrPreN 1 (bits + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
-      (restWires dim (GEWordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
-      (FormalRV.Audit.Zhou2025.Driver.mulOut T 1 bits (bits + cm) pb wb ob az nZ ctrl xw k nW tSize
+      (Runway.mrPreN 1 (bits + cm) pb wb ob az nZ ctrl (ctrl + 1 + k * X) X)
+      (restWires dim (WordContract.gapWires dim (ctrl + 1 + k * X) (ctrl + 1 + k * X + X)))
+      (Driver.mulOut T 1 bits (bits + cm) pb wb ob az nZ ctrl xw k nW tSize
         wE wM (ctrl + 1 + k * X) X)) :
-    GERunway.rwComplBound (ehTail ℓ m A r₀) (2 * nM * (1 * nW + 1 + 1)) cm ≤
+    GidneyEkera2021.Runway.rwComplBound (ehTail ℓ m A r₀) (2 * nM * (1 * nW + 1 + 1)) cm ≤
       ∑ w ∈ Finset.range (2 ^ (ℓ + m + ℓ)),
         if Recoverable ℓ m d A r₀ (bitWord (Nat.testBit w) (ℓ + m))
             (bitWord (fun j ↦ Nat.testBit w ((ℓ + m) + j)) ℓ)
@@ -188,7 +190,7 @@ theorem bv_source_success_of_actions {dim : Nat} (T : Nat → Nat)
     (nW := nW) (tSize := tSize) (nM := nM) (nA := ℓ + m) hb hN1 hN hpw hwo hoa haz hzx hxc hrec
     hfit (by omega) (by omega) hcov hexp C1 C2 Mf p1 p2 hH hM
   have LY : QPELayout pb wb (1 * (bits + cm)) xw wE R0 (ℓ + m + ℓ) :=
-    FormalRV.Audit.Zhou2025.Driver.zh_layout (ctrl := ctrl) (by omega) (by omega) hxc (by omega)
+    Driver.zh_layout (ctrl := ctrl) (by omega) (by omega) hxc (by omega)
   have hmem := qpeRecs_mem dim (ctrl + 1) X nM (by omega)
   exact bv_source_success_of_family T (K := 2 ^ ctrl) c LY
     (Nat.pow_lt_pow_right (by norm_num) (by omega)) (by omega) (by omega) (by omega) hfit hb hcm0

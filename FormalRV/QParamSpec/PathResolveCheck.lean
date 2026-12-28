@@ -11,7 +11,7 @@ This module checks `resolveProgPath`: a repository-root-relative path resolves, 
 
 namespace FormalRV.QParamSpec.PathResolveCheck
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1 A repo-root-relative path — the capability that did not exist. -/
 

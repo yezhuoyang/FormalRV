@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.MeasureReset
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam.GateLang FormalRV.QParamSpec.Meaning
 
 prog_def resetCircuit from "FormalRV/Examples/MeasureReset/reset.prog"
 qparmspec_def resetSpec from "FormalRV/Examples/MeasureReset/reset.prog" for "reset"

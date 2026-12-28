@@ -22,10 +22,12 @@ The two runway preparations, the exponent Hadamards and `X(ctrl)` give
 The mod-exp row admits these words and writes the actual register pair of `physT`, its records
 clear. Each call enters only through its row's pair action. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.Shared.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### Bits of the register-triple words -/
@@ -144,6 +146,6 @@ theorem rw_prefix {dim bits cm N G pb wb acc add xw n ctrl : Nat}
     rfl
   rw [s1, v1, s2, v2, s3, v3, s4, v4]
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway
 
-#verify_clean GERunway.rw_prefix
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.rw_prefix

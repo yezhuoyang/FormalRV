@@ -19,10 +19,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundCompose
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout)
 open HoareLoop3A2OuterInvariant (residue iterationCommand)
@@ -131,9 +131,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3RoundCompose
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterClassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open HoareLoop3Layout (Layout values stepBase)
 open HoareLoop3RoundGeometry (roundRecords helperRecords)
 open HoareLoop3TableAgreement (fuel)
@@ -166,9 +166,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3OuterClassical
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterCompose
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout values)
 open HoareLoop3A2OuterInvariant (iterationCommand command)
@@ -219,9 +219,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3OuterCompose
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterFrame
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout stepBase localEnd)
 open HoareLoop3RoundGeometry (roundRecords helperRecords)
@@ -268,9 +268,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3OuterFrame
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterBound
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3Layout (Layout)

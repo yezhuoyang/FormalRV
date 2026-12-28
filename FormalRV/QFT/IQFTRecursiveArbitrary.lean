@@ -18,8 +18,8 @@ wrappers `uc_eval_QFTinv_eq_IQFT_matrix` and `wellTyped_QFTinv`.
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-- **Headline: Bit-reversal action.** For `i < n`,
 `applySwapsFrom n 0 f i = f (n - 1 - i)`. -/
@@ -470,11 +470,11 @@ the `1/√2^(n+1)` factor splits via `inv_sqrt_pow_two_succ_factor`
 combined with `inv_sqrt_two_eq_sqrt_two_div_two`. -/
 theorem IQFT_matrix_succ_entry_decomp_mixed
     (n : Nat) (_hn : 0 < n) (x y : Fin (2^(n+1))) :
-    (IQFT_matrix (n+1) * FormalRV.Framework.basis_vector (2^(n+1)) x.val) y 0
+    (IQFT_matrix (n+1) * FormalRV.Core.basis_vector (2^(n+1)) x.val) y 0
     = if (iqftLowBitLSB n y).val = 0 then
         ((Real.sqrt 2 / 2 : ℂ)) *
           (IQFT_matrix n
-            * FormalRV.Framework.basis_vector (2^n) (iqftLowBits n x).val)
+            * FormalRV.Core.basis_vector (2^n) (iqftLowBits n x).val)
             (iqftHighBitsN n y) 0
       else
         (if (iqftHighBit n x).val = 1
@@ -487,7 +487,7 @@ theorem IQFT_matrix_succ_entry_decomp_mixed
               / (2^n : ℝ) : ℝ) : ℂ) * Complex.I)
         *
         (IQFT_matrix n
-          * FormalRV.Framework.basis_vector (2^n) (iqftLowBits n x).val)
+          * FormalRV.Core.basis_vector (2^n) (iqftLowBits n x).val)
           (iqftHighBitsN n y) 0 := by
   rw [IQFT_matrix_mul_basis_apply (n+1) x y, IQFT_matrix_mul_basis_apply n
         (iqftLowBits n x) (iqftHighBitsN n y)]
@@ -554,16 +554,16 @@ theorem countdownColumn_succ_entry_eq_IQFT_entry
     (IH :
       countdownColumn n (iqftLowBits n x)
         =
-      IQFT_matrix n * FormalRV.Framework.basis_vector (2^n) (iqftLowBits n x).val) :
+      IQFT_matrix n * FormalRV.Core.basis_vector (2^n) (iqftLowBits n x).val) :
     countdownColumn (n+1) x y 0
       =
-    (IQFT_matrix (n+1) * FormalRV.Framework.basis_vector (2^(n+1)) x.val) y 0 := by
+    (IQFT_matrix (n+1) * FormalRV.Core.basis_vector (2^(n+1)) x.val) y 0 := by
   rw [countdownColumn_succ_entry_decomp_corrected n hn x y]
   rw [IQFT_matrix_succ_entry_decomp_mixed n hn x y]
   have h_IH_entry :
       countdownColumn n (iqftLowBits n x) (iqftHighBitsN n y) 0
       = (IQFT_matrix n
-          * FormalRV.Framework.basis_vector (2^n) (iqftLowBits n x).val)
+          * FormalRV.Core.basis_vector (2^n) (iqftLowBits n x).val)
           (iqftHighBitsN n y) 0 := by rw [IH]
   rw [h_IH_entry]
   by_cases h_lsb : (iqftLowBitLSB n y).val = 0
@@ -580,7 +580,7 @@ by induction on `n`: base case `n = 1` via
 theorem countdownColumn_eq_IQFT_column
     (n : Nat) (hn : 0 < n) (x : Fin (2^n)) :
     countdownColumn n x
-      = IQFT_matrix n * FormalRV.Framework.basis_vector (2^n) x.val := by
+      = IQFT_matrix n * FormalRV.Core.basis_vector (2^n) x.val := by
   induction n with
   | zero => omega
   | succ k ih =>
@@ -598,23 +598,23 @@ The column equality `countdownColumn n x = IQFT_matrix n · basis_vector x.val`
 for all `x` is equivalent to `uc_eval (real_QFTinv_layer n) = IQFT_matrix n`
 via `matrix_eq_of_basis_action`. -/
 theorem layer_matrix_correctness_iff_countdownColumn (n : Nat) (hn : 0 < n) :
-    (FormalRV.Framework.uc_eval (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n)
+    (FormalRV.Core.uc_eval (real_QFTinv_layer n : FormalRV.Core.BaseUCom n)
       = IQFT_matrix n)
     ↔ (∀ x : Fin (2^n),
         countdownColumn n x
-          = IQFT_matrix n * FormalRV.Framework.basis_vector (2^n) x.val) := by
+          = IQFT_matrix n * FormalRV.Core.basis_vector (2^n) x.val) := by
   constructor
   · intro h x
     unfold countdownColumn bitReversedBasisFun basisFunOfIndex
     rw [← real_QFTinv_layer_output_on_f_to_vec n hn _]
     rw [h]
     rw [show f_to_vec n (nat_to_funbool n x.val)
-        = FormalRV.Framework.basis_vector (2^n) x.val from
+        = FormalRV.Core.basis_vector (2^n) x.val from
         (basis_vector_eq_f_to_vec_nat_to_funbool n x).symm]
   · intro h
     apply matrix_eq_of_basis_action
     intro x
-    have hbf : FormalRV.Framework.basis_vector (2^n) x.val
+    have hbf : FormalRV.Core.basis_vector (2^n) x.val
           = f_to_vec n (nat_to_funbool n x.val) :=
       basis_vector_eq_f_to_vec_nat_to_funbool n x
     rw [hbf]
@@ -630,8 +630,8 @@ theorem layer_matrix_correctness_iff_countdownColumn (n : Nat) (hn : 0 < n) :
 `layer_matrix_correctness_iff_countdownColumn`. -/
 theorem uc_eval_real_QFTinv_layer_eq_IQFT_matrix
     (n : Nat) (hn : 0 < n) :
-    FormalRV.Framework.uc_eval
-        (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n)
+    FormalRV.Core.uc_eval
+        (real_QFTinv_layer n : FormalRV.Core.BaseUCom n)
       = IQFT_matrix n :=
   (layer_matrix_correctness_iff_countdownColumn n hn).mpr
     (fun x => countdownColumn_eq_IQFT_column n hn x)
@@ -647,7 +647,7 @@ induction on the three layer pieces — `bit_reversal_swaps`, the
 and distinct. Unfolds to a 5-gate seq: Rz q ; CNOT q t ; Rz t ; CNOT q t ; Rz t. -/
 theorem controlled_Rz_well_typed {dim : Nat} (q t : Nat) (lam : ℝ)
     (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
-    UCom.WellTyped dim (controlled_Rz q t lam : FormalRV.Framework.BaseUCom dim) := by
+    UCom.WellTyped dim (controlled_Rz q t lam : FormalRV.Core.BaseUCom dim) := by
   unfold controlled_Rz
   refine UCom.WellTyped.seq (Rz_well_typed _ q hq) ?_
   refine UCom.WellTyped.seq (CNOT_well_typed _ _ hq ht hqt) ?_
@@ -664,7 +664,7 @@ theorem inverse_qft_phase_ladder_loop_well_typed
     ∀ (m j : Nat), n - j = m → target < j →
       UCom.WellTyped n
           (inverse_qft_phase_ladder.loop n target j
-            : FormalRV.Framework.BaseUCom n) := by
+            : FormalRV.Core.BaseUCom n) := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -680,7 +680,7 @@ theorem inverse_qft_phase_ladder_loop_well_typed
 `target < n`. -/
 theorem inverse_qft_phase_ladder_well_typed (n target : Nat) (h_target : target < n) :
     UCom.WellTyped n
-        (inverse_qft_phase_ladder n target : FormalRV.Framework.BaseUCom n) :=
+        (inverse_qft_phase_ladder n target : FormalRV.Core.BaseUCom n) :=
   inverse_qft_phase_ladder_loop_well_typed n target h_target
     (n - (target+1)) (target+1) rfl (by omega)
 
@@ -689,7 +689,7 @@ when `0 < n` and `k ≤ n`. Proof by induction on `k`. -/
 theorem real_QFTinv_layer_countdown_well_typed (n : Nat) (hn : 0 < n) :
     ∀ k, k ≤ n →
       UCom.WellTyped n
-          (real_QFTinv_layer.countdown n k : FormalRV.Framework.BaseUCom n) := by
+          (real_QFTinv_layer.countdown n k : FormalRV.Core.BaseUCom n) := by
   intro k
   induction k with
   | zero =>
@@ -707,7 +707,7 @@ when `0 < n`. Proof by strong induction on `n - 2 * k`. -/
 theorem bit_reversal_swaps_loop_well_typed (n : Nat) (hn : 0 < n) :
     ∀ (m k : Nat), n - 2 * k = m →
       UCom.WellTyped n
-          (bit_reversal_swaps.loop n k : FormalRV.Framework.BaseUCom n) := by
+          (bit_reversal_swaps.loop n k : FormalRV.Core.BaseUCom n) := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -724,14 +724,14 @@ theorem bit_reversal_swaps_loop_well_typed (n : Nat) (hn : 0 < n) :
 
 /-- `bit_reversal_swaps n` is `WellTyped` when `0 < n`. -/
 theorem bit_reversal_swaps_well_typed (n : Nat) (hn : 0 < n) :
-    UCom.WellTyped n (bit_reversal_swaps n : FormalRV.Framework.BaseUCom n) :=
+    UCom.WellTyped n (bit_reversal_swaps n : FormalRV.Core.BaseUCom n) :=
   bit_reversal_swaps_loop_well_typed n hn (n - 0) 0 rfl
 
 /-- **Headline: `real_QFTinv_layer` is well-typed for all `n ≥ 1`.**
 Combines bit-reversal well-typedness with countdown well-typedness
 via `real_QFTinv_layer_decomp`. -/
 theorem wellTyped_real_QFTinv_layer (n : Nat) (hn : 0 < n) :
-    UCom.WellTyped n (real_QFTinv_layer n : FormalRV.Framework.BaseUCom n) := by
+    UCom.WellTyped n (real_QFTinv_layer n : FormalRV.Core.BaseUCom n) := by
   rw [real_QFTinv_layer_decomp]
   exact UCom.WellTyped.seq (bit_reversal_swaps_well_typed n hn)
     (real_QFTinv_layer_countdown_well_typed n hn n (le_refl n))
@@ -739,7 +739,7 @@ theorem wellTyped_real_QFTinv_layer (n : Nat) (hn : 0 < n) :
 /-! ### Bridge: SQIRPort vs Framework `real_QFTinv_layer`
 
 The `SQIRPort.real_QFTinv_layer n : BaseUCom n` and
-`Framework.BaseUCom.real_QFTinv_layer (dim := n) n : BaseUCom n`
+`Core.BaseUCom.real_QFTinv_layer (dim := n) n : BaseUCom n`
 are structurally identical (same gate sequence) but differ at the
 auto-generated nested helpers (different namespaces). The bridge
 lemmas below prove their UCom equality by structural induction,
@@ -750,8 +750,8 @@ framework def — and hence to `Framework.QPE.QFTinv n`. -/
 theorem bit_reversal_loop_bridge (n : Nat) :
     ∀ (m k : Nat), n - 2 * k = m →
       FormalRV.SQIRPort.bit_reversal_swaps.loop n k
-      = (@FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop n n k
-          : FormalRV.Framework.BaseUCom n) := by
+      = (@FormalRV.Core.BaseUCom.bit_reversal_swaps.loop n n k
+          : FormalRV.Core.BaseUCom n) := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -760,20 +760,20 @@ theorem bit_reversal_loop_bridge (n : Nat) :
     · have hk_lt2 : k + k + 1 < n := by omega
       show FormalRV.SQIRPort.bit_reversal_swaps.loop n k = _
       conv_lhs => unfold FormalRV.SQIRPort.bit_reversal_swaps.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
       rw [ite_eq_left hk_lt2, ite_eq_left hk_lt2]
       congr 1
       exact ih (n - 2 * (k+1)) (by omega) (k+1) rfl
     · show FormalRV.SQIRPort.bit_reversal_swaps.loop n k = _
       conv_lhs => unfold FormalRV.SQIRPort.bit_reversal_swaps.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
       have : ¬ k + k + 1 < n := by omega
       rw [ite_eq_right this, ite_eq_right this]
 
 /-- Top-level bridge for `bit_reversal_swaps`. -/
 theorem bit_reversal_swaps_bridge (n : Nat) :
-    (FormalRV.SQIRPort.bit_reversal_swaps n : FormalRV.Framework.BaseUCom n)
-    = (@FormalRV.Framework.BaseUCom.bit_reversal_swaps n n) := by
+    (FormalRV.SQIRPort.bit_reversal_swaps n : FormalRV.Core.BaseUCom n)
+    = (@FormalRV.Core.BaseUCom.bit_reversal_swaps n n) := by
   show FormalRV.SQIRPort.bit_reversal_swaps.loop n 0 = _
   exact bit_reversal_loop_bridge n n 0 rfl
 
@@ -781,8 +781,8 @@ theorem bit_reversal_swaps_bridge (n : Nat) :
 theorem inverse_qft_phase_ladder_loop_bridge (n target : Nat) :
     ∀ (m j : Nat), n - j = m →
       FormalRV.SQIRPort.inverse_qft_phase_ladder.loop n target j
-      = (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop n n target j
-          : FormalRV.Framework.BaseUCom n) := by
+      = (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop n n target j
+          : FormalRV.Core.BaseUCom n) := by
   intro m
   induction m using Nat.strong_induction_on with
   | _ m ih =>
@@ -790,51 +790,51 @@ theorem inverse_qft_phase_ladder_loop_bridge (n target : Nat) :
     by_cases hj : j < n
     · show FormalRV.SQIRPort.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.SQIRPort.inverse_qft_phase_ladder.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
       rw [ite_eq_left hj, ite_eq_left hj]
       congr 1
       exact ih (n - (j+1)) (by omega) (j+1) rfl
     · show FormalRV.SQIRPort.inverse_qft_phase_ladder.loop n target j = _
       conv_lhs => unfold FormalRV.SQIRPort.inverse_qft_phase_ladder.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
       rw [ite_eq_right hj, ite_eq_right hj]
 
 /-- Top-level bridge for `inverse_qft_phase_ladder`. -/
 theorem inverse_qft_phase_ladder_bridge (n target : Nat) :
     (FormalRV.SQIRPort.inverse_qft_phase_ladder n target
-      : FormalRV.Framework.BaseUCom n)
-    = (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder n n target) :=
+      : FormalRV.Core.BaseUCom n)
+    = (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder n n target) :=
   inverse_qft_phase_ladder_loop_bridge n target (n - (target+1)) (target+1) rfl
 
 /-- Countdown-level bridge for `real_QFTinv_layer.countdown`. -/
 theorem real_QFTinv_layer_countdown_bridge (n : Nat) :
     ∀ k,
       FormalRV.SQIRPort.real_QFTinv_layer.countdown n k
-      = (@FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown n n k
-          : FormalRV.Framework.BaseUCom n) := by
+      = (@FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown n n k
+          : FormalRV.Core.BaseUCom n) := by
   intro k
   induction k with
   | zero =>
     show FormalRV.SQIRPort.real_QFTinv_layer.countdown n 0 = _
     conv_lhs => unfold FormalRV.SQIRPort.real_QFTinv_layer.countdown
-    conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
+    conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
   | succ k ih =>
     show FormalRV.SQIRPort.real_QFTinv_layer.countdown n (k+1) = _
     conv_lhs => unfold FormalRV.SQIRPort.real_QFTinv_layer.countdown
-    conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
+    conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
     rw [inverse_qft_phase_ladder_bridge n k, ih]
 
 /-- **Headline: Top-level bridge for `real_QFTinv_layer`.** Proves
-`SQIRPort.real_QFTinv_layer n = Framework.BaseUCom.real_QFTinv_layer n`
+`SQIRPort.real_QFTinv_layer n = Core.BaseUCom.real_QFTinv_layer n`
 as a `BaseUCom n` equality. This is the key bridge: it lets the
 SQIRPort correctness theorem transfer to the framework def, which
 underlies `Framework.QPE.QFTinv`. -/
 theorem real_QFTinv_layer_bridge (n : Nat) :
-    (FormalRV.SQIRPort.real_QFTinv_layer n : FormalRV.Framework.BaseUCom n)
-    = (@FormalRV.Framework.BaseUCom.real_QFTinv_layer n n) := by
+    (FormalRV.SQIRPort.real_QFTinv_layer n : FormalRV.Core.BaseUCom n)
+    = (@FormalRV.Core.BaseUCom.real_QFTinv_layer n n) := by
   show UCom.seq (FormalRV.SQIRPort.bit_reversal_swaps n)
                 (FormalRV.SQIRPort.real_QFTinv_layer.countdown n n) = _
-  conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer
+  conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer
   rw [bit_reversal_swaps_bridge n, real_QFTinv_layer_countdown_bridge n n]
 
 /-! ### Framework `QFTinv` wrappers (matrix correctness + well-typedness)
@@ -848,12 +848,12 @@ correctness chain. -/
 `uc_eval (QFTinv m : BaseUCom m) = IQFT_matrix m`. Direct corollary
 of `real_QFTinv_layer_bridge` + `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem uc_eval_QFTinv_eq_IQFT_matrix (m : Nat) (hm : 0 < m) :
-    FormalRV.Framework.uc_eval
-        (FormalRV.Framework.BaseUCom.QFTinv m : FormalRV.Framework.BaseUCom m)
+    FormalRV.Core.uc_eval
+        (FormalRV.Core.BaseUCom.QFTinv m : FormalRV.Core.BaseUCom m)
       = IQFT_matrix m := by
-  show FormalRV.Framework.uc_eval
-        (@FormalRV.Framework.BaseUCom.real_QFTinv_layer m m
-          : FormalRV.Framework.BaseUCom m)
+  show FormalRV.Core.uc_eval
+        (@FormalRV.Core.BaseUCom.real_QFTinv_layer m m
+          : FormalRV.Core.BaseUCom m)
       = IQFT_matrix m
   rw [← real_QFTinv_layer_bridge m]
   exact uc_eval_real_QFTinv_layer_eq_IQFT_matrix m hm
@@ -862,10 +862,10 @@ theorem uc_eval_QFTinv_eq_IQFT_matrix (m : Nat) (hm : 0 < m) :
 corollary of `wellTyped_real_QFTinv_layer` + the bridge. -/
 theorem wellTyped_QFTinv (m : Nat) (hm : 0 < m) :
     UCom.WellTyped m
-        (FormalRV.Framework.BaseUCom.QFTinv m : FormalRV.Framework.BaseUCom m) := by
+        (FormalRV.Core.BaseUCom.QFTinv m : FormalRV.Core.BaseUCom m) := by
   show UCom.WellTyped m
-        (@FormalRV.Framework.BaseUCom.real_QFTinv_layer m m
-          : FormalRV.Framework.BaseUCom m)
+        (@FormalRV.Core.BaseUCom.real_QFTinv_layer m m
+          : FormalRV.Core.BaseUCom m)
   rw [← real_QFTinv_layer_bridge m]
   exact wellTyped_real_QFTinv_layer m hm
 
@@ -883,95 +883,95 @@ constructed directly at `m + anc`. -/
 /-- Loop-level bridge for `bit_reversal_swaps`. -/
 theorem bit_reversal_swaps_loop_map_id_bridge (m anc n : Nat) :
     ∀ (m_meas k : Nat), n - 2 * k = m_meas →
-      (@FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop (m + anc) n k
-        : FormalRV.Framework.BaseUCom (m + anc))
+      (@FormalRV.Core.BaseUCom.bit_reversal_swaps.loop (m + anc) n k
+        : FormalRV.Core.BaseUCom (m + anc))
       = map_qubits id
-          (@FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop m n k
-            : FormalRV.Framework.BaseUCom m) := by
+          (@FormalRV.Core.BaseUCom.bit_reversal_swaps.loop m n k
+            : FormalRV.Core.BaseUCom m) := by
   intro m_meas
   induction m_meas using Nat.strong_induction_on with
   | _ m_meas ih =>
     intro k hm
     by_cases hk_lt : 2 * k + 1 < n
     · have hk_lt2 : k + k + 1 < n := by omega
-      show FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop n k = _
-      conv_lhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
+      show FormalRV.Core.BaseUCom.bit_reversal_swaps.loop n k = _
+      conv_lhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
       rw [ite_eq_left hk_lt2, ite_eq_left hk_lt2]
       show UCom.seq _ _ = UCom.seq _ _
       congr 1
       exact ih (n - 2 * (k+1)) (by omega) (k+1) rfl
-    · show FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop n k = _
-      conv_lhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.bit_reversal_swaps.loop
+    · show FormalRV.Core.BaseUCom.bit_reversal_swaps.loop n k = _
+      conv_lhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.bit_reversal_swaps.loop
       have : ¬ k + k + 1 < n := by omega
       rw [ite_eq_right this, ite_eq_right this]
       rfl
 
 /-- Top-level bridge for `bit_reversal_swaps`. -/
 theorem bit_reversal_swaps_map_id_bridge (m anc n : Nat) :
-    (@FormalRV.Framework.BaseUCom.bit_reversal_swaps (m + anc) n
-      : FormalRV.Framework.BaseUCom (m + anc))
+    (@FormalRV.Core.BaseUCom.bit_reversal_swaps (m + anc) n
+      : FormalRV.Core.BaseUCom (m + anc))
     = map_qubits id
-        (@FormalRV.Framework.BaseUCom.bit_reversal_swaps m n
-          : FormalRV.Framework.BaseUCom m) :=
+        (@FormalRV.Core.BaseUCom.bit_reversal_swaps m n
+          : FormalRV.Core.BaseUCom m) :=
   bit_reversal_swaps_loop_map_id_bridge m anc n n 0 rfl
 
 /-- Loop-level bridge for `inverse_qft_phase_ladder`. -/
 theorem inverse_qft_phase_ladder_loop_map_id_bridge (m anc n target : Nat) :
     ∀ (m_meas j : Nat), n - j = m_meas →
-      (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop (m + anc) n target j
-        : FormalRV.Framework.BaseUCom (m + anc))
+      (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop (m + anc) n target j
+        : FormalRV.Core.BaseUCom (m + anc))
       = map_qubits id
-          (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop m n target j
-            : FormalRV.Framework.BaseUCom m) := by
+          (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop m n target j
+            : FormalRV.Core.BaseUCom m) := by
   intro m_meas
   induction m_meas using Nat.strong_induction_on with
   | _ m_meas ih =>
     intro j hm
     by_cases hj : j < n
-    · show FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
-      conv_lhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
+    · show FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
+      conv_lhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
       rw [ite_eq_left hj, ite_eq_left hj]
       show UCom.seq _ _ = UCom.seq _ _
       congr 1
       exact ih (n - (j+1)) (by omega) (j+1) rfl
-    · show FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
-      conv_lhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
-      conv_rhs => unfold FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder.loop
+    · show FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop n target j = _
+      conv_lhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
+      conv_rhs => unfold FormalRV.Core.BaseUCom.inverse_qft_phase_ladder.loop
       rw [ite_eq_right hj, ite_eq_right hj]
       rfl
 
 /-- Top-level bridge for `inverse_qft_phase_ladder`. -/
 theorem inverse_qft_phase_ladder_map_id_bridge (m anc n target : Nat) :
-    (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder (m + anc) n target
-      : FormalRV.Framework.BaseUCom (m + anc))
+    (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder (m + anc) n target
+      : FormalRV.Core.BaseUCom (m + anc))
     = map_qubits id
-        (@FormalRV.Framework.BaseUCom.inverse_qft_phase_ladder m n target
-          : FormalRV.Framework.BaseUCom m) :=
+        (@FormalRV.Core.BaseUCom.inverse_qft_phase_ladder m n target
+          : FormalRV.Core.BaseUCom m) :=
   inverse_qft_phase_ladder_loop_map_id_bridge m anc n target
     (n - (target+1)) (target+1) rfl
 
 /-- Countdown-level bridge for `real_QFTinv_layer.countdown`. -/
 theorem real_QFTinv_layer_countdown_map_id_bridge (m anc n : Nat) :
     ∀ k,
-      (@FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown (m + anc) n k
-        : FormalRV.Framework.BaseUCom (m + anc))
+      (@FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown (m + anc) n k
+        : FormalRV.Core.BaseUCom (m + anc))
       = map_qubits id
-          (@FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown m n k
-            : FormalRV.Framework.BaseUCom m) := by
+          (@FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown m n k
+            : FormalRV.Core.BaseUCom m) := by
   intro k
   induction k with
   | zero =>
-    show FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown n 0 = _
-    conv_lhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
-    conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
+    show FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown n 0 = _
+    conv_lhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
+    conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
     rfl
   | succ k ih =>
-    show FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown n (k+1) = _
-    conv_lhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
-    conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer.countdown
+    show FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown n (k+1) = _
+    conv_lhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
+    conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer.countdown
     show UCom.seq _ _ = UCom.seq _ _
     rw [ih]
     congr 1
@@ -982,13 +982,13 @@ The framework `real_QFTinv_layer n` constructed at `dim = m + anc`
 equals the dim-`m` version lifted via `map_qubits id`. Proved by
 structural induction over the recursive structure. -/
 theorem real_QFTinv_layer_map_id_bridge (m anc n : Nat) :
-    (@FormalRV.Framework.BaseUCom.real_QFTinv_layer (m + anc) n
-      : FormalRV.Framework.BaseUCom (m + anc))
+    (@FormalRV.Core.BaseUCom.real_QFTinv_layer (m + anc) n
+      : FormalRV.Core.BaseUCom (m + anc))
     = map_qubits id
-        (@FormalRV.Framework.BaseUCom.real_QFTinv_layer m n
-          : FormalRV.Framework.BaseUCom m) := by
-  conv_lhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer
-  conv_rhs => unfold FormalRV.Framework.BaseUCom.real_QFTinv_layer
+        (@FormalRV.Core.BaseUCom.real_QFTinv_layer m n
+          : FormalRV.Core.BaseUCom m) := by
+  conv_lhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer
+  conv_rhs => unfold FormalRV.Core.BaseUCom.real_QFTinv_layer
   show UCom.seq _ _ = UCom.seq _ _
   rw [bit_reversal_swaps_map_id_bridge m anc n]
   congr 1

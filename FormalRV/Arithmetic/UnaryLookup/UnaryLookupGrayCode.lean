@@ -38,9 +38,9 @@ quantifies the factor-`w` saving over the faithful read, and
 `gray_code_unary_lookup_toffoli_count`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §0. Boolean and CX-fan-out-layer helpers. -/
 
@@ -662,4 +662,4 @@ example :  -- the count theorems, instantiated: w = 2 read = 2·(2²−1) = 6 To
 
 end SmokeTests
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

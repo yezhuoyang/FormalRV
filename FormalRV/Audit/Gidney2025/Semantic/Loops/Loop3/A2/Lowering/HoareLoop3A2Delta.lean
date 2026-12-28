@@ -17,8 +17,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Delta
 
 open scoped BigOperators
-open FormalRV.Framework Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open HoareLoop3A2Family (Index indices context ampIdx family)
 open HoareLoop3A2Contexts (mem_indices context_values)

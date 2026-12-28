@@ -22,8 +22,8 @@ lemmas `modmult_prefix_gate_qstart_zero_eq_I` and `modmult_prefix_gate_qstart_su
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## q_start-parametric target-through-install bridge + step
        target decode.
 

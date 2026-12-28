@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2ResourceArguments
 
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3StepCall (params)
 open ResourceProof (l3StepCoreCost cxTableN)

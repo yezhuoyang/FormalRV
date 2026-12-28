@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutFrame
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open HoareReadoutContracts HoareAddNoCarry
 
 /-- The readout touches only its measured data wires and physical records. -/

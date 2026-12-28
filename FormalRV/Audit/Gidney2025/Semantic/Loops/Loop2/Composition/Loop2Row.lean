@@ -39,10 +39,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2Row
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisMxLCFold
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2sCom1 l2sCom2 gLoop2Step_lower
   l2sMap1 l2sMap2 MxLC_gLoop2Step Frames_l2sMap1 Frames_l2sMap2)

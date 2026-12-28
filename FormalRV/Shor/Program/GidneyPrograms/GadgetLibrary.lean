@@ -13,8 +13,8 @@ criterion for a top-level program follow it.
 
 namespace FormalRV.Shor.Program.GidneyPrograms
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-! ## §1. Harness + shorthands -/
 

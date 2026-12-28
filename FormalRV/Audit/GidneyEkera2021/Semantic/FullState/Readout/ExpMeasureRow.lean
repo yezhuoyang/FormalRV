@@ -32,18 +32,19 @@ Per machine word `z` the gadget measures the exponent band into the records and 
 measure-and-reset cells (`erLoop_basis`). Its call exports the row and the command's
 well-formedness (`ComOK`), which a basis row needs to fix the output's weight. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisMeasBasis (c_eval_meas_pure emNEg)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The measure-and-reset cell: `measure q ↦ c[s]; when c[s]: X(q)`
@@ -490,4 +491,4 @@ theorem er_rowAction (F dim wE xw nM cb : Nat) (c : Ctx)
 #verify_clean er_parsedCall
 #verify_clean er_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

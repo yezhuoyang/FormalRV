@@ -35,12 +35,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
@@ -807,34 +807,34 @@ theorem affineAdd_run (dd : Nat) (env : VarEnv) (args : List GExpr)
       rfl
     case pf_q0 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_q1 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_q2 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_q3 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_q4 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_r0 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_r1 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_r2 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_r3 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_r4 =>
       intro k j
-      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Symbolic.NExpr.eval_idx]
+      simp [GPred.eval, nexpr_eval, affTab, ewWin, hL, FormalRV.Core.Symbolic.NExpr.eval_idx]
     case pf_fargs =>
       simp [nexpr_eval, enb, egM, ew0, ewWin, ekap, edel, etau, ebRec, ebRpl, ebSq, hL]
       rfl

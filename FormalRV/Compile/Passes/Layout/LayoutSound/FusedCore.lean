@@ -17,8 +17,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
   FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -183,23 +183,23 @@ theorem gate_density {A B : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (hA : A * A 
     (hAx : OffWire n x A) (hBx : OffWire n x B) (W : Fin 1 → Fin n) (hW : W 0 = x)
     (a b e : Bool) (ρ : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ) :
     Fusion.frameIf B e (Fusion.frameIf B a (Fusion.frameIf A b
-      (projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e *
-        (projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b *
-          (projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a *
+      (projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e *
+        (projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b *
+          (projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a *
             prepW n W WireView.plusKet ρ *
-            projHalf (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) a) *
-          projHalf (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix) b) *
-        projHalf (wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix) e))) =
+            projHalf (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) a) *
+          projHalf (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix) b) *
+        projHalf (wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix) e))) =
     (1 / 8 : ℂ) • ((Fusion.eigP A + Fusion.eigM A * B) *
       (wireOp n x (Fusion.ecol e) * reset0 n x ρ * (wireOp n x (Fusion.ecol e))ᴴ) *
       (Fusion.eigP A + Fusion.eigM A * B)ᴴ) := by
   have hZ := Fusion.wireOp_pauliZ_herm (n := n) x
   have hX := Fusion.wireOp_pauliX_herm (n := n) x
-  have hAZ : (A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      A * wireOp n x (FormalRV.BQCode.Pauli.Z).toMatrix := by
+  have hAZ : (A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      A * wireOp n x (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [Matrix.conjTranspose_mul, hZ, hAh, hAx]
-  have hBX : (B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-      B * wireOp n x (FormalRV.BQCode.Pauli.X).toMatrix := by
+  have hBX : (B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+      B * wireOp n x (FormalRV.PPM.Pauli.X).toMatrix := by
     rw [Matrix.conjTranspose_mul, hX, hBh, hBx]
   rw [conj_three (Fusion.projHalf_conjTranspose hZ e) (Fusion.projHalf_conjTranspose hBX b)
     (Fusion.projHalf_conjTranspose hAZ a), frames_surgery hB hAB a b e,

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TProjectionBridge
 
-open FormalRV.Framework FormalRV.PauliRotation
+open FormalRV.Core FormalRV.PauliRotation
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.TPreparation
 open FormalRV.QParamPPM.TInjectionAlgebra FormalRV.QParamSpecPPM.Junk
 open Matrix Complex

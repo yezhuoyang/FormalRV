@@ -39,14 +39,14 @@ both are code- and gadget-general. The only new operational content is `runProgr
 No `sorry`, no `axiom`.
 -/
 
-namespace FormalRV.Framework.SurgeryReduction
+namespace FormalRV.QEC.SurgeryReduction
 
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
-open FormalRV.Framework.SurgeryReadout
-open FormalRV.Framework.StabProgram
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.PauliSem
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
+open FormalRV.QEC.SurgeryReadout
+open FormalRV.PPM.StabProgram
+open FormalRV.PPM.PPMOp
+open FormalRV.PPM.PauliSem
 
 /-! ## (1) The new operational lemma: a measurement-only schedule run as a
     program equals the `measureChecks` fold. -/
@@ -156,4 +156,4 @@ example (s : StabilizerState) :
       = measureChecks [xRow [true, false], xRow [false, true]] s := by
   rw [measureChecks]; exact runProgram_map_meas_nil _ s
 
-end FormalRV.Framework.SurgeryReduction
+end FormalRV.QEC.SurgeryReduction

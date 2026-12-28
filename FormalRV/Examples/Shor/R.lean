@@ -50,7 +50,7 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Examples.Shor.R
 
 open FormalRV.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam.ExJK (hasToffoli)
 
 /-!
@@ -523,7 +523,7 @@ theorem shor_N_moves_of_S (hS : shor_S_holds) : shor_N_moves := by
   refine (FormalRV.Examples.Shor.NF4.shor_S_cskip_iff 47 shorWitnessEnv shor_W_inhabited).mp ?_
   intro r hOrd
   have h := hS 47 shorWitnessEnv shor_W_inhabited C hC r hOrd
-  simpa only [shorSuccessProb, hEq, FormalRV.Framework.BaseCom.c_eval_skip] using h
+  simpa only [shorSuccessProb, hEq, FormalRV.Core.BaseCom.c_eval_skip] using h
 
 /-- **`shorSpec` without its sixth argument**, which `shor_R_depth_holds` supplies. It is a function
 of four hypotheses: `hBridge`, `hA` and `hR` are open, and `hN` follows from `S` (§5). -/

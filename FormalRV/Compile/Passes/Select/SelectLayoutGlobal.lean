@@ -14,9 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Select
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 
 /-- In the one family every point check passes, in any mode whose factors all map to it. -/
 theorem inFamBody_single_of (fam : String) (k dc : Nat) (sel : Chooser) (π : Mode)

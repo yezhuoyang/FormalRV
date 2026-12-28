@@ -31,8 +31,8 @@ controlled `X`.
 
 namespace FormalRV.SQIRPort
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## Step 1: the simplest controlled gate — `controlled_X` -/
 
@@ -100,7 +100,7 @@ No additional control-qubit phase is needed because P(0)|0⟩ = |0⟩ has
 no relative phase contribution. -/
 
 /-- **Controlled-Rz (controlled-phase) decomposition.** SQIRPort-namespaced
-local copy of `FormalRV.Framework.BaseUCom.controlled_Rz`, with an
+local copy of `FormalRV.Core.BaseUCom.controlled_Rz`, with an
 identical body; references inside this file go through the local
 copy. -/
 noncomputable def controlled_Rz {dim : Nat} (q t : Nat) (lam : ℝ) : BaseUCom dim :=
@@ -176,7 +176,7 @@ theorem controlled_Rz_acts_on_basis_correct
 /-! ## Step 5: matrix-equality lifting
 
 Two square matrices that agree on every `f_to_vec dim f` column are equal:
-`Framework.matrix_eq_of_f_to_vec` (`Core/UnitarySem/WirePermutation.lean`). -/
+`Core.matrix_eq_of_f_to_vec` (`Core/UnitarySem/WirePermutation.lean`). -/
 
 /-! ## Step 6: `pad_ctrl` basis-vector action for the diagonal rotation -/
 
@@ -354,7 +354,7 @@ theorem rotation_eq_exp_smul_ABXBXC (θ φ lam : ℝ) :
 
 `controlled_R` is defined in `Core/UnitaryOps.lean` (near `control`,
 whose `app1` branch uses it) and is in scope here through
-`open FormalRV.Framework.BaseUCom`. -/
+`open FormalRV.Core.BaseUCom`. -/
 
 /-! ## Step 10: the route to `uc_eval_controlled_R_eq_pad_ctrl`
 

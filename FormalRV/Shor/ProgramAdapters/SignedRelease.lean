@@ -25,9 +25,9 @@ keeps two branches from colliding and must be proved at each release site; anyth
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open Matrix
 

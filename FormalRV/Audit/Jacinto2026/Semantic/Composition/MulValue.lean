@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.Hoare (loopAct bitWord_congr bitWord_eq_iff)
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (targetOf)
 open FormalRV.Audit.Shared.LookupAdd (laOut)
-open GEWordContract (getRegN testBit_getRegN)
+open FormalRV.Audit.Shared.WordContract (getRegN testBit_getRegN)
 
 /-- the lookup's address: the exponent window's word, then the source window's at weight `2^E` -/
 theorem jc_addr_word (eB E sB Du : Nat) (F : Nat → Bool) :
@@ -37,7 +37,7 @@ theorem jc_addr_word (eB E sB Du : Nat) (F : Nat → Bool) :
   by_cases h : F (sB + Du) <;> simp [h]; ring
 
 /-- a window on a label whose target holds `ν`: the target then holds the entry plus `ν` -/
-theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+theorem jcWinOut_oneLab (aenv : FormalRV.QParam.GateLang.ArrEnv)
     (W eB E jL Du sB yB tOff : Nat)
     (F ν : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) (hs : sB + Du + 1 ≤ yB ∨ yB + jL ≤ sB) :
     jcWinOut aenv W eB E jL Du sB yB tOff (oneLab yB jL F ν) =
@@ -56,12 +56,12 @@ theorem jcWinOut_oneLab (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
   split_ifs <;> rfl
 
 /-- window `k`'s entry, at the address a label holds -/
-abbrev jcEnt (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (eB E Du sB tOff : Nat)
+abbrev jcEnt (aenv : FormalRV.QParam.GateLang.ArrEnv) (eB E Du sB tOff : Nat)
     (F : Nat → Bool) : Nat :=
   jcEntry aenv tOff (splitAddr (jcAw eB E sB) (E + Du) (sB + Du) F)
 
 /-- the full windows leave the target holding its word plus their entries -/
-theorem jc_loop_value (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+theorem jc_loop_value (aenv : FormalRV.QParam.GateLang.ArrEnv)
     (W eB E jL wM src yB tO tS : Nat) (F : Nat → Bool) (he : eB + E ≤ yB ∨ yB + jL ≤ eB) :
     ∀ n, (∀ k, k < n → src + k * wM + (wM - 1) + 1 ≤ yB ∨ yB + jL ≤ src + k * wM) →
       loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) n F =
@@ -104,7 +104,7 @@ variable {dim eB E src yB cB tB W jL wM nF cbP S rb nR : Nat}
 table entry at the exponent window plus `2^E` times the source register's window `k`, each
 modulo `2^W` -/
 theorem jc_pass_value (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tO tS : Nat) (F : Nat → Bool) :
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) (tO tS : Nat) (F : Nat → Bool) :
     jcPassOut aenv W eB E jL wM nF src yB tO tS F =
       oneLab yB jL F (Nat.testBit (targetOf yB jL F + ∑ k ∈ Finset.range (nF + 1),
         jcEntry aenv ((tO + k) * tS) (bitWord (fun i ↦ F (eB + i)) E +

@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.CXCompilerCertificate
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamPPM.QuarterRotEncapsulation FormalRV.QParamPPM.GenericQuarterProduction
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.PendingApproximation FormalRV.QParamSpecPPM.GenericQuarterSupport

@@ -25,7 +25,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXuFixedSmallerCode.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.CainXu2026.Compilation (cxSourceGadgets cxSourceProgram cxArtifact
   gadgets_are_the_compilation program_is_the_compilation)
 

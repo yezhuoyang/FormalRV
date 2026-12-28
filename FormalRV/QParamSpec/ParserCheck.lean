@@ -21,10 +21,10 @@ Lake does not track the `.prog` files as inputs of this module. After editing on
 `lake env lean FormalRV/QParamSpec/ParserCheck.lean` directly.
 -/
 
-namespace Exercise.ParserCheck
+namespace FormalRV.QParamSpec.ParserCheck
 
-open FormalRV.Shor.Program.GateLang
-open Exercise.Parser
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.ProgParser
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -69,7 +69,7 @@ def fileCensus (f : ProgFile) : LegacyCensus :=
 /-! ## §5 — the record discipline
 
 A `measure q -> c[k]` records into slot `k`, which need not be `q`.  The record discipline lives in
-`Parser.checkFile` and is a refusal rather than a report: write-once, read-after-write, and slots
+`ProgParser.checkFile` and is a refusal rather than a report: write-once, read-after-write, and slots
 consecutive in time order.  A program that violates any of the three does not parse-and-check, so
 this module sees only programs that already satisfy them. -/
 
@@ -88,8 +88,8 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
     (expPlaced expId expBlocks : Nat) : Except String String :=
   -- Resolve before checking.  `parseChecked` resolves surface record-base arguments to
   --   physical ones (§9.6); a raw `parseFile` has not, and `checkFile` then refuses three
-  --   conforming files.  See `Parser.resolveRecArgs`.
-  match (parseFile src).map Exercise.Parser.resolveRecArgs with
+  --   conforming files.  See `ProgParser.resolveRecArgs`.
+  match (parseFile src).map FormalRV.QParamSpec.ProgParser.resolveRecArgs with
   | .error e => .error s!"{file}: PARSE ERROR — {e}"
   | .ok f =>
     match checkFile f with
@@ -157,7 +157,7 @@ written here.  That is how "slots descend (1 then 0)" turned out to fire `slotsD
 rather than the `slotOutOfOrder` its own comment claimed, and how §8's second width fixture turned
 out to be testing a different clause than its heading. -/
 
-def errTag : Exercise.Parser.Err → String
+def errTag : FormalRV.QParamSpec.ProgParser.Err → String
   | .unknownGadget ..             => "unknownGadget"
   | .gadgetArity ..               => "gadgetArity"
   | .tooManyRecords ..            => "tooManyRecords"
@@ -195,9 +195,9 @@ def verdictOf (src : String) : String :=
   --   `checkFile` clauses and write their record bases literally; the surface⟶physical
   --   resolution belongs to the whole-file pipeline and is applied at the acceptance gate,
   --   which is where the real `.prog` files are read.
-  match Exercise.Parser.parseFile src with
+  match FormalRV.QParamSpec.ProgParser.parseFile src with
   | .error _ => "parse error"
-  | .ok f    => match Exercise.Parser.checkFile f with
+  | .ok f    => match FormalRV.QParamSpec.ProgParser.checkFile f with
                 | .error e => errTag e
                 | .ok _    => "accepted"
 
@@ -326,9 +326,9 @@ serving starts. -/
   -- fixture, so a bare "refused" would not attribute the refusal to `slotsDoNotStartAtZero`.
   let expect (why body verdict : String) : IO Unit := do
     let got :=
-      match Exercise.Parser.parseFile body with
+      match FormalRV.QParamSpec.ProgParser.parseFile body with
       | .error _ => "parse error"
-      | .ok f    => match Exercise.Parser.checkFile f with
+      | .ok f    => match FormalRV.QParamSpec.ProgParser.checkFile f with
                     | .error (.slotsDoNotStartAtZero ..)      => "slotsDoNotStartAtZero"
                     | .error (.recBaseDoesNotStartAtBase ..)  => "recBaseDoesNotStartAtBase"
                     | .error (.recBaseNotOwn ..)              => "recBaseNotOwn"
@@ -354,9 +354,9 @@ that happened for some other reason cannot be mistaken for this one. -/
 
 #eval show IO Unit from do
   let tag (body : String) : String :=
-    match Exercise.Parser.parseFile body with
+    match FormalRV.QParamSpec.ProgParser.parseFile body with
     | .error _ => "parse error"
-    | .ok f    => match Exercise.Parser.checkFile f with
+    | .ok f    => match FormalRV.QParamSpec.ProgParser.checkFile f with
                   | .error (.recBaseNotOwn ..)             => "recBaseNotOwn"
                   | .error (.recBaseDoesNotStartAtBase ..) => "recBaseDoesNotStartAtBase"
                   | .error (.recBaseAmbiguous ..)          => "recBaseAmbiguous"
@@ -814,14 +814,14 @@ is read and not skipped. -/
   let legal :=
     "params n\ndefine f(x) = x\nprogram[q: n, c: n]:\n  H(0)\nspec program:\n  requires 0 < n\n"
   let nDropped : Nat :=
-    match Exercise.Parser.parseFile vulnerable with
+    match FormalRV.QParamSpec.ProgParser.parseFile vulnerable with
     | .ok f    => f.specs.length + 1   -- accepted at all ⇒ the defect is back
     | .error _ => 0
   if nDropped != 0 then
     throw <| IO.userError "header-spec control: a `spec` block in the HEADER was ACCEPTED — the silent-loss defect is back"
   IO.println "  ✓ `define` then a HEADER `spec` block → refused (was: dropped silently)"
   let nLegal : Nat :=
-    match Exercise.Parser.parseFile legal with
+    match FormalRV.QParamSpec.ProgParser.parseFile legal with
     | .ok f    => f.specs.length
     | .error _ => 0
   if nLegal != 1 then
@@ -911,7 +911,7 @@ the `a-green-module-can-be-dead` shape.  Same source text, both readers. -/
 
 #eval show IO Unit from do
   let src := defSrc corpusDefines "spec program:\n  requires  0 < n\n"
-  match FormalRV.QParamSpec.QParamSpec.Parser.parseSpecFile src with
+  match FormalRV.QParamSpec.Parser.parseSpecFile src with
   | .error e => throw <| IO.userError s!"QParamSpec reader REFUSED the same source: {e}"
   | .ok f    =>
       let got := f.defenv.map (fun p => p.1 ++ "/" ++ toString p.2.params.length)
@@ -925,4 +925,4 @@ the `a-green-module-can-be-dead` shape.  Same source text, both readers. -/
       IO.println "  ✓ the recursive pair folded to ONE `Defn`, not two and not zero"
   IO.println "═══ define: what this reader skips, the other reader reads ═══"
 
-end Exercise.ParserCheck
+end FormalRV.QParamSpec.ParserCheck

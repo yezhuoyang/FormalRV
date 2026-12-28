@@ -29,8 +29,8 @@ and since every `BaseUCom` has at least one gate (`gateCountU_pos`), `control q 
 
 namespace FormalRV.Resource
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## §1. Per-arm counts (forced by the syntax tree; each is `rfl`). -/
 

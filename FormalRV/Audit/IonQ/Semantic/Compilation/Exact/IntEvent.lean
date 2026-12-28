@@ -17,11 +17,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Compilation.Run
 open FormalRV.Audit.Shared.MeasAdder
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 open FormalRV.Audit.IonQ.Compilation.Admission (IqAdm)
 open FormalRV.Audit.IonQ.Driver (iqQ iqXw iqAnc iqCtl iqWid iqNA iqNE iqExact)
 open FormalRV.Audit.IonQ.Success (Pair expWord)

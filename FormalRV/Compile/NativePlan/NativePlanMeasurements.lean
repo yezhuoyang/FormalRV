@@ -100,7 +100,7 @@ def bodyCheck (code : CodeBlock) (decls : List (String × String × Nat))
     (s : Step) (body : Prog) : Bool :=
   (read body).any fun p ↦ (generate code decls s.before.resources s.after.resources p).isSome
 
-def rebased (base : IdxExpr) (source : FormalRV.Shor.Program.GateLang.GExpr)
+def rebased (base : IdxExpr) (source : FormalRV.QParam.GateLang.GExpr)
     (actual : IdxExpr) : Bool :=
   (SourceIndex.lower source).any (fun index ↦ equalIndex actual (.add base index))
 

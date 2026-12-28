@@ -21,10 +21,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Select
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
-open FormalRV.Symbolic (ScalarEnv NExpr)
+open FormalRV.Core.Symbolic (ScalarEnv NExpr)
 open FormalRV.Compile.CanonicalSourceExecution (Word product sourceWord sourceWords)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 
@@ -68,7 +68,7 @@ theorem eval_cons_absent (aenv : ArrEnv) (e : GExpr) (v : String) (x : Nat) (env
     (hv : v ∉ e.freeVars []) : e.eval ((v, x) :: env) aenv = e.eval env aenv := by
   apply eval_congr_on
   intro s hs
-  rw [Symbolic.ScalarEnv.get_cons]
+  rw [Core.Symbolic.ScalarEnv.get_cons]
   split_ifs with h
   · subst h; exact absurd hs hv
   · rfl
@@ -79,7 +79,7 @@ theorem eval_swap (aenv : ArrEnv) (e : GExpr) (v w : String) (x y : Nat) (env : 
     e.eval ((w, y) :: (v, x) :: env) aenv := by
   apply eval_congr_on
   intro s _
-  simp only [Symbolic.ScalarEnv.get_cons]
+  simp only [Core.Symbolic.ScalarEnv.get_cons]
   by_cases h1 : v = s <;> by_cases h2 : w = s
   · exact absurd (h1.trans h2.symm) hvw
   · simp [h1, h2]

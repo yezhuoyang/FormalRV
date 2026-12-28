@@ -35,7 +35,7 @@ The namespace is shared with `CircIR` on purpose: `CircIR.confinedTo` still reso
 
 namespace FormalRV.Contract.CircIR
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 universe u
 
@@ -642,10 +642,10 @@ theorem eval_subst_var (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrE
   | cons p σ ih =>
       by_cases h : (p.1 == s) = true
       · -- `p` is the binding: both sides return `p.2`'s value
-        simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, List.find?, h]
+        simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, List.find?, h]
       · -- `p` is not: both sides skip it and fall through to the tail
         have hsub : (GExpr.var s).subst (p :: σ) = (GExpr.var s).subst σ := by
-          simp [FormalRV.Symbolic.NExpr.subst, List.find?, h]
+          simp [FormalRV.Core.Symbolic.NExpr.subst, List.find?, h]
         rw [hsub, ih]
         simp [nexpr_eval, List.find?, h]
 
@@ -656,24 +656,24 @@ theorem eval_subst (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) 
   induction e with
   | var s => exact eval_subst_var σ env aenv s
   | lit n => rfl
-  | add a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_add, iha, ihb]
-  | sub a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_sub, iha, ihb]
-  | mul a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_mul, iha, ihb]
-  | div a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_div, iha, ihb]
-  | pow a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_pow, iha, ihb]
-  | mod a b iha ihb => simp only [FormalRV.Symbolic.NExpr.subst, eval_mod, iha, ihb]
-  | idx n i ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
+  | add a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_add, iha, ihb]
+  | sub a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_sub, iha, ihb]
+  | mul a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_mul, iha, ihb]
+  | div a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_div, iha, ihb]
+  | pow a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_pow, iha, ihb]
+  | mod a b iha ihb => simp only [FormalRV.Core.Symbolic.NExpr.subst, eval_mod, iha, ihb]
+  | idx n i ih => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ih]
   -- The conditional transfers like every other node: substitution is a congruence and `eval`
   --   branches on the two substituted comparands, which the IHs already equate.
-  | tableMax n i ih => simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ih]
+  | tableMax n i ih => simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ih]
   -- The conditional transfers like every other node: substitution is a congruence and `eval`
   --   branches on the two substituted comparands, which the IHs already equate.
   | ifLt x y a b ihx ihy iha ihb =>
-      simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ihx, ihy, iha, ihb]
   -- And so does a record band (`GExpr.recBand`, `GRAMMAR.md` §7): `subst` rewrites its three
   --   index expressions and `eval` decodes from the substituted ones, which the IHs equate.
   | recBand lo hi st ihlo ihhi ihst =>
-      simp only [FormalRV.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, ihlo, ihhi, ihst]
 
 /-- The same for predicates, so an `ite` guard transfers too. -/
 theorem eval_subst_pred (σ : List (String × GExpr)) (env : VarEnv) (aenv : ArrEnv) (q : GPred) :

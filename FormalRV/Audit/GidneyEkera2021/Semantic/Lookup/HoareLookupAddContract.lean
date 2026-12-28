@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddContract
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 qparmspec_defs definitions from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
 

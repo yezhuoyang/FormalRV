@@ -30,7 +30,7 @@ open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.PPM.Prog (PKind)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open FormalRV.QParamQEC.Syntax (LFactor)
 open FormalRV.Compile.PreparationExecution (ket arity)
 open FormalRV.Compile.Passes.Layout (prodL prodEval)
@@ -580,18 +580,18 @@ theorem optW_negV (x : QV lw) : ∀ q : Option Quart,
 brackets: present ones cancel the program’s negative quarters. -/
 theorem toff_ops {ya yb yt : Fin lw} (hab : ya ≠ yb) (hat : ya ≠ yt) (hbt : yb ≠ yt)
     (p q : Bool) :
-    optQb q (zW yt) false * (injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false *
+    optQb q (zW yt) false * (injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false *
       (ccz3 (zW ya) (zW yb) (zW yt) * (zW yt *
-        (injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false * optQb p (zW yt) false)))) =
+        (injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false * optQb p (zW yt) false)))) =
       Complex.I • (optQb (!q) (zW yt) true *
-        (ccz3 (zW ya) (zW yb) (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) *
+        (ccz3 (zW ya) (zW yb) (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) *
           optQb (!p) (zW yt) true)) := by
   have key := quarter_ccz hab hat hbt
-  have e : ∀ M : Density lw, injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false *
+  have e : ∀ M : Density lw, injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false *
       (ccz3 (zW ya) (zW yb) (zW yt) * (zW yt *
-        (injQ (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) false * M))) =
+        (injQ (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) false * M))) =
       (Complex.I • (injQ (zW yt) true *
-        ccz3 (zW ya) (zW yb) (wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix) *
+        ccz3 (zW ya) (zW yb) (wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix) *
           injQ (zW yt) true)) * M := by
     intro M
     rw [← key]

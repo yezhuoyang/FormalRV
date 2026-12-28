@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GateDictionary
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Arithmetic FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent FormalRV.Descent.AngleDepth
 open FormalRV.PauliRotation FormalRV.PPM.Prog
 open Matrix
@@ -29,7 +29,7 @@ theorem x_matrix_dictionary (dim q : Nat) (hq : q < dim) :
     Dictionary.revPerm dim * axisMat dim [⟨q, .x⟩] * Dictionary.revPerm dim =
       uc_eval (BaseUCom.X q : BaseUCom dim) := by
   symm
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)
@@ -54,8 +54,8 @@ theorem toN_eq_ofRot (r : Rot) : DictBridge.toN r = ofRot r := by
   | mk neg angle axis => cases angle <;> rfl
 
 theorem kindFn_all_z (P : PauliProduct) (hz : ∀ f ∈ P, f.kind = .z) (i : Nat) :
-    kindFn P i = if ∃ f ∈ P, f.qubit = i then FormalRV.BQCode.Pauli.Z
-      else FormalRV.BQCode.Pauli.I := by
+    kindFn P i = if ∃ f ∈ P, f.qubit = i then FormalRV.PPM.Pauli.Z
+      else FormalRV.PPM.Pauli.I := by
   induction P with
   | nil => simp [kindFn]
   | cons f P ih =>
@@ -220,7 +220,7 @@ theorem ccx_matrix_dictionary (dim a b t : Nat)
     (hab : a ≠ b) (hat : a ≠ t) (hbt : b ≠ t) :
     uc_eval (BaseUCom.CCX a b t : BaseUCom dim) =
       Dictionary.revPerm dim * applyMat dim (.CCX a b t) * Dictionary.revPerm dim := by
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   have hv := funbool_to_nat_lt dim f
   have hw := bitReverseVal_lt dim (funbool_to_nat dim f)
@@ -239,7 +239,7 @@ theorem ccx_matrix_dictionary (dim a b t : Nat)
     rfl
   · rw [ite_eq_right habf, Dictionary.revPerm_mul_basis dim _ hw,
       bitReverseVal_involutive dim _ hv, Bool.eq_false_iff.mpr habf,
-      Bool.xor_false, FormalRV.Framework.update_self]
+      Bool.xor_false, FormalRV.Core.update_self]
     rfl
 
 theorem ccx_symbolic_denote (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (off : Nat)

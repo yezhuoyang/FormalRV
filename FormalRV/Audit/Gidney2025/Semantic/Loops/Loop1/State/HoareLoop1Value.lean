@@ -12,7 +12,7 @@ gives the same checked accumulator value for the canonical `pyLoop1` wrapper.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Value
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogValues HoareLoop1Lookup HoareDlogTables

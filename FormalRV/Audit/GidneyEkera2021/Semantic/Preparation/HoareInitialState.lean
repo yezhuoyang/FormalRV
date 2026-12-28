@@ -22,8 +22,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.HoareInitialState
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisReadoutEvent FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1 (zeroKet)
@@ -51,9 +51,9 @@ theorem parsed_assumes_eq_zero (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (bandProj dim ((Band.range .q (.lit 0) (.var "dim")).wires de fuel c)
       (fun _ ↦ false)).conjTranspose = ρ at hquantum
   rw [hwires] at hquantum
-  exact normalized_zero_support dim ρ hvalid.2 hquantum
+  exact SharedGadgets.HoareInitialState.normalized_zero_support dim ρ hvalid.2 hquantum
 
-#verify_clean normalized_zero_support
+#verify_clean SharedGadgets.HoareInitialState.normalized_zero_support
 #verify_clean parsed_assumes_shape
 #verify_clean parsed_assumes_eq_zero
 

@@ -19,16 +19,16 @@ parity release (`FullState/Core/ParityRelease`) read their loops through them.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.PPRelease
+namespace FormalRV.Audit.Shared.PPRelease
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure c_eval_cx_pure)
 open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Examples.MeasAdder.Spec (Frames)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Framework (update update_comm)
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.Core (update update_comm)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture)
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
+open FormalRV.Core.BaseCom (c_eval c_eval_smul)
 
 /-! ### Folded basis actions -/
 
@@ -37,20 +37,20 @@ def actFold (act : Nat → BasisFn → BasisFn) : Nat → BasisFn → BasisFn
   | 0,     f => f
   | m + 1, f => act m (actFold act m f)
 
-end FormalRV.Audit.Gidney2025.PPRelease
+end FormalRV.Audit.Shared.PPRelease
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.Shared.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.MeasAdder (MxLC)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture Frames)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold)
+open FormalRV.Audit.Shared.PPRelease (actFold)
 open FormalRV.QParamSpec.MeasFrame (trace_bandMix)
 open Matrix
 
@@ -89,7 +89,7 @@ theorem phAct_off (pos : Nat → Nat) : ∀ (W : Nat) (f : BasisFn) (w : Nat),
       show update (phAct pos m f) (pos m) false w = f w
       rw [update_neq _ _ _ _ (h m (by omega)), ih f w (fun k hk => h k (by omega))]
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_at
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.phAct_off
+#verify_clean FormalRV.Audit.Shared.SemanticProof.phAct_at
+#verify_clean FormalRV.Audit.Shared.SemanticProof.phAct_off
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.Shared.SemanticProof

@@ -25,10 +25,10 @@ cannot be changed to the arithmetically identical `2^k - 2^(k-i)`: the normalize
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.PPRelease
+namespace FormalRV.Audit.SharedGadgets.PPRelease
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering
   (toBaseCom_seq_some toBaseCom_CX toBaseCom_H toBaseCom_X toBaseCom_measure toBaseCom_cif)
@@ -309,4 +309,4 @@ theorem relBandWidth (k : Nat) : wsum (relW k) k = 2 ^ k - k - 1 := by
   have := wsum_relW_full k
   omega
 
-end FormalRV.Audit.Gidney2025.PPRelease
+end FormalRV.Audit.SharedGadgets.PPRelease

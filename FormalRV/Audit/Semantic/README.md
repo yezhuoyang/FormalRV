@@ -27,8 +27,8 @@ An example of why the rules are stated on full states: if a command changes regi
 establishes `P → Q`, a disjoint spectator register must keep its state and its correlations; proving the updated
 integer value alone is not enough for a quantum program.
 
-Existing declaration namespaces are kept, so the full-state contracts that GidneyEkera2021 introduced keep their
-`GEWordContract`, `GERunway` and `GEFullStatePilot` names here.
+The declarations live under `FormalRV.Audit.Shared`: `WordContract` for the contracts on register words,
+`Runway` and `FullState` for the full-state contracts.
 
 ## Cross-paper statements
 

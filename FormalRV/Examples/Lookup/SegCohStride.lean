@@ -42,12 +42,11 @@ open FormalRV.Examples.Lookup.SegCohInclusion
 open FormalRV.QParamSpec.BasisRail (strideWires strideWires_length writeBits_stride_at
   writeBits_stride_off
   mem_strideWires mem_strideWires_at mem_stride1 foldl_setAtBit_mem foldl_setAtBit_notMem)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_useq c_eval_skip)
 open Matrix
 
 /-! ## §0a The strided position band — vocabulary, off `FormalRV/QParamSpec/Basis/Rail.lean` §11 -/
@@ -583,7 +582,7 @@ theorem s_inVec_nf (hps : 0 < posS) :
       = ((List.range (2^d)).map
           (fun j => g j • f_to_vec dim (sBasisAt d W addrB ancB posB posS ct j jy ju))).sum := by
   rw [Assertion.toVec, SegCohD2.lkSegPre_ket, SegCohD2Run.preKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
+    FormalRV.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
       (segCtxAtGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g) dim "k" _ "α" _
       SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
       (s_nK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g)]
@@ -601,7 +600,7 @@ theorem s_outVec_nf (hps : 0 < posS) (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (h
             (sBasisAt d W addrB ancB posB posS ct j
               (xorLowN W jy (ju * tv (tOff + base + j))) ju))).sum := by
   rw [SegCohD2Run.postKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
+    FormalRV.QParamSpec.Meaning.toVec_sumBasis lkDefs 64
       (segCtxAtGen d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g) dim "k" _ "α" _
       SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
       (s_nK d W addrB ancB posB posS sl ss ct base tOff cb dim tf jy ju g)]

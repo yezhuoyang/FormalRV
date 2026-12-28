@@ -59,7 +59,7 @@ theorem bits_symm_succ {n : Nat} (x : Bits (n + 1)) :
   ring
 
 /-- **Entries of a Pauli string**: the product of its single-wire entries. -/
-theorem opsMat_bits : ∀ (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (x y : Bits n),
+theorem opsMat_bits : ∀ (n : Nat) (f : Nat → FormalRV.PPM.Pauli) (x y : Bits n),
     opsMat n f (bits.symm x) (bits.symm y) = ∏ i : Fin n, (f i).toMatrix (x i) (y i)
   | 0, f, x, y => by
       have hx := (bits.symm x).isLt
@@ -83,10 +83,10 @@ def wireOp (n : Nat) (w : Fin n) (U : Matrix (Fin 2) (Fin 2) ℂ) :
   fun i j ↦ if ∀ v, v ≠ w → bits i v = bits j v then U (bits i w) (bits j w) else 0
 
 theorem pauliI_apply (a b : Fin 2) :
-    FormalRV.BQCode.Pauli.I.toMatrix a b = if a = b then 1 else 0 := by
+    FormalRV.PPM.Pauli.I.toMatrix a b = if a = b then 1 else 0 := by
   fin_cases a <;> fin_cases b <;> rfl
 
-theorem opsMat_single (n : Nat) (w : Fin n) (p : FormalRV.BQCode.Pauli) :
+theorem opsMat_single (n : Nat) (w : Fin n) (p : FormalRV.PPM.Pauli) :
     opsMat n (fun i ↦ if i = (w : Nat) then p else .I) = wireOp n w p.toMatrix := by
   ext i j
   rw [← bits.symm_apply_apply i, ← bits.symm_apply_apply j, opsMat_bits]
@@ -94,7 +94,7 @@ theorem opsMat_single (n : Nat) (w : Fin n) (p : FormalRV.BQCode.Pauli) :
   rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ w)]
   rw [ite_eq_left rfl]
   have hrest : ∏ v ∈ Finset.univ.erase w,
-      (if (v : Nat) = (w : Nat) then p else FormalRV.BQCode.Pauli.I).toMatrix (bits i v)
+      (if (v : Nat) = (w : Nat) then p else FormalRV.PPM.Pauli.I).toMatrix (bits i v)
       (bits j v) = ∏ v ∈ Finset.univ.erase w, (if bits i v = bits j v then (1 : ℂ) else 0) := by
     apply Finset.prod_congr rfl
     intro v hv

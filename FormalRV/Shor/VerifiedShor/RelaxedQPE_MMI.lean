@@ -20,8 +20,8 @@ well-typed `ModMulImpl` family.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Relaxed QPE_MMI chain. -/
 
 /-! ### Task 2 — Lower-sizing extraction lemmas from BasicSettingRelaxed. -/
@@ -62,11 +62,11 @@ theorem qpe_semantics_measurement_eq_from_lsb_relaxed
     (h_modmul : FormalRV.SQIRPort.ModMulImpl a N n anc f)
     (h_wt : ∀ i, i < m → FormalRV.SQIRPort.uc_well_typed (f i)) :
     FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r))
         (FormalRV.SQIRPort.Shor_final_state m n anc f)
     = FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r))
         (FormalRV.SQIRPort.shor_orbit_state a r N m n anc) := by
   obtain ⟨h_r_pos, h_arN, h_min⟩ := BasicSettingRelaxed_order h_basic_r
@@ -111,12 +111,12 @@ theorem QPE_MMI_correct_from_Shor_orbit_state_relaxed
     (h_state : actual_state =
       fun i j => (1 / (Real.sqrt r : ℂ)) *
         ((∑ j_idx : Fin r,
-           FormalRV.Framework.kron_vec
-             (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+           FormalRV.Core.kron_vec
+             (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
              (β j_idx) :
            Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ) i j)) :
     FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r)) actual_state
       ≥ 4 / (Real.pi^2 * (r : ℝ)) := by
   have h_r_pos : 0 < r := (BasicSettingRelaxed_order h_basic_r).1
@@ -143,20 +143,20 @@ theorem QPE_MMI_correct_assuming_orbit_factorization_relaxed
              = if j = j' then (1 : ℂ) else 0)
           ∧ (actual_state = fun i j => (1 / (Real.sqrt r : ℂ)) *
               ((∑ j_idx : Fin r,
-                 FormalRV.Framework.kron_vec
-                   (FormalRV.Framework.qpe_phase_state m ((j_idx.val : ℝ) / r))
+                 FormalRV.Core.kron_vec
+                   (FormalRV.QPE.qpe_phase_state m ((j_idx.val : ℝ) / r))
                    (β j_idx) :
                  Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ) i j))
           ∧ (FormalRV.SQIRPort.prob_partial_meas
-                (FormalRV.Framework.basis_vector (2^m)
+                (FormalRV.Core.basis_vector (2^m)
                   (FormalRV.SQIRPort.s_closest m k r))
                 (FormalRV.SQIRPort.Shor_final_state m n anc f)
               = FormalRV.SQIRPort.prob_partial_meas
-                  (FormalRV.Framework.basis_vector (2^m)
+                  (FormalRV.Core.basis_vector (2^m)
                     (FormalRV.SQIRPort.s_closest m k r))
                   actual_state))) :
     FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r))
         (FormalRV.SQIRPort.Shor_final_state m n anc f)
       ≥ 4 / (Real.pi^2 * (r : ℝ)) := by
@@ -176,15 +176,15 @@ theorem QPE_MMI_correct_modulo_qpe_semantics_relaxed
     (h_k_lt : k < r)
     (h_qpe_semantics :
       FormalRV.SQIRPort.prob_partial_meas
-          (FormalRV.Framework.basis_vector (2^m)
+          (FormalRV.Core.basis_vector (2^m)
             (FormalRV.SQIRPort.s_closest m k r))
           (FormalRV.SQIRPort.Shor_final_state m n anc f)
         = FormalRV.SQIRPort.prob_partial_meas
-            (FormalRV.Framework.basis_vector (2^m)
+            (FormalRV.Core.basis_vector (2^m)
               (FormalRV.SQIRPort.s_closest m k r))
             (FormalRV.SQIRPort.shor_orbit_state a r N m n anc)) :
     FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r))
         (FormalRV.SQIRPort.Shor_final_state m n anc f)
       ≥ 4 / (Real.pi^2 * (r : ℝ)) := by
@@ -213,7 +213,7 @@ theorem QPE_MMI_correct_relaxed
     (h_wt : ∀ i, i < m → FormalRV.SQIRPort.uc_well_typed (f i))
     (h_k_lt : k < r) :
     FormalRV.SQIRPort.prob_partial_meas
-        (FormalRV.Framework.basis_vector (2^m)
+        (FormalRV.Core.basis_vector (2^m)
           (FormalRV.SQIRPort.s_closest m k r))
         (FormalRV.SQIRPort.Shor_final_state m n anc f)
       ≥ 4 / (Real.pi^2 * (r : ℝ)) := by
@@ -345,7 +345,7 @@ theorem Shor_correct_var_relaxed
       ≥ FormalRV.SQIRPort.κ / (Nat.log2 N : ℝ)^4 :=
   shor_bound_of_peak a r N m n
     (fun x => FormalRV.SQIRPort.prob_partial_meas
-      (FormalRV.Framework.basis_vector (2 ^ m) x)
+      (FormalRV.Core.basis_vector (2 ^ m) x)
       (FormalRV.SQIRPort.Shor_final_state m n anc u))
     h_basic_r
     (fun _ => FormalRV.SQIRPort.prob_partial_meas_nonneg _ _)

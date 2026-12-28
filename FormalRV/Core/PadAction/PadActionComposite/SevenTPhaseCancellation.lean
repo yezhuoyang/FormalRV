@@ -10,7 +10,7 @@ such as `exp_pi4_mul_exp_neg_pi4`, `exp_pi4_pow_four`, `exp_pi4_sq_eq_I` and
 equivalences `H_X_H_eq_Z` and `H_Z_H_eq_X`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -252,4 +252,4 @@ theorem H_Z_H_eq_X {dim n : Nat} :
       rotation_H, rotation_Z, rotation_X, hMatrix_σz_hMatrix]
 
 
-end FormalRV.Framework
+end FormalRV.Core

@@ -20,7 +20,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis_joint axis_anc)
@@ -84,7 +84,7 @@ theorem inst_accx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
       some (accxList (litFrom (s.eval env ae)) (litFrom (mb.eval env ae))
         (litE env ae a) (litE env ae b) (litE env ae t)) := by
   simp [accxTelAt, accxPairAt, mAt, QParamPPMAST.seqAll, inst, litE, litF, litC, accxList,
-    accxHead, accxPairList, accxTail, litFrom, FormalRV.Symbolic.NExpr.eval]
+    accxHead, accxPairList, accxTail, litFrom, FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- **The scoper on the ground S-ACCX template**: its nine sites become the next nine fresh
 ones; nothing else changes.  Every guard up to the last pair reads an ancilla and prepares nothing,

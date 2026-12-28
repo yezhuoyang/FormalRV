@@ -28,9 +28,9 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.GidneyEkera2021Fixed.PointRequires
 
-open FormalRV.QParamSpec.QParamSpec
-open GEFullStatePilot (newDefs newTop)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
+open FormalRV.QParamSpec
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 open FormalRV.Audit.GidneyEkera2021.PointWitness
   (numericOK ctxOf ctxROf envOf aenvOf requires_holds_of source_row_of layout_of)
 open FormalRV.Shor.Witness (paramOf)
@@ -91,10 +91,11 @@ these windows, runways and padding, lowers to a command that meets its parsed `a
 and reads a recoverable outcome with probability at least `1 − ehTail(1003, 1023, 2^1030, 2^1006) −
 2^{−8} ≥ 0.99` (GE2021's `rw_top_semantic`, through `PointWitness.source_row_of`). -/
 theorem source_row_at_point (F fuel : Nat) :
-    ∃ B : FormalRV.Framework.BaseCom (paramOf params "dim"),
+    ∃ B : FormalRV.Core.BaseCom (paramOf params "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.GidneyEkera2021.SemanticProof.geGadgets (aenvOf params)
           (fuel + 6 * (paramOf params "wExp" + paramOf params "wMul") + 50) (envOf params)
-          GEFullStatePilot.newProg).toBaseCom (aenvOf params) (paramOf params "dim") [] 0 = some B ∧
+          GidneyEkera2021.FullState.newProg).toBaseCom (aenvOf params) (paramOf params "dim") [] 0 =
+            some B ∧
       FormalRV.QParamSpec.Hoare.SemanticAt newTop newDefs (F + 6) (ctxROf params)
         (paramOf params "dim") B :=
   source_row_of params (by simp [paramOf, params]) (by simp [paramOf, params])

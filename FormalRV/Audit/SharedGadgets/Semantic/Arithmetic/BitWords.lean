@@ -11,7 +11,7 @@ module gives the code `boolN`, its rules for `⊕` and `&&` (`boolN_xor`, `boolN
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.CainXu2026.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
 open FormalRV.QParamSpec.BasisRail
 
@@ -39,13 +39,13 @@ theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
   simpa only [boolN, ite_mul, one_mul, zero_mul] using
     FormalRV.QParamSpec.BasisReadoutEvent.bitWord_eq_foldl b w
 
-end FormalRV.Audit.CainXu2026.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof
 
-namespace FormalRV.Audit.CainXu2026.QclaTreeWords
+namespace FormalRV.Audit.SharedGadgets.QclaTreeWords
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- The body of `define bit(e, k) = (e >> k) % 2`. -/
 abbrev bitBody : SExpr := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)
 
-end FormalRV.Audit.CainXu2026.QclaTreeWords
+end FormalRV.Audit.SharedGadgets.QclaTreeWords

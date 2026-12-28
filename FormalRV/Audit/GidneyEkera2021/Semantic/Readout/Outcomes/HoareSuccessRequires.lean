@@ -27,7 +27,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open ResourceProof (geDefs geTopReq)
 
 def factorExpr (high : Bool) : SExpr := .app (factorName high) [.var "ehD", .var "N"]

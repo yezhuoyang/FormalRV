@@ -12,7 +12,7 @@ final source iteration clears the accumulator for every exponent word.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareDlogAfter
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareDlogValues HoareLoop1Value HoareDlogTelescoping HoareDlogTables

@@ -16,8 +16,8 @@ Cuccaro adders, and the verified multiplier's `modmult_tcount = 112 * bits^2` is
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **Cuccaro modular adder — qubit budget (uncontrolled).** `WellTyped` on
 `sqir_modmult_rev_anc bits` qubits. -/

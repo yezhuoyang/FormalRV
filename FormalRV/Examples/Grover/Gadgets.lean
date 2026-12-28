@@ -29,11 +29,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Gadgets
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-  FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.QParamSpec.FromProg
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Binding
+open FormalRV.QParamSpec.FromProg
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Grover.Spec
 open FormalRV.Examples.Grover.Parsed

@@ -27,8 +27,8 @@ discharges it along the whole trajectory (`1 < N` at the start and `(c·u) % N <
 ## What `g` is
 
 - The trip's gate is `Gate.shift m (modmult_MCP_gate bits N (a^(2^(m-1-j)) % N) …)` (`mcpTripG`),
-  the same `modmult_MCP_gate` that `CorpusShor.modMulMCP_toGate` proves the corpus's `modMulMCP`
-  call parses to and `CorpusShor.modMulMCP_channel` proves its lowering acts by, shifted by the
+  the same `modmult_MCP_gate` that `Textbook.modMulMCP_toGate` proves the corpus's `modMulMCP`
+  call parses to and `Textbook.modMulMCP_channel` proves its lowering acts by, shifted by the
   program's `@ shift(m)` (`FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` joins the two
   spellings).
 - The trip's control is `Shor.ProgramAdapters.CircPairRail.cifSem j`. The feed is
@@ -46,20 +46,20 @@ open FormalRV.QParamSpec.BasisZeroAt
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.CorpusShorRow.Modexp
+namespace FormalRV.Audit.Textbook.Modexp
 
 -- `Shor.ProgramAdapters.CircPairRail.cifSem` is the controlled relabel.
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
-open FormalRV.QParamSpec.CorpusShor (mcpEnc_at mcpEnc_off revN testBit_revN)
+open FormalRV.Audit.Textbook (mcpEnc_at mcpEnc_off)
+open FormalRV.QParamSpec (revN testBit_revN)
 open FormalRV.QParam.Ex1 (bandAssign hBandCom)
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand
-  (outerRelabel_carries_a_superposition
-   bandOver OuterRelabel outerRelabel_cskip outerRelabel_useq shorWorkClean_wire_of_R2
-   bandOver_shor_input_band bandOver_shor_input_data bandOver_shor_input_work)
+open FormalRV.Audit.Textbook.WorkBand (outerRelabel_carries_a_superposition bandOver OuterRelabel
+  outerRelabel_cskip outerRelabel_useq shorWorkClean_wire_of_R2 bandOver_shor_input_band
+  bandOver_shor_input_data bandOver_shor_input_work)
 
 /-! # §1  `Gate.shift` transport — the two halves of `@ shift(m)` at the basis level -/
 
@@ -195,7 +195,7 @@ def mcpTripG (m bits N a ainv j : Nat) : Gate :=
     `Gate.shift` are separate defs; `FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift` is the
     induction that joins them.) -/
 theorem mcpTripG_gateShift (m bits N a ainv j : Nat) :
-    FormalRV.Shor.Program.GateLang.gateShift m
+    FormalRV.QParam.GateLang.gateShift m
         (modmult_MCP_gate bits N (mcpCst m N a j) (mcpCst m N ainv j))
       = mcpTripG m bits N a ainv j :=
   FormalRV.Shor.ProgramAdapters.Equiv.gateShift_eq_shift m _
@@ -277,21 +277,21 @@ theorem bandOver_eq_mcpState (m bits R u x : Nat) (hR : R = revN bits u) :
 /-- **`R = revN bits 1` is the row's own `R`.** `ProgramRow.shor_row_reduced` binds `R` by
     `hR : ∀ z, toN (evalF de F (c.withVar "r" z) (rev [bits, 1])) = R`; this is that value. So the
     row's own binder supplies the `hR` hypothesis of §7. -/
-theorem shor_R_is_revN (F : Nat) (c : FormalRV.QParamSpec.QParamSpec.Ctx) (bits : Nat)
-    (hn : FormalRV.QParamSpec.QParamSpec.SExpr.evalF FormalRV.QParamSpec.CorpusShor.shDefs
-        (F + (bits + 1)) c (FormalRV.QParamSpec.QParamSpec.SExpr.var "bits") = (bits : ℂ)) :
-    FormalRV.QParamSpec.QParamSpec.toN
-        (FormalRV.QParamSpec.QParamSpec.SExpr.evalF FormalRV.QParamSpec.CorpusShor.shDefs
+theorem shor_R_is_revN (F : Nat) (c : FormalRV.QParamSpec.Ctx) (bits : Nat)
+    (hn : FormalRV.QParamSpec.SExpr.evalF FormalRV.Audit.Textbook.shDefs
+        (F + (bits + 1)) c (FormalRV.QParamSpec.SExpr.var "bits") = (bits : ℂ)) :
+    FormalRV.QParamSpec.toN
+        (FormalRV.QParamSpec.SExpr.evalF FormalRV.Audit.Textbook.shDefs
           (F + (bits + 2)) c
-          (FormalRV.QParamSpec.QParamSpec.SExpr.app "rev"
-            [FormalRV.QParamSpec.QParamSpec.SExpr.var "bits",
-             FormalRV.QParamSpec.QParamSpec.SExpr.lit 1]))
+          (FormalRV.QParamSpec.SExpr.app "rev"
+            [FormalRV.QParamSpec.SExpr.var "bits",
+             FormalRV.QParamSpec.SExpr.lit 1]))
       = revN bits 1 :=
   FormalRV.QParamSpec.BasisRail.valN_toN
-    (FormalRV.QParamSpec.CorpusShor.sh_rev_value F c
-      (FormalRV.QParamSpec.QParamSpec.SExpr.var "bits")
-      (FormalRV.QParamSpec.QParamSpec.SExpr.lit 1) bits 1 hn
-      (FormalRV.QParamSpec.QParamSpec.evalF_lit_any _ _ _ 1))
+    (FormalRV.Audit.Textbook.sh_rev_value F c
+      (FormalRV.QParamSpec.SExpr.var "bits")
+      (FormalRV.QParamSpec.SExpr.lit 1) bits 1 hn
+      (FormalRV.QParamSpec.evalF_lit_any _ _ _ 1))
 
 /-! # §7  (R2), in the exact shape `shorWorkClean_wire_of_R2` consumes -/
 
@@ -448,4 +448,4 @@ theorem modexpLoop_moves_the_state :
 theorem work_band_clean_needs_no_invariant (m bits x u q : Nat) (hq : m + bits ≤ q) :
     mcpState m bits x u q = false := mcpState_work m bits x u q hq
 
-end FormalRV.QParamSpec.CorpusShorRow.Modexp
+end FormalRV.Audit.Textbook.Modexp

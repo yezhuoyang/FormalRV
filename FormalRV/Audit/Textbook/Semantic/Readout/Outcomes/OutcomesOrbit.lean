@@ -47,18 +47,18 @@ coefficient route is shorter, so it is the one taken here.
 
 open FormalRV.QParamSpec.BasisTransport
 
-namespace FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
+namespace FormalRV.Audit.Textbook.OutcomesOrbit
 
-open FormalRV.QParamSpec.CorpusShor (revBitsN revN)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpCst modexpAcc)
+open FormalRV.QParamSpec (revBitsN revN)
+open FormalRV.Audit.Textbook.Modexp (mcpCst modexpAcc)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.SQIRPort (Order a_pow_mod_periodic_in_n modmult_orbit_injective
   fourier_orthogonality_fin exp_mod_r_shift_pos)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState mcpState_below mcpState_above)
+open FormalRV.Audit.Textbook.Modexp (mcpState mcpState_below mcpState_above)
 open FormalRV.Arithmetic (encodeDataZeroAnc encodeDataZeroAnc_ext sqir_modmult_rev_anc)
 open FormalRV.Examples.Grover.Spec.Read (testBit_ext)
 open FormalRV.QParamSpec.QftInv (ph revN_lt revN_revN)
-open FormalRV.Framework (qpe_amp qpe_prob)
+open FormalRV.QPE (qpe_amp qpe_prob)
 open FormalRV.SQIRPort (character_vector character_vector_diagonal_norm_sum
   character_vector_orthogonality)
 
@@ -538,12 +538,12 @@ collides for any two control words in one `modexpAcc` fibre.  That collision is 
 the read-off is stated over fibres and does not assume an injective family. -/
 
 open Matrix
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj)
+open FormalRV.QParamSpec.Meaning (bandReadsProb bandProj)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (trace_pureOf trace_outerOf_of_ne
   trace_outerOf_delta)
 open FormalRV.QParamSpec.BasisBandProj (bandProj_mul_f_to_vec)
-open FormalRV.Framework (funbool_to_nat f_to_vec)
+open FormalRV.Core (funbool_to_nat f_to_vec)
 open FormalRV.QParamSpec.BasisFourierReadout
   (bandProj_mul_outerOf sqrt2_half_pow_mul gram_eq_fibre_normSq)
 
@@ -615,13 +615,13 @@ The two side conditions are parsed `requires` conjuncts, not new assumptions:
   `hbr : bits ≤ rec` is implied by `m + (4 * bits) + 3 ≤ rec`, and `hdim : rec + m + m ≤ dim` is
   the fifth conjunct, both verbatim from `Shor.prog`'s `spec shor`. -/
 
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
+open FormalRV.Core.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open FormalRV.Examples.Grover.Spec (readsProb recProj)
 open FormalRV.Examples.Grover.Spec.Read
   (recLoop mvAll mvAll_apply recLoop_outerOf recProj_on_f_to_vec
     readsProb_sum readsProb_smul readsProb_zero)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (mcpState_work)
+open FormalRV.Audit.Textbook.Modexp (mcpState_work)
 
 /-! ### §8a  The per-pair record read -/
 
@@ -776,7 +776,7 @@ theorem shData_index_iff (dim rec m bits z u u' : Nat)
       ↔ u = u' := by
   constructor
   · intro h
-    have hagree := FormalRV.Framework.funbool_to_nat_agree dim _ _ h
+    have hagree := FormalRV.Core.funbool_to_nat_agree dim _ _ h
     refine encodeDataZeroAnc_ext (anc := sqir_modmult_rev_anc bits) hu hu' (fun j hj => ?_)
     have hj1 : ¬ (m + j < m) := by omega
     have hj2 : ¬ (rec ≤ m + j ∧ m + j < rec + m) := by omega
@@ -996,7 +996,7 @@ re-spelling of it. -/
 theorem shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
     (hord : Order aa r N) (hN : 1 < N) (hNb : N ≤ 2 ^ bits)
     (hbr : bits ≤ rec) (hdim : rec + m + m ≤ dim) (hv : v < 2 ^ m) :
-    bandReadsProb dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires (rec + m) m) v
+    bandReadsProb dim (FormalRV.QParamSpec.Bridge.recWires (rec + m) m) v
         (c_eval (recLoop dim (rec + m) m)
           ((∑ x ∈ Finset.range (2 ^ m), ((Real.sqrt 2 / 2 : ℂ)) ^ m •
               ∑ y ∈ Finset.range (2 ^ m),
@@ -1048,4 +1048,4 @@ theorem qpeAvg_peak (m r i : Nat) (hr : 0 < r) (hi : i < r) :
       = (1 / (r : ℝ)) * (4 / Real.pi ^ 2) by field_simp]
   exact mul_le_mul_of_nonneg_left hchain (by positivity)
 
-end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit
+end FormalRV.Audit.Textbook.OutcomesOrbit

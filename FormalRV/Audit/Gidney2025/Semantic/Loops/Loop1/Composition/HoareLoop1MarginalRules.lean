@@ -18,8 +18,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.Loop1MarginalRules
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.Basis (mix)
 open HoareLoop1Coherent
 open HoareLoop1Lowering (iterationCommand)
@@ -57,7 +57,7 @@ theorem record_subset (v : String → Nat) (G : Geo v) (j base width : Nat)
   exact (mem_winRecs v G j _).mpr ⟨by omega, by omega⟩
 
 theorem past_frame (v : String → Nat) (G : Geo v)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (j : Nat) (hj : j < v "W1")
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) (j : Nat) (hj : j < v "W1")
     (rho : DensityMat (v "dim")) :
     forgetRest (v "dim") (allRecs v (j + 1)) (c_eval (iterationCommand v j aenv) rho) =
       forgetRest (v "dim") (allRecs v (j + 1))
@@ -76,7 +76,7 @@ theorem past_frame (v : String → Nat) (G : Geo v)
   exact (forgetRest_absorb_subset (v "dim") _ _ hs hd _).symm
 
 theorem pass_of_windows (v : String → Nat) (G : Geo v)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (state : Nat → DensityMat (v "dim"))
+    (aenv : FormalRV.QParam.GateLang.ArrEnv) (state : Nat → DensityMat (v "dim"))
     (rows : ∀ j, j < v "W1" →
       forgetRest (v "dim") (winRecs v j) (c_eval (iterationCommand v j aenv) (state j)) =
         forgetRest (v "dim") (winRecs v j) (state (j + 1))) :

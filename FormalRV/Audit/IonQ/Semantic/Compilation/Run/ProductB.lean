@@ -19,12 +19,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
-open GEWordContract (setRegN testBit_setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN testBit_setRegN)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 

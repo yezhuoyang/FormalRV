@@ -7,7 +7,7 @@ import FormalRV.Shor.EkeraHastad.Recover
 # GE2021 runway source: the RSA-2048 paper point satisfies the top `requires`
 
 This module exhibits the RSA-2048 paper point of the runway source at which the parsed top
-`requires` holds, so the runway top row `GERunway.rw_top_semantic` and its success bound
+`requires` holds, so the runway top row `Runway.rw_top_semantic` and its success bound
 `1 - ehTail - 1/2^ehB` are not vacuous at the paper's numbers: `bits = 2048`, `gSep = 1024`,
 `cm = 38` (as in the paper's `estimate_costs.py`), `wExp = wMul = 5`, Ekerå's offset reduction at
 `ehM = 1023`, `ehL = 1003`, and `ehB = 8`. Its main results are `req`, `requires_holds`,
@@ -19,7 +19,7 @@ This module exhibits the RSA-2048 paper point of the runway source at which the 
 `2(ehD + 2^ehM + 1) = p + q` are the certified witness `FormalRV.Shor.Witness.RSA2048`. The two
 arrays are the decoders of `FormalRV.Shor.Witness.Tables`: the table clause and the phase clause
 hold for every index at once, and no entry is computed. The register bases are the tightest the
-`requires` allows with disjoint registers. `GERunway.rw_requires_of_req` checks every number against
+`requires` allows with disjoint registers. `Runway.rw_requires_of_req` checks every number against
 the parsed clauses. The witness is RSA-2048-shaped; it is not a particular RSA challenge modulus.
 
 ## The success bound
@@ -36,12 +36,13 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.GidneyEkera2021.PaperPointRequires
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding (natEnv)
 open FormalRV.QParamSpec.BasisRail (bitN)
-open GERunway (RwTopReq rwP rw_requires_of_req tableRwN)
-open GEFullStatePilot (newDefs newTop)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.Runway (RwTopReq rwP tableRwN)
+open FormalRV.Audit.GidneyEkera2021.Runway (rw_requires_of_req)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 open FormalRV.Shor.Witness (decodeTable decodePhase decodeTable_clause decodePhase_clause
   mod_lt_pow)
 
@@ -85,7 +86,7 @@ def T : Nat → Nat := decodeTable (v "numWinMul") (v "tSize") tableF
 
 /-- the packed phase word the phase clause reads -/
 def phaseF (b i lo : Nat) : Nat :=
-  HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
+  SharedGadgets.HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
     ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2) (fun a ↦ bitN (T (b * v "tSize" + a)) i) lo
 
 /-- the phase table: entry `(b·tSize)·(W·2^h) + i·2^h + lo` is `phaseF b i lo` -/

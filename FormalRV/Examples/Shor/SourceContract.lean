@@ -21,10 +21,10 @@ namespace FormalRV.Examples.Shor.SourceContract
 
 open FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM
 open FormalRV.Descent.Passes FormalRV.Descent.CtrlGadget FormalRV.Descent.Passes.P2b
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.QParamSpecPPM.Junk (CleanOn)
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open scoped ComplexOrder

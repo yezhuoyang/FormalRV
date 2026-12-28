@@ -30,9 +30,9 @@ count-level version is `Resource/ControlCount.lean`. The falsification witness i
 at `dim = 1`, a diagonal body that keeps every non-CNOT step of the walk scalar.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
-open BaseUCom
+open FormalRV.Core.BaseUCom
 
 /-! ## §1 — the wire footprint `support`, and its bridge to `is_fresh` -/
 
@@ -410,4 +410,4 @@ theorem Com.leafWires_control? {dim : Nat} (c : Nat) :
         · exact Or.inr (by simp [hmem])
   | meas n a b _ _ => intro C' h; exact absurd h (by simp)
 
-end FormalRV.Framework
+end FormalRV.Core

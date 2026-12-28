@@ -239,7 +239,7 @@ theorem ordinaryLeaf_natural (logical : LogicalModel L) (physical : OperatorMode
 accounts for discarded old registers; there is no assumed channel-equality field. -/
 def PreparationCompatible (logical : LogicalModel L) (services : DeliveryModel P)
     (observations : Ports → Kraus P L) (ports : Ports) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr) : Prop :=
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr) : Prop :=
   ∃ carrier : LogicalCarrier L species,
     logical.preparation species (ctx.index destination) = some carrier ∧
     Nonempty (((observations (ports.bind species (ctx.index destination))).compose
@@ -260,7 +260,7 @@ def AtomCompatible (logical : LogicalModel L) (physical : OperatorModel P)
 omit [DecidableEq P] in
 theorem preparation_natural (logical : LogicalModel L) (services : DeliveryModel P)
     (observations : Ports → Kraus P L) (ports : Ports) (ctx : Instrument.Context)
-    (species : MagicSpecies) (destination : FormalRV.Shor.Program.GateLang.GExpr)
+    (species : MagicSpecies) (destination : FormalRV.QParam.GateLang.GExpr)
     (h : PreparationCompatible logical services observations ports ctx species destination)
     (state : Instrument.State (Matrix P P ℂ)) :
     sourceLeaf logical ctx (.prepMagic species destination) (liftState (observations ports) state) =

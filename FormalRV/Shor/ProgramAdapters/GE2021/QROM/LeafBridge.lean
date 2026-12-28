@@ -32,8 +32,8 @@ different terms. §1 and §2 reconcile the two. `Gate.WellTyped` in §2 is a rea
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021QROMLeafBridge
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.EGateFlatten (gflat)
 open FormalRV.Shor.MeasUncompute (EGate)
@@ -176,7 +176,7 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
     (env : VarEnv) (off : Nat) (g : Gate) (hg : c.toGate env = g) :
     BaseCom.c_equiv ((c.toBaseCom [] dim env off).getD Com.cskip)
       (Com.embedU (Gate.toUCom dim
-        (FormalRV.Shor.Program.GateLang.gateShift off g))) := by
+        (FormalRV.QParam.GateLang.gateShift off g))) := by
   subst hg
   exact FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.toBaseCom_c_equiv_embedU_toGate
     dim hd [] c hfrag env off _ (toGate?_eq_some_toGate c hfrag env)
@@ -284,7 +284,7 @@ theorem toBaseCom_c_equiv_of_toGate_arrFree (dim : Nat) (hd : 0 < dim) (aenv : A
     (harr : c.arrSyms = []) (env : VarEnv) (off : Nat) (g : Gate) (hg : c.toGate env = g) :
     BaseCom.c_equiv ((c.toBaseCom aenv dim env off).getD Com.cskip)
       (Com.embedU (Gate.toUCom dim
-        (FormalRV.Shor.Program.GateLang.gateShift off g))) := by
+        (FormalRV.QParam.GateLang.gateShift off g))) := by
   subst hg
   exact FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment.toBaseCom_c_equiv_embedU_toGate
     dim hd aenv c hfrag env off _ (toGate?_eq_some_toGate_of_arrFree aenv c hfrag harr env)

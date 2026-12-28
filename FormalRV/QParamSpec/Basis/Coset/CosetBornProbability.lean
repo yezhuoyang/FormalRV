@@ -18,8 +18,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisCosetBornProbability
 
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisBandFibreProbability

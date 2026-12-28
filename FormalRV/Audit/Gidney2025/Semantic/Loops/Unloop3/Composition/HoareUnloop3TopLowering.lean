@@ -13,8 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3TopLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_X toBaseCom_H
   toBaseCom_measure toBaseCom_cif)
@@ -118,7 +119,7 @@ variable (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) (tb : Nat
 
 theorem ev_base : (baseG.subst (substitution v)).eval env aenv = base v := by
   simp [baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-    substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
+    substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
 
 include hT hell hg hG in
 theorem rounds_lower :
@@ -126,7 +127,7 @@ theorem rounds_lower :
       aenv (v "dim") env 0 = some (roundsCmd v aenv tb) := by
   refine HoareUnloop3RoundsLowering.call_lower G v aenv env tb hT (fun _ ↦ hell) hg _ ?_ hG
   simp [roundsArgs, HoareUnloop3RoundsLowering.params, substitution, params,
-    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 /-- the Z readout call, at any arguments evaluating to its formals -/
 theorem mz_call_lower (H : Nat) (W b st cb' : Nat) (args : List GExpr)
@@ -151,7 +152,7 @@ theorem mz_lower :
       aenv (v "dim") env 0 = some (mzCmd v) := by
   apply mz_call_lower v aenv env G
   simp [mzArgs, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG,
-    HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+    HoareUnloop3HalfLowering.relG, substitution, params, Symbolic.NExpr.subst, nexpr_eval,
     base, bandWidth]
 
 theorem mx_lower :
@@ -167,11 +168,11 @@ theorem mx_lower :
   apply ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (v "ell" + 1)
   intro b _
   have hq : (qbG.subst (substitution v)).eval (("b", b) :: env) aenv = v "resBase" + 1 + 3 * b := by
-    simp [qbG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [qbG, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
   have hr : (rbG.subst (substitution v)).eval (("b", b) :: env) aenv =
       base v + v "ell" + 1 + b := by
     simp [rbG, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG,
-      substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
+      substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth]
   show (elabAt gGadgets aenv ((G + 3) + 1) (("b", b) :: env) (Circ.seq _ _)).toBaseCom
     _ _ _ _ = _
   rw [elab_seq]
@@ -188,20 +189,20 @@ theorem cx_lower :
     (elabAt gGadgets aenv (G + 3) env (cxCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (cxCmd v) := by
   apply HoareCascadeContract.call_lower G (copyValues v) aenv env
-  simp [copyArgs, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval, copyValues]
+  simp [copyArgs, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, copyValues]
 
 theorem ppL_lower :
     (elabAt gGadgets aenv (G + 7) env (ppLCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (ppLCmd v) := by
   apply HoareTailRow.pp_call_lower G v aenv env _ _ _ (v "w3") (v "addrBase") (v "ppBase") <;>
-    simp [substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem ppH_lower :
     (elabAt gGadgets aenv (G + 7) env (ppHCall.substE (substitution v))).toBaseCom
       aenv (v "dim") env 0 = some (ppHCmd v) := by
   apply HoareTailRow.pp_call_lower G v aenv env _ _ _ (v "w3") (v "addrBase" + v "w3")
     (v "ppBase" + 2 ^ v "w3") <;>
-    simp [pow2wG, substitution, params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [pow2wG, substitution, params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 include hT in
 theorem vent_lower :
@@ -219,7 +220,7 @@ theorem vent_lower :
     simp [GPred.eval, GPred.subst, hT, HoareUnloop3StepLowering.phaseMask, riG, baseG, roundG,
       widthG, pow2wG,
       HoareUnloop3HalfLowering.lkG, HoareUnloop3HalfLowering.relG, substitution, params,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth, Nat.add_assoc]
+      FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, base, bandWidth, Nat.add_assoc]
 
 theorem relL_lower :
     (elabAt gGadgets aenv (G + 10) env (relLCall.substE (substitution v))).toBaseCom
@@ -227,7 +228,7 @@ theorem relL_lower :
   apply HoareTailRow.release_call_lower G v aenv env _ _ _ _ (v "w3") (v "addrBase") (v "ppBase")
     (base v + 2 * v "ell" + 2) <;>
     simp [relBaseG, baseG, roundG, widthG, HoareUnloop3HalfLowering.lkG,
-      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst,
+      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Core.Symbolic.NExpr.subst,
       nexpr_eval, base, bandWidth]
 
 theorem relH_lower :
@@ -236,7 +237,7 @@ theorem relH_lower :
   apply HoareTailRow.release_call_lower G v aenv env _ _ _ _ (v "w3") (v "addrBase" + v "w3")
     (v "ppBase" + 2 ^ v "w3") (base v + 2 * v "ell" + 2 + 2 ^ v "w3" - v "w3" - 1) <;>
     simp [relBaseG, baseG, roundG, widthG, pow2wG, HoareUnloop3HalfLowering.lkG,
-      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Symbolic.NExpr.subst,
+      HoareUnloop3HalfLowering.relG, substitution, params, FormalRV.Core.Symbolic.NExpr.subst,
       nexpr_eval, base, bandWidth]
 
 include hT hell hg hG in

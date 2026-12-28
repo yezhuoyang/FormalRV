@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.RotMergeSoundness
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM.PauliAlgebra
 open FormalRV.QParamPPM.RotMerge
 

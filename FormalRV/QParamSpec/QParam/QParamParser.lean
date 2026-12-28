@@ -14,9 +14,8 @@ recursive `define` pairs, and whole files.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Parser
+namespace FormalRV.QParamSpec.Parser
 
-open FormalRV.QParamSpec.QParamSpec
 
 /-! ## §0 Splitting, depth-aware
 
@@ -1009,4 +1008,4 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
   return { amps := amps, params := params, defines := defs
          , defenv := de, pdefenv := pde, specs := specs }
 
-end FormalRV.QParamSpec.QParamSpec.Parser
+end FormalRV.QParamSpec.Parser

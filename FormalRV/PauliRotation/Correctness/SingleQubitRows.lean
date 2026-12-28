@@ -14,7 +14,7 @@ these facts lives in `GateRows`, `CCZRow` and `CCXRow` and assembles in `Assembl
 
 namespace FormalRV.PauliRotation
 
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Global phases. -/

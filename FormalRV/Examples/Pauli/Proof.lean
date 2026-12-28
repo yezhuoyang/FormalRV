@@ -25,12 +25,12 @@ block is an exact claim, with no `within` bound.
 
 namespace FormalRV.Examples.Pauli
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
--- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+-- `c_eval` lives in `Core.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The spec, bound as the parse of the file -/
@@ -57,7 +57,7 @@ theorem pauli_ensures :
 
 /-! ## §3 The triple -/
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`Pauli`'s program satisfies the spec its own file writes.**
 
 The `ensures` is a bare writer, so the branch is `satisfiesWriter`: the output must be stabilised by

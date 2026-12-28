@@ -11,7 +11,7 @@ It derives padded identities for Rz composition and inverses (`pad_u_rotation_Rz
 of the padded Paulis and H (`pad_u_σx_pow_four`, `pad_u_pow_six_eq_one`, ...).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-- `H`, `X` and `Rz` as the padded single-qubit matrices. -/
 theorem uc_eval_H_eq (dim q : Nat) :
@@ -87,7 +87,7 @@ theorem pad_u_dim_eq_one (M : Matrix (Fin 2) (Fin 2) ℂ) :
         Matrix.kroneckerMap_apply, Matrix.one_apply]
   fin_cases i <;> fin_cases j <;> rfl
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- Well-typed counterpart of `ID_ill_typed`: `uc_eval (ID q) = 1`
     when `q < dim`. The semantics of `ID q` is the identity matrix on
     `dim` qubits — `rotation 0 0 0` is the 2×2 identity, and padding it
@@ -97,7 +97,7 @@ theorem uc_eval_ID_eq_one {dim q : Nat} (h : q < dim) :
   show pad_u dim q (rotation 0 0 0) = 1
   rw [rotation_I, pad_u_id h]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `useq (ID q) c ≡ c` — `ID q` is a left-identity of useq at the UCom
     level (when `q < dim`). 2-line proof via `uc_eval_ID_eq_one`. -/
 theorem useq_ID_l {dim q : Nat} (hq : q < dim) (c : BaseUCom dim) :
@@ -105,28 +105,28 @@ theorem useq_ID_l {dim q : Nat} (hq : q < dim) (c : BaseUCom dim) :
   show uc_eval c * uc_eval (ID q : BaseUCom dim) = uc_eval c
   rw [uc_eval_ID_eq_one hq, Matrix.mul_one]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `useq c (ID q) ≡ c` — `ID q` is a right-identity of useq. -/
 theorem useq_ID_r {dim q : Nat} (hq : q < dim) (c : BaseUCom dim) :
     UCom.equiv (UCom.seq c (ID q)) c := by
   show uc_eval (ID q : BaseUCom dim) * uc_eval c = uc_eval c
   rw [uc_eval_ID_eq_one hq, Matrix.one_mul]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `uc_eval (SKIP) = 1` when `0 < dim`. Skip is `ID 0` definitionally,
     so this is `uc_eval_ID_eq_one` with q = 0. -/
 theorem uc_eval_SKIP_eq_one {dim : Nat} (h : 0 < dim) :
     uc_eval (SKIP : BaseUCom dim) = (1 : Square dim) :=
   uc_eval_ID_eq_one h
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `useq SKIP c ≡ c` — skip is a left-identity of useq (when `0 < dim`).
     Direct corollary of `useq_ID_l` with q = 0. -/
 theorem useq_SKIP_l {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
     UCom.equiv (UCom.seq SKIP c) c :=
   useq_ID_l hd c
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `useq c SKIP ≡ c` — skip is a right-identity of useq. -/
 theorem useq_SKIP_r {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
     UCom.equiv (UCom.seq c SKIP) c :=
@@ -377,4 +377,4 @@ theorem pad_u_σz_pow_six_eq_one {dim n : Nat} (h : n < dim) :
   pad_u_pow_six_eq_one h σz σz_pow_six
 
 
-end FormalRV.Framework
+end FormalRV.Core

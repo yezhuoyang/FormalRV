@@ -16,17 +16,17 @@ set_option autoImplicit false
 The parsed call at depth `d + 1` elaborates to one level around the two parsed calls at depth
 `d`; its row follows from theirs by `uq_step`. The `d = 0` call elaborates to the table leaf. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering (segLeaf segLeafCell arrAt eval_idx
   segElabStep_toBaseCom toBaseCom_CX)
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### The parsed row, at the control's parameter name
@@ -82,4 +82,4 @@ structure UQBlock (b : SpecBlock) (ctrlN : String) : Prop where
   hR : b.requires = uqReqE ctrlN
   hN : UQName ctrlN
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

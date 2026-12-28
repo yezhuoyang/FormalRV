@@ -18,7 +18,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.BitAndValue
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gPopCountBelow_app_value)
 open FormalRV.Audit.Gidney2025.SemanticProof
   (vcPhase vcPhExp vcU vcIn ventCorrectAt_phase)

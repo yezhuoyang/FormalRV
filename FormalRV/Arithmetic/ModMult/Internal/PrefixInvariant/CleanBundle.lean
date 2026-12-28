@@ -24,8 +24,8 @@ as `modmult_swap_acc_mult_aux_qstart_succ_eq` and `modmult_swap_acc_mult_at_mult
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## q_start-parametric constant-multiplier workspace bundle.
 
 After applying the q_start constant multiplier `modmult_const_gate_qstart`

@@ -22,15 +22,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 qparmspec_def cxRelocAdderReq from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "relocAdder"
 
@@ -64,7 +64,7 @@ theorem relocAdder_lower (dim n accBase addBase F : Nat) (env venv : List (Strin
     (elabAt cxGadgets [] (F+9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
           MapExpr.idM)).toBaseCom [] dim venv 0
-      = some (gateCom dim (FormalRV.Framework.Gate.seq
+      = some (gateCom dim (FormalRV.Core.Gate.seq
                 (ascGate (relocMajGt n accBase addBase) n)
                 (ascGate (relocUmaGt n accBase addBase) n))) :=
   relocAdder_lower_gen cxGadgets dim n accBase addBase F env venv rfl

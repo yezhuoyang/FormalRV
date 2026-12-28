@@ -13,8 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductActionConsume
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs (g25PowerProductReq)
@@ -22,9 +23,9 @@ open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily (label label_product label_off)
 open HoareProductSuperpositionConsume (canonical canonical_label_below canonical_release_label)
 open HoareCascadeConsume (superOf_congr_on)
-open GidneyEkera2021.SemanticProof (ppUpto ppAct_off)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto ppAct_off)
 open LookupPP (ppAct_bands)
-open GidneyEkera2021.SemanticProof (relAct_clears_pp_at_every_k relAct_off)
+open FormalRV.Audit.SharedGadgets.SemanticProof (relAct_clears_pp_at_every_k relAct_off)
 
 theorem compute_label_action (v : String → Nat) (f : Nat → Bool) (hk : 0 < v "k")
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")

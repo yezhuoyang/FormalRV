@@ -30,18 +30,18 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.RequiresExact
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE)
-open FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires (factorN primeClause periodClause)
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (StraddleDefs factorSN factorS_lt
+open FormalRV.Audit.SharedGadgets
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.SharedGadgets.HoareTableRequires (tableArgsNE entryExpr modularTableClauseNE)
+open FormalRV.Audit.SharedGadgets.HoareSuccessRequires (factorN primeClause periodClause)
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (StraddleDefs factorSN factorS_lt
   factorS_value)
 open FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound (tableValueSN)
-open FormalRV.Audit.GidneyEkera2021.HoareWindowValue (sourceWindowN)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN)
-open GERunway (OffsetFactorDefs factorFieldsO factorExprO sumExpr sum_valueD factor_valueD
-  factorN_of_primes phField phWidth phOff phHalf phOffset)
+open FormalRV.Audit.SharedGadgets.HoareWindowValue (sourceWindowN)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN)
+open FormalRV.Audit.SharedGadgets.Runway (OffsetFactorDefs factorFieldsO factorExprO sumExpr
+  sum_valueD factor_valueD factorN_of_primes phField phWidth phOff phHalf phOffset)
 open ProgramProof (cxDefs cxTopReq)
 
 /-! ### Generic clauses -/
@@ -535,9 +535,9 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
   have ms := ResourceProof.measLaChain_value_at (F + 1) c (.var "wExp") (.var "wMul") (.var "W")
     (.var "numMults") (.var "numWinMul") _ _ _ _ _ (x _ _) (x _ _) (x _ _) (x _ _) (x _ _)
   have zs := HoareIQFTAdmission.stride_value (F + 3) c _ _ (hv "wExp") (hv "wMul")
-  have nwc := GEWordContract.ceilDiv_value cxDefs rfl (F + 5) c _ (.var "wMul") _ (v "wMul")
+  have nwc := WordContract.ceilDiv_value cxDefs rfl (F + 5) c _ (.var "wMul") _ (v "wMul")
     (evalF_mul_nat _ _ _ _ _ _ _ pc5 (x _ "pieceLen")) (x _ "wMul") R.wM
-  have nmc := GEWordContract.ceilDiv_value cxDefs rfl (F + 5) c _ (.var "wExp")
+  have nmc := WordContract.ceilDiv_value cxDefs rfl (F + 5) c _ (.var "wExp")
     (v "nA" + v "ehL") (v "wExp") (evalF_add_nat _ _ _ _ _ _ _ (x _ "nA") (x _ "ehL")) (x _ "wExp")
     R.wE
   obtain ⟨fp, fq, fpp, fqq, -, fN, fs⟩ := R.factors
@@ -549,7 +549,7 @@ theorem cx_requires_of_req (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
     (by rw [show 2 * v "nA" - (v "nA" + v "ehL") = v "ehM" by have := R.nAeq; omega]
         exact hoffN) R.table
   have phase := clause_of_phase (F + 1) c v T tb hv hT hB R.phase
-  have guard := GERunway.clause_of_period_guard cxDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
+  have guard := Runway.clause_of_period_guard cxDefs (F + 6) c (v "nA") (v "ehD") (v "ehL")
     (v "g") (v "N") (hv _) (hv _) (hv _) (hv _) (hv _) hN0 R.guard
   have tbound := clause_of_tboundD cxDefs (F + 6) c v hv T hT R.tbound
   have hfields := fields_of_factorizationD cxDefs HoareSuccessConditions.cx_offset_defs (F + 4)

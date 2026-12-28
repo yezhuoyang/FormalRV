@@ -15,17 +15,16 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §9 `finalCxCascade`: a `for` loop specified by a recursive `define`
 

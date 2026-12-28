@@ -27,8 +27,8 @@ is built by masked constant preparation in `CuccaroSQIRCondAdd`.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Skeleton definition. -/
 

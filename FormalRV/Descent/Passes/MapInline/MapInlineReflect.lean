@@ -13,7 +13,7 @@ proves nothing: each use proves `e = some name` separately, in the kernel.
 namespace FormalRV.Descent.Passes.MapInline
 
 open Lean Elab Command Term Meta
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 private def gadgetDefToExpr (d : GadgetDef) : Expr :=
   mkApp4 (mkConst ``GadgetDef.mk) (toExpr d.name) (toExpr d.params) (toExpr d.body) (toExpr d.doc)

@@ -19,10 +19,11 @@ namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
 
 -- `Binding` carries `ctxOf`; without it `geCtx` would elaborate to an auto-bound implicit and
 -- the theorems would be about nothing, which is why `autoImplicit` is off.
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Audit.SharedGadgets.ResourceProof
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! ### §14e The spec half — nine `define`s, and the Σ that reads a popcount

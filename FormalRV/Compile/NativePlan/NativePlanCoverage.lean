@@ -64,14 +64,14 @@ def shape : Prog → Shape
 def sequence (a b : Prog) : Prog :=
   match a, b with | .skip, p => p | p, .skip => p | _, _ => .seq a b
 
-def sameIndex (source : FormalRV.Shor.Program.GateLang.GExpr) (target : IdxExpr) : Bool :=
+def sameIndex (source : FormalRV.QParam.GateLang.GExpr) (target : IdxExpr) : Bool :=
   (SourceIndex.lower source).any fun index ↦
     ArtifactSurface.foldIndex index == ArtifactSurface.foldIndex target
 
-theorem sameIndex_sound {source : FormalRV.Shor.Program.GateLang.GExpr} {target : IdxExpr}
+theorem sameIndex_sound {source : FormalRV.QParam.GateLang.GExpr} {target : IdxExpr}
     (accepted : sameIndex source target = true)
-    (vars : FormalRV.Shor.Program.GateLang.VarEnv)
-    (arrays : FormalRV.Shor.Program.GateLang.ArrEnv) :
+    (vars : FormalRV.QParam.GateLang.VarEnv)
+    (arrays : FormalRV.QParam.GateLang.ArrEnv) :
     source.eval vars arrays = target.eval
       (fun name ↦ ((vars.find? (fun pair ↦ pair.1 == name)).map Prod.snd).getD 0) arrays := by
   cases found : SourceIndex.lower source with

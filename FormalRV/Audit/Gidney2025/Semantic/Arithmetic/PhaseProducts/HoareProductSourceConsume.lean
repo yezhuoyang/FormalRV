@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductSourceConsume
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs (g25PowerProductReq)
@@ -25,7 +25,7 @@ open HoareProductFamily (label)
 open HoareProductFamilyConsume (ampCtx)
 open HoareProductSuperpositionConsume (canonical)
 open HoareProductReleaseFamily (keepBase keepValues keep_lookup)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 theorem compute_requires (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (hk : 0 < v "k")

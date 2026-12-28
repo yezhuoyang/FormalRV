@@ -40,7 +40,7 @@ rule (`compiler/lib/expr/gexpr.ml`) that a printer-side simplification must neve
 different expressions are one.
 -/
 
-namespace FormalRV.Symbolic
+namespace FormalRV.Core.Symbolic
 
 /-- A monomial: atoms with positive exponents, sorted by `NExpr.compare`. -/
 abbrev Mono := List (NExpr × Nat)
@@ -1064,4 +1064,4 @@ theorem le_of_norm_le {a b : NExpr} (h : Poly.le? (norm a) (norm b) = true) {E :
   have := Poly.le?_sound env aenv (norm a) (norm b) h
   rwa [norm_eval, norm_eval] at this
 
-end FormalRV.Symbolic
+end FormalRV.Core.Symbolic

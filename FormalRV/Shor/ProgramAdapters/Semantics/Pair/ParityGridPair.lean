@@ -19,7 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.ProgramAdapters.ParityGridPair
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParam.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisAsc (ascCom ascCom_succ ascCom_zero)
 open FormalRV.QParamSpec.BasisCZ (czCom czUCom f_to_vec_cz)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKappa cifSem superOf)
@@ -277,7 +278,6 @@ theorem mpp_pair_any (dim : Nat) (msk : Nat → Nat → Nat → Bool) (pl ph cb 
 
 /-! ## The lowering: an elaborated grid is `mppCom` -/
 
-open FormalRV.Shor.Program.GateLang in
 open FormalRV.QParam (elabAt) in
 /-- the grid `for mL < nL: for mH < nH: when ⊕ i < W . (c[rec(i)] ∧ q): CZ(lo, hi)`, elaborated
     at any argument expressions whose values are as stated, lowers to `mppCom`. The inline

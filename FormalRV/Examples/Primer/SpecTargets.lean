@@ -31,7 +31,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Primer.SpecTargets
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpecPPM.SpecParse
 open FormalRV.QParamSpecPPM.Obligation
 

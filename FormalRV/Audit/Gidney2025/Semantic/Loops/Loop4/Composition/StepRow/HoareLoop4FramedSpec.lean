@@ -15,7 +15,7 @@ namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
 open ResourceProof (gL4StepReq gL4Req)
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open ResourceProof (gL4StepReq)
 
 /-- The full-register spectator word. -/

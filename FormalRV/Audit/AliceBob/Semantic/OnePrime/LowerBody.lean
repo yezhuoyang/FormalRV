@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.Gidney2025.ResourceProof (onePrimeBody)
 
 /-- the swap call of `abOnePrime`: `accYSwapG(1, dlogBase+3*cl+1, 3, dlogBase+3*(D+1)+1, 3)` -/

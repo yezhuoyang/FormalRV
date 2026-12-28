@@ -21,18 +21,20 @@ set_option autoImplicit false
 `gMultiplicationRwLoaded` is two runway passes, and its `resource` line is the pass's line
 doubled. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
-  measLaChainN maStride mrwBody meBody)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
+  measLaChainN)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (maStride mrwBody meBody)
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsMul from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gMultiplicationRwLoaded"
@@ -256,6 +258,6 @@ theorem gMultiplicationRwLoaded_rw_R_count_parsed_holds (dim we wm Wv b g p mv n
   exact Meaning.SpecCost.intro h
     (gMultiplicationRwLoaded_rw_R_count_parsed dim we wm Wv b g p mv nwm tsz tT tB hb hg hgp hnw)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.gMultiplicationRwLoaded_rw_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.gMultiplicationRwLoaded_rw_R_count_parsed_holds

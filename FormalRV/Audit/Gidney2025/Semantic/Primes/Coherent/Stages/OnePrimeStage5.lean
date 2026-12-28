@@ -17,8 +17,8 @@ set_option maxHeartbeats 8000000
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareUnloop3Coherent (tpIn tpOut tpInIn tpOutIn tpInIn_ite tpOutIn_ite slotA topW RWn

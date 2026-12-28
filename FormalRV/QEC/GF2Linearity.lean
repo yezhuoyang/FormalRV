@@ -10,7 +10,7 @@ lemma. Parametric nullspace and logical-operator correctness arguments reduce to
 `GF2Witness` builds on it.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## §1. One-step unfolding of `vec_xor` -/
 
@@ -67,4 +67,4 @@ theorem dotBit_vec_xor (a c b : BoolVec) (hac : a.length = c.length) (hab : a.le
   unfold dotBit
   rw [count_xor_parity a c b hac hab, parity_add]
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

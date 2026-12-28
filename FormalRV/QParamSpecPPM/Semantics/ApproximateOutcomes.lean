@@ -13,8 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateOutcomes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ApproximateSpec
 
 /-- Reuse the existing error-expression interpreter; its ket field is never inspected. -/

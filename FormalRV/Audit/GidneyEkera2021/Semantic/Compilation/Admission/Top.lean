@@ -8,7 +8,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Top.TopRwReq
 
 `libK`: every gadget of `GE2021.prog` meets its contract.  `main_admitted`: the program body is
 admitted against the contracts at every parameter point whose layout meets the row's `requires`
-(`GERunway.RwTopReq`, decoded from the source by the audit's own decoder), with the quantum width
+(`Runway.RwTopReq`, decoded from the source by the audit's own decoder), with the quantum width
 `ctrl + 1` and a data width covering the record register.
 -/
 
@@ -16,9 +16,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Audit.SharedGadgets FormalRV.Audit.SharedGadgets.Compilation.Admission
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
-open FormalRV.Audit.GidneyEkera2021.Compilation
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
@@ -79,7 +79,7 @@ theorem ring4 (a b c : Nat) : a * (2 * (b * c)) = 2 * a * b * c := by ring
 the row's layout. -/
 theorem main_admitted (v : String → Nat) (T tb : Nat → Nat) (env : VarEnv)
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env ae = v name)
-    (Rq : GERunway.RwTopReq v T tb)
+    (Rq : FormalRV.Audit.SharedGadgets.Runway.RwTopReq v T tb)
     (hQ : Q = v "ctrl" + 1) (hD : v "ctrl" + 1 + v "recSlots" ≤ D) :
     ∀ R, dict geSourceProgram = some R →
       AdmitL (CallK geSourceGadgets ae (K Q D) (v "wExp" + v "wMul" + 9)) (SynthOK D ae) D ae
@@ -101,7 +101,7 @@ theorem main_admitted (v : String → Nat) (T tb : Nat → Nat) (env : VarEnv)
   have hWP := Rq.WP
   have hwE := Rq.wE
   have hwM := Rq.wM
-  simp only [GERunway.rwP, chain_eq] at hpw hwo hoz hrecS hWP
+  simp only [FormalRV.Audit.SharedGadgets.Runway.rwP, chain_eq] at hpw hwo hoz hrecS hWP
   have hg : 0 < v "gSep" := by omega
   have hP1 : 1 ≤ (v "bits" + v "gSep" - 1) / v "gSep" := pieces_pos hb hg
   have hcov : v "bits" ≤ v "gSep" * ((v "bits" + v "gSep" - 1) / v "gSep") := pieces_cover hg

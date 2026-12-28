@@ -27,9 +27,9 @@ symplectic vectors, and a `Realization` for each of its measurements.
 namespace FormalRV.QEC.Semantics.Compile
 
 open Matrix
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.PauliRotation
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 open FormalRV.QEC.Semantics.Instr

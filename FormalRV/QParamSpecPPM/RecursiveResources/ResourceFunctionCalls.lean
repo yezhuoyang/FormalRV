@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
 
 def Functions.apply (f : Functions) (args : List SExpr) : Counts :=
   ⟨.app f.meas args, .app f.frame args, .app f.magicT args,

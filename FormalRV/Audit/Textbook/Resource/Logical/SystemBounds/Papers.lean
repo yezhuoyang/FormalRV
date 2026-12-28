@@ -54,10 +54,9 @@ conjunct of the parsed `requires`. §5 states the sandwich with that dependency 
 The `#guard` results of §7 are computed, not proved.
 -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.CorpusShorRow
+open FormalRV.QParam.GateLang
 
 set_option maxRecDepth 100000
 
@@ -171,7 +170,7 @@ theorem rsaPoint_legal : rsaPoint.legalAt 20487 := by
     rw [Nat.mod_eq_of_lt (by omega)]
     omega
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.rsaPoint_legal
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.rsaPoint_legal
 
 /-- The point's environment, in the artifact's own variable order. -/
 def rsaEnv : VarEnv := rsaPoint.env
@@ -312,7 +311,7 @@ theorem evalB_substND (comb : Cost → Cost → Cost) (old new : CostExpr)
           simp only [substND, ite_eq_right h]
         rw [hs]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalB_substND
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.evalB_substND
 
 /-- **The substitution is sound for `evalFloorR`** — same statement, the refined-floor evaluator.
     (`evalFloorR` differs from `evalB` only in the `iteE` arm, which this proof does not touch.) -/
@@ -390,7 +389,7 @@ theorem evalFloorR_substND (old new : CostExpr)
           simp only [substND, ite_eq_right h]
         rw [hs]
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.evalFloorR_substND
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.evalFloorR_substND
 
 /-! ## §3.  The rows node and its closed form are equal at every environment
 
@@ -472,7 +471,7 @@ theorem rowsNode_evalB (comb : Cost → Cost → Cost) (env : VarEnv) (aenv : Ar
   rw [hL, hR, foldCostPointwise _ _ _ _ hpt, foldAddSplit]
   exact ladderTotal _
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.rowsNode_evalB
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.rowsNode_evalB
 
 /-- **The rows node in closed form, `evalFloorR`, every environment.** -/
 theorem rowsNode_evalFloorR (env : VarEnv) (aenv : ArrEnv) :
@@ -497,7 +496,7 @@ theorem rowsNode_evalFloorR (env : VarEnv) (aenv : ArrEnv) :
   rw [hL, hR, foldCostPointwise _ _ _ _ hpt, foldAddSplit]
   exact ladderTotal _
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.rowsNode_evalFloorR
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.rowsNode_evalFloorR
 
 /-! ## §4.  The spliced handles, and the control that the splice fires -/
 
@@ -515,41 +514,41 @@ fold of 8.4 × 10⁶ steps. -/
 theorem ladder_node_occurs_once :
     countND rowsNode shCE = 1 ∧ countND rowsNode shCEfree = 1 := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.ladder_node_occurs_once
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.ladder_node_occurs_once
 
 /-- and the substitution is not the identity on the expression. -/
 theorem splice_changes_the_expression :
     shCEspliced ≠ shCE ∧ shCEfreeSpliced ≠ shCEfree := by decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.splice_changes_the_expression
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.splice_changes_the_expression
 
 /-- the spliced expression has the same ceiling as the parse's own, at every environment. -/
 theorem shCE_ceil_eq (env : VarEnv) (aenv : ArrEnv) :
     shCE.evalCeil env aenv = shCEspliced.evalCeil env aenv :=
   evalB_substND Cost.max rowsNode rowsClosed (rowsNode_evalB Cost.max) shCE env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_ceil_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_ceil_eq
 
 /-- the same for the refined floor. -/
 theorem shCE_floorR_eq (env : VarEnv) (aenv : ArrEnv) :
     shCE.evalFloorR env aenv = shCEspliced.evalFloorR env aenv :=
   evalFloorR_substND rowsNode rowsClosed rowsNode_evalFloorR shCE env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_floorR_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_floorR_eq
 
 /-- control-free ceiling. -/
 theorem shCEfree_ceil_eq (env : VarEnv) (aenv : ArrEnv) :
     shCEfree.evalCeil env aenv = shCEfreeSpliced.evalCeil env aenv :=
   evalB_substND Cost.max rowsNode rowsClosed (rowsNode_evalB Cost.max) shCEfree env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_ceil_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_ceil_eq
 
 /-- control-free refined floor. -/
 theorem shCEfree_floorR_eq (env : VarEnv) (aenv : ArrEnv) :
     shCEfree.evalFloorR env aenv = shCEfreeSpliced.evalFloorR env aenv :=
   evalFloorR_substND rowsNode rowsClosed rowsNode_evalFloorR shCEfree env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_floorR_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_floorR_eq
 
 /-! ## §5. The values at the papers' point
 
@@ -564,7 +563,7 @@ theorem shCE_ceil_rsa :
         rot := 9905287450626, meas := 4096 } := by
   rw [shCE_ceil_eq]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_ceil_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_ceil_rsa
 
 /-- **The refined floor at RSA-2048.**  91.4 % of the ceiling on `t`. -/
 theorem shCE_floorR_rsa :
@@ -573,7 +572,7 @@ theorem shCE_floorR_rsa :
         rot := 9905287450626, meas := 4096 } := by
   rw [shCE_floorR_eq]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_floorR_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_floorR_rsa
 
 /-- **The control-eliminated ceiling at RSA-2048.**  This is the handle every magic-state
     demand reads: its `rot` is `1.6765 × 10⁷` — the IQFT ladder alone — against the
@@ -584,7 +583,7 @@ theorem shCEfree_ceil_rsa :
         rot := 16764930, meas := 4096 } := by
   rw [shCEfree_ceil_eq]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_ceil_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_ceil_rsa
 
 /-- **The control-eliminated refined floor at RSA-2048.** -/
 theorem shCEfree_floorR_rsa :
@@ -593,7 +592,7 @@ theorem shCEfree_floorR_rsa :
         rot := 16764930, meas := 4096 } := by
   rw [shCEfree_floorR_eq]; decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_floorR_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCEfree_floorR_rsa
 
 /-! ### §5b.  What makes the two numbers a bracket on the parse's exact cost
 
@@ -629,7 +628,7 @@ theorem shCE_sandwich_rsa :
     rw [← shCE_ceil_rsa]
     exact hhi
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_sandwich_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_sandwich_rsa
 
 /-- the bracket is non-degenerate at RSA: the floor is strictly below the ceiling on every
     column that is not identically the same lowering (`rot` and `meas` coincide by construction —
@@ -641,7 +640,7 @@ theorem floorR_lt_ceil_rsa :
   rw [shCE_floorR_rsa, shCE_ceil_rsa]
   exact ⟨by norm_num, by norm_num, by norm_num⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_lt_ceil_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_lt_ceil_rsa
 
 /-! ## §6. The ratio to GE2021 and the width of the bracket -/
 
@@ -658,7 +657,7 @@ theorem vanilla_toff_vs_ge2021 :
   rw [shCE_ceil_rsa]
   exact ⟨by norm_num [ge2021ToffoliReported], by norm_num [ge2021ToffoliReported]⟩
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.vanilla_toff_vs_ge2021
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.vanilla_toff_vs_ge2021
 
 /-- The refined floor is within 10 % of the ceiling on the `t`
     column: `(ceil.t − floorR.t)·100 ≤ 10·ceil.t` (the gap is 8.57 %). The unconditional
@@ -669,7 +668,7 @@ theorem ceil_floor_gap_rsa :
   rw [shCE_ceil_rsa, shCE_floorR_rsa]
   norm_num
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.ceil_floor_gap_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.ceil_floor_gap_rsa
 
 /-- The 10 % bound is false for the control-eliminated pair, whose gap is 13.04 %.
 `ceil_floor_gap_rsa_control_free` states 14 % for it. -/
@@ -679,7 +678,7 @@ theorem ten_percent_gate_refuted_on_the_control_free_pair :
   rw [shCEfree_ceil_rsa, shCEfree_floorR_rsa]
   norm_num
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.ten_percent_gate_refuted_on_the_control_free_pair
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.ten_percent_gate_refuted_on_the_control_free_pair
 
 /-- the gap of the control-free bracket is at most 14 %. -/
 theorem ceil_floor_gap_rsa_control_free :
@@ -688,7 +687,7 @@ theorem ceil_floor_gap_rsa_control_free :
   rw [shCEfree_ceil_rsa, shCEfree_floorR_rsa]
   norm_num
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.ceil_floor_gap_rsa_control_free
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.ceil_floor_gap_rsa_control_free
 
 /-! ## §6b. The ceiling does not read `N`, `a`, `ainv`
 
@@ -702,7 +701,7 @@ theorem shCE_ceil_independent_of_N_a_ainv_rsa :
   rw [shCE_ceil_rsa, shCE_ceil_eq]
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_ceil_independent_of_N_a_ainv_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_ceil_independent_of_N_a_ainv_rsa
 
 /-- **The refined floor at the RSA point does not change either** when `N`, `a`, `ainv` are set to
 `0`. `N`, `a`, `ainv` occur in `shCE` only inside predicates, and `evalFloorR` evaluates none: at an
@@ -715,14 +714,14 @@ theorem shCE_floorR_independent_of_N_a_ainv_rsa :
   rw [shCE_floorR_rsa, shCE_floorR_eq]
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_floorR_independent_of_N_a_ainv_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_floorR_independent_of_N_a_ainv_rsa
 
 /-- the unconditional floor of the parse, spliced — same `evalB` substitution at `Cost.min`. -/
 theorem shCE_floor_eq (env : VarEnv) (aenv : ArrEnv) :
     shCE.evalFloor env aenv = shCEspliced.evalFloor env aenv :=
   evalB_substND Cost.min rowsNode rowsClosed (rowsNode_evalB Cost.min) shCE env aenv
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_floor_eq
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.shCE_floor_eq
 
 /-- **The refined floor is far above the unconditional one at the RSA point.** The unconditional
     `evalFloor` (every `iteE` narrowed to the per-field minimum, so every data-dependent `popc` arm
@@ -733,7 +732,7 @@ theorem floorR_beats_unconditional_floor_rsa :
   rw [shCE_floor_eq, shCE_floorR_rsa]
   decide
 
-#verify_clean FormalRV.Audit.Vanilla.SystemBounds.floorR_beats_unconditional_floor_rsa
+#verify_clean FormalRV.Audit.Textbook.SystemBounds.floorR_beats_unconditional_floor_rsa
 
 /-! ## §7.  Computed, not verified
 
@@ -745,4 +744,4 @@ The `#guard`s below are evaluated at build time; they are not kernel theorems. -
 -- the Toffoli ratio against GE2021
 #guard (shCE.evalCeil rsaEnv []).toff / ge2021ToffoliReported == 891
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

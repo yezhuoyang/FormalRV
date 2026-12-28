@@ -25,10 +25,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Select
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument
-open FormalRV.Symbolic (NExpr)
+open FormalRV.Core.Symbolic (NExpr)
 open FormalRV.Compile.Passes.Desugar
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 
@@ -93,7 +93,7 @@ namespace FormalRV.Compile.Passes.LayoutM
 
 open FormalRV.Compile.Passes.QecSemantics (FanOK FCallOK fanOK_conv fcallOK_respects)
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.QEC.Parametric (IdxExpr)

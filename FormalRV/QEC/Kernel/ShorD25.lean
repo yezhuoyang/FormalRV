@@ -43,6 +43,7 @@ statement sequence computes a period is not addressed here.
 
 namespace FormalRV.QEC.Kernel.ShorD25
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
@@ -51,7 +52,7 @@ open FormalRV.QEC.Kernel.Resource
 
 set_option maxRecDepth 8000
 
-/-! ## §1. The parametric Vanilla Shor program. -/
+/-! ## §1. The parametric textbook Shor program. -/
 
 /-- One Toffoli of the ripple-carry adder: a `|CCZ⟩` consumed by three seams. -/
 def toffoli : QecProgS :=
@@ -76,7 +77,7 @@ def rotation : QecProgS :=
 def iqft : QecProgS :=
   .forRange "i" (.lit 0) (.var "R") (.forRange "k" (.lit 0) (.var "i") rotation)
 
-/-- **Vanilla Shor**, parametric in `R`, `A`, `T`. -/
+/-- **Textbook Shor**, parametric in `R`, `A`, `T`. -/
 def vanillaShor : QecProgS := .seq modExp iqft
 
 /-- The environment: the three structural bounds. -/

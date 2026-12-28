@@ -10,9 +10,9 @@ audit's `CtrlDescend` and the compiled example read them.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.CtrlDescend
+namespace FormalRV.Examples.Shor.CtrlDescend
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.CtrlGadget
 
 /-! ## §1. The slot table.
@@ -41,4 +41,4 @@ control is refused outright (`CtrlGadget` §7), so there is only ever one layer 
 never nested a control in the first place — no `.prog` in the tree does. -/
 def shAnc : GExpr := .add (.add (.var "m") (.mul (.lit 4) bitsE)) (.lit 7)
 
-end FormalRV.Audit.Vanilla.CtrlDescend
+end FormalRV.Examples.Shor.CtrlDescend

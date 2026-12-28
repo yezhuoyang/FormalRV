@@ -22,10 +22,10 @@ The packaged primitive `gidney_adder_correct_full` is in `WellTypedBackbone`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- Unpatched full reverse cascade commutes with update at `c[j]` (`j > n+1`). -/
 theorem unpatched_full_reverse_commute_update_at_c_above

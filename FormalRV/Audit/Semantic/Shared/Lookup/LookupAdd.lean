@@ -18,14 +18,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.LookupAdd
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (MixAct bitWord_congr bitWord_eq_iff)
 open FormalRV.QParamSpec.Basis (XCov XCov_useq XCov_X)
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.MeasAdder (adderCom Layout OffRegs addOut addendOf targetOf adder_mix
   adder_xcov addOut_off mem_recWires regLab_b)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_at phAct_off)
+open FormalRV.QParamSpec.Bridge (recWires)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_at phAct_off)
 
 section LookupAdd
 

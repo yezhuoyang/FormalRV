@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.Descent.Passes.SpecText FormalRV.Descent.Passes.LibRows
+open FormalRV.QParamSpec FormalRV.Descent.Passes.SpecText FormalRV.Descent.Passes.LibRows
 
 def ventName : String := "ventCorrectAt"
 

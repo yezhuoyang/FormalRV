@@ -18,12 +18,12 @@ in this module.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
+namespace FormalRV.Audit.Shared.HoareIQFTFamily
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude sum_collectAmplitude)
 open Matrix
@@ -33,4 +33,4 @@ open Matrix
 /-! ## §3 Every wire below `dim` is named -/
 
 
-end FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
+end FormalRV.Audit.Shared.HoareIQFTFamily

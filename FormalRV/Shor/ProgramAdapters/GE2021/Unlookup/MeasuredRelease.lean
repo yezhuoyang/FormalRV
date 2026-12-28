@@ -37,10 +37,10 @@ the loop indices and does not discharge the phase hypothesis `hP` of `measWordUn
 
 namespace FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom
 open FormalRV.Shor.MeasuredLookupUncompute (measBitUncompute)
 
 set_option autoImplicit false
@@ -55,10 +55,10 @@ idempotence kills the matching cross terms and orthogonality kills the others.
 The program writes `measure q ⨾ cif q body`, two `Com.meas` nodes on the same wire, and
 `measBitUncompute` has a single one. This theorem relates the two. -/
 theorem c_equiv_measure_meas (dim n : Nat) (A B : BaseCom dim) :
-    c_equiv (Com.useq (FormalRV.Framework.BaseCom.measure n) (Com.meas n A B))
+    c_equiv (Com.useq (FormalRV.Core.BaseCom.measure n) (Com.meas n A B))
     (Com.meas n A B) := by
   funext ρ
-  show c_eval (Com.meas n A B) (c_eval (FormalRV.Framework.BaseCom.measure n : BaseCom dim) ρ) =
+  show c_eval (Com.meas n A B) (c_eval (FormalRV.Core.BaseCom.measure n : BaseCom dim) ρ) =
     c_eval (Com.meas n A B) ρ
   rw [c_eval_measure]
   show c_eval A (proj n dim true
@@ -109,9 +109,9 @@ theorem c_equiv_measure_meas (dim n : Nat) (A B : BaseCom dim) :
 /-- The two sides of `c_equiv_measure_meas` are different terms, so the identification is semantic
 and cannot be `rfl`. -/
 theorem measure_meas_is_not_syntactically_meas (dim n : Nat) (A B : BaseCom dim) :
-    Com.useq (FormalRV.Framework.BaseCom.measure n) (Com.meas n A B) ≠ Com.meas n A B := by
+    Com.useq (FormalRV.Core.BaseCom.measure n) (Com.meas n A B) ≠ Com.meas n A B := by
   intro h
-  exact absurd h (by simp [FormalRV.Framework.BaseCom.measure])
+  exact absurd h (by simp [FormalRV.Core.BaseCom.measure])
 
 /-! ## §2. The program's measured-uncompute step -/
 

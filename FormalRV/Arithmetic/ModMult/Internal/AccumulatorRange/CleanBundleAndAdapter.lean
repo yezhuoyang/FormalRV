@@ -23,8 +23,8 @@ headline `modmult_correct` (`ModMultCorrectness`) turns it into
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Task 6: Clean workspace bundle for in-place wrapper. -/
 
 /-- **In-place modular multiplier candidate, target decoded.** -/
@@ -290,7 +290,7 @@ theorem encode_to_mult_adapter_correct
             h_j'_lt h_disjoint (le_refl _)]
       simp only [Nat.zero_add]
       rw [encodeDataZeroAnc_data hx h_j'_lt]
-      unfold FormalRV.Framework.nat_to_funbool
+      unfold FormalRV.Core.nat_to_funbool
       rw [Nat.testBit_eq_decide_div_mod_eq]
       have h_exp_eq : bits - 1 - (bits - 1 - (q - offB)) = q - offB := by omega
       rw [h_exp_eq]

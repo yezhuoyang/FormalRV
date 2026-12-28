@@ -24,9 +24,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundFamily
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3TableAgreement (fuel)
@@ -201,9 +201,9 @@ end FormalRV.Audit.Gidney2025.HoareLoop3RoundGeometry
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterFamily
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3TableAgreement (fuel)
@@ -358,7 +358,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3OuterFamily
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterGeometry
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLoop3Layout (Layout values stepBase stepSize roundSize localEnd slot)
 open HoareLoop3OuterFamily (records scratch)
 open HoareLoop3RoundGeometry (roundRecords helperRecords)
@@ -503,7 +503,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3OuterGeometry
 namespace FormalRV.Audit.Gidney2025.HoareLoop3InnerPhaseProduct
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open HoareLoop3A2InnerInvariant (accumulator)
 open HoareDlogTables (Tables)
 
@@ -557,7 +557,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3InnerPhaseProduct
 namespace FormalRV.Audit.Gidney2025.HoareLoop3OuterPhaseProduct
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open HoareLoop3A2OuterInvariant (residue)
 open HoareDlogTables (Tables)
 open HoareLoop3InnerPhaseProduct (digit digit_prefix top_digit)

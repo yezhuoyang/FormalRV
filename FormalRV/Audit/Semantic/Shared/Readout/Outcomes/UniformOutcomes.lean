@@ -35,11 +35,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.UniformOutcomes
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (pureOf)
-open FormalRV.QParamSpec.QParamSpec.Bridge (recWires_succ recWires_length)
+open FormalRV.QParamSpec.Bridge (recWires_succ recWires_length)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
 open Matrix
 
@@ -74,8 +74,8 @@ theorem proj_bandMix (dim : Nat) (cb w : Nat) (hw : w < dim) (b : Bool) :
   | zero =>
       intro g _
       show BaseUCom.proj w dim b
-          * (FormalRV.Framework.f_to_vec dim g
-              * (FormalRV.Framework.f_to_vec dim g)ᴴ) = _
+          * (FormalRV.Core.f_to_vec dim g
+              * (FormalRV.Core.f_to_vec dim g)ᴴ) = _
       rw [← bandProj_singleton dim w b, ← Matrix.mul_assoc,
         FormalRV.QParamSpec.BasisBandProj.bandProj_mul_f_to_vec dim [w] (fun _ => b) g
           (fun x hx => by simp only [List.mem_singleton] at hx; exact hx ▸ hw)]
@@ -111,7 +111,7 @@ branches (§2), and the survivor is the IH at width `m`. -/
 theorem bandMix_reads_uniformly (dim cb : Nat) :
     ∀ (m v : Nat) (g : BasisFn), (∀ i : Nat, i < m → cb + i < dim) →
       (∀ i : Nat, i < m → g (cb + i) = false) →
-      bandReadsProb dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m) v
+      bandReadsProb dim (FormalRV.QParamSpec.Bridge.recWires cb m) v
           (bandMix dim cb m g)
         = ((1 : ℂ) / 2) ^ m := by
   intro m
@@ -135,9 +135,9 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
         rw [ite_eq_right (by omega)]
         exact hc i (by omega)
       -- the band's top wire, and its projector
-      have hproj : bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb (m + 1))
+      have hproj : bandProj dim (FormalRV.QParamSpec.Bridge.recWires cb (m + 1))
             (fun j => Nat.testBit v j)
-          = bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m)
+          = bandProj dim (FormalRV.QParamSpec.Bridge.recWires cb m)
               (fun j => Nat.testBit v j) * BaseUCom.proj (cb + m) dim (Nat.testBit v m) := by
         rw [recWires_succ, bandProj_append_one, recWires_length]
       show Matrix.trace (bandProj dim _ (fun j => Nat.testBit v j)
@@ -155,7 +155,7 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
           rw [ite_eq_left rfl, ite_eq_right (by simp), Matrix.mul_zero, add_zero, Matrix.trace_smul]
           have := ih v g (fun i hi => hd i (by omega)) (fun i hi => hc i (by omega))
           show ((1 : ℂ) / 2) • Matrix.trace (bandProj dim _ _ * bandMix dim cb m g) = _
-          rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m)
+          rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.Bridge.recWires cb m)
               (fun j => Nat.testBit v j) * bandMix dim cb m g) = ((1 : ℂ) / 2) ^ m from this,
               smul_eq_mul]
           ring
@@ -165,7 +165,7 @@ theorem bandMix_reads_uniformly (dim cb : Nat) :
             (fun i hi => hd i (by omega)) hupd
           show ((1 : ℂ) / 2)
             • Matrix.trace (bandProj dim _ _ * bandMix dim cb m (update g (cb + m) true)) = _
-          rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb m)
+          rw [show Matrix.trace (bandProj dim (FormalRV.QParamSpec.Bridge.recWires cb m)
               (fun j => Nat.testBit v j) * bandMix dim cb m (update g (cb + m) true))
               = ((1 : ℂ) / 2) ^ m from this, smul_eq_mul]
           ring

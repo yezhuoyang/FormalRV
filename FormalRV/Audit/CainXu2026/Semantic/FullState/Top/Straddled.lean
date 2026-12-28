@@ -25,17 +25,18 @@ with the per-bit inverse QFT over the `nE` wires and the exponent measurement of
 
 namespace FormalRV.Audit.CainXu2026.CxTop
 
+open FormalRV.Audit.Shared
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.QParamSpec.QParamSpec (writeBits)
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec (writeBits)
+open FormalRV.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Audit.GidneyEkera2021
-open CxIQFT (iqftState)
-open GEWordContract
-open GEFullStatePilot
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.SharedGadgets.FullState
 open Matrix
 
 /-- each mod-exp output word is the generic loop's family at exponent width `nE`: the exponent
@@ -49,7 +50,7 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
     word dim (setRegN (meQN T bits pb wb az nZ ctrl xw nM wE wM nW tSize
         (topU4 bits N pb wb xw nE ctrl e j j')) cb MR 0) =
       f_to_vec dim (FormalRV.Audit.CainXu2026.HoareStraddledModExp.actualFamilyF bits cm N wE wM nW
-      tSize pb wb xw nE nM T (FormalRV.Framework.update (fun _ ↦ false) ctrl true)
+      tSize pb wb xw nE nM T (FormalRV.Core.update (fun _ ↦ false) ctrl true)
         ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩)) := by
   set B := nM * wE with hBd
   set U := topU4 bits N pb wb xw nE ctrl e j j' with hU
@@ -77,10 +78,10 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
   set S := meSN T bits pb wb xw nM wE wM nW tSize nM U with hS
   have hSv : S = HoareLoadedStateValue.stateN bits wE wM (1 + j * N) (j' * N) e nW tSize T nM := by
     rw [hS, meSN, gP, gW, gE]
-  set bg : Nat → Bool := FormalRV.Framework.update (fun _ ↦ false) ctrl true with hbg
+  set bg : Nat → Bool := FormalRV.Core.update (fun _ ↦ false) ctrl true with hbg
   have hbg1 : ∀ q, bg q = decide (q = ctrl) := fun q ↦ by
     by_cases h : q = ctrl
-    · subst h; simp [hbg, FormalRV.Framework.update_eq]
+    · subst h; simp [hbg, FormalRV.Core.update_eq]
     · simp [hbg, h]
   set f0 := HoareLoadedNormalization.twoCosetBasis bits cm N pb wb xw nE bg (fun _ ↦ 1)
     (fun _ ↦ 0) ((⟨e, he⟩, ⟨j, hj⟩), ⟨j', hj'⟩) with hf0
@@ -172,7 +173,7 @@ theorem top_word_actualS {dim bits cm N wE wM nM nW tSize pb wb az nZ xw ctrl cb
 forgotten -/
 noncomputable def topV6S (dim : Nat) (T : Nat → Nat)
     (bits cm N pb wb az nZ ctrl xw nM wE wM nW tSize MR nA nE : Nat) : Vec dim :=
-  ∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
+  ∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm nE, topB4 cm nE • BandSup dim xw nE (iqftK 1 nA nE)
     (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR
       (topU4 bits N pb wb xw nE ctrl x.2 x.1.1 x.1.2))
 
@@ -247,7 +248,7 @@ theorem top_chainS
     rw [hU, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
       ite_eq_right (by omega)])
   -- statement 5
-  have hmp : ∀ x ∈ GERunway.ixSet cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
+  have hmp : ∀ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm nE, u4 x < 2 ^ dim ∧ inp5 (u4 x) = u4 x :=
     fun x _ ↦ ⟨lt4 x, hfix5 x.2 x.1.1 x.1.2⟩
   have hout5' : ∀ x, out5 (u4 x) =
       topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x) :=
@@ -258,7 +259,7 @@ theorem top_chainS
     have := hR5 w hw
     unfold topOut5
     rw [testBit_setRegN_in (by omega) (by omega), Nat.zero_testBit]
-  have s5 := m5.on_sum hR5lt (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
+  have s5 := m5.on_sum hR5lt (FormalRV.Audit.Shared.Runway.ixSet cm nE) (fun _ ↦ topB4 cm nE) u4 hmp
     (fun x _ w hw ↦ by rw [hout5']; exact hout0 _ w hw)
   beta_reduce at s5
   simp only [hout5'] at s5
@@ -267,9 +268,9 @@ theorem top_chainS
   have hρ5 : ρ5.PosSemidef := c_eval_psd_preserving _ _
     (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _ (c_eval_psd_preserving _ _
       (c_eval_psd_preserving _ _ (Matrix.posSemidef_self_mul_conjTranspose _)))))
-  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
+  have f5 : forgetRest dim R5 ρ5 = (∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm nE, topB4 cm nE •
       word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))) *
-      (∑ x ∈ GERunway.ixSet cm nE, topB4 cm nE •
+      (∑ x ∈ FormalRV.Audit.Shared.Runway.ixSet cm nE, topB4 cm nE •
         word dim (topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x)))ᴴ := by
     rw [hρ5d, s4]
     exact s5
@@ -281,7 +282,7 @@ theorem top_chainS
     exact i6
   have c6 := forget_comm_bandSup (iqftK 1 nA nE) i6' R5 hR5lt
     (fun w hw ↦ Or.inr (by have := hR5 w hw; omega)) ρ5
-  have s6 := i6'.on_sum (GERunway.ixSet cm nE) (fun _ ↦ topB4 cm nE)
+  have s6 := i6'.on_sum (FormalRV.Audit.Shared.Runway.ixSet cm nE) (fun _ ↦ topB4 cm nE)
     (fun x ↦ topOut5 T bits pb wb az nZ ctrl xw nM wE wM nW tSize MR (u4 x))
     (fun x _ ↦ ⟨topOut5_lt T (dim := dim) (by omega) (by omega) (by omega) (by omega) (lt4 x),
       rfl⟩)

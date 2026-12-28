@@ -16,12 +16,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisForget
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMeasChain (bandMix MxLC)
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-! ## §1 `forgetRest` is linear — it is a `c_eval`, and `c_eval` is -/
@@ -96,7 +95,7 @@ theorem forgetRest_bandMix_needs_the_band :
     FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.pureOf, pureOf,
     Matrix.mul_apply, Finset.univ_unique, Matrix.conjTranspose_apply,
     Finset.sum_singleton] at h00
-  norm_num [f_to_vec, FormalRV.Framework.basis_vector, funbool_to_nat, update] at h00
+  norm_num [f_to_vec, FormalRV.Core.basis_vector, funbool_to_nat, update] at h00
 
 /-- Once the slot is forgotten, the same mixture and its core are equal. -/
 theorem forgetRest_bandMix_collapses :

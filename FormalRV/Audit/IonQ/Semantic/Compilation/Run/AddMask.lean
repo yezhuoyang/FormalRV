@@ -19,12 +19,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open FormalRV.Framework FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam.GateLang
 open FormalRV.Descent.Passes.GroundExec
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.Shared.MeasAdder
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 
 variable (ae : ArrEnv) (dim : Nat) (tape : Nat → Bool)
 
@@ -131,8 +131,8 @@ theorem addMask_run (d : Nat) (env : VarEnv) (W : Nat → Nat) (args : List GExp
     intro k
     unfold maskVal
     by_cases h0 : neg = 0
-    · simp [GPred.eval, nexpr_eval, h0, FormalRV.Symbolic.NExpr.eval_idx]
-    · simp [GPred.eval, nexpr_eval, h0, FormalRV.Symbolic.NExpr.eval_idx]
+    · simp [GPred.eval, nexpr_eval, h0, FormalRV.Core.Symbolic.NExpr.eval_idx]
+    · simp [GPred.eval, nexpr_eval, h0, FormalRV.Core.Symbolic.NExpr.eval_idx]
   rw [exec_seq]
   refine WRun.Is.after_word (maskLoop_word ae dim tape (d + 7) _ "k" _ _ _ _ _ _
     (n := nb) (M := 2 * nb + 9 + 2 * gM) (K := maskVal ae neg wi) (by simp [nexpr_eval, hnb])

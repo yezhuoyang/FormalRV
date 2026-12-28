@@ -21,8 +21,8 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphAssertions
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.QParamSpec.BasisTransport

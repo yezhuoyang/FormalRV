@@ -22,18 +22,18 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.ZeroTableOutcome
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisMeasBasis
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParamSpec.BasisBandProj
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq)

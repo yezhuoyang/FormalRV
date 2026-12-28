@@ -21,15 +21,16 @@ set_option autoImplicit false
 The `hadamards` row turns the clear register into `Σ x<2^cm |x⟩/√2^cm`; the `mulFromLowConst`
 and `addConstInto` rows act on each branch (`PairAction.seqSum`), giving `k + x*N`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### Words -/
 
@@ -170,4 +171,4 @@ theorem coset_action {dim bits cm N Ninv k reg acc add : Nat}
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
   rw [hclear, coset_out hra hsep hcm z x (Finset.mem_range.mp hx)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

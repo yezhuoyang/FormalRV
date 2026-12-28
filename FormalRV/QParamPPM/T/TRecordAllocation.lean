@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TInjectionPin
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpecPPM.ContextualAllocation
 
 theorem advance_eval (n : Nat) (base : GExpr) (env : VarEnv) (aenv : ArrEnv) :

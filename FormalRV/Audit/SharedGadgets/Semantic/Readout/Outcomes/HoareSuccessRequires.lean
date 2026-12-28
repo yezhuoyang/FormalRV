@@ -17,9 +17,9 @@ read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
+namespace FormalRV.Audit.SharedGadgets.HoareSuccessRequires
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 
 def factorName (high : Bool) : String := if high then "ehFactorHigh" else "ehFactorLow"
 
@@ -68,4 +68,4 @@ theorem period_guard_of_clause (de : DefEnv) (fuel : Nat) (c : Ctx)
   · exact Or.inr (ne_of_holds _ _ _ _ _ _ _
       (valN_mod _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ g t gv tv) nv hN) (evalF_lit_any _ _ _ _) h)
 
-end FormalRV.Audit.GidneyEkera2021.HoareSuccessRequires
+end FormalRV.Audit.SharedGadgets.HoareSuccessRequires

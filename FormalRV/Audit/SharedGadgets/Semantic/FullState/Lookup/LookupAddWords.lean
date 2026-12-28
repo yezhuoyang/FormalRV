@@ -23,12 +23,12 @@ segments of `L + 1` bits at `ob`. The lookup writes entry bit `i` to segment `i 
 `i % gSep`; the runway add adds each segment's low `L` bits into its piece; the unlookup clears the
 entry again. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 section LAWords
 
@@ -181,4 +181,4 @@ theorem la_pos_ne_carry {ob L g i k : Nat} (hg : 0 < g) (hgL : g ≤ L) :
 
 end LAWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -12,8 +12,8 @@ It contains definitions only.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- Input state for the modular multiplier: Cuccaro accumulator state at
 `q_start = 2` plus the multiplier bits `m.testBit j` in the control register. -/

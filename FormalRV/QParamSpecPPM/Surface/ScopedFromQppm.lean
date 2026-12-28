@@ -14,7 +14,7 @@ namespace FormalRV.QParamSpecPPM
 
 open Lean Lean.Elab Lean.Elab.Command
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 syntax (name := qppmScopedDef) "qppm_scoped_def " ident " from " str " at_depth " num : command
 

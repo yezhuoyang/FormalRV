@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax (next next_eval axis_data axis_joint axis_anc)
@@ -53,7 +53,7 @@ theorem inst_ccx (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
         (litE env ae a) (litE env ae b) (litE env ae t)) := by
   simp [ccxTelAt, cnotQuartersAt, czQuartersAt, quarterAt, mAt, QParamPPMAST.seqAll, inst, litE,
     litF, litC, ccxList, cnotList, czList, litFrom, NamedQuarterAllocation.instructions,
-    FormalRV.Symbolic.NExpr.eval, Nat.add_assoc]
+    FormalRV.Core.Symbolic.NExpr.eval, Nat.add_assoc]
 
 /-- **The scoper on the ground S-CCX template**: its twelve sites become the next twelve
 fresh ones; nothing else changes. -/

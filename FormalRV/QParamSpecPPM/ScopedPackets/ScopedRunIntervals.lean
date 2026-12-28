@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedRunIntervals
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.PrimitiveRunAllocation (Item)
 open FormalRV.QParamSpecPPM.ScopedRunAllocation (items preparationCount)

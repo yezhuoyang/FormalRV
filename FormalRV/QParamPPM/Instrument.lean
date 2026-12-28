@@ -24,7 +24,7 @@ an external compiler's output.
 
 namespace FormalRV.QParamPPM.Instrument
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QEC.Semantics.CanonicalSurgery
 open FormalRV.PauliRotation
 

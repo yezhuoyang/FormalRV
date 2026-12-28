@@ -15,10 +15,10 @@ the extra guard over the register width `widthExpr` and zone `zoneExpr`, and
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareIQFTAdmission
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open SemanticProof HoareLayout HoareProof
+open FormalRV.Audit.CainXu2026.SemanticProof HoareLayout HoareProof
 open ResourceProof (zoneStrideN)
 
 theorem stride_value (F : Nat) (c : Ctx) (we wm : Nat)
@@ -36,7 +36,7 @@ theorem stride_value (F : Nat) (c : Ctx) (we wm : Nat)
     evalF_add_nat _ _ _ _ _ we wm (valN_var _ _ _ _ _ hw) (valN_var _ _ _ _ _ hm')
   have lo := ResourceProof.halfLo_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
   have hi := ResourceProof.halfHi_value_at (F + 1) cc _ (we + wm) (hs (F + 1))
-  change SExpr.evalF cxDefs (F + 2) cc GEFullStatePilot.zsBody = _
+  change SExpr.evalF cxDefs (F + 2) cc FormalRV.Audit.SharedGadgets.FullState.zsBody = _
   exact evalF_add_nat _ _ _ _ _ _ _
     (evalF_add_nat _ _ _ _ _ _ _
       (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (hs (F + 2)))

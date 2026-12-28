@@ -15,7 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Audit.Shared
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.QParamSpec.Hoare (MixAct loopAct loopAct_inv XCov_comAsc)
 open FormalRV.QParamSpec.Basis (XCov XCov_useq)
@@ -54,7 +55,7 @@ theorem jcPass_recs (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S rb nR
     have := Pl.last_width
     omega
 
-variable (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+variable (aenv : FormalRV.QParam.GateLang.ArrEnv)
 variable {aB bB nW tS : Nat}
 
 /-- a pass does not see an `X` on a wire between the scratch and its records -/
@@ -95,7 +96,8 @@ theorem jc_mul_mix (m : Nat) (hnW : nW = nF + 1)
 
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.QParamSpec.Hoare (bitWord_eq_iff bitWord_congr)
-open GEWordContract (getRegN getRegN_lt testBit_getRegN setRegN testBit_setRegN)
+open FormalRV.Audit.Shared.WordContract (getRegN testBit_getRegN setRegN testBit_setRegN)
+open FormalRV.Audit.SharedGadgets.WordContract (getRegN_lt)
 open FormalRV.Audit.Shared.MeasAdder (targetOf)
 
 /-- a label's register word is the word's register -/
@@ -103,12 +105,12 @@ theorem bitWord_reg (z b n : Nat) : bitWord (fun i ↦ z.testBit (b + i)) n = ge
   (bitWord_eq_iff _ n _ (getRegN_lt z b n)).mpr (fun j hj ↦ by rw [testBit_getRegN]; simp [hj])
 
 /-- the window sum a pass adds is GE2021's accumulator at one piece -/
-theorem jc_sum_mrAcc (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+theorem jc_sum_mrAcc (T : Nat → Nat) (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (m p x y e : Nat) (hnW : nW = nF + 1) (hx : x < 2 ^ jL) (hy : y < 2 ^ jL) :
     (y + ∑ k ∈ Finset.range (nF + 1), jcEntry aenv (((2 * m + p) * nW + k) * tS)
         (e + 2 ^ E * getRegN x (k * wM) wM) % 2 ^ W) % 2 ^ jL =
-      GERunway.mrAccN T 1 W jL m p nW tS E wM y x e nW := by
-  simp only [GERunway.mrAccN, GERunway.mrEnt, GERunway.vwWordN_one, Nat.mod_eq_of_lt hx,
+      FormalRV.Audit.Shared.Runway.mrAccN T 1 W jL m p nW tS E wM y x e nW := by
+  simp only [Runway.mrAccN, Runway.mrEnt, SharedGadgets.Runway.vwWordN_one, Nat.mod_eq_of_lt hx,
     Nat.mod_eq_of_lt hy, Finset.range_one, Finset.sum_singleton, Nat.zero_mul, Nat.shiftRight_zero,
     pow_zero, Nat.mul_one, hnW]
   congr 2
@@ -117,25 +119,25 @@ theorem jc_sum_mrAcc (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf a
 
 /-- **The two passes on a word**: pass 0 reads `r0` and adds into `r1`, pass 1 reads the new
 `r1` and adds into `r0`; the registers end holding GE2021's accumulators, the rest the input -/
-theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1) (r0 r1 : Nat)
     (Pl0 : JcPassLay dim eB E r0 r1 cB tB W jL wM nF cbP S rb nR)
     (Pl1 : JcPassLay dim eB E r1 r0 cB tB W jL wM nF (cbP + nW * S) S rb nR)
     (htB : tB = cB + (jL - 1)) (z q : Nat) :
     jcPassOut aenv W eB E jL wM nF r1 r0 ((2 * m + 1) * nW) tS
         (jcPassOut aenv W eB E jL wM nF r0 r1 ((2 * m + 0) * nW) tS
-          (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit) q =
+          (WordContract.setRegN (WordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit) q =
       if r0 ≤ q ∧ q < r0 + jL then
-        (GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
-          (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+        (FormalRV.Audit.Shared.Runway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
+          (Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
             (getRegN z eB E) nW) (getRegN z eB E) nW).testBit (q - r0)
       else if r1 ≤ q ∧ q < r1 + jL then
-        (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+        (Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
           (getRegN z eB E) nW).testBit (q - r1)
-      else (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit
+      else (WordContract.setRegN (WordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit
       q := by
   obtain ⟨F, hF⟩ : ∃ F : Nat → Bool,
-      F = (GEWordContract.setRegN (GEWordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit :=
+      F = (WordContract.setRegN (WordContract.setRegN z cB (jL - 1 + W) 0) rb nR 0).testBit :=
     ⟨_, rfl⟩
   rw [← hF]
   have := Pl0.es; have := Pl0.ey; have := Pl0.sy; have := Pl0.sc; have := Pl0.yc; have := Pl0.tr
@@ -156,32 +158,32 @@ theorem jc_two_pass_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.table
     bitWord_congr (fun i ↦ oneLab r1 jL F _ (r0 + i)) (fun i ↦ F (r0 + i)) jL
       (fun j hj ↦ oneLab_off (by omega)), hoff eB E (by omega), hoff r0 jL (by omega),
     QParamSpec.Hoare.bitWord_testBit_mod, hY0]
-  have hA0 : GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+  have hA0 : Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
       (getRegN z eB E) nW < 2 ^ jL := by
-    have h := GERunway.mrAcc_lt T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+    have h := Runway.mrAcc_lt T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
       (getRegN z eB E) nW
     simpa using h
-  have hA1 : GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
-      (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+  have hA1 : FormalRV.Audit.Shared.Runway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
+      (Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW < 2 ^ jL := by
-    have h := GERunway.mrAcc_lt T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
-      (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+    have h := FormalRV.Audit.Shared.Runway.mrAcc_lt T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
+      (Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW
     simpa using h
   have hY1 := jc_sum_mrAcc aenv (nF := nF) (W := W) (jL := jL) (E := E) (wM := wM)
     (tS := tS) T hTT m 1
-    (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+    (FormalRV.Audit.Shared.Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
     (getRegN z eB E) nW) (getRegN z r0 jL) (getRegN z eB E) hnW hA0 (getRegN_lt _ _ _)
-  rw [oneLab_testBit_mod (x' := GERunway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
-      (GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
+  rw [oneLab_testBit_mod (x' := Runway.mrAccN T 1 W jL m 1 nW tS E wM (getRegN z r0 jL)
+      (Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL) (getRegN z r0 jL)
         (getRegN z eB E) nW) (getRegN z eB E) nW) (by rw [hY1, Nat.mod_eq_of_lt hA1]),
-    oneLab_testBit_mod (uB := r1) (x' := GERunway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL)
+    oneLab_testBit_mod (uB := r1) (x' := Runway.mrAccN T 1 W jL m 0 nW tS E wM (getRegN z r1 jL)
       (getRegN z r0 jL) (getRegN z eB E) nW) (by rw [hY0, Nat.mod_eq_of_lt hA0])]
   simp only [oneLab]
 
 /-- **The multiplication on a word**: the registers end holding GE2021's `rmPN`/`rmWN` at one
 piece, the scratch and the band cleared, the rest kept (`Words.jcMulOut`) -/
-theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
     (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF
@@ -202,7 +204,7 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     rw [e0, e1, e2, e3]
     unfold jcMulPre
     rw [jc_two_pass_word aenv T hTT m hnW aB bB Pl0 Pl1 htB z q]
-    unfold jcMulOut GERunway.rmPN GERunway.rmWN
+    unfold jcMulOut FormalRV.Audit.Shared.Runway.rmPN FormalRV.Audit.Shared.Runway.rmWN
     simp only [testBit_setRegN, Nat.zero_testBit, ite_eq_left hm]
     split_ifs <;> first | rfl | omega
   · have e0 : jcSrc aB bB m 0 = bB := by unfold jcSrc; simp [hm]; omega
@@ -215,19 +217,19 @@ theorem jc_mul_word (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
     unfold jcMulPre
     rw [jc_two_pass_word aenv T hTT m hnW bB aB Pl0 Pl1 htB z q]
     have hm' : ¬ m % 2 = 0 := by omega
-    unfold jcMulOut GERunway.rmPN GERunway.rmWN
+    unfold jcMulOut FormalRV.Audit.Shared.Runway.rmPN FormalRV.Audit.Shared.Runway.rmWN
     simp only [testBit_setRegN, Nat.zero_testBit, ite_eq_right hm']
     split_ifs <;> first | rfl | omega
 
 /-- **The multiplication's marginal action**: its two passes, their records forgotten, are
 `Words.jcMulOut` on every word whose scratch and band are cleared -/
-theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r)
+theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r)
     (m : Nat) (hnW : nW = nF + 1)
     (Pl0 : JcPassLay dim eB E (jcSrc aB bB m 0) (jcTgt aB bB m 0) cB tB W jL wM nF cbP S rb nR)
     (Pl1 : JcPassLay dim eB E (jcSrc aB bB m 1) (jcTgt aB bB m 1) cB tB W jL wM nF
     (cbP + nW * S) S rb nR)
     (hab : aB + jL ≤ bB) (htB : tB = cB + (jL - 1)) :
-    GEWordContract.MargAction (Com.useq
+    FormalRV.Audit.Shared.WordContract.MargAction (Com.useq
         (jcPass aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
           (aB := aB) (bB := bB) (nF := nF) (nW := nW) (tS := tS) (S := S) m 0 cbP)
         (jcPass aenv dim (W := W) (tB := tB) (E := E) (eB := eB) (cB := cB) (jL := jL) (wM := wM)
@@ -240,11 +242,11 @@ theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
   refine (jc_mul_mix aenv m hnW Pl0 Pl1).margAction _ _ _ (fun w hw ↦ ?_) (fun z hz ↦ ?_)
     (fun z hz ↦ ?_) (fun z _ ↦ ⟨fun q h1 h2 ↦ ?_, fun q h1 h2 ↦ ?_⟩)
     (fun z _ q _ ↦ jc_mul_word aenv T hTT m hnW Pl0 Pl1 hab htB z q)
-  · rw [recBand, GEWordContract.mem_gapRest (by omega)]
+  · rw [recBand, FormalRV.Audit.Shared.WordContract.mem_gapRest (by omega)]
     rcases List.mem_append.mp hw with h | h
     · have := jcPass_recs Pl0 h; omega
     · have := jcPass_recs Pl1 h; omega
-  · exact GEWordContract.setRegN_lt (GEWordContract.setRegN_lt hz hsc) (by omega)
+  · exact WordContract.setRegN_lt (FormalRV.Audit.Shared.WordContract.setRegN_lt hz hsc) (by omega)
   · unfold jcMulOut
     have := Pl0.sy
     have h1 : jcSrc aB bB m 0 + jL ≤ cB := Pl0.sc
@@ -258,8 +260,8 @@ theorem jc_mul_marg (T : Nat → Nat) (hTT : ∀ r, FormalRV.Symbolic.tableOf ae
         omega
       · have : jcSrc aB bB m 0 = bB := by unfold jcSrc; simp [hm]; omega
         omega
-    exact GEWordContract.setRegN_lt (GEWordContract.setRegN_lt (GEWordContract.setRegN_lt
-      (GEWordContract.setRegN_lt hz hsc) ha) hb) (by omega)
+    exact WordContract.setRegN_lt (WordContract.setRegN_lt (WordContract.setRegN_lt
+      (FormalRV.Audit.Shared.WordContract.setRegN_lt hz hsc) ha) hb) (by omega)
   · unfold jcMulPre
     simp only [testBit_setRegN, Nat.zero_testBit]
     split_ifs <;> first | rfl | omega
@@ -311,9 +313,9 @@ environment carrying the point's values, window `k`'s parsed call lowers, at fue
 window's Hadamards and the two passes, whose records forgotten are GE2021's runway multiplication
 at one piece (`Words.jcMulOut`) on every admitted word.  The table the program reads is `T`. -/
 theorem jc_mult_contract {v : String → Nat} {T : Nat → Nat} (R : JcReq v T)
-    (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
-    (hTT : ∀ r, FormalRV.Symbolic.tableOf aenv "T" r = T r) (f : Nat)
-    (env venv : FormalRV.Shor.Program.GateLang.VarEnv) (henv : EnvAt env aenv v) (k : Nat)
+    (aenv : FormalRV.QParam.GateLang.ArrEnv)
+    (hTT : ∀ r, FormalRV.Core.Symbolic.tableOf aenv "T" r = T r) (f : Nat)
+    (env venv : FormalRV.QParam.GateLang.VarEnv) (henv : EnvAt env aenv v) (k : Nat)
     (hk : k < v "numMults") :
     ∃ M : BaseCom (v "dim"),
       (FormalRV.QParam.elabAt FormalRV.Audit.Jacinto2026.Semantic.jcGadgets aenv (f + 184) env
@@ -321,7 +323,7 @@ theorem jc_mult_contract {v : String → Nat} {T : Nat → Nat} (R : JcReq v T)
             (jcC0 v + k * v "windowRecords"))).toBaseCom aenv (v "dim") venv 0 =
         some (Com.useq (FormalRV.QParam.Ex1.hBandCom (v "dim") (v "expWire")
           (FormalRV.Audit.Shared.Semiclassical.qpeW (v "wExp") (jcNE v) k)) M) ∧
-      GEWordContract.MargAction M
+      FormalRV.Audit.Shared.WordContract.MargAction M
         (jcMulPre (v "cBase") (jcNS v) (jcC0 v + k * v "windowRecords") (v "windowRecords"))
         (recBand (v "dim") (jcC0 v + k * v "windowRecords") (v "windowRecords"))
         (jcMulOut T (v "bits") (v "jL") (v "aBase") (v "bBase") (v "expWire") (v "wExp") (v "wMul")

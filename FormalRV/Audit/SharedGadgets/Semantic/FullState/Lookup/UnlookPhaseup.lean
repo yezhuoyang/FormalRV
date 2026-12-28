@@ -22,20 +22,21 @@ word whose record band is `r` it multiplies by `(-1)^parityPhase(…, r, z)`. Wh
 is the parity of its trip's masked phase, the signs cancel and the loop clears the position wires
 coherently (`relLoopPar_pair`). -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_H toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (posOf tripOff phAct phAct_off)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_off)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix)
-open GEWordContract (relLoop0 relCell0 relLoopPar_pair recs)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract (relLoop0 relCell0 relLoopPar_pair recs)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The words -/
@@ -100,4 +101,4 @@ theorem uppQ_pair {dim W kL kH pl ph tv cb : Nat} {tb : Nat → Nat} (hcd : cb +
   unfold uppOmega
   rw [hreg]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

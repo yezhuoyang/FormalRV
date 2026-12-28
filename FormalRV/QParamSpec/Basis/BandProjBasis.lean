@@ -16,9 +16,8 @@ reachable without importing an audit aggregator.
 
 namespace FormalRV.QParamSpec.BasisBandProj
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
 
 /-- The fold, generalised over the accumulator so the induction goes through. -/
 theorem projFold_mul_f_to_vec (dim : Nat) (f : BasisFn) (bitAt : Nat → Bool) :

@@ -19,14 +19,14 @@ composition (§1–§5) and the parsed swap row and call (§7) hold no declarati
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SharedSwapRow
+namespace FormalRV.Audit.SharedGadgets.SharedSwapRow
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Audit.GidneyEkera2021.SharedLeafRows
+open FormalRV.QParamSpec
+open FormalRV.Audit.SharedGadgets.SharedLeafRows
 
 /-! ## §2 Cells, the state on them, and the row's wires -/
 
-theorem _root_.FormalRV.Audit.GidneyEkera2021.SharedLeafRows.CCGeom.symm
+theorem _root_.FormalRV.Audit.SharedGadgets.SharedLeafRows.CCGeom.symm
     {dim n cB cS tB tS : Nat} (G : CCGeom dim n cB cS tB tS) :
     CCGeom dim n tB tS cB cS :=
   ⟨G.tS_pos, G.cS_pos, fun i hi => ⟨(G.fit i hi).2, (G.fit i hi).1⟩,
@@ -46,4 +46,4 @@ theorem SWCtx.amps {c : Ctx} {dim bits aB aS yB yS : Nat} (h : SWCtx c dim bits 
     (g : ℕ → ℂ) : SWCtx { c with amps := ("α", g) :: c.amps } dim bits aB aS yB yS :=
   ⟨h.dim, h.bits, h.aB, h.aS, h.yB, h.yS⟩
 
-end FormalRV.Audit.GidneyEkera2021.SharedSwapRow
+end FormalRV.Audit.SharedGadgets.SharedSwapRow

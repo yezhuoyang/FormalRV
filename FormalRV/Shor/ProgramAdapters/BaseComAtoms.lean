@@ -13,8 +13,8 @@ re-association fact that mentions only `BaseCom`, `Com.useq`, `Com.cskip` and `c
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComAtoms
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 set_option autoImplicit false
 

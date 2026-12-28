@@ -88,7 +88,7 @@ theorem selected_equivalent (env : Environment) (yesName noName : String) (selec
 
 theorem correct (cfg : Config) (env : Environment) (ctx : Instrument.Context)
     (decls : List (String × String × Nat)) (gadgets : PPMGadgetEnv) (fuel : Nat)
-    (state : State) (predicate : FormalRV.Shor.Program.GateLang.GPred)
+    (state : State) (predicate : FormalRV.QParam.GateLang.GPred)
     (first second : QParamPPMAST) (before : List GuardedPreparationCursor.Cursor)
     (result : ChoiceLowering.Result) (yesName noName : String) (guard : IdxExpr)
     (positive : 0 < cfg.code.k) (rounds : 0 < cfg.code.d)
@@ -144,7 +144,7 @@ noncomputable def then_decoding (cfg : Config) (env : Environment) (gadgets : Li
 
 theorem correct_then (cfg : Config) (env : Environment) (ctx : Instrument.Context)
     (decls : List (String × String × Nat)) (gadgets : PPMGadgetEnv) (fuel : Nat)
-    (state : State) (predicate : FormalRV.Shor.Program.GateLang.GPred)
+    (state : State) (predicate : FormalRV.QParam.GateLang.GPred)
     (first second tail : QParamPPMAST) (before : List GuardedPreparationCursor.Cursor)
     (result : ChoiceLowering.Result × HierarchicalLowering.Result)
     (yesName noName : String) (guard : IdxExpr)

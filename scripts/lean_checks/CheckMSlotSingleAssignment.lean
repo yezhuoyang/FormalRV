@@ -20,7 +20,7 @@ import FormalRV.QParamSpecPPM.Surface.SourceSpecs
 import FormalRV.QParamSpec.Core.ProgramSource
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.SourceSpecs
@@ -96,7 +96,7 @@ def main : IO Unit := do
   IO.println "    a parity of outcomes rather than an outcome."
   IO.println "  * The owner's convention (single assignment) says the CODE is wrong where it"
   IO.println "    disagrees — this is not a proof-side hypothesis to add."
-  IO.println "  * `Parser.checkFile` refuses exactly this on the `c` register"
+  IO.println "  * `ProgParser.checkFile` refuses exactly this on the `c` register"
   IO.println "    (`Err.recOriginsCollide`, `Err.recOriginLoopInvariant`).  NOTHING checks `m`."
   IO.println "  * `injectTRot` and `quarterRot` write literal slots (m[0], m[1], and m[2..5] for a"
   IO.println "    T-injection), so every instance and every loop trip targets the same slots; the"

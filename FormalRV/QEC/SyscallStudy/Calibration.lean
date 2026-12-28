@@ -36,7 +36,7 @@ measured operator is carried separately, by `isXLogical`/`isZLogical`.
 namespace FormalRV.QEC.SyscallStudy
 
 open FormalRV.Framework
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC
 open FormalRV.QEC.Codes.Surface
 open FormalRV.QEC.Gidney21

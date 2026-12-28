@@ -13,8 +13,8 @@ coherent loop rule; spectators are arbitrary.
 set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisMeasBasis FormalRV.QParamSpec.BasisRail
 

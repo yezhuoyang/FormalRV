@@ -16,11 +16,11 @@ while `depth` is backed (`depth_is_a_backed_key`).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.Hoare (sourceStateColumn sourceClassicalColumn)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-- **Program ⊨ spec**, over the parsed block and the canonical rail.
@@ -94,4 +94,4 @@ theorem width_is_an_unbacked_key : resKeyHasMeaning ResKey.width = false := rfl
 `specLayeringOK`.  Without this the three above would read as "the gate rejects everything". -/
 theorem depth_is_a_backed_key : resKeyHasMeaning ResKey.depth = true := rfl
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

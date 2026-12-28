@@ -12,7 +12,7 @@ includes callee behavior: renaming cannot erase implicit captures.
 -/
 
 namespace FormalRV.Compile.LoopRenaming
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM Instrument
 set_option autoImplicit false
 

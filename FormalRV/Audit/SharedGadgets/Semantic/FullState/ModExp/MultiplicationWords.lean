@@ -27,14 +27,14 @@ Pass `0` adds into the register `(m + 0 + 1) % 2` selects, pass `1` into the oth
 the register pass `0` wrote. The source's `geMulP`/`geMulW` name the two results by the parity of
 `m`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN updateN)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (mulPN mulWN updateN)
 
 section MulWords
 
@@ -323,4 +323,4 @@ theorem mul_chainV (G : MulLay dim W bits pb wb tg sr az eb ew m nW wE wM ctrl c
 
 end MulWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

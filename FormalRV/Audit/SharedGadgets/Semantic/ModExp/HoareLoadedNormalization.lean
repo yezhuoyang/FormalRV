@@ -12,15 +12,15 @@ intermediate target residues, and no circuit-output distribution is a premise.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisUniformSupport
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedSupport
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic (loadedAddAction)
+open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic (loadedAddAction)
 
 /-- The two uniform coset factors and Hadamard factors give exactly one divided
 by the full physical support cardinality as their squared amplitude. -/
@@ -68,4 +68,4 @@ end Family
 #verify_clean two_coset_amplitude_weight
 #verify_clean two_coset_index_injective
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization
+end FormalRV.Audit.SharedGadgets.HoareLoadedNormalization

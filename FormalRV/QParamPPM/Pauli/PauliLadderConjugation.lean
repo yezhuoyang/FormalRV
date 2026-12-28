@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliLadderConjugation
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamPPM.LadderConjugation
 open Matrix
 

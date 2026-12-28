@@ -21,7 +21,7 @@ namespace FormalRV.Shor.ProgramAdapters.ArrEnvIrrelevance
 
 open FormalRV.Core (foldl_congr_fn)
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 
@@ -39,51 +39,51 @@ theorem gexpr_eval_congr : ∀ (e : GExpr), e.arrSyms = [] →
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x + b.eval env x = a.eval env y + b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | sub a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x - b.eval env x = a.eval env y - b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | mul a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x * b.eval env x = a.eval env y * b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | div a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x / b.eval env x = a.eval env y / b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | pow a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x ^ b.eval env x = a.eval env y ^ b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | mod a b iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show a.eval env x % b.eval env x = a.eval env y % b.eval env y
       rw [iha h.1 env x y, ihb h.2 env x y]
   | ifLt p q a b ihp ihq iha ihb =>
       intro h env x y
-      simp only [FormalRV.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.arrSyms, List.append_eq_nil_iff] at h
       show (if p.eval env x < q.eval env x then a.eval env x else b.eval env x)
           = (if p.eval env y < q.eval env y then a.eval env y else b.eval env y)
       rw [ihp h.1.1.1 env x y, ihq h.1.1.2 env x y, iha h.1.2 env x y, ihb h.2 env x y]
-  | idx n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
+  | idx n i _ => intro h; exact absurd h (by simp [FormalRV.Core.Symbolic.NExpr.arrSyms])
   -- A record band names an array too — the reserved key `recRegsArr` its contents come from
   --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
   --   `.idx`, and the hypothesis is again absurd.  That is not a technicality: were the arm to
   --   hide the key, this theorem would be false of it — the value moves when the `ArrEnv` does.
-  | tableMax n i _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
+  | tableMax n i _ => intro h; exact absurd h (by simp [FormalRV.Core.Symbolic.NExpr.arrSyms])
   -- A record band names an array too — the reserved key `recRegsArr` its contents come from
   --   (`GateLang.lean`, `GExpr.recBand`).  So `arrSyms = []` is impossible for it, exactly as for
   --   `.idx`, and the hypothesis is again absurd.  That is not a technicality: were the arm to
   --   hide the key, this theorem would be false of it — the value moves when the `ArrEnv` does.
-  | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [FormalRV.Symbolic.NExpr.arrSyms])
+  | recBand lo hi st _ _ _ => intro h; exact absurd h (by simp [Core.Symbolic.NExpr.arrSyms])
 
 /-- The `GPred` companion. -/
 theorem gpred_eval_congr : ∀ (p : GPred), p.arrSyms = [] →

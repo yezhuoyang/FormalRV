@@ -12,9 +12,9 @@ point `parseChecked`, so the file's whole reader sits in this part; and the righ
 `nSeq` under which a printed and a parsed `Circ.seq` chain are compared.
 -/
 
-namespace Exercise.Parser
+namespace FormalRV.QParamSpec.ProgParser
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core.Symbolic FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (normE)
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
@@ -72,7 +72,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
     -- `amps` declares nothing in the `Circ`, but its names are kept (see `ProgFile.amps`).
     else if t.startsWith "amps " then
       inSkipped := true
-      let ns := FormalRV.QParamSpec.QParamSpec.Parser.parseNameList (drp t 5)
+      let ns := FormalRV.QParamSpec.Parser.parseNameList (drp t 5)
       f := { f with amps := f.amps ++ ns.filter (fun x => !f.amps.contains x) }
     else if t.startsWith "map "     then
       inSkipped := false
@@ -374,7 +374,8 @@ structure WireObligation where
 /-- `∀ x₀ < n₀, ∀ x₁ < n₁, …, wire < W` — the meaning of a residual obligation under its binders.
     Written out rather than hand-waved: an obligation whose statement is not a `Prop` cannot be
     discharged by anyone later. -/
-def underBinders (aenv : ArrEnv) : VarEnv → List (String × GExpr) → GExpr → GExpr → Prop
+def underBinders (aenv : QParam.GateLang.ArrEnv) : QParam.GateLang.VarEnv → List (String × GExpr) →
+    GExpr → GExpr → Prop
   | env, [],           wire, w => wire.eval env aenv < w.eval env aenv
   | env, (v, n) :: bs, wire, w =>
       ∀ x, x < n.eval env aenv → underBinders aenv ((v, x) :: env) bs wire w
@@ -1365,4 +1366,4 @@ def nSeq : Circ → Circ
   | .forRangeDown v hi b => .forRangeDown v hi (nSeq b)
   | c => c
 
-end Exercise.Parser
+end FormalRV.QParamSpec.ProgParser

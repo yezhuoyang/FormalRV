@@ -25,16 +25,18 @@ reads the name. -/
 
 namespace FormalRV.Audit.CainXu2026.CxCoset
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (evalF_defEnv_congr)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (evalF_defEnv_congr)
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver amplitudeOver_eval)
-open GEWordContract
-open GEFullStatePilot (prepZeroN prepZeroBody prepZeroParams cosetP CosetGeom fullKet2Body
-  fullKet2_toVec fullKet2_wires hadS)
+open FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows (amplitudeOver)
+open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver_eval)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (prepZeroN prepZeroBody prepZeroParams cosetP CosetGeom
+  fullKet2Body fullKet2_toVec fullKet2_wires)
+open FormalRV.Audit.Shared.FullState (hadS)
 
 /-! ### The define table -/
 
@@ -80,7 +82,7 @@ theorem amp_value {de : DefEnv} (F : Nat) (cc : Ctx) (v : String) (m zv : Nat)
       cc.lookupAmp "α" zv * (Real.sqrt 2 / 2 : ℂ) ^ m := by
   rw [← evalF_defEnv_congr FormalRV.Audit.GidneyEkera2021.SemanticProof.geDefs de []
     (fun _ h ↦ absurd h List.not_mem_nil) (fun _ h ↦ absurd h List.not_mem_nil) F _
-    (by intro nm hnm; simp [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf,
+    (by intro nm hnm; simp [FormalRV.QParamSpec.DefCongr.SExpr.appsOf,
       amplitudeOver] at hnm) cc]
   exact amplitudeOver_eval F cc v m zv hm hz
 
@@ -229,13 +231,14 @@ end FormalRV.Audit.CainXu2026.CxCoset
 
 namespace FormalRV.Audit.CainXu2026.CxCoset
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.GidneyEkera2021
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open GEWordContract
-open GEFullStatePilot (prepZeroN cosetP)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (prepZeroN cosetP)
 
 qparmspec_def sCoset from
   "FormalRV/Audit/CainXu2026/CainXu2026.prog"
@@ -248,7 +251,7 @@ theorem sCoset_assumes : sCoset.assumes = some { ket := fullKet cosetP } := rfl
 theorem sCoset_ensures : sCoset.ensures = some { ket := cosetQk "kOff" } := rfl
 theorem sCoset_requires : sCoset.requires = cosetReq "kOff" := rfl
 
-open GEFullStatePilot (hadBinds mflBinds aciBinds) in
+open FormalRV.Audit.SharedGadgets.FullState (hadBinds mflBinds aciBinds) in
 /-- **`cosetPrepFromZero` from its three calls' rows**, on CainXu's tables -/
 theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (hc : Binds c (cosetBinds "kOff" dim bits cm N Ninv k reg acc add)) (aenv : ArrEnv)
@@ -265,10 +268,10 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
       (mflBinds dim bits cm N Ninv reg acc add) := by simp [Binds, bindCtx, Ctx.lookupVar]
   have h3 : Binds (bindCtx c (aciBinds dim bits k reg add)) (aciBinds dim bits k reg add) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C₁, hl₁, hr₁⟩ := CxShared.had_parsedCall F (F + 15) dim reg cm _ h1 aenv env venv
-  obtain ⟨C₂, hl₂, hr₂⟩ := CxShared.mfl_parsedCall F dim bits cm N Ninv reg acc add _ h2 aenv
+  obtain ⟨C₁, hl₁, hr₁⟩ := Transport.had_parsedCall F (F + 15) dim reg cm _ h1 aenv env venv
+  obtain ⟨C₂, hl₂, hr₂⟩ := Transport.mfl_parsedCall F dim bits cm N Ninv reg acc add _ h2 aenv
     env venv
-  obtain ⟨C₃, hl₃, hr₃⟩ := CxShared.aci_parsedCall (F + 5) dim bits k reg add _ h3 aenv env venv
+  obtain ⟨C₃, hl₃, hr₃⟩ := Transport.aci_parsedCall (F + 5) dim bits k reg add _ h3 aenv env venv
   refine ⟨Com.useq C₁ (Com.useq C₂ C₃), ?_, ?_⟩
   · have hseq : elabAt FormalRV.Audit.CainXu2026.SemanticProof.cxGadgets aenv (F + 20) env
         (Circ.call "cosetPrepFromZero" [GExpr.lit bits, GExpr.lit cm, GExpr.lit N,
@@ -300,21 +303,21 @@ theorem coset_parsedCall (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     intro g hreq
     have G := coset_geom "kOff" _ sCoset_requires _ _ (hc.amp g) hreq
     have hsep := G.L.sep; have hfit := G.L.fits; have hra := G.hra; have hcm := G.hcm
-    exact GEFullStatePilot.coset_action G
-      (GEFullStatePilot.had_rowAction F dim reg cm _ h1 G.hcm0 (by omega) C₁
-        (CxShared.shared_back (b1 := GEFullStatePilot.newHad) (b2 := CxShared.sHad)
-          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sHad)
-          (by apps_ok CxShared.sHad) hr₁))
-      (GEFullStatePilot.mfl_rowAction F dim bits cm N Ninv reg acc add _ h2
+    exact FormalRV.Audit.SharedGadgets.FullState.coset_action G
+      (FormalRV.Audit.GidneyEkera2021.FullState.had_rowAction F dim reg cm _ h1 G.hcm0 (by omega) C₁
+        (Transport.shared_back (b1 := FullState.newHad) (b2 := Transport.sHad)
+          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok FormalRV.Audit.CainXu2026.Transport.sHad)
+          (by apps_ok FormalRV.Audit.CainXu2026.Transport.sHad) hr₁))
+      (FormalRV.Audit.GidneyEkera2021.FullState.mfl_rowAction F dim bits cm N Ninv reg acc add _ h2
         ⟨G.L, G.hcm0, G.hcm, G.hinv, G.hNi, G.hN, G.hra⟩ C₂
-        (CxShared.shared_back (b1 := GEFullStatePilot.newMFL) (b2 := CxShared.sMFL)
-          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sMFL)
-          (by apps_ok CxShared.sMFL) hr₂))
-      (GEFullStatePilot.aci_rowAction (F + 5) dim bits k reg add _ h3
+        (Transport.shared_back (b1 := FullState.newMFL) (b2 := Transport.sMFL)
+          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok FormalRV.Audit.CainXu2026.Transport.sMFL)
+          (by apps_ok FormalRV.Audit.CainXu2026.Transport.sMFL) hr₂))
+      (FormalRV.Audit.GidneyEkera2021.FullState.aci_rowAction (F + 5) dim bits k reg add _ h3
         ⟨G.L.positive, by omega, by omega⟩ C₃
-        (CxShared.shared_back (b1 := GEFullStatePilot.newACI) (b2 := CxShared.sACI)
-          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sACI)
-          (by apps_ok CxShared.sACI) hr₃))
+        (Transport.shared_back (b1 := FullState.newACI) (b2 := Transport.sACI)
+          ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok FormalRV.Audit.CainXu2026.Transport.sACI)
+          (by apps_ok FormalRV.Audit.CainXu2026.Transport.sACI) hr₃))
 
 #verify_clean coset_parsedCall
 

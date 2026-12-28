@@ -11,8 +11,8 @@ to any control-side circuit, such as the inverse QFT of QPE.
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ### Control-register factorization infrastructure
 
@@ -50,30 +50,30 @@ control component `χ`. Structural induction on the circuit; each gate
 case dispatches to the corresponding control-side factorization lemma. -/
 theorem uc_eval_control_register_circuit_kron_vec
     {m anc : Nat}
-    (c : FormalRV.Framework.BaseUCom m)
+    (c : FormalRV.Core.BaseUCom m)
     (h_wt : UCom.WellTyped m c)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (map_qubits (fun q => q) c : FormalRV.Framework.BaseUCom (m + anc))
+    FormalRV.Core.uc_eval
+        (map_qubits (fun q => q) c : FormalRV.Core.BaseUCom (m + anc))
       * kron_vec χ ψ
-    = kron_vec (FormalRV.Framework.uc_eval c * χ) ψ := by
+    = kron_vec (FormalRV.Core.uc_eval c * χ) ψ := by
   induction c generalizing χ with
   | seq c₁ c₂ ih₁ ih₂ =>
       cases h_wt with
       | seq h_wt1 h_wt2 =>
-        show FormalRV.Framework.uc_eval
-              (map_qubits (fun q => q) c₂ : FormalRV.Framework.BaseUCom (m + anc))
-              * FormalRV.Framework.uc_eval
-                  (map_qubits (fun q => q) c₁ : FormalRV.Framework.BaseUCom (m + anc))
+        show FormalRV.Core.uc_eval
+              (map_qubits (fun q => q) c₂ : FormalRV.Core.BaseUCom (m + anc))
+              * FormalRV.Core.uc_eval
+                  (map_qubits (fun q => q) c₁ : FormalRV.Core.BaseUCom (m + anc))
               * kron_vec χ ψ = _
         rw [Matrix.mul_assoc]
         rw [ih₁ h_wt1 χ]
         rw [ih₂ h_wt2 _]
-        show kron_vec (FormalRV.Framework.uc_eval c₂ *
-                       (FormalRV.Framework.uc_eval c₁ * χ)) ψ
-              = kron_vec (FormalRV.Framework.uc_eval c₂ *
-                          FormalRV.Framework.uc_eval c₁ * χ) ψ
+        show kron_vec (FormalRV.Core.uc_eval c₂ *
+                       (FormalRV.Core.uc_eval c₁ * χ)) ψ
+              = kron_vec (FormalRV.Core.uc_eval c₂ *
+                          FormalRV.Core.uc_eval c₁ * χ) ψ
         rw [Matrix.mul_assoc]
   | app1 u n =>
       cases h_wt with

@@ -6,7 +6,7 @@ import Mathlib.Tactic.NormNum.Prime
 # GE2021 runway source: a two-piece point where the top `requires` holds
 
 This module exhibits a two-piece point of the runway source at which the parsed top `requires`
-holds, so the runway top row `GERunway.rw_top_semantic` is not vacuous where the carry runways are
+holds, so the runway top row `Runway.rw_top_semantic` is not vacuous where the carry runways are
 inserted: `bits = 52`, `gSep = 26`, `cm = 24`, hence `pieceCount = 2` (`rwP_eq`) and
 `2^(gSep + cm + 1) ≤ N`. Its main results are `req : RwTopReq v T tb` and `requires_holds`, the
 parsed requirement at the point's `context`.
@@ -17,18 +17,19 @@ parsed requirement at the point's `context`.
 certified from that number's prime factors (`prime_dvd_order`); `period_guard` follows. Ekerå's
 offset reduction reads `p + q = 2(ehD + 2^ehM + 1)`: at `ehM = 25` the short logarithm is
 `ehD = 24259119 < 2^25`. The two arrays `T` and `tb` are the closed forms the proved decoders read
-back; `GERunway.rw_requires_of_req` checks them, and every other number, against the parsed clauses.
+back; `Runway.rw_requires_of_req` checks them, and every other number, against the parsed clauses.
 -/
 
 set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.MultiPieceRegression
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding (natEnv)
 open FormalRV.QParamSpec.BasisRail (bitN)
-open GERunway (RwTopReq rwP rw_requires_of_req tableRwN)
-open GEFullStatePilot (newDefs newTop)
+open FormalRV.Audit.SharedGadgets.Runway (RwTopReq rwP tableRwN)
+open FormalRV.Audit.GidneyEkera2021.Runway (rw_requires_of_req)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop)
 
 /-- every parameter of `ge2021Ideal` that its `requires` reads -/
 def params : List (String × Nat) :=
@@ -50,7 +51,8 @@ def T (j : Nat) : Nat :=
 
 /-- the packed phase words the phase clause asks for: block `e / 416`, bit `e % 416 / 2` -/
 def tb (e : Nat) : Nat :=
-  HoarePhaseTablePacking.phaseWordN 1 1 (fun a ↦ bitN (T (e / 416 * 4 + a)) (e % 416 / 2)) (e % 2)
+  SharedGadgets.HoarePhaseTablePacking.phaseWordN 1 1 (fun a ↦ bitN (T (e / 416 * 4 + a))
+    (e % 416 / 2)) (e % 2)
 
 noncomputable def context : Ctx :=
   { vars := natEnv params, arrs := [("T", fun j ↦ (T j : ℂ)), ("Tbar", fun j ↦ (tb j : ℂ))] }

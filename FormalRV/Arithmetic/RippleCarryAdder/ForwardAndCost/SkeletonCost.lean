@@ -21,10 +21,10 @@ latter costing `7 * n`. The faithful forward backbone is `FaithfulBackbone`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- Smoke: 4-bit adder uses 14 qubits (matches Fig. 4(a)). -/
 example : adder_n_qubits 4 = 14 := by decide

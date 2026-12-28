@@ -15,13 +15,13 @@ set_option autoImplicit false
 
 `posWire`, `xorBitAt`, `posXor` (recursive, one wire per level), `posGet` and `posSet`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (xorBitAtN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (xorBitAtN)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 def posWireParams : List String := ["posBase", "posStride", "segLen", "segStride", "i"]
 
@@ -218,4 +218,4 @@ theorem posSet_value (F : Nat) (c : Ctx) (Ne Ze Be Se Le Te Ve : SExpr)
 #verify_clean posSet_value
 #verify_clean posXor_value
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

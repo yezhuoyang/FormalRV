@@ -93,8 +93,8 @@ namespace FormalRV.Descent
 
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate update update_apply)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate update update_apply)
 open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 
@@ -405,13 +405,13 @@ theorem toPPM?_denote (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv :
 /-! ## §3b. The source anchor — the magic budget on the compiled object is the source's T-count. -/
 
 theorem tcount_gateShift (off : Nat) : ∀ g : Gate,
-    FormalRV.Framework.Gate.tcount (gateShift off g) = FormalRV.Framework.Gate.tcount g := by
+    FormalRV.Core.Gate.tcount (gateShift off g) = FormalRV.Core.Gate.tcount g := by
   intro g; induction g with
   | I => rfl
   | X q => rfl
   | CX a b => rfl
   | CCX a b c => rfl
-  | seq g h ih1 ih2 => simp [gateShift, FormalRV.Framework.Gate.tcount, ih1, ih2]
+  | seq g h ih1 ih2 => simp [gateShift, FormalRV.Core.Gate.tcount, ih1, ih2]
 
 /-- **The anchor.**  The number of magic `T` states the compiled PPM program consumes equals
 the `T`-count of the source program's own `Gate` semantics.
@@ -422,7 +422,7 @@ law, but it cannot satisfy this, because the right-hand side is computed from th
 theorem toPPM?_magicT (c : Circ) (hf : c.ctrlFree = true) (env : VarEnv) (aenv : ArrEnv)
     (off a s : Nat) (g : Gate) (hg : c.toGate? env aenv = some g) (P : PPMProg)
     (hP : Circ.toPPM? env aenv off a s c = some P) :
-    FormalRV.Resource.countMagicT P = FormalRV.Framework.Gate.tcount g := by
+    FormalRV.Resource.countMagicT P = FormalRV.Core.Gate.tcount g := by
   rw [toPPM?_eq c hf env aenv off a s g hg] at hP
   cases hP
   rw [lowerFlat_magicT (gateRots (gateShift off g)) a s]

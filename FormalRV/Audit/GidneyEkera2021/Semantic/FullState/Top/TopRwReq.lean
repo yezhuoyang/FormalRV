@@ -23,18 +23,19 @@ Every numeric, table, phase-table, factorisation and period premise of the runwa
 off its parsed `requires` clause by clause. The factor and period clauses keep their earlier
 text and use the existing clause decoders; the table clause reads the `geTableValue`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE tableArgsAt modularTableClauseAt)
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.HoareTableRequires (tableArgsNE entryExpr modularTableClauseNE
+  tableArgsAt modularTableClauseAt)
 
-open GEFullStatePilot (newDefs newTop new_ceilDiv_lookup new_pieceCount_lookup new_regWidth_lookup
-  new_outWidth_lookup)
+open FormalRV.Audit.GidneyEkera2021.FullState (newDefs newTop new_ceilDiv_lookup
+  new_pieceCount_lookup new_regWidth_lookup new_outWidth_lookup)
 /-! ### The table clauses -/
 
 /-- the table clause at the widths named `gS` and `LS`, read with the `geTableValue` -/
@@ -375,6 +376,6 @@ theorem rw_req_of_requires (F : Nat) (c : Ctx) (v : String → Nat) (T tb : Nat 
         ehM, ehD, nA5, ehA, ehR0, ehR0M, nAeq, nMc, guard, ⟨_, _, factors⟩,
     recS, fitR, pw, wo, oz, zx, xc, oa, ac, cd, bits, W0, WP⟩
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_req_of_requires
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_req_of_requires

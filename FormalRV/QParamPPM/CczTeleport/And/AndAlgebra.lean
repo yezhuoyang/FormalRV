@@ -26,10 +26,10 @@ namespace FormalRV.Compile.Passes.Fusion
 open Matrix
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.Compile.Passes.WireView
-open FormalRV.Framework (σx σz proj0 proj1 hMatrix)
+open FormalRV.Core (σx σz proj0 proj1 hMatrix)
 open FormalRV.QParamPPM.CczTeleport (ccxW prepW prep_insert)
 open FormalRV.QParamPPM.QuarterRotEncapsulation (prepY)
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 
 variable {n : Nat}
 
@@ -112,7 +112,7 @@ theorem x_read (w : Fin n) (f : Fin (2 ^ n) → ℂ) (s : Bool) (N M : Mat) (hN 
 noncomputable def rowm (s : Bool) : Matrix (Fin 2) (Fin 2) ℂ := !![1, sgn s; 0, 0]
 
 theorem projHalf_x_split (s : Bool) :
-    projHalf (FormalRV.BQCode.Pauli.X).toMatrix s =
+    projHalf (FormalRV.PPM.Pauli.X).toMatrix s =
       (1 / 2 : ℂ) • (Matrix.diagonal (fun c : Fin 2 ↦ sgn (s && decide (c = 1))) *
         (col 1 1 * rowm s)) := by
   rw [pauliX_eq]
@@ -194,7 +194,7 @@ theorem wire_prepY (q : Fin n) :
     congr 1
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [FormalRV.Framework.sMatrix, col, yph, Matrix.mul_apply, Fin.sum_univ_two]
+      simp [FormalRV.Core.sMatrix, col, yph, Matrix.mul_apply, Fin.sum_univ_two]
   rw [e, wireOp_smul, ← wireOp_mul_same, wireOp_diagonal]
   rfl
 

@@ -16,14 +16,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisCosetPrep
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisMulConst
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 /-! ## §1 The circuit
 
@@ -314,9 +313,9 @@ theorem specTriple_of_cosetPrep
       show f_to_vec dim _ = f_to_vec dim (fun _ => false)
       congr 1
       simp only [basisOf]
-      rw [FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl),
-        FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
-      exact FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)
+      rw [FormalRV.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl),
+        FormalRV.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)]
+      exact FormalRV.QParamSpec.foldl_setAt_false_eq _ _ (fun _ => rfl)
     show uc_eval (FormalRV.Arithmetic.Gate.toUCom dim G) * FormalRV.QParam.Ex1.bandMat dim
       regBase cm * Ket.toVec de F c dim _ = Ket.toVec de F c dim _
     rw [hpre, Matrix.mul_assoc,

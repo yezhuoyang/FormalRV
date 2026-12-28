@@ -30,21 +30,24 @@ the step from the row's input to the word with the entry in the output area (`la
 GE2021's chain `la_chainS` composes that step with the runway adder and `cxUnlookup`. The
 decoded lookup's own row is `CxDQ.dq_parsedCall` (`DecodedQromRow.lean`). -/
 
-namespace CxLA
+namespace FormalRV.Audit.CainXu2026.LookupAdd
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open GEWordContract
-open GEFullStatePilot (laM laPreEc laQEc laHI laBindsN laPcE laBuild la_ev laPreEc_valueD
-  laQEc_valueD laHI_valueD laPc_valueD la_chainS la_lt laPre_zero la_fSum0 la_pos_band la_posInj
-  uqQN unlBinds UNLGeom UNLTable pprM halfLo_new halfHi_new tbar_decode tbar_encode
-  readsAt_var bandFrame_setRegN BandFrame BandFrame.comp)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (laM laPreEc laQEc laHI laBindsN laPcE laBuild la_chainS
+  la_lt laPre_zero la_fSum0 la_pos_band la_posInj uqQN unlBinds UNLGeom UNLTable pprM readsAt_var
+  bandFrame_setRegN BandFrame)
+open FormalRV.Audit.GidneyEkera2021.FullState (la_ev laPreEc_valueD laQEc_valueD laHI_valueD
+  laPc_valueD halfLo_new halfHi_new tbar_decode tbar_encode)
+open FormalRV.Audit.SharedGadgets.FullState.BandFrame (comp)
 open FormalRV.Audit.CainXu2026.CxFixup (pfDefs pf_agree pf_closed)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
 open Matrix
@@ -53,22 +56,22 @@ open Matrix
 
 /-- GE2021's lookup-add geometry with the output area at `rb + P·L` -/
 abbrev LAGeom (dim W g L P rb w ab anc pl ph ctrl cb : Nat) : Prop :=
-  GEFullStatePilot.LAGeom dim W g L P rb (rb + P * L) w ab anc pl ph ctrl cb
+  FormalRV.Audit.SharedGadgets.FullState.LAGeom dim W g L P rb (rb + P * L) w ab anc pl ph ctrl cb
 
 abbrev laClrN (P L rb w anc pl ph ctrl z : Nat) : Nat :=
-  GEFullStatePilot.laClrN P L (rb + P * L) w anc pl ph ctrl z
+  FormalRV.Audit.SharedGadgets.FullState.laClrN P L (rb + P * L) w anc pl ph ctrl z
 
 abbrev laPreN (P L rb w anc pl ph ctrl cb W z : Nat) : Nat :=
-  GEFullStatePilot.laPreN P L (rb + P * L) w anc pl ph ctrl cb W z
+  FormalRV.Audit.SharedGadgets.FullState.laPreN P L (rb + P * L) w anc pl ph ctrl cb W z
 
 abbrev laQN (P L g rb w ab anc pl ph ctrl tOff : Nat) (T : Nat → Nat) (z : Nat) : Nat :=
-  GEFullStatePilot.laQN P L g rb (rb + P * L) w ab anc pl ph ctrl tOff T z
+  FormalRV.Audit.SharedGadgets.FullState.laQN P L g rb (rb + P * L) w ab anc pl ph ctrl tOff T z
 
 abbrev laX1 (P L g rb w W ab anc pl ph ctrl tOff cb : Nat) (T : Nat → Nat) (z : Nat) : Nat :=
-  GEFullStatePilot.laX1 P L g (rb + P * L) w W ab anc pl ph ctrl tOff cb T z
+  FormalRV.Audit.SharedGadgets.FullState.laX1 P L g (rb + P * L) w W ab anc pl ph ctrl tOff cb T z
 
 /-- CainXu's table agrees with GE2021's on the lookup-add words' defines -/
-theorem cx_laBuild : DefAgreeOn GEFullStatePilot.newDefs
+theorem cx_laBuild : DefAgreeOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs laBuild := by
   intro nm hnm
   simp only [laBuild, List.mem_cons, List.not_mem_nil, or_false] at hnm
@@ -88,7 +91,7 @@ theorem cx_halfHi (F : Nat) (cc : Ctx) {w : Nat} (hw : cc.lookupVar "w" = (w : �
 
 /-- a clause over the phase-fixup defines holds alike in both tables -/
 theorem cx_pfHolds (fu : Nat) (c : Ctx) (p : SProp') (hp : ∀ x ∈ SProp'.appsOf p, x ∈ pfDefs) :
-    SProp'.holds GEFullStatePilot.newDefs fu c p ↔
+    SProp'.holds FormalRV.Audit.GidneyEkera2021.FullState.newDefs fu c p ↔
     SProp'.holds FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs fu c p :=
   holds_defEnv_congr _ _ pfDefs pf_agree pf_closed fu p hp c
 
@@ -140,7 +143,7 @@ theorem anzE_value (F : Nat) (cc : Ctx) {bits g L anz z : Nat}
   intro fu hfu
   obtain ⟨k, rfl⟩ : ∃ k, fu = k + 3 + 1 := ⟨fu - 4, by omega⟩
   exact setReg_value _ ((cx_laBuild _ (by simp [laBuild])).symm.trans
-      GEFullStatePilot.new_setReg_lookup) (k + 3) cc _ _ _ _ z anz _ 0
+      FormalRV.Audit.GidneyEkera2021.FullState.new_setReg_lookup) (k + 3) cc _ _ _ _ z anz _ 0
     (valN_var _ _ _ _ _ hz) (valN_var _ _ _ _ _ (h.get "anzBase" anz))
     (regWidth_value _ FormalRV.Audit.CainXu2026.CxFullLeaves.new_regWidth_lookup
       FormalRV.Audit.CainXu2026.CxFullLeaves.new_pieceCount_lookup
@@ -229,7 +232,7 @@ theorem lax_geom (F : Nat) (c : Ctx) {dim w W bits g L lg ab anc pl ph rb anz ct
       h17⟩, ?_,
     tbar_decode F c (hc.get "W" W) (readsAt_var (hc.get "w" w) (by decide) (by decide))
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr
-      ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, GEFullStatePilot.tbarLaw,
+      ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, FullState.tbarLaw,
         pfDefs])).mpr h19),
     ⟨lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "bits" bits) _) h1, hL2,
       le_of_holds _ _ _ _ _ _ _ vp vL h6,
@@ -355,8 +358,8 @@ theorem lax_fix (G : LAGeom dim W g L P rb w ab anc pl ph ctrl cb)
   intro S hS
   have hq : ∀ i, i < W → anz + S ≠ posWireN (rb + P * L) 1 g (L + 1) i := fun i hi he ↦ by
     have := la_pos_band G hi; omega
-  simp (disch := omega) only [laX1, GEFullStatePilot.laX1, uqQN,
-    GEFullStatePilot.laPreN, GEFullStatePilot.laClrN, testBit_setRegN_out,
+  simp (disch := omega) only [laX1, FormalRV.Audit.SharedGadgets.FullState.laX1, uqQN,
+    FullState.laPreN, FormalRV.Audit.SharedGadgets.FullState.laClrN, testBit_setRegN_out,
     testBit_posXorN_off _ _ _ _ _ _ _ _ hq, testBit_setRegN_in, Nat.zero_testBit]
 
 /-- the row's input is a word the decoded lookup admits: its flag and copy band lies in the
@@ -377,7 +380,7 @@ theorem lax_decPre (G : LAGeom dim W g L P rb w ab anc pl ph ctrl cb)
       anz (2 ^ (w + 1) - 1) 0 =
       laPreN P L rb w anc pl ph ctrl cb W (setRegN z anz (P * (2 * L + 1)) 0) :=
     setRegN_zero_self (fun S hS ↦ by
-      simp (disch := omega) only [GEFullStatePilot.laPreN, GEFullStatePilot.laClrN,
+      simp (disch := omega) only [FullState.laPreN, FormalRV.Audit.SharedGadgets.FullState.laClrN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit])
   have e2 : setRegN (laPreN P L rb w anc pl ph ctrl cb W (setRegN z anz (P * (2 * L + 1)) 0))
       cb (2 ^ w - 1) 0 =
@@ -405,7 +408,7 @@ theorem lax_decOut (G : LAGeom dim W g L P rb w ab anc pl ph ctrl cb)
       anz (2 ^ (w + 1) - 1) 0 =
       laPreN P L rb w anc pl ph ctrl cb W (setRegN z anz (P * (2 * L + 1)) 0) :=
     setRegN_zero_self (fun S hS ↦ by
-      simp (disch := omega) only [GEFullStatePilot.laPreN, GEFullStatePilot.laClrN,
+      simp (disch := omega) only [FullState.laPreN, FormalRV.Audit.SharedGadgets.FullState.laClrN,
         testBit_setRegN_out, testBit_setRegN_in, Nat.zero_testBit])
   have e3 : setRegN (laPreN P L rb w anc pl ph ctrl cb W (setRegN z anz (P * (2 * L + 1)) 0))
       anc w 0 =
@@ -496,7 +499,7 @@ theorem lax_parsedCall
     anz (rb + (bits + g - 1) / g * L) 1 g (L + 1) ctrl 0 tv cb T _ b1 aenv hT harrT eenv venv
   obtain ⟨C2, l2, r2⟩ := FormalRV.Audit.CainXu2026.CxFullLeaves.runway_parsedCallId F
     (G + 6 * w + 5) dim bits g L lg rb anz _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxUnl.unlx_parsedCall F (G + 6 * w + 12) dim W
+  obtain ⟨C3, l3, r3⟩ := FormalRV.Audit.CainXu2026.Unlookup.unlx_parsedCall F (G + 6 * w + 12) dim W
     (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl ph tv (cb + 2 ^ w - 1) T tb _ b3 aenv htb
     harrT harr eenv venv
   rw [show G + 6 * w + 14 + 17 = G + 6 * w + 31 by omega] at l1
@@ -535,7 +538,7 @@ theorem lax_parsedCall
       (rb + (bits + g - 1) / g * L) 1 g (L + 1) ctrl 0 tv cb T _ b1 harrT DG C1 r1
     have m2 := FormalRV.Audit.CainXu2026.CxFullLeaves.runway_rowAction F dim bits g L lg rb anz _ b2
       hb hg h2L hlo hhi hra1 (by omega) C2 r2
-    have m3 := CxUnl.unlx_rowAction F dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl
+    have m3 := Unlookup.unlx_rowAction F dim W (rb + (bits + g - 1) / g * L) 1 g (L + 1) w ab pl
       ph tv (cb + 2 ^ w - 1) T tb _ b3 harrT harr UG hTab C3 r3
     have hI : BandFrame (fun z ↦ setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) cb
         (cb + 2 ^ w - 1) := bandFrame_setRegN _ _ 0 cb _ (Or.inl (by omega))
@@ -633,4 +636,4 @@ theorem lax_rowAction (F dim w W bits g L lg ab anc pl ph rb anz ctrl tv cb : Na
 #verify_clean lax_req
 #verify_clean lax_rowAction
 
-end CxLA
+end FormalRV.Audit.CainXu2026.LookupAdd

@@ -34,14 +34,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TableLoop
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_cx_pure toBaseCom_unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_CX)
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold pure_loop)
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (pure_loop)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §3.  The circuit, and what it does to a basis state. -/
@@ -89,7 +90,7 @@ theorem tblOuterCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase p
     have hlt : posStride * j < posStride * W := Nat.mul_lt_mul_of_pos_left hj hstride
     exact tblInnerCom_pure dim tanf tOff ppBase posBase posStride S j hpp (by omega) (by omega) f
   have h := pure_loop (dim := dim) _ _ W hcell g
-  rw [tblOuterCom, h, actFold_eq_foldl]
+  rw [tblOuterCom, h, SharedGadgets.TableLoop.actFold_eq_foldl]
   rfl
 
 /-- …and the whole loop acts as `tblAll` — the map `LookupTableLoop` computes. -/
@@ -104,7 +105,7 @@ theorem tblAllCom_pure (dim : Nat) (tanf : Nat → Nat) (tOff ppBase posBase pos
     intro S hS f
     exact tblOuterCom_pure dim tanf tOff ppBase posBase posStride W S hstride hsep (by omega) f
   have h := pure_loop (dim := dim) _ _ A hcell g
-  rw [tblAllCom, h, actFold_eq_foldl]
+  rw [tblAllCom, h, SharedGadgets.TableLoop.actFold_eq_foldl]
   rfl
 
 /-! ## §4.  The lowering — the table loop as `Gidney2025.prog` writes it. -/
@@ -198,7 +199,7 @@ theorem tbl_loop_lower (dim a tOff ppBase posBase posStride W gf : Nat)
     (hW (0 + S)) (fun x => hto (0 + S) x) (fun x => hpb (0 + S) x) (fun x => hpo (0 + S) x)
     (fun x => hps (0 + S) x) (fun x => by simp [nexpr_eval])
 
-#verify_clean FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl
+#verify_clean FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tblInnerCom_pure
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tblOuterCom_pure
 #verify_clean FormalRV.Audit.Gidney2025.TableLoop.tblAllCom_pure

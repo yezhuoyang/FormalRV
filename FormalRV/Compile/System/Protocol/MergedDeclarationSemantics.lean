@@ -15,14 +15,14 @@ scalar forces the branch to zero, rather than removing that outcome from the sem
 
 namespace FormalRV.Compile.MergedDeclarationSemantics
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open Matrix FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open SignedPauliMatrix CanonicalStabilizer SystemTensorEmbedding SystemTensorPermutation
 open FormalRV.QEC.Semantics.Instr FormalRV.QEC.Semantics.CanonicalSurgery
 open scoped Kronecker BigOperators
 
 noncomputable def flatten (n : Nat) := Matrix.reindexAlgEquiv ℂ ℂ (paddingIndex n 1)
 
-private theorem tensor_ops (n k : Nat) (f g h : Nat → FormalRV.BQCode.Pauli)
+private theorem tensor_ops (n k : Nat) (f g h : Nat → FormalRV.PPM.Pauli)
     (hl : ∀ i : Fin n, h i.val = f i.val)
     (hr : ∀ i : Fin k, h (n + i.val) = g i.val) :
     Matrix.reindexAlgEquiv ℂ ℂ (paddingIndex n k) (opsMat n f ⊗ₖ opsMat k g) =
@@ -44,7 +44,7 @@ private theorem single_ops (a : Pauli) :
     opsMat 1 (fun _ ↦ pauliBQ a) = (pauliBQ a).toMatrix := by
   ext i j
   fin_cases i <;> fin_cases j <;> cases a <;>
-    simp [opsMat, pauliBQ, FormalRV.BQCode.Pauli.toMatrix,
+    simp [opsMat, pauliBQ, FormalRV.PPM.Pauli.toMatrix,
       Matrix.reindex_apply, Matrix.submatrix_apply, finProdFinEquiv,
       Fin.divNat, Fin.modNat]
 
@@ -72,7 +72,7 @@ theorem outcome_matrix (p : PauliString) (b : Bool) :
 
 private theorem ancilla_I : (pauliBQ Pauli.I).toMatrix = (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliBQ, FormalRV.BQCode.Pauli.toMatrix]
+  fin_cases i <;> fin_cases j <;> simp [pauliBQ, FormalRV.PPM.Pauli.toMatrix]
 
 private theorem ancilla_X : (pauliBQ Pauli.X).toMatrix = X1 := rfl
 

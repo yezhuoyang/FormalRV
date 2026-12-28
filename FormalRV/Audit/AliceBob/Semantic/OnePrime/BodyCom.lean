@@ -29,8 +29,8 @@ namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang (ArrEnv)
 
 /-- the swap of `abOnePrime`: rail 1 of position `cl` of the dlog register against rail 1 of its
 top position `D + 1` -/

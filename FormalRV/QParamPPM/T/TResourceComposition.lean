@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TResourceComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.TFrameClosure
 open FormalRV.QParamPPM.GenericTProduction (positiveJ)
 open FormalRV.QParamSpecPPM.ConditionalCapsule

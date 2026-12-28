@@ -30,7 +30,7 @@ sequence denotes the circuit's matrix up to global phase, including the CS† si
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Resource
 
 /-! ## §1. The kept ladder gate: controlled-S† as one commuting layer. -/

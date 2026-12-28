@@ -15,7 +15,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open scoped Classical ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 

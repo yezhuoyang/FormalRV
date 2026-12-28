@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ProductionCompile
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.ProductionDraft
 
 structure At (ctx : Context) (site : GExpr) (src : Circ) where

@@ -18,7 +18,7 @@ results concern ideal quantum instruments and leave preparation services explici
 
 namespace FormalRV.Compile.AddressedExecution
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.Compile.TranslationValidation

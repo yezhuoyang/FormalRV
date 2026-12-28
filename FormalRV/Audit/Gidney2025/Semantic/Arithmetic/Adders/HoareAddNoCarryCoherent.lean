@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarryCoherent
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -29,7 +29,7 @@ open FormalRV.Examples.MeasAdder (relCom fixCom fpCell maIntRevComAt maFirstRevC
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open FormalRV.Examples.MeasAdder (ncCell ncCell_eq_maCells)
 open FormalRV.Audit.Gidney2025.ConstAdders (addNoCarryComAt)
-open FormalRV.Audit.Gidney2025.PPRelease (lamCZ)
+open FormalRV.Audit.SharedGadgets.PPRelease (lamCZ)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (ncCell_avoids)
 open HoareAddNoCarryLabels
 open FormalRV.Arithmetic (gate_ccx_acts_on_basis)

@@ -19,14 +19,14 @@ The parsed program is the two runway preparations followed by the unchanged stat
 text for text. The `ensures` clears the exponent band, the address zones and the lookup-output
 area. The outcome reads only unchanged defines. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 def topA0R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1, .var "gSep",
@@ -34,4 +34,4 @@ def topA0R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 
 def topA1R : List GExpr := [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 0, .var "gSep",
   .var "wBase", .var "outBase", .var "addBase"]
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

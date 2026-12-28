@@ -18,7 +18,7 @@ seeds (`ofChecks_accepted`).
 
 namespace FormalRV.Compile.FastCertifiedCodeBlock
 
-open FormalRV.QParamQEC.Syntax FormalRV.PPM.Prog FormalRV.Framework.PauliSem
+open FormalRV.QParamQEC.Syntax FormalRV.PPM.Prog FormalRV.PPM.PauliSem
 open CodeInterpretation ExactCodeEncoder FastEncodingCompleteness
 open scoped Matrix
 

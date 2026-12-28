@@ -46,15 +46,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.ExH
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment (measFreeB flattenU)
 open FormalRV.QParam
 open Matrix
 
 -- `open FormalRV.SQIRPort` is deliberately not used: that namespace has its own `uc_eval` and
--- its own `BaseUCom`, and opening it alongside `FormalRV.Framework` makes both names ambiguous —
+-- its own `BaseUCom`, and opening it alongside `FormalRV.Core` makes both names ambiguous —
 -- the exact "two rails, one name" hazard `NORM.md` §4 is about. Every SQIRPort object below is
 -- named in full, so which `uc_eval` a statement is about is never in doubt.
 open FormalRV.SQIRPort (IQFT_matrix IQFT applySwapsFrom applySwapsFrom_apply_region
@@ -96,7 +96,7 @@ theorem iqftLadder_unfold :
 
 -- The variable-lookup facts of `Core/Symbolic/EvalSimpEnvSet.lean`, members of the simp set
 -- `nexpr_env`.
-export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
+export FormalRV.Core.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
 /-! ## §2. Layer 1 — elaboration
 
@@ -204,7 +204,7 @@ noncomputable def downCom (dim base n : Nat) : BaseCom dim → Nat → BaseCom d
 /-- **The rung-chain lowering.** This is the arm that makes the exercise possible at all:
     `Circ.cphase = ctrl _ (Rz _ _)` hits `toBaseCom`'s dedicated controlled-phase arm
     (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), whose emitted term is
-    definitionally `Framework.BaseUCom.controlled_Rz` — the very constant `FormalRV/QFT` proves the
+    definitionally `Core.BaseUCom.controlled_Rz` — the very constant `FormalRV/QFT` proves the
     IQFT about. The general `.ctrl` arm would have returned `none` (it routes through `toGate?`,
     which has no `Rz`). Abstract `m`, `off`, `dim`, `env`. -/
 theorem toBaseCom_rungChain (aenv : ArrEnv) (dim t : Nat) (env : VarEnv) (off : Nat) :
@@ -317,7 +317,7 @@ theorem uc_eval_rungCom (dim : Nat) (hd : 0 < dim) (t : Nat) :
       rw [show t + 1 + m - t = m + 1 from by omega]
 
 /-- `FormalRV.SQIRPort.controlled_Rz` (`FormalRV/QPE/ControlledGates.lean`) and
-`FormalRV.Framework.BaseUCom.controlled_Rz` (`FormalRV/QPE/QPE.lean`) are equal by `rfl`. The fold
+`FormalRV.Core.BaseUCom.controlled_Rz` (`FormalRV/QPE/QPE.lean`) are equal by `rfl`. The fold
 lemma for the QFT ladder is stated about the first, and the controlled-phase arm of `Circ.toBaseCom`
 emits the second. -/
 private theorem controlled_Rz_bridge {dim : Nat} (q t : Nat) (lam : ℝ) :
@@ -453,7 +453,7 @@ theorem qft_S_entry (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   have hx : funbool_to_nat n (bitRev n g) < 2 ^ n := funbool_to_nat_lt n _
   have := IQFT_matrix_mul_basis_apply n ⟨funbool_to_nat n (bitRev n g), hx⟩ y
   rw [show f_to_vec n (bitRev n g)
-        = FormalRV.Framework.basis_vector (2 ^ n) (funbool_to_nat n (bitRev n g)) from rfl]
+        = FormalRV.Core.basis_vector (2 ^ n) (funbool_to_nat n (bitRev n g)) from rfl]
   rw [this]
   rfl
 
@@ -849,12 +849,12 @@ theorem qft_N_bitRev_required (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (U : 
   have h1 : (1 : Nat) < 2 ^ 2 := by norm_num
   have h2 : (2 : Nat) < 2 ^ 2 := by norm_num
   have hg : f_to_vec 2 gWit
-      = FormalRV.Framework.basis_vector (2 ^ 2) ((⟨1, h1⟩ : Fin (2 ^ 2)) : Fin (2 ^ 2)).val := by
-    show FormalRV.Framework.basis_vector (2 ^ 2) (funbool_to_nat 2 gWit) = _
+      = FormalRV.Core.basis_vector (2 ^ 2) ((⟨1, h1⟩ : Fin (2 ^ 2)) : Fin (2 ^ 2)).val := by
+    show FormalRV.Core.basis_vector (2 ^ 2) (funbool_to_nat 2 gWit) = _
     rw [funbool_gWit]
   have hr : f_to_vec 2 (bitRev 2 gWit)
-      = FormalRV.Framework.basis_vector (2 ^ 2) ((⟨2, h2⟩ : Fin (2 ^ 2)) : Fin (2 ^ 2)).val := by
-    show FormalRV.Framework.basis_vector (2 ^ 2) (funbool_to_nat 2 (bitRev 2 gWit)) = _
+      = FormalRV.Core.basis_vector (2 ^ 2) ((⟨2, h2⟩ : Fin (2 ^ 2)) : Fin (2 ^ 2)).val := by
+    show FormalRV.Core.basis_vector (2 ^ 2) (funbool_to_nat 2 (bitRev 2 gWit)) = _
     rw [funbool_bitRev_gWit]
   rw [hg, hr] at hcols
   have e := congrFun (congrFun hcols (⟨2, h2⟩ : Fin (2 ^ 2))) 0
@@ -1260,7 +1260,7 @@ theorem rz_angle_neg (k : Nat) : -(Real.pi / (2 : ℝ) ^ k) < 0 := by
     because `Rz` is `diag(1, e^{iλ})` (`U_Rz λ = R 0 0 λ`, `FormalRV/Core/QuantumGate.lean`) and
     therefore `2π`-periodic: chaining the phases `−π/2^j` for `j = 0 … k` gives total angle
     `−2π + π/2^k`, which is `+π/2^k` modulo `2π`. This is that arithmetic identity — the piece a
-    merge would rest on. The target-side periodicity is `FormalRV.Framework.Rz_periodic`
+    merge would rest on. The target-side periodicity is `FormalRV.Core.Rz_periodic`
     (`Core/UnitarySem/CircuitEquivalences.lean`): `Rz (θ + 2π) q ≡ Rz θ q`. -/
 theorem rz_chain_angle_sum (k : Nat) :
     ((List.range (k + 1)).foldl (fun acc j => acc + Real.pi / (2 : ℝ) ^ j) 0)

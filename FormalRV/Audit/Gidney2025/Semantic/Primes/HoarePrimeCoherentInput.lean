@@ -20,10 +20,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeCoherentInput
 open scoped BigOperators
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.CtxCongr
 open Matrix
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open ResourceProof (gDefs gOnePrimeReq gPrimesReq)

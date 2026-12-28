@@ -26,14 +26,14 @@ The pass tables give `mult_coset` its sums (`table_sum_rw`). The machine words o
 triples are distinct, so the actual and ideal uniform vectors differ by the support difference
 times one amplitude's weight: at most `4·nM·(P·nW + 1) / 2^cm`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators symmDiff
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEFullStatePilot GEWordContract
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (factorSN factorS_lt
-  factorS_inverse)
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (factorSN factorS_lt factorS_inverse)
 open FormalRV.QParamSpec.BasisPermutationOverlap (sum_normSq_sub_eq_card_symmDiff)
 open FormalRV.QParamSpec.BasisUniformSupport (family_coeff family_normalized)
 
@@ -293,8 +293,8 @@ theorem rw_vector_error (T : Nat → Nat)
   rw_vector_errorJ (J0 := 1) T hL hP hG hGL hL2 hN hcap (by rwa [Nat.one_mul]) hInv hcover
     hT hpw hwx hxc hcd c hc
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.table_facts
-#verify_clean GERunway.rw_vector_errorJ
-#verify_clean GERunway.rw_vector_error
+#verify_clean FormalRV.Audit.SharedGadgets.Runway.table_facts
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_vector_errorJ
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_vector_error

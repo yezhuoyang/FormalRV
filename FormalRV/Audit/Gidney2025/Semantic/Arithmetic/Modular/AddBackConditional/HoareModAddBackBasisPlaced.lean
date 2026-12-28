@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackBasisPlaced
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.Hoare
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open HoareModAddBackPlacement (Layout command input output)
 open HoareModAddBackDelta (reading values reading_values)

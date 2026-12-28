@@ -30,12 +30,13 @@ guards check that every gadget the result calls is defined. `Parse` builds on th
 proof in `Proof`. These checks are `#guard`s, not theorems.
 -/
 
-namespace FormalRV.Audit.Vanilla.CtrlDescend
+namespace FormalRV.Audit.Textbook.CtrlDescend
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Examples.Shor.CtrlDescend
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.CtrlGadget
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.CorpusShorRow (shProgC)
+open FormalRV.Audit.Textbook (shProgC)
 
 /-! ## §1. The deliverable. -/
 
@@ -118,4 +119,4 @@ These two guards close the loop at the layer that consumes it, and they live her
 #guard (match FormalRV.Descent.CtrlGadget.ctrlH (.lit 0) (.lit 1) with
         | .seq (.seq _ (.ctrl _ (.Rz _ _))) _ => true | _ => false)
 
-end FormalRV.Audit.Vanilla.CtrlDescend
+end FormalRV.Audit.Textbook.CtrlDescend

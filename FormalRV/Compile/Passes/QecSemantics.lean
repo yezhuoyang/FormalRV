@@ -59,7 +59,7 @@ structure Env where
   vars : List (String × Nat) := []
   /-- The program's global parameters: the only scalars a callee inherits. -/
   globals : List (String × Nat) := []
-  arrays : FormalRV.Symbolic.ArrEnv := []
+  arrays : FormalRV.Core.Symbolic.ArrEnv := []
   frame : Frame := {}
   logicalFamily : String := "LogicalAncilla"
 

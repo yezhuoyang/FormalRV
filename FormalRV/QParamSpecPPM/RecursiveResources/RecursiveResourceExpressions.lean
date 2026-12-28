@@ -16,13 +16,13 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GPred GExpr)
-open FormalRV.QParamSpec.QParamSpec ResourceUsage
+open FormalRV.QParam.GateLang (GPred GExpr)
+open FormalRV.QParamSpec ResourceUsage
 
 /-- Only the predicate's reads must agree. Unrelated values may be real approximation
 budgets or complex specification data, as in the existing local index certificates. -/
-def GuardInputs (env : FormalRV.Shor.Program.GateLang.VarEnv)
-    (ae : FormalRV.Shor.Program.GateLang.ArrEnv) (context : Ctx) : GPred → Prop
+def GuardInputs (env : FormalRV.QParam.GateLang.VarEnv)
+    (ae : FormalRV.QParam.GateLang.ArrEnv) (context : Ctx) : GPred → Prop
   | .isZero e | .nonzero e => IndexInputs env ae context e
   | .testBit c n => IndexInputs env ae context (.mod (.div c (.pow (.lit 2) n)) (.lit 2))
 
@@ -108,7 +108,7 @@ theorem Counts.Value.guarded_nonzero (e : GExpr) (s : SExpr) (emitted : index e 
 approximation budgets. No zero-error premise is used by this compiler rule. -/
 theorem guardExpr_value (g : GPred) (yes no out : SExpr)
     (generated : guardExpr g yes no = .ok out) (de : DefEnv) (fuel : Nat)
-    (env : FormalRV.Shor.Program.GateLang.VarEnv) (ae : FormalRV.Shor.Program.GateLang.ArrEnv)
+    (env : FormalRV.QParam.GateLang.VarEnv) (ae : FormalRV.QParam.GateLang.ArrEnv)
     (context : Ctx) (inputs : GuardInputs env ae context g) :
     SExpr.evalF de fuel context out =
       if g.eval env ae then SExpr.evalF de fuel context yes else SExpr.evalF de fuel context no := by

@@ -28,8 +28,8 @@ ancillas.
 
 namespace FormalRV.QParamPPM.QuarterRotPin
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk

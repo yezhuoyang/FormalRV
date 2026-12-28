@@ -16,9 +16,9 @@ the `define` tables are read (`grover_defs_are_the_parse`), that every example's
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Binding
+namespace FormalRV.QParamSpec.Binding
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.FromProg
+open FormalRV.QParamSpec.FromProg
 
 /-! ## §0 The parsed obligations — three `.prog` files, three Lean constants -/
 
@@ -138,7 +138,7 @@ theorem grover_W_inhabited' :
     preAt groverReq 14 [("n", 4), ("s", 3), ("anc", 4), ("rec", 6)] := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> simp [natEnv, toI]; norm_num
 
-/-! ## §3 Vanilla Shor — the logical level
+/-! ## §3 Textbook Shor — the logical level
 
 The block has no prefix binder. Its `requires` carries the order as `(∃ r < 2^m . …)` inside the
 conjunction, not as a prefix `∀ r < N .`, so a proof provides `r` and does not introduce it. -/
@@ -260,4 +260,4 @@ theorem lookup_strided_span_clause_is_live :
   -- `h6 : 2 + ⌊3 * 4⌋ ≤ 3` — the multiplication is read.
   norm_num at h6
 
-end FormalRV.QParamSpec.QParamSpec.Binding
+end FormalRV.QParamSpec.Binding

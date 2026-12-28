@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ProductionDraft
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc FormalRV.QParam
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.ScopedProductionCore

@@ -39,9 +39,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.Ex1
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_embedU)
 open FormalRV.QParam
 open FormalRV.QParam.Ex1W
 
@@ -69,7 +69,7 @@ theorem hLayer_owner :
 
 -- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
 -- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`)
-export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
+export FormalRV.Core.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
 /-! ## §2. Layer 1 — elaboration
 
@@ -587,9 +587,9 @@ end FormalRV.QParam.Ex1
 /-! ## §7. Verifier gate -/
 
 #verify_clean FormalRV.QParam.Ex1.hLayer_owner
-#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_ne
-#verify_clean FormalRV.Symbolic.NExpr.eval_var_cons_self
-#verify_clean FormalRV.Symbolic.NExpr.eval_var_unbound
+#verify_clean FormalRV.Core.Symbolic.NExpr.eval_var_cons_ne
+#verify_clean FormalRV.Core.Symbolic.NExpr.eval_var_cons_self
+#verify_clean FormalRV.Core.Symbolic.NExpr.eval_var_unbound
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer_zero_trip
 #verify_clean FormalRV.QParam.Ex1.elab_hLayer_peel

@@ -23,10 +23,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpecPPM.SourceSequenceAssociation (Related)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt)
+open FormalRV.QParamSpec.Meaning (resetAt)
 
 section AndRef
 

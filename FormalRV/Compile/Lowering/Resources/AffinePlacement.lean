@@ -11,7 +11,7 @@ retain the caller's placement while rebinding scalar arguments (`called`, `bound
 
 namespace FormalRV.Compile.AffinePlacement
 
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
 open ExecutionMatch
 
 def AtBase (ctx : Instrument.Context) (base : Nat) : Prop :=

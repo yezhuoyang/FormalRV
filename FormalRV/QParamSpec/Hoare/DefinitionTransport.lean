@@ -14,10 +14,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParamSpec.CtxCongr
 
 /-- Numeric definitions reachable from a guard, including its bounded quantifiers. -/
 def guardApps : SProp' → List String

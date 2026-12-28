@@ -22,10 +22,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisAncillaFreshness
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary c_eval_of_comUnitary)
@@ -36,7 +36,7 @@ open Matrix
 theorem proj_comm_of_basisAct_id (dim q : Nat) (hq : q < dim) (M : Square dim)
     (φ : (Nat → Bool) → ℂ) (h : BasisAct dim M φ id) :
     proj q dim false * M = M * proj q dim false := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun g => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun g => ?_)
   have hg : M * f_to_vec dim g = φ g • f_to_vec dim g := h g
   have hp : proj q dim false * f_to_vec dim g
       = if g q then 0 else f_to_vec dim g := proj_false_on_f_to_vec dim q hq g
@@ -454,11 +454,11 @@ theorem freshC_control? {dim q c : Nat} (hqc : q ≠ c) :
       · rw [Com.control?_embedU_of_not_mem c u hc] at h
         cases Option.some.inj h
         show BaseUCom.is_fresh q (BaseUCom.control c u)
-        rw [← FormalRV.Framework.not_mem_support_iff_is_fresh]
+        rw [← FormalRV.Core.not_mem_support_iff_is_fresh]
         intro hmem
-        rcases FormalRV.Framework.support_control_subset c u q hmem with h' | h'
+        rcases FormalRV.Core.support_control_subset c u q hmem with h' | h'
         · exact hqc h'
-        · exact ((FormalRV.Framework.not_mem_support_iff_is_fresh q u).mpr hf) h'
+        · exact ((FormalRV.Core.not_mem_support_iff_is_fresh q u).mpr hf) h'
   | Com.useq a b, C', h, hf => by
       revert h
       cases ha : Com.control? c a with

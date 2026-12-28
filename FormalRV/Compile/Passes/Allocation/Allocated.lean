@@ -122,10 +122,10 @@ def exportBandOK (I : Interp) (v : String) (e : RExport) : Bool :=
       decide (v' = v) && decide (x' = e.x) &&
         !((bandOf I e.d).lo.freeVars []).contains v &&
         !((bandOf I e.d).hi.freeVars []).contains v &&
-        decide (FormalRV.Symbolic.norm ((bandOf I e.d).lo.subst [(e.x, .var v)]) =
-          FormalRV.Symbolic.norm (bandOf I d).lo) &&
-        decide (FormalRV.Symbolic.norm ((bandOf I e.d).hi.subst [(e.x, .var v)]) =
-          FormalRV.Symbolic.norm (bandOf I d).hi)
+        decide (FormalRV.Core.Symbolic.norm ((bandOf I e.d).lo.subst [(e.x, .var v)]) =
+          FormalRV.Core.Symbolic.norm (bandOf I d).lo) &&
+        decide (FormalRV.Core.Symbolic.norm ((bandOf I e.d).hi.subst [(e.x, .var v)]) =
+          FormalRV.Core.Symbolic.norm (bandOf I d).hi)
   | _ => false
 
 /-! ## §3. The rules -/

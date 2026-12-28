@@ -21,15 +21,14 @@ Every numeric, table, phase-table, factorisation and period premise of the runwa
 off its parsed `requires` clause by clause. The factor and period clauses keep their earlier
 text and use the existing clause decoders; the table clause reads the `geTableValue`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires (tableArgsNE entryExpr
-  modularTableClauseNE tableArgsAt modularTableClauseAt)
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.HoareTableRequires (tableArgsNE entryExpr modularTableClauseNE
+  tableArgsAt modularTableClauseAt)
 
 /-! ### The phase-table clause (unchanged text) -/
 
@@ -82,7 +81,8 @@ structure RwTopReq (v : String → Nat) (T tb : Nat → Nat) : Prop where
         HoarePhaseTablePacking.phaseWordN ((v "wExp" + v "wMul") / 2)
           ((v "wExp" + v "wMul") - (v "wExp" + v "wMul") / 2)
           (fun a ↦ bitN (T (b * v "tSize" + a)) i) lo
-  nWc : v "numWinMul" = (vwWidthN (rwP v) (v "gSep") (v "pieceLen") + v "wMul" - 1) / v "wMul"
+  nWc : v "numWinMul" = (Shared.Runway.vwWidthN (rwP v) (v "gSep") (v "pieceLen") + v "wMul" - 1) /
+    v "wMul"
   ehL : 1 ≤ v "ehL"
   ehM : 2 ≤ v "ehM"
   ehD : v "ehD" < 2 ^ v "ehM"
@@ -112,4 +112,4 @@ structure RwTopReq (v : String → Nat) (T tb : Nat → Nat) : Prop where
   W0 : 0 < v "W"
   WP : v "W" ≤ v "gSep" * rwP v
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

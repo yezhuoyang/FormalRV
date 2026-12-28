@@ -38,11 +38,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.DJ.Parsed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-  FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Framework Matrix
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Binding
+open FormalRV.Core Matrix
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 
 /-! ## §1 The context — DJ's `VarEnv`, in the spec language's ℂ-valued form -/
@@ -252,10 +251,10 @@ theorem dj_rbase (dim : Nat) (env : VarEnv) :
 /-- The wires of `c[0,n)` in DJ's context: `[rec+n, rec+2n)`, which is `recWires` at `djRecBase`. -/
 theorem dj_c_wires (dim : Nat) (env : VarEnv) :
     (Band.range .c (.lit 0) (.var "n")).wires [] 64 (djCtx dim env)
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (FormalRV.Examples.DJ.Spec.djRecBase env)
+      = FormalRV.QParamSpec.Bridge.recWires (FormalRV.Examples.DJ.Spec.djRecBase env)
           (FormalRV.Examples.DJ.Spec.djN env) := by
   have hn := djCtx_lookup dim env "n" (by decide)
-  simp only [Band.wires, dj_rbase, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, SExpr.evalF]
+  simp only [Band.wires, dj_rbase, FormalRV.QParamSpec.Bridge.recWires, SExpr.evalF]
   rw [hn]
   simp [toN, toI, FormalRV.Examples.DJ.Spec.djN]
 
@@ -274,9 +273,9 @@ theorem dj_S_parsed_holds (dim : Nat) (env : VarEnv) (hw : FormalRV.Examples.DJ.
       = FormalRV.Examples.DJ.Spec.djRec env + FormalRV.Examples.DJ.Spec.djN env := rfl
   -- (3)+(4): the record band one-sidedly supports the final state, wire by wire
   have hsupp : bandProj dim
-      (FormalRV.QParamSpec.QParamSpec.Bridge.recWires (FormalRV.Examples.DJ.Spec.djRecBase env) n)
+      (FormalRV.QParamSpec.Bridge.recWires (FormalRV.Examples.DJ.Spec.djRecBase env) n)
       (fun j => Nat.testBit (FormalRV.Examples.DJ.Spec.djA env) j) * ρ = ρ := by
-    refine FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support ρ _ n _ (fun i hi => ?_)
+    refine FormalRV.QParamSpec.Bridge.bandProj_recWires_support ρ _ n _ (fun i hi => ?_)
     have hbit : f (FormalRV.Examples.DJ.Spec.djRecBase env + i)
         = Nat.testBit (FormalRV.Examples.DJ.Spec.djA env) i := by
       rw [hfDef]; exact FormalRV.Examples.DJ.Spec.djFinal_rec dim env hw i hi
@@ -375,7 +374,7 @@ theorem dj_R_count_parsed_holds (dim : Nat) (env : VarEnv) :
   refine ⟨FormalRV.Examples.DJ.Spec.djCost (FormalRV.Examples.DJ.Spec.djN env)
     (FormalRV.Examples.DJ.Spec.djA env), ?_, ?_⟩
   · -- `costSymN_sound` is the bridge from the symbolic walk to the concrete one.
-    have := FormalRV.Shor.Program.GateLang.costSymN_sound [] _ 0 ce env hsym
+    have := FormalRV.QParam.GateLang.costSymN_sound [] _ 0 ce env hsym
     rw [show Circ.cost? env [] _ = Circ.costN? 0 env [] _ from rfl, this, hR env []]
   · intro key val hmem
     rw [dj_resource_is_the_parse] at hmem

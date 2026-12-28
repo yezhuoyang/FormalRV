@@ -6,7 +6,7 @@ returned caller state. The nested wrapper itself remains the separate retained-c
 namespace FormalRV.CompilerExportTests.GeneratedCallContinuation
 
 open FormalRV.Compile FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (idxVar)
+open FormalRV.QParam.GateLang (idxVar)
 open GuardedPreparationCursor (Cursor)
 open GeneratedCallEntry (cfg offset compiledPrefix args callerRecords)
 open CallReturnCorrect (env context before)

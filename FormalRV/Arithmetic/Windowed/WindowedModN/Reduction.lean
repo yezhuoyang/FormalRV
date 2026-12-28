@@ -11,8 +11,8 @@ and flag and accumulator `x < 2N`, the accumulator becomes `x mod N`, read and c
 flag holds `[N ≤ x]`, and everything outside the workspace and the flag is untouched.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §6. The register mod-N reduction primitive. -/
 
@@ -104,4 +104,4 @@ theorem modNReduceFlag_state_general
     exact update_neq _ _ _ _ hp_ne
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

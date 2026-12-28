@@ -32,8 +32,8 @@ orderings and reporting `DIFFER` if a non-`Z` rotation ever moves.
 
 namespace FormalRV.QParamPPM.DictBridge
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
-open FormalRV.PauliRotation FormalRV.Framework
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.PauliRotation FormalRV.Core
 
 /-- The depth-parametric rotation type the symbolic layer instantiates into. -/
 abbrev RN := FormalRV.Descent.AngleDepth.RotN

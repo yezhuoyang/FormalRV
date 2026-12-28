@@ -32,10 +32,11 @@ The counts are composed only from `tcount_babbushQROMRead`, `tcount_cuccaro_n_bi
 
 namespace FormalRV.Arithmetic.BabbushQROM
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
-open FormalRV.Shor.WindowedCircuit (toffoliCount)
-open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse tcount_reverse)
+open FormalRV.Core
+open FormalRV.Core.Gate
+open FormalRV.Arithmetic.Windowed (toffoliCount)
+open FormalRV.Shor.GidneyInPlace.GateReversible.Gate (reverse)
+open FormalRV.Shor.GidneyInPlace.GateReversible (tcount_reverse)
 
 /-! ## T-count is preserved under `Gate.reverse`
 
@@ -94,7 +95,7 @@ theorem babbushLookupAdd_toffoliCount (nAddr nWord : Nat) (addr word anc : Nat �
 /-- **Part B improvement — the Babbush per-window read+uncompute is `≤` the repo's
 per-entry cost** (for `1 ≤ addWidth-independent` widths).  The repo's windowed
 multiplier charges `4·w·2^w` Toffoli per window for its two per-entry table
-reads (`WindowedCircuit.windowedMulCircuit_toffoli`); the Babbush shared-tree
+reads (`Windowed.windowedMulCircuit_toffoli`); the Babbush shared-tree
 read+uncompute is `2·(2^w − 1)`.  With `nAddr = w`, `2·(2^w − 1) ≤ 4·w·2^w`
 whenever `1 ≤ w` (indeed strictly smaller by the factor `2·w`). -/
 theorem babbush_read_uncompute_le_perEntry (w : Nat) (h : 0 < w) :

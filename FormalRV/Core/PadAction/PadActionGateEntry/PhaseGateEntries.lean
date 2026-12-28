@@ -12,7 +12,7 @@ identity (`f_to_vec_SKIP_uc_eval`, `f_to_vec_ID`), and H gives a superposition o
 (`pad_u_H_on_basis_vector_padEquiv`).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -414,4 +414,4 @@ theorem pad_u_H_on_basis_vector_padEquiv {dim n : Nat} (h : n < dim)
   · simp [h1]
 
 
-end FormalRV.Framework
+end FormalRV.Core

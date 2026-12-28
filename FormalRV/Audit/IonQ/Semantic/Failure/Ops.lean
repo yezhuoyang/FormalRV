@@ -25,7 +25,7 @@ namespace FormalRV.Audit.IonQ.Failure
 
 open Finset
 open FormalRV.Audit.IonQ.Compilation.Run
-open GEWordContract (setRegN testBit_setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN testBit_setRegN)
 open FormalRV.QParamSpec.BasisCarryTree (carryAtB carryAtB_congr_below carryAtB_iff)
 open scoped Classical
 

@@ -23,19 +23,19 @@ The input holds the looked-up entry on the position wires with both bands and al
 The two products fill the bands; the phase-up's admitted words then hold, on each position wire,
 the parity of that trip's masked phase, which the packed table makes the looked-up bit. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (posOf tripOff ppUpto)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN packed_grid_parity)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff ppUpto)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN packed_grid_parity)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section UnlWords
 
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto_congr)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto_congr)
 
 theorem pprPre_frame {ab pp k cb w : Nat} (hA : ∀ j, j < k → ab + j ≠ w)
     (hP : w < pp ∨ pp + 2 ^ k ≤ w) (hR : w < cb ∨ cb + pprM k ≤ w) :
@@ -123,4 +123,4 @@ theorem unl_parity {W w kL kH ab pl ph tOff : Nat} {T tb : Nat → Nat} (hk : kL
 
 end UnlWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

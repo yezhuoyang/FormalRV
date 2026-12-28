@@ -29,7 +29,7 @@ branches is any relation closed under sequencing with `ε ∘ K' ∘ σ = R ∘ 
 
 section Abstract
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]
@@ -232,7 +232,7 @@ original on the intersection of the supports. -/
 
 section Loops
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d] {W : Nat → Wires d}
@@ -402,7 +402,7 @@ end Loops
 
 section LoopTheorem
 
-open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.Shor.Program.GateLang
+open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument FormalRV.QParam.GateLang
 open Classical
 
 variable {d : Type*} [Fintype d] [DecidableEq d]

@@ -44,14 +44,14 @@ reads `Σ z . α(z)|z⟩ ↦ Σ z . α(z)|W(z)⟩` with `W` one of three source 
 
 The controls are read from the input word `z`, so each row needs its controls off its targets. -/
 
-namespace CxLevelWords
+namespace FormalRV.Audit.CainXu2026.LevelWords
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open GEWordContract
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The three loop words -/
@@ -127,20 +127,21 @@ theorem ccx_pairAction (dim m ca cs da ds ta ts : Nat) (hts : 0 < ts)
 
 #verify_clean ccx_pairAction
 
-end CxLevelWords
+end FormalRV.Audit.CainXu2026.LevelWords
 
 /-! ## The four band leaves under their full-state rows (proposed source) -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-- the define table: production's, parsed once in `ProgramProof` -/
@@ -312,15 +313,16 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open FormalRV.QParamSpec.CorpusShor (val_var)
-open GEWordContract CxLevelWords
+open FormalRV.Arithmetic.Corpus (val_var)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-- A gate-loop leaf meets a full-state row `|z⟩ ↦ |E⟩` when `E` reads as its word map and the
@@ -585,18 +587,18 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets pBase pBase_zero pBlock_lt pBlock_lt_n
   qz_target_fits pLevelGate gLevelGate cLevelGate pLevelGate_wellTyped gLevelGate_wellTyped
   cLevelGate_wellTyped qcCallPLevel qcCallGLevel qcCallCLevel qclaPLevel_lower_one
   qclaPLevel_lower_up qclaGLevel_lower_one qclaGLevel_lower_up qclaCLevel_lower_zero
   qclaCLevel_lower_up)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.SharedGadgets.WordContract FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 qparmspec_def sPLevel from
@@ -942,17 +944,18 @@ end FormalRV.Audit.CainXu2026.CxFullLeaves
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets pBase pBase_zero pLevelGate gLevelGate
   cLevelGate pLevelGate_wellTyped gLevelGate_wellTyped cLevelGate_wellTyped qcCallPLevel
   qcCallGLevel qcCallCLevel qclaPLevel_lower_one qclaPLevel_lower_up qclaGLevel_lower_one
   qclaGLevel_lower_up qclaCLevel_lower_zero qclaCLevel_lower_up)
-open GEWordContract CxLevelWords
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+  FormalRV.Audit.CainXu2026.LevelWords
 open Matrix
 
 /-! ### The level defines at the call -/
@@ -1283,7 +1286,8 @@ and these lemmas are all it needs to read that word on a tree-shaped input. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFullLeaves
 
-open FormalRV.Framework FormalRV.QParamSpec.BasisRail
+open FormalRV.Audit.Shared
+open FormalRV.Core FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.CainXu2026.QclaPLevelRow (level_action pLevelGate_local pxWin sel)
 open FormalRV.Audit.CainXu2026.QclaGLevelRow (glevel_action gLevelGate_local pzxWin)
 open FormalRV.Audit.CainXu2026.QclaCLevelRow (clevel_action cLevelGate_local)
@@ -1355,7 +1359,7 @@ theorem pLevelWN_lt {dim : Nat} (n qb st qx m z : Nat) (hst : 0 < st)
     (hbx : ∀ i, i < n → ∀ v, v < n → qb + st * i ≠ qx + v)
     (hbf : ∀ i, i < n → qb + st * i < dim) (hxf : ∀ v, v < n → qx + v < dim)
     (hz : z < 2 ^ dim) : pLevelWN n qb st qx m z < 2 ^ dim := by
-  apply GEWordContract.lt_of_bits
+  apply FormalRV.Audit.Shared.WordContract.lt_of_bits
   intro q hq
   have hw : ¬ pxWin n qb st qx q := by
     rintro (⟨i, hi, rfl⟩ | ⟨v, hv, rfl⟩)
@@ -1378,7 +1382,7 @@ theorem gLevelWN_lt {dim : Nat} (n qb st qz qx m z : Nat) (hst : 0 < st)
     (hbf : ∀ i, i < n → qb + st * i < dim) (hzf : ∀ j, j ≤ n → qz + j < dim)
     (hxf : ∀ v, v < n → qx + v < dim) (hz : z < 2 ^ dim) :
     gLevelWN n qb st qz qx m z < 2 ^ dim := by
-  apply GEWordContract.lt_of_bits
+  apply FormalRV.Audit.Shared.WordContract.lt_of_bits
   intro q hq
   rw [gLevelWN_bits n qb st qz qx m z hst hbz hxz q,
     (gLevelGate_local n qb st qz qx m).2 _ q (pzxWin_lt hbf hzf hxf hq)]
@@ -1390,7 +1394,7 @@ theorem cLevelWN_lt {dim : Nat} (n qb st qz qx m z : Nat) (hst : 0 < st)
     (hbf : ∀ i, i < n → qb + st * i < dim) (hzf : ∀ j, j ≤ n → qz + j < dim)
     (hxf : ∀ v, v < n → qx + v < dim) (hz : z < 2 ^ dim) :
     cLevelWN n qb st qz qx m z < 2 ^ dim := by
-  apply GEWordContract.lt_of_bits
+  apply FormalRV.Audit.Shared.WordContract.lt_of_bits
   intro q hq
   rw [cLevelWN_bits n qb st qz qx m z hst hbz hxz q,
     (cLevelGate_local n qb st qz qx m).2 _ q (pzxWin_lt hbf hzf hxf hq)]

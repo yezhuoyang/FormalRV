@@ -26,19 +26,20 @@ Per machine word `z` the gadget copies the active register into its records:
 pieceLen)`, `act = pBase + (numMults%2)·(wBase − pBase)`. The leaf's action is its own record
 sweep (`roChan`). Its call exports the row and the command's well-formedness. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisReadout (roChain roFold roFold_succ roFold_slot roChan)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets roLoop roNEg roBEg geSlotWidthBody
-  gePieceCountBody geCeilDivBody)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets roLoop roNEg roBEg)
+open FormalRV.Audit.SharedGadgets.SemanticProof (geSlotWidthBody gePieceCountBody geCeilDivBody)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newRO from
@@ -280,4 +281,4 @@ theorem ro_rowAction (F dim bits g L pb wb nM cb : Nat) (c : Ctx)
 #verify_clean ro_parsedCall
 #verify_clean ro_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

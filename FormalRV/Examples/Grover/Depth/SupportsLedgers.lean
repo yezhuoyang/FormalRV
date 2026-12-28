@@ -19,10 +19,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.Layering.Serial
+open FormalRV.QParam.Layering.Serial FormalRV.Shor.Program.Layering.Serial
 
 /-! ## §13.2′  `Circ.reverse` reverses the supports list.   -/
 

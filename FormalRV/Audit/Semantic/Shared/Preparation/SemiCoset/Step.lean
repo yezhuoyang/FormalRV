@@ -20,12 +20,13 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Shared.SemiCoset
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf proj_outerOf embedU_X_pair embedU_H_outer
   rzPhase)
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.BasisRail (bitWord testBit_bitWord)
-open GEWordContract (word outer_label_word forgetRest_word_pair clrN testBit_clrN)
+open FormalRV.Audit.Shared.WordContract (word outer_label_word forgetRest_word_pair clrN
+  testBit_clrN)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean XCov_writeCell)
 open FormalRV.QParamSpec.Basis
@@ -72,7 +73,7 @@ theorem forgetRest_outerOf_clear (dim : Nat) (rs : List Nat) (hrs : ∀ w ∈ rs
     {f g : Nat → Bool} (hf : ∀ w ∈ rs, f w = false) (hg : ∀ w ∈ rs, g w = false) :
     forgetRest dim rs (outerOf dim f g) = outerOf dim f g := by
   rw [outer_label_word]
-  exact GEWordContract.forgetRest_word_pair_clean dim rs hrs
+  exact FormalRV.Audit.Shared.WordContract.forgetRest_word_pair_clean dim rs hrs
     (fun w hw ↦ by rw [testBit_bitWord _ _ _ (hrs w hw), hf w hw])
     (fun w hw ↦ by rw [testBit_bitWord _ _ _ (hrs w hw), hg w hw])
 
@@ -370,8 +371,8 @@ theorem branch_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2
   rw [ctrlAdd_mix Ly.add _ _ (hAc F a hF) (hAc G b hG), c_eval_smul,
     cEval_mix dim _ _ _ _ hrestX (rest_pair Ly _ _ hFr0 hGr0 (hXc F a hF) (hXc G b hG)),
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRa,
-    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
-    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
+    FormalRV.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.Meaning.forgetRest_smul,
+    FormalRV.QParamSpec.Meaning.forgetRest_smul, FormalRV.QParamSpec.Meaning.forgetRest_smul,
     FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix dim _ rs hRc,
     addLab_ctl Ly, addLab_ctl Ly, hX F a hF, hX G b hG, addLab_clear Ly hF.1, addLab_clear Ly hG.1,
     cmpSign_coset hK0 hK2 hFu a (zWord_update_off (by omega) _),
@@ -403,7 +404,7 @@ theorem step_pair (Ly : StepLay dim zB cB nL ctl r0 rec rc) (hK0 : 0 < K) (hK2 :
   have hb := fun a b ↦ branch_pair Ly hK0 hK2 hF hG hFu hGu rs hrs hrsZ hRa hrec hRc hFr hGr a b
   rw [e, embedU_H_outer dim ctl (by omega) F G]
   simp only [hF.1, hG.1, Bool.false_eq_true, ite_false, one_mul, c_eval_add, c_eval_smul,
-    FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul,
+    FormalRV.QParamSpec.Meaning.forgetRest_add, FormalRV.QParamSpec.Meaning.forgetRest_smul,
     hb, Fintype.sum_bool, smul_add]
   abel
 

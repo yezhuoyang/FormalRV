@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Link
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.PPM.Prog (PKind PFactor PauliProduct)
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument
 open FormalRV.QParamPPM.CczTeleport (rv prepCom prepCom_eval prepP within_prepP Within)

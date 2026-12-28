@@ -23,8 +23,8 @@ module.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Carry-in restoration chain. -/
 
 /-- **The clean modular adder restores its carry-in (`q_start = 2`) to `false`.** The gate has three

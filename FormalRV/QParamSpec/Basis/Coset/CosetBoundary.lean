@@ -16,8 +16,8 @@ namespace FormalRV.QParamSpec.BasisCosetBoundary
 
 open Finset
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParamSpec.BasisCosetPrep

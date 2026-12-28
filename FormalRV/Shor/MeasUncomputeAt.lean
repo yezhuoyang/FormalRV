@@ -26,8 +26,8 @@ stay valid; use this module for the measured lookup-add with correct semantics a
 
 namespace FormalRV.Shor.MeasUncomputeAt
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
-open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
+open FormalRV.Arithmetic.Windowed FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
 open FormalRV.Shor.MeasUncomputeValue

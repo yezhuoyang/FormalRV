@@ -19,7 +19,7 @@ measure-and-forget output. On pure states it gives the outer-product forms `oute
 `c_eval_meas_pure2`).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-- A density matrix on a `dim`-qubit system: `2^dim × 2^dim` complex,
     Hermitian, positive semi-definite, trace 1. We don't enforce the
@@ -38,7 +38,7 @@ theorem pad_sandwich (dim w : Nat) (A B C D : Matrix (Fin 2) (Fin 2) ℂ) (ρ : 
   simp only [Matrix.mul_assoc]
 
 namespace BaseCom
-open BaseUCom
+open FormalRV.Core.BaseUCom
 
 /-- Density-matrix semantics for `Com`. Each program is a superoperator.
     For unitary `u`: ρ ↦ U ρ U†.
@@ -338,4 +338,4 @@ theorem c_eval_meas_pure2 (n m : Nat) (T E : BaseCom n) (x y : Matrix (Fin (2 ^ 
 
 end BaseCom
 end PureStates
-end FormalRV.Framework
+end FormalRV.Core

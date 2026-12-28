@@ -18,17 +18,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareReadoutEvent
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest ehTailBody evalF_ehTail)
 open FormalRV.Shor.EkeraHastad.Recover (ehTail)
-open GidneyEkera2021.HoareReadoutEvent
-  (eventRec recBound firstWord secondWordNE readStart firstWord_shape readStart_shape)
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent (eventRec recBound firstWord secondWordNE
+  readStart firstWord_shape readStart_shape)
 open HoareSuccessBound (goodWord)
 open HoareTerminalAdmission
-open GidneyEkera2021.HoareFinalCleanupRequires (measurementBase)
+open FormalRV.Audit.SharedGadgets.HoareFinalCleanupRequires (measurementBase)
 open ProgramProof (cxDefs cxTopReq)
 
 /-- CainXu's top `outcomes` is GE2021's recoverable-event text -/

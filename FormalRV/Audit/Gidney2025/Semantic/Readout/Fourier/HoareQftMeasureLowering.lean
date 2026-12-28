@@ -20,8 +20,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureLowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -157,7 +157,7 @@ theorem stage_lower (dim base k mb G : Nat) (env venv : VarEnv) (aenv : ArrEnv) 
   obtain ⟨d, hfind, hparams, hbody⟩ := gQftStage_defines
   rw [show G + 3 = G + 2 + 1 from rfl,
     FormalRV.QParam.elab_call_idM gGadgets aenv (G + 2) env hfind _ rfl, hparams, hbody]
-  simp only [Circ.substE, FormalRV.Symbolic.NExpr.subst]
+  simp only [Circ.substE, FormalRV.Core.Symbolic.NExpr.subst]
   rw [show G + 2 = G + 1 + 1 from rfl, elab_seq, elab_H, elab_measure]
   simp [Circ.toBaseCom, nexpr_eval, stageCom, writeCell]
 

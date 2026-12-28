@@ -12,12 +12,12 @@ read no program: `registerWidth`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue
+namespace FormalRV.Audit.SharedGadgets.HoareSourceLayoutValue
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 
 def registerWidth : SExpr :=
   .app "regWidth" [.var "bits", .var "gSep", .var "pieceLen"]
 
-end FormalRV.Audit.GidneyEkera2021.HoareSourceLayoutValue
+end FormalRV.Audit.SharedGadgets.HoareSourceLayoutValue

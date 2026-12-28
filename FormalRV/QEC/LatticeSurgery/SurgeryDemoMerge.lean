@@ -17,12 +17,12 @@ X-checks and `τ_s = 2`. It proves that the gadget passes `verify_surgery_gadget
 
 namespace FormalRV.LatticeSurgery.SurgeryDemoMerge
 
-open FormalRV.Framework
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
-open FormalRV.Framework.SurgeryReadout
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
+open FormalRV.QEC
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
+open FormalRV.QEC.SurgeryReadout
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
 open FormalRV.QEC.LogicalFinder
 open FormalRV.LatticeSurgery.SurgeryDemoSurface
 

@@ -36,10 +36,9 @@ fields is all a state-column transport needs, there is no reason to weaken a `re
 blocks equal.
 -/
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1 The congruence -/
 
@@ -118,4 +117,4 @@ theorem fields_congr_needs_hbnd (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   intro j hj
   simp [SExpr.evalF, toN, toI] at hj
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

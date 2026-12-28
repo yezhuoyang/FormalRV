@@ -17,8 +17,8 @@ set_option linter.unusedSectionVars false
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open HoareDlogTables (Tables)

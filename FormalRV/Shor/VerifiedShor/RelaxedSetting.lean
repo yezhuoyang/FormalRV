@@ -11,7 +11,7 @@ contains no proofs.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- Relaxed `BasicSetting` (drops the unused `2^n ≤ 2N` bound).
 The public stable name is `VerifiedShor.ShorSetting`, an `abbrev` for this. -/

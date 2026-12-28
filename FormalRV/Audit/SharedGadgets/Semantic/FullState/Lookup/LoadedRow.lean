@@ -16,17 +16,17 @@ set_option autoImplicit false
 
 /-! ### `gLaRwAtLoaded`: the parsed row, the parsed call and its action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### `zoneStride` and `zoneBase` -/
@@ -124,4 +124,4 @@ end Generic
 
 end LWValues
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -13,15 +13,15 @@ its lowering `qftInv_lower` to the ladder of `QParamSpec/Basis/Readout/IQFTLadde
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N `nparH` — the Σ row, at this file's block
 
@@ -58,7 +58,7 @@ theorem shNparH_lower (dim base n f : Nat) :
   FormalRV.QParam.Ex1.hLayer_lowers shGadgets [] f dim [("base", base), ("n", n)]
     "base" "n" "i" (by decide) base n rfl rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic in
+open Matrix FormalRV.Arithmetic in
 /-- **`Shor`'s `nparH` meets its spec.**  Rail §14d's driver, at this block. -/
 theorem shNparH_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim base n : Nat)
     (hfit : base + n ≤ dim)
@@ -123,8 +123,7 @@ The route, all borrowed:
 
 section MeasurePhase
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.Grover.Readout (ez_recordBandAt)
@@ -509,7 +508,7 @@ theorem shQftInv_correct (F : Nat) (c : Ctx) (dim base n : Nat)
     rw [toVec_of_isBasis _ _ _ _ _ rfl, bket]
     congr 1
     simp only [basisOf, qBand,
-      wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
+      Corpus.wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
         base n (hB _) (hH _), hrevPre j]
     exact writeBits_range_base base n (revN n j)
   -- the `ensures` state
@@ -522,7 +521,7 @@ theorem shQftInv_correct (F : Nat) (c : Ctx) (dim base n : Nat)
         toVec_of_isBasis _ _ _ _ _ rfl, bket]
     congr 2
     simp only [basisOf, qBand,
-      wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
+      Corpus.wires_range2 shDefs F _ (SExpr.var "base") ((SExpr.var "base").add (SExpr.var "n"))
         base n (hB2 _ _) (hH2 _ _), hrevPost j k]
     exact writeBits_range_base base n (revN n k)
   have hpost : Ket.toVec shDefs F (c.withVar "x" (j : ℂ)) dim
@@ -588,4 +587,4 @@ theorem qftInvCom_is_not_skip : qftInvCom 2 0 2 ≠ Com.cskip := by
 
 end QftInv
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

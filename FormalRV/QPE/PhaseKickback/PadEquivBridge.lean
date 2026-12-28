@@ -15,8 +15,8 @@ same eigenvalue (`lifted_oracle_eigen_on_kron_basis_control_vec`).
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## Bridge: padEquiv on combined-kron index
 
@@ -79,11 +79,11 @@ theorem pad_u_shifted_kron_basis_factors
     (M : Matrix (Fin 2) (Fin 2) ℂ)
     (x : Fin (2^m)) (y : Fin (2^anc)) :
     pad_u (m + anc) (m + n) M
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
-                   (FormalRV.Framework.basis_vector (2^anc) y.val)
-      = kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
+                   (FormalRV.Core.basis_vector (2^anc) y.val)
+      = kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
                  (pad_u anc n M *
-                   FormalRV.Framework.basis_vector (2^anc) y.val) := by
+                   FormalRV.Core.basis_vector (2^anc) y.val) := by
   have h_combined : m + n < m + anc := by omega
   have h_size : m + anc - (m + n) - 1 = anc - n - 1 := by omega
   rw [kron_vec_of_basis_combine]
@@ -112,9 +112,9 @@ theorem pad_u_shifted_kron_basis_factors
       (⟨y.val, y.isLt⟩ : Fin (2^anc)) = padEquiv anc n hn ((yH, yM), yL) := by
     apply Fin.ext; rw [hy]
   rw [hy_full]
-  have h_high_r : FormalRV.Framework.basis_vector (2^m) (x.val) (kron_vec_high r) 0
+  have h_high_r : FormalRV.Core.basis_vector (2^m) (x.val) (kron_vec_high r) 0
       = if (kron_vec_high r).val = x.val then (1 : ℂ) else 0 := by
-    rw [FormalRV.Framework.basis_vector_apply]
+    rw [FormalRV.Core.basis_vector_apply]
   rw [h_high_r]
   have hr_eq : r = padEquiv (m+anc) (m+n) h_combined
       ((kron_vec_combine (kron_vec_high r) lrH, lrM),
@@ -236,17 +236,17 @@ factorization pointwise. -/
 equals the sum over basis vectors weighted by its entries. The
 elementary linear algebra fact `ψ = ∑ y, ψ y 0 • basis_vector y`. -/
 theorem vec_eq_sum_basis (n : Nat) (ψ : Matrix (Fin n) (Fin 1) ℂ) :
-    ψ = ∑ y : Fin n, ψ y 0 • FormalRV.Framework.basis_vector n y.val := by
+    ψ = ∑ y : Fin n, ψ y 0 • FormalRV.Core.basis_vector n y.val := by
   ext i j
   have hj : j = (0 : Fin 1) := Subsingleton.elim _ _
   subst hj
   rw [Matrix.sum_apply]
   simp only [Matrix.smul_apply, smul_eq_mul]
   rw [Finset.sum_eq_single i]
-  · rw [FormalRV.Framework.basis_vector_apply_eq _ _ _ _ rfl]; ring
+  · rw [FormalRV.Core.basis_vector_apply_eq _ _ _ _ rfl]; ring
   · intro j _ hj
     have hjv : i.val ≠ j.val := fun h => hj (Fin.ext h.symm)
-    rw [FormalRV.Framework.basis_vector_apply, ite_eq_right hjv]; ring
+    rw [FormalRV.Core.basis_vector_apply, ite_eq_right hjv]; ring
   · intro hmem; exact absurd (Finset.mem_univ _) hmem
 
 /-- Linearity of `kron_vec` on the right over finite sums. -/
@@ -274,8 +274,8 @@ theorem pad_u_shifted_kron_basis_control_vec {m anc n : Nat} (hn : n < anc)
     (M : Matrix (Fin 2) (Fin 2) ℂ)
     (x : Fin (2^m)) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     pad_u (m + anc) (m + n) M
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
-      = kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
+      = kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
                  (pad_u anc n M * ψ) := by
   conv_lhs => rw [vec_eq_sum_basis (2^anc) ψ]
   conv_rhs => rw [vec_eq_sum_basis (2^anc) ψ]
@@ -297,8 +297,8 @@ theorem pad_ctrl_shifted_kron_basis_control_vec {m anc a b : Nat}
     (ha : a < anc) (hb : b < anc)
     (x : Fin (2^m)) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     pad_ctrl (m + anc) (m + a) (m + b) σx
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
-      = kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
+      = kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
                  (pad_ctrl anc a b σx * ψ) := by
   unfold pad_ctrl
   rw [Matrix.add_mul]
@@ -319,32 +319,32 @@ Proof: structural induction on `c`. Each gate case uses the
 corresponding shifted basis-control-vec lemma; `seq` chains via IH
 and matrix associativity; `app3` is vacuous. -/
 theorem uc_eval_map_qubits_shift_kron_basis_control_vec {m anc : Nat}
-    (c : FormalRV.Framework.BaseUCom anc)
+    (c : FormalRV.Core.BaseUCom anc)
     (h_wt : UCom.WellTyped anc c)
     (x : Fin (2^m)) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (map_qubits (fun q => m + q) c : FormalRV.Framework.BaseUCom (m + anc))
-      * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
-    = kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
-               (FormalRV.Framework.uc_eval c * ψ) := by
+    FormalRV.Core.uc_eval
+        (map_qubits (fun q => m + q) c : FormalRV.Core.BaseUCom (m + anc))
+      * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
+    = kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
+               (FormalRV.Core.uc_eval c * ψ) := by
   induction c generalizing ψ with
   | seq c₁ c₂ ih₁ ih₂ =>
       cases h_wt with
       | seq h_wt1 h_wt2 =>
-        show FormalRV.Framework.uc_eval
-              (map_qubits (fun q => m + q) c₂ : FormalRV.Framework.BaseUCom (m + anc))
-              * FormalRV.Framework.uc_eval
-                  (map_qubits (fun q => m + q) c₁ : FormalRV.Framework.BaseUCom (m + anc))
+        show FormalRV.Core.uc_eval
+              (map_qubits (fun q => m + q) c₂ : FormalRV.Core.BaseUCom (m + anc))
+              * FormalRV.Core.uc_eval
+                  (map_qubits (fun q => m + q) c₁ : FormalRV.Core.BaseUCom (m + anc))
               * kron_vec
-                  (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+                  (FormalRV.Core.basis_vector (2^m) x.val) ψ
               = _
         rw [Matrix.mul_assoc]
         rw [ih₁ h_wt1 ψ]
         rw [ih₂ h_wt2 _]
-        show kron_vec _ (FormalRV.Framework.uc_eval c₂ *
-                          (FormalRV.Framework.uc_eval c₁ * ψ))
-              = kron_vec _ (FormalRV.Framework.uc_eval c₂ *
-                              FormalRV.Framework.uc_eval c₁ * ψ)
+        show kron_vec _ (FormalRV.Core.uc_eval c₂ *
+                          (FormalRV.Core.uc_eval c₁ * ψ))
+              = kron_vec _ (FormalRV.Core.uc_eval c₂ *
+                              FormalRV.Core.uc_eval c₁ * ψ)
         rw [Matrix.mul_assoc]
   | app1 u n =>
       cases h_wt with
@@ -371,14 +371,14 @@ states. The proof is a 2-line composition of the circuit-level
 shifted factorization theorem above with the scalar pull-out via
 `kron_vec_smul_right`. -/
 theorem lifted_oracle_eigen_on_kron_basis_control_vec {m anc : Nat}
-    (f : FormalRV.Framework.BaseUCom anc)
+    (f : FormalRV.Core.BaseUCom anc)
     (x : Fin (2^m)) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (ζ : ℂ)
     (h_wt : UCom.WellTyped anc f)
-    (h_eig : FormalRV.Framework.uc_eval f * ψ = ζ • ψ) :
-    FormalRV.Framework.uc_eval
-        (map_qubits (fun q => m + q) f : FormalRV.Framework.BaseUCom (m + anc))
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
-      = ζ • kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+    (h_eig : FormalRV.Core.uc_eval f * ψ = ζ • ψ) :
+    FormalRV.Core.uc_eval
+        (map_qubits (fun q => m + q) f : FormalRV.Core.BaseUCom (m + anc))
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
+      = ζ • kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   rw [uc_eval_map_qubits_shift_kron_basis_control_vec f h_wt x ψ]
   rw [h_eig, kron_vec_smul_right]
 

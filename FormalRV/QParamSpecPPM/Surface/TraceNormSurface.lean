@@ -51,8 +51,8 @@ set_option relaxedAutoImplicit false
 
 open Lean Elab
 open FormalRV.QParamPPM
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Parser
 
 namespace FormalRV.QParamSpecPPM.TraceNormSurface
 

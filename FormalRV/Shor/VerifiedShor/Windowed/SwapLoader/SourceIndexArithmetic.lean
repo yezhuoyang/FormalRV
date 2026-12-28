@@ -17,8 +17,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ### Source-index arithmetic helpers
 
@@ -62,8 +62,8 @@ For any `n, x, i`, the big-endian bit-extractor `nat_to_funbool n x i`
 returns `x.testBit (n - 1 - i)`. -/
 theorem nat_to_funbool_eq_testBit
     (n x i : Nat) :
-    FormalRV.Framework.nat_to_funbool n x i = x.testBit (n - 1 - i) := by
-  unfold FormalRV.Framework.nat_to_funbool
+    FormalRV.Core.nat_to_funbool n x i = x.testBit (n - 1 - i) := by
+  unfold FormalRV.Core.nat_to_funbool
   rw [Nat.testBit_eq_decide_div_mod_eq]
 
 /-- **Latest-window readback for `b1`.** The SWAP loader at
@@ -93,10 +93,10 @@ theorem windowedSwapLoadAdapter_succ_read_b1
   rw [windowedSwapLoadAdapter_succ]
   rw [Gate.applyNat_seq, Gate.applyNat_seq]
   rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
-  rw [FormalRV.Framework.update_eq]
+  rw [FormalRV.Core.update_eq]
   rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
-  rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0n_ne_src1n)]
-  rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_src0n_ne_src1n)]
+  rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0n_ne_src1n)]
+  rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_src0n_ne_src1n)]
   -- Apply frame property of prefix loader at src1n
   have h_prefix_swap0_ne : ∀ k, k < n → bits - 1 - 2 * k ≠ b0Idx k :=
     fun k hk => src0_ne_above bits k _ (by omega) (h_prefix_b0_above k hk)
@@ -160,13 +160,13 @@ theorem windowedSwapLoadAdapter_succ_read_b0
   -- Outer qubit_swap at (src1n, b1Idx n).
   rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
   -- update at b1Idx n (≠ b0Idx n).
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_b0n_ne_b1n_swap]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_b0n_ne_b1n_swap]
   -- update at src1n (≠ b0Idx n).
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_b0n_ne_src1n]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_b0n_ne_src1n]
   -- Inner qubit_swap at (src0n, b0Idx n).
   rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
   -- update at b0Idx n: use update_eq.
-  rw [FormalRV.Framework.update_eq]
+  rw [FormalRV.Core.update_eq]
   -- Goal: (applyNat prefix encode) src0n = x.testBit (2*n)
   have h_prefix_swap0_ne : ∀ k, k < n → bits - 1 - 2 * k ≠ b0Idx k :=
     fun k hk => src0_ne_above bits k _ (by omega) (h_prefix_b0_above k hk)
@@ -253,11 +253,11 @@ theorem windowedSwapLoadAdapter_read_b1
       rw [windowedSwapLoadAdapter_succ]
       rw [Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_src1n]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_src0n]
       exact ih hk_lt_n (by omega)
         (fun j hj => h_b0_above j (Nat.lt_succ_of_lt hj))
         (fun j hj => h_b1_above j (Nat.lt_succ_of_lt hj))
@@ -319,11 +319,11 @@ theorem windowedSwapLoadAdapter_read_b0
       rw [windowedSwapLoadAdapter_succ]
       rw [Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_src1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_src1n]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_src0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_src0n]
       exact ih hk_lt_n (by omega)
         (fun j hj => h_b0_above j (Nat.lt_succ_of_lt hj))
         (fun j hj => h_b1_above j (Nat.lt_succ_of_lt hj))
@@ -390,11 +390,11 @@ theorem windowedSwapLoadAdapter_clears_data_even
       have h_src0k_ne_b1k : bits - 1 - 2 * k ≠ b1Idx k := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b1k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src1k]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_b1k]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_src1k]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b0k]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_b0k]
+      rw [FormalRV.Core.update_eq]
       -- Goal: applyNat prefix encode (b0Idx k) = false
       have h_prefix_swap0_ne : ∀ j, j < k → bits - 1 - 2 * j ≠ b0Idx j :=
         fun j hj => src0_ne_above bits j _ (by omega) (h_b0_above j (by omega))
@@ -435,11 +435,11 @@ theorem windowedSwapLoadAdapter_clears_data_even
       have h_src0k_ne_src1n : bits - 1 - 2 * k ≠ bits - 1 - (2 * n + 1) := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_src1n]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src0k_ne_src0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src0k_ne_src0n]
       exact ih hk_lt_n (by omega)
         (fun j hj => h_b0_above j (Nat.lt_succ_of_lt hj))
         (fun j hj => h_b1_above j (Nat.lt_succ_of_lt hj))
@@ -490,11 +490,11 @@ theorem windowedSwapLoadAdapter_clears_data_odd
       have h_b1k_ne_b0k : b1Idx k ≠ b0Idx k := Ne.symm h_b0k_ne_b1k
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1k_ne_b1k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b1k]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src1k_ne_b1k]
+      rw [FormalRV.Core.update_eq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0k_ne_b0k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0k]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_src0k]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b0k]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_src0k]
       have h_prefix_swap0_ne : ∀ j, j < k → bits - 1 - 2 * j ≠ b0Idx j :=
         fun j hj => src0_ne_above bits j _ (by omega) (h_b0_above j (by omega))
       have h_prefix_swap1_ne : ∀ j, j < k → bits - 1 - (2 * j + 1) ≠ b1Idx j :=
@@ -535,11 +535,11 @@ theorem windowedSwapLoadAdapter_clears_data_odd
           bits - 1 - (2 * k + 1) ≠ bits - 1 - (2 * n + 1) := by omega
       rw [windowedSwapLoadAdapter_succ, Gate.applyNat_seq, Gate.applyNat_seq]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src1n_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_src1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src1k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src1k_ne_src1n]
       rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_src0n_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_src1k_ne_src0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src1k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_src1k_ne_src0n]
       exact ih hk_lt_n (by omega)
         (fun j hj => h_b0_above j (Nat.lt_succ_of_lt hj))
         (fun j hj => h_b1_above j (Nat.lt_succ_of_lt hj))

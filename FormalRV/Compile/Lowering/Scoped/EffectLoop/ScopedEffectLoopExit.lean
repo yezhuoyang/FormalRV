@@ -19,7 +19,7 @@ namespace FormalRV.Compile.ScopedEffectLoopIterations
 
 open FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)
 open ScopedSparseReplay (Invariant)

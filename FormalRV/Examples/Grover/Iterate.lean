@@ -42,8 +42,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec.L1
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign uniformBand zeroKet bandAssign_band_bit)
 open Matrix
@@ -75,7 +75,7 @@ theorem BasisAct.langZ (dim n : Nat) (h : n < dim) :
     a sign flip at exactly the labels with both wires set.  This is the `n = 2` kernel of `mcz`,
     and the general shape every multi-controlled `Z` must be shown to have. -/
 theorem BasisAct.langCZ (dim q t : Nat) (hq : q < dim) (ht : t < dim) (hqt : q ≠ t) :
-    BasisAct dim (uc_eval (FormalRV.Framework.BaseUCom.controlled_Rz q t
+    BasisAct dim (uc_eval (FormalRV.Core.BaseUCom.controlled_Rz q t
         (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) : BaseUCom dim))
       (signFlip (fun g => g q && g t)) id := by
   have hang : (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) = -Real.pi := by norm_num

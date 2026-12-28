@@ -16,8 +16,7 @@ The release command `ppReleaseCom` and its cells are in `PPReleaseCell` (with th
 pairs and amplitude families (`release_pair`, `release_superposition`) and `HoarePowerProductSupport` its
 footprint (`release_avoids`). GidneyEkera2021's `Arithmetic/PhaseProducts` binds them to the parsed gadgets of
 `GE2021.prog` and Gidney2025's `Arithmetic/PhaseProducts` to `Gidney2025.prog`; CainXu2026 and Pinnacle use the
-commands for their own calls. The declarations keep their namespaces (`FormalRV.Audit.GidneyEkera2021.*`,
-`FormalRV.Audit.Gidney2025.PPRelease`).
+commands for their own calls. The declarations live under `FormalRV.Audit.SharedGadgets`.
 
 - [HoarePowerProductCoh](HoarePowerProductCoh.lean)
 - [HoarePowerProductSupport](HoarePowerProductSupport.lean)

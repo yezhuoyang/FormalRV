@@ -35,16 +35,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Driver
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Descent.Passes (GAt)
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 open FormalRV.Audit.Shared.Semiclassical
 open FormalRV.Audit.IonQ.Success
 open FormalRV.Shor.DiscreteLog
-open GEWordContract (Vec word)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open Matrix
 
 /-! ## The two flips of the flag -/

@@ -126,28 +126,28 @@ mathlib's existing matrix-distributivity. -/
 
 /-- **`uc_eval` distributes over finite sums** (Phase 4.D). Direct lift
 of `Matrix.mul_sum`. -/
-theorem uc_eval_mul_sum {dim r : Nat} (U : FormalRV.Framework.BaseUCom dim)
+theorem uc_eval_mul_sum {dim r : Nat} (U : FormalRV.Core.BaseUCom dim)
     (v : Fin r → Matrix (Fin (2^dim)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval U * (∑ i : Fin r, v i)
-      = ∑ i : Fin r, FormalRV.Framework.uc_eval U * v i :=
+    FormalRV.Core.uc_eval U * (∑ i : Fin r, v i)
+      = ∑ i : Fin r, FormalRV.Core.uc_eval U * v i :=
   Matrix.mul_sum _ _ _
 
 /-- **`uc_eval` commutes with scalar multiplication** (Phase 4.D).
 Direct lift of `Matrix.mul_smul`. -/
-theorem uc_eval_mul_smul {dim : Nat} (U : FormalRV.Framework.BaseUCom dim)
+theorem uc_eval_mul_smul {dim : Nat} (U : FormalRV.Core.BaseUCom dim)
     (c : ℂ) (v : Matrix (Fin (2^dim)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval U * (c • v)
-      = c • (FormalRV.Framework.uc_eval U * v) :=
+    FormalRV.Core.uc_eval U * (c • v)
+      = c • (FormalRV.Core.uc_eval U * v) :=
   Matrix.mul_smul _ _ _
 
 /-- **`uc_eval` distributes over scalar-multiplied sums** (Phase 4.D).
 Combined form of `uc_eval_mul_sum` + `uc_eval_mul_smul`. This is the
 exact pattern needed for the QPE orbit step: `U * (∑ c_i · |v_i⟩) =
 ∑ c_i · (U · |v_i⟩)`. -/
-theorem uc_eval_mul_sum_smul {dim r : Nat} (U : FormalRV.Framework.BaseUCom dim)
+theorem uc_eval_mul_sum_smul {dim r : Nat} (U : FormalRV.Core.BaseUCom dim)
     (c : Fin r → ℂ) (v : Fin r → Matrix (Fin (2^dim)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval U * (∑ i : Fin r, c i • v i)
-      = ∑ i : Fin r, c i • (FormalRV.Framework.uc_eval U * v i) := by
+    FormalRV.Core.uc_eval U * (∑ i : Fin r, c i • v i)
+      = ∑ i : Fin r, c i • (FormalRV.Core.uc_eval U * v i) := by
   rw [Matrix.mul_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
   exact Matrix.mul_smul _ _ _

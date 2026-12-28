@@ -27,11 +27,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpecPPM.SourceSequenceAssociation (Related)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving)
-open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
+open FormalRV.Core.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 
 /-- A command preserves trace on every input. -/
 def TracePres {dim : Nat} (C : BaseCom dim) : Prop :=

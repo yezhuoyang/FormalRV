@@ -19,7 +19,7 @@ factor at qubit `≥ n` is invisible to the `n`-qubit matrix.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open Matrix
 
 /-! ## §1. Single-qubit commutation sign. -/

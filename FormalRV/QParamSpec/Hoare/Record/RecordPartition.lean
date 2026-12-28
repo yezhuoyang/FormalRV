@@ -19,10 +19,10 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPartition
 
 open scoped BigOperators Classical ComplexOrder
-open Matrix FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_finset_sum)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandProj bandReadsProb)
+open Matrix FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_finset_sum)
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.QParamSpec.Meaning (bandProj bandReadsProb)
 open FormalRV.QParamSpec.BasisRail (strideWires bitWord_lt)
 
 /-- A bounded reading uses exactly the existing contiguous-band projector. -/

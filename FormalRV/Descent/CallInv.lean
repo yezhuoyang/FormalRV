@@ -55,7 +55,7 @@ namespace FormalRV.Descent.CallInv
 
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.Program.Gadgets (shorGadgets)
 open FormalRV.Shor.Program (shorProgram)
 
@@ -307,7 +307,7 @@ theorem isId_subst (σ : List (String × GExpr)) (m : MapExpr) (hm : m.isId = tr
           intro x hx
           have := (List.mem_filter.mp hx).2
           simpa using this
-        simp only [MapExpr.subst, FormalRV.Symbolic.NExpr.subst, hnone]
+        simp only [MapExpr.subst, FormalRV.Core.Symbolic.NExpr.subst, hnone]
         simp [MapExpr.isId]
       all_goals simp [MapExpr.isId] at hm
 
@@ -708,7 +708,7 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
     exact ⟨(groundE_iff a).mpr this.1, (groundE_iff b).mpr this.2⟩
   intro e
   induction e with
-  | var s => intro h; rw [groundE_iff] at h; simp [FormalRV.Symbolic.NExpr.freeVars] at h
+  | var s => intro h; rw [groundE_iff] at h; simp [FormalRV.Core.Symbolic.NExpr.freeVars] at h
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h e₁ e₂ aenv
@@ -750,7 +750,7 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
       -- `GExpr.freeVars` does not reduce by `rfl` here (it threads a `bound` argument), so the
       --   append form has to be produced by `simp`, not by a type ascription.
       have h0 := (groundE_iff _).mp h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
       obtain ⟨⟨⟨hx, hy⟩, ha⟩, hb⟩ := h0
       simp only [nexpr_eval,
         ihx ((groundE_iff x).mpr hx) e₁ e₂ aenv,
@@ -762,7 +762,7 @@ theorem eval_ground : ∀ (e : GExpr), GroundE e = true → ∀ (e₁ e₂ : Var
   | recBand lo hi st ihlo ihhi ihst =>
       intro h e₁ e₂ aenv
       have h0 := (groundE_iff _).mp h
-      simp only [FormalRV.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
+      simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.append_eq_nil_iff] at h0
       obtain ⟨⟨hlo, hhi⟩, hst⟩ := h0
       simp only [nexpr_eval,
         ihlo ((groundE_iff lo).mpr hlo) e₁ e₂ aenv,
@@ -1054,7 +1054,7 @@ theorem GroundSub_of_lits (params : List String) : ∀ (ns : List Nat),
       intro ns
       cases ns with
       | nil => rfl
-      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Symbolic.NExpr.freeVars] using ih ks
+      | cons k ks => simpa [GroundSub, GroundE, FormalRV.Core.Symbolic.NExpr.freeVars] using ih ks
 
 /-! ### §2h. The condition that composes: capture-freedom
 
@@ -1094,7 +1094,7 @@ theorem eval_cons_notFree : ∀ (e : GExpr) (s : String), s ∉ e.freeVars [] �
   | var t =>
       intro s h k env aenv
       have hne : s ≠ t := by
-        intro hc; subst hc; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
+        intro hc; subst hc; exact h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
       exact eval_var_skip t s k env aenv (by simp [hne])
   | lit n => intro _ _ _ _ _; rfl
   | add a b iha ihb =>

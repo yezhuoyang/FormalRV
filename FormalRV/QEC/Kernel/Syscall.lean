@@ -37,6 +37,7 @@ it (§5).
 
 namespace FormalRV.QEC.Kernel.Syscall
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

@@ -15,7 +15,7 @@ set_option maxRecDepth 100000
 
 namespace FormalRV.QParamSpecPPM.RzLadderPacket
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.ScopedProgramComposition
 open FormalRV.QParamSpecPPM.ApproximateRegionComposition FormalRV.QParamSpecPPM.Junk

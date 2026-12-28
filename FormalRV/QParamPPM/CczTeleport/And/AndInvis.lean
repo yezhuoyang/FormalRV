@@ -21,14 +21,15 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.Compile.Passes.Fusion
-open FormalRV.Descent.Passes (Invis invis_c_eval Invis.comp invis_id)
+open FormalRV.Descent.Passes (Invis invis_c_eval invis_id)
+open FormalRV.Descent.Passes.Invis (comp)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt)
+open FormalRV.QParamSpec.Meaning (resetAt)
 
 variable {dim : Nat}
 

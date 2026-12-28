@@ -14,11 +14,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.SemanticEnforcement
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 open FormalRV.SQIRPort (MultiplyCircuitProperty ModMulImpl)

@@ -12,7 +12,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddWords
 
 This module states the `requires` of the multiplication `gMultiplicationRwLoaded` over values
 (`MulGeom`), derives pass `p`'s `requires` at its record base (`mul_maGeom`) and the
-multiplication's layout (`mul_lay`). It also proves `GEWordContract.Binds.push`: a binder in front
+multiplication's layout (`mul_lay`). It also proves `WordContract.Binds.push`: a binder in front
 of a context binds one more parameter.
 -/
 
@@ -20,19 +20,20 @@ set_option autoImplicit false
 
 /-! ### `gMultiplicationRwLoaded`: requires, lowering, parsed call, row action -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- a binder in front of a context binds one more parameter -/
-theorem _root_.GEWordContract.Binds.push {c : Ctx} {xs : List (String × Nat)} (h : Binds c xs)
+theorem _root_.FormalRV.Audit.SharedGadgets.WordContract.Binds.push {c : Ctx}
+    {xs : List (String × Nat)} (h : Binds c xs)
     (v : String) (x : Nat)
     (hv : ∀ p ∈ xs, p.1 ≠ v) : Binds (c.withVar v (x : ℂ)) ((v, x) :: xs) := by
   intro q hq
@@ -99,4 +100,4 @@ end MulCall
 
 #verify_clean mul_lay
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

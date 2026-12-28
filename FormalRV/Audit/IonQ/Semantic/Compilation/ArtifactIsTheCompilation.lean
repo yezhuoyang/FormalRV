@@ -32,7 +32,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 /-- **Every gadget of the artifact is the compilation of the inlined source gadget of the same
 name** by the rule-based pass chain with the plain-CCZ form (`compileGadgetsW false .plainOpen`). -/

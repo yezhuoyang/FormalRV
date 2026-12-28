@@ -18,7 +18,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.ShorSucceedsWithBoundedProbability
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (cresid)
 
@@ -51,7 +51,7 @@ theorem not_recoverable_zero_first_word (ℓ m d A r₀ k : ℕ) (hr : 2 ≤ r�
   simp [cresid] at h1
   omega
 
-/-! ## §4 Vanilla shor's bound is not a literal
+/-! ## §4 Textbook Shor's bound is not a literal
 
 `Shor.prog`'s block declares `4 / (π²·K(N))`, `K(N)` the largest `k` with `k! ≤ N`, printed as the
 count `Σ k < ilog2(N) + 1 . (if (Π i < k + 1 . (i + 1)) ≤ N then 1 else 0)`: an order-finding bound

@@ -82,7 +82,7 @@ inductive Lowered : LocalLowering.Config â†’ List SymbolicSelectorRange.Bound â†
       (body : Lowered cfg scope offset above depth gadgets decls serial before source output) :
       Lowered cfg scope offset above depth gadgets decls serial before (.cond site source)
         (guarded before result output)
-  | choice {serial : Nat} {before : State} {predicate : FormalRV.Shor.Program.GateLang.GPred}
+  | choice {serial : Nat} {before : State} {predicate : FormalRV.QParam.GateLang.GPred}
       {index : FormalRV.QEC.Parametric.IdxExpr} {first second : QParamPPMAST} {a b : Output}
       (indexed : ProductionPredicate.lower predicate = some index)
       (left : Lowered cfg scope offset above depth gadgets decls (serial + 1) before first a)

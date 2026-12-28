@@ -11,7 +11,7 @@ semantics `ueval_r` and `ueval_cnot`, the circuit semantics `uc_eval`, and circu
 (`useq_assoc`).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
@@ -457,4 +457,4 @@ theorem useq_assoc_l {dim : Nat} (c₁ c₂ c₃ : BaseUCom dim) :
   UCom.equiv_symm (useq_assoc c₁ c₂ c₃)
 
 
-end FormalRV.Framework
+end FormalRV.Core

@@ -21,12 +21,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
+open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 open HoareOnePrimeCoherent (famCol)
@@ -59,12 +60,13 @@ theorem out_rest (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupV
   · intro hno
     by_contra hin
     apply hno
-    refine ofam_wires_of _ _ v hva htr oOut q ?_
-    exact (oOut_mem _ (ampC c α) v hva N (0, 0, 0) (by omega) q).mpr ⟨hq, fun h ↦ hin (Or.inl h),
+    refine OnePrimeFramed.ofam_wires_of _ _ v hva htr oOut q ?_
+    exact (OnePrimeFramed.oOut_mem _ (ampC c α) v hva N (0, 0, 0) (by omega) q).mpr
+        ⟨hq, fun h ↦ hin (Or.inl h),
       fun h ↦ hin (Or.inr h)⟩
   · intro hin hm
-    obtain ⟨x, hx⟩ := ofam_wires_sub _ _ oOut q hm
-    have := ((oOut_mem _ (ampC c α) v hva N x (by omega) q).mp hx).2
+    obtain ⟨x, hx⟩ := OnePrimeFramed.ofam_wires_sub _ _ oOut q hm
+    have := ((OnePrimeFramed.oOut_mem _ (ampC c α) v hva N x (by omega) q).mp hx).2
     rcases hin with h | h
     · exact this.1 h
     · exact this.2 h
@@ -80,7 +82,7 @@ theorem in_col (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
   rw [ofam_vector _ _ v hva oIn oIn_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [in_basis _ (ampC c α) TB v hva hT N x (by have := fuel_room F v; omega)
+  rw [OnePrimeFramed.in_basis _ (ampC c α) TB v hva hT N x (by have := fuel_room F v; omega)
     ((mem_OS v x).mp hx).1, ← L0_eq TB v N hp x]
   simp only [oamp, oEnc, ampC_lookup]
 
@@ -95,7 +97,8 @@ theorem out_col (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat)
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s
   rw [ofam_vector _ _ v hva oOut oOut_basis]
   refine Finset.sum_congr rfl (fun x hx ↦ ?_)
-  rw [out_basis _ (ampC c α) TB v hva hT (by omega) N x (fuel_room F v) ((mem_OS v x).mp hx).1
+  rw [OnePrimeFramed.out_basis _ (ampC c α) TB v hva hT (by omega) N x (fuel_room F v)
+      ((mem_OS v x).mp hx).1
     (op_trunc_pos _ (unitFuel_two F v) c v hv hr)]
   simp only [oamp, oEnc, ampC_lookup, outLabel]
 

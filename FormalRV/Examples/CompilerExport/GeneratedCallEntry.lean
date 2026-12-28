@@ -8,7 +8,7 @@ CCZ preparation. No callee replay, active-port history or record-return witness 
 namespace FormalRV.CompilerExportTests.GeneratedCallEntry
 
 open FormalRV.Compile FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr idxVar)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)

@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ApproximateRegionComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.CheckedCompilation
 open FormalRV.QParamSpecPPM.RegionComposition (pool pool_sub pool_bounds mem_pool)
 open FormalRV.QParamPPM.GenericQuarterChannel FormalRV.QParamPPM.TResourceComposition

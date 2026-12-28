@@ -40,7 +40,7 @@ open FormalRV.QEC
 open FormalRV.QEC.Circuit
 open FormalRV.QEC.LogicalLayout
 open FormalRV.PPM.Prog
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. Why a statement can fail to lower.
 

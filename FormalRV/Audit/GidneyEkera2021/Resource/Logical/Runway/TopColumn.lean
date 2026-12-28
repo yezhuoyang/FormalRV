@@ -28,19 +28,23 @@ prices by its gadget's pricing lemma, so the circuit half holds at every paramet
 half evaluates the parsed `resource` line: the runway preparations, `toffLaChain`, `cliffLaChain`,
 `measLaChain`, the ideal-read ladders and the two measurement bands. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost holdCtrlCost idealIQFTCost
-  expMeasCost readoutCost cosetPrepLowCost measLaChainN toffLookupAddN)
-open CxGenvCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (hadamardsCost cosetPrepLowCost measLaChainN
+  toffLookupAddN)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (holdCtrlCost idealIQFTCost expMeasCost
+  readoutCost)
+open FormalRV.QParamSpec.GenvCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### The whole program's cost -/
 
@@ -431,8 +435,8 @@ theorem rw_top_R_count_parsed_holds (dim fuel : Nat) (env : VarEnv) (v : String 
   Meaning.SpecCost.intro (rw_top_elab_cost fuel env env _ v tT hargs rfl hw2)
     (rw_top_R_count_parsed dim _ _ _ _ _ _ _ _ _ _ _ _ _ _ tT tB hb hG hGL hle hnw)
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_top_elab_cost
-#verify_clean GERunway.rw_top_R_count_parsed
-#verify_clean GERunway.rw_top_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_elab_cost
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_R_count_parsed
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_R_count_parsed_holds

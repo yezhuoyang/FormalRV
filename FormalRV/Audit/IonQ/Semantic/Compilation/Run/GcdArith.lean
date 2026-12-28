@@ -29,7 +29,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open GEWordContract (setRegN testBit_setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN testBit_setRegN)
 
 /-- A register's `kap` low bits complemented. -/
 theorem cmplLow_val (kap V : Nat) :

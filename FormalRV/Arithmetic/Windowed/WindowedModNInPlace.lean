@@ -31,9 +31,10 @@ Stage 4 (§5) composes passes; `windowedModNMulGate` instantiated at `a^(2^k) mo
 `ainv^(2^k) mod N` is the squared-power gate.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
+namespace FormalRV.Arithmetic.Windowed
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. Cuccaro-layout bridges (definitional).
 
@@ -513,4 +514,4 @@ theorem tcount_windowedModNMulInPlaceSeq (w bits N numWin : Nat)
           numWin)]
   simp [tcount, List.length_range]
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

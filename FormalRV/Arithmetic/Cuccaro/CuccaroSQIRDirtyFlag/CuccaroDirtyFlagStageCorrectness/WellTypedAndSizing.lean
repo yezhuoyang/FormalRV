@@ -14,8 +14,8 @@ workspace (`sqir_style_compareConst_candidate_flag_general`,
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## SQIR-layout WellTyped specialization
 

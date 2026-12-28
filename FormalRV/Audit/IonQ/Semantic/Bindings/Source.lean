@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Semantic.Bindings
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 prog_env iqGadgets from "FormalRV/Audit/IonQ/IonQ.prog"
 prog_def iqProgram from "FormalRV/Audit/IonQ/IonQ.prog"

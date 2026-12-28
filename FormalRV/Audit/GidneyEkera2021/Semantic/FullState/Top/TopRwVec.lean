@@ -27,20 +27,20 @@ second base is Ekerå's `g^{f(N)}`, `f(N) = (N − 1)/2 − 2^m` (ePrint 2017/11
 label's logarithm is the short `d = (p − 1)/2 + (q − 1)/2 − 2^m`. The success bound on this state
 is `rw_pure_selected_ge_recoverable` (`TopRwRecover`). -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 open scoped BigOperators
 open Matrix
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec (writeBits)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb)
+open FormalRV.Core
+open FormalRV.QParamSpec (writeBits)
+open FormalRV.QParamSpec.Meaning (bandReadsProb)
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.HoareArithmeticReference (packedInputEquiv
-  packedInputEquiv_val)
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (straddled_register_product_signed)
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.Audit.SharedGadgets.HoareArithmeticReference (packedInputEquiv packedInputEquiv_val)
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (straddled_register_product_signed)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (revN_lt revN_revN)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 
@@ -185,6 +185,6 @@ theorem normSq_amp (Pcm n : Nat) :
   rw [← mul_pow]
   norm_num
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_ideal_eq
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_ideal_eq

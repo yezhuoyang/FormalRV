@@ -13,7 +13,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- Every gadget call a program makes, with its arguments. -/
 def callArgs : QParamPPMAST → List (String × List GExpr)

@@ -12,10 +12,10 @@ no program: `rangeZero_at`. Gidney2025 use them.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
+namespace FormalRV.Audit.SharedGadgets.HoareLookupAddWriters
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open Matrix
@@ -42,4 +42,4 @@ theorem rangeZero_at (de : DefEnv) (fuel : Nat) (c : Ctx)
     rcases hx with ⟨i, hi, rfl⟩
     omega
 
-end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
+end FormalRV.Audit.SharedGadgets.HoareLookupAddWriters

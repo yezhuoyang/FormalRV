@@ -22,7 +22,7 @@ carries a 256-dimensional vector whose codespace predicate `in_Code4Code4_codesp
 `Code4Code4_surgery_implements_logical_CNOT` holds by `rfl` and has no operational content.
 -/
 
-namespace FormalRV.BQCode
+namespace FormalRV.PPM
 
 open Matrix Complex
 
@@ -793,10 +793,10 @@ noncomputable def Code4Code4_CNOT_L1L_R1_matrix :
     This is the logical side of a surgery-to-gate correspondence whose
     other side is the PPM schedule `Code4Code4_CNOT_surgery_schedule` with
     Pauli feedback; no theorem in this file relates the two. -/
-noncomputable def apply_logical_gate (g : Framework.Gate)
+noncomputable def apply_logical_gate (g : Core.Gate)
     (s : LogicalState_4_2_2_pair) : LogicalState_4_2_2_pair :=
   match g with
-  | Framework.Gate.CX 0 1 =>
+  | Core.Gate.CX 0 1 =>
     { vector := Code4Code4_CNOT_L1L_R1_matrix * s.vector,
       in_codespace := trivial }
   | _ => s
@@ -1054,4 +1054,4 @@ theorem Code4Code4_surgery_implements_logical_CNOT
   --   (c) reduction of the post-corrected schedule to logical_CNOT.
   rfl
 
-end FormalRV.BQCode
+end FormalRV.PPM

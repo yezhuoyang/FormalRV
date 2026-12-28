@@ -16,7 +16,7 @@ interpreter.
 
 namespace FormalRV.Compile.SystemTensorPermutation
 
-open Matrix FormalRV.PauliRotation FormalRV.BQCode
+open Matrix FormalRV.PauliRotation FormalRV.PPM
 open scoped BigOperators
 
 /-- Splitting off wire zero agrees with the existing low-bit tensor recursion. -/

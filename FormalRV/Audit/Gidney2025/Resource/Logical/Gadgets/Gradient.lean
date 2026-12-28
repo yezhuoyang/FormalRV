@@ -20,11 +20,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 
 /-! ## §8 `gGradientPrep` — the sixth column, and the first with a piecewise cell
@@ -226,7 +226,7 @@ theorem gGradientPrep_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · rw [FormalRV.QParam.elab_Rz]
     show some (rzCost _) = some (rzCost (gv - k - 1))
     congr 2
-    simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, gradPrepCost,
       Cost.mk.injEq]
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -916,7 +916,7 @@ theorem gidneyCompare_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
           (by
             convert compareReverse_elab_cost (aenv := aenv) eenv lenv (f + 5) j
               (cbE.eval eenv aenv) using 1
-            simp [Circ.substE, compareReleaseCirc, FormalRV.Symbolic.NExpr.subst, GPred.subst, hnE,
+            simp [Circ.substE, compareReleaseCirc, Symbolic.NExpr.subst, GPred.subst, hnE,
                 ← FormalRV.QParam.elabAt_eq_instantiate, Nat.add_assoc]))))) ?_
   simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, compareCost,
     Cost.mk.injEq]

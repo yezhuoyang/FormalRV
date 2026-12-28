@@ -28,7 +28,7 @@ theorem source_descending
     (d : Receipt cfg scope offset above depth gadgets decls serial before source output)
     (env : Environment) (ctx : Instrument.Context)
     (scalars : LoopSourceContext.Scalars env ctx) (arrays : ctx.aenv = env.arrays)
-    (binder : String) (hi : FormalRV.Shor.Program.GateLang.GExpr)
+    (binder : String) (hi : FormalRV.QParam.GateLang.GExpr)
     (targetHi : FormalRV.QEC.Parametric.IdxExpr)
     (loweredHi : SourceIndex.lower hi = some targetHi) (fuel : Nat)
     (cursors : Nat → List Cursor)
@@ -65,7 +65,7 @@ theorem source_descending
 
 theorem histories
     (result : Result cfg scope offset above depth serial caller gadgets decls binder hi source)
-    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.QParam.GateLang.GExpr)
     (indexed : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.core.position.bindings)
     (data : cfg.dataFamily ≠ "LogicalAncilla") (positive : 0 < cfg.code.k)
@@ -148,7 +148,7 @@ theorem last_bounds
 
 theorem certifies
     (result : Result cfg scope offset above depth serial caller gadgets decls binder hi source)
-    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (ctx : Instrument.Context) (sourceHi : FormalRV.QParam.GateLang.GExpr)
     (indexed : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.core.position.bindings)
     (data : cfg.dataFamily ≠ "LogicalAncilla") (positive : 0 < cfg.code.k)

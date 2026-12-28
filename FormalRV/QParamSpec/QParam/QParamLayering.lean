@@ -40,10 +40,9 @@ module sits above the core meaning and below its consumers.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1 Which keys have a meaning at all -/
 
@@ -107,4 +106,4 @@ theorem resourceIsFullyMeant_accepts_the_seven :
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hk
   rcases hk with ⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩|⟨rfl,-⟩ <;> rfl
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

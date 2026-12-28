@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.Audit.GidneyEkera2021.Compilation (geSourceGadgets)
 
@@ -29,7 +29,8 @@ variable (ae : ArrEnv)
 
 /-- **A gadget meets its contract**: its body is admitted under its precondition, every call
 in it discharged by the callee's contract below the gadget's rank. -/
-abbrev GadgetOK (g : String) : Prop := GadgetK geSourceGadgets (SynthOK D ae) D ae (K Q D) g
+abbrev GadgetOK (g : String) : Prop := GadgetK geSourceGadgets (SynthOK D ae) D ae
+    (SharedGadgets.Compilation.Admission.K Q D) g
 
 attribute [admission_library] FormalRV.Audit.GidneyEkera2021.Compilation.geSourceGadgets
 

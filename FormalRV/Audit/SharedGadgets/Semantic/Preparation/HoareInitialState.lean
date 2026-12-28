@@ -13,11 +13,11 @@ read no program: `normalized_zero_support`. Gidney2025 use them.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareInitialState
+namespace FormalRV.Audit.SharedGadgets.HoareInitialState
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisReadoutEvent FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1 (zeroKet)
@@ -79,4 +79,4 @@ theorem normalized_zero_support (dim : Nat) (ρ : DensityMat dim)
   rw [h00] at hsupport
   exact hsupport.symm.trans (zero_density dim).symm
 
-end FormalRV.Audit.GidneyEkera2021.HoareInitialState
+end FormalRV.Audit.SharedGadgets.HoareInitialState

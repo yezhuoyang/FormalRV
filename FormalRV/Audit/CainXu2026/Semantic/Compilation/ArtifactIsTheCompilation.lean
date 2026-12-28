@@ -36,7 +36,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env cxSourceGadgets from "FormalRV/Audit/CainXu2026/CainXu2026.prog"
 prog_def cxSourceProgram from "FormalRV/Audit/CainXu2026/CainXu2026.prog"

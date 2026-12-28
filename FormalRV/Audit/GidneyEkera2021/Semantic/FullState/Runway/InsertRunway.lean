@@ -17,16 +17,17 @@ set_option autoImplicit false
 The upper part moves up by the runway length; the freed runway is put in uniform superposition
 by the `hadamards` row; the `geSubRunway` row subtracts the runway value from the upper part. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows (amplitudeOver)
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwIns from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "geInsertRunway"
@@ -204,4 +205,4 @@ theorem ins_action {dim bits cm gSep p reg add : Nat} (G : InsGeom dim bits cm g
   rw [hu, hxr, setRegN_append, setRegN_setRegN_sub (by omega : W + cm ≤ cm + W),
     modSub_any_eq hxW, Nat.mod_eq_of_lt hx', Nat.mod_mod, Nat.mul_comm]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

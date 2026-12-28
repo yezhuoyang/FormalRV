@@ -31,9 +31,9 @@ namespace FormalRV.Audit.AliceBob.Semantic.OnePrime
 
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elab_call_idM)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open ResourceProof (gGadgets)
 
 /-! ### Elaboration of a call -/
@@ -45,7 +45,7 @@ theorem g25_call_elab (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (n : String)
     elabAt abGadgets aenv fuel env (.call n args m) =
       elabAt gGadgets aenv fuel env (.call n args m) := by
   refine ab_g25_elab aenv fuel env _ (fun x hx ↦ ?_)
-  simp only [callNames, CxGenvCongr.resolved, hr, Bool.false_eq_true, ite_false,
+  simp only [callNames, FormalRV.QParamSpec.GenvCongr.resolved, hr, Bool.false_eq_true, ite_false,
     List.mem_singleton] at hx
   exact hx ▸ hn
 

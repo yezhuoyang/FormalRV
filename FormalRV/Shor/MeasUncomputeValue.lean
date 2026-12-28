@@ -36,8 +36,8 @@ side has no `% 2^bits`).
 
 namespace FormalRV.Shor.MeasUncomputeValue
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
-open FormalRV.Shor.WindowedCircuit FormalRV.Shor.WindowedLookupAdd
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
+open FormalRV.Arithmetic.Windowed FormalRV.Shor.WindowedLookupAdd
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.WindowedEndToEnd
 

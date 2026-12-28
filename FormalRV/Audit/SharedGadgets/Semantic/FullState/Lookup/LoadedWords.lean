@@ -20,14 +20,14 @@ set_option autoImplicit false
 Two window copies load the zone's address, the lookup-add adds the addressed entry into the
 target runway, and the two copies are undone. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN testBit_copyWindowN_at
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN testBit_copyWindowN_at
   testBit_copyWindowN_off)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 section LWWords
 
@@ -246,4 +246,4 @@ theorem lw_final (G : LWLay dim W g L P tg ob zb ctrl cb eb ew sb k wE wM) (z : 
 
 end LWWords
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

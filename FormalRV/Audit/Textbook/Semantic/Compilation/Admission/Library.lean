@@ -14,9 +14,9 @@ the two equations, not the evaluation.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.Admission
+namespace FormalRV.Audit.Textbook.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Shor.Compilation (elaborated)
 
 open Lean in
@@ -45,4 +45,4 @@ theorem lib_length : vaLib.length = 46 := by decide
 #verify_clean lib_eq
 #verify_clean main_eq
 
-end FormalRV.Audit.Vanilla.Compilation.Admission
+end FormalRV.Audit.Textbook.Compilation.Admission

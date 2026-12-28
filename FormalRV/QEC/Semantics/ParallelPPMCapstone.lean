@@ -28,9 +28,9 @@ all X-type.
 namespace FormalRV.QEC.Semantics.Capstone
 
 open Matrix
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.PauliRotation
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Instr
 open FormalRV.QEC.Semantics.SympBridge

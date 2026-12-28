@@ -20,12 +20,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Coherent
 
 open scoped BigOperators ComplexOrder Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open GEWordContract (forgetRest_sum' forgetRest_perm)
+open FormalRV.Audit.Shared.WordContract (forgetRest_sum')
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 open ReadoutGraphSupport (Supported evalLin)
 open HoareLoop3Coherent (BrInv keyL keyBranch keyL_congr lin_stage sum_branches branch_of_parts
   keyBranch_marginal)

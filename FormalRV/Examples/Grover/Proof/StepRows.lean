@@ -17,13 +17,12 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 
 namespace FormalRV.Examples.Grover
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.Arithmetic.Corpus
 open FormalRV.Arithmetic
 
 /-! ## §16 The blocks `groverStep`, `groverIterate` and `groverProgram`
@@ -87,7 +86,7 @@ theorem grStep_binders_eq_grIter  : grStepReq.binders  = grIterReq.binders  := r
     other with no second argument.  Stated as an equality of `Prop`s rather than an `Iff` so it
     can be used by `rw` in either direction. -/
 theorem specTriple_grStep_eq_grIter (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
-    (C : FormalRV.Framework.BaseCom dim) :
+    (C : FormalRV.Core.BaseCom dim) :
     specTriple grStepReq de fuel c dim C = specTriple grIterReq de fuel c dim C := rfl
 
 /-- **Anti-vacuity for §16.**  Every theorem above is an `rfl`, and an `rfl` about a constant
@@ -273,7 +272,7 @@ theorem grStep_ensures : grStepReq.ensures
 
 /-- **One Grover iteration meets its spec** — `groverOracle ⨾ groverDiffusion`. -/
 theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
-    (CO CD : FormalRV.Framework.BaseCom dim)
+    (CO CD : FormalRV.Core.BaseCom dim)
     (MK MD : Matrix (Fin (2 ^ dim)) (Fin (2 ^ dim)) ℂ)
     (hO : ConjBy CO ((maskMat dim s n * MK) * maskMat dim s n))
     (hD : ConjBy CD MD)
@@ -288,7 +287,7 @@ theorem groverStep_row_of_matrices (F : Nat) (c : Ctx) (dim n s anc : Nat)
     (hn : 2 ≤ n) (hanc : n ≤ anc) (hdim : anc + n ≤ dim) (hslt : s < 2 ^ n)
     (hnc : c.lookupVar "n" = ((n : Nat) : ℂ)) (hsc : c.lookupVar "s" = ((s : Nat) : ℂ))
     (hac : c.lookupVar "anc" = ((anc : Nat) : ℂ)) :
-    specTriple grStepReq grDefs (F+3) c dim (FormalRV.Framework.Com.useq CO CD) := by
+    specTriple grStepReq grDefs (F+3) c dim (FormalRV.Core.Com.useq CO CD) := by
   refine specTriple_of_conjugation grStepReq grDefs (F+3) c dim _
     (MD * ((maskMat dim s n * MK) * maskMat dim s n)) (conjBy_useq hO hD)
     _ _ grStep_assumes grStep_ensures rfl ?_

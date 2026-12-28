@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackSourceCells
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs)
 open HoareModAddBackSource (row source_fields)
@@ -100,8 +100,8 @@ end FormalRV.Audit.Gidney2025.HoareModAddBackSourceCells
 
 namespace FormalRV.Audit.Gidney2025.HoareModAddBackPlacement
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.SeqBasisWriter
 open ResourceProof (gDefs)

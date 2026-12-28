@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedInterpretation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc FormalRV.QParamPPM.ScopedCalls
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpecPPM.ContextualAllocation
 
 noncomputable def denote (policy : Synthesis.Policy) (rawGenv : PPMGadgetEnv)
@@ -90,7 +90,7 @@ theorem Realizes.denote {policy : Synthesis.Policy} {rawGenv genv : PPMGadgetEnv
     (h : Realizes policy genv fuel ⟨ab, mb, ma, .lit 0⟩ ⟨.lit 0, []⟩ after
       aenv dim env p C) :
     ∃ actual : BaseCom dim,
-      denote policy rawGenv fuel aenv dim ab mb ma env p = some actual ∧
+      ScopedInterpretation.denote policy rawGenv fuel aenv dim ab mb ma env p = some actual ∧
       ∀ ρ, c_eval actual ρ = c_eval C ρ := by
   obtain ⟨resolved, allocatedAST, width, hr, hs, c, actual, ha, hd, he⟩ := h
   refine ⟨actual, ?_, he⟩

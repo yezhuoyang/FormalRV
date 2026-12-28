@@ -14,12 +14,12 @@ registers. The arithmetic does not assume phase cancellation.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
+namespace FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking
 
 open Finset
 open FormalRV.QParamSpec.BasisPhaseTable
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 
 theorem ppUpto_iff (a s w : Nat) :
     ppUpto a s w = true ↔ ∀ j, j < w → s.testBit j = true → a.testBit j = true := by
@@ -209,4 +209,4 @@ theorem packed_grid_parity (kL kH : Nat) (truth : Nat → Nat) (address : Nat)
 #verify_clean phaseWordN_testBit
 #verify_clean packed_grid_parity
 
-end FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
+end FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking

@@ -21,10 +21,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GEWordContract (Vec word)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open Matrix
 
 /-! ## Sums over lists -/

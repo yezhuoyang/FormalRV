@@ -12,8 +12,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Case-1 no-op state_eq on (F, F) input
 
@@ -47,26 +47,26 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
   have h_F0_b1 :
       update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false b1Idx
         = false := by
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   have h_X1_b0 :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false)
                   b1Idx (!false) b0Idx
         = false := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_X1_b1 :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false)
                   b1Idx (!false) b1Idx
         = true := by
-    rw [FormalRV.Framework.update_eq]; rfl
+    rw [FormalRV.Core.update_eq]; rfl
   have h_X1_flag :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false)
                   b1Idx (!false) flagIdx
         = false := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
   by_cases hq_b1 : q = b1Idx
@@ -82,19 +82,19 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false) b1Idx
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b1_ne_flag]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b1_ne_flag]
     have h_state_b1 :
         Gate.applyNat (Gate.CCX b0Idx b1Idx flagIdx)
             (Gate.applyNat (Gate.X b1Idx)
               (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false)) b1Idx
           = true := by
       rw [Gate.applyNat_CCX]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1_ne_flag]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1_ne_flag]
       rw [Gate.applyNat_X]
-      rw [FormalRV.Framework.update_eq]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
+      rw [FormalRV.Core.update_eq]
       rfl
     set state := Gate.applyNat (Gate.CCX b0Idx b1Idx flagIdx)
                     (Gate.applyNat (Gate.X b1Idx)
@@ -102,17 +102,17 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
     have h_in_eq : update state b1Idx true = state := by
       funext p
       by_cases hp : p = b1Idx
-      · subst hp; rw [FormalRV.Framework.update_eq]; exact h_state_b1.symm
-      · rw [FormalRV.Framework.update_neq _ _ _ _ hp]
+      · subst hp; rw [FormalRV.Core.update_eq]; exact h_state_b1.symm
+      · rw [FormalRV.Core.update_neq _ _ _ _ hp]
     have h_commute :=
       style_controlledModAddConst_gate_commute_update_outside_fun bits N
         (tableValue a N 2 k 1) flagIdx b1Idx true state
         h_b1_out h_b1_ne_one h_b1_ne_flag
     rw [h_in_eq] at h_commute
     have h_at := congr_fun h_commute b1Idx
-    rw [FormalRV.Framework.update_eq] at h_at
+    rw [FormalRV.Core.update_eq] at h_at
     rw [h_at]
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
     rfl
   by_cases hq_b0 : q = b0Idx
   · rw [hq_b0]
@@ -127,26 +127,26 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false) b0Idx
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1]
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_flag]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_flag]
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
     simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
           h_b1_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
           h_b0_ne_flag]
-    rw [FormalRV.Framework.update_eq]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1]
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1]
+    rw [FormalRV.Core.update_eq]
   by_cases hq_flag : q = flagIdx
   · rw [hq_flag]
     unfold toyWindow2Case1Gate toyWindow2Case3Input
@@ -160,7 +160,7 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = (update (update (cuccaro_input_F 2 false 0 acc) b0Idx false) b1Idx false) flagIdx
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
     have h_MA_b0 :
         Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N
                          (tableValue a N 2 k 1) flagIdx 1)
@@ -171,17 +171,17 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
       simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-      rw [FormalRV.Framework.update_idem]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+      rw [FormalRV.Core.update_idem]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
             (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
             h_b1_ne_flag]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
             (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
             h_b0_ne_flag]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
     have h_MA_b1 :
         Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N
                          (tableValue a N 2 k 1) flagIdx 1)
@@ -192,13 +192,13 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
       simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-      rw [FormalRV.Framework.update_idem]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+      rw [FormalRV.Core.update_idem]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
             (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
             h_b1_ne_flag]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
     have h_MA_flag :
         Gate.applyNat (sqir_style_controlledModAddConst_gate bits 2 N
                          (tableValue a N 2 k 1) flagIdx 1)
@@ -209,34 +209,34 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
       rw [Gate.applyNat_CCX, Gate.applyNat_X]
       rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
       simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-      rw [FormalRV.Framework.update_idem]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-      rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+      rw [FormalRV.Core.update_idem]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+      rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
             (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
             h_b1_ne_flag]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
       rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
             (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
             h_b0_ne_flag]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
       exact ControlledModAdd.clean_controlPreserved ControlledModAdd.sqirCuccaroImpl
         bits N (tableValue a N 2 k 1) acc flagIdx false
         hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1 h_flag_lt_dim
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
     rw [h_MA_b0, h_MA_b1, h_MA_flag]
     simp only [Bool.false_and, Bool.false_xor]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
   have h_rhs :
       toyWindow2Case3Input acc b0Idx b1Idx false false q
         = cuccaro_input_F 2 false 0 acc q := by
     unfold toyWindow2Case3Input
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_b1]
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_b0]
   rw [h_rhs]
   by_cases hq_above : 2 + 2 * bits + 1 ≤ q
   · have h_q_ne_one : q ≠ 1 := fun h => by omega
@@ -252,24 +252,24 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = cuccaro_input_F 2 false 0 acc q
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_b1]
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_flag]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_flag]
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
     simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
           h_b1_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_b1]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
           h_b0_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ hq_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ hq_b0]
     have h_q_val : cuccaro_input_F 2 false 0 acc q = false :=
       cuccaro_input_F_above_eq_false 2 bits acc q hq_above hacc_lt
     have h_F_flag : (cuccaro_input_F 2 false 0 acc) flagIdx = false := by
@@ -279,16 +279,16 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
                       = cuccaro_input_F 2 false 0 acc := by
       funext p
       by_cases hp : p = flagIdx
-      · subst hp; rw [FormalRV.Framework.update_eq]; exact h_F_flag.symm
-      · rw [FormalRV.Framework.update_neq _ _ _ _ hp]
+      · subst hp; rw [FormalRV.Core.update_eq]; exact h_F_flag.symm
+      · rw [FormalRV.Core.update_neq _ _ _ _ hp]
     rw [h_update_self]
     have h_in_eq2 :
         update (cuccaro_input_F 2 false 0 acc) q false
           = cuccaro_input_F 2 false 0 acc := by
       funext p
       by_cases hp : p = q
-      · subst hp; rw [FormalRV.Framework.update_eq]; exact h_q_val.symm
-      · rw [FormalRV.Framework.update_neq _ _ _ _ hp]
+      · subst hp; rw [FormalRV.Core.update_eq]; exact h_q_val.symm
+      · rw [FormalRV.Core.update_neq _ _ _ _ hp]
     have h_commute :=
       style_controlledModAddConst_gate_commute_update_outside_fun bits N
         (tableValue a N 2 k 1) flagIdx q false
@@ -296,7 +296,7 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         h_q_out h_q_ne_one hq_flag
     rw [h_in_eq2] at h_commute
     have h_at_q := congr_fun h_commute q
-    rw [FormalRV.Framework.update_eq] at h_at_q
+    rw [FormalRV.Core.update_eq] at h_at_q
     rw [h_at_q]
     exact h_q_val.symm
   push Not at hq_above
@@ -316,24 +316,24 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = cuccaro_input_F 2 false 0 acc 2
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_2_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_2_ne_b1]
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_2_ne_flag]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_2_ne_flag]
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
     simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
           h_b1_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_2_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_2_ne_b1]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
           h_b0_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_2_ne_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_2_ne_b0]
     rw [style_controlledModAddConst_gate_carry_in_restored bits N
       (tableValue a N 2 k 1) acc flagIdx false
       hbits hN_pos hN hN2 h_c_lt_N hacc h_flag_allowed h_flag_ne_1]
@@ -354,24 +354,24 @@ theorem toyWindow2Case1Gate_state_eq_FF_noop
         = cuccaro_input_F 2 false 0 acc 1
     simp only [Gate.applyNat_seq]
     rw [Gate.applyNat_X]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_1_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_1_ne_b1]
     rw [Gate.applyNat_CCX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_1_ne_flag]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_1_ne_flag]
     rw [Gate.applyNat_CCX]
     rw [Gate.applyNat_X]
     rw [h_F0_b1, h_X1_b0, h_X1_b1, h_X1_flag]
     simp only [Bool.false_and, Bool.false_xor, Bool.not_false]
-    rw [FormalRV.Framework.update_idem]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-    rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+    rw [FormalRV.Core.update_idem]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+    rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b1Idx true _ h_b1_out h_b1_ne_one
           h_b1_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_1_ne_b1]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_1_ne_b1]
     rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
           (tableValue a N 2 k 1) flagIdx b0Idx false _ h_b0_out h_b0_ne_one
           h_b0_ne_flag]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_1_ne_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_1_ne_b0]
     have h_clean : Gate.applyNat
         (sqir_style_controlledModAddConst_gate bits 2 N (tableValue a N 2 k 1) flagIdx 1)
         (update (cuccaro_input_F 2 false 0 acc) flagIdx false) 1 = false :=

@@ -19,13 +19,11 @@ gadget acts as `qftInvMat_acts_over`. The phases and the bit reversal are `QftPh
 
 namespace FormalRV.QParamSpec.QftInv
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §Q.1 The lowered circuit — an ascending fold, the shape `toBaseCom_unrollAsc` emits -/
 

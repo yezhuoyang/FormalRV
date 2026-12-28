@@ -13,10 +13,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.TPreparation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamSpecPPM.Junk
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open Matrix Complex
 
 noncomputable def phasePrep (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=

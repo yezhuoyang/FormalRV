@@ -23,15 +23,17 @@ runway into the low band with one carry (`relocAdder` on `cm + 1` bits), uncopie
 the carry back out: the low band holds `(low + runway) mod 2^cm`, the carry cell the carry.
 The unfold complements the same `cm + 1` bits around the add, which subtracts. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 qparmspec_def rwFold1 from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -469,7 +471,8 @@ theorem fold_rowAction (F dim cm rB acc zP add : Nat) (c : Ctx)
 theorem getRegN_setRegN_top (w a m v : Nat) :
     getRegN (setRegN w (a + m) 1 v) a (m + 1) = getRegN w a m + 2 ^ m * (v % 2) := by
   apply Nat.eq_of_testBit_eq; intro j
-  rw [testBit_getRegN, testBit_setRegN, testBit_lo_hi (getRegN_lt w a m), testBit_getRegN]
+  rw [testBit_getRegN, testBit_setRegN, Shared.Runway.testBit_lo_hi (getRegN_lt w a m),
+      testBit_getRegN]
   by_cases hj : j < m
   · rw [ite_eq_right (show ¬(a + m ≤ a + j ∧ a + j < a + m + 1) by omega), ite_eq_left hj]
     simp [hj, show j < m + 1 by omega]
@@ -874,7 +877,7 @@ theorem unfold_rowAction (F dim cm rB acc zP add : Nat) (c : Ctx)
     (fun g _ ↦ fullKet_wires newDefs (F + 3) dim _ uQ (hc.get "dim" dim))
     (fun g ↦ unfold_req _ _ (hc.amp g) G) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.fold_parsedCall
-#verify_clean GERunway.unfold_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.fold_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.unfold_parsedCall

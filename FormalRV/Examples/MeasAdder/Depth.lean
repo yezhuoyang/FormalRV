@@ -43,8 +43,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.MeasAdder.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.ExH (Sched stepAll schedAll schedAll_append circDepth opWires)
 open FormalRV.Shor.Program.Layering (opSupports)

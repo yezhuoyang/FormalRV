@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamPPM.Instrument (eval)
 open FormalRV.Compile.Passes.Desugar (desugar freshPlacements)

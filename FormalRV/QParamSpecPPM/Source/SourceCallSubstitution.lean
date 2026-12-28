@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SourceCallSubstitution
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.Core.BaseCom
 
 def binderFree : Circ → Bool
   | .seq a b | .ite _ a b => binderFree a && binderFree b

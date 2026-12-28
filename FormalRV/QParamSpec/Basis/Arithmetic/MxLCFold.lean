@@ -42,9 +42,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.BasisMxLCFold
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.QParam.ExE (comAsc)

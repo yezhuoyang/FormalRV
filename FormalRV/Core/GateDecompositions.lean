@@ -17,7 +17,7 @@ lemmas such as `proj_false_on_f_to_vec`, `f_to_vec_proj_eq`, `f_to_vec_proj_neq`
 `f_to_vec_proj`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 /-! ## Toffoli matrix
 
@@ -259,7 +259,7 @@ theorem CCX_eq_toffoliMatrix :
     rw [mul_basis_vector_apply toffoliMatrix 7 (by decide)]
     fin_cases i <;> simp [toffoliMatrix, basis_vector]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (T q) ≡ Z q` — applying T four times via iteration equals Z.
     Combines `uc_eval_niter` with the matrix-level `tMatrix_pow_four`.
     Lives here because it needs both `niter` (UnitaryOps) and
@@ -278,7 +278,7 @@ theorem niter_four_T_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_T, rotation_Z, tMatrix_pow_four]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (TDAG q) ≡ Z q` — T†⁴ = Z (dagger version of `niter_four_T_eq_Z`). -/
 theorem niter_four_TDAG_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 4 (TDAG q : BaseUCom dim)) (Z q) := by
@@ -295,7 +295,7 @@ theorem niter_four_TDAG_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_TDAG, rotation_Z, tdagMatrix_pow_four]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (S q) ≡ SKIP` — S has order 4 (S⁴ = I). -/
 theorem niter_four_S_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (S q : BaseUCom dim)) SKIP := by
@@ -311,7 +311,7 @@ theorem niter_four_S_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim)
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_S, rotation_I, sMatrix_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (SDAG q) ≡ SKIP` — S† has order 4 (S†⁴ = I). -/
 theorem niter_four_SDAG_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (SDAG q : BaseUCom dim)) SKIP := by
@@ -327,7 +327,7 @@ theorem niter_four_SDAG_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < d
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_SDAG, rotation_I, sdagMatrix_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 2 (T q) ≡ S q` — T² = S. -/
 theorem niter_two_T_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 2 (T q : BaseUCom dim)) (S q) := by
@@ -337,7 +337,7 @@ theorem niter_two_T_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
        = pad_u dim q (rotation 0 0 (Real.pi/2))
   rw [sq, pad_u_mul_pad_u, rotation_T, rotation_S, tMatrix_mul_tMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 2 (TDAG q) ≡ SDAG q` — T†² = S†. -/
 theorem niter_two_TDAG_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 2 (TDAG q : BaseUCom dim)) (SDAG q) := by
@@ -347,7 +347,7 @@ theorem niter_two_TDAG_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
        = pad_u dim q (rotation 0 0 (-(Real.pi/2)))
   rw [sq, pad_u_mul_pad_u, rotation_TDAG, rotation_SDAG, tdagMatrix_mul_tdagMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 2 (S q) ≡ Z q` — S² = Z. -/
 theorem niter_two_S_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 2 (S q : BaseUCom dim)) (Z q) := by
@@ -357,7 +357,7 @@ theorem niter_two_S_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
        = pad_u dim q (rotation 0 0 Real.pi)
   rw [sq, pad_u_mul_pad_u, rotation_S, rotation_Z, sMatrix_mul_sMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 2 (SDAG q) ≡ Z q` — S†² = Z. -/
 theorem niter_two_SDAG_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 2 (SDAG q : BaseUCom dim)) (Z q) := by
@@ -367,7 +367,7 @@ theorem niter_two_SDAG_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
        = pad_u dim q (rotation 0 0 Real.pi)
   rw [sq, pad_u_mul_pad_u, rotation_SDAG, rotation_Z, sdagMatrix_mul_sdagMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 3 (T q) ≡ T q ; S q` — T³ = T·S, since T² = S so T³ = (T²)·T = S·T,
     which at uc_eval level is `pad_u sMatrix * pad_u tMatrix = uc_eval (T q ; S q)`. -/
 theorem niter_three_T_eq_TS {dim : Nat} (q : Nat) (hd : 0 < dim) :
@@ -382,7 +382,7 @@ theorem niter_three_T_eq_TS {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, tMatrix_mul_tMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 3 (TDAG q) ≡ TDAG q ; SDAG q` — T†³ = T†·S†, since T†² = S†. -/
 theorem niter_three_TDAG_eq_TDAG_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 3 (TDAG q : BaseUCom dim)) (UCom.seq (TDAG q) (SDAG q)) := by
@@ -397,7 +397,7 @@ theorem niter_three_TDAG_eq_TDAG_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, tdagMatrix_mul_tdagMatrix]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 3 (S q) ≡ S† q` — S³ = S† (S has order 4). -/
 theorem niter_three_S_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 3 (S q : BaseUCom dim)) (SDAG q) := by
@@ -413,7 +413,7 @@ theorem niter_three_S_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_S, rotation_SDAG, sMatrix_pow_three]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 3 (SDAG q) ≡ S q` — S†³ = S. -/
 theorem niter_three_SDAG_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 3 (SDAG q : BaseUCom dim)) (S q) := by
@@ -429,7 +429,7 @@ theorem niter_three_SDAG_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_SDAG, rotation_S, sdagMatrix_pow_three]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (H q) ≡ SKIP` — H is involutive so H⁴ = I. -/
 theorem niter_four_H_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (H q : BaseUCom dim)) SKIP := by
@@ -445,7 +445,7 @@ theorem niter_four_H_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim)
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_H, rotation_I, hMatrix_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (X q) ≡ SKIP` — X⁴ = (X²)² = I. -/
 theorem niter_four_X_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (X q : BaseUCom dim)) SKIP := by
@@ -461,7 +461,7 @@ theorem niter_four_X_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim)
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_X, rotation_I, σx_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (Y q) ≡ SKIP` — Y⁴ = I. -/
 theorem niter_four_Y_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (Y q : BaseUCom dim)) SKIP := by
@@ -478,7 +478,7 @@ theorem niter_four_Y_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim)
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_Y, rotation_I, σy_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `proj q dim false` annihilates `f_to_vec dim f` when `f q = true`,
     otherwise leaves it unchanged. Lift of `pad_u_proj0_on_f_to_vec`. -/
 theorem proj_false_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
@@ -538,7 +538,7 @@ theorem pure_flip_ne (dim w : Nat) (hw : w < dim) :
   rw [h2] at h1
   simp at h1
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `proj q dim true` annihilates `f_to_vec dim f` when `f q = false`,
     otherwise leaves it unchanged. -/
 theorem proj_true_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
@@ -550,7 +550,7 @@ theorem proj_true_on_f_to_vec (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
   · rw [ite_eq_right hfn]
     exact pad_u_proj1_on_f_to_vec dim n h f |>.trans (by rw [ite_eq_right hfn])
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `proj q dim b * f_to_vec dim f = f_to_vec dim f` when `f q = b`.
     Projection onto matching basis state acts as identity.
     -- SQIR/SQIR/UnitaryOps.v line 272: f_to_vec_proj_eq. -/
@@ -563,7 +563,7 @@ theorem f_to_vec_proj_eq (dim n : Nat) (h : n < dim) (b : Bool) (f : Nat → Boo
   · rw [proj_true_on_f_to_vec dim n h f]
     simp [hfn]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `proj q dim b * f_to_vec dim f = 0` when `f q ≠ b`. Projection onto
     non-matching basis state annihilates.
     -- SQIR/SQIR/UnitaryOps.v line 288: f_to_vec_proj_neq. -/
@@ -578,7 +578,7 @@ theorem f_to_vec_proj_neq (dim n : Nat) (h : n < dim) (b : Bool) (f : Nat → Bo
     have : f n = false := by cases h : f n <;> simp [h] at hfn ⊢
     simp [this]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `f_to_vec dim f` is the (f n)-eigenstate of `proj n dim`. Direct
     corollary of `f_to_vec_proj_eq` with `b = f n`.
     -- SQIR/SQIR/UnitaryOps.v line 306: f_to_vec_classical. -/
@@ -586,7 +586,7 @@ theorem f_to_vec_classical (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     proj n dim (f n) * f_to_vec dim f = f_to_vec dim f :=
   f_to_vec_proj_eq dim n h (f n) f rfl
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- Unified projector-on-f_to_vec lemma: scales by 1 or 0 depending on
     whether `f n` matches `b`.
     -- SQIR/SQIR/UnitaryOps.v line 363: f_to_vec_proj. -/
@@ -599,7 +599,7 @@ theorem f_to_vec_proj (dim n : Nat) (h : n < dim) (b : Bool) (f : Nat → Bool) 
   · rw [ite_eq_right hfn, zero_smul]
     exact f_to_vec_proj_neq dim n h b f hfn
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (Z q) ≡ SKIP` — Z⁴ = I. -/
 theorem niter_four_Z_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter 4 (Z q : BaseUCom dim)) SKIP := by
@@ -615,7 +615,7 @@ theorem niter_four_Z_eq_SKIP {dim : Nat} (q : Nat) (hq : q < dim) (hd : 0 < dim)
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       rotation_Z, rotation_I, σz_pow_four, pad_u_id hq, pad_u_id hd]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (T q) ≡ T q ; Z q` — T⁵ = Z·T, since T⁴ = Z. -/
 theorem niter_five_T_eq_TZ {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (T q : BaseUCom dim)) (UCom.seq (T q) (Z q)) := by
@@ -632,7 +632,7 @@ theorem niter_five_T_eq_TZ {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       tMatrix_pow_five, ← pad_u_mul_pad_u]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (TDAG q) ≡ TDAG q ; Z q` — T†⁵ = Z·T†, since T†⁴ = Z. -/
 theorem niter_five_TDAG_eq_TDAG_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (TDAG q : BaseUCom dim)) (UCom.seq (TDAG q) (Z q)) := by
@@ -649,7 +649,7 @@ theorem niter_five_TDAG_eq_TDAG_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       tdagMatrix_pow_five, ← pad_u_mul_pad_u]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (S q) ≡ S q` — S⁵ = S, since S⁴ = I. -/
 theorem niter_five_S_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (S q : BaseUCom dim)) (S q) := by
@@ -665,7 +665,7 @@ theorem niter_five_S_eq_S {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       sMatrix_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (SDAG q) ≡ SDAG q` — S†⁵ = S†, since S†⁴ = I. -/
 theorem niter_five_SDAG_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (SDAG q : BaseUCom dim)) (SDAG q) := by
@@ -681,7 +681,7 @@ theorem niter_five_SDAG_eq_SDAG {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u,
       sdagMatrix_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (X q) ≡ X q` — X⁵ = X, since X² = I. -/
 theorem niter_five_X_eq_X {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (X q : BaseUCom dim)) (X q) := by
@@ -696,7 +696,7 @@ theorem niter_five_X_eq_X {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, σx_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (Y q) ≡ Y q` — Y⁵ = Y, since Y² = I. -/
 theorem niter_five_Y_eq_Y {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (Y q : BaseUCom dim)) (Y q) := by
@@ -711,7 +711,7 @@ theorem niter_five_Y_eq_Y {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, σy_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (Z q) ≡ Z q` — Z⁵ = Z, since Z² = I. -/
 theorem niter_five_Z_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (Z q : BaseUCom dim)) (Z q) := by
@@ -726,7 +726,7 @@ theorem niter_five_Z_eq_Z {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, σz_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 5 (H q) ≡ H q` — H⁵ = H, since H² = I. -/
 theorem niter_five_H_eq_H {dim : Nat} (q : Nat) (hd : 0 < dim) :
     UCom.equiv (niter 5 (H q : BaseUCom dim)) (H q) := by
@@ -741,57 +741,57 @@ theorem niter_five_H_eq_H {dim : Nat} (q : Nat) (hd : 0 < dim) :
         from by rw [pow_succ, pow_succ, pow_succ, pow_succ, pow_succ, pow_zero, one_mul]]
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, pad_u_mul_pad_u, hMatrix_pow_five]
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (X q) ≡ ID q`. -/
 theorem niter_four_X_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 4 (X q : BaseUCom dim)) (ID q) := by
   have hd : 0 < dim := q.zero_le.trans_lt hq
   exact (niter_four_X_eq_SKIP q hq hd).trans (ID_equiv_SKIP hq hd).symm
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (Y q) ≡ ID q`. -/
 theorem niter_four_Y_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 4 (Y q : BaseUCom dim)) (ID q) := by
   have hd : 0 < dim := q.zero_le.trans_lt hq
   exact (niter_four_Y_eq_SKIP q hq hd).trans (ID_equiv_SKIP hq hd).symm
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (Z q) ≡ ID q`. -/
 theorem niter_four_Z_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 4 (Z q : BaseUCom dim)) (ID q) := by
   have hd : 0 < dim := q.zero_le.trans_lt hq
   exact (niter_four_Z_eq_SKIP q hq hd).trans (ID_equiv_SKIP hq hd).symm
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 4 (H q) ≡ ID q`. -/
 theorem niter_four_H_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 4 (H q : BaseUCom dim)) (ID q) := by
   have hd : 0 < dim := q.zero_le.trans_lt hq
   exact (niter_four_H_eq_SKIP q hq hd).trans (ID_equiv_SKIP hq hd).symm
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 8 (X q) ≡ ID q` — direct 1-line application of the
     `niter_two_mul_self_inv_eq_ID` template with k=4. -/
 theorem niter_eight_X_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 8 (X q : BaseUCom dim)) (ID q) :=
   niter_two_mul_self_inv_eq_ID q hq (X q) (niter_two_X_eq_ID q hq) 4
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 8 (Y q) ≡ ID q`. -/
 theorem niter_eight_Y_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 8 (Y q : BaseUCom dim)) (ID q) :=
   niter_two_mul_self_inv_eq_ID q hq (Y q) (niter_two_Y_eq_ID q hq) 4
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 8 (Z q) ≡ ID q`. -/
 theorem niter_eight_Z_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 8 (Z q : BaseUCom dim)) (ID q) :=
   niter_two_mul_self_inv_eq_ID q hq (Z q) (niter_two_Z_eq_ID q hq) 4
 
-open BaseUCom in
+open FormalRV.Core.BaseUCom in
 /-- `niter 8 (H q) ≡ ID q`. -/
 theorem niter_eight_H_eq_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     UCom.equiv (niter 8 (H q : BaseUCom dim)) (ID q) :=
   niter_two_mul_self_inv_eq_ID q hq (H q) (niter_two_H_eq_ID q hq) 4
 
-end FormalRV.Framework
+end FormalRV.Core

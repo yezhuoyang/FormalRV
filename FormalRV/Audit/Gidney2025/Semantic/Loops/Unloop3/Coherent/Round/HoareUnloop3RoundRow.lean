@@ -18,11 +18,12 @@ set_option maxHeartbeats 8000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
+open FormalRV.Audit.Shared
 open scoped BigOperators
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParamSpec.BasisTransport (superOf_eq_ket)
@@ -38,8 +39,8 @@ def rdFuel (F : Nat) (v : String → Nat) : Nat :=
 
 /-- The swap's word map as a caller reads it from the swap's full-register row. -/
 def SwapRow (w : String → Nat) : Prop :=
-  GEWordContract.PairAction (HoareUnloop3RoundLowering.swapCmd w) id
-    (fun z ↦ GEWordContract.word (w "dim") (swT w z)) ∧ SwapT w
+  FormalRV.Audit.Shared.WordContract.PairAction (HoareUnloop3RoundLowering.swapCmd w) id
+    (fun z ↦ FormalRV.Audit.Shared.WordContract.word (w "dim") (swT w z)) ∧ SwapT w
 
 /-- The vent's call context. -/
 def ventCtx (c : Ctx) (vv : String → Nat) : Ctx :=

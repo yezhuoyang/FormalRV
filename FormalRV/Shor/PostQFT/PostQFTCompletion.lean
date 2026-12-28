@@ -17,8 +17,8 @@ measuring `s_closest m k r` is at least `4/(π² r)`). It then states `Shor_corr
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core FormalRV.QPE
+open FormalRV.Core.BaseUCom
 
 /-- **QPE_var_lsb action on the kron(|0⟩_m, (1/√r)·∑_k β_k) input.**
 The linearity-and-eigenstate step: applying `uc_eval (QPE_var_lsb)` to
@@ -31,11 +31,11 @@ theorem QPE_var_lsb_on_orbit_sum
     (a r N : Nat) {m n anc : Nat}
     (hmanc : 0 < m + (n + anc)) (hm : 0 < m)
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1) (h_N_pos : 0 < N)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped (n + anc) (f i)) :
-    FormalRV.Framework.uc_eval (QPE_var_lsb m (n + anc) f)
-      * kron_vec (FormalRV.Framework.kron_zeros m)
+    FormalRV.Core.uc_eval (QPE_var_lsb m (n + anc) f)
+      * kron_vec (FormalRV.Core.kron_zeros m)
           ((1 / (Real.sqrt r : ℂ)) •
             ∑ k : Fin r, modmult_eigenstate_combined a r N n anc k)
     = (1 / (Real.sqrt r : ℂ)) •
@@ -70,13 +70,13 @@ theorem QPE_var_lsb_on_Shor_initial_raw
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1)
     (h_min : ∀ s, 0 < s → s < r → a^s % N ≠ 1)
     (h_N : 1 < N) (h_N_lt : N ≤ 2^n) (h_N_pos : 0 < N)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped (n + anc) (f i)) :
-    FormalRV.Framework.uc_eval (QPE_var_lsb m (n + anc) f)
-      * (kron_vec (FormalRV.Framework.kron_zeros m)
-           (kron_vec (FormalRV.Framework.basis_vector (2^n) 1)
-                     (FormalRV.Framework.kron_zeros anc))
+    FormalRV.Core.uc_eval (QPE_var_lsb m (n + anc) f)
+      * (kron_vec (FormalRV.Core.kron_zeros m)
+           (kron_vec (FormalRV.Core.basis_vector (2^n) 1)
+                     (FormalRV.Core.kron_zeros anc))
           : Matrix (Fin (2^(m + (n + anc)))) (Fin 1) ℂ)
     = shor_orbit_state a r N m n anc := by
   rw [orbit_decomposition_combined_matrix a r N n anc h_r_pos h_arN h_min h_N h_N_lt]
@@ -143,7 +143,7 @@ theorem Shor_final_state_lsb_eq_shor_orbit_state
     (h_r_pos : 0 < r) (h_arN : a^r % N = 1)
     (h_min : ∀ s, 0 < s → s < r → a^s % N ≠ 1)
     (h_N : 1 < N) (h_N_lt : N ≤ 2^n) (h_N_pos : 0 < N)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc))
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc))
     (h_modmul : ModMulImpl a N n anc f)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped (n + anc) (f i)) :
     Shor_final_state_lsb m n anc f
@@ -151,9 +151,9 @@ theorem Shor_final_state_lsb_eq_shor_orbit_state
         (shor_orbit_state a r N m n anc) := by
   unfold Shor_final_state_lsb Shor_initial_state FormalRV.SQIRPort.uc_eval
   congr 1
-  rw [kron_vec_assoc (FormalRV.Framework.kron_zeros m)
-        (FormalRV.Framework.basis_vector (2^n) 1)
-        (FormalRV.Framework.kron_zeros anc)]
+  rw [kron_vec_assoc (FormalRV.Core.kron_zeros m)
+        (FormalRV.Core.basis_vector (2^n) 1)
+        (FormalRV.Core.kron_zeros anc)]
   exact QPE_var_lsb_on_Shor_initial_raw a r N hmanc hm h_r_pos h_arN h_min h_N h_N_lt h_N_pos
     f h_modmul h_wt_all
 

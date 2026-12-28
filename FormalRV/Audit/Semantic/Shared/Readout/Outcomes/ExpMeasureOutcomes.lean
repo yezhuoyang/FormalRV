@@ -32,10 +32,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.ExpMeasureOutcomes
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail (pureOf valN_toN)
 open FormalRV.QParamSpec.BasisMeasBasis (emNE emCellCom emFold emFold_bands emLoop_basis)
 open Matrix
@@ -50,10 +50,10 @@ theorem em_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (N CB : Nat)
     (hCB : SExpr.evalF de F c (SExpr.var "cb") = ((CB : Nat) : ℂ))
     (hRec : c.recBase = 0) :
     (Band.range Space.c (SExpr.var "cb") ((SExpr.var "cb").add emNE)).wires de F c
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires CB N := by
+      = FormalRV.QParamSpec.Bridge.recWires CB N := by
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add emNE) = ((CB + N : Nat) : ℂ) :=
     evalF_add_nat de F c _ _ CB N hCB hNE
-  simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
+  simp only [Band.wires, FormalRV.QParamSpec.Bridge.recWires, hRec,
     beq_self_eq_true, ite_eq_left, valN_toN hCB, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 

@@ -15,7 +15,7 @@ generated target actuals (`Arguments`).
 namespace FormalRV.Compile.CallEntryAdmission
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr idxVar)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open ValidationTraversal (hiddenScalarFormals)
@@ -84,8 +84,8 @@ theorem Result.call_free (r : Result gadgets name args) (env : Environment)
     ∀ row ∈ CallEntryContext.hidden env b,
       row.1 ∉ (QParamPPMAST.call name args (.gen (.var idxVar))).scalarNames := by
   intro row member
-  simpa [QParamPPMAST.scalarNames, FormalRV.Shor.Program.GateLang.MapExpr.freeVars,
-    FormalRV.Symbolic.NExpr.freeVars, idxVar] using r.arguments_free env b row member
+  simpa [QParamPPMAST.scalarNames, FormalRV.QParam.GateLang.MapExpr.freeVars,
+    FormalRV.Core.Symbolic.NExpr.freeVars, idxVar] using r.arguments_free env b row member
 
 theorem Result.bodies_free (r : Result gadgets name args) (env : Environment)
     (b : CallConvention.Bases) :

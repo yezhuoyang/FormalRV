@@ -49,13 +49,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.MzOutcomes
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.Core
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell writeCell_pair_pureOf)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open FormalRV.Audit.Gidney2025.SemanticProof
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open Matrix
 
 /-! ## §1 One trip, and the fold -/
@@ -186,10 +186,10 @@ theorem mz_c_wires (de : DefEnv) (F : Nat) (c : Ctx) (W cb : Nat)
     (hcb : SExpr.evalF de F c (SExpr.var "cb") = ((cb : Nat) : ℂ))
     (hRec : c.recBase = 0) :
     (Band.range Space.c (SExpr.var "cb") ((SExpr.var "cb").add (SExpr.var "W"))).wires de F c
-      = FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb W := by
+      = FormalRV.QParamSpec.Bridge.recWires cb W := by
   have hhi : SExpr.evalF de F c ((SExpr.var "cb").add (SExpr.var "W"))
       = ((cb + W : Nat) : ℂ) := evalF_add_nat de F c _ _ cb W hcb hW
-  simp only [Band.wires, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, hRec,
+  simp only [Band.wires, FormalRV.QParamSpec.Bridge.recWires, hRec,
     beq_self_eq_true, ite_eq_left, valN_toN hcb, valN_toN hhi, Nat.add_sub_cancel_left,
     Nat.zero_add]
 
@@ -222,11 +222,11 @@ theorem mzDescending_outcomes (de : DefEnv) (F : Nat) (c : Ctx)
     rw [mzFold_slot base stride cb W hst hsep W (le_refl W) _ i hi]
     exact writeBits_stride_at base stride x hst W (fun _ => false) i hi
   -- …so the band projector stabilises the final state, one-sidedly
-  have hsupp : bandProj dim (FormalRV.QParamSpec.QParamSpec.Bridge.recWires cb W)
+  have hsupp : bandProj dim (FormalRV.QParamSpec.Bridge.recWires cb W)
       (fun j => Nat.testBit x j)
       * pureOf dim (mzFold base stride cb W (mzEnc base stride W x))
       = pureOf dim (mzFold base stride cb W (mzEnc base stride W x)) :=
-    FormalRV.QParamSpec.QParamSpec.Bridge.bandProj_recWires_support _ cb W _
+    FormalRV.QParamSpec.Bridge.bandProj_recWires_support _ cb W _
       (fun i hi => DeterministicOutcomes.proj_pureOf dim (cb + i) (by omega) _ _ (hval i hi))
   unfold specOutcomes
   rw [mz_outcomes_pin]

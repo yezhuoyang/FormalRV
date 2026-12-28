@@ -39,9 +39,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.AddConstIsAddition
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec (vAll vCas vFwd vMFirst vRevSeg vAll_eq_unitary_off_carry
   Frames Frm Frm_vAll)
 open FormalRV.QParamSpec.CorpusArithGidney (gidAdderG gidAdderG_applyNat)

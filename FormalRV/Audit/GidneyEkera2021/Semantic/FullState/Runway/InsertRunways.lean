@@ -23,16 +23,19 @@ set_option autoImplicit false
 After `k` insertions the register holds the partial encoding `rwPartN … k` of its binary value,
 in uniform superposition over the `k` runway digits. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows (amplitudeOver)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows (amplitudeOver)
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 /-! ### Sums -/
@@ -323,7 +326,8 @@ theorem ir_ensures : rwInsAll.ensures = some { ket := irQk } := rfl
 abbrev irBinds (dim bits cm gSep reg add : Nat) : List (String × Nat) :=
   [("dim", dim), ("bits", bits), ("cm", cm), ("gSep", gSep), ("regBase", reg), ("addBase", add)]
 
-theorem IrLk.bind {cc : Ctx} {bits cm gSep reg add : Nat} (h : IrLk cc bits cm gSep reg add)
+theorem _root_.FormalRV.Audit.SharedGadgets.Runway.IrLk.bind {cc : Ctx} {bits cm gSep reg add : Nat}
+    (h : IrLk cc bits cm gSep reg add)
     (v : String) (hv : v ∉ ["bits", "cm", "gSep", "regBase", "addBase"]) (x : ℂ) :
     IrLk (cc.withVar v x) bits cm gSep reg add := by
   simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hv
@@ -520,7 +524,7 @@ theorem ir_rowAction (F dim bits cm gSep reg add : Nat) (c : Ctx)
     (fun g _ ↦ ir_Q F c hc g G) (fun g _ ↦ ir_Qw F c hc g G)
     (fun g ↦ ir_req (F + 8) _ (hc.amp g) G) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.ir_loop
-#verify_clean GERunway.ir_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.ir_loop
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.ir_parsedCall

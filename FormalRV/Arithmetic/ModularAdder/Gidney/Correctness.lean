@@ -17,8 +17,8 @@ workspace and the control bit restored.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **Gidney modular adder — correctness (the headline).** For `1 ≤ bits`,
 `0 < N ≤ 2^bits`, `x < N`, and `0 < c < N`, the gate `modAddConstGate bits N c`

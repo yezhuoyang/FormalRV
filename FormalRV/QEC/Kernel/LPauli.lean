@@ -92,7 +92,7 @@ above is `PauliSemantics.Pauli.commutes`, so this module refines the existing de
 competing with it. -/
 
 /-- The repo has two `Pauli` types; this is `PauliSemantics`', the one carrying `commutes`. -/
-abbrev RPauli := FormalRV.Framework.PauliSem.Pauli
+abbrev RPauli := FormalRV.PPM.PauliSem.Pauli
 
 def kindToPauli : PKind → RPauli
   | PKind.x => .X
@@ -107,7 +107,7 @@ theorem kindToPauli_injective (a b : PKind) (h : kindToPauli a = kindToPauli b) 
 exactly the negation of the repo's single-qubit commutation. -/
 theorem antiComm_agrees_with_Pauli (a b : GFactor) (h : sameSite a b = true) :
     antiComm a b
-      = ! FormalRV.Framework.PauliSem.Pauli.commutes (kindToPauli a.kind) (kindToPauli b.kind) := by
+      = ! FormalRV.PPM.PauliSem.Pauli.commutes (kindToPauli a.kind) (kindToPauli b.kind) := by
   cases ha : a.kind <;> cases hb : b.kind <;>
     simp only [antiComm, h, Bool.true_and, kindToPauli, ha, hb] <;> decide
 

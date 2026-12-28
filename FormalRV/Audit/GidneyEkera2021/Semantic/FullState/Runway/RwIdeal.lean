@@ -24,25 +24,26 @@ digits `a >> cm`, every index `a < 2^(P·cm)` equally weighted. The encoding is 
 exponent band's Born probabilities are the two-coset residue fibres, and the ideal state has the
 Ekerå–Håstad probability of the one-piece reference. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetReadout (two_words_index_iff coset_word_eq_iff
   write_band_index_iff write_band_pattern_iff)
 open FormalRV.QParamSpec.BasisBandFibreProbability (bandReadsProb_eq_finite_fibre_sum)
 open FormalRV.QParamSpec.BasisCosetBornProbability (uniform_two_index_fibres)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Audit.GidneyEkera2021.HoareCosetIQFT (parsed_matrix_uniform_coset_family
+open FormalRV.Audit.SharedGadgets.HoareCosetIQFT (parsed_matrix_uniform_coset_family
   modular_residue_fibres)
-open FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome (packed_nonzero_good_event_ge_eighth)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom)
+open FormalRV.Audit.SharedGadgets.HoareIdealOutcome (packed_nonzero_good_event_ge_eighth)
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqftCom)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 
 /-! ### The coset encoding is injective -/
 
@@ -289,7 +290,7 @@ theorem rw_parsed_iqft_coset_output (activeHigh : Bool)
       superOf dim ((pairs.product Finset.univ).product Finset.univ)
         (fun a ↦ α a.1.1 a.1.2 / (2 ^ (P * cm) : Nat)) basis := by
   intro pairs residue α basis ψ
-  rw [FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_giqftCom,
+  rw [FormalRV.Audit.SharedGadgets.SemanticProof.c_eval_giqftCom,
     FormalRV.QParamSpec.BasisTransport.superOf_eq_ket]
   have hket := parsed_matrix_uniform_coset_family dim we EW nm ℓ m (P * cm)
     (fun a b ij ↦ writeBits (strideWires wBase 1 (P * (G + cm)))
@@ -351,6 +352,6 @@ theorem rw_ideal_iqft_selected_ge_eighth (activeHigh : Bool)
   · exact congrArg Complex.re hp
   · rfl
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_ideal_iqft_selected_ge_eighth
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_ideal_iqft_selected_ge_eighth

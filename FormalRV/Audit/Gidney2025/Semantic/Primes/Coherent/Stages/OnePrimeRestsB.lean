@@ -15,8 +15,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
+open FormalRV.Core
 open HoareDlogTables (Tables)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gL1Req)
 open HoareLoop3Coherent (givenW outWires endN spanN)
@@ -80,7 +81,7 @@ theorem rest3_given (TB : Tables) (v : String → Nat) (N : OPNum v) (hp : 2 ≤
 
 /-- the reverse third loop forgets wires of its record band only, never a forward record -/
 theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : OPNum v)
-    (hp : 2 ≤ TB.pr (v "i")) (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (tb : Nat → Nat)
+    (hp : 2 ≤ TB.pr (v "i")) (aenv : FormalRV.QParam.GateLang.ArrEnv) (tb : Nat → Nat)
     (hv5 : ∀ s, cc5.lookupVar s = (w5v TB v s : ℂ))
     (ht5 : ∀ n, cc5.lookupArr "Tanf" n =
       (FormalRV.Examples.Lookup.SegCohLowering.arrAt aenv "Tanf" n : ℂ))

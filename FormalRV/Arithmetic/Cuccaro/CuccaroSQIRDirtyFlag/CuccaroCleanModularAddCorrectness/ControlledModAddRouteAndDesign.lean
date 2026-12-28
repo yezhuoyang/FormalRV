@@ -16,8 +16,8 @@ the stage lemmas: `sqir_conditionalAddConstGate_target_decode`, the reductions o
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Route for controlled modular addition
 

@@ -11,12 +11,12 @@ exact output word is the sum of the table entries modulo the physical target wor
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedLoop
 
 open FormalRV.Arithmetic
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedArithmetic
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic
 open Finset
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 
 /-- Reading a source band disjoint from the accumulator is unchanged by a loaded addition. -/
 theorem loaded_decode_off (we wm n es ss rb tOff base len : Nat) (T : Nat → Nat)
@@ -156,4 +156,4 @@ theorem loaded_fold_values (we wm n es src rb count e y : Nat)
 #verify_clean decoded_window_of_word
 #verify_clean loaded_fold_values
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedLoop
+end FormalRV.Audit.SharedGadgets.HoareLoadedLoop

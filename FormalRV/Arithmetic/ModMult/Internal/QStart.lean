@@ -15,8 +15,8 @@ the module contains definitions only.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- q_start-parametric multiplier-bit position. -/
 def mult_control_idx_qstart (bits q_start j : Nat) : Nat :=

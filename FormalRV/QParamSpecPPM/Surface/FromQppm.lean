@@ -16,7 +16,7 @@ tracks, so the reading module must change before a rebuild is believed.
 namespace FormalRV.QParamSpecPPM
 
 open Lean Lean.Elab FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.PPM.Prog
 
 /-! ## Reflection instances — derived here, not by editing the shared types. -/
 deriving instance Lean.ToExpr for FormalRV.QParamPPM.MagicSpecies

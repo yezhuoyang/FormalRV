@@ -16,10 +16,10 @@ commutes with an update at a carry above its range. It builds on `PatchedCarryLe
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ## Arbitrary-`n` cascade carry-clearance theorems
 

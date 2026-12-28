@@ -10,7 +10,7 @@ The decidable guards that pair every partial entry point (`Circ.basisDefined`,
 `Circ.denote`), and the sound lowering `Circ.toGate?` into the repo's `Gate` IR.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ## §5. Decidable guards — no silent defaults
 
@@ -545,7 +545,7 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
 
 /-- Adding one control raises `X → CX → CCX`; a `CCX` would need a 3-control gate, which
     `Gate` does not have, so the lowering fails rather than dropping the control. -/
-def Gate.ctrlBy (c : Nat) : FormalRV.Framework.Gate → Option FormalRV.Framework.Gate
+def Gate.ctrlBy (c : Nat) : FormalRV.Core.Gate → Option FormalRV.Core.Gate
   | .I         => some .I
   | .X q       => some (.CX c q)
   | .CX a b    => some (.CCX c a b)
@@ -562,7 +562,7 @@ def Gate.ctrlBy (c : Nat) : FormalRV.Framework.Gate → Option FormalRV.Framewor
     The three loop forms build exactly the three `Gate.seq` association shapes `Circ.toGate`
     builds: `forRange` accumulates left, `forRangeH` nests head-first, `forRangeDown`
     accumulates left over the reversed range. -/
-def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Framework.Gate
+def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Core.Gate
   | .skip        => some .I
   | .X q         => some (.X (q.eval env aenv))
   | .CX a b      => some (.CX (a.eval env aenv) (b.eval env aenv))
@@ -585,22 +585,22 @@ def Circ.toGate? (env : VarEnv) (aenv : ArrEnv) : Circ → Option FormalRV.Frame
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
         (fun acc k =>
           match acc, b.toGate? ((v, lo.eval env aenv + k) :: env) aenv with
-          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | some g, some h => some (FormalRV.Core.Gate.seq g h)
           | _, _ => none)
         (some .I)
   | .forRangeH v lo hi b =>
       (List.range (hi.eval env aenv - lo.eval env aenv)).foldr
         (fun k acc =>
           match b.toGate? ((v, lo.eval env aenv + k) :: env) aenv, acc with
-          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | some g, some h => some (FormalRV.Core.Gate.seq g h)
           | _, _ => none)
         (some .I)
   | .forRangeDown v hi b =>
       ((List.range (hi.eval env aenv)).reverse).foldl
         (fun acc k =>
           match acc, b.toGate? ((v, k) :: env) aenv with
-          | some g, some h => some (FormalRV.Framework.Gate.seq g h)
+          | some g, some h => some (FormalRV.Core.Gate.seq g h)
           | _, _ => none)
         (some .I)
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

@@ -12,18 +12,20 @@ set_option autoImplicit false
 
 /-! ## The `cuccaroUMA` leaf under its full-state row (proposed source) -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets xorBitAtN testBit_xorBitAtN_off
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (xorBitAtN testBit_xorBitAtN_off
   testBit_xorBitAtN_at)
-open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MCtx MGeom mReq cuccaroUMA_lower)
+open FormalRV.Audit.SharedGadgets.SharedArithLeaves (MCtx)
+open FormalRV.Audit.GidneyEkera2021.SharedArithLeaves (MGeom mReq cuccaroUMA_lower)
 open FormalRV.Audit.GidneyEkera2021.SharedRelocChains (umaSpec uma_gate_spec)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 qparmspec_def newUma from
@@ -109,25 +111,25 @@ theorem uma_bits (z a b cin : Nat) (hab : a ≠ b) (hac : a ≠ cin) (hbc : b �
   unfold umaN umaSpec
   by_cases hqc : q = cin
   · subst hqc
-    rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hp,
+    rw [FormalRV.Core.update_eq, testBit_xorBitAtN_at _ _ _ hp,
       testBit_xorBitAtN_off _ _ _ _ hB (Ne.symm hbc),
       testBit_xorBitAtN_off _ _ _ _ hA (Ne.symm hac)]
     cases hA' : z.testBit a <;> cases hB' : z.testBit b <;> cases hC : z.testBit q <;>
       simp only [bitN, hA', hB'] <;> decide
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hp hqc]
+  · rw [FormalRV.Core.update_neq _ _ _ _ hqc, testBit_xorBitAtN_off _ _ _ _ hp hqc]
     by_cases hqb : q = b
     · subst hqb
-      rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hB,
+      rw [FormalRV.Core.update_eq, testBit_xorBitAtN_at _ _ _ hB,
         testBit_xorBitAtN_off _ _ _ _ hA (Ne.symm hab)]
       cases hA' : z.testBit a <;> cases hB' : z.testBit q <;> cases hC : z.testBit cin <;>
         simp only [bitN, hA', hB', hC] <;> decide
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hqb, testBit_xorBitAtN_off _ _ _ _ hB hqb]
+    · rw [FormalRV.Core.update_neq _ _ _ _ hqb, testBit_xorBitAtN_off _ _ _ _ hB hqb]
       by_cases hqa : q = a
       · subst hqa
-        rw [FormalRV.Framework.update_eq, testBit_xorBitAtN_at _ _ _ hA]
+        rw [FormalRV.Core.update_eq, testBit_xorBitAtN_at _ _ _ hA]
         cases hA' : z.testBit q <;> cases hB' : z.testBit b <;> cases hC : z.testBit cin <;>
           simp only [bitN, hA', hB', hC] <;> decide
-      · rw [FormalRV.Framework.update_neq _ _ _ _ hqa, testBit_xorBitAtN_off _ _ _ _ hA hqa]
+      · rw [FormalRV.Core.update_neq _ _ _ _ hqa, testBit_xorBitAtN_off _ _ _ _ hA hqa]
 
 /-- The leaf's own gates carry every word pair to its `umaWord` pair. -/
 theorem uma_pairAction (dim a b cin : Nat) (G : MGeom dim a b cin) :
@@ -164,4 +166,4 @@ theorem uma_parsedCall (F G dim a b cin : Nat) (c : Ctx) (hc : MCtx c dim a b ci
 #verify_clean uma_block
 #verify_clean uma_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

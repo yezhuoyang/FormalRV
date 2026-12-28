@@ -6,7 +6,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.Readout.IdealIQFTRead
 /-!
 # The ideal IQFT read under its full-state row, for any gadget and define table
 
-This module proves, in namespace `CxIQFT`, the full-state row of the IQFT read shared by
+This module proves, in namespace `IQFT`, the full-state row of the IQFT read shared by
 `gIdealIQFTRead` (GE2021) and `cxIQFTRead` (CainXu2026), which have the same parameters, body and
 spec text. The row takes the gadget table, the define table (`IQRLk`) and the parsed spec as
 hypotheses, so each paper instantiates it on its own parse. It defines the read's output column
@@ -28,18 +28,20 @@ facts are GE2021's `iqr_lower`, `c_eval_iqrCom` and `iqr_acts`. The value lemmas
 `ladderLen` hold for any table with the same defines, where GE2021's `ge_rev_value` is stated for
 `geDefs`. -/
 
-namespace CxIQFT
+namespace FormalRV.Audit.GidneyEkera2021.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.IQFT
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-  (geGadgets iqrLE iqrHIA iqrHIB iqrHIC iqrLAD geRevBody geLadderBody iqrFloor iqrDepth iqrFloor_le
-  iqrCom iqrMat c_eval_iqrCom iqr_acts iqr_lower IQRParamsAt ge_revBitsN_foldl)
-open GEWordContract
+open FormalRV.Arithmetic.Corpus FormalRV.QParamSpec.QftInv
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets iqr_lower)
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqrLE iqrHIA iqrHIB iqrHIC iqrLAD geRevBody
+  geLadderBody iqrFloor iqrDepth iqrFloor_le iqrCom iqrMat c_eval_iqrCom iqr_acts IQRParamsAt
+  ge_revBitsN_foldl)
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! ### The lowering, for any table carrying the read's body -/
@@ -49,7 +51,7 @@ def geIQRDef : GadgetDef := (GadgetEnv.find geGadgets "gIdealIQFTRead").getD ⟨
 
 theorem ge_iqr_find : GadgetEnv.find geGadgets "gIdealIQFTRead" = some geIQRDef := rfl
 
-theorem iqr_callNames : CxGenvCongr.callNames geIQRDef.body = [] := rfl
+theorem iqr_callNames : FormalRV.QParamSpec.GenvCongr.callNames geIQRDef.body = [] := rfl
 
 theorem iqr_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (N : String) (d : GadgetDef)
     (hfind : genv.find N = some d) (hp : d.params = geIQRDef.params)
@@ -67,10 +69,10 @@ theorem iqr_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (N : String) (d : Gadge
       ([GExpr.lit wExp, GExpr.lit expWire, GExpr.lit mv, GExpr.lit nA].map
         (fun e => GExpr.lit (e.eval eenv aenv))))) := by
     rw [FormalRV.QParam.elabAt_eq_instantiate, FormalRV.QParam.elabAt_eq_instantiate]
-    refine CxGenvCongr.instantiate_genv_congr (S := [])
+    refine FormalRV.QParamSpec.GenvCongr.instantiate_genv_congr (S := [])
       ⟨fun _ h ↦ absurd h List.not_mem_nil, fun _ h ↦ absurd h List.not_mem_nil,
         fun _ h ↦ absurd h List.not_mem_nil⟩ aenv (f + 5) eenv _ ?_
-    rw [CxGenvCongr.callNames_substE, iqr_callNames]
+    rw [FormalRV.QParamSpec.GenvCongr.callNames_substE, iqr_callNames]
     exact fun _ h ↦ absurd h List.not_mem_nil
   rw [hX, ← FormalRV.QParam.elab_call_idM geGadgets aenv (f + 5) eenv ge_iqr_find _
     (m := MapExpr.idM) rfl rfl]
@@ -83,4 +85,4 @@ theorem iqr_lower_gen {aenv : ArrEnv} (genv : GadgetEnv) (N : String) (d : Gadge
 #verify_clean iqr_block
 #verify_clean iqr_rowAction
 
-end CxIQFT
+end FormalRV.Audit.GidneyEkera2021.IQFT

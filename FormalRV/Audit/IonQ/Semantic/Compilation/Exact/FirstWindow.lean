@@ -19,9 +19,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList Computes Word)
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission
@@ -30,8 +30,8 @@ open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets)
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl firstCall IqWin IqModel
   iqWid)
 open FormalRV.Audit.Shared.Semiclassical (ExactWindow blkWord blkWord_bit)
-open GEWordContract (word)
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Audit.Shared.WordContract (word)
+open FormalRV.Core.Symbolic (tableOf)
 open FormalRV.Audit.Shared.MeasAdder (regVal regVal_eq_mod)
 
 /-- The Kraus operator `K` is the branch of the first lookup with the outcomes `o`. -/

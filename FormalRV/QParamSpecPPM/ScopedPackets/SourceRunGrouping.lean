@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SourceRunGrouping
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.SourceSequenceAssociation
 
 def coherent : Circ → Bool

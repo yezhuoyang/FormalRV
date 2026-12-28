@@ -29,9 +29,8 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 
 namespace FormalRV.QParamSpec.CorpusArithResourceUnaryLookup
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.QParamSpec.CostCallLoop (cost_call_forRange_const_env)
@@ -136,7 +135,7 @@ theorem ulCasc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv 
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+        (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 
@@ -154,7 +153,7 @@ theorem ulUnc_cost (F nv : Nat) (A : GExpr) (env : List (String × Nat)) (aenv :
         (by simp only [List.map_cons, List.map_nil, hA]; rfl)
         (by omega) rfl
         ({ t := 7, toff := 1, cliff := 0, rot := 0, meas := 0 } : Cost) nv
-        (by simp [nexpr_eval, FormalRV.Symbolic.NExpr.subst])
+        (by simp [nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst])
         (fun k => ulStep_cost F _ _ (("k", 0 + k) :: env) aenv rfl)]
   simp
 

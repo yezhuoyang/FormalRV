@@ -51,11 +51,10 @@ open FormalRV.Examples.Lookup.SegCohAssemble
 open FormalRV.Examples.Lookup.StrideAssembly
 open FormalRV.QParamSpec.BasisRail
   (strideWires valN_var valN_pow valN_toN valN_sub valN_mod holds_le holds_lt holds_eq holds_ne)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 /-! ## §1 The two gadget rows at arbitrary offsets and an arbitrary positive stride -/
 

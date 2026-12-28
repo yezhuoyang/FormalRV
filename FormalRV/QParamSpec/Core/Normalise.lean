@@ -10,7 +10,7 @@ numbers, and proves its soundness `normE_eval`. It is the lemma on which
 
 namespace FormalRV.QParamSpec.Core
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false

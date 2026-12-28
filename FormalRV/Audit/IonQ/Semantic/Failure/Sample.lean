@@ -24,12 +24,12 @@ set_option linter.unusedSectionVars false
 namespace FormalRV.Audit.IonQ.Failure
 
 open Finset
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.IonQ.Compilation.Exact
 open FormalRV.Audit.IonQ.Compilation.Run
 open FormalRV.Audit.IonQ.Driver (iqWid iqNE iqNA)
 open FormalRV.Audit.Shared.Semiclassical (blkPos)
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 open scoped Classical
 
 /-! ## Coordinates of points -/

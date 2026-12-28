@@ -14,7 +14,7 @@ namespace FormalRV.Compile.SourceComposition
 
 open FormalRV.QParamPPM
 open FormalRV.QParamQEC.Syntax (CodeBlock)
-open FormalRV.Shor.Program.GateLang (GExpr MapExpr)
+open FormalRV.QParam.GateLang (GExpr MapExpr)
 open GuardedPreparationCursor (Cursor)
 open DynamicPreparationMatch (Matched spine reserve)
 

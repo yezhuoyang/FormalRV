@@ -36,13 +36,13 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK c_eval_trace_preserving
   c_eval_psd_preserving)
-open FormalRV.QParamSpec.QParamSpec (writeBits BasisFn)
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb bandProj bandProj_eq_padBand
-  padBand_conjTranspose padBand_idem bool_to_matrix_idem)
+open FormalRV.QParamSpec (writeBits BasisFn)
+open FormalRV.QParamSpec.Meaning (bandReadsProb bandProj bandProj_eq_padBand padBand_conjTranspose
+  padBand_idem bool_to_matrix_idem)
 open FormalRV.QParamSpec.BasisRail (strideWires bitWord bitWord_succ bitWord_lt testBit_bitWord
   testBit_bitWord_high writeBits_stride_at writeBits_range_base)
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsInd cellsInd_eq_one_iff

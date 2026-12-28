@@ -24,8 +24,8 @@ every position below `q_start` and at the top carry, and the multiplier register
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 /-! ## Task 4: Modular inverse arithmetic. -/
 
 /-- **Modular inverse clear arithmetic.**

@@ -15,7 +15,7 @@ proves admission only; it assumes no measurement correctness or success bound.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareQftAdmission
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gTopReq)
 open HoareRequirements (qftSpec)

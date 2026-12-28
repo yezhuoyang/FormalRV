@@ -26,7 +26,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred)
+open FormalRV.QParam.GateLang (GPred)
 open FormalRV.Compile.Passes.Select (VProg Operand VContext vLeafL PLayout vevalBody VCallAlgebra)
 open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.AddressedPauliMatrix (Density)
@@ -283,7 +283,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (VProg Operand VContext vLeafL PLayout vevalBody VCallAlgebra
   rvDatabase vbelow vcalls vbinders)
 open FormalRV.Compile.Passes.QecSemantics

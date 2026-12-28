@@ -14,9 +14,9 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ApproxFramed
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 open ResourceProof (gDefs)
 open OnePrimeFramed (conj holds_conj pW)
 open PrimesFramed (holds_of_conjs nconj holds_free okFree holds_agree envOK_loop cw_at)

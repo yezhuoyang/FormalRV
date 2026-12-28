@@ -20,7 +20,7 @@ so they form a logical pair. The statements at `d = 3, 5, 7, 27` are instances.
 
 namespace FormalRV.QEC.Codes.Surface
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC FormalRV.QEC.LogicalFinder
 
 /-! ## §1. The logical-operator supports. -/

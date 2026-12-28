@@ -25,17 +25,20 @@ one because the row's pre and post word maps have the same fibres (`unl_pre_of_o
 `unl_out_of_pre`). Every call enters through its row only: the products and releases through
 their actions, the phase-up through its action and its `SemanticAt`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets posOf tripOff)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff)
+open FormalRV.Audit.GidneyEkera2021.WordContract FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 theorem unl_outcomes :
@@ -400,4 +403,4 @@ theorem unl_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Na
 #verify_clean unl_semantic
 #verify_clean unl_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

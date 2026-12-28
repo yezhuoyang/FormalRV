@@ -28,8 +28,8 @@ the mask fits.
 
 namespace FormalRV.Shor.ProgramAdapters.SignedBasis
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open Matrix
 

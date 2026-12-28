@@ -13,7 +13,7 @@ matrix identities, not a new interpreter.
 
 namespace FormalRV.Compile.SignedEncoderTensor
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open Matrix FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open SignedPauliMatrix SignedEncoderPrimitives SignedEncoderWord SystemTensorPermutation
 open scoped Kronecker
 

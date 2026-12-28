@@ -15,15 +15,17 @@ set_option autoImplicit false
 
 The source's `rwFold` define, read as a value; each loop's row from its per-runway rows. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollDown)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwFoldAll from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "geFoldRunways"
@@ -284,9 +286,9 @@ theorem unfold_loop {dim P G L R ob : Nat} (Gm : RwGeom dim P G L R ob)
           (fun z _ ↦ hwork z)).congr (fun z _ ↦ by
             rw [← (hs z).2, unfold_fold FG _ (hs z).1]))
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rwFold_body_value
-#verify_clean GERunway.rwFolded_value
-#verify_clean GERunway.fold_loop
-#verify_clean GERunway.unfold_loop
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rwFold_body_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rwFolded_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.fold_loop
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.unfold_loop

@@ -19,9 +19,9 @@ open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Grover.Spec.Assemble
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
@@ -205,7 +205,7 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
   obtain ⟨G, hG, hiter⟩ := h2 dim n k s anc rec hw CK hCK
   have hH := h1 dim n k s anc rec hw CH hCH
   -- the state after the H band and the k-loop
-  simp only [FormalRV.Framework.BaseCom.c_eval_useq]
+  simp only [FormalRV.Core.BaseCom.c_eval_useq]
   rw [hH, hiter (L2.uniformAmp n), L2.from_uniform_of_l1Step hs hG k]
   -- the Born read-off through the program's own record band
   rw [Read.grover_readsProb_of_premeasurement dim n k s anc rec 25 hfit hs

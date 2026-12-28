@@ -27,28 +27,27 @@ Fuel: the spec side is read at a general fuel `Fs` with two lower bounds (`bits 
 
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
+namespace FormalRV.Audit.Textbook.ChainOutcomes
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_useq)
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_useq)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.QftInv (qftInvCom stageCom swp rung_lower rungCell ascCom ph)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 open FormalRV.QParamSpec.BasisAncillaFreshness (lower_seq_inv)
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit (qpeAvg qpeAvg_nonneg qpeAvg_peak
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.OutcomesOrbit (qpeAvg qpeAvg_nonneg qpeAvg_peak
   shorBandRead_eq_avg_qpe_prob)
-open FormalRV.QParamSpec.CorpusShorRow.OutcomesClose (eventProb_shPred_eq_weighted)
-open FormalRV.QParamSpec.CorpusShorRow.WireA (shCell cell_outerRelabel shProgC_elab_split
-  shModLoop_lowers mpLoop_is_recLoop qftInv_on_the_loop_output)
-open FormalRV.QParamSpec.CorpusShorRow.NparHPin (nparH_call_lowers_at_shor)
-open FormalRV.QParamSpec.CorpusShorRow.Modexp (loopCom mcpState modexpAcc mcpTripG modexpLoop
+open FormalRV.Audit.Textbook.OutcomesClose (eventProb_shPred_eq_weighted)
+open FormalRV.Audit.Textbook.WireA (shCell cell_outerRelabel shProgC_elab_split shModLoop_lowers
+  mpLoop_is_recLoop qftInv_on_the_loop_output)
+open FormalRV.Audit.Textbook.NparHPin (nparH_call_lowers_at_shor)
+open FormalRV.Audit.Textbook.Modexp (loopCom mcpState modexpAcc mcpTripG modexpLoop
   outerRelabel_modexpLoop bandOver_eq_mcpState shor_R_is_revN)
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand (OuterRelabel outerRelabel_carries_a_superposition
-  bandOver bandOver_eq_bandOverW)
+open FormalRV.Audit.Textbook.WorkBand (OuterRelabel outerRelabel_carries_a_superposition bandOver
+  bandOver_eq_bandOverW)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParam.Ex1 (hBandCom bandAssign hBandCom_makes_uniform_over)
 open FormalRV.Examples.Grover.Spec.Read (recLoop)
@@ -241,7 +240,7 @@ at the literal `0`, so `Meaning.eventProb_is_unchanged_when_every_band_starts_at
 the Born sum `vanillaShor_outcomes_of_loop` bounds is, term for term, the sum at the
 maximum-band-width window (`eventWidthByMaxBandWidth`). -/
 theorem shor_outcomes_is_untouched_by_the_extent_repair
-    (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Framework.DensityMat dim) :
+    (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat) (ρ : FormalRV.Core.DensityMat dim) :
     eventProbAtWidth de F c dim ρ shPred (eventWidthByMaxBandWidth de F c shPred)
       = eventProb de F c dim ρ shPred := by
   refine eventProb_is_unchanged_when_every_band_starts_at_zero de F c dim ρ shPred ?_
@@ -392,7 +391,7 @@ theorem shor_hterm_of_loop (Fs dim m bits N aa ainv rec : Nat) (c : Ctx)
       { (c.withVar "r" ((j : Nat) : ℂ)) with regs := fun k => Nat.testBit v k } shPred
   · rw [ite_eq_left hp, hdec.mp hp, one_mul]
     rw [show (List.range m).map (fun i => rec + m + i)
-          = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (rec + m) m from rfl,
+          = FormalRV.QParamSpec.Bridge.recWires (rec + m) m from rfl,
         shorBandRead_eq_avg_qpe_prob dim rec m bits N aa j v hord hN (by omega) (by omega)
           hdim hv]
     rfl
@@ -446,7 +445,7 @@ theorem vanillaShor_outcomes_direct (Fs dim m bits N aa ainv rec : Nat) (c : Ctx
             [] dim (shorEnv m bits N aa ainv rec) 0 = some C) :
     specOutcomesOf shShorReq shDefs Fs c dim C :=
   vanillaShor_outcomes_of_loop Fs dim m bits N aa ainv rec c G hrb hFb hFm hbits hrec hdim hN h2N
-    (FormalRV.QParamSpec.CorpusShorRow.WireA.nparH_then_loop dim m bits N aa ainv
+    (FormalRV.Audit.Textbook.WireA.nparH_then_loop dim m bits N aa ainv
       (revN bits 1) rfl (by omega) hbits (by omega) hN h2N hinv) F C hC
 
 /-- …at the block's own context, where the grounding and the record base are theorems
@@ -465,21 +464,21 @@ theorem vanillaShor_outcomes_at_blockCtx (Fs dim m bits N aa ainv rec : Nat)
     (shor_blockCtx_recBase shDefs Fs dim m bits N aa ainv rec)
     hFb hFm hbits hrec hdim hN h2N hinv F C hC
 
-end FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes
+end FormalRV.Audit.Textbook.ChainOutcomes
 
 /-! ## §4  Axiom gate -/
 
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.stage_lower_lit
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.swapcell_lower_lit
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.qftInv_call_lowers
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_cBands
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shPred_width
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_fuel_blind
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.evalF_var_regs_blind
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shProgC_lowers_to_four
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_final_state_of_loop
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shor_hterm_of_loop
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_of_loop
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_direct
-#verify_clean FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.vanillaShor_outcomes_at_blockCtx
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.stage_lower_lit
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.swapcell_lower_lit
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.qftInv_call_lowers
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shBound_re
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shPred_cBands
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shPred_width
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.evalF_var_fuel_blind
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.evalF_var_regs_blind
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shProgC_lowers_to_four
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shor_final_state_of_loop
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.shor_hterm_of_loop
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.vanillaShor_outcomes_of_loop
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.vanillaShor_outcomes_direct
+#verify_clean FormalRV.Audit.Textbook.ChainOutcomes.vanillaShor_outcomes_at_blockCtx

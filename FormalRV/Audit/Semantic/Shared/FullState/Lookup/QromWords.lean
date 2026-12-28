@@ -11,14 +11,14 @@ release cell `relCell` around it; `hcxh_outer` is its action on basis pairs. The
 
 set_option autoImplicit false
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.Shared.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg bodyComg)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 open Matrix
 
 section UQCells
@@ -59,4 +59,4 @@ theorem hcxh_outer {dim ct ad : Nat} (hct : ct < dim) (had : ad < dim) (hne : ct
 
 end UQCells
 
-end GEFullStatePilot
+end FormalRV.Audit.Shared.FullState

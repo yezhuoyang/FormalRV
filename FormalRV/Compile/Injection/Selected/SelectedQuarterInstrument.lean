@@ -12,7 +12,7 @@ removes their common one-quarter coefficient (`sum`, `sum_compatible`). `bounds`
 
 namespace FormalRV.Compile.SelectedQuarterInstrument
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument
 open ObservedPreparationExecution CanonicalSourceExecution CanonicalDataDiscard
 

@@ -22,10 +22,10 @@ post-reverse invariant. Examples instantiate the faithful adder's T-count at the
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- **Propagation reverse at read_j reduces to interior_reverse(j-1)**
     (read-side analog of `gidney_propagation_reverse_at_target_eq_interior_reverse`).

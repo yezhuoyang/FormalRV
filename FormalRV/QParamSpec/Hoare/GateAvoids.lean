@@ -12,11 +12,11 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Arithmetic
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.BasisRail
 
 theorem ComAvoids.gateCom (dim q : Nat) (g : Gate) (h : gIn (q ≠ ·) g) :
-    ComAvoids q (gateCom dim g) := by
+    ComAvoids q (BasisRail.gateCom dim g) := by
   induction g with
   | I => exact .cskip
   | X x => exact .embedU _ h

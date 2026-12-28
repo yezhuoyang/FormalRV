@@ -9,7 +9,7 @@ This module parses the folded-source variant of `gLaRwAtLoaded` (`rwLA`) and sta
 assumes and the cleared words are the unchanged ones, read through the kept defines, while the index
 reads the virtual window of the folded source (`lrIdxEc`, `lrQE`). It proves the row's binders,
 assumes and ensures (`lr_binders`, `lr_assumes`, `lr_ensures`) and the values of its words
-(`GEFullStatePilot.lwPreE_value`, `lrQE_value`).
+(`FullState.lwPreE_value`, `lrQE_value`).
 -/
 
 set_option autoImplicit false
@@ -19,13 +19,14 @@ set_option autoImplicit false
 The assumes and the cleared words are the unchanged ones, read through the kept defines; the
 index now reads the virtual window of the folded source. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwLA from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gLaRwAtLoaded"
@@ -136,4 +137,4 @@ theorem lrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
 
 end LRValues
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

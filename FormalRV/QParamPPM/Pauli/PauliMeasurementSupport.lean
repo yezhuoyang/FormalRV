@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliMeasurementChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliBasisConjugation FormalRV.QParamPPM.PauliBasisPin

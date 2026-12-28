@@ -23,8 +23,8 @@ namespace FormalRV.QEC.Gidney21
 
 open FormalRV.QEC FormalRV.QEC.Circuit
 open FormalRV.QEC.Codes.Surface
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
 open FormalRV.LatticeSurgery
 
 /-! ## §1. The rotated-surface logical-X measurement merge. -/

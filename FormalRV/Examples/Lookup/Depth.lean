@@ -36,9 +36,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Shor.Program.Layering.Serial
 
+open FormalRV.QParam.Layering.Serial
 open FormalRV.QParam.DepthOne
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1 The missing rung — a Clifford that meets the frontier carries it
 

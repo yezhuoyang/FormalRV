@@ -17,18 +17,18 @@ and specification table bindings refer to the same `Tbar` array.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisAsc
 open FormalRV.QParamSpec.BasisCZ
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open scoped BigOperators
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 
@@ -74,4 +74,4 @@ theorem mpf_witness_sign_is_negative :
       bitN (mpfTbl (0 + i)) j * bitN 1 i * bitN 1 j) = 1 from by decide]
   norm_num
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

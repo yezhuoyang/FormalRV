@@ -22,7 +22,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025Fixed.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.Gidney2025.Compilation (ArtifactPins requests_of_countE)
 open FormalRV.Audit.Gidney2025Fixed.Lanes (lGadgets lProgC)
 

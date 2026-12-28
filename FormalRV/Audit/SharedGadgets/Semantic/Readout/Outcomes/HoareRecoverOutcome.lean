@@ -18,15 +18,15 @@ probability at least `1 − ehTail` (`ideal_iqft_recoverable_ge`).
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome
+namespace FormalRV.Audit.SharedGadgets.HoareIdealOutcome
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareCosetIQFT
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom)
+open FormalRV.Audit.SharedGadgets.HoareCosetIQFT
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqftCom)
 open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail eh_unrecoverable_le)
 
@@ -125,4 +125,4 @@ theorem ideal_iqft_recoverable_ge (activeHigh : Bool)
 #verify_clean recoverable_ge_of_ehProb
 #verify_clean ideal_iqft_recoverable_ge
 
-end FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome
+end FormalRV.Audit.SharedGadgets.HoareIdealOutcome

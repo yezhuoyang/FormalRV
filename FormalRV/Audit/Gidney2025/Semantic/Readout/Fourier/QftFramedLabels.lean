@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.QftMeasureFramed
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
 open HoareQftMeasureState (Inst Geo lab rail0 rail1 rail2 dataW ctrlW kickT kickR cellAct kickAct
   kickWord kickTrips_le trip_labels update_stage_lo update_stage_hi update_stage_self

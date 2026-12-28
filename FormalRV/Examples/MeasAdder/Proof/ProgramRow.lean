@@ -17,13 +17,12 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Arithmetic
 open Matrix
 
@@ -138,13 +137,12 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Arithmetic
 open Matrix
 

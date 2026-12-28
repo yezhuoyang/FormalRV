@@ -23,8 +23,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.PointContext
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding (natEnv)
 open FormalRV.QParamSpec.BasisRail (valN_mod valN_pow valN_shr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs pAt_app_value)
 open FormalRV.Audit.Gidney2025.HoarePrimeArithmetic (gpAt_app_value powMod_app_value)

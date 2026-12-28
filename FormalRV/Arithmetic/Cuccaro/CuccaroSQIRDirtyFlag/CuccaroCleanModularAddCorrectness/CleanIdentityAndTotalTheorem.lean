@@ -16,8 +16,8 @@ proves the total theorem `sqir_style_modAddConst_clean_gate_clean` for all `c < 
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- **Clean-candidate flag restoration.**  At
 `flagPos`, the clean candidate restores the input flag value `false`. -/

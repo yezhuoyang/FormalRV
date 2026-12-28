@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareOnePrimeCoherent
 
 open scoped BigOperators ComplexOrder Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 
@@ -63,7 +63,8 @@ theorem family_pair (b : SpecBlock) (de : DefEnv) (fuel dim : Nat) (ctx : (Nat �
 /-! ### Merging branches of one weight modulus -/
 
 open HoareLoop3Coherent (BrInv keyL keyBranch sum_branches)
-open GEWordContract (forgetRest_sum' forgetRest_perm)
+open FormalRV.Audit.Shared.WordContract (forgetRest_sum')
+open FormalRV.Audit.SharedGadgets.WordContract (forgetRest_perm)
 
 /-- Branches that differ only on their records `W`, with a per-branch weight `κ m` of one
 modulus (`2^|W| |κ m|² = 1`), merge into one retained family once `W` is forgotten. -/

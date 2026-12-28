@@ -16,6 +16,7 @@ magic architecture, the `d`-rounds clock and `W = 5n`.
 
 namespace FormalRV.QEC.Kernel.ShorGrounded
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
 open FormalRV.QEC.Kernel.Resource

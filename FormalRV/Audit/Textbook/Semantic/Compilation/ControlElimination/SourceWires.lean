@@ -18,14 +18,14 @@ parameters, by the rules of `P2bContract/Symbolic.lean`:
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.ControlElimination
+namespace FormalRV.Audit.Textbook.Compilation.ControlElimination
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Descent.Passes FormalRV.Descent.Passes.P2bContract
 open FormalRV.Examples.Shor.Compilation (sourceGadgets)
 
 /-- The value a name has in an environment. -/
-scoped notation "val" => FormalRV.Symbolic.ScalarEnv.get
+scoped notation "val" => FormalRV.Core.Symbolic.ScalarEnv.get
 
 /-- The wires `[A, B)`. -/
 def Reg (A B : Nat) (w : Nat) : Prop := A ≤ w ∧ w < B
@@ -61,7 +61,7 @@ scoped macro "src_intro" : tactic => `(tactic| (
   simp only [sourceGadgets, GadgetEnv.find, List.find?] at hd
   simp at hd
   subst hd
-  simp only [FormalRV.Symbolic.ScalarEnv.get_varEnv, Reg, RegP, Blk, Flg, Cell] at hpre))
+  simp only [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, Reg, RegP, Blk, Flg, Cell] at hpre))
 
 set_option hygiene false in
 /-- One rule of the source check. -/
@@ -90,7 +90,7 @@ set_option hygiene false in
 /-- A call by the callee's lemma; its precondition is left, evaluated at the call's arguments. -/
 scoped macro "scall " t:term : tactic => `(tactic| (
   refine SrcEv.call rfl ($t _ rfl _ _ ?_) (by decide)
-  simp only [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+  simp only [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
     List.cons_append, List.nil_append, List.find?, nexpr_eval, Reg, RegP, Blk, Flg, Cell]
   simp [nexpr_eval] <;> (repeat' apply And.intro) <;> omega))
 
@@ -318,4 +318,4 @@ theorem src_measurePhase : GadgetS ae dim false (RegP U V)
   repeat' sstep
   all_goals sleaf
 
-end FormalRV.Audit.Vanilla.Compilation.ControlElimination
+end FormalRV.Audit.Textbook.Compilation.ControlElimination

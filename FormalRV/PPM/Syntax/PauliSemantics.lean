@@ -14,7 +14,7 @@ the declared logical operator modulo a stabilizer witness) relies on these ident
 proving them.
 -/
 
-namespace FormalRV.Framework.PauliSem
+namespace FormalRV.PPM.PauliSem
 
 /-! ## Single-qubit Pauli operator -/
 
@@ -224,4 +224,4 @@ example :
 
 end PauliString
 
-end FormalRV.Framework.PauliSem
+end FormalRV.PPM.PauliSem

@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedRunAllocation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.Descent FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamPPM.TInjectionPin
 open FormalRV.QParamSpecPPM.ContextualAllocation

@@ -14,8 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductReleaseFamily
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
@@ -117,10 +118,10 @@ def spectator : Writer :=
     (.ketE (.shr (.var "z") recordEnd) (.range .q recordEnd (.var "dim")))
 
 def spectatorOutput (computed : Bool) : Writer :=
-  (spectator.tensor (.ketE (.var "a") GidneyEkera2021.SemanticProof.pprAddrBand)).tensor
-    (if computed then .ketE GidneyEkera2021.SemanticProof.pprWordE
-      GidneyEkera2021.SemanticProof.pprPPBand
-    else .ketConst false GidneyEkera2021.SemanticProof.pprPPBand)
+  (spectator.tensor (.ketE (.var "a") SharedGadgets.SemanticProof.pprAddrBand)).tensor
+    (if computed then .ketE SharedGadgets.SemanticProof.pprWordE
+      SharedGadgets.SemanticProof.pprPPBand
+    else .ketConst false SharedGadgets.SemanticProof.pprPPBand)
 
 def spectatorInput : Writer := (spectatorOutput true).tensor freshRecords
 
@@ -271,7 +272,7 @@ theorem spectator_release_prepared (F : Nat) (c : Ctx) (v : String → Nat)
   rw [spectator_input_prepared F c v hv hsep hcb hkeep hfit,
     spectator_output_prepared F c v hv false hkeep hfit]
   have hw := PPRelease.wsum_relW_full (v "k")
-  have step := GidneyEkera2021.HoarePPReleaseCoh.release_superposition
+  have step := SharedGadgets.HoarePPReleaseCoh.release_superposition
     (v "dim") (v "k") (v "addrBase") (v "ppBase") (v "cb") hsep (hcb.trans hkeep)
     (by unfold endRecord at hfit; omega) (indices v "dim") (amplitude c v "dim")
     (fun p ↦ label v true (member v p)) Prod.snd

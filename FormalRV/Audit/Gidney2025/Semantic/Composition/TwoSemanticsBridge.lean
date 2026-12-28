@@ -45,10 +45,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TwoSemanticsBridge
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircMzFragment
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 /-! ## §1. The value column cannot see a phase network -/
 

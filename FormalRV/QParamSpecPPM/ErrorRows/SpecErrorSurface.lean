@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SpecErrorSurface
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Parser
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Parser
+open FormalRV.QParamSpec.Meaning
 
 def marker : String := "within ||.|| <="
 

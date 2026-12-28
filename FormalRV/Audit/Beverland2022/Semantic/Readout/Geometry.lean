@@ -17,9 +17,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract GERunway
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.SharedGadgets.WordContract FormalRV.Audit.Shared.Runway
+  FormalRV.Audit.SharedGadgets.Runway
 
 private def readoutFields : SProp' :=
   ([.cmp .eq (.var "wExp") (.lit 5),
@@ -277,7 +279,7 @@ theorem beverland_multiplication_fields (F : Nat) (c : Ctx) (v : String → Nat)
 
 #verify_clean beverland_multiplication_fields
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- Bounds of the actual outer window loop after the three preparation statements. -/
 def bvWindowLoopBounds : Option (GExpr × GExpr) := do

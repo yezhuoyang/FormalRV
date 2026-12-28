@@ -16,18 +16,17 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj
   zeroAt_release_cell zeroAt_X_of_oneAt)
@@ -179,7 +178,7 @@ theorem rd_proj_comm_crz (dim w cq ct : Nat) (hw : w < dim) (hcq : cq < dim) (hc
   have hid : (BaseUCom.controlled_Rz cq ct lam : BaseUCom dim)
       = FormalRV.SQIRPort.controlled_Rz cq ct lam := rfl
   rw [hid]
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc,
       FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim cq ct hcq hct hne lam f,
       Matrix.mul_smul, f_to_vec_proj dim w hw v f,
@@ -204,7 +203,7 @@ theorem rd_X_self (dim w : Nat) (v : Bool) (ρ : DensityMat dim)
       = c_eval (Com.embedU (BaseUCom.X w) : BaseCom dim) ρ := by
   have hs : BaseUCom.proj w dim (!v) * uc_eval (BaseUCom.X w : BaseUCom dim)
       = uc_eval (BaseUCom.X w : BaseUCom dim) * BaseUCom.proj w dim v := by
-    have hx := FormalRV.Framework.proj_X_swap dim w (!v)
+    have hx := FormalRV.Core.proj_X_swap dim w (!v)
     rwa [Bool.not_not] at hx
   show BaseUCom.proj w dim (!v) * (uc_eval (BaseUCom.X w : BaseUCom dim) * ρ
       * (uc_eval (BaseUCom.X w : BaseUCom dim))ᴴ) = _

@@ -9,7 +9,7 @@ namespace FormalRV.CompilerExportTests.PowerAssociativity
 
 open FormalRV.Compile
 open FormalRV.QParamQEC.Syntax (File)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 set_option Elab.async false
 set_option maxRecDepth 100000

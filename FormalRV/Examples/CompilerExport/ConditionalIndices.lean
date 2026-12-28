@@ -11,7 +11,7 @@ namespace FormalRV.CompilerExportTests.ConditionalIndices
 open FormalRV.Compile
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GExpr VarEnv ArrEnv)
 
 set_option Elab.async false
 set_option maxRecDepth 100000

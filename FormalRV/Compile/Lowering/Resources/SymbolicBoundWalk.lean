@@ -11,6 +11,7 @@ combinations and captured endpoints are explicit refusals.
 
 namespace FormalRV.Compile.SymbolicBoundWalk
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 open IndexScope BoundInterval
 
@@ -101,14 +102,14 @@ theorem sound (v : String) (lo hi x upper : IdxExpr)
   exact ⟨c.upper_free, fun env arrays i hl hh ↦ (c.bounds env arrays i hl hh).2⟩
 
 theorem independent_bound (accepted : boundOver v lo hi x = some upper)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i j : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i j : Nat) :
     upper.eval (Symbolic.Env.update env v i) arrays = upper.eval (Symbolic.Env.update env v j)
     arrays :=
   IndexScope.invariant v upper (sound v lo hi x upper accepted).1 env arrays i j
 
 /-- All emitted per-trip reservations fit the slot computed by a successful symbolic walk. -/
 theorem reservation (accepted : boundOver v lo hi x = some upper)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) (base : Nat) :
     (ResourcePitch.band base (upper.eval env arrays) i
       (0, x.eval (Symbolic.Env.update env v (lo.eval env arrays + i)) arrays)).2 ≤

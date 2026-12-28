@@ -26,10 +26,10 @@ set_option relaxedAutoImplicit false
 namespace FormalRV.Audit.IonQFixed.Compilation
 
 open scoped BigOperators
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
@@ -66,7 +66,7 @@ theorem ionq_fixed_mean
     (hrecord : ∀ ω, ∃ width, iqRow.qWidth = some width ∧
       (c ω).recBase = toN (SExpr.evalF iqRow_defs (F + 6) (c ω) width))
     (harr : ∀ ω nm, countA.contains nm = true → ∀ r,
-      (c ω).lookupArr nm r = (FormalRV.Symbolic.tableOf (aenv ω) nm r : ℂ))
+      (c ω).lookupArr nm r = (FormalRV.Core.Symbolic.tableOf (aenv ω) nm r : ℂ))
     (hreq : ∀ ω, SProp'.holds iqRow_defs (F + 6) (c ω) iqRow.requires)
     (hsynEq : ∀ ω k, ((c ω).lookupArr "synthEps" k).re = ctDepthEps k)
     (hwL : ∀ ω d, (ctDepthL d : ℝ) ≤ ((c ω).lookupArr "synthBits" d).re)

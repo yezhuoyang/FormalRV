@@ -18,12 +18,12 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open FormalRV.QParamSpec.BasisMeasBasis
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 
 /-- The actual record-write primitive on a pair of basis vectors. -/
@@ -48,7 +48,7 @@ theorem writeCell_pair_clean (dim q r : Nat) (hq : q < dim) (hr : r < dim)
     cases he : a q
     · simp only [Bool.false_eq_true, ite_false]
       rw [← ha]
-      exact (FormalRV.Framework.update_self a r).symm
+      exact (FormalRV.Core.update_self a r).symm
     · simp [ha]
   rw [hlabel f hf, hlabel g hg]
 
@@ -248,9 +248,9 @@ theorem emLoop_superposition (dim EW CB RB N : Nat)
 end FormalRV.QParamSpec.Hoare
 
 -- Retain the declaration name while placing the shared primitive below its callers.
-namespace FormalRV.Audit.Gidney2025.HoareLoop4StepChannel
+namespace FormalRV.QParamSpec.HoareLoop4StepChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 
 /-- A deterministic record selects its arm even when that arm has further measurements. -/
@@ -272,4 +272,4 @@ theorem cif_deterministic {ι : Type} (dim : Nat) (S : Finset ι) (α : ι → �
 
 #verify_clean cif_deterministic
 
-end FormalRV.Audit.Gidney2025.HoareLoop4StepChannel
+end FormalRV.QParamSpec.HoareLoop4StepChannel

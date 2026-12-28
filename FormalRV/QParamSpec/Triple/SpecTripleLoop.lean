@@ -49,13 +49,12 @@ hypothesis is bounded (`k < m`), because trip `k` may address wires that only `k
   satisfiable.
 -/
 
-namespace FormalRV.QParamSpec.QParamSpec.Meaning
+namespace FormalRV.QParamSpec.Meaning
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure)
 
 /-! ## §1 The chain lemma — a fold of cells carries a chain of states
@@ -374,4 +373,4 @@ theorem chain_blind_generalises_chain {dim : Nat} (g : Nat → BaseCom dim)
   rw [forgetRest_nil, forgetRest_nil] at h
   exact h
 
-end FormalRV.QParamSpec.QParamSpec.Meaning
+end FormalRV.QParamSpec.Meaning

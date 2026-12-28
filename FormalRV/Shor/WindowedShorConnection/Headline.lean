@@ -13,7 +13,7 @@ multiplier.
 namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed

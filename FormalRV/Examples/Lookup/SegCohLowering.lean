@@ -27,9 +27,9 @@ open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_useq c_eval_skip)
 
 /-! ## §0 The gadget, read off the parse -/
 

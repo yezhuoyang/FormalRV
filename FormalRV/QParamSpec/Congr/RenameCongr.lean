@@ -26,15 +26,15 @@ read the caller's binding. The context machinery (`CtxAgreeOff`, `DefEnvFresh`, 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 namespace RenameCongr
 
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec.CtxCongr
+open FormalRV.QParamSpec.DefCongr
 -- `Assertion.toVec` and `Ket.toVec` live in `…QParamSpec.Meaning`, not in `…QParamSpec`.
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
 open Matrix
 
 /-! ## §1 The rename -/
@@ -695,7 +695,7 @@ theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
 
 end RenameCongr
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec
 
 /-! ## §5 Axiom audit -/
 

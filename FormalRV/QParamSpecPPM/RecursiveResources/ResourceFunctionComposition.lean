@@ -16,8 +16,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)
-open FormalRV.QParamSpec.QParamSpec ResourceUsage
+open FormalRV.QParam.GateLang (GExpr VarEnv ArrEnv)
+open FormalRV.QParamSpec ResourceUsage
 
 /-- The three definitions actually invoked by a resolved operation-count row. -/
 def Functions.OperationDefinitions (f : Functions) (de : DefEnv) (c : Counts) : Prop :=

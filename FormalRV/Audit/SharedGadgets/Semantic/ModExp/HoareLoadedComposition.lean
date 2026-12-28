@@ -10,16 +10,16 @@ proves `pass_fold_off`: such a fold leaves every wire outside the target registe
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedComposition
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedComposition
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Examples.Lookup.SegCohGeneric
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide (bandOf bandOf_append)
-open HoareLoadedArithmetic
+open FormalRV.Audit.SharedGadgets.HoareLoadedArithmetic
 
 /-- A pass preserves every bit outside its accumulator, independently of its table. -/
 theorem pass_fold_off (we wm n es src rb : Nat) (off : Nat → Nat) (T : Nat → Nat)
@@ -36,4 +36,4 @@ theorem pass_fold_off (we wm n es src rb : Nat) (off : Nat → Nat) (T : Nat →
 
 #verify_clean pass_fold_off
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedComposition
+end FormalRV.Audit.SharedGadgets.HoareLoadedComposition

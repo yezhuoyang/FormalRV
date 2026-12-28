@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundState
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open HoareLoop3Layout (Layout localEnd)
 open HoareLoop3InnerState (inner future)
 open HoareLoop3InitState (exponent address products residue)

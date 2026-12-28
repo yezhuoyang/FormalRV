@@ -12,8 +12,8 @@ comparator borrows the addend register, and re-read so that `regCompareXor` can 
 `windowedModNMul` folds the steps, and `windowedModNMulCircuit` fixes the standard layout.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §7. The per-window mod-N lookup-add step and the full circuit.
 
@@ -42,7 +42,7 @@ def modNLookupAddStep (w bits N : Nat) (T : Nat → Nat) (q_start flagPos : Nat)
     mod-N lookup-add the entry `T_j[v] = a·(2^w)^j·v mod N`, uncopy. -/
 def windowedModNStep (w bits a N q_start yBase flagPos j : Nat) : Gate :=
   Gate.seq (copyWindow w yBase j)
-    (Gate.seq (modNLookupAddStep w bits N (WindowedArith.tableValue a N w j)
+    (Gate.seq (modNLookupAddStep w bits N (Shor.WindowedArith.tableValue a N w j)
                 q_start flagPos)
       (copyWindow w yBase j))
 
@@ -60,4 +60,4 @@ def windowedModNMulCircuit (w bits a N numWin : Nat) : Gate :=
     (1 + 2 * w + (2 * bits + 1) + numWin * w) numWin
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

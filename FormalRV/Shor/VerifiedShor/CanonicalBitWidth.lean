@@ -13,21 +13,21 @@ namespace FormalRV.Shor.VerifiedShor
 namespace CircuitSizing
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 
 
 /-- **Canonical sizing**: `CircuitSizing N (Nat.log2 (2*N) + 1)` holds

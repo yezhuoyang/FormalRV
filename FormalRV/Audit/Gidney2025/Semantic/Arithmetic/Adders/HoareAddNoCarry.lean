@@ -21,13 +21,13 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAddNoCarry
 
 open scoped Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Arithmetic
 open ConstAdders CarryClean
 

@@ -21,8 +21,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ResourceExpressions
 
-open FormalRV.QParamPPM FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamPPM FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
 
 /-- Embed natural index arithmetic, preserving truncated subtraction and remainder at zero. -/
 def index : GExpr → Except String SExpr

@@ -13,7 +13,7 @@ this to translation-validation environments.
 
 namespace FormalRV.Compile.SourceScope
 
-open FormalRV.Shor.Program.GateLang (GExpr VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GExpr VarEnv ArrEnv)
 
 def scalar (env : VarEnv) (name : String) : Nat :=
   ((env.find? (fun p ↦ p.1 == name)).map Prod.snd).getD 0
@@ -35,7 +35,7 @@ theorem scalar_lookup (env : VarEnv) (name : String) :
 theorem eval_congr (e : GExpr) (source target : VarEnv) (arrays : ArrEnv)
     (agree : Agrees (e.freeVars []) source target) :
     e.eval source arrays = e.eval target arrays := by
-  induction e <;> simp_all [Agrees, FormalRV.Symbolic.NExpr.freeVars, nexpr_eval, scalar]
+  induction e <;> simp_all [Agrees, FormalRV.Core.Symbolic.NExpr.freeVars, nexpr_eval, scalar]
 
 theorem hidden (names : List String) (source target extra : VarEnv)
     (agree : Agrees names source target)

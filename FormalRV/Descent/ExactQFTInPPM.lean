@@ -60,7 +60,7 @@ namespace FormalRV.Descent.ExactQFTInPPM
 
 open FormalRV.PauliRotation
 open FormalRV.PPM.Prog
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Descent.AngleDepth
 open FormalRV.Descent.RotN (denote denoteSeq denoteSeq_append denoteSeq_ofRot_map)
 open FormalRV.Descent.Dictionary (cphaseLSB revPerm revPerm_mul_self)

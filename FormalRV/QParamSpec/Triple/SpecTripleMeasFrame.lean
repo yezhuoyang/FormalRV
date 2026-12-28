@@ -37,14 +37,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.MeasFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisMeasChain
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 
 /-! ## §1 The band mixture is never `0`

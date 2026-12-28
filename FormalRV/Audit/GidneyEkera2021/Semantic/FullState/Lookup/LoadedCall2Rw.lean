@@ -15,17 +15,20 @@ set_option autoImplicit false
 
 /-! ## `gLaRwAtLoaded` with a folded source: the parsed call and its row action -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets copyWindowN)
-open CxGenvCongr GEFullStatePilot GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 /-- **`gLaRwAtLoaded` with a folded source, the parsed call and its row**, from its five
 calls' rows. -/
@@ -161,6 +164,6 @@ theorem lr_rowAction (F dim wE wM W bits g L sb tg ob az eb ew m k ctrl tv cb : 
     (fun g' _ z ↦ lwHI_value (F + 4) _ (hx g' z))
     hreq hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.lr_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.lr_parsedCall

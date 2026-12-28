@@ -19,8 +19,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SpecErrorEmission
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open ApproximateSpec
 open scoped Matrix.Norms.L2Operator
 

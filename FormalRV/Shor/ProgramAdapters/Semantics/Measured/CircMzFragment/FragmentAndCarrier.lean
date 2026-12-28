@@ -12,9 +12,10 @@ because `EGate` has no conditional constructor, with its four `.seq` equations.
 
 namespace FormalRV.Shor.ProgramAdapters.CircMzFragment
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.Symbolic
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
@@ -67,7 +68,7 @@ def dFrag : Circ → Bool
 * **A `cif`'s guard bound is on the record slot, unshifted.**  `Circ.cif c b` lowers to
   `Com.meas (c.eval env aenv) b' cskip`, the same index `Circ.runAt` reads with `rd s.c`, so the
   obligation is `c.eval env aenv < dim` and not `off + c.eval env aenv < dim`. -/
-def dSafe (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
+def dSafe (dim : Nat) : Nat → Circ → QParam.GateLang.VarEnv → QParam.GateLang.ArrEnv → Prop
   | _, .skip, _, _ => 0 < dim
   | off, .X q, env, aenv => off + q.eval env aenv < dim
   | off, .CX a b, env, aenv =>
@@ -115,7 +116,7 @@ the wire conditions follow from `(dSafeB_iff …).mp rfl`. In the other directio
 Such a proof covers one layout. A theorem for every layout needs the rules of §7d. -/
 
 /-- The `Bool` version of `pSafe`, arm for arm. -/
-def pSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
+def pSafeB (dim : Nat) : Nat → Circ → QParam.GateLang.VarEnv → QParam.GateLang.ArrEnv → Bool
   | _, .skip, _, _ => 0 < dim
   | off, .Rz q _, env, aenv => off + q.eval env aenv < dim
   | off, .ctrl q (.Rz t _), env, aenv =>
@@ -130,7 +131,7 @@ def pSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
   | _, _, _, _ => false
 
 /-- The `Bool` version of `dSafe`, arm for arm. -/
-def dSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
+def dSafeB (dim : Nat) : Nat → Circ → QParam.GateLang.VarEnv → QParam.GateLang.ArrEnv → Bool
   | _, .skip, _, _ => 0 < dim
   | off, .X q, env, aenv => off + q.eval env aenv < dim
   | off, .CX a b, env, aenv =>
@@ -168,7 +169,8 @@ def dSafeB (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Bool
   | off, .embed o b, env, aenv => dSafeB dim (off + o.eval env aenv) b env aenv
   | _, _, _, _ => false
 
-theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv : ArrEnv),
+theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : QParam.GateLang.VarEnv)
+    (aenv : QParam.GateLang.ArrEnv),
     pSafeB dim off c env aenv = true ↔ pSafe dim off c env aenv := by
   intro c
   induction c with
@@ -207,7 +209,8 @@ theorem pSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       intro off env aenv; simp [pSafeB, pSafe]
 
 /-- **The reflection bridge.**  `dSafeB` decides `dSafe`. -/
-theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv : ArrEnv),
+theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : QParam.GateLang.VarEnv)
+    (aenv : QParam.GateLang.ArrEnv),
     dSafeB dim off c env aenv = true ↔ dSafe dim off c env aenv := by
   intro c
   induction c with
@@ -343,12 +346,14 @@ theorem dSafeB_iff (dim : Nat) : ∀ (c : Circ) (off : Nat) (env : VarEnv) (aenv
       intro off env aenv; simp [dSafeB, dSafe]
 
 /-- The direction a caller uses: evaluate, then lift. -/
-theorem dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
+theorem dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : QParam.GateLang.VarEnv}
+    {aenv : QParam.GateLang.ArrEnv}
     (h : dSafeB dim off c env aenv = true) : dSafe dim off c env aenv :=
   (dSafeB_iff dim c off env aenv).mp h
 
 /-- The other direction: a `false` evaluation refutes the wire conditions. -/
-theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : VarEnv} {aenv : ArrEnv}
+theorem not_dSafe_of_dSafeB {dim off : Nat} {c : Circ} {env : QParam.GateLang.VarEnv}
+    {aenv : QParam.GateLang.ArrEnv}
     (h : dSafeB dim off c env aenv = false) : ¬ dSafe dim off c env aenv := by
   intro hs
   rw [(dSafeB_iff dim c off env aenv).mpr hs] at h
@@ -364,7 +369,7 @@ grows past the register. Where `dSafe` unfolds to an equivalence the rule is an 
 
 section Introduction
 
-variable {dim off : Nat} {env : VarEnv} {aenv : ArrEnv}
+variable {dim off : Nat} {env : QParam.GateLang.VarEnv} {aenv : QParam.GateLang.ArrEnv}
 
 /-! #### Leaves -/
 
@@ -554,58 +559,59 @@ instance (e : GExpr) (x : String) : Decidable (AvoidsVar e x) := by
 
 /-- An argument that avoids `x` keeps its value when a loop binds `x`. -/
 theorem eval_cons_of_avoids {x : String} :
-    ∀ (e : GExpr), AvoidsVar e x → ∀ (env : VarEnv) (aenv : ArrEnv) (v : Nat),
+    ∀ (e : GExpr), AvoidsVar e x → ∀ (env : QParam.GateLang.VarEnv) (aenv : QParam.GateLang.ArrEnv)
+      (v : Nat),
       e.eval ((x, v) :: env) aenv = e.eval env aenv := by
   intro e
   induction e with
   | var s =>
       intro h env aenv v
       have hne : ¬ (x = s) := by
-        intro hxs; subst hxs; exact h (by simp [FormalRV.Symbolic.NExpr.freeVars])
+        intro hxs; subst hxs; exact h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
       show ((((x, v) :: env).find? (fun p => p.1 == s)).map (·.2)).getD 0
           = ((env.find? (fun p => p.1 == s)).map (·.2)).getD 0
       simp [hne]
   | lit n => intro _ _ _ _; rfl
   | add a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv + b.eval _ aenv = a.eval _ aenv + b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | sub a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv - b.eval _ aenv = a.eval _ aenv - b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | mul a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv * b.eval _ aenv = a.eval _ aenv * b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | div a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv / b.eval _ aenv = a.eval _ aenv / b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | pow a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv ^ b.eval _ aenv = a.eval _ aenv ^ b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | mod a b iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show a.eval _ aenv % b.eval _ aenv = a.eval _ aenv % b.eval _ aenv
       rw [iha h.1 env aenv v, ihb h.2 env aenv v]
   | ifLt p q a b ihp ihq iha ihb =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
           = (if p.eval _ aenv < q.eval _ aenv then a.eval _ aenv else b.eval _ aenv)
       rw [ihp h.1.1.1 env aenv v, ihq h.1.1.2 env aenv v, iha h.1.2 env aenv v,
           ihb h.2 env aenv v]
   | idx n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, NExpr.freeVars] using h
       show (match aenv.find? (fun p => p.1 == n) with
             | some p => p.2 (i.eval ((x, v) :: env) aenv)
             | none => 0)
@@ -616,24 +622,24 @@ theorem eval_cons_of_avoids {x : String} :
   -- the table maximum reads `aenv` as `.idx` does and its bound is its only `env` reader
   | tableMax n i ih =>
       intro h env aenv v
-      have hi : AvoidsVar i x := by simpa only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars] using h
-      show FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n)
+      have hi : AvoidsVar i x := by simpa only [AvoidsVar, NExpr.freeVars] using h
+      show FormalRV.Core.Symbolic.tableMaximum (FormalRV.Core.Symbolic.tableOf aenv n)
         (i.eval ((x, v) :: env) aenv)
-          = FormalRV.Symbolic.tableMaximum (FormalRV.Symbolic.tableOf aenv n) (i.eval env aenv)
+          = Symbolic.tableMaximum (FormalRV.Core.Symbolic.tableOf aenv n) (i.eval env aenv)
       rw [ih hi env aenv v]
   -- A record band (`GExpr.recBand`, `GRAMMAR.md` §7) transfers like every other node: its
   --   three index expressions are the only things it reads from `env`, and the register contents
   --   come from `aenv`, which this lemma does not move.
   | recBand lo hi st ihlo ihhi ihst =>
       intro h env aenv v
-      simp only [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
+      simp only [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append, not_or] at h
       show decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
           = decodeRecBand (recRegsOf aenv) (lo.eval _ aenv) (hi.eval _ aenv) (st.eval _ aenv)
       rw [ihlo h.1.1 env aenv v, ihhi h.1.2 env aenv v, ihst h.2 env aenv v]
 
 /-- The same under two binders. -/
 theorem eval_cons2_of_avoids {x y : String} (e : GExpr) (hx : AvoidsVar e x) (hy : AvoidsVar e y)
-    (env : VarEnv) (aenv : ArrEnv) (u v : Nat) :
+    (env : QParam.GateLang.VarEnv) (aenv : QParam.GateLang.ArrEnv) (u v : Nat) :
     e.eval ((y, u) :: (x, v) :: env) aenv = e.eval env aenv := by
   rw [eval_cons_of_avoids e hy, eval_cons_of_avoids e hx]
 
@@ -643,8 +649,8 @@ theorem avoids_is_a_real_condition :
     AvoidsVar (GExpr.mul (GExpr.lit 2) (GExpr.var "w3")) "i"
     ∧ ¬ AvoidsVar (GExpr.var "i") "i"
     ∧ (GExpr.var "i").eval [("i", 7)] [] ≠ (GExpr.var "i").eval [] [] := by
-  refine ⟨by simp [AvoidsVar, FormalRV.Symbolic.NExpr.freeVars], by simp [AvoidsVar,
-    FormalRV.Symbolic.NExpr.freeVars], ?_⟩
+  refine ⟨by simp [AvoidsVar, FormalRV.Core.Symbolic.NExpr.freeVars], by simp [AvoidsVar,
+    FormalRV.Core.Symbolic.NExpr.freeVars], ?_⟩
   show (7 : Nat) ≠ 0
   omega
 
@@ -666,7 +672,8 @@ Differences from `toEGate`:
 * it clears the wire of the `mx_rz` cell (via `isMxRz`), which `toEGate` erases to the identity;
 * it does not treat `mzPeepOf q c` with `c ≠ q` as a release, while `toEGate` maps it to `mz q`;
 * it has a conditional arm. -/
-def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat → Bool)
+def dSem (aenv : QParam.GateLang.ArrEnv) : Nat → Circ → QParam.GateLang.VarEnv → (Nat → Bool) →
+    (Nat → Bool)
   | _, .skip, _, f => f
   | off, .X q, env, f => Gate.applyNat (shiftGate off (Gate.X (q.eval env aenv))) f
   | off, .CX a b, env, f =>
@@ -712,7 +719,8 @@ def dSem (aenv : ArrEnv) : Nat → Circ → VarEnv → (Nat → Bool) → (Nat �
 
 /-! ### The four `.seq` equations -/
 
-theorem dSem_seq_isMz {a b : Circ} {q : GExpr} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+theorem dSem_seq_isMz {a b : Circ} {q : GExpr} (aenv : QParam.GateLang.ArrEnv)
+    (env : QParam.GateLang.VarEnv) (off : Nat)
     (h : isMz (Circ.seq a b) = some q) (f : Nat → Bool) :
     dSem aenv off (Circ.seq a b) env f = Function.update f (off + q.eval env aenv) false := by
   show (match isMz (Circ.seq a b) with
@@ -720,7 +728,8 @@ theorem dSem_seq_isMz {a b : Circ} {q : GExpr} (aenv : ArrEnv) (env : VarEnv) (o
         | none => _) = _
   rw [h]
 
-theorem dSem_seq_isMx {a b : Circ} {q : GExpr} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+theorem dSem_seq_isMx {a b : Circ} {q : GExpr} (aenv : QParam.GateLang.ArrEnv)
+    (env : QParam.GateLang.VarEnv) (off : Nat)
     (h0 : isMz (Circ.seq a b) = none) (h : isMx (Circ.seq a b) = some q) (f : Nat → Bool) :
     dSem aenv off (Circ.seq a b) env f = Function.update f (off + q.eval env aenv) false := by
   show (match isMz (Circ.seq a b) with
@@ -731,7 +740,8 @@ theorem dSem_seq_isMx {a b : Circ} {q : GExpr} (aenv : ArrEnv) (env : VarEnv) (o
           | none => _) = _
   rw [h0, h]
 
-theorem dSem_seq_isMxRz {a b : Circ} {q : GExpr} {P : Circ} (aenv : ArrEnv) (env : VarEnv)
+theorem dSem_seq_isMxRz {a b : Circ} {q : GExpr} {P : Circ} (aenv : QParam.GateLang.ArrEnv)
+    (env : QParam.GateLang.VarEnv)
     (off : Nat) (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
     (h : isMxRz (Circ.seq a b) = some (q, P)) (f : Nat → Bool) :
     dSem aenv off (Circ.seq a b) env f = Function.update f (off + q.eval env aenv) false := by
@@ -746,7 +756,8 @@ theorem dSem_seq_isMxRz {a b : Circ} {q : GExpr} {P : Circ} (aenv : ArrEnv) (env
             | none => _) = _
   rw [h0, h1, h]
 
-theorem dSem_seq_none {a b : Circ} (aenv : ArrEnv) (env : VarEnv) (off : Nat)
+theorem dSem_seq_none {a b : Circ} (aenv : QParam.GateLang.ArrEnv) (env : QParam.GateLang.VarEnv)
+    (off : Nat)
     (h0 : isMz (Circ.seq a b) = none) (h1 : isMx (Circ.seq a b) = none)
     (h2 : isMxRz (Circ.seq a b) = none) (f : Nat → Bool) :
     dSem aenv off (Circ.seq a b) env f = dSem aenv off b env (dSem aenv off a env f) := by

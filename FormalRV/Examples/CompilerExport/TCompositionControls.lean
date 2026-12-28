@@ -6,7 +6,7 @@ import FormalRV.Examples.CompilerExport.FullInjectionCertificate
 does not require the unused repair port. Branch counts include only executed quarter capsules. -/
 namespace FormalRV.CompilerExportTests.TCompositionControls
 
-open FormalRV.Compile FormalRV.QParamPPM FormalRV.Framework Instrument
+open FormalRV.Compile FormalRV.QParamPPM FormalRV.Core Instrument
 open FormalRV.PauliRotation FormalRV.QParamSpecPPM.Junk
 open ObservedPreparationExecution CanonicalSourceExecution CanonicalTComposition
 

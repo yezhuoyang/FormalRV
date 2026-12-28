@@ -15,8 +15,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareLayout
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 
 qparmspec_def topSpec from "FormalRV/Audit/CainXu2026/CainXu2026.prog" for "cainxu2026"
 /-- Record slot zero starts just after the actual quantum allocation. -/

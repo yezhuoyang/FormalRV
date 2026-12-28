@@ -16,7 +16,7 @@ codespace, and `signed_consistent_iff` that it is also necessary.
 
 namespace FormalRV.Compile.SignedCodespaceExistence
 
-open FormalRV.QParamQEC.Syntax FormalRV.Framework.PauliSem FormalRV.Framework.PPMUpdate
+open FormalRV.QParamQEC.Syntax FormalRV.PPM.PauliSem FormalRV.PPM.PPMUpdate
 open CodeInterpretation CodeRankCertificate SignedPauliMatrix EncodingCompleteness
 open scoped BigOperators
 

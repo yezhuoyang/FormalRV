@@ -14,13 +14,13 @@ placement keeps its shape, so that only the offset of a shift map is canonicaliz
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent (GateS)
 
 /-- The canonical spelling when the bridge covers the expression, the expression itself otherwise
 (a `recBand`, or a shape `GExpr.toN` refuses, is printed unchanged). -/
 def GExpr.canonOrSelf (e : GExpr) : GExpr :=
-  match FormalRV.Symbolic.NExpr.canon e with
+  match FormalRV.Core.Symbolic.NExpr.canon e with
   | some e' => e'
   | none => e
 
@@ -28,9 +28,9 @@ def GExpr.canonOrSelf (e : GExpr) : GExpr :=
 theorem GExpr.canonOrSelf_eval (env : VarEnv) (aenv : ArrEnv) (e : GExpr) :
     (GExpr.canonOrSelf e).eval env aenv = e.eval env aenv := by
   unfold GExpr.canonOrSelf
-  cases h : FormalRV.Symbolic.NExpr.canon e with
+  cases h : FormalRV.Core.Symbolic.NExpr.canon e with
   | none => rfl
-  | some e' => exact FormalRV.Symbolic.NExpr.canon_eval env aenv e e' h
+  | some e' => exact FormalRV.Core.Symbolic.NExpr.canon_eval env aenv e e' h
 
 /-- Map `f` over the offset of a placement, keeping the `#i` shape `Render.mapOf` recognises. -/
 def MapExpr.mapOffset (f : GExpr → GExpr) : MapExpr → MapExpr

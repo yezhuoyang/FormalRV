@@ -20,21 +20,21 @@ the uniform coset family to the packed Fourier output (`parsed_matrix_uniform_fo
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareCosetIQFT
+namespace FormalRV.Audit.SharedGadgets.HoareCosetIQFT
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetBornProbability
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
-open FormalRV.QParamSpec.CorpusShor (revN)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoareModularIQFT
+open FormalRV.QParamSpec (revN)
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareModularIQFT
 
 /-- Ordinary little-endian packing of the two measured exponent words. -/
 def packedOutputEquiv (na nb : Nat) :
@@ -379,4 +379,4 @@ theorem parsed_iqft_coset_probability (activeHigh : Bool)
 #verify_clean parsed_iqft_coset_output
 #verify_clean parsed_iqft_coset_probability
 
-end FormalRV.Audit.GidneyEkera2021.HoareCosetIQFT
+end FormalRV.Audit.SharedGadgets.HoareCosetIQFT

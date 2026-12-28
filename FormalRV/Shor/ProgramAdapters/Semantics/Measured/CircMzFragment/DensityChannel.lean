@@ -10,9 +10,9 @@ states. -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircMzFragment
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.MeasUncompute
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge
@@ -73,7 +73,7 @@ theorem dFrag_channel_dSem (dim : Nat) (hd : 0 < dim) :
       cases bb
       case Rz t k =>
           obtain ⟨h1, h2, h3⟩ := hs
-          refine ⟨Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz
+          refine ⟨Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz
             (off + q.eval env aenv) (off + t.eval env aenv)
             (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv)))), rfl, fun f => ?_⟩
           exact cphase_channel_pureOf dim _ _ h1 h2 (by omega) _ f
@@ -376,7 +376,7 @@ theorem dRev_channel_is_conjugation (dim : Nat) : ∀ c : Circ, dRev c = true �
       intro hrev aenv env off
       cases bb
       case Rz t k =>
-          exact ⟨_, uc_eval (FormalRV.Framework.BaseUCom.controlled_Rz
+          exact ⟨_, uc_eval (FormalRV.Core.BaseUCom.controlled_Rz
             (off + q.eval env aenv) (off + t.eval env aenv)
             (-(Real.pi / (2 : ℝ) ^ (k.eval env aenv))) : BaseUCom dim), rfl, fun _ => rfl⟩
       all_goals exact absurd hrev (by simp [dRev])

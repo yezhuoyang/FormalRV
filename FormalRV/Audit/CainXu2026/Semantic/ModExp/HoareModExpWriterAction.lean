@@ -17,12 +17,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpWriterAction
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open HoareModExpInput
 open ProgramProof (cxDefs)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpWriters (familyValues)
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters (familyValues)
 
 /-- The additional layout facts required by the shared finite-register action theorem. -/
 structure Layout (v : String → Nat) extends Geometry v : Prop where

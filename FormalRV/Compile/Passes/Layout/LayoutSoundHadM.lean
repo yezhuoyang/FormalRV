@@ -21,8 +21,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -105,8 +105,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     have := List.all_eq_true.mp hmir x hx
     simp [hm] at this
   /- §2. The data operators `Z_q`, `X_q`. -/
-  set Zq : Density lw := wireOp lw yq (FormalRV.BQCode.Pauli.Z).toMatrix with hZqdef
-  set Xq : Density lw := wireOp lw yq (FormalRV.BQCode.Pauli.X).toMatrix with hXqdef
+  set Zq : Density lw := wireOp lw yq (FormalRV.PPM.Pauli.Z).toMatrix with hZqdef
+  set Xq : Density lw := wireOp lw yq (FormalRV.PPM.Pauli.X).toMatrix with hXqdef
   have hZq_prod : product lw [(q.lkind, dataWire N vctx q)] = Zq := by
     rw [hkind]; exact Fusion.product_port .z yq
   have hXq_prod : product lw [((FormalRV.PPM.Prog.PKind.x),
@@ -203,9 +203,9 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
     hPm
   obtain ⟨hPqV, -⟩ := E.logical _ [(q.lkind, yq.val)] Pq
     (by simp [groundWords, Env.target, hgq, hyq]) hPq
-  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix :=
+  have hZx : product lw [(.z, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix :=
     Fusion.product_port .z xw
-  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix :=
+  have hXx : product lw [(.x, xw.val)] = wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix :=
     Fusion.product_port .x xw
   rw [Fusion.product_pair, hXq_prod, hZx] at hPV₁
   rw [hZq_prod] at hPV₂
@@ -361,8 +361,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       zeroState_trace, one_smul, hact]
     rfl
   set R₀ := prepW lw (fun _ : Fin 1 ↦ xw) WireView.plusKet Rx with hR₀
-  set P1F : Density lw := Xq * wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix with hP1F
-  set P3F : Density lw := wireOp lw xw (FormalRV.BQCode.Pauli.X).toMatrix * Xq with hP3F
+  set P1F : Density lw := Xq * wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix with hP1F
+  set P3F : Density lw := wireOp lw xw (FormalRV.PPM.Pauli.X).toMatrix * Xq with hP3F
   set rec1 : Bool → Nat → Bool := fun a ↦ mergedRecords tr (env.recAt c₁.records) a π₁.rounds
     with hrec1
   set rec2 : Bool → Bool → Nat → Bool := fun a β ↦
@@ -513,8 +513,8 @@ theorem simK_had (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
       RO.apply v =
         [false, true].map fun e ↦ ({ v.config with records := (readoutRecords v.records
           (env.recAt (c₄.readoutBand w).lo) w e) } : Config).with
-          (encoded E (projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e * ρ *
-            projHalf (wireOp lw xw (FormalRV.BQCode.Pauli.Z).toMatrix) e)) := by
+          (encoded E (projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e * ρ *
+            projHalf (wireOp lw xw (FormalRV.PPM.Pauli.Z).toMatrix) e)) := by
     intro ρ v hv
     rw [hRO', readout_apply, hv]
     simp only [readout_encoded E (hM.logical_hermitian _ Pz hPz) hPzV]

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2InstantiatedLeaves
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3A2Lowering
 open HoareLoop3CopyContract (copyC)
@@ -29,7 +29,7 @@ theorem copy_lower (G : Nat) (v : String → Nat) (high : Bool) (aenv : ArrEnv)
   rw [HoareLoop3A2Calls.cascade]
   apply HoareCascadeContract.call_lower (G + 29) (HoareLoop3CopyContract.values v high)
   cases high <;> simp [HoareLoop3CopyContract.args, HoareLoop3CopyContract.values,
-    substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    substitution, HoareLoop3StepCall.params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem product_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 32) env (productS.substE (substitution v))).toBaseCom
@@ -37,7 +37,7 @@ theorem product_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   simp only [productS, Circ.substE, subst_idM]
   rw [HoareLoop3A2Calls.product]
   apply HoareLoop1Lowering.pp_call_lower (G + 25) (v "dim") aenv env
-  all_goals simp [kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst,
+  all_goals simp [kE, substitution, HoareLoop3StepCall.params, FormalRV.Core.Symbolic.NExpr.subst,
     nexpr_eval]
 
 theorem subtract_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
@@ -47,11 +47,11 @@ theorem subtract_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : Var
   rw [elab_embed, Circ.toBaseCom]
   have he : ((GExpr.var "helpBase").subst (substitution v)).eval env aenv =
       v "helpBase" := by simp [substitution, HoareLoop3StepCall.params,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+      FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
   rw [he, Nat.zero_add, HoareLoop3A2Calls.subtract]
   apply HoareModAddSubPlacement.call_lower (v "dim") (v "helpBase") (v "ell") (v "cb")
     (G + 11) env aenv
-  simp [substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [substitution, HoareLoop3StepCall.params, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem readout_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 32) env (readoutS.substE (substitution v))).toBaseCom
@@ -60,7 +60,7 @@ theorem readout_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   rw [HoareLoop3A2Calls.readout]
   apply HoareLoop1ReadoutContract.call_lower (v "dim") (v "ell" + 1) (v "helpBase") 3
     (v "cb" + v "ell") (G + 26) env aenv
-  simp [widthE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+  simp [widthE, substitution, HoareLoop3StepCall.params, Symbolic.NExpr.subst, nexpr_eval]
 
 theorem release_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 32) env (releaseS.substE (substitution v))).toBaseCom
@@ -69,7 +69,7 @@ theorem release_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
   rw [HoareLoop3A2Calls.release]
   apply HoareLoop1Lowering.release_call_lower (G + 22) (v "dim") aenv env
   all_goals simp [kE, releaseE, substitution, HoareLoop3StepCall.params,
-    FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
 
 theorem back_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :
     (elabAt candidate aenv (G + 33) env (backS.substE (substitution v))).toBaseCom
@@ -78,11 +78,11 @@ theorem back_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)
   rw [elab_embed, Circ.toBaseCom]
   have he : ((GExpr.var "helpBase").subst (substitution v)).eval env aenv =
       v "helpBase" := by simp [substitution, HoareLoop3StepCall.params,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+      FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval]
   rw [he, Nat.zero_add, HoareLoop3A2Calls.addback]
   apply HoareModAddBackPlacement.call_lower (G + 6) (v "dim") (v "helpBase") (v "ell")
     (v "modulus") (backBase v) (v "rslot" - backBase v) env aenv
-  simp [backE, backBase, kE, substitution, HoareLoop3StepCall.params, FormalRV.Symbolic.NExpr.subst,
+  simp [backE, backBase, kE, substitution, HoareLoop3StepCall.params, Symbolic.NExpr.subst,
     nexpr_eval]
 
 theorem table_shape (v : String → Nat) : tableS.substE (substitution v) =
@@ -90,7 +90,7 @@ theorem table_shape (v : String → Nat) : tableS.substE (substitution v) =
       ((GExpr.lit (v "ell")).add (.lit 1)) (.lit (v "ppBase")) (.lit (v "helpBase"))
       (.lit 3) (.lit (v "tOff")) := by
   simp [tableS, TableLoop.tblLoopCirc, TableLoop.tblInnerCirc, TableLoop.tblCellCirc,
-    Circ.substE, GPred.subst, FormalRV.Symbolic.NExpr.subst, substitution,
+    Circ.substE, GPred.subst, FormalRV.Core.Symbolic.NExpr.subst, substitution,
     HoareLoop3StepCall.params, kE, widthE]
 
 theorem table_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv) :

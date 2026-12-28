@@ -29,9 +29,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 
 /-! ## Sums of the spec language, read in ℝ -/
 

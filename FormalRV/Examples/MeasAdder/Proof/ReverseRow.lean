@@ -16,18 +16,17 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj
   zeroAt_release_cell zeroAt_X_of_oneAt)
@@ -196,10 +195,9 @@ These rows use the composition calculus §17 names (`MxL` / `MxL_push'` / `MxL_s
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
@@ -274,14 +272,13 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open Matrix
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 
 theorem ma_release_chan (dim I CB : Nat) (hd : 3*I+2 < dim) (hsd : CB < dim)
     (hne : CB ≠ 3*I+2) (h : BasisFn) (hh : h CB = false) :
@@ -328,11 +325,10 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
@@ -436,11 +432,10 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec
 open Matrix
@@ -531,13 +526,12 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open Matrix
 
 noncomputable def maRevCom (dim J CB : Nat) : BaseCom dim :=
@@ -597,13 +591,12 @@ end FormalRV.Examples.MeasAdder
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Examples.MeasAdder.Spec
+open FormalRV.Examples.MeasAdder.Spec FormalRV.QParamSpec.BasisMeasChain
 open Matrix
 
 theorem gidneyMeasReverse_binders : maGidneyMeasReverseReq.binders

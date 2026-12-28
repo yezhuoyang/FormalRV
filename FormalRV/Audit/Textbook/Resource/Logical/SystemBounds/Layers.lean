@@ -35,7 +35,7 @@ the inequality is not loose by construction, and `no_four_measurement_width2_lay
 shows the floor refuses a schedule claiming four measurements in one merge.
 -/
 
-namespace FormalRV.Audit.Vanilla.SystemBounds
+namespace FormalRV.Audit.Textbook.SystemBounds
 
 open FormalRV.QEC.Semantics.Sched
 open FormalRV.System.PPMBridge
@@ -454,4 +454,4 @@ counterfactual halves it. -/
 -- The LP layer count is strictly larger than that of the width-2 relation.
 #guard 4 > 2
 
-end FormalRV.Audit.Vanilla.SystemBounds
+end FormalRV.Audit.Textbook.SystemBounds

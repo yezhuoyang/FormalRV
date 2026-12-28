@@ -15,10 +15,10 @@ set_option maxHeartbeats 16000000
 
 namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt elabAt_eq_instantiate)
-open CxGenvCongr (GenvAgree callNames resolved instantiate_genv_congr)
+open FormalRV.QParamSpec.GenvCongr (GenvAgree callNames resolved instantiate_genv_congr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 prog_env lGadgets from "FormalRV/Audit/Gidney2025Fixed/Gidney2025FixedLanes.prog"

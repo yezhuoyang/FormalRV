@@ -48,7 +48,7 @@ unexpanded `.call` as the identity, which would make every comparison pass (guar
 
 namespace FormalRV.Descent.CtrlGadget
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Descent.CtrlElim
 
 /-! ## §1. Naming — the `!ctl!` marker, mirroring `!rev!`.

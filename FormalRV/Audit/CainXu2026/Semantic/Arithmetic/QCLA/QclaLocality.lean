@@ -25,9 +25,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.Arithmetic
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCcxLevel

@@ -24,6 +24,7 @@ previous trip's decode.
 
 namespace FormalRV.QEC.Kernel.Decode
 
+open FormalRV.Core
 open FormalRV.PPM.Prog
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel

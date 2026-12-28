@@ -16,8 +16,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ### Cases v=1 and v=2
 
@@ -36,7 +36,7 @@ Correctness proof mirrors v=3 with three extra rewriting steps:
 2. Compute the inner X-flip's effect on the relevant bit
    (`F0 b1Idx = b1` so `! F0 b1Idx = !b1`).
 3. Merge the double-update at the flipped bit position via
-   `Framework.update_idem`. -/
+   `Core.update_idem`. -/
 
 /-- Arithmetic helper: `tableValue` for v=1. -/
 theorem tableValue_window2_v1_eq (a N k : Nat) :
@@ -135,17 +135,17 @@ theorem toyWindow2Case1Gate_correct
   have h_F0_b1 :
       update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1 b1Idx
         = b1 := by
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   have h_F0_b0 :
       update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1 b0Idx
         = b0 := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_F0_flag :
       update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1 flagIdx
         = false := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
   -- After the X-flip, the state at b1Idx is !b1; at b0Idx is b0; at flagIdx is false.
@@ -155,31 +155,31 @@ theorem toyWindow2Case1Gate_correct
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b1Idx (!b1) b0Idx
         = b0 := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   have h_F1_b1 :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b1Idx (!b1) b1Idx
         = !b1 := by
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   have h_F1_flag :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b1Idx (!b1) flagIdx
         = false := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
   simp only [Bool.false_xor]
   -- Merge the double-update at b1Idx via update_idem.
-  rw [FormalRV.Framework.update_idem]
+  rw [FormalRV.Core.update_idem]
   -- Now: update (update (update G b0Idx b0) b1Idx (!b1)) flagIdx (b0 && !b1)
   -- Reorder via update_comm to bring flagIdx update closest to G.
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
   -- Push b0Idx, b1Idx updates outside the mod-add.
   rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
         (tableValue a N 2 k 1) flagIdx b1Idx (!b1) _ h_b1_out h_b1_ne_one
@@ -245,28 +245,28 @@ theorem toyWindow2Case2Gate_correct
   have h_F0_b0 :
       update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1 b0Idx
         = b0 := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq]
   rw [h_F0_b0]
   -- Reads on (update F0 b0Idx (!b0)):
   have h_F1_b0 :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b0Idx (!b0) b0Idx
         = !b0 := by
-    rw [FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq]
   have h_F1_b1 :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b0Idx (!b0) b1Idx
         = b1 := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_b1),
-        FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_b1),
+        FormalRV.Core.update_eq]
   have h_F1_flag :
       update (update (update (cuccaro_input_F 2 false 0 acc) b0Idx b0) b1Idx b1)
                   b0Idx (!b0) flagIdx
         = false := by
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b1_ne_flag)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm h_b0_ne_flag)]
     unfold cuccaro_input_F
     rw [ite_eq_left h_flag_lo]
   rw [h_F1_b0, h_F1_b1, h_F1_flag]
@@ -280,10 +280,10 @@ theorem toyWindow2Case2Gate_correct
   -- The current expression after rw is:
   --   update (update (update (update G b0Idx b0) b1Idx b1) b0Idx (!b0)) flagIdx (!b0 && b1)
   -- First commute: swap the outer b0Idx (!b0) with b1Idx b1:
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_b1]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_b1]
   -- Now: update (update (update (update G b0Idx b0) b0Idx (!b0)) b1Idx b1) flagIdx ...
   -- Merge the double-update at b0Idx:
-  rw [FormalRV.Framework.update_idem]
+  rw [FormalRV.Core.update_idem]
   -- Now: update (update (update G b1Idx b1) b0Idx (!b0)) flagIdx (!b0 && b1)
   -- Wait — the update_idem merged the b0Idx updates that were at the
   -- innermost (b0Idx b0) and the middle (b0Idx (!b0)) wrapping the
@@ -291,8 +291,8 @@ theorem toyWindow2Case2Gate_correct
   --   update (update (update G b1Idx b1) b0Idx (!b0)) flagIdx ctrl
   -- The outermost update under flagIdx is at b0Idx, not b1Idx.
   -- So we must first swap flagIdx past b0Idx, then past b1Idx.
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b0_ne_flag]
-  rw [FormalRV.Framework.update_comm _ _ _ _ _ h_b1_ne_flag]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b0_ne_flag]
+  rw [FormalRV.Core.update_comm _ _ _ _ _ h_b1_ne_flag]
   -- Push b0Idx, b1Idx updates outside the mod-add.  Outermost is b0Idx.
   rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
         (tableValue a N 2 k 2) flagIdx b0Idx (!b0) _ h_b0_out h_b0_ne_one

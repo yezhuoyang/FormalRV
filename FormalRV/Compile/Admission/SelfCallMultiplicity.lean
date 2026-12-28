@@ -15,7 +15,7 @@ resource recurrence accounts for descendants.
 namespace FormalRV.Compile.SelfCallMultiplicity
 
 open FormalRV.QParamPPM Instrument
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 structure Constant (source : GExpr) (value : Nat) where
   index : FormalRV.QEC.Parametric.IdxExpr

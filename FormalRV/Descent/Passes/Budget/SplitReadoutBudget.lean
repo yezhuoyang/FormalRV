@@ -21,9 +21,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
 
 /-- The depth-weighted budget of the split readout: the `nF` full windows of `wE` bits, then the
 last window's `nE − nF·wE` bits; bit `i` of window `m` and the `k`-th earlier bit of its register,

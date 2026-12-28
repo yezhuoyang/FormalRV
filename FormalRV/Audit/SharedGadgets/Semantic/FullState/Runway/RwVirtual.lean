@@ -20,11 +20,12 @@ Folding adds each runway into the next piece's low wires, its carry kept apart. 
 virtual weights (a carry at its piece's runway weight), the virtual word's bits sum to the
 register's decoded integer `Σ piece_p · 2^(p·G)`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 theorem bitN_eq (z k : Nat) : bitN z k = (z >>> k) % 2 := by
   unfold bitN
@@ -366,4 +367,4 @@ theorem vw_decode (hP : 0 < P) (hG : 0 < G) (hGL : G < L) (hL2 : L < 2 * G) :
 
 end Decode
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

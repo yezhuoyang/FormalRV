@@ -29,10 +29,10 @@ proofs and Gidney2025's swap rows use them directly.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
+namespace FormalRV.Audit.Shared.HoareLookupAddWriters
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisTransport
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open Matrix
@@ -59,12 +59,12 @@ theorem rangeValue_at (de : DefEnv) (fuel : Nat) (c : Ctx)
 
 #verify_clean rangeValue_at
 
-end FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters
+end FormalRV.Audit.Shared.HoareLookupAddWriters
 
-namespace GEWordContract
+namespace FormalRV.Audit.Shared.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open Matrix
 
@@ -117,7 +117,7 @@ theorem fullKet_toVec (de : DefEnv) (fuel dim : Nat) (c : Ctx) (E : SExpr) (e : 
   intro q hq
   have hd' : (c.withVar "z" (z : ℂ)).lookupVar "dim" = (dim : ℂ) := by
     rw [lookupVar_withVar_ne' _ _ _ _ (by decide)]; exact hd
-  rw [FormalRV.Audit.GidneyEkera2021.HoareLookupAddWriters.rangeValue_at de fuel _ E
+  rw [FormalRV.Audit.Shared.HoareLookupAddWriters.rangeValue_at de fuel _ E
     (.lit 0) (.var "dim") (e z) 0 dim q _ (hE z) (evalF_lit_any _ _ _ _)
     (valN_var _ _ _ _ _ hd'), ite_eq_left (by omega), Nat.sub_zero]
 
@@ -339,7 +339,7 @@ defines under any define table that has them, and parameter contexts. -/
 
 section Words
 
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 
 def getRegN (z base n : Nat) : Nat := (z >>> base) % 2 ^ n
 def setRegN (z base n v : Nat) : Nat :=
@@ -621,7 +621,7 @@ end Words
 #verify_clean xorRegS_value
 #verify_clean testBit_getRegSN
 
-end GEWordContract
+end FormalRV.Audit.Shared.WordContract
 
 /-! ## Measuring rows
 
@@ -631,10 +631,10 @@ fact on admitted word pairs. A parent sequences such rows on positive states: fo
 earlier records commutes with the next row, because the state is supported on the next row's
 admitted words (`satCells_of_forgetRest`), where that row's own pair action is known. -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.Shared.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsInd labelOf expand_outerOf
   conj_outerOf_of_scalarAction cellsProj_mul_f_to_vec cellsInd_eq_one_iff
@@ -811,8 +811,8 @@ theorem word_inner (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim)
       apply hb
       have h2 := congrArg (fun n ↦ n.testBit (dim - 1 - q)) he
       beta_reduce at h2
-      rw [FormalRV.Framework.funbool_to_nat_testBit dim _ _ (by omega),
-        FormalRV.Framework.funbool_to_nat_testBit dim _ _ (by omega),
+      rw [FormalRV.Arithmetic.funbool_to_nat_testBit dim _ _ (by omega),
+        FormalRV.Arithmetic.funbool_to_nat_testBit dim _ _ (by omega),
         show dim - 1 - (dim - 1 - q) = q by omega] at h2
       exact h2
     ext i j
@@ -865,7 +865,7 @@ theorem setProj_conjTranspose (dim : Nat) (adm : Nat → Prop) :
 
 theorem setProj_mul_self (dim : Nat) (adm : Nat → Prop) :
     setProj dim adm * setProj dim adm = setProj dim adm := by
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, setProj_f, Matrix.mul_smul, setProj_f, smul_smul]
   congr 1
@@ -873,7 +873,7 @@ theorem setProj_mul_self (dim : Nat) (adm : Nat → Prop) :
 
 theorem setProj_proj_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim) (b : Bool) :
     setProj dim adm * BaseUCom.proj w dim b = BaseUCom.proj w dim b * setProj dim adm := by
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, f_to_vec_proj dim w hw b f, Matrix.mul_smul, setProj_f,
     Matrix.mul_assoc, setProj_f, Matrix.mul_smul, f_to_vec_proj dim w hw b f, smul_smul,
@@ -902,7 +902,7 @@ theorem SetFrame.clrN_adm {adm : Nat → Prop} : ∀ (B : List Nat), (∀ w ∈ 
 theorem setProj_X_comm (dim : Nat) (adm : Nat → Prop) {w : Nat} (hw : w < dim)
     (hs : SetFrame adm w) :
     setProj dim adm * pad_u dim w σx = pad_u dim w σx * setProj dim adm := by
-  apply FormalRV.Framework.matrix_eq_of_f_to_vec
+  apply FormalRV.Core.matrix_eq_of_f_to_vec
   intro f
   rw [Matrix.mul_assoc, pad_u_σx_on_f_to_vec dim w hw f, setProj_f, Matrix.mul_assoc, setProj_f,
     Matrix.mul_smul, pad_u_σx_on_f_to_vec dim w hw f]
@@ -1135,7 +1135,7 @@ theorem gapRest_lt {dim lo hi : Nat} (hhd : hi ≤ dim) :
 #verify_clean MargAction.forget_comm
 #verify_clean setSupport_of_forgetRest
 
-end GEWordContract
+end FormalRV.Audit.Shared.WordContract
 
 /-! ## Phase-corrected release cells with opaque phase commands
 
@@ -1144,10 +1144,10 @@ a diagonal phase command `P` and flips the wire back. Only the phase `ω` of `P`
 caller reads it from `P`'s row. When `ω` carries the sign of the measured bit, the cell removes
 its bit coherently and leaves a fair record. -/
 
-namespace GEWordContract
+namespace FormalRV.Audit.Shared.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter (labelOf expand_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
@@ -1181,4 +1181,4 @@ theorem relCell_pair {dim : Nat} {P : BaseCom dim} {ω : (Nat → Bool) → ℂ}
     (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hfr)
     (by simpa only [update_neq _ _ _ _ (Ne.symm hqr)] using hgr)
 
-end GEWordContract
+end FormalRV.Audit.Shared.WordContract

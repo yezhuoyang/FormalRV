@@ -48,14 +48,11 @@ would need a separate inversion proof and could not be guarded at build time, wh
 
 namespace FormalRV.Shor.ProgramAdapters.Denote
 
--- These modules are adapters in `ProgramAdapters`, outside the frozen layer
--- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
--- explicitly.
 open FormalRV.Shor.Program
-open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.SQIRPort FormalRV.Arithmetic FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
-open GExpr Circ
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-! ## 1. Configuration: the values the program's free parameters take. -/
 

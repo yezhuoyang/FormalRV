@@ -37,9 +37,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.PauliLadder
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.Obligation
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)

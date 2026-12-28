@@ -13,8 +13,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare.RecordPackedSequence
 
 open scoped BigOperators Classical
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open RecordChannelFrame RecordPackedSelection
 
 /-- The maintained record projector sandwich, with its wire list already evaluated. -/

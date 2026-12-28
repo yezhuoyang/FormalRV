@@ -41,11 +41,11 @@ open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs)
 open HoareLoop3Coherent (BrInv)
@@ -101,8 +101,8 @@ theorem ab_op_blockAt (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     intro w hw
     simp only [restWires, List.mem_filter, List.mem_range, decide_eq_true_eq]
     refine ⟨hfit w hw, fun hm ↦ ?_⟩
-    obtain ⟨x, hq⟩ := ofam_wires_sub _ c oOut w hm
-    have hno := ((oOut_mem _ c v hv N x (by omega) w).mp hq).2
+    obtain ⟨x, hq⟩ := OnePrimeFramed.ofam_wires_sub _ c oOut w hm
+    have hno := ((OnePrimeFramed.oOut_mem _ c v hv N x (by omega) w).mp hq).2
     rcases hmem w hw with h | h
     · exact hno.1 h
     · exact hno.2 h

@@ -52,7 +52,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1. The elaboration semantics -/
 
@@ -563,7 +563,7 @@ theorem parTable_subst_filter (v : String) (σ : List (String × GExpr)) :
   | _, [] => rfl
   | i, r :: rs => by
       have ih := parTable_subst_filter v σ (i + 1) rs
-      simp only [GExpr.parTable, FormalRV.Symbolic.NExpr.subst] at ih ⊢
+      simp only [GExpr.parTable, FormalRV.Core.Symbolic.NExpr.subst] at ih ⊢
       rw [show (σ.filter (fun p => p.1 != v)).find? (fun p => p.1 == v) = none from by simp, ih]
 
 /-- The node `elab_cifPar` builds is ground whenever its body is. -/
@@ -645,7 +645,7 @@ theorem parKeeps_elab (genv : GadgetEnv) (aenv : ArrEnv) (v : String) :
               simp only [parKeeps, Circ.parBody, Bool.true_and, Bool.not_eq_true',
                 List.contains_eq_mem, decide_eq_false_iff_not] at h ⊢
               simp only [elabAt, Circ.instantiate, Circ.freeVars] at h ⊢
-              simp_all [FormalRV.Symbolic.NExpr.freeVars]
+              simp_all [FormalRV.Core.Symbolic.NExpr.freeVars]
           | succ m => rfl
 
 /-- **What a ground record parity is made of**: a literal count, a record index and a selection
@@ -671,28 +671,28 @@ theorem mem_freeVars_subst_iff (v : String) (σ : List (String × GExpr))
   intro e
   induction e with
   | var s =>
-      simp only [FormalRV.Symbolic.NExpr.subst]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst]
       cases hf : σ.find? (fun p => p.1 == s) with
       | none => rfl
       | some p =>
           have hp := List.mem_of_find?_eq_some hf
           have hps : p.1 = s := by simpa using List.find?_some hf
-          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
+          simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
             ite_false, List.mem_singleton]
           exact ⟨fun h ↦ absurd h (hv p hp), fun h ↦ absurd (hps.trans h.symm) (hk p hp)⟩
   | lit _ => rfl
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
   | mod a b iha ihb =>
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+      simp only [Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append,
         iha, ihb]
-  | idx _ i ih => simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, ih]
+  | idx _ i ih => simp only [Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars, ih]
   | tableMax _ b ih =>
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, ih]
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars, ih]
   | ifLt x y a b ihx ihy iha ihb =>
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+      simp only [Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append,
         ihx, ihy, iha, ihb]
   | recBand lo hi st ihlo ihhi ihst =>
-      simp only [FormalRV.Symbolic.NExpr.subst, FormalRV.Symbolic.NExpr.freeVars, List.mem_append,
+      simp only [Core.Symbolic.NExpr.subst, FormalRV.Core.Symbolic.NExpr.freeVars, List.mem_append,
         ihlo, ihhi, ihst]
 
 /-- A substitution that neither binds the binder nor introduces it keeps `parKeeps`: whether a
@@ -1464,7 +1464,7 @@ theorem isGround_substE : ∀ (c : Circ) (σ : List (String × GExpr)),
 
 private theorem subst_idxVar_filter (σ : List (String × GExpr)) :
     (GExpr.var idxVar).subst (σ.filter (fun p => p.1 != idxVar)) = GExpr.var idxVar := by
-  simp only [FormalRV.Symbolic.NExpr.subst]
+  simp only [FormalRV.Core.Symbolic.NExpr.subst]
   rw [show (σ.filter (fun p => p.1 != idxVar)).find? (fun p => p.1 == idxVar) = none from by simp]
 
 /-- `Circ.substE` substitutes the placement too (`FormalRV/QParam/GateLang/CircAndGadgets.lean`), so

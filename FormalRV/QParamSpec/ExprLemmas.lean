@@ -17,7 +17,7 @@ statements. Every statement mentions only `Ctx`, `toN`, `BasisFn` and `setAt` (n
 spec), so the module sits below its consumers in `Audit/`, `Examples/` and `QParamSpec/Basis/`.
 -/
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 open Complex
 
@@ -84,11 +84,11 @@ theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
 
 /-! ## The CI gates for the shared lemmas. -/
 
-#verify_clean FormalRV.QParamSpec.QParamSpec.lookupVar_withVar_ne
-#verify_clean FormalRV.QParamSpec.QParamSpec.toN_natCast
-#verify_clean FormalRV.QParamSpec.QParamSpec.foldl_setAt_false
-#verify_clean FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_forall
-#verify_clean FormalRV.QParamSpec.QParamSpec.foldl_setAt_false_eq
+#verify_clean FormalRV.QParamSpec.lookupVar_withVar_ne
+#verify_clean FormalRV.QParamSpec.toN_natCast
+#verify_clean FormalRV.QParamSpec.foldl_setAt_false
+#verify_clean FormalRV.QParamSpec.foldl_setAt_false_forall
+#verify_clean FormalRV.QParamSpec.foldl_setAt_false_eq
 
 /-- the three parameter lookups in the callee's context — `rfl`, because `simp` cannot
     reduce a `String` `==` (Bool-valued, not a Decidable prop). -/
@@ -101,4 +101,4 @@ theorem majctx_v (c : Ctx) (x y z : ℂ) :
 theorem majctx_w (c : Ctx) (x y z : ℂ) :
     ({ c with vars := [("u",x),("v",y),("w",z)] ++ c.vars } : Ctx).lookupVar "w" = z := rfl
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec

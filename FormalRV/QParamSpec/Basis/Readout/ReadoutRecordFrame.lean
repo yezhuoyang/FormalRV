@@ -18,9 +18,8 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.BasisReadoutRecordFrame
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Basis
 
 private theorem bandProj_comm_x (dim : Nat) (ws : List Nat) (bitAt : Nat → Bool)

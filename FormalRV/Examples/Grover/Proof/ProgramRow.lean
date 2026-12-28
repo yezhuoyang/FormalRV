@@ -17,13 +17,12 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 
 namespace FormalRV.Examples.Grover
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.Arithmetic.Corpus
 open FormalRV.Arithmetic
 
 /-! # §17 The program row `groverProgram` — the release calculus over `grGadgets`.
@@ -31,7 +30,7 @@ open FormalRV.Arithmetic
 These `open`s are placed here, not in the file header, so the earlier parts are unaffected.
 -/
 
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt zeroAt_conj)
 open FormalRV.Examples.Grover.Spec (groverEnv)

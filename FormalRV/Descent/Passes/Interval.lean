@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-! ## §1. Literal folding (`Prog.fold_e`) -/
 
@@ -59,17 +59,17 @@ def foldE : GExpr → GExpr
 theorem foldAdd_eval (env : VarEnv) (aenv : ArrEnv) (x y : GExpr) :
     (foldAdd x y).eval env aenv = x.eval env aenv + y.eval env aenv := by
   unfold foldAdd
-  split <;> simp_all [FormalRV.Symbolic.NExpr.eval]
+  split <;> simp_all [FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem foldSub_eval (env : VarEnv) (aenv : ArrEnv) (x y : GExpr) :
     (foldSub x y).eval env aenv = x.eval env aenv - y.eval env aenv := by
   unfold foldSub
-  split <;> simp_all [FormalRV.Symbolic.NExpr.eval]
+  split <;> simp_all [FormalRV.Core.Symbolic.NExpr.eval]
 
 theorem foldMul_eval (env : VarEnv) (aenv : ArrEnv) (x y : GExpr) :
     (foldMul x y).eval env aenv = x.eval env aenv * y.eval env aenv := by
   unfold foldMul
-  split <;> simp_all [FormalRV.Symbolic.NExpr.eval]
+  split <;> simp_all [FormalRV.Core.Symbolic.NExpr.eval]
 
 /-- Folding preserves value. -/
 theorem foldE_eval (env : VarEnv) (aenv : ArrEnv) :
@@ -77,45 +77,45 @@ theorem foldE_eval (env : VarEnv) (aenv : ArrEnv) :
   intro e
   induction e with
   | add a b iha ihb =>
-      simp only [foldE, foldAdd_eval, iha, ihb, FormalRV.Symbolic.NExpr.eval]
+      simp only [foldE, foldAdd_eval, iha, ihb, FormalRV.Core.Symbolic.NExpr.eval]
   | sub a b iha ihb =>
-      simp only [foldE, foldSub_eval, iha, ihb, FormalRV.Symbolic.NExpr.eval]
+      simp only [foldE, foldSub_eval, iha, ihb, FormalRV.Core.Symbolic.NExpr.eval]
   | mul a b iha ihb =>
-      simp only [foldE, foldMul_eval, iha, ihb, FormalRV.Symbolic.NExpr.eval]
+      simp only [foldE, foldMul_eval, iha, ihb, FormalRV.Core.Symbolic.NExpr.eval]
   | _ => rfl
 
 theorem mem_freeVars_foldAdd {v : String} {x y : GExpr}
     (h : v ∈ (foldAdd x y).freeVars []) : v ∈ x.freeVars [] ∨ v ∈ y.freeVars [] := by
   unfold foldAdd at h
-  split at h <;> simp_all [FormalRV.Symbolic.NExpr.freeVars]
+  split at h <;> simp_all [FormalRV.Core.Symbolic.NExpr.freeVars]
 
 theorem mem_freeVars_foldSub {v : String} {x y : GExpr}
     (h : v ∈ (foldSub x y).freeVars []) : v ∈ x.freeVars [] ∨ v ∈ y.freeVars [] := by
   unfold foldSub at h
-  split at h <;> simp_all [FormalRV.Symbolic.NExpr.freeVars]
+  split at h <;> simp_all [FormalRV.Core.Symbolic.NExpr.freeVars]
 
 theorem mem_freeVars_foldMul {v : String} {x y : GExpr}
     (h : v ∈ (foldMul x y).freeVars []) : v ∈ x.freeVars [] ∨ v ∈ y.freeVars [] := by
   unfold foldMul at h
-  split at h <;> simp_all [FormalRV.Symbolic.NExpr.freeVars]
+  split at h <;> simp_all [FormalRV.Core.Symbolic.NExpr.freeVars]
 
 /-- Folding introduces no variable. -/
 theorem freeVars_foldE {v : String} : ∀ {e : GExpr}, v ∉ e.freeVars [] → v ∉ (foldE e).freeVars []
   | .add a b, h => by
       intro hm
       rcases mem_freeVars_foldAdd hm with h' | h'
-      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Symbolic.NExpr.freeVars, ha])) h'
-      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Symbolic.NExpr.freeVars, hb])) h'
+      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, ha])) h'
+      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hb])) h'
   | .sub a b, h => by
       intro hm
       rcases mem_freeVars_foldSub hm with h' | h'
-      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Symbolic.NExpr.freeVars, ha])) h'
-      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Symbolic.NExpr.freeVars, hb])) h'
+      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, ha])) h'
+      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hb])) h'
   | .mul a b, h => by
       intro hm
       rcases mem_freeVars_foldMul hm with h' | h'
-      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Symbolic.NExpr.freeVars, ha])) h'
-      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Symbolic.NExpr.freeVars, hb])) h'
+      · exact freeVars_foldE (fun ha => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, ha])) h'
+      · exact freeVars_foldE (fun hb => h (by simp [FormalRV.Core.Symbolic.NExpr.freeVars, hb])) h'
   | .var _, h => h
   | .lit _, h => h
   | .div _ _, h => h
@@ -230,7 +230,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
       intro l h he
       simp only [extremes, Option.some.injEq, Prod.mk.injEq] at he
       obtain ⟨rfl, rfl⟩ := he
-      exact Brackets.self (by simp [FormalRV.Symbolic.NExpr.freeVars])
+      exact Brackets.self (by simp [FormalRV.Core.Symbolic.NExpr.freeVars])
   | var u =>
       intro l h he
       simp only [extremes] at he
@@ -240,14 +240,14 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         simp only [Option.some.injEq, Prod.mk.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
         refine ⟨hlo, freeVars_foldE (by
-          simp [FormalRV.Symbolic.NExpr.freeVars, hhi]), fun env aenv x hx1 hx2 => ?_⟩
+          simp [FormalRV.Core.Symbolic.NExpr.freeVars, hhi]), fun env aenv x hx1 hx2 => ?_⟩
         rw [foldE_eval]
-        simp [FormalRV.Symbolic.NExpr.eval]
+        simp [FormalRV.Core.Symbolic.NExpr.eval]
         omega
       · rename_i huv
         simp only [Option.some.injEq, Prod.mk.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
-        exact Brackets.self (by simp [FormalRV.Symbolic.NExpr.freeVars]; exact fun h => huv h.symm)
+        exact Brackets.self (by simp [Core.Symbolic.NExpr.freeVars]; exact fun h => huv h.symm)
   | add a b iha ihb =>
       intro l h he
       cases hA : extremes v lo hi a with
@@ -262,11 +262,11 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         obtain ⟨rfl, rfl⟩ := he
         obtain ⟨fla, fha, sa⟩ := iha hA
         obtain ⟨flb, fhb, sb⟩ := ihb hB
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, fla, flb],
-          by simp [FormalRV.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv x h1 h2 => ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fla, flb],
+          by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv x h1 h2 => ?_⟩
         obtain ⟨a1, a2⟩ := sa env aenv x h1 h2
         obtain ⟨b1, b2⟩ := sb env aenv x h1 h2
-        simp only [FormalRV.Symbolic.NExpr.eval]
+        simp only [FormalRV.Core.Symbolic.NExpr.eval]
         exact ⟨Nat.add_le_add a1 b1, Nat.add_le_add a2 b2⟩
   | mul a b iha ihb =>
       intro l h he
@@ -282,11 +282,11 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         obtain ⟨rfl, rfl⟩ := he
         obtain ⟨fla, fha, sa⟩ := iha hA
         obtain ⟨flb, fhb, sb⟩ := ihb hB
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, fla, flb],
-          by simp [FormalRV.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv x h1 h2 => ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fla, flb],
+          by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv x h1 h2 => ?_⟩
         obtain ⟨a1, a2⟩ := sa env aenv x h1 h2
         obtain ⟨b1, b2⟩ := sb env aenv x h1 h2
-        simp only [FormalRV.Symbolic.NExpr.eval]
+        simp only [FormalRV.Core.Symbolic.NExpr.eval]
         exact ⟨Nat.mul_le_mul a1 b1, Nat.mul_le_mul a2 b2⟩
   | sub a b iha ihb =>
       intro l h he
@@ -302,11 +302,11 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         obtain ⟨rfl, rfl⟩ := he
         obtain ⟨fla, fha, sa⟩ := iha hA
         obtain ⟨flb, fhb, sb⟩ := ihb hB
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, fla, fhb],
-          by simp [FormalRV.Symbolic.NExpr.freeVars, fha, flb], fun env aenv x h1 h2 => ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fla, fhb],
+          by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha, flb], fun env aenv x h1 h2 => ?_⟩
         obtain ⟨a1, a2⟩ := sa env aenv x h1 h2
         obtain ⟨b1, b2⟩ := sb env aenv x h1 h2
-        simp only [FormalRV.Symbolic.NExpr.eval]
+        simp only [FormalRV.Core.Symbolic.NExpr.eval]
         constructor <;> omega
   | div a b iha ihb =>
       intro l h he
@@ -322,14 +322,14 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
         obtain ⟨rfl, rfl⟩ := he
         obtain ⟨fla, fha, sa⟩ := iha hA
         obtain ⟨flb, fhb, sb⟩ := ihb hB
-        refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars], ?_, fun env aenv x h1 h2 => ?_⟩
+        refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars], ?_, fun env aenv x h1 h2 => ?_⟩
         · split
-          · split <;> simp [FormalRV.Symbolic.NExpr.freeVars, fha]
+          · split <;> simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha]
           · exact fha
         · obtain ⟨a1, a2⟩ := sa env aenv x h1 h2
           obtain ⟨b1, b2⟩ := sb env aenv x h1 h2
           refine ⟨Nat.zero_le _, ?_⟩
-          simp only [FormalRV.Symbolic.NExpr.eval]
+          simp only [FormalRV.Core.Symbolic.NExpr.eval]
           have hq : a.eval ((v, x) :: env) aenv / b.eval ((v, x) :: env) aenv ≤
               a.eval ((v, x) :: env) aenv := Nat.div_le_self _ _
           split
@@ -337,7 +337,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
             split
             · rename_i hpos
               have hlb : lb.eval env aenv = k := by rw [← foldE_eval, hk]; rfl
-              simp only [FormalRV.Symbolic.NExpr.eval]
+              simp only [FormalRV.Core.Symbolic.NExpr.eval]
               calc a.eval ((v, x) :: env) aenv / b.eval ((v, x) :: env) aenv
                   ≤ a.eval ((v, x) :: env) aenv / k :=
                     Nat.div_le_div_left (by omega) hpos
@@ -362,10 +362,10 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
             simp only [hA, Option.some.injEq, Prod.mk.injEq] at he
             obtain ⟨rfl, rfl⟩ := he
             obtain ⟨fla, fha, sa⟩ := iha hA
-            refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, fla, hb],
-              by simp [FormalRV.Symbolic.NExpr.freeVars, fha, hb], fun env aenv x h1 h2 => ?_⟩
+            refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fla, hb],
+              by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha, hb], fun env aenv x h1 h2 => ?_⟩
             obtain ⟨a1, a2⟩ := sa env aenv x h1 h2
-            simp only [FormalRV.Symbolic.NExpr.eval]
+            simp only [FormalRV.Core.Symbolic.NExpr.eval]
             rw [FormalRV.QParam.EmbedMap.eval_cons_notFree b v x env aenv hb]
             exact ⟨Nat.pow_le_pow_left a1 _, Nat.pow_le_pow_left a2 _⟩
         · rename_i hnf hbf
@@ -380,10 +380,10 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
                 simp only [hB, Option.some.injEq, Prod.mk.injEq] at he
                 obtain ⟨rfl, rfl⟩ := he
                 obtain ⟨flb, fhb, sb⟩ := ihb hB
-                refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars, flb],
-                  by simp [FormalRV.Symbolic.NExpr.freeVars, fhb], fun env aenv x h1 h2 => ?_⟩
+                refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars, flb],
+                  by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fhb], fun env aenv x h1 h2 => ?_⟩
                 obtain ⟨b1, b2⟩ := sb env aenv x h1 h2
-                simp only [FormalRV.Symbolic.NExpr.eval]
+                simp only [FormalRV.Core.Symbolic.NExpr.eval]
                 exact ⟨Nat.pow_le_pow_right (by omega) b1, Nat.pow_le_pow_right (by omega) b2⟩
             · simp at he
           · simp at he
@@ -412,24 +412,24 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
               split at he
               · simp only [Option.some.injEq, Prod.mk.injEq] at he
                 obtain ⟨rfl, rfl⟩ := he
-                exact ⟨by simp [FormalRV.Symbolic.NExpr.freeVars], fha,
+                exact ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars], fha,
                   fun env aenv x h1 h2 => ⟨Nat.zero_le _, hmod env aenv x h1 h2⟩⟩
               · simp only [Option.some.injEq, Prod.mk.injEq] at he
                 obtain ⟨rfl, rfl⟩ := he
-                refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars],
-                  by simp [FormalRV.Symbolic.NExpr.freeVars], fun env aenv x _ _ => ?_⟩
+                refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars],
+                  by simp [FormalRV.Core.Symbolic.NExpr.freeVars], fun env aenv x _ _ => ?_⟩
                 refine ⟨Nat.zero_le _, ?_⟩
-                simp only [FormalRV.Symbolic.NExpr.eval]
+                simp only [FormalRV.Core.Symbolic.NExpr.eval]
                 have hk0 : 0 < k := by omega
                 have hlt := Nat.mod_lt (a.eval ((v, x) :: env) aenv) hk0
                 omega
             · simp only [Option.some.injEq, Prod.mk.injEq] at he
               obtain ⟨rfl, rfl⟩ := he
-              exact ⟨by simp [FormalRV.Symbolic.NExpr.freeVars], fha,
+              exact ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars], fha,
                 fun env aenv x h1 h2 => ⟨Nat.zero_le _, hmod env aenv x h1 h2⟩⟩
           · simp only [Option.some.injEq, Prod.mk.injEq] at he
             obtain ⟨rfl, rfl⟩ := he
-            exact ⟨by simp [FormalRV.Symbolic.NExpr.freeVars], fha,
+            exact ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars], fha,
               fun env aenv x h1 h2 => ⟨Nat.zero_le _, hmod env aenv x h1 h2⟩⟩
   | ifLt x y a b ihx ihy iha ihb =>
       intro l h he
@@ -445,12 +445,12 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
           obtain ⟨rfl, rfl⟩ := he
           obtain ⟨_, fha, sa⟩ := iha hA
           obtain ⟨_, fhb, sb⟩ := ihb hB
-          refine ⟨by simp [FormalRV.Symbolic.NExpr.freeVars],
-            by simp [FormalRV.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv z h1 h2 => ?_⟩
+          refine ⟨by simp [FormalRV.Core.Symbolic.NExpr.freeVars],
+            by simp [FormalRV.Core.Symbolic.NExpr.freeVars, fha, fhb], fun env aenv z h1 h2 => ?_⟩
           refine ⟨Nat.zero_le _, ?_⟩
           have a2 := (sa env aenv z h1 h2).2
           have b2 := (sb env aenv z h1 h2).2
-          simp only [FormalRV.Symbolic.NExpr.eval]
+          simp only [FormalRV.Core.Symbolic.NExpr.eval]
           split <;> omega
         · simp at he
   | idx n i ihi =>
@@ -460,7 +460,7 @@ theorem extremes_spec {v : String} {lo hi : GExpr} (hlo : v ∉ lo.freeVars [])
       · rename_i hnf
         simp only [Option.some.injEq, Prod.mk.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
-        exact Brackets.self (by simpa [FormalRV.Symbolic.NExpr.freeVars] using notFree_iff.1 hnf)
+        exact Brackets.self (by simpa [Core.Symbolic.NExpr.freeVars] using notFree_iff.1 hnf)
       · simp at he
   | tableMax n b ihb =>
       intro l h he

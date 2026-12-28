@@ -10,7 +10,7 @@ relative consumer endpoints as obligations while refusing a consumer with no pro
 later producer.
 -/
 
-open FormalRV.Shor.Program.GateLang Exercise.Parser
+open FormalRV.QParam.GateLang FormalRV.QParamSpec.ProgParser
 
 /-! A consumer's last-slot expression adds its width after the supplied base.
 For a base containing natural subtraction, the checker must retain an obligation;

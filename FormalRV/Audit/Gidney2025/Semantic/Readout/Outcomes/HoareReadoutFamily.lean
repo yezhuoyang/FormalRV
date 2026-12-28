@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareReadoutClassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
 open HoareReadoutContracts (mxCell mxChain)
@@ -78,8 +78,8 @@ end FormalRV.Audit.Gidney2025.HoareReadoutClassical
 
 namespace FormalRV.Audit.Gidney2025.HoareMzSpectatorFamily
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareReadoutContracts (Geometry mz_comOK)

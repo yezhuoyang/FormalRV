@@ -38,9 +38,9 @@ dispatch to `True`.
 
 open FormalRV.QParamSpec.BasisCostAlgebra
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpec.BasisRail
 
@@ -51,7 +51,7 @@ open FormalRV.QParamSpec.CorpusArithResourceUnaryLookupIter
   (v_mi_gen ul_popc_lookup ul_bit_lookup)
 open FormalRV.QParamSpec.CostSelfRec
   (cost_selfrec_binary_leafsum_fueled sum_range_two_mul_split)
-open FormalRV.Shor.Program.GateLang.Cost (scale)
+open FormalRV.QParam.GateLang.Cost (scale)
 open FormalRV.QParamSpec.BasisCostAlgebra
   (popcN sum_bitmask cost_seq cost_add_eq cost_unrollAsc_sum)
 

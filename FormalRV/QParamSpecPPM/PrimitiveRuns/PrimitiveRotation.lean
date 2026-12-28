@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.PrimitiveRotation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamPPM.GenericQuarterProduction FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.TInjectionPin FormalRV.QParamSpecPPM.TFrameClosure

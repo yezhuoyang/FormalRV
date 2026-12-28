@@ -12,8 +12,8 @@ release, the EXOR round trip and the GE2021 measured unlookup.
 
 namespace FormalRV.Shor.Program.GidneyPrograms
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-! ## §5. Tests -/
 

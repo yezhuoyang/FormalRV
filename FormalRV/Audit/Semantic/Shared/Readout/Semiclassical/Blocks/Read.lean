@@ -25,11 +25,11 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Shared.Semiclassical
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (krausList)
-open FormalRV.QParamSpec.CorpusShor (revN)
-open GEWordContract (Vec word)
+open FormalRV.QParamSpec (revN)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open Matrix
 
 /-- A sum over the words of `n` bits, read in reversed bit order. -/

@@ -46,10 +46,10 @@ zero accumulator, with modular multiplication.
 
 namespace FormalRV.Shor.WindowedComposedAt
 
-open FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.Core FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute FormalRV.Shor.MeasUncomputeAt
 open FormalRV.Shor.WindowedComposed
-open FormalRV.Shor.WindowedCircuit
+open FormalRV.Arithmetic.Windowed
 open FormalRV.Shor.WindowedArith (window tableValue windowedLookupFold)
 
 /-! ## §1. The shared-accumulator layout and circuit. -/

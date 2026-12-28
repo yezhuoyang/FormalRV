@@ -35,10 +35,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.ResourceCount
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_add_eq)
 open FormalRV.Audit.Gidney2025.ResourceProof

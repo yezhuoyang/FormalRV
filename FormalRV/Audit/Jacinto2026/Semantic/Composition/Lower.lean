@@ -20,14 +20,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail (toBaseCom_seq toBaseCom_unrollAsc)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets jcProgram)
 open FormalRV.Audit.Shared.Semiclassical (qpeW qpeRead rdRead rdRead_lower rdRead_qpe)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GEWordContract (call_args_any MargAction)
+open FormalRV.Audit.Shared.WordContract (call_args_any MargAction)
 open FormalRV.QParamSpec.Hoare (ComAvoids)
 
 /-! ## The parsed driver, statement by statement -/
@@ -125,7 +125,7 @@ theorem envAt_win (env0 : VarEnv) (aenv : ArrEnv) (v : String → Nat) (he : Env
   intro s hs hm
   have hb : ("m" == s) = false := by simpa using Ne.symm hm
   have h1 : (GExpr.var s).eval (("m", k) :: env0) aenv = (GExpr.var s).eval env0 aenv := by
-    simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?,
+    simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?,
       hb]
   rw [h1, he s hs hm]
 
@@ -135,7 +135,7 @@ theorem stage_var (env : VarEnv) (aenv : ArrEnv) (v : String → Nat) (he : EnvA
     (GExpr.var s).eval (("i", i) :: env) aenv = v s := by
   have hb : ("i" == s) = false := by simpa using Ne.symm hi
   have h1 : (GExpr.var s).eval (("i", i) :: env) aenv = (GExpr.var s).eval env aenv := by
-    simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?,
+    simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?,
       hb]
   rw [h1, he s hs hm]
 
@@ -178,7 +178,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
   have e : EnvAt env0 aenv v := fun name hn _ ↦ hargs name hn
   have ev : ∀ s, s ≠ "dim" →
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env0)).getD 0 = v s :=
-    fun s hs ↦ by simpa [FormalRV.Symbolic.NExpr.eval] using hargs s hs
+    fun s hs ↦ by simpa [FormalRV.Core.Symbolic.NExpr.eval] using hargs s hs
   -- the callees
   obtain ⟨CA, hlA, hA⟩ := hcon.cosetA (fuel + 10) env0 venv e
   obtain ⟨CB, hlB, hB, hav⟩ := hcon.cosetB (fuel + 9) env0 venv e
@@ -215,7 +215,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
       exact hML
   -- the lowering
   have hc0 : (GExpr.add (.var "tBase") (.var "bits")).eval env0 aenv = jcRb v := by
-    simp [FormalRV.Symbolic.NExpr.eval, ev "tBase" (by decide), ev "bits" (by decide)]
+    simp [FormalRV.Core.Symbolic.NExpr.eval, ev "tBase" (by decide), ev "bits" (by decide)]
   have hcall : elabAt jcGadgets aenv (fuel + f0 + 13) env0 jcProgram =
       elabAt jcGadgets aenv (fuel + f0 + 12) env0 (jBody (.lit (jcRb v))) := by
     rw [program_is_call, show fuel + f0 + 13 = (fuel + f0 + 12) + 1 by rfl,
@@ -225,13 +225,13 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
   rw [hcall, show fuel + f0 + 12 = (fuel + f0 + 11) + 1 by rfl, jBody, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show fuel + f0 + 11 = (fuel + f0 + 10) + 1 by rfl, FormalRV.QParam.elab_X]
-    simp [Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, ev "aBase" (by decide)]
+    simp [Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, ev "aBase" (by decide)]
   rw [show fuel + f0 + 11 = (fuel + f0 + 10) + 1 by rfl, FormalRV.QParam.elab_seq]
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show fuel + f0 + 10 = (fuel + f0 + 9) + 1 by rfl, jCI,
       call_args_any jcGadgets "jcCosetInit" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "jL", v "cm", v "N", v "aBase", v "tBase", v "cBase", jcRb v]
-        (by simp [FormalRV.Symbolic.NExpr.eval, ev "jL" (by decide), ev "cm" (by decide),
+        (by simp [FormalRV.Core.Symbolic.NExpr.eval, ev "jL" (by decide), ev "cm" (by decide),
           ev "N" (by decide), ev "aBase" (by decide), ev "tBase" (by decide),
           ev "cBase" (by decide)])]
     rw [show fuel + f0 + 9 + 1 = (fuel + 10) + f0 by omega]
@@ -241,7 +241,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
   · rw [show fuel + f0 + 9 = (fuel + f0 + 8) + 1 by rfl, jCI,
       call_args_any jcGadgets "jcCosetInit" ⟨_, rfl⟩ rfl _ aenv _ _ _ rfl
         [v "jL", v "cm", v "N", v "bBase", v "tBase", v "cBase", jcRb v + v "initRec"]
-        (by simp [FormalRV.Symbolic.NExpr.eval, ev "jL" (by decide), ev "cm" (by decide),
+        (by simp [FormalRV.Core.Symbolic.NExpr.eval, ev "jL" (by decide), ev "cm" (by decide),
           ev "N" (by decide), ev "bBase" (by decide), ev "tBase" (by decide),
           ev "cBase" (by decide), ev "initRec" (by decide)])]
     rw [show fuel + f0 + 8 + 1 = (fuel + 9) + f0 by omega]
@@ -252,7 +252,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
     rw [show fuel + f0 + 8 = (fuel + f0 + 7) + 1 by rfl, jLoop, FormalRV.QParam.elab_forRange]
     have hn : (GExpr.var "numFullExp").eval env0 aenv - (GExpr.lit 0).eval env0 aenv =
         v "numFullExp" := by
-      simp [FormalRV.Symbolic.NExpr.eval, ev "numFullExp" (by decide)]
+      simp [FormalRV.Core.Symbolic.NExpr.eval, ev "numFullExp" (by decide)]
     rw [hn]
     refine FormalRV.QParam.ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ _ (fun k hk ↦ ?_)
     have ek := envAt_win env0 aenv v e k
@@ -267,20 +267,20 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
             have h1 := ek "wExp" (by decide) (by decide)
             have h2 := ek "initRec" (by decide) (by decide)
             have h3 := ek "windowRecords" (by decide) (by decide)
-            simp only [FormalRV.Symbolic.NExpr.eval] at h1 h2 h3
-            simp [jMulRec, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+            simp only [FormalRV.Core.Symbolic.NExpr.eval] at h1 h2 h3
+            simp [jMulRec, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv,
               h1, h2, h3])]
       rw [show fuel + f0 + 5 + 1 = (fuel + 6) + f0 by omega, hMw' k hk]
       exact (hMw k (by omega)).1
     · rw [show fuel + f0 + 6 = (fuel + f0) + 6 by rfl,
         read_lower dim (fuel + f0) aenv _ venv v ek (jcRb v) jStart (.var "wExp")
           (start := k * v "wExp") (w := v "wExp")
-          (fun i t ↦ by simp [jStart, FormalRV.Symbolic.NExpr.eval,
-            FormalRV.Symbolic.ScalarEnv.get_varEnv])
+          (fun i t ↦ by simp [jStart, FormalRV.Core.Symbolic.NExpr.eval,
+            FormalRV.Core.Symbolic.ScalarEnv.get_varEnv])
           (fun i ↦ by
             have h1 := stage_var _ aenv v ek i "wExp" (by decide) (by decide) (by decide)
-            simp only [FormalRV.Symbolic.NExpr.eval] at h1
-            simp [jStart, FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, h1])
+            simp only [FormalRV.Core.Symbolic.NExpr.eval] at h1
+            simp [jStart, Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, h1])
           (by have h1 := ek "wExp" (by decide) (by decide); simpa using h1),
         hqF k hk]
   · -- the last window
@@ -292,7 +292,7 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
             jcC0 v + v "numFullExp" * v "windowRecords"]
           (by
             rw [hqL]
-            simp [jMulRec, jLastW, jLastStart, FormalRV.Symbolic.NExpr.eval,
+            simp [jMulRec, jLastW, jLastStart, FormalRV.Core.Symbolic.NExpr.eval,
               ev "numFullExp" (by decide), ev "nA" (by decide), ev "ehL" (by decide),
               ev "wExp" (by decide), ev "initRec" (by decide), ev "windowRecords" (by decide)])]
       rw [show fuel + f0 + 6 + 1 = (fuel + 7) + f0 by omega, hML']
@@ -300,14 +300,14 @@ theorem prog_lower (dim fuel f0 : Nat) (aenv : ArrEnv) (env0 venv : VarEnv) (v :
     · rw [show fuel + f0 + 7 = (fuel + f0 + 1) + 6 by rfl,
         read_lower dim (fuel + f0 + 1) aenv _ venv v e (jcRb v) jLastStart jLastW
           (start := v "numFullExp" * v "wExp") (w := jcNE v - v "numFullExp" * v "wExp")
-          (fun i t ↦ by simp [jLastStart, FormalRV.Symbolic.NExpr.eval,
-            FormalRV.Symbolic.ScalarEnv.get_varEnv])
+          (fun i t ↦ by simp [jLastStart, FormalRV.Core.Symbolic.NExpr.eval,
+            FormalRV.Core.Symbolic.ScalarEnv.get_varEnv])
           (fun i ↦ by
             have h1 := stage_var _ aenv v e i "wExp" (by decide) (by decide) (by decide)
             have h2 := stage_var _ aenv v e i "numFullExp" (by decide) (by decide) (by decide)
-            simp only [FormalRV.Symbolic.NExpr.eval] at h1 h2
-            simp [jLastStart, FormalRV.Symbolic.NExpr.eval, h1, h2])
-          (by simp [jLastW, jLastStart, FormalRV.Symbolic.NExpr.eval, ev "numFullExp" (by decide),
+            simp only [FormalRV.Core.Symbolic.NExpr.eval] at h1 h2
+            simp [jLastStart, FormalRV.Core.Symbolic.NExpr.eval, h1, h2])
+          (by simp [jLastW, jLastStart, Symbolic.NExpr.eval, ev "numFullExp" (by decide),
             ev "nA" (by decide), ev "ehL" (by decide), ev "wExp" (by decide)]),
         hqL]
 

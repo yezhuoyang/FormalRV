@@ -36,7 +36,7 @@ others; that derivation is not written here (see its docstring).
 namespace FormalRV.QEC.Semantics.Symp
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. The symplectic carrier. -/
 
@@ -536,7 +536,7 @@ theorem old_controls_were_all_undeformed :
 
 /-! ## §8. The gate. -/
 
-#verify_clean FormalRV.Framework.LDPC.dotBit_comm
+#verify_clean FormalRV.QEC.LDPC.dotBit_comm
 #verify_clean sympBit_self
 #verify_clean SympGadget.k_ledger
 #verify_clean SympGadget.verify_gives_ledger

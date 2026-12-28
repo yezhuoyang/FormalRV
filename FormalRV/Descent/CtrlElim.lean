@@ -56,8 +56,8 @@ namespace FormalRV.Descent.CtrlElim
 open FormalRV.Descent
 
 open FormalRV.PauliRotation
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate update update_apply)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate update update_apply)
 open FormalRV.Arithmetic
 open FormalRV.Resource (width)
 

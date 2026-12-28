@@ -13,16 +13,19 @@ set_option autoImplicit false
 
 /-! ## `gModExpIdealLoaded` with runways: requires, parsed call, row action -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 /-- the requires, as stated, over the values -/
@@ -31,7 +34,7 @@ structure REGeom (dim W bits g L pb wb ob az xw nM nW wE wM ctrl cb tSize : Nat)
   hnW : 0 < nW
   hwE : 0 < wE
   hwM : 0 < wM
-  hnWc : nW = (vwWidthN ((bits + g - 1) / g) g L + wM - 1) / wM
+  hnWc : nW = (Shared.Runway.vwWidthN ((bits + g - 1) / g) g L + wM - 1) / wM
   hpw : pb + (bits + g - 1) / g * (L + 1) ≤ wb
   hwo : wb + (bits + g - 1) / g * (L + 1) ≤ ob
   hoz : ob + (bits + g - 1) / g * (L + 1) ≤ az
@@ -392,6 +395,6 @@ theorem re_rowAction (F dim wE wM W bits g L pb wb ob az xw nM nWin nW tSize ctr
     (fun g' _ z ↦ reHI_value (F + 3 * ((bits + g - 1) / g - 1) + 2 * nM + 10) _ (hx g' z))
     hreq hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.re_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.re_parsedCall

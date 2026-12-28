@@ -28,8 +28,8 @@ the data wires: that decoder is the finite-width bit reversal. It is not part of
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OutcomesChain
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 open FormalRV.Audit.Gidney2025.TopFramed (tPred tBase2 t_cBands)
 
@@ -102,7 +102,7 @@ theorem probe_eventWidth (F : Nat) : eventWidth gDefs F probeCtx tPred = 14 := b
 #verify_clean probe_eventWidth
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.QParamSpec.BasisRail
+open FormalRV.Arithmetic FormalRV.Core FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)

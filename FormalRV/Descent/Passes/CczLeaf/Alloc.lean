@@ -13,10 +13,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom meas_pauli_allocated)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom)
@@ -63,7 +63,7 @@ theorem prep_ccz_allocated (site : GExpr) :
     AllocatedAs cfg st (afterCcz st) ae dim env (.prepMagic .cczState site)
       (cczPrepCom cfg st ae dim env site) := by
   refine ⟨_, _, rfl, ?_, fun _ ↦ rfl⟩
-  simp [Circ.mzInto, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, mzIntoComC,
+  simp [Circ.mzInto, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, mzIntoComC,
     cczPrepCom]
 
 /-- The cursor after a recorded measurement into the key `key`. -/

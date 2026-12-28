@@ -21,20 +21,20 @@ maintained `idealCosetKet` input. The arithmetic comparison must establish close
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome
+namespace FormalRV.Audit.SharedGadgets.HoareIdealOutcome
 
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareCosetIQFT
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (giqftCom)
+open FormalRV.Audit.SharedGadgets.HoareCosetIQFT
+open FormalRV.Audit.SharedGadgets.SemanticProof (giqftCom)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 open FormalRV.Shor.EkeraHastad.EkeraEndToEnd (ehProb)
 open FormalRV.Shor.EkeraHastad.NonzeroSuccess
@@ -127,4 +127,4 @@ theorem ideal_iqft_selected_ge_eighth (activeHigh : Bool)
 #verify_clean packed_nonzero_good_event_ge_eighth
 #verify_clean ideal_iqft_selected_ge_eighth
 
-end FormalRV.Audit.GidneyEkera2021.HoareIdealOutcome
+end FormalRV.Audit.SharedGadgets.HoareIdealOutcome

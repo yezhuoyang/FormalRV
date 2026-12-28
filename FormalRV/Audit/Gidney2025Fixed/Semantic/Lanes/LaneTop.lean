@@ -23,15 +23,15 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.TopFramed
 open HoareDlogTables (Tables)
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes (TracePres)
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 open ResourceProof (gDefs)
 open ApproxFramed (aFuel)
 

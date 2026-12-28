@@ -24,11 +24,11 @@ command), so all records can be forgotten at the end. The loop is sequenced by
 records `[c0, off 0)` were forgotten; `margLoop` is the case of a superposition of words, no
 earlier record and bands of one width. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open GEWordContract
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -126,4 +126,4 @@ theorem margLoop {dim cb M : Nat} (C : Nat â†’ BaseCom dim) (inp out st : Nat â†
 #verify_clean margLoopFrom
 #verify_clean margLoop
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

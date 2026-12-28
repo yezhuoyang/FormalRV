@@ -182,7 +182,7 @@ theorem act_chain {A B C : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ} (h : Fusion.T
             (act (if ma then (1 / 8 : ℂ) else 1)
               (if ma then Fusion.eigP B + Fusion.eigM B * C else 1)
               (act (1 / 64) (Fusion.diag3 A B C (fun p q r ↦
-                FormalRV.Framework.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc))) X)))))) =
+                FormalRV.PPM.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc))) X)))))) =
       act (cczWt ma mb mc) (Fusion.ccz3 A B C) X := by
   simp only [act_act]
   rw [Fusion.fixups_shift h ma mb mc,
@@ -315,10 +315,10 @@ theorem view_tele {ω : Wiring lw lw} {ya yb yc xa xb xc : Fin lw}
             Fusion.zzR yb xb mb) * Fusion.zzR yc xc mc) * Fusion.xR xa sx) * Fusion.xR xb sy) *
           Fusion.xR xc sz)))) =
       act (1 / 64) (Fusion.diag3 (Fusion.zW ya) (Fusion.zW yb) (Fusion.zW yc)
-        (fun p q r ↦ FormalRV.Framework.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc)))
+        (fun p q r ↦ FormalRV.PPM.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc)))
         (ω.view Rx) := by
   set Sh := Fusion.diag3 (Fusion.zW ya) (Fusion.zW yb) (Fusion.zW yc)
-    (fun p q r ↦ FormalRV.Framework.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc))
+    (fun p q r ↦ FormalRV.PPM.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc))
     with hSh
   set I := WireView.insertOp lw W
     (fun p ↦ FormalRV.Compile.PreparationExecution.ket .cczState (bits.symm p)) with hI
@@ -403,7 +403,7 @@ theorem view_tele_kW {κ : FormalRV.PPM.Prog.PKind} (hκ : κ = .z ∨ κ = .x) 
             Fusion.zzR yb xb mb) * projHalf (Fusion.kW κ yc * Fusion.zW xc) mc) *
             Fusion.xR xa sx) * Fusion.xR xb sy) * Fusion.xR xc sz)))) =
       act (1 / 64) (Fusion.diag3 (Fusion.zW ya) (Fusion.zW yb) (Fusion.kW κ yc)
-        (fun p q r ↦ FormalRV.Framework.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc)))
+        (fun p q r ↦ FormalRV.PPM.EightTToCCZ.cczPhase (xor p ma) (xor q mb) (xor r mc)))
         (ω.view Rx) := by
   have hla : ω.Lifts (Fusion.zW ya) (Fusion.zW ya) := ω.lifts_wireOp hsa _
   have hlb : ω.Lifts (Fusion.zW yb) (Fusion.zW yb) := ω.lifts_wireOp hsb _

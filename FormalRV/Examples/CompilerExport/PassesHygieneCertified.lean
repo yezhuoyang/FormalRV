@@ -106,7 +106,7 @@ theorem valid : validateHygienic "LogicData" π code.stabs.length code.k header 
   decide +kernel
 
 /-- The parameter point. -/
-def params : FormalRV.Shor.Program.GateLang.VarEnv := [("a", 1), ("i", 0)]
+def params : FormalRV.QParam.GateLang.VarEnv := [("a", 1), ("i", 0)]
 
 theorem fuel_needed :
     programFuel "LogicData" π code.stabs.length code.k (hygienic header source.1 source.2).1

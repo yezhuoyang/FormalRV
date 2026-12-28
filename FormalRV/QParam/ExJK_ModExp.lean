@@ -59,8 +59,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.ExJK
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework (Gate)
+open FormalRV.QParam.GateLang
+open FormalRV.Core (Gate)
 
 /-!
 ## §0. The program
@@ -347,8 +347,8 @@ theorem ladder_false_at_N_one (g m : Nat) : ladder g 1 m 0 0 ≠ g ^ 0 % 1 := by
 Still the quantum IR only; `Circ` does not appear.  This subsection is what makes lowering
 `.ctrl` through `control` (§3.4) sound rather than merely plausible. -/
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom (control)
+open FormalRV.Core
+open FormalRV.Core.BaseUCom (control)
 
 /-- Does a `BaseUCom` contain a three-qubit primitive application?  `control`'s only lossy arm
     (`app3 ↦ SKIP`, `control` in `FormalRV/Core/UnitaryOps.lean`) is exactly there, so this is the

@@ -32,15 +32,15 @@ The `.embed` case of §3 is where the two arms meet: `toBaseCom`'s embed arm is 
 `gateShift (o.eval …)`, and `gateShift_gateShift` (`GateLang`) joins them.
 -/
 
-namespace FormalRV.QParamSpec.CorpusShorRow.SlEmbed
+namespace FormalRV.Audit.Textbook.SlEmbed
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
-open FormalRV.QParamSpec.CorpusShorRow.WorkBand
-open FormalRV.QParamSpec.CorpusShor (shGadgets modMulMCP_toGate encodeAdapter_straightLine
+open FormalRV.Audit.Textbook.WorkBand
+open FormalRV.Audit.Textbook (shGadgets modMulMCP_toGate encodeAdapter_straightLine
   modMulInPlace_straightLine modMulMCP_channel modmult_inplace_candidate_wellTyped_tight)
 open FormalRV.QParam (elabAt)
 open FormalRV.Arithmetic
@@ -690,14 +690,14 @@ theorem modMulMCP_body_separates_the_two_fragments (bits N a ainv F : Nat) (env1
         MapExpr.idM)) = true := by
   refine ⟨?_, slEmbed_accepts_modMulMCP bits N a ainv F env1⟩
   show straightLine (Circ.seq _ (Circ.seq (Circ.embed (GExpr.lit bits) _) _)) = false
-  exact FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.modMulMCP_shape_is_never_straightLine _ _ _ _
+  exact FormalRV.Audit.Textbook.EmbedOuter.modMulMCP_shape_is_never_straightLine _ _ _ _
 
 /-- (b') …and the separation is shape-level, not term-level: it holds at every `seq/embed/seq`. -/
 theorem slEmbed_strictly_extends_straightLine (A B C : Circ) (o : GExpr)
     (hA : slEmbed A = true) (hB : slEmbed B = true) (hC : slEmbed C = true) :
     straightLine (Circ.seq A (Circ.seq (Circ.embed o B) C)) = false
     ∧ slEmbed (Circ.seq A (Circ.seq (Circ.embed o B) C)) = true := by
-  refine ⟨FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.modMulMCP_shape_is_never_straightLine
+  refine ⟨FormalRV.Audit.Textbook.EmbedOuter.modMulMCP_shape_is_never_straightLine
     A B C o, ?_⟩
   exact slEmbed_seq _ _ hA (slEmbed_seq _ _ (slEmbed_embed _ _ hB) hC)
 
@@ -740,4 +740,4 @@ theorem embedded_relabel_is_off_diagonal :
     have h10 : (false : Bool) = true := congrFun h 10
     exact absurd h10 (by simp)
 
-end FormalRV.QParamSpec.CorpusShorRow.SlEmbed
+end FormalRV.Audit.Textbook.SlEmbed

@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.P2bContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.SQIRPort.ControlChannel
 open Matrix
 

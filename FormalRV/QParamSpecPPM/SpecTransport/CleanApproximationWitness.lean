@@ -18,8 +18,8 @@ set_option maxHeartbeats 800000
 
 namespace FormalRV.QParamSpecPPM.CleanApproximationWitness
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.ApproximateSpec
 open FormalRV.QParamPPM.MeasureResetCore FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.JunkForget FormalRV.QParamPPM.GenericQuarterChannel

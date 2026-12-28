@@ -13,9 +13,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordPlacement
 
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail (strideWires)
 
 theorem relative_range_wires (de : DefEnv) (fuel : Nat) (c : Ctx)

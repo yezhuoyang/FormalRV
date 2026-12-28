@@ -16,9 +16,9 @@ set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam
-open CxGenvCongr
+open FormalRV.QParamSpec.GenvCongr
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 
 /-- All imported contracts use the same parsed definition environment. -/

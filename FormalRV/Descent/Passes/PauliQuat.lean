@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.PauliQuat
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Descent.Passes (Obs obs_conj obs_trace_le trace_mul_conj)
 open FormalRV.PauliRotation (rotOf)
 open Matrix

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.Passes.Link
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.PPM.Prog (PKind PFactor PauliProduct)
 open FormalRV.QParamPPM FormalRV.QParamPPM.Instrument
 open FormalRV.Compile.Passes.WireView

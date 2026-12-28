@@ -23,12 +23,12 @@ so the claim is exact) and `[]` is the list of classical conjuncts (no record is
 
 namespace FormalRV.Examples.PauliLoop
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
--- `c_eval` lives in `Framework.BaseCom`; §5's `show` names it explicitly to expose
+open FormalRV.QParamSpec
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+-- `c_eval` lives in `Core.BaseCom`; §5's `show` names it explicitly to expose
 --   `c_eval (useq a b) = c_eval b ∘ c_eval a`, which is the whole content of the sequence step.
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.QParamSpec.BasisRail
 
 qparmspec_def loopReq from "FormalRV/Examples/PauliLoop/PauliLoop.prog" for "program"
@@ -84,7 +84,7 @@ theorem testBit_xor_mask (N j w : Nat) (hw : w < N) :
   rw [Nat.testBit_xor, Nat.testBit_two_pow_sub_one, decide_eq_true hw]
   cases Nat.testBit j w <;> rfl
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
+open FormalRV.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 /-- **`PauliLoop`'s program satisfies its file's spec, at a symbolic trip count.**
 
 Stated over the `Com`-level fold, exactly as `FormalRV.Examples.MeasAdder.finalCxCascade_correct`

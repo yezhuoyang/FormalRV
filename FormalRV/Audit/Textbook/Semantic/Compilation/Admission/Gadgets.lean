@@ -12,9 +12,9 @@ passes the run and backend checks.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.Admission
+namespace FormalRV.Audit.Textbook.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -178,4 +178,4 @@ theorem ok_modMulMCP : GadgetOK Q D ae "!ctl!modMulMCP" := by
   obl
   all_goals ((callk; obl))
 
-end FormalRV.Audit.Vanilla.Compilation.Admission
+end FormalRV.Audit.Textbook.Compilation.Admission

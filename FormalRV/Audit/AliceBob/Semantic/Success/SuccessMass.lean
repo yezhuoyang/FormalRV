@@ -38,7 +38,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.AliceBob.Semantic.Success
 
 open scoped BigOperators Classical
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.TopFramed

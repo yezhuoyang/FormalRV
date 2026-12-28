@@ -17,14 +17,14 @@ the top row, with no table-law premise.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareSuccessTables
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent (StraddleDefs factorSN factorS_lt
+open FormalRV.Audit.SharedGadgets.HoareTableRequires
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent (StraddleDefs factorSN factorS_lt
   factorS_value)
 open FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound (tableValueSN)
-open FormalRV.Audit.GidneyEkera2021.HoareWindowValue (sourceWindowN)
+open FormalRV.Audit.SharedGadgets.HoareWindowValue (sourceWindowN)
 open ProgramProof (cxDefs cxTopReq)
 
 /-- Extract the authored modular table equation before interpreting it numerically. -/

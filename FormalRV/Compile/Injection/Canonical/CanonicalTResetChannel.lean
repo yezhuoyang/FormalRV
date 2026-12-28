@@ -14,7 +14,7 @@ the helper, each with a version for compatible source axes (`branch_channel_comp
 
 namespace FormalRV.Compile.CanonicalTResetChannel
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument QuarterRotEncapsulation
 open PreparationExecution ObservedPreparationExecution CanonicalSourceExecution
 open CanonicalInjectionReset

@@ -15,9 +15,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CosetBoundary
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep

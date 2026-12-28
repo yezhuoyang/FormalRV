@@ -14,13 +14,14 @@ set_option autoImplicit false
 
 /-! ## `gLaRwAtLoaded` with a folded source: the five rows in sequence -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-- the virtual-window copy acts outside a band it neither reads nor writes -/
@@ -166,7 +167,7 @@ theorem lr_chain (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM)
 
 end LRChain
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.lr_chainV
-#verify_clean GERunway.lr_chain
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.lr_chainV
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.lr_chain

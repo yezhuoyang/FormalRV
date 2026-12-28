@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.TableLayout
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 def strideClause : SProp' :=
   .cmp .eq (.var "tSize") ((SExpr.lit 2).pow ((SExpr.var "wExp").add (.var "wMul")))

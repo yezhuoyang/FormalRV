@@ -25,8 +25,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_add c_eval_zero c_eval_smul c_eval_finset_sum)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_add c_eval_zero c_eval_smul c_eval_finset_sum)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
 open Matrix
 open scoped ComplexOrder

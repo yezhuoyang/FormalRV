@@ -15,8 +15,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.Junk
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 open scoped Matrix.Norms.L2Operator
 

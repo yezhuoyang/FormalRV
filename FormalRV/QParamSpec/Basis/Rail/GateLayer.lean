@@ -13,11 +13,10 @@ well-typedness; the transplant driver `specTriple_of_gate_transplant`; the local
 
 namespace FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix FormalRV.Arithmetic
 
 /-! ## §12 The `Gate` layer

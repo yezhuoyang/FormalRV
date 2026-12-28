@@ -18,7 +18,7 @@ the Shor-specific helpers `ord` (multiplicative order via `orderOf` in `ZMod N`)
 `modmult_rev_anc` and the success-probability constant `kappa`.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 
 open BigOperators
 
@@ -961,4 +961,4 @@ theorem neg_one_pow_mul_self (n : Nat) : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := 
   rw [← mul_pow]
   norm_num
 
-end FormalRV.Framework
+end FormalRV.Core

@@ -208,7 +208,7 @@ theorem leave (result : Result cfg scope offset above depth serial caller gadget
 theorem correct
     (result : Result cfg scope offset above depth serial caller gadgets decls binder lo hi
     source) (env : Environment) (ctx : Instrument.Context)
-    (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.core.position.bindings)

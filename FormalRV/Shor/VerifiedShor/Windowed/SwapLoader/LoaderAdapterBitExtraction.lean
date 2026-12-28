@@ -16,8 +16,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Multi-window multiply-add spec interface
 
@@ -323,9 +323,9 @@ theorem windowedLoadAdapter_preserves_disjoint
     have h_p_ne_b0n : p ≠ b0Idx n := h_p_ne_b0 n (Nat.lt_succ_self n)
     have h_p_ne_b1n : p ≠ b1Idx n := h_p_ne_b1 n (Nat.lt_succ_self n)
     rw [Gate.applyNat_CX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b1n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b1n]
     rw [Gate.applyNat_CX]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b0n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b0n]
     -- Apply IH on the prefix.
     exact ih f
       (fun k hk => h_p_ne_b0 k (Nat.lt_succ_of_lt hk))

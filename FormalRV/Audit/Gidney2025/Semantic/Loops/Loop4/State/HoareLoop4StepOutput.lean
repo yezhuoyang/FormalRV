@@ -15,9 +15,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepOutput
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.Meaning (forgetRest)
+open FormalRV.QParamSpec.Meaning (forgetRest)
 open FormalRV.QParamSpec.Basis (mix)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4StepComposition (finalBranch conditionalBranch flagBranches outputDensity)
@@ -201,7 +201,7 @@ theorem forget_sum (n : Nat) (F : Nat → DensityMat (v "dim")) (ρ : DensityMat
     (hF : ∀ m, m < 2 ^ n → forgetRest (v "dim") (records v) (F m) = ρ) :
     forgetRest (v "dim") (records v)
         ((1 / 2 : ℂ) ^ n • ∑ m ∈ Finset.range (2 ^ n), F m) = ρ := by
-  rw [FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_smul]
+  rw [FormalRV.QParamSpec.Meaning.forgetRest_smul]
   change (1 / 2 : ℂ) ^ n •
     c_eval _ (∑ m ∈ Finset.range (2 ^ n), F m) = ρ
   rw [c_eval_finset_sum]

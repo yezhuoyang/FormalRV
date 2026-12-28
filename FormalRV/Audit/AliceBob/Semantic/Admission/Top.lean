@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation.Admission
 open FormalRV.Audit.AliceBob.Semantic (abGadgets)
@@ -37,7 +37,7 @@ open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 
 section requires
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
 
@@ -114,7 +114,7 @@ theorem ab_main_admitCall (u : String → Nat) (env : VarEnv)
   fun R hR ↦ admit_of_contractsP (ab_libKP (u "top") D ae (top_le_D D u N hD)) 12 env 0 R
     (ab_main_admitted D ae u env hv N X hD R hR)
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.Audit.Gidney2025 in
+open FormalRV.QParamSpec FormalRV.Audit.Gidney2025 in
 /-- **From the parsed `requires`**: at every context whose values `u` satisfy the `alicebob`
 row's `requires`, with the environment reading the same values and the data width covering
 `recTop`, the program body is admitted. -/

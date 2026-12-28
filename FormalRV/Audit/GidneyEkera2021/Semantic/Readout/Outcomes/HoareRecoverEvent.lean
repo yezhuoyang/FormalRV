@@ -19,17 +19,19 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
 
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.Shor.EkeraHastad.RecoverEvent (recoverableTest Scope holds_recoverableTest_iff
   ehTailBody evalF_ehTail)
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
 open FormalRV.Audit.SuccessEventBindings (ge_bmodAbs_definition)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq measLaChainN)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 
 /-- GE2021's top `outcomes`: `Pr[ ehRecoverable(…) ] ≥ 1 - ehTail(…) - 1/2^ehB` -/
 theorem outcomes_shapeRec : geTopReq.outcomes = .prPred eventRec .ge recBound := rfl

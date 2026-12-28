@@ -22,21 +22,21 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 
 /-- **Data-position source classification.** Under exact coverage
 `2 * numWin = bits`, every data-register position `q < bits`
@@ -85,8 +85,8 @@ theorem windowed2Input_zero_at_disjoint
     rw [windowed2Input_succ]
     have h_b0_n : q ≠ b0Idx n := h_b0_disj n (Nat.lt_succ_self n)
     have h_b1_n : q ≠ b1Idx n := h_b1_disj n (Nat.lt_succ_self n)
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b1_n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b1_n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_n]
     exact ih
       (fun k hk => h_b0_disj k (Nat.lt_succ_of_lt hk))
       (fun k hk => h_b1_disj k (Nat.lt_succ_of_lt hk))
@@ -109,17 +109,17 @@ theorem windowed2Input_read_b0_bounded
     rw [windowed2Input_succ]
     by_cases hkn : k = n
     · subst hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
             (h_b0_ne_b1 k (Nat.lt_succ_self k))]
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
       have h_b0k_ne_b1n : b0Idx k ≠ b1Idx n :=
         h_distinct_b0_b1 k n hk (Nat.lt_succ_self n) (Nat.ne_of_lt hk_lt_n)
       have h_b0k_ne_b0n : b0Idx k ≠ b0Idx n :=
         h_distinct_b0_b0 k n hk (Nat.lt_succ_self n) (Nat.ne_of_lt hk_lt_n)
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b0n]
       exact ih hk_lt_n
         (fun j hj => h_b0_ne_b1 j (Nat.lt_succ_of_lt hj))
         (fun i j hi hj hij =>
@@ -142,7 +142,7 @@ theorem windowed2Input_read_b1_bounded
     rw [windowed2Input_succ]
     by_cases hkn : k = n
     · subst hkn
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
       have h_b1k_ne_b1n : b1Idx k ≠ b1Idx n :=
@@ -151,8 +151,8 @@ theorem windowed2Input_read_b1_bounded
         have := h_distinct_b0_b1 n k (Nat.lt_succ_self n) hk
           (Ne.symm (Nat.ne_of_lt hk_lt_n))
         exact Ne.symm this
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b0n]
       exact ih hk_lt_n
         (fun i j hi hj hij =>
           h_distinct_b0_b1 i j (Nat.lt_succ_of_lt hi) (Nat.lt_succ_of_lt hj) hij)
@@ -495,14 +495,14 @@ theorem unloadDiag_data_msb_reads_old_x_at_numWin_1
   rw [FormalRV.Arithmetic.qubit_swap_correct (bits - 2) (b1Idx 0) _ h_msb2_ne_b1]
   -- Read at position bits - 1.
   -- The outermost update is at b1Idx 0; skip via h_msb_ne_b1.
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_msb_ne_b1]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_msb_ne_b1]
   -- The middle update is at (bits - 2); skip via h_msb_ne_msb2.
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_msb_ne_msb2]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_msb_ne_msb2]
   -- The next update is at b0Idx 0; skip via h_msb_ne_b0.
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_msb_ne_b0]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_msb_ne_b0]
   -- The innermost update is at (bits - 1); take its assigned value
   -- which is s (b0Idx 0).
-  rw [FormalRV.Framework.update_eq _ _ _]
+  rw [FormalRV.Core.update_eq _ _ _]
   -- Now reduce the windowed2Input read at b0Idx 0.
   rw [windowed2Input_succ_read_b0 y b0Idx b1Idx
         (windowed2_b0_of_x x) (windowed2_b1_of_x x) 0 h_b0_ne_b1]
@@ -555,11 +555,11 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
   rw [FormalRV.Arithmetic.qubit_swap_correct 2 (b1Idx 0) _ h_2_ne_b1]
   -- Read at position b0Idx 0:
   -- Outermost update at b1Idx 0; skip via h_b0_ne_b1.
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1']
+  rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1']
   -- Next update at 2; skip via h_b0_ne_2.
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_2]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_2]
   -- Next update at b0Idx 0; take its value via update_eq.
-  rw [FormalRV.Framework.update_eq _ _ _]
+  rw [FormalRV.Core.update_eq _ _ _]
   -- Now the value is s (bits - 1) where the original swap read it from
   -- position bits - 1 = 3 in s.
   -- s at position 3: cuccaro accumulator bit 0 since
@@ -570,8 +570,8 @@ theorem unloadDiag_ancilla_receives_acc_at_numWin_1_bits_4
   rw [windowed2Input_succ]
   -- Outer update at b1Idx 0 ≠ 3.
   have h_3_ne_b1 : (3 : Nat) ≠ b1Idx 0 := by omega
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_3_ne_b1]
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_3_ne_b0]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_3_ne_b1]
+  rw [FormalRV.Core.update_neq _ _ _ _ h_3_ne_b0]
   -- Inner: windowed2Input y _ _ _ _ 0 = cuccaro_input_F 2 false 0 y.
   rw [windowed2Input_zero]
   -- cuccaro_input_F 2 false 0 y 3 = y.testBit 0 since 3 = q_start + 2*0 + 1.

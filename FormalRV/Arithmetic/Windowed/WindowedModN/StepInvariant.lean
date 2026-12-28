@@ -10,8 +10,9 @@ clean, and the accumulator holds the bits of the running mod-N sum. It proves `m
 sum `s < N` to `(s + tableValue a N w j (window w y j)) mod N`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Shor
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §8. The mod-N window-step invariant. -/
 
@@ -551,4 +552,4 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     exact hg8_tgt i hi
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

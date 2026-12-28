@@ -29,12 +29,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList krausApply c_eval_eq_krausApply)
 open FormalRV.QParam.Ex1 (hBandCom)
-open GEFullStatePilot (hadS had_pairAction)
-open GEWordContract (Vec word PairAction setRegN)
-open GEWordContract (PairAction.on_sum)
+open FormalRV.Audit.Shared.FullState (hadS)
+open FormalRV.Audit.SharedGadgets.FullState (had_pairAction)
+open FormalRV.Audit.Shared.WordContract (Vec word PairAction setRegN)
+open FormalRV.Audit.Shared.WordContract.PairAction (on_sum)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open Matrix
 

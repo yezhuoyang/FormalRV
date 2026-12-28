@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareSource
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.Arithmetic
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -70,7 +70,7 @@ theorem release_cell_lower (G dim off n cb k : Nat) (eenv lenv : VarEnv) (aenv :
   simp only [compareReleaseCirc, elab_seq, elab_ite, elab_H, elab_measure, elab_cif,
     elab_X, elab_ctrl, elab_Rz, elab_CX, elab_skip, GPred.eval, nexpr_eval]
   by_cases hk : k = 0 <;> by_cases hn : n - 1 - k = 0 <;>
-    simp_all [Circ.toBaseCom, nexpr_eval, compareCell, PPRelease.relCell,
+    simp_all [Circ.toBaseCom, nexpr_eval, compareCell, SharedGadgets.PPRelease.relCell,
       BaseUCom.controlled_Rz]
 
 theorem release_loop_lower (G dim off n cb : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
@@ -115,7 +115,7 @@ theorem lower (G dim off j cb : Nat) (eenv lenv : VarEnv) (aenv : ArrEnv) :
     simp [Circ.toBaseCom, nexpr_eval]
   obtain ⟨d, hfind, hparams, hbody⟩ := ResourceProof.gidneyCompare_defines
   rw [elab_call_idM gGadgets aenv (G + 15) eenv hfind _ rfl, hparams, hbody]
-  simp only [Circ.substE, compareReleaseCirc, FormalRV.Symbolic.NExpr.subst, GPred.subst,
+  simp only [Circ.substE, compareReleaseCirc, FormalRV.Core.Symbolic.NExpr.subst, GPred.subst,
     nexpr_eval, List.zip, List.map, BEq.beq]
   simp only [elab_seq, elab_CX, elab_Rz, nexpr_eval]
   simp only [sourceCommand, Nat.add_sub_cancel, pow_zero, div_one] at hf hr hx hz ⊢

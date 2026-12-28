@@ -280,7 +280,7 @@ def WPoint.env (p : WPoint) : String → Nat := envOf p.vars
 /-- An entry past the end of a supplied table reads `0`, exactly as `IdxExpr.eval` documents for
 an unbound one.  That is a silent default inside a declared table, and it is why a table is written
 out in full at the point rather than being given a length. -/
-def WPoint.aenv (p : WPoint) : FormalRV.Symbolic.ArrEnv :=
+def WPoint.aenv (p : WPoint) : FormalRV.Core.Symbolic.ArrEnv :=
   p.tables.map (fun t => (t.1, fun i => t.2.getD i 0))
 
 /-- A point, as a refusal message names it.  The parameterless point is named rather than printed
@@ -326,12 +326,12 @@ structure FamilyE where
   measurements. -/
   masks : Option BasisMasks := none
 
-def FamilyE.at (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (f : FamilyE) : BlockFamily :=
+def FamilyE.at (env : String → Nat) (aenv : Core.Symbolic.ArrEnv) (f : FamilyE) : BlockFamily :=
   ⟨f.name, f.count.eval env aenv, f.code, f.k⟩
 
 /-- The `codes:` declaration, grounded at one point.  Every address check runs against this, so a
 block bound that reads a parameter is checked at the parameter's declared value and nowhere else. -/
-def declAt (fs : List FamilyE) (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) : QecDecl :=
+def declAt (fs : List FamilyE) (env : String → Nat) (aenv : Core.Symbolic.ArrEnv) : QecDecl :=
   ⟨fs.map (FamilyE.at env aenv)⟩
 
 /-- `.add`, with literal folding — so a patch offset over literal counts stays a `.lit`.

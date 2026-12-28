@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
@@ -50,7 +50,7 @@ theorem ok_affineAdd : GadgetOK Q D ae "iqAffineAdd" := by
        simp [nexpr_eval, hu] at hi ⊢
        arith)
     | (simp [parBodyOK, srcL, srcI, parLeaf, leafFree, leafWires,
-         FormalRV.Symbolic.NExpr.freeVars, nexpr_eval, paritySel, hu]
+         FormalRV.Core.Symbolic.NExpr.freeVars, nexpr_eval, paritySel, hu]
        refine ⟨?_, fun x hx ↦ Or.inr ?_⟩ <;> obl)
     | (rename_i k hk
        have F := mul_succ_le k (2 ^ (u "wWin" - 1)) (u "wWin" - 1) hk

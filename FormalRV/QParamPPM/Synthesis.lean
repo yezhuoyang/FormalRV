@@ -16,8 +16,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.Synthesis
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 /-- All fields of a request remain visible to the policy and its local proof obligation. -/
 structure Request where

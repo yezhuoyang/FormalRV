@@ -13,7 +13,7 @@ sections for the two rows are empty, and it proves no row.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SharedLeafRows
+namespace FormalRV.Audit.SharedGadgets.SharedLeafRows
 
 /-! ## §3 `cxCascade`: the parsed row at any strides, from the cascade's classical action -/
 
@@ -24,4 +24,4 @@ structure CCGeom (dim n cB cS tB tS : Nat) : Prop where
   fit : ∀ i, i < n → cB + cS * i < dim ∧ tB + tS * i < dim
   sep : ∀ i j, i < n → j < n → cB + cS * i ≠ tB + tS * j
 
-end FormalRV.Audit.GidneyEkera2021.SharedLeafRows
+end FormalRV.Audit.SharedGadgets.SharedLeafRows

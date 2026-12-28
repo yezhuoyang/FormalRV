@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedPrimitiveSyntax
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent FormalRV.PPM.Prog
 open FormalRV.QParamPPM.ScopedCalls
 
 def next (base : GExpr) : GExpr := addIndex base (.lit 1)

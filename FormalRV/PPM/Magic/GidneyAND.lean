@@ -13,10 +13,10 @@ and a classically controlled CX; the measurement outcome is not simulated, and i
 (`GidneyAND_cycle_tcount_eq_seven`), half of the 14 of an explicit forward and reverse `CCX`.
 -/
 
-namespace FormalRV.BQCode
+namespace FormalRV.PPM
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Gidney logical-AND construction -/
 
@@ -103,4 +103,4 @@ example :
       { measure_qubit := 2, total_qubits := 3, conditional_CX := (0, 1) }
     GidneyAND_cycle_tcount 0 1 2 r = 7 := by decide
 
-end FormalRV.BQCode
+end FormalRV.PPM

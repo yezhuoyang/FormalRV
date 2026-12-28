@@ -12,8 +12,8 @@ with the general-state Cuccaro sum lemma `cuccaro_adder_sum_bits_general`. It al
 `targetComplement_at_other` and `targetComplement_at_target`.
 -/
 
-namespace FormalRV.Shor.WindowedCircuit
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
+namespace FormalRV.Arithmetic.Windowed
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
 
 /-! ## §1. Arithmetic helpers. -/
 
@@ -152,4 +152,4 @@ theorem targetComplement_at_target
         (fun i hi => by omega) f
 
 
-end FormalRV.Shor.WindowedCircuit
+end FormalRV.Arithmetic.Windowed

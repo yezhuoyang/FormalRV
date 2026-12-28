@@ -42,10 +42,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec.L2
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open FormalRV.QParam.Ex1 (bandMat bandAssign)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.SignedBasis (comUnitary)
 open FormalRV.Examples.Grover.Spec (groverGenv)

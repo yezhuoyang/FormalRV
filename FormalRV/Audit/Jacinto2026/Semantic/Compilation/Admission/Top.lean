@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.Jacinto2026.Compilation
@@ -84,7 +84,7 @@ theorem main_admitted (v : String → Nat) (T : Nat → Nat) (env : VarEnv)
     fun s hs ↦ by simpa [nexpr_eval] using hargs s hs
   simp [AdmitL, AdmitI]
   refine callKP_id (K := K Q D) _ (params_of_find rfl) ⟨_, rfl⟩ (by decide) rfl rfl ?_ ?_
-  · simp (disch := decide) only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,
+  · simp (disch := decide) only [K, val, rk, Core.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,
       List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [preDriver, Lay, e "expWire" (by decide), e "wExp" (by decide), e "wMul" (by decide),
       e "aBase" (by decide), e "bBase" (by decide), e "cBase" (by decide), e "tBase" (by decide),
@@ -113,7 +113,7 @@ theorem main_admitted (v : String → Nat) (T : Nat → Nat) (env : VarEnv)
     simp only [Rq.wExp, Rq.wMul, Rq.ehL, Rq.ehM, Rq.bits] at *
     norm_num at st ⊢
     omega
-  · simp (disch := decide) only [K, val, rk, FormalRV.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,
+  · simp (disch := decide) only [K, val, rk, Core.Symbolic.ScalarEnv.get_varEnv, nexpr_eval,
       List.map, List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simp [e "wExp" (by decide), e "wMul" (by decide)]
 

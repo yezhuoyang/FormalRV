@@ -14,15 +14,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductSuperpositionConsume
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily
 open HoareProductFamilyConsume (ampCtx)
 open HoareCascadeConsume (superOf_congr_on)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 def canonical (v : String → Nat) (scope : String) (f : Nat → Bool) : Index :=
   (bitWord f (v scope), bitWord (fun j ↦ f (v "addrBase" + j)) (v "k"))

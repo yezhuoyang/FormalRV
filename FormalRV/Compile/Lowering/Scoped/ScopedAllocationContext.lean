@@ -76,7 +76,7 @@ theorem Allocated.prepare (valid : Allocated env above depth state) (certain : B
 
 theorem Allocated.lowerPrepare (valid : Allocated env above depth state) (certain : Bool)
     (program : QParamPPMAST) (after : State)
-    (accepted : lowerPrepare state depth certain program = some after) :
+    (accepted : ScopedAllocationContext.lowerPrepare state depth certain program = some after) :
     Allocated env above depth after := by
   cases program <;> try { cases accepted }
   rename_i species source

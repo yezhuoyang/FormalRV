@@ -13,7 +13,7 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission FormalRV.Audit.SharedGadgets.Admission
 open FormalRV.Audit.Gidney2025.Compilation
 open FormalRV.QParamSpecPPM

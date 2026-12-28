@@ -18,8 +18,8 @@ controlled adder commute past updates outside its read/write set. It is the firs
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- Intermediate: applying step 5 of controlled pipeline (controlled
 sub c) with controlBit = true takes target from `(x+c) % N` to

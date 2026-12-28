@@ -12,8 +12,8 @@ retain their records (`skipped_tail`), and all executed capsule branches remain 
 
 namespace FormalRV.Compile.CanonicalTComposition
 
-open FormalRV.Framework FormalRV.QParamPPM Instrument
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParamPPM Instrument
+open FormalRV.QParam.GateLang
 open CanonicalSourceExecution ObservedPreparationExecution
 
 noncomputable def tail (dataCapacity width : Nat) (ctx : Context) (gadgets : PPMGadgetEnv)

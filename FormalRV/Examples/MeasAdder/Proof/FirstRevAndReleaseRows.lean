@@ -16,18 +16,17 @@ open FormalRV.QParamSpec.BasisZeroAt
 
 namespace FormalRV.Examples.MeasAdder
 
-open FormalRV.QParamSpec.QParamSpec
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
-open FormalRV.Framework
+open FormalRV.Core
 
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.Examples.MeasAdder.Ancilla (OneAt projAt_conj_comm projAt_conj_proj
   zeroAt_release_cell zeroAt_X_of_oneAt)
@@ -117,7 +116,7 @@ theorem proj_comm_crz (dim w q t : Nat) (hw : w < dim) (hq : q < dim) (ht : t < 
     (hqt : q ≠ t) (v : Bool) (lam : ℝ) :
     proj w dim v * uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim)
       = uc_eval (FormalRV.SQIRPort.controlled_Rz q t lam : BaseUCom dim) * proj w dim v := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc,
     FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f,
     Matrix.mul_smul, f_to_vec_proj dim w hw v f, Matrix.mul_assoc,
@@ -348,8 +347,8 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
           (c_eval (Com.embedU (BaseUCom.H 2)) (pureOf dim f2)) := by
     conv_lhs =>
       unfold gmfrCom
-      rw [FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_useq,
-        FormalRV.Framework.BaseCom.c_eval_useq, hc1, hc2]
+      rw [FormalRV.Core.BaseCom.c_eval_useq, FormalRV.Core.BaseCom.c_eval_useq,
+        FormalRV.Core.BaseCom.c_eval_useq, hc1, hc2]
   rw [hCeval]
   set ρH : DensityMat dim := c_eval (Com.embedU (BaseUCom.H 2)) (pureOf dim f2) with hρH
   -- the record slot is clean, which is what `5 ≤ cb` buys
@@ -478,7 +477,7 @@ noncomputable def marCell (dim r t a s : Nat) : BaseCom dim :=
     (Com.useq (Com.meas a (Com.embedU (BaseUCom.X s)) Com.cskip)
       (Com.meas s
         (Com.useq (Com.embedU (BaseUCom.X t))
-          (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz r t
+          (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz r t
               (-(Real.pi / (2:ℝ) ^ (0:Nat)))))
             (Com.useq (Com.embedU (BaseUCom.X t)) (Com.embedU (BaseUCom.X a)))))
         Com.cskip))
@@ -508,7 +507,7 @@ theorem measANDNRelease_ensures : maMeasANDNReleaseReq.ensures
 theorem marFix_toBaseCom0 (dim R T : Nat) :
     (maFix (GExpr.lit R) (GExpr.lit T)).toBaseCom [] dim [] 0
       = some (Com.useq (Com.embedU (BaseUCom.X T))
-          (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz R T
+          (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz R T
               (-(Real.pi / (2:ℝ) ^ (0:Nat)))))
             (Com.embedU (BaseUCom.X T)))) := by
   rw [maFix_toBaseCom]
@@ -520,7 +519,7 @@ theorem marFix_toBaseCom0 (dim R T : Nat) :
 theorem marFix_inert (dim R T : Nat) (hR : R < dim) (hT : T < dim) (hRT : R ≠ T)
     (z : ℂ) (g : Nat → Bool) :
     c_eval (Com.useq (Com.embedU (BaseUCom.X T))
-              (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz R T
+              (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz R T
                   (-(Real.pi / (2:ℝ) ^ (0:Nat)))))
                 (Com.embedU (BaseUCom.X T))) : BaseCom dim)
         (z • pureOf dim g)
@@ -539,7 +538,7 @@ theorem marCell_channel (dim R T A S : Nat)
         + ((1:ℂ)/2) • pureOf dim (update f A false) :=
   mxInto_chan_mixture dim A S hA hS hAS
     (Com.useq (Com.embedU (BaseUCom.X T))
-      (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz R T
+      (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz R T
           (-(Real.pi / (2:ℝ) ^ (0:Nat)))))
         (Com.embedU (BaseUCom.X T))))
     (marFix_inert dim R T hR hT hRT) f hf

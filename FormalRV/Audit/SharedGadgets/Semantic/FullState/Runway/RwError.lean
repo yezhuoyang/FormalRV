@@ -21,11 +21,12 @@ maps an ideal triple with good indices to the next ideal stage (`mult_coset`); t
 injective on the registers' range, so the actual and ideal supports differ by at most twice the
 bad indices per step (`steps_symmDiff`), and the bad indices are few (`count_bad`). -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators symmDiff
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### Injective steps -/
 
@@ -119,4 +120,4 @@ theorem ideal_step_good (r F Fi : Nat → Nat → Nat) {k e n : Nat} (hL : L = G
 
 end Step
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

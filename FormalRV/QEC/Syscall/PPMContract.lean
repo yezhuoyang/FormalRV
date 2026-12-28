@@ -381,7 +381,7 @@ actual gadget that passes `verify_surgery_gadget`; §7 discharges it on the veri
 gadget of `LPSurgeryCostModel`, so the naive provider is known to be implementable at at
 least one point. -/
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 
 /-- The provider's promises are met by a concrete verified gadget at `(w, d)`. -/

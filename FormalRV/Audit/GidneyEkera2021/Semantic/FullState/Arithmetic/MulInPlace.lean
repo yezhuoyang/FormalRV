@@ -18,16 +18,17 @@ accumulator, the swap exchanges the two registers, and the multiply-accumulate b
 clears the accumulator again: `mul_inplace_tail`, shared with `mulFromLowConst`, at `low = bits`.
 The program never calls this gadget; its row is proved all the same. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newMIP from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -224,4 +225,4 @@ theorem mip_rowAction (F dim bits cst cstInv reg acc add : Nat) (c : Ctx)
 #verify_clean mip_parsedCall
 #verify_clean mip_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

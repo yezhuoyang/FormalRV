@@ -24,12 +24,14 @@ Pass `0` adds into the register `(m + 1) % 2` selects, pass `1` into the other o
 register pass `0` wrote. The source defines `rwMulP`/`rwMulW` name the two results by the parity
 of `m`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -387,7 +389,7 @@ theorem rm_chain (G : RMLay dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl 
 
 end RMWords
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rm_final
-#verify_clean GERunway.rm_chain
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rm_final
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rm_chain

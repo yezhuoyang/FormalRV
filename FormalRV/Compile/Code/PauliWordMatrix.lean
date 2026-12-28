@@ -14,8 +14,8 @@ order, where each new operation multiplies on the left (`signedMatrix_chronologi
 
 namespace FormalRV.Compile.PauliWordMatrix
 
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMUpdate
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMUpdate
 open FormalRV.Compile.SignedPauliMatrix
 open FormalRV.PauliRotation
 
@@ -30,7 +30,7 @@ theorem pauliMatrix_mul (p q : Pauli) :
       phaseScalar (p.mul q).1 • (pauliBQ (p.mul q).2).toMatrix := by
   cases p <;> cases q <;>
     (ext i j; fin_cases i <;> fin_cases j <;>
-      simp [Pauli.mul, pauliBQ, phaseScalar, FormalRV.BQCode.Pauli.toMatrix,
+      simp [Pauli.mul, pauliBQ, phaseScalar, FormalRV.PPM.Pauli.toMatrix,
         Matrix.mul_apply, Fin.sum_univ_two])
 
 private theorem fold_phase_scalar (pairs : List (Pauli × Pauli))
@@ -115,7 +115,7 @@ private theorem tensor_identity (n : Nat) : tensor n (List.replicate n .I) = 1 :
   | succ n ih =>
       rw [List.replicate_succ, tensor_cons, ih]
       rw [show (pauliBQ .I).toMatrix = (1 : Matrix (Fin 2) (Fin 2) ℂ) from
-          FormalRV.BQCode.Pauli.toMatrix_I_eq_one,
+          FormalRV.PPM.Pauli.toMatrix_I_eq_one,
         Matrix.kroneckerMap_one_one (· * ·) zero_mul mul_zero (one_mul 1), Matrix.reindex_apply]
       exact Matrix.submatrix_one _ finProdFinEquiv.symm.injective
 

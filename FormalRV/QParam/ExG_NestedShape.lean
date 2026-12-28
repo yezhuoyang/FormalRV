@@ -51,17 +51,16 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParam.ExG
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering
 open FormalRV.QParam
 open Matrix
-open FormalRV.Shor.Program.Layering.Serial
-  (getD_modify_cases getD_modify_ne foldl_modify_size foldl_modify_mem stepSched_cliff
-   getD_replicate_zero getD_modify_eq le_foldl_max mem_le_foldl_max foldl_modify_notMem
-   foldl_modify_cases stepSched_toff)
+open FormalRV.QParam.Layering.Serial (getD_modify_cases getD_modify_ne foldl_modify_size
+  foldl_modify_mem stepSched_cliff getD_replicate_zero getD_modify_eq le_foldl_max mem_le_foldl_max
+  foldl_modify_notMem foldl_modify_cases stepSched_toff)
 
 /-! ## §1. Layer 1 — pure structure
 
@@ -1281,7 +1280,7 @@ end FormalRV.QParam.ExG
 #verify_clean FormalRV.QParam.ExG.nested_S_confined
 #verify_clean FormalRV.QParam.ExG.nested_A
 #verify_clean FormalRV.QParam.ExG.nested_A_at_end
-#verify_clean FormalRV.Shor.Program.GateLang.cost_scale_succ
+#verify_clean FormalRV.QParam.GateLang.cost_scale_succ
 #verify_clean FormalRV.QParam.ExG.costN?_unrollAsc
 #verify_clean FormalRV.QParam.ExG.costN?_cellCirc
 #verify_clean FormalRV.QParam.ExG.nested_R_count

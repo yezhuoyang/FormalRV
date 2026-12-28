@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Primer.ArtifactIsTheCompilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.Descent FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.Descent FormalRV.QParamPPM
 open FormalRV.QParamSpecPPM.DJTransport (compilePPM railNorm)
 
 prog_def primerProgC from "FormalRV/Examples/Primer/primer.prog"

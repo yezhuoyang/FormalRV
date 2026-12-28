@@ -14,7 +14,7 @@ transpose and the horizontal concatenation of two tables are read off the entry 
 product range (`flatMap_range_map`).
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
 /-! ## §1. GF(2) sums over a list -/
 
@@ -166,4 +166,4 @@ theorem hcat_tabulate (n : Nat) (f g : Nat → Nat → Bool) :
       (List.range n).map (fun i => (List.range n).map (f i) ++ (List.range n).map (g i)) := by
   simp only [hcat, tabulate, List.zipWith_map, List.zipWith_self]
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

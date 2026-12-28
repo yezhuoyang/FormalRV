@@ -13,7 +13,7 @@ implementation and noise correction remain separate machine contracts.
 namespace FormalRV.Compile.SignedExtraction
 open FormalRV.System.SysProg FormalRV.QEC.Parametric FormalRV.QParamSpecSys
 open FormalRV.QParamQEC.Syntax (File CodeBlock CodeOper)
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open SystemSurgery SystemSurgeryQuantum
 set_option autoImplicit false
 

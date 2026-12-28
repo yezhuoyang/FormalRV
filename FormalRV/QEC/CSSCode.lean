@@ -24,10 +24,10 @@ defined separately from `xStab` and `zStab`.
 
 namespace FormalRV.QEC
 
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.PPMUpdate
+open FormalRV.QEC.LDPC
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMOp
+open FormalRV.PPM.PPMUpdate
 
 /-! ## The pivot type -/
 

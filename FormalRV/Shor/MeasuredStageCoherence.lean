@@ -21,9 +21,9 @@ data-dependent ancilla because both outcomes land on the same cleaned state.
 
 namespace FormalRV.Shor.MeasuredStageCoherence
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
@@ -380,45 +380,45 @@ theorem smul_outer_product₂ {dim : Nat} (k : ℂ)
 theorem measANDUncompute_pure_step₂ {dim : Nat} (a b c : Nat)
     (ψ₁ ψ₂ ψ₁' ψ₂' : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ)
     (h0₁ : proj c dim false *
-    (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)
+    (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₁)
             = (Real.sqrt 2 / 2 : ℂ) • ψ₁')
-    (h1₁ : Framework.uc_eval (Framework.BaseUCom.X c : Framework.BaseUCom dim)
-            * (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
-              * (proj c dim true * (Framework.uc_eval
-              (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)))
+    (h1₁ : Core.uc_eval (Core.BaseUCom.X c : Core.BaseUCom dim)
+            * (Core.uc_eval (Core.BaseUCom.CZ a b : Core.BaseUCom dim)
+              * (proj c dim true * (Core.uc_eval
+              (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₁)))
             = (Real.sqrt 2 / 2 : ℂ) • ψ₁')
     (h0₂ : proj c dim false *
-    (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂)
+    (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₂)
             = (Real.sqrt 2 / 2 : ℂ) • ψ₂')
-    (h1₂ : Framework.uc_eval (Framework.BaseUCom.X c : Framework.BaseUCom dim)
-            * (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
-              * (proj c dim true * (Framework.uc_eval
-              (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂)))
+    (h1₂ : Core.uc_eval (Core.BaseUCom.X c : Core.BaseUCom dim)
+            * (Core.uc_eval (Core.BaseUCom.CZ a b : Core.BaseUCom dim)
+              * (proj c dim true * (Core.uc_eval
+              (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₂)))
             = (Real.sqrt 2 / 2 : ℂ) • ψ₂') :
     c_eval (measANDUncompute dim a b c) (ψ₁ * ψ₂ᴴ) = ψ₁' * ψ₂'ᴴ := by
   simp only [measANDUncompute, c_eval_useq, c_eval_meas, c_eval_embedU, c_eval_skip]
   rw [FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂
-    (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim)) ψ₁ ψ₂,
+    (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim)) ψ₁ ψ₂,
       FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj c dim true)
-        (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)
-        (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂),
+        (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₁)
+        (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₂),
       FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂ (proj c dim false)
-        (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)
-        (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂),
+        (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₁)
+        (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₂),
       FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂
-        (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim))
-        (proj c dim true * (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) *
+        (Core.uc_eval (Core.BaseUCom.CZ a b : Core.BaseUCom dim))
+        (proj c dim true * (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) *
         ψ₁))
-        (proj c dim true * (Framework.uc_eval (Framework.BaseUCom.H c : Framework.BaseUCom dim) *
+        (proj c dim true * (Core.uc_eval (Core.BaseUCom.H c : Core.BaseUCom dim) *
           ψ₂)),
       FormalRV.Shor.MeasuredANDUncompute.conj_outer_product₂
-        (Framework.uc_eval (Framework.BaseUCom.X c : Framework.BaseUCom dim))
-        (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
-          * (proj c dim true * (Framework.uc_eval
-          (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₁)))
-        (Framework.uc_eval (Framework.BaseUCom.CZ a b : Framework.BaseUCom dim)
-          * (proj c dim true * (Framework.uc_eval
-          (Framework.BaseUCom.H c : Framework.BaseUCom dim) * ψ₂))),
+        (Core.uc_eval (Core.BaseUCom.X c : Core.BaseUCom dim))
+        (Core.uc_eval (Core.BaseUCom.CZ a b : Core.BaseUCom dim)
+          * (proj c dim true * (Core.uc_eval
+          (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₁)))
+        (Core.uc_eval (Core.BaseUCom.CZ a b : Core.BaseUCom dim)
+          * (proj c dim true * (Core.uc_eval
+          (Core.BaseUCom.H c : Core.BaseUCom dim) * ψ₂))),
       h0₁, h0₂, h1₁, h1₂, smul_outer_product₂, sqrt2_half_mul_star, ← add_smul]
   norm_num
 

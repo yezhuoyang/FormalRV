@@ -24,8 +24,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2Arith
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs gBit_app_value)
 

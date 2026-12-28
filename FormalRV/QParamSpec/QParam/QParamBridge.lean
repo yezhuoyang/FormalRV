@@ -26,9 +26,9 @@ Every non-trivial step is a reused lemma: Mathlib's `List.Perm.prod_eq'`,
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec.Bridge
+namespace FormalRV.QParamSpec.Bridge
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework Matrix
+open FormalRV.QParamSpec.Meaning FormalRV.Core Matrix
 
 /-! ## §1 The wire list a `c` band names
 
@@ -117,4 +117,4 @@ theorem pmMat_true_is_djs_cell :
     pmMat true = rotation (Real.pi / 2) 0 Real.pi
       * BaseUCom.bool_to_matrix true * rotation (Real.pi / 2) 0 Real.pi := rfl
 
-end FormalRV.QParamSpec.QParamSpec.Bridge
+end FormalRV.QParamSpec.Bridge

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliLadderChannel
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamPPM.PauliLadderConjugation
 open FormalRV.QParamPPM.MeasureResetCore

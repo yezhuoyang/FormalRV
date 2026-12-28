@@ -15,10 +15,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareIQFTReadResources
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Audit.GidneyEkera2021.SemanticProof FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTRead
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
   (idealReadCost tIdealRead_value cliffIdealRead_value rotIdealRead_value

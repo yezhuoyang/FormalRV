@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2Lowering
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some)
 open HoareLoop3A2Calls (candidate)
 open HoareLoop3AdderReadout (callEnv)
@@ -30,7 +30,7 @@ open HoareLoop3CopyContract (copyC)
 def values := HoareLoop3A2VentLowering.values
 def backBase (v : String → Nat) := v "cb" + 2 ^ (2 * v "w3") - 2 * v "w3" + 2 * v "ell"
 noncomputable def productC (v : String → Nat) : BaseCom (v "dim") :=
-  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (2 * v "w3")
+  SharedGadgets.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (2 * v "w3")
 noncomputable def tableC (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=
   tblAllCom (v "dim") (arrAt aenv "Tanf") (v "tOff") (v "ppBase") (v "helpBase")
     3 (v "ell" + 1) (2 ^ (2 * v "w3"))
@@ -42,8 +42,8 @@ noncomputable def readoutC (v : String → Nat) : BaseCom (v "dim") :=
 noncomputable def ventC (v : String → Nat) (aenv : ArrEnv) : BaseCom (v "dim") :=
   HoareLoop1Lowering.ventCommand (values v) 0 aenv
 noncomputable def releaseC (v : String → Nat) : BaseCom (v "dim") :=
-  PPRelease.ppReleaseCom (v "dim") (2 * v "w3") (v "addrBase") (v "ppBase")
-    (v "cb" + 2 * v "ell" + 1) PPRelease.lamCZ
+  SharedGadgets.PPRelease.ppReleaseCom (v "dim") (2 * v "w3") (v "addrBase") (v "ppBase")
+    (v "cb" + 2 * v "ell" + 1) SharedGadgets.PPRelease.lamCZ
 noncomputable def backC (v : String → Nat) : BaseCom (v "dim") :=
   HoareModAddBackPlacement.command (v "dim") (v "helpBase") (v "ell") (v "modulus")
     (backBase v) (v "rslot" - backBase v)
@@ -84,7 +84,7 @@ theorem table_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
 theorem subtract_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
     (elabAt candidate aenv (G + 33) (callEnv v) subtractS).toBaseCom
       aenv (v "dim") (callEnv v) 0 = some (subtractC v) := by
-  rw [subtractS, elab_embed, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+  rw [subtractS, elab_embed, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
   change (elabAt candidate aenv (G + 32) (callEnv v)
     (.call "gidneyModAddSub" [.var "ell", .var "cb"] .idM)).toBaseCom
       aenv (v "dim") (callEnv v) (v "helpBase") = _
@@ -116,7 +116,7 @@ theorem release_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
 theorem back_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
     (elabAt candidate aenv (G + 33) (callEnv v) backS).toBaseCom
       aenv (v "dim") (callEnv v) 0 = some (backC v) := by
-  rw [backS, elab_embed, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+  rw [backS, elab_embed, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
   change (elabAt candidate aenv (G + 32) (callEnv v)
     (.call "gidneyModAddBackRec" backArgs .idM)).toBaseCom
       aenv (v "dim") (callEnv v) (v "helpBase") = _

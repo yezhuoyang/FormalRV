@@ -29,7 +29,7 @@ theorem execution_context
     (accepted : ScopedLoopLowering.lower cfg scope offset above depth serial caller gadgets
       binder lo hi source = some result)
     (env : Environment) (ctx : FormalRV.QParamPPM.Instrument.Context) (sourceLo sourceHi :
-      FormalRV.Shor.Program.GateLang.GExpr)
+      FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)
@@ -92,7 +92,7 @@ theorem execution
     (result : Result cfg offset above depth serial caller gadgets binder lo hi source)
     (accepted : ScopedLoopLowering.lower cfg scope offset above depth serial caller gadgets
       binder lo hi source = some result)
-    (env : Environment) (sourceLo sourceHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (env : Environment) (sourceLo sourceHi : FormalRV.QParam.GateLang.GExpr)
     (loweredLo : SourceIndex.lower sourceLo = some lo)
     (loweredHi : SourceIndex.lower sourceHi = some hi)
     (ready : PlacedAllocation.Ready env offset.logical above caller.position.bindings)

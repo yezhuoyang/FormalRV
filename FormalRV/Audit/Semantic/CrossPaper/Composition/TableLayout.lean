@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.TableLayout
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 qparmspec_def geTop from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
   for "ge2021Ideal"

@@ -16,9 +16,9 @@ normal-form check is discharged by the kernel through `kernelDecide` (a proof by
 goal fails fast with both normal forms printed.
 -/
 
-namespace FormalRV.Symbolic.Tactic
+namespace FormalRV.Core.Symbolic.Tactic
 
-open Lean Meta Elab Tactic
+open Lean Meta Elab
 
 /-! ## §1 Reification: ℕ term → `NExpr` with an atom table -/
 
@@ -365,4 +365,4 @@ elab "nexpr_prep" : tactic => withMainContext do
   let (_, goal') ← goal.assertHypotheses newHyps
   replaceMainGoal [goal']
 
-end FormalRV.Symbolic.Tactic
+end FormalRV.Core.Symbolic.Tactic

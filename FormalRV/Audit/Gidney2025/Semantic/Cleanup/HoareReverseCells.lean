@@ -18,14 +18,14 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareReverseCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open Matrix
 
 def cells (W x : Nat) : List (Nat × Bool) :=

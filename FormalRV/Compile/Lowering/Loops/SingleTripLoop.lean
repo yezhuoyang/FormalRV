@@ -16,7 +16,7 @@ namespace FormalRV.Compile.SingleTripLoop
 open FormalRV.QParamPPM
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC.Syntax (Prog Gadget)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open TranslationValidation (Environment)
 open LocalLowering (Config State bases)
 open GuardedPreparationCursor (Cursor)

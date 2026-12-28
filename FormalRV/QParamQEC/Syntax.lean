@@ -21,7 +21,7 @@ namespace FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.PPM.Prog (PKind)
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 structure Band where
   lo : IdxExpr

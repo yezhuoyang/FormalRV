@@ -22,13 +22,13 @@ asserted here.
 
 namespace FormalRV.Compile.SignedPauliMatrix
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open FormalRV.Compile.CodeInterpretation
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC (StabilizerCode)
 open FormalRV.PauliRotation
 
-def pauliBQ : Pauli → FormalRV.BQCode.Pauli
+def pauliBQ : Pauli → FormalRV.PPM.Pauli
   | .I => .I
   | .X => .X
   | .Y => .Y
@@ -48,7 +48,7 @@ noncomputable def signedMatrix (n : Nat) (p : PauliString) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   phaseScalar p.phase • opsMat n (fun i ↦ pauliBQ (pauliAt p i))
 
-theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
+theorem opsMat_hermitian (n : Nat) (f : Nat → FormalRV.PPM.Pauli) :
     (opsMat n f).conjTranspose = opsMat n f := by
   induction n generalizing f with
   | zero => simp [opsMat]
@@ -122,9 +122,9 @@ theorem checked_logical_quantum (code : CodeBlock) (h : checkCode code = true)
   refine ⟨signedMatrix_hermitian code.n p hreal, signedMatrix_involution code.n p hreal, ?_⟩
   intro g hg
   have hlength : g.ops.length = c.n := by
-    simp only [StabilizerCode.valid, FormalRV.Framework.PPMOp.StabilizerState.valid,
+    simp only [StabilizerCode.valid, FormalRV.PPM.PPMOp.StabilizerState.valid,
       Bool.and_eq_true] at hv
-    simpa [FormalRV.Framework.PPMOp.StabilizerState.valid_length, List.all_eq_true] using
+    simpa [FormalRV.PPM.PPMOp.StabilizerState.valid_length, List.all_eq_true] using
       List.all_eq_true.mp hv.1 g hg
   apply signedMatrix_commutes code.n p g hwidth _ (hcentral g hg)
   exact hlength.trans (interpretCode_width code c hc)
@@ -178,9 +178,9 @@ theorem checked_parents_quantum (code : CodeBlock) (h : checkCode code = true)
   obtain ⟨c', hc', hv, _⟩ := checkCode_sound code h
   have heq : c' = c := Option.some.inj (hc'.symm.trans hc)
   subst c'
-  simp only [StabilizerCode.valid, FormalRV.Framework.PPMOp.StabilizerState.valid,
-    FormalRV.Framework.PPMOp.StabilizerState.valid_length,
-    FormalRV.Framework.PPMOp.StabilizerState.valid_commuting,
+  simp only [StabilizerCode.valid, FormalRV.PPM.PPMOp.StabilizerState.valid,
+    FormalRV.PPM.PPMOp.StabilizerState.valid_length,
+    FormalRV.PPM.PPMOp.StabilizerState.valid_commuting,
     Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq] at hv
   intro g hg
   have hgReal : g.phase = .plus ∨ g.phase = .minus := interpreted_check_real code c hc g hg

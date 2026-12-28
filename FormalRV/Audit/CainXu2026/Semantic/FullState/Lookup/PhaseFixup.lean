@@ -26,7 +26,7 @@ the measured bitmask `s`: position `i` and record `cb + i` both carry bit `i` of
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (writeCell_pair_clean)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf embedU_H_outer)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -146,7 +146,7 @@ theorem reads_pair (N : Nat) (hpos : ∀ i, i < N → pos i < dim) (hcb : cb + N
     rw [hsplit]
     show c_eval (rdCell dim (pos n) (cb + n)) (c_eval (reads pos cb dim n) _) = _
     rw [ih, c_eval_finset_sum, show 2 ^ (n + 1) = 2 ^ n * 2 by ring,
-      ← CxIQFT.sum_split (2 ^ n) _ 2]
+      ← FormalRV.Audit.SharedGadgets.IQFT.sum_split (2 ^ n) _ 2]
     refine Finset.sum_congr rfl (fun s hs ↦ ?_)
     have hs := Finset.mem_range.mp hs
     rw [c_eval_smul, rdCell_pair (pos n) (cb + n) (hpos n (by omega)) (by omega)
@@ -178,7 +178,7 @@ release-loop form: `(1/2)^W • mix(records)`. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf cif_pair_channel cifKappa cifSem
   embedU_X_pair)
@@ -306,7 +306,7 @@ end FormalRV.Audit.CainXu2026.CxFixup
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (xConj_outerOf)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix mix_nil mix_cons mix_append mix_add)
@@ -414,7 +414,7 @@ theorem mix_sum (hcbd : cb + N ≤ dim) :
       mix_sum hcbd n (by omega) _ _
         (fun i hi ↦ by rw [update_neq _ _ _ _ (by omega)]; exact hx i (by omega))
         (fun i hi ↦ by rw [update_neq _ _ _ _ (by omega)]; exact hy i (by omega)),
-      show 2 ^ (n + 1) = 2 ^ n * 2 by ring, ← CxIQFT.sum_split (2 ^ n) _ 2,
+      show 2 ^ (n + 1) = 2 ^ n * 2 by ring, ← SharedGadgets.IQFT.sum_split (2 ^ n) _ 2,
       ← Finset.sum_add_distrib]
     refine Finset.sum_congr rfl (fun s hs ↦ ?_)
     have hs := Finset.mem_range.mp hs
@@ -505,17 +505,17 @@ their rows only (`h1`, `h2`), and the parity-phase call through its row at every
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec.Meaning (restWires)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.QParamSpec.Meaning (restWires)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open FormalRV.QParamSpec.BasisRail (bitWord bitWord_lt testBit_bitWord testBit_bitWord_high bitN
   finset_range_sum_eq_list)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff)
-open GEWordContract
-open GEFullStatePilot (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount mpfCount_congr
-  neg_one_pow_parity uppQN UNLTable unl_parity parN uppOmega uppQ_pair)
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (ppPreN ppPostN ppWordN testBit_ppWordN mpfCount
+  mpfCount_congr neg_one_pow_parity uppQN UNLTable unl_parity parN uppOmega uppQ_pair)
 open Matrix
 
 /-- the input: both bands and this gadget's records clear, the entry on the position wires -/
@@ -829,24 +829,27 @@ end FormalRV.Audit.CainXu2026.CxFixup
 
 The lowering is the actual parsed body: the read sweep, the two `powerProduct` calls, one
 `maskedPhaseParity` call and the correction sweep. Each call enters through its own transported
-row (`CxShared`). The row is built over GE2021's define table, whose value lemmas
+row (`Transport`). The row is built over GE2021's define table, whose value lemmas
 are reused, and then moved to CainXu's table through the fourteen defines it reads. -/
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.HoareDeferredLowering (readCirc correctionCirc phaseBody
   phase_call_body read_lower)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
-open GEWordContract
-open GEFullStatePilot (unlBinds hLoE hHiE posSet_value ppWord_value halfLo_new halfHi_new
-  posWire_valueN tbar_decode ppPreN ppPostN ppWordN uppQN UNLTable ppBinds pp_rowAction)
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff posOf)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (unlBinds hLoE hHiE ppPreN ppPostN ppWordN uppQN
+  UNLTable ppBinds)
+open FormalRV.Audit.GidneyEkera2021.FullState (posSet_value ppWord_value halfLo_new halfHi_new
+  posWire_valueN tbar_decode pp_rowAction)
 
 /-! ### The spec -/
 
@@ -891,23 +894,23 @@ variable (F : Nat) (cc : Ctx) {dim W pb ps sl ss w ab pl ph tv cb z : Nat}
 
 include h hz hsl in
 theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T j : Nat) : ℂ)) :
-    SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 6) cc pfPreE =
+    SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 2 * W + 6) cc pfPreE =
       (pfPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T z : ℂ) := by
   have v := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var GEFullStatePilot.newDefs fu cc s x hs
-  have hT : SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 5) cc
+    valN_var FormalRV.Audit.GidneyEkera2021.FullState.newDefs fu cc s x hs
+  have hT : SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 2 * W + 5) cc
       (.idx "T" ((SExpr.var "tOff").add (.app "getReg" [.var "z", .var "addrBase", .var "w"]))) =
       ((T (tv + getRegN z ab w) : Nat) : ℂ) := by
     rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "tOff" tv) _)
-      (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 4) cc _ _ _ z ab w
+      (getReg_value _ FullState.new_getReg_lookup (F + 2 * W + 4) cc _ _ _ z ab w
         (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (v _ _ (h.get "w" w) _)))]
     exact harrT _
   refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss _ hsl
     (v _ _ (h.get "W" W) _)
-    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _
-    _ cb W 0 (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph
+    (fuel_cast (setReg_value _ FullState.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _
+    _ cb W 0 (setReg_value _ FullState.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ _ ph
         (2 ^ (w - w / 2)) 0
-        (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl
+        (setReg_value _ FullState.new_setReg_lookup (F + 2 * W + 2) cc _ _ _ _ z pl
           (2 ^ (w / 2)) 0 (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
           (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
             (halfLo_new (F + 2 * W + 1) cc (h.get "w" w)))
@@ -923,26 +926,26 @@ theorem pfPreE_value {T : Nat → Nat} (harrT : ∀ j, cc.lookupArr "T" j = ((T 
 
 include h hz hsl in
 theorem pfQE_value :
-    SExpr.evalF GEFullStatePilot.newDefs (F + 2 * W + 6) cc pfQE =
+    SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 2 * W + 6) cc pfQE =
       (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph z : ℂ) := by
   have v := fun (s : String) (x : Nat) (hs : cc.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var GEFullStatePilot.newDefs fu cc s x hs
+    valN_var FormalRV.Audit.GidneyEkera2021.FullState.newDefs fu cc s x hs
   have hLo := fun fu ↦ halfLo_new fu cc (h.get "w" w)
   have hHi := fun fu ↦ halfHi_new fu cc (h.get "w" w)
   refine fuel_cast (posSet_value (F + 1) cc _ _ _ _ _ _ _ W _ pb ps sl ss 0 hsl
     (v _ _ (h.get "W" W) _)
-    (fuel_cast (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ ph
+    (fuel_cast (setReg_value _ FullState.new_setReg_lookup (F + 2 * W + 4) cc _ _ _ _ _ ph
       (2 ^ (w - w / 2)) _
-      (setReg_value _ GEFullStatePilot.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ z pl
+      (setReg_value _ FullState.new_setReg_lookup (F + 2 * W + 3) cc _ _ _ _ z pl
         (2 ^ (w / 2)) _ (v _ _ hz _) (v _ _ (h.get "ppLow" pl) _)
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hLo (F + 2 * W + 2)))
         (ppWord_value (F + 2 * W) cc _ _ _ _ (hLo (F + 2 * W + 1))
-          (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 1) cc _ _ _ z ab _
+          (getReg_value _ FullState.new_getReg_lookup (F + 2 * W + 1) cc _ _ _ z ab _
             (v _ _ hz _) (v _ _ (h.get "addrBase" ab) _) (hLo (F + 2 * W)))))
       (v _ _ (h.get "ppHigh" ph) _)
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (hHi (F + 2 * W + 3)))
       (ppWord_value (F + 2 * W + 1) cc _ _ _ _ (hHi (F + 2 * W + 2))
-        (getReg_value _ GEFullStatePilot.new_getReg_lookup (F + 2 * W + 2) cc _ _ _ z _ _
+        (getReg_value _ FullState.new_getReg_lookup (F + 2 * W + 2) cc _ _ _ z _ _
           (v _ _ hz _) (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (h.get "addrBase" ab) _)
             (hLo (F + 2 * W + 1))) (hHi (F + 2 * W + 1))))) (by omega))
     (v _ _ (h.get "posBase" pb) _) (v _ _ (h.get "posStride" ps) _)
@@ -957,19 +960,21 @@ end FormalRV.Audit.CainXu2026.CxFixup
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Audit.CainXu2026.HoareDeferredLowering (readCirc correctionCirc phaseBody
   phase_call_body read_lower)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
-open GEWordContract
-open GEFullStatePilot (unlBinds hLoE hHiE posWire_valueN halfLo_new halfHi_new tbar_decode
-  readsAt_var ppPreN ppPostN ppWordN uppQN UNLTable testBit_ppWordN)
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff posOf)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (unlBinds hLoE hHiE readsAt_var ppPreN ppPostN ppWordN
+  uppQN UNLTable testBit_ppWordN)
+open FormalRV.Audit.GidneyEkera2021.FullState (posWire_valueN halfLo_new halfHi_new tbar_decode)
 
 /-! ### The requires, decoded -/
 
@@ -977,20 +982,20 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     {T tb : Nat → Nat} (hc : Binds c (unlBinds dim W pb ps sl ss w ab pl ph tv cb))
     (harrT : ∀ j, c.lookupArr "T" j = ((T j : Nat) : ℂ))
     (harr : ∀ j, c.lookupArr "Tbar" j = ((tb j : Nat) : ℂ))
-    (hr : SProp'.holds GEFullStatePilot.newDefs (F + 4) c sPF.requires) :
+    (hr : SProp'.holds FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 4) c sPF.requires) :
     PFGeom dim W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph cb
       ∧ UNLTable W (w / 2) (w - w / 2) tv T tb ∧ 0 < sl ∧ 1 < w := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16⟩ := hr
   have v := fun (c' : Ctx) (s : String) (x : Nat) (hs : c'.lookupVar s = (x : ℂ)) (fu : Nat) ↦
-    valN_var GEFullStatePilot.newDefs fu c' s x hs
+    valN_var FormalRV.Audit.GidneyEkera2021.FullState.newDefs fu c' s x hs
   have hsl := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "segLen" sl) _) h3
   have hw1 := lt_of_holds _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (v _ _ _ (hc.get "w" w) _) h2
-  have hW : toN (SExpr.evalF GEFullStatePilot.newDefs (F + 4) c (.var "W")) = W :=
+  have hW : toN (SExpr.evalF FullState.newDefs (F + 4) c (.var "W")) = W :=
     valN_toN (v _ _ _ (hc.get "W" W) _)
   have pw : ∀ (c' : Ctx) (m : String) (i : Nat),
       Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
       c'.lookupVar m = (i : ℂ) →
-      SExpr.evalF GEFullStatePilot.newDefs (F + 4) c' (.app "posWire" [.var "posBase",
+      SExpr.evalF FullState.newDefs (F + 4) c' (.app "posWire" [.var "posBase",
         .var "posStride", .var "segLen", .var "segStride", .var m]) =
         (posWireN pb ps sl ss i : ℂ) := by
     intro c' m i hc' hm
@@ -1004,12 +1009,12 @@ theorem pf_geom (F : Nat) (c : Ctx) {dim W pb ps sl ss w ab pl ph tv cb : Nat}
     intro c' s hc' hs x
     exact hc'.bind s (fun p hp he ↦ hs (by rw [← he]; exact List.mem_map_of_mem hp)) x
   have pL : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
-      SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
+      SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfLo" [.var "w"])) = ((2 ^ (w / 2) : Nat) : ℂ) :=
     fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (halfLo_new (F + 3) c' (hc'.get "w" w))
   have pH : ∀ (c' : Ctx), Binds c' (unlBinds dim W pb ps sl ss w ab pl ph tv cb) →
-      SExpr.evalF GEFullStatePilot.newDefs (F + 4) c'
+      SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 4) c'
         ((SExpr.lit 2).pow (.app "halfHi" [.var "w"])) = ((2 ^ (w - w / 2) : Nat) : ℂ) :=
     fun c' hc' ↦ valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _)
       (halfHi_new (F + 3) c' (hc'.get "w" w))
@@ -1120,7 +1125,7 @@ theorem corr_lower (dim fuel pb ps sl ss cb i : Nat) (aenv : ArrEnv) (env venv :
   have he : elabAt cxGadgets aenv (fuel + 2) (("i", 0 + i) :: env)
       (correctionCirc pb ps sl ss cb) =
       .cif (.lit (cb + i)) (.X (.lit (posOf pb ps sl ss i))) := by
-    simp only [correctionCirc, elab_cif, elab_X, GidneyEkera2021.ResourceProof.phPos,
+    simp only [correctionCirc, elab_cif, elab_X, SharedGadgets.ResourceProof.phPos,
       Nat.zero_add, posOf]
     rfl
   rw [he]
@@ -1166,16 +1171,18 @@ end FormalRV.Audit.CainXu2026.CxFixup
 
 namespace FormalRV.Audit.CainXu2026.CxFixup
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.GidneyEkera2021
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (tripOff posOf)
-open GEWordContract
-open GEFullStatePilot (unlBinds ppBinds mppCtx_binds mpp_rowAction pp_rowAction UNLTable uppQN)
-open CxGenvCongr (block_defEnv_congr)
+open FormalRV.Audit.SharedGadgets.SemanticProof (tripOff posOf)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (unlBinds ppBinds mppCtx_binds UNLTable uppQN)
+open FormalRV.Audit.GidneyEkera2021.FullState (mpp_rowAction pp_rowAction)
+open FormalRV.QParamSpec.GenvCongr (block_defEnv_congr)
 
 /-! ### The define table the row reads -/
 
@@ -1183,14 +1190,14 @@ def pfDefs : List String :=
   ["posSet", "posXor", "posGet", "posWire", "xorBitAt", "bit", "setReg", "getReg", "halfLo",
     "halfHi", "ppWord", "ppSpec", "gePhaseWord", "gePhaseCoeff"]
 
-theorem pf_agree : DefAgreeOn GEFullStatePilot.newDefs
+theorem pf_agree : DefAgreeOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs := by
   intro nm hnm
   simp only [pfDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl <;> rfl
 
-theorem pf_closed : DefClosedOn GEFullStatePilot.newDefs pfDefs := by
+theorem pf_closed : DefClosedOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs pfDefs := by
   intro nm hnm d hd
   simp only [pfDefs, List.mem_cons, List.not_mem_nil, or_false] at hnm
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -1213,14 +1220,14 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
     simp [Binds, bindCtx, Ctx.lookupVar]
   have b2 : Binds (bindCtx c (ppBinds dim (w - w / 2) (ab + w / 2) ph))
       (ppBinds dim (w - w / 2) (ab + w / 2) ph) := by simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C1, l1, r1⟩ := CxShared.pp_parsedCall F (G + 6) dim (w / 2) ab pl _ b1 aenv eenv venv
-  obtain ⟨C2, l2, r2⟩ := CxShared.pp_parsedCall F (G + 5) dim (w - w / 2) (ab + w / 2) ph _ b2
+  obtain ⟨C1, l1, r1⟩ := Transport.pp_parsedCall F (G + 6) dim (w / 2) ab pl _ b1 aenv eenv venv
+  obtain ⟨C2, l2, r2⟩ := Transport.pp_parsedCall F (G + 5) dim (w - w / 2) (ab + w / 2) ph _ b2
     aenv eenv venv
-  obtain ⟨Cq, lq, rq⟩ := CxShared.mpp_parsedCall F (G + 4) dim W (w / 2) (w - w / 2) pl ph tv cb
+  obtain ⟨Cq, lq, rq⟩ := Transport.mpp_parsedCall F (G + 4) dim W (w / 2) (w - w / 2) pl ph tv cb
     tb _ (mppCtx_binds c dim W _ _ pl ph tv cb) aenv htb harr eenv venv
   refine ⟨_, pf_lower dim G W pb ps sl ss w ab pl ph tv cb aenv eenv venv C1 C2 Cq l1 l2 lq, ?_⟩
   have hx := fun g z ↦ hc.word (by simp) g z
-  have hB : Block sPF GEFullStatePilot.newDefs (F + 2 * W + 6) c dim
+  have hB : Block sPF FormalRV.Audit.GidneyEkera2021.FullState.newDefs (F + 2 * W + 6) c dim
       (Com.useq (reads (posOf pb ps sl ss) cb dim W)
         (Com.useq C1 (Com.useq C2 (Com.useq Cq (corrsX (posOf pb ps sl ss) cb dim W))))) := by
     by_cases hG : PFGeom dim W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph cb
@@ -1231,20 +1238,20 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
       have := Nat.two_pow_pos (w - w / 2)
       have hact := pf_margAction G0 hT C1 C2
         (pp_rowAction F dim (w / 2) ab pl _ b1 ⟨by omega, by omega, by omega⟩ C1
-          (CxShared.shared_back (b1 := GEFullStatePilot.newPP) (b2 := CxShared.sPP)
-            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sPP) (by apps_ok CxShared.sPP) r1))
+          (Transport.shared_back (b1 := FullState.newPP) (b2 := Transport.sPP)
+            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok Transport.sPP) (by apps_ok Transport.sPP) r1))
         (pp_rowAction F dim (w - w / 2) (ab + w / 2) ph _ b2 ⟨by omega, by omega, by omega⟩ C2
-          (CxShared.shared_back (b1 := GEFullStatePilot.newPP) (b2 := CxShared.sPP)
-            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sPP) (by apps_ok CxShared.sPP) r2))
+          (Transport.shared_back (b1 := FullState.newPP) (b2 := Transport.sPP)
+            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok Transport.sPP) (by apps_ok Transport.sPP) r2))
         Cq (mpp_rowAction F dim W (w / 2) (w - w / 2) pl ph tv cb tb _
           (mppCtx_binds c dim W _ _ pl ph tv cb) harr hlh hhc hcbd Cq
-          (CxShared.shared_back (b1 := GEFullStatePilot.newMPP) (b2 := CxShared.sMPP)
-            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sMPP) (by apps_ok CxShared.sMPP) rq))
+          (Transport.shared_back (b1 := FullState.newMPP) (b2 := Transport.sMPP)
+            ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok Transport.sMPP) (by apps_ok Transport.sMPP) rq))
       rw [show (fun z ↦ setRegN (uppQN W pb ps sl ss
           (pfU2 W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T z)) cb (cb + W - cb) 0)
           = (fun z ↦ setRegN (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph z) cb
             (cb + W - cb) 0) from funext (pfQ_eq G0)] at hact
-      exact block_of_margAction sPF GEFullStatePilot.newDefs (F + 2 * W + 6) dim c _ pfPreE
+      exact block_of_margAction sPF FullState.newDefs (F + 2 * W + 6) dim c _ pfPreE
         (.var "cb") pfHI pfQE (pfPreN W pb ps sl ss w (w / 2) (w - w / 2) ab pl ph tv cb T)
         (pfQN W pb ps sl ss (w / 2) (w - w / 2) ab pl ph) cb (cb + W) sPF_binders sPF_assumes
         sPF_ensures (hc.get "dim" dim) (by omega) hcbd
@@ -1254,9 +1261,9 @@ theorem pf_parsedCall (F G dim W pb ps sl ss w ab pl ph tv cb : Nat) (T tb : Nat
         (fun g _ z ↦ evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ ((hx g z).get "cb" cb))
           (valN_var _ _ _ _ _ ((hx g z).get "W" W)))
         (fun _ _ ↦ hact)
-    · exact block_of_not_req sPF GEFullStatePilot.newDefs (F + 2 * W + 6) dim c _ sPF_binders
+    · exact block_of_not_req sPF FullState.newDefs (F + 2 * W + 6) dim c _ sPF_binders
         (fun g hr ↦ hG (pf_geom (F + 2 * W + 2) _ (hc.amp g) harrT harr hr))
-  exact (block_defEnv_congr GEFullStatePilot.newDefs
+  exact (block_defEnv_congr FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs pfDefs pf_agree
     pf_closed (F + 2 * W + 6) sPF
     (by delta sPF; simp [SpecBlock.appsOf, bindersAppsOf, Assertion.appsOf, Ket.appsOf,

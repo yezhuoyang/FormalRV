@@ -13,7 +13,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 
 /-- The same loop invariant transports both indices of a density-matrix entry. -/

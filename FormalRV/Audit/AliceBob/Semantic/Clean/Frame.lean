@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Clean
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Audit.AliceBob.Compilation
 
 /-- The layout of the register of `AliceBob.prog`: the parameters its lanes are placed by. -/

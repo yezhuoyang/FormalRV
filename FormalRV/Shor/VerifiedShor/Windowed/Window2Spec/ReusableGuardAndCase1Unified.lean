@@ -16,8 +16,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Reusable abstraction: CCX guard-false no-op
 
@@ -36,7 +36,7 @@ theorem ccx_guard_false_noop
   rw [Gate.applyNat_CCX]
   rw [h_guard]
   simp only [Bool.xor_false]
-  exact FormalRV.Framework.update_self state flagIdx
+  exact FormalRV.Core.update_self state flagIdx
 
 /-- **X-conjugate no-op**: If a gate is the identity on the X-flipped
 state at position `q`, then the X-conjugated composition
@@ -50,10 +50,10 @@ theorem x_conjugate_noop
     Gate.applyNat (Gate.seq (Gate.X q) (Gate.seq gate (Gate.X q))) state = state := by
   simp only [Gate.applyNat_seq, Gate.applyNat_X]
   rw [h_inner_noop]
-  rw [FormalRV.Framework.update_eq]
+  rw [FormalRV.Core.update_eq]
   simp only [Bool.not_not]
-  rw [FormalRV.Framework.update_idem]
-  exact FormalRV.Framework.update_self state q
+  rw [FormalRV.Core.update_idem]
+  exact FormalRV.Core.update_self state q
 
 /-- **Mod-add above-layout no-op**: M is identity on `cuccaro_input_F`
 at any position `q` above the layout. This captures the most common
@@ -77,8 +77,8 @@ theorem mod_add_above_layout_noop_on_F
                   = cuccaro_input_F 2 false 0 acc := by
     funext p
     by_cases hp : p = q
-    · subst hp; rw [FormalRV.Framework.update_eq]; exact h_q_val.symm
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hp]
+    · subst hp; rw [FormalRV.Core.update_eq]; exact h_q_val.symm
+    · rw [FormalRV.Core.update_neq _ _ _ _ hp]
   have h_commute :=
     style_controlledModAddConst_gate_commute_update_outside_fun bits N
       c flagIdx q false
@@ -86,7 +86,7 @@ theorem mod_add_above_layout_noop_on_F
       h_q_out h_q_ne_one hq_ne_flag
   rw [h_F_self_q] at h_commute
   have h_at_q := congr_fun h_commute q
-  rw [FormalRV.Framework.update_eq] at h_at_q
+  rw [FormalRV.Core.update_eq] at h_at_q
   exact h_at_q
 
 /-- **Mod-add full state no-op on Case3Input** (control = false branch).
@@ -128,8 +128,8 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
                 = cuccaro_input_F 2 false 0 acc := by
     funext p
     by_cases hp : p = flagIdx
-    · subst hp; rw [FormalRV.Framework.update_eq]; exact h_F_flag.symm
-    · rw [FormalRV.Framework.update_neq _ _ _ _ hp]
+    · subst hp; rw [FormalRV.Core.update_eq]; exact h_F_flag.symm
+    · rw [FormalRV.Core.update_neq _ _ _ _ hp]
   unfold toyWindow2Case3Input
   rw [style_controlledModAddConst_gate_commute_update_outside_fun bits N
         c flagIdx b1Idx b1 _ h_b1_out h_b1_ne_one h_b1_ne_flag]
@@ -137,16 +137,16 @@ theorem mod_add_state_eq_when_control_false_on_Case3Input
         c flagIdx b0Idx b0 _ h_b0_out h_b0_ne_one h_b0_ne_flag]
   by_cases hq_b1 : q = b1Idx
   · rw [hq_b1]
-    rw [FormalRV.Framework.update_eq, FormalRV.Framework.update_eq]
+    rw [FormalRV.Core.update_eq, FormalRV.Core.update_eq]
   by_cases hq_b0 : q = b0Idx
   · rw [hq_b0]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_neq _ _ _ _ h_b0_ne_b1,
-        FormalRV.Framework.update_eq, FormalRV.Framework.update_eq]
-  rw [FormalRV.Framework.update_neq _ _ _ _ hq_b1,
-      FormalRV.Framework.update_neq _ _ _ _ hq_b0,
-      FormalRV.Framework.update_neq _ _ _ _ hq_b1,
-      FormalRV.Framework.update_neq _ _ _ _ hq_b0]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_neq _ _ _ _ h_b0_ne_b1,
+        FormalRV.Core.update_eq, FormalRV.Core.update_eq]
+  rw [FormalRV.Core.update_neq _ _ _ _ hq_b1,
+      FormalRV.Core.update_neq _ _ _ _ hq_b0,
+      FormalRV.Core.update_neq _ _ _ _ hq_b1,
+      FormalRV.Core.update_neq _ _ _ _ hq_b0]
   by_cases hq_flag : q = flagIdx
   · rw [hq_flag]
     conv_lhs => rw [← h_F_self]

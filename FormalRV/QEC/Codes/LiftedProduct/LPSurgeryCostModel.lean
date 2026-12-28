@@ -41,7 +41,7 @@ namespace FormalRV.QEC.Codes.LP.CostModel
 
 open FormalRV.QEC FormalRV.QEC.LogicalFinder FormalRV.QEC.Algebraic
 open FormalRV.QEC.Codes.LP
-open FormalRV.Framework FormalRV.Framework.LDPC
+open FormalRV.Framework FormalRV.QEC.LDPC
 open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 open FormalRV.QEC.Time
 open FormalRV.QEC.Parametric

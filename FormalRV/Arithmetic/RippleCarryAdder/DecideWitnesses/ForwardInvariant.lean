@@ -19,10 +19,10 @@ last-bit preservation lemma. `decide` examples check that invariant and
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- **Decide-witness on (n=2, a=1, b=0)**. No-carry case. -/
 example :

@@ -19,7 +19,7 @@ open HoareLoop3A2LoadedHandoff (loaded_frame loaded_carry after_release_input)
 open HoareLoop3A2ArithmeticLabels (afterRead)
 open FormalRV.QParam.Ex1W (bandOverW bandOverW_off)
 open HoareModAddBackLabels (InputFacts)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open AnfFold (anfFoldN)
 
 section Labels
@@ -102,7 +102,7 @@ theorem core_input (readBase backBase rOff ad b : Nat)
     (hp : f (backBase + rOff) = false) :
     InputFacts off bits backBase rOff
       ((anfFoldN tanf k (bits + 1) tOff ad (2 ^ k) + b) % 2 ^ (bits + 1))
-      (LookupPP.relAct k ab pp
+      (SharedGadgets.LookupPP.relAct k ab pp
         (bandOverW (addAct off (bits - 1) (loaded k (bits + 1) off ab pp tOff tanf f))
           (fun i ↦ off + 3 * i) (bits + 1) 0)) := by
   rw [clear_eq_after_read k bits off ab pp tOff tanf f hk hw hd ha hc readBase hr hread]

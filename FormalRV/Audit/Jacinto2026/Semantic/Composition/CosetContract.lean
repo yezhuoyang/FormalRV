@@ -17,12 +17,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec.Meaning (restWires)
+open FormalRV.QParamSpec.Meaning (restWires)
 open FormalRV.QParamSpec.Hoare (ComAvoids)
-open GEWordContract (Cells gapWires mem_gapRest)
+open FormalRV.Audit.Shared.WordContract (Cells gapWires mem_gapRest)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
 open FormalRV.Audit.Shared.SemiCoset (cosetCom CosetLay coset_word cosetCom_avoids)
 

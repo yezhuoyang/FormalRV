@@ -29,7 +29,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env ldpcSourceGadgets from "FormalRV/Audit/AliceBob/AliceBobLdpc.prog"
 prog_def ldpcSourceProgram from "FormalRV/Audit/AliceBob/AliceBobLdpc.prog"

@@ -15,8 +15,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-! ## Windowed loaded-state encoding
 
@@ -82,7 +82,7 @@ theorem windowed2LoadedInput_succ_read_b1
     windowed2LoadedInput bits anc x b0Idx b1Idx (n + 1) (b1Idx n)
       = x.testBit (2 * n + 1) := by
   rw [windowed2LoadedInput_succ]
-  exact FormalRV.Framework.update_eq _ _ _
+  exact FormalRV.Core.update_eq _ _ _
 
 /-- Latest-window readback for `b0Idx n`: returns `x.testBit (2 * n)`. -/
 theorem windowed2LoadedInput_succ_read_b0
@@ -91,8 +91,8 @@ theorem windowed2LoadedInput_succ_read_b0
     windowed2LoadedInput bits anc x b0Idx b1Idx (n + 1) (b0Idx n)
       = x.testBit (2 * n) := by
   rw [windowed2LoadedInput_succ]
-  rw [FormalRV.Framework.update_neq _ _ _ _ h_ne]
-  exact FormalRV.Framework.update_eq _ _ _
+  rw [FormalRV.Core.update_neq _ _ _ _ h_ne]
+  exact FormalRV.Core.update_eq _ _ _
 
 /-- **General `b0` readback.** For any window `k < numWin`, the
 loaded state at `b0Idx k` returns `x.testBit (2 * k)`. -/
@@ -109,12 +109,12 @@ theorem windowed2LoadedInput_read_b0
     rw [windowed2LoadedInput_succ]
     by_cases hkn : k = n
     · subst hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_b1 k k)]
-      exact FormalRV.Framework.update_eq _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_b1 k k)]
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_b1 k n)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_distinct k n hkn)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_b1 k n)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_distinct k n hkn)]
       exact ih hk_lt_n
 
 /-- **General `b1` readback.** For any window `k < numWin`, the
@@ -132,11 +132,11 @@ theorem windowed2LoadedInput_read_b1
     rw [windowed2LoadedInput_succ]
     by_cases hkn : k = n
     · subst hkn
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b1_distinct k n hkn)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (Ne.symm (h_b0_b1 n k))]
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b1_distinct k n hkn)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (Ne.symm (h_b0_b1 n k))]
       exact ih hk_lt_n
 
 /-- **Data-position preservation.** At any position `p` distinct from
@@ -157,8 +157,8 @@ theorem windowed2LoadedInput_at_disjoint
     rw [windowed2LoadedInput_succ]
     have h_p_ne_b0n : p ≠ b0Idx n := h_p_ne_b0 n (Nat.lt_succ_self n)
     have h_p_ne_b1n : p ≠ b1Idx n := h_p_ne_b1 n (Nat.lt_succ_self n)
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b1n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b0n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b1n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b0n]
     exact ih (fun k hk => h_p_ne_b0 k (Nat.lt_succ_of_lt hk))
              (fun k hk => h_p_ne_b1 k (Nat.lt_succ_of_lt hk))
 
@@ -258,12 +258,12 @@ theorem windowedSwapLoadAdapter_preserves_disjoint
     have h_p_ne_b1n : p ≠ b1Idx n := h_p_ne_b1 n (Nat.lt_succ_self n)
     -- Outer qubit_swap.
     rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_swap1_n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b1n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_src1n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b1n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_src1n]
     -- Inner qubit_swap.
     rw [FormalRV.Arithmetic.qubit_swap_correct _ _ _ h_swap0_n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_b0n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_p_ne_src0n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_b0n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_p_ne_src0n]
     -- Apply IH on the prefix.
     exact ih f
       (fun k hk => h_swap0_ne k (Nat.lt_succ_of_lt hk))

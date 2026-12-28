@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareMzCells
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoareReadoutContracts HoareAdderReadoutChain
 open ResourceProof (gDefs)
 open MzOutcomes (mzChain)

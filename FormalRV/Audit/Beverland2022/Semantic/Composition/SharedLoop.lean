@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisAsc
 open FormalRV.Audit.Shared.Semiclassical (qpeRead qpeAngle qpeW rotCells stageCell windowCells
   qpeLoop_succ)

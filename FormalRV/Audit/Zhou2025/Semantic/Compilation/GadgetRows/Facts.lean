@@ -17,13 +17,13 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Zhou2025.Compilation
-open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA)
+open FormalRV.Audit.SharedGadgets.Compilation (countS countA)
 
 /-- **The artifact's gadget rows.** -/
 abbrev zhRows : List GRow := gadgetRows xZH_formals xZH_source xZH_plan xZH_artifact

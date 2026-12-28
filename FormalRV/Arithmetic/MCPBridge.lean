@@ -20,8 +20,8 @@ canonical Shor dimensions and the qubit count `modMultInPlaceShor_qubit_count`.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.SQIRPort
 
 /-- **Gate IR ⟹ `MultiplyCircuitProperty` promotion.**
@@ -47,18 +47,18 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat
     (h_input_encoded :
       ∀ x : Nat, x < N →
         f_to_vec (n + anc) (encode x)
-          = FormalRV.Framework.basis_vector (2^(n+anc)) (x * 2^anc))
+          = FormalRV.Core.basis_vector (2^(n+anc)) (x * 2^anc))
     (h_output_encoded :
       ∀ x : Nat, x < N →
         f_to_vec (n + anc) (Gate.applyNat g (encode x))
-          = FormalRV.Framework.basis_vector (2^(n+anc))
+          = FormalRV.Core.basis_vector (2^(n+anc))
               ((a * x % N) * 2^anc)) :
     FormalRV.SQIRPort.MultiplyCircuitProperty a N n anc
       (Gate.toUCom (n + anc) g) := by
   intro x hxN
-  show FormalRV.Framework.uc_eval (Gate.toUCom (n + anc) g)
-        * FormalRV.Framework.basis_vector (2^(n+anc)) (x * 2^anc)
-      = FormalRV.Framework.basis_vector (2^(n+anc)) ((a * x % N) * 2^anc)
+  show FormalRV.Core.uc_eval (Gate.toUCom (n + anc) g)
+        * FormalRV.Core.basis_vector (2^(n+anc)) (x * 2^anc)
+      = FormalRV.Core.basis_vector (2^(n+anc)) ((a * x % N) * 2^anc)
   exact toUCom_acts_on_basis_of_applyNat_index h_wt _ _ (encode x)
     (h_input_encoded x hxN) (h_output_encoded x hxN)
 
@@ -77,7 +77,7 @@ theorem toUCom_satisfies_MultiplyCircuitProperty_of_applyNat_ext
     (h_encode :
       ∀ y : Nat, y < N →
         f_to_vec (n + anc) (encode y)
-          = FormalRV.Framework.basis_vector (2^(n+anc)) (y * 2^anc))
+          = FormalRV.Core.basis_vector (2^(n+anc)) (y * 2^anc))
     (h_apply :
       ∀ x : Nat, x < N →
         Gate.applyNat g (encode x) = encode ((a * x) % N)) :
@@ -115,7 +115,7 @@ multiplier on `n` data qubits + `anc` ancilla qubits.  Defined as
 the basis state `|x⟩|0_anc⟩` at index `x · 2^anc` via the
 big-endian `funbool_to_nat` convention. -/
 def encodeDataZeroAnc (n anc : Nat) (x : Nat) : Nat → Bool :=
-  FormalRV.Framework.nat_to_funbool (n + anc) (x * 2^anc)
+  FormalRV.Core.nat_to_funbool (n + anc) (x * 2^anc)
 
 /-- The canonical encoding produces the basis state at index `y · 2^anc`.
 Direct specialisation of `basis_vector_eq_f_to_vec_nat` for the
@@ -123,13 +123,13 @@ Direct specialisation of `basis_vector_eq_f_to_vec_nat` for the
 2^(n+anc)` follows from `y < 2^n` via `Nat.mul_lt_mul_of_pos_right`. -/
 theorem f_to_vec_encodeDataZeroAnc {n anc y : Nat} (hy : y < 2^n) :
     f_to_vec (n + anc) (encodeDataZeroAnc n anc y)
-      = FormalRV.Framework.basis_vector (2^(n+anc)) (y * 2^anc) := by
+      = FormalRV.Core.basis_vector (2^(n+anc)) (y * 2^anc) := by
   unfold encodeDataZeroAnc
   have h_bound : y * 2^anc < 2^(n + anc) := by
     rw [pow_add]
     exact Nat.mul_lt_mul_of_pos_right hy (Nat.two_pow_pos anc)
   exact
-    (FormalRV.Framework.basis_vector_eq_f_to_vec_nat
+    (FormalRV.Core.basis_vector_eq_f_to_vec_nat
       (n + anc) (y * 2^anc) h_bound).symm
 
 /-! ## Concrete bit-slice / accessor lemmas
@@ -159,8 +159,8 @@ theorem encodeDataZeroAnc_data
     {n anc x i : Nat}
     (_hx : x < 2^n) (hi : i < n) :
     encodeDataZeroAnc n anc x i
-      = FormalRV.Framework.nat_to_funbool n x i := by
-  unfold encodeDataZeroAnc FormalRV.Framework.nat_to_funbool
+      = FormalRV.Core.nat_to_funbool n x i := by
+  unfold encodeDataZeroAnc FormalRV.Core.nat_to_funbool
   have h_eq : x * 2^anc / 2^(n + anc - 1 - i) = x / 2^(n - 1 - i) := by
     have h_pow : n + anc - 1 - i = (n - 1 - i) + anc := by omega
     rw [h_pow, pow_add, Nat.mul_div_mul_right _ _ (Nat.two_pow_pos anc)]
@@ -174,7 +174,7 @@ theorem encodeDataZeroAnc_anc
     {n anc x j : Nat}
     (_hx : x < 2^n) (hj : j < anc) :
     encodeDataZeroAnc n anc x (n + j) = false := by
-  unfold encodeDataZeroAnc FormalRV.Framework.nat_to_funbool
+  unfold encodeDataZeroAnc FormalRV.Core.nat_to_funbool
   have h_idx : n + anc - 1 - (n + j) = anc - 1 - j := by omega
   rw [h_idx]
   have h_split : 2^anc = 2^(anc - 1 - j) * 2^(j + 1) := by
@@ -207,8 +207,8 @@ theorem encodeDataZeroAnc_ext
     x = y := by
   have h_eq :
       ∀ i, i < n →
-        FormalRV.Framework.nat_to_funbool n x i
-          = FormalRV.Framework.nat_to_funbool n y i := by
+        FormalRV.Core.nat_to_funbool n x i
+          = FormalRV.Core.nat_to_funbool n y i := by
     intro i hi
     have hL := encodeDataZeroAnc_data (n := n) (anc := anc) (x := x)
                   (i := i) hx hi
@@ -217,16 +217,16 @@ theorem encodeDataZeroAnc_ext
     rw [← hL, ← hR]
     exact hdata i hi
   have h_funbool :=
-    FormalRV.Framework.funbool_to_nat_congr n
-      (FormalRV.Framework.nat_to_funbool n x)
-      (FormalRV.Framework.nat_to_funbool n y) h_eq
-  rw [FormalRV.Framework.funbool_to_nat_nat_to_funbool n x hx,
-      FormalRV.Framework.funbool_to_nat_nat_to_funbool n y hy] at h_funbool
+    FormalRV.Core.funbool_to_nat_congr n
+      (FormalRV.Core.nat_to_funbool n x)
+      (FormalRV.Core.nat_to_funbool n y) h_eq
+  rw [FormalRV.Core.funbool_to_nat_nat_to_funbool n x hx,
+      FormalRV.Core.funbool_to_nat_nat_to_funbool n y hy] at h_funbool
   exact h_funbool
 
 /-! ## Out-of-range behavior and function reconstruction
 
-Beyond the data and ancilla bands `[0, n + anc)`, `Framework.nat_to_funbool`
+Beyond the data and ancilla bands `[0, n + anc)`, `Core.nat_to_funbool`
 exhibits a quirk: for indices `i ≥ dim`, `dim - 1 - i = 0` (Nat
 truncation), so `nat_to_funbool dim j i = decide ((j / 2^0) % 2 = 1)
 = decide (j % 2 = 1)`.  Therefore `encodeDataZeroAnc n anc x i` at
@@ -247,7 +247,7 @@ theorem encodeDataZeroAnc_oob
     {n anc x i : Nat}
     (hanc_pos : 0 < anc) (hi : n + anc ≤ i) :
     encodeDataZeroAnc n anc x i = false := by
-  unfold encodeDataZeroAnc FormalRV.Framework.nat_to_funbool
+  unfold encodeDataZeroAnc FormalRV.Core.nat_to_funbool
   have h_pow_zero : (n + anc) - 1 - i = 0 := by omega
   rw [h_pow_zero]
   simp only [pow_zero, Nat.div_one]
@@ -284,7 +284,7 @@ theorem eq_encodeDataZeroAnc_of_data_anc_oob
     (hy : y < 2^n)
     (hdata :
       ∀ i, i < n →
-        f i = FormalRV.Framework.nat_to_funbool n y i)
+        f i = FormalRV.Core.nat_to_funbool n y i)
     (hanc :
       ∀ j, j < anc →
         f (n + j) = false)
@@ -329,7 +329,7 @@ theorem Gate.applyNat_eq_encodeDataZeroAnc_of_data_anc
     (hdata :
       ∀ i, i < n →
         Gate.applyNat g input i
-          = FormalRV.Framework.nat_to_funbool n y i)
+          = FormalRV.Core.nat_to_funbool n y i)
     (hanc :
       ∀ j, j < anc →
         Gate.applyNat g input (n + j) = false)
@@ -480,7 +480,7 @@ theorem reverse_register_swap_encodeDataZeroAnc_to_mult_state_init
             h_disjoint (le_refl _)]
       simp only [Nat.zero_add]
       rw [encodeDataZeroAnc_data hx h_j_at_B_lt]
-      unfold FormalRV.Framework.nat_to_funbool
+      unfold FormalRV.Core.nat_to_funbool
       rw [mult_state_init_at_mult_pos bits multBits x (q - adder_n_qubits (bits + 1)) h_j_pos_lt]
       rw [Nat.testBit_eq_decide_div_mod_eq]
       have h_exp_eq : multBits - 1 - (multBits - 1 - (q - adder_n_qubits (bits + 1)))

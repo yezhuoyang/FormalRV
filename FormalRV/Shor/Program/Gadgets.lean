@@ -16,8 +16,8 @@ bodies bind only `k`, `b`, `w`, `s`, `r` and callers bind `j`, so no argument is
 
 namespace FormalRV.Shor.Program.Gadgets
 
-open FormalRV.Shor.Program.GateLang
-open GExpr Circ
+open FormalRV.QParam.GateLang
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-! ## Helpers to keep the definitions readable -/
 

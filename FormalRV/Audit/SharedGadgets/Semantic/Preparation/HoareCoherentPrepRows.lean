@@ -15,18 +15,18 @@ read no program: `amplitudeOver`. CainXu2026 and GidneyEkera2021 use them.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
+namespace FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows
 
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisCosetPrep (cosetCom)
 open FormalRV.QParamSpec.BasisCosetReadout (write_bands_commute)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqr_writeBits_eq_bandOverW)
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqr_writeBits_eq_bandOverW)
 
 open Matrix
 
@@ -36,4 +36,4 @@ open Matrix
 def amplitudeOver (v : String) : SExpr :=
   (SExpr.amp "α" (.var "z")).mul ((SExpr.lit 1).div (((SExpr.lit 2).pow (.var v)).sqrt))
 
-end FormalRV.Audit.GidneyEkera2021.HoareCoherentPrepRows
+end FormalRV.Audit.SharedGadgets.HoareCoherentPrepRows

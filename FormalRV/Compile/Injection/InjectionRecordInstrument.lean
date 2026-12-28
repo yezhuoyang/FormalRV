@@ -12,7 +12,7 @@ records, and `length` counts the branches (40 with the repair, 10 without).
 
 namespace FormalRV.Compile.InjectionRecordInstrument
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open FormalRV.QParamSpecPPM.Junk Instrument
 
 variable {n : Nat}

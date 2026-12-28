@@ -24,13 +24,13 @@ Level `d + 1` runs `CCX(ctrl, a, t)`, the upper half (table base `base + 2^d`, r
 the cell (record `cb + 2^(d+1) - 2`), where `a = addrBase + d` and `t = ancBase + d`. Both halves
 enter only through the lookup's own row at depth `d`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.Lookup.SegCohGeneric (blockComg)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 section UQChain
@@ -259,4 +259,4 @@ theorem uq_lt (G : UQGeom dim W pb ps sl ss (d + 1) ab anc ctl cb) {z : Nat} (hz
 
 end UQChain
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

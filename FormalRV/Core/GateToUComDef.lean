@@ -16,8 +16,8 @@ which imports this module.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- Translate a BQ-Algo `Gate` into a `BaseUCom dim`. Identity, X, CNOT,
     and Toffoli have direct analogs; `Gate.seq` becomes `UCom.seq`.

@@ -23,15 +23,15 @@ preserve the PPM semantics, and non-linear diagrams (a diagram here is a list, w
 graph).
 -/
 
-namespace FormalRV.Framework.ZX
+namespace FormalRV.PPM.ZX
 
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
-open FormalRV.Framework.SurgeryReadout
-open FormalRV.Framework.SurgeryReduction
-open FormalRV.Framework.StabProgram
-open FormalRV.Framework.PPMOp
-open FormalRV.Framework.PauliSem
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
+open FormalRV.QEC.SurgeryReadout
+open FormalRV.QEC.SurgeryReduction
+open FormalRV.PPM.StabProgram
+open FormalRV.PPM.PPMOp
+open FormalRV.PPM.PauliSem
 
 /-! ## (1) The measurement fragment of ZX -/
 
@@ -124,4 +124,4 @@ example (s : StabilizerState) :
       = runProgram [StabOp.meas (xRow [true, false]), StabOp.meas (xRow [false, true])] [] s := by
   rfl
 
-end FormalRV.Framework.ZX
+end FormalRV.PPM.ZX

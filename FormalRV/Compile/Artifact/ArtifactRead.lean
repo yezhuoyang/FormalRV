@@ -19,8 +19,8 @@ open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
 open FormalRV.QParamQEC (parseIdxChars)
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr GPred)
-open FormalRV.Shor.Program.GateLang (MapExpr idxVar)
+open FormalRV.QParam.GateLang (GExpr GPred)
+open FormalRV.QParam.GateLang (MapExpr idxVar)
 open FormalRV.PPM.Prog (PKind)
 
 def trim (s : List Char) : List Char :=
@@ -1153,7 +1153,7 @@ def target (text : String) : Option File :=
 /-- The reader's source/index conversion preserves every arithmetic and array value, including
 natural subtraction and division by zero. Parameters remain arbitrary. -/
 theorem toSource_correct (e : IdxExpr) (vars : List (String × Nat))
-    (arrays : FormalRV.Symbolic.ArrEnv) (source : GExpr) (accepted : toSource e = some source) :
+    (arrays : Core.Symbolic.ArrEnv) (source : GExpr) (accepted : toSource e = some source) :
     source.eval vars arrays = e.eval
       (fun name ↦ ((vars.find? (fun pair ↦ pair.1 == name)).map Prod.snd).getD 0) arrays := by
   induction e generalizing source with

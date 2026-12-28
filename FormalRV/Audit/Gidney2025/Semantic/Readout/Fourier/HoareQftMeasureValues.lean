@@ -14,9 +14,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureValues
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gQftReq gBit_app_value)
 open HoareQftMeasureState
@@ -94,7 +94,7 @@ theorem qftReadPhase_lookup :
 
 theorem wordRev_lookup :
     ∃ d : Defn, gDefs.find? (fun p => p.1 == "wordRev") = some ("wordRev", d)
-      ∧ d.params = ["n", "x"] ∧ d.body = FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody :=
+      ∧ d.params = ["n", "x"] ∧ d.body = FormalRV.Audit.SharedGadgets.SemanticProof.geRevBody :=
   ⟨_, rfl, rfl, rfl⟩
 
 /-! ## §1 The guard is the geometry -/
@@ -113,7 +113,7 @@ theorem RowCtx.bind {v : String → Nat} {c : Ctx} (h : RowCtx v c)
   exact h.values x hx
 
 theorem row_context (F : Nat) (v : String → Nat)
-    (env : FormalRV.Shor.Program.GateLang.VarEnv)
+    (env : FormalRV.QParam.GateLang.VarEnv)
     (hv : ∀ n ∈ names,
       (blockCtx gQftReq gDefs F (v "dim") env).lookupVar n = (v n : ℂ)) :
     RowCtx v (blockCtx gQftReq gDefs F (v "dim") env) := by
@@ -497,9 +497,9 @@ theorem revN_testBit (Q : Inst) (j : Nat) (hj : j < Q.w) :
 
 theorem rev_body_value (Q : Inst) (F : Nat) (c : Ctx) (hn : c.lookupVar "n" = (Q.w : ℂ))
     (hx : c.lookupVar "x" = (Q.r : ℂ)) (hw1 : 1 ≤ Q.w) :
-    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody =
+    SExpr.evalF gDefs (F + 1) c FormalRV.Audit.SharedGadgets.SemanticProof.geRevBody =
     ((revN Q : ℕ) : ℂ) := by
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.geRevBody revN
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.geRevBody revN
   rw [← foldl_range_add_eq_sum]
   refine valN_sum gDefs (F + 1) c "i" _ _ Q.w
     (fun i ↦ HoareQftMeasureState.bitN Q.r i * 2 ^ (Q.w - 1 - i)) (valN_var _ _ _ _ _ hn) ?_

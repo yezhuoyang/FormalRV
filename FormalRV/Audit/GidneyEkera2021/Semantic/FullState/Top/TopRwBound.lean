@@ -19,16 +19,17 @@ The retained state after the rows is the parsed inverse QFT applied to the actua
 Ekerå's lattice step with probability at least `1 − ehTail − 2^{−ehB}`; every premise comes from
 the decoded top `requires`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators Classical
 open Matrix
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec.Meaning (bandReadsProb)
+open FormalRV.Core
+open FormalRV.QParamSpec.Meaning (bandReadsProb)
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021
+open FormalRV.Audit.SharedGadgets
 open FormalRV.Shor.EkeraHastad.Recover (Recoverable ehTail)
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
 
 theorem rwP_mul_ge {bits G : Nat} (hG : 0 < G) : bits ≤ (bits + G - 1) / G * G := by
   have h1 := Nat.div_add_mod (bits + G - 1) G
@@ -48,7 +49,7 @@ theorem rwV5_eq (dim : Nat) (T : Nat → Nat)
 
 /-- the decoded top `requires` bounds the recoverable-outcome probability of the rows'
 state -/
-theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T tb) :
+theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : Runway.RwTopReq v T tb) :
     let P := (v "bits" + v "gSep" - 1) / v "gSep"
     let act := rwV5 (v "dim") T P (v "gSep") (v "pieceLen") (v "cm") (v "N") (v "wExp") (v "wMul")
       (v "numWinMul") (v "tSize") (v "pBase") (v "wBase") (v "expWire") (v "numMults") (v "ctrl")
@@ -98,7 +99,8 @@ theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T
   have htab : ∀ k < v "numMults", ∀ pass < 2, ∀ j < v "numWinMul",
       ∀ a < 2 ^ (v "wExp" + v "wMul"),
         T (((2 * k + pass) * v "numWinMul" + j) * v "tSize" + a) =
-          tableRwN P (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep") (v "pieceLen")
+          Runway.tableRwN P (v "N") (v "g") (v "gInv") (v "wExp") (v "wMul") (v "gSep")
+            (v "pieceLen")
             (v "ehL" + v "ehM") ((v "ehL" + v "ehM") + v "ehL") k pass j a := by
     intro k hk pass hpass j hj a ha
     rw [← hnA]
@@ -130,6 +132,6 @@ theorem rw_top_bound (v : String → Nat) (T tb : Nat → Nat) (R : RwTopReq v T
     rw [show v "ehL" + v "ehM" + v "ehL" = v "ehL" + v "ehM" + v "ehL" from rfl]
     exact h
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.rw_top_bound
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rw_top_bound

@@ -37,7 +37,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env g25SourceGadgets from "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 prog_def g25SourceProgram from "FormalRV/Audit/Gidney2025/Gidney2025.prog"

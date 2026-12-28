@@ -20,8 +20,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.ScopedExactSpecTransport
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
-open FormalRV.QParamPPM FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
+open FormalRV.QParamPPM FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpecPPM.ContextualAllocation FormalRV.QParamSpecPPM.Junk
 open FormalRV.QParamSpecPPM.ApproximateSpec (errorValue)
 open FormalRV.QParamSpecPPM.ScopedProgramComposition

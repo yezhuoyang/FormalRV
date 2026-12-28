@@ -28,9 +28,9 @@ here (§6).
 namespace FormalRV.QEC.Semantics.General
 
 open Matrix
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.PauliRotation
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 open FormalRV.QEC.Semantics.LPSuite

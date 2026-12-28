@@ -32,8 +32,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AliceBob.Semantic.Validation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParam.GateLang FormalRV.QParam
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gDefs)
@@ -59,7 +59,7 @@ theorem uS_P : uS "P" = 22658 := rfl
 theorem pctx_values : ∀ s, pctx.lookupVar s = (uS s : ℂ) := by
   intro s
   show (((pctx.vars).find? (fun p => p.1 == s)).map (·.2)).getD 0 = _
-  rw [show pctx.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv params from pointCtx_vars,
+  rw [show pctx.vars = FormalRV.QParamSpec.Binding.natEnv params from pointCtx_vars,
     find_natEnv]
   rfl
 

@@ -20,14 +20,14 @@ set_option autoImplicit false
 Both are prep, add, unprep. Each callee is used through its parsed call theorem and its row's
 action; the composite is `const_add_word`, register arithmetic on the spec words. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
 
 abbrev aciBinds (dim bits cst acc add : Nat) : List (String × Nat) :=
   [("dim", dim), ("bits", bits), ("cst", cst), ("accBase", acc), ("addBase", add)]
@@ -44,4 +44,4 @@ structure CacGeom (dim bits ctrl acc add : Nat) : Prop where
   hacc : ctrl < acc ∨ acc + bits ≤ ctrl
   hadd : ctrl < add ∨ add + bits + 1 ≤ ctrl
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

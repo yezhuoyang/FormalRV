@@ -8,7 +8,7 @@ namespace FormalRV.CompilerExportTests.CorpusParametricSurgery
 open FormalRV.Compile FormalRV.QParamQEC.Syntax
 open TranslationValidation
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 
 def sourceBody : FormalRV.QParamPPM.QParamPPMAST :=
   match CorpusLoopMerge.source.progBody with

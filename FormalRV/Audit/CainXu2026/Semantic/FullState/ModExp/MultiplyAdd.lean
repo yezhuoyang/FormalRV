@@ -21,29 +21,34 @@ GE2021's `gMultiplyAddRwLoaded` with the runway adder's ancilla band clear on ev
 row is GE2021's `ma_chainV` at the precomposition `v = clear anzBase`, each window entering
 through `lwx_rowAction`. -/
 
-namespace CxMA
+namespace FormalRV.Audit.CainXu2026.MultiplyAdd
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open GEWordContract
-open GEFullStatePilot (MAGeom MALay LWGeom ma_lay ma_lwGeom ma_P lwS laM maPreN maQN maClrN maStN
-  maInp maOut maPreEc maQEc maHI maBindsC maPreEc_valueD maHI_valueCD maNZ_valueD maW_value
-  ma_chainV ma_adm ma_step ma_fI ma_fO maO_value maO_reads offBinds
-  UNLTable readsAt_add tbar_decode tbar_encode bandFrame_setRegN BandFrame BandFrame.comp)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (MAGeom MALay LWGeom ma_lay ma_lwGeom ma_P lwS laM
+  maPreN maQN maClrN maStN maInp maOut maPreEc maQEc maHI maBindsC maW_value ma_chainV ma_adm
+  ma_step ma_fI ma_fO maO_value maO_reads offBinds UNLTable readsAt_add bandFrame_setRegN BandFrame)
+open FormalRV.Audit.GidneyEkera2021.FullState (maPreEc_valueD maHI_valueCD maNZ_valueD tbar_decode
+  tbar_encode)
+open FormalRV.Audit.SharedGadgets.FullState.BandFrame (comp)
 open FormalRV.Audit.CainXu2026.CxFullLeaves
   (new_regWidth_lookup new_pieceCount_lookup new_ceilDiv_lookup)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
-open CxLA (anzE anzBinds anzE_value DecFit)
-open CxLW (lwxBinds LwFacts lwxDefs lwx_agree lwx_closed cx_lwBuild)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (passSumN)
-open GEFullStatePilot (maClrEc_valueD maTg_valueC maSr_valueC new_getReg_lookup
-  new_setReg_lookup maSrE maTgE maClrEc maNZE maNRE lwWE)
+open FormalRV.Audit.CainXu2026.LookupAdd (anzE anzBinds anzE_value DecFit)
+open FormalRV.Audit.CainXu2026.LookupAddLoaded (lwxBinds LwFacts lwxDefs lwx_agree lwx_closed
+  cx_lwBuild)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (passSumN)
+open FormalRV.Audit.GidneyEkera2021.FullState (maClrEc_valueD maTg_valueC maSr_valueC
+  new_getReg_lookup new_setReg_lookup)
+open FormalRV.Audit.SharedGadgets.FullState (maSrE maTgE maClrEc maNZE maNRE lwWE)
 open Matrix
 
 /-! ### The spec -/
@@ -169,7 +174,7 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hca := hck.bind "a" (by simp) (a : ℂ)
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4)
         ((c.withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
-        (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
+        (.idx "T" (FormalRV.Audit.SharedGadgets.FullState.maOE.add (.var "a"))) =
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
@@ -184,8 +189,8 @@ theorem max_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
       (readsAt_add (hck.get "wExp" wE) (hck.get "wMul" wM) (by decide) (by decide) (by decide)
         (by decide)) (maO_reads (m := m) (pass := pass) (nW := nW) (tSize := tSize) c
         (hc.mono (by simp)) k) harrT harr
-      ((CxLA.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
-        GEFullStatePilot.tbarLaw, GEFullStatePilot.maOE,
+      ((LookupAdd.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
+        FormalRV.Audit.SharedGadgets.FullState.tbarLaw, FormalRV.Audit.SharedGadgets.FullState.maOE,
         FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mpr
         (h26 k (by rw [valN_toN (hnv _)]; exact hk)))
 
@@ -278,7 +283,7 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     have hca := hck.bind "a" (by simp) (a : ℂ)
     have hidx : SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 4)
         ((c.withVar "k" (k : ℂ)).withVar "a" (a : ℂ))
-        (.idx "T" (GEFullStatePilot.maOE.add (.var "a"))) =
+        (.idx "T" (FormalRV.Audit.SharedGadgets.FullState.maOE.add (.var "a"))) =
           ((T (((2 * m + pass) * nW + k) * tSize + a) : Nat) : ℂ) := by
       rw [evalF_idx_any, valN_toN (evalF_add_nat _ _ _ _ _ _ _
         (maO_value (m := m) (pass := pass) (nW := nW) (tSize := tSize) _
@@ -292,7 +297,7 @@ theorem max_req (F : Nat) (c : Ctx) {T tb : Nat → Nat}
   · intro k hk
     rw [valN_toN (hnv _)] at hk
     have hck := hc.bind "k" (by simp) (k : ℂ)
-    exact (CxLA.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
+    exact (LookupAdd.cx_pfHolds (F + 4) _ _ (by simp [SProp'.appsOf, SExpr.appsOf,
       FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).mp
       (tbar_encode F (c.withVar "k" (k : ℂ)) (hck.get "W" W)
       (readsAt_add (hck.get "wExp" wE) (hck.get "wMul" wM) (by decide) (by decide) (by decide)
@@ -317,7 +322,7 @@ theorem max_anz {dim W bits g L pb wb az eb ew nW wE wM ctrl cb m pass tSize anz
         (pb + ((m + pass) % 2) * (wb - pb)) az (nW * lwS wE wM) ctrl cb (nW * laM (wE + wM) W)
         (eb + ew * wE) m pass nW tSize wE wM k
         (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0) := by
-  have hR := GEFullStatePilot.ma_R G
+  have hR := FormalRV.Audit.SharedGadgets.FullState.ma_R G
   have hpw := G.hpw
   have hze := G.hze
   have hec := G.hec
@@ -341,7 +346,7 @@ theorem cxStr_eq (wE wM W : Nat) : cxStrN wE wM W = laM (wE + wM) W := by
   have h1 := Nat.lt_two_pow_self (n := (wE + wM) / 2)
   have h2 := Nat.lt_two_pow_self (n := wE + wM - (wE + wM) / 2)
   have h3 := Nat.one_le_two_pow (n := wE + wM)
-  unfold cxStrN laM GEFullStatePilot.pprM
+  unfold cxStrN laM FormalRV.Audit.SharedGadgets.FullState.pprM
   omega
 
 theorem max_lower (dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tSize ctrl cb G : Nat)
@@ -385,20 +390,20 @@ through `lwx_agree`, the words over the machine word through their table-general
 word also reads CainXu's one-piece `gePassSum`, evaluated below. -/
 
 theorem toCx {f : Nat} {c : Ctx} {e : SExpr} {v : ℂ} (he : CallsWithin lwxDefs e)
-    (h : SExpr.evalF GEFullStatePilot.newDefs f c e = v) :
+    (h : SExpr.evalF FormalRV.Audit.GidneyEkera2021.FullState.newDefs f c e = v) :
     SExpr.evalF FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs f c e = v :=
   (evalF_defEnv_congr _ _ lwxDefs lwx_agree lwx_closed f e he c) ▸ h
 
 theorem cx_setReg_lookup :
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "setReg") =
-    GEFullStatePilot.newDefs.find? (fun p => p.1 == "setReg") :=
-  (lwx_agree "setReg" (by simp [lwxDefs, CxLA.laxDefs,
+    FormalRV.Audit.GidneyEkera2021.FullState.newDefs.find? (fun p => p.1 == "setReg") :=
+  (lwx_agree "setReg" (by simp [lwxDefs, FormalRV.Audit.CainXu2026.LookupAdd.laxDefs,
     FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).symm
 
 theorem cx_getReg_lookup :
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs.find? (fun p => p.1 == "getReg") =
-    GEFullStatePilot.newDefs.find? (fun p => p.1 == "getReg") :=
-  (lwx_agree "getReg" (by simp [lwxDefs, CxLA.laxDefs,
+    FormalRV.Audit.GidneyEkera2021.FullState.newDefs.find? (fun p => p.1 == "getReg") :=
+  (lwx_agree "getReg" (by simp [lwxDefs, FormalRV.Audit.CainXu2026.LookupAdd.laxDefs,
     FormalRV.Audit.CainXu2026.CxFixup.pfDefs])).symm
 
 /-! ### CainXu's one-piece pass sum -/
@@ -588,7 +593,7 @@ theorem max_parsedCall
         (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
         (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W)) := fun s ↦ by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  have hcall := fun s ↦ CxLW.lwx_parsedCall F G dim wE wM W bits g L lg
+  have hcall := fun s ↦ LookupAddLoaded.lwx_parsedCall F G dim wE wM W bits g L lg
     (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb ew s ctrl
     (((2 * m + pass) * nW + s) * tSize) (cb + s * laM (wE + wM) W) T tb _ (bk s) aenv hT htb
     harrT harr (("k", s) :: eenv) venv
@@ -624,7 +629,7 @@ theorem max_parsedCall
             (pb + ((m + pass) % 2) * (wb - pb)) az (lwS wE wM) ctrl cb (laM (wE + wM) W) eb ew m
             pass nW tSize wE wM k (setRegN z anz ((bits + g - 1) / g * (2 * L + 1)) 0)) := by
         intro k hk
-        have h := CxLW.lwx_rowAction F dim wE wM W bits g L lg
+        have h := FormalRV.Audit.CainXu2026.LookupAddLoaded.lwx_rowAction F dim wE wM W bits g L lg
           (pb + ((m + pass) % 2) * (wb - pb)) (pb + ((m + pass + 1) % 2) * (wb - pb)) anz az eb
           ew k ctrl (((2 * m + pass) * nW + k) * tSize) (cb + k * laM (wE + wM) W) T tb _ (bk k)
           harrT harr (ma_lwGeom G0 m hk) (hTW k hk) (hTab k hk)
@@ -711,4 +716,4 @@ theorem max_rowAction (F dim wE wM W bits g L lg pb wb anz az eb ew m pass nW tS
 #verify_clean max_parsedCall
 #verify_clean max_rowAction
 
-end CxMA
+end FormalRV.Audit.CainXu2026.MultiplyAdd

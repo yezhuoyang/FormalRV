@@ -20,9 +20,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.CarryClean
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic (carry_idx)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.Examples.MeasAdder.Spec
 
 /-! ## §1 The two measured cells, at the carry band -/

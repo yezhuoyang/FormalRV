@@ -16,7 +16,7 @@ laws.
 namespace FormalRV.Compile.ReportedSourceConstruction
 
 open FormalRV.QParamPPM Instrument SourceExecution
-open FormalRV.Shor.Program.GateLang (GExpr GPred MapExpr)
+open FormalRV.QParam.GateLang (GExpr GPred MapExpr)
 open FormalRV.QEC.Parametric (IdxExpr)
 open RecursiveResourceCheck (Report)
 open FramedOperandNormalization (index)

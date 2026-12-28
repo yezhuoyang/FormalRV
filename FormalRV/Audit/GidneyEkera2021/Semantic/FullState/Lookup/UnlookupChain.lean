@@ -19,13 +19,14 @@ set_option autoImplicit false
 
 /-! ### `ge2021Unlookup`: the five rows in sequence -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (posOf tripOff ppUpto)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (posOf tripOff ppUpto)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -174,4 +175,4 @@ theorem unl_chain (G : UNLGeom dim W pb ps sl ss w kL kH ab pl ph cb) {tb : Nat 
 
 end UnlChain
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

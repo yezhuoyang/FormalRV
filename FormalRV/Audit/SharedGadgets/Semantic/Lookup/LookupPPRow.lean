@@ -18,19 +18,19 @@ open FormalRV.QParamSpec.BasisAncillaFreshness
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.LookupPP
+namespace FormalRV.Audit.SharedGadgets.LookupPP
 
-open FormalRV.Framework
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
+open FormalRV.QParamSpec (BasisFn)
 open FormalRV.QParamSpec.BasisRail (pureOf toBaseCom_unrollAsc)
 open FormalRV.Examples.Lookup.SegCohLowering
   (arrAt toBaseCom_seq_some toBaseCom_CX toBaseCom_CCX toBaseCom_X)
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Examples.MeasAdder.Spec (Frames)
-open FormalRV.Framework (update update_comm)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppInnerCom ppOuterCom ppFold ppPrefixAct)
+open FormalRV.Core (update update_comm)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppInnerCom ppOuterCom ppFold ppPrefixAct)
 
 /-! ## Compute-stage record footprint.
 
@@ -63,15 +63,15 @@ theorem Frames_foldl (Bw : Nat) (act : Nat → BasisFn → BasisFn) (m : Nat)
   intro g s b hs
   show (List.range m).foldl (fun h i => act i h) (update g s b)
       = update ((List.range m).foldl (fun h i => act i h) g) s b
-  rw [← FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl act m (update g s b),
-    ← FormalRV.Audit.Gidney2025.TableLoop.actFold_eq_foldl act m g]
-  exact FormalRV.Audit.Gidney2025.PPRelease.Frames_actFold m h g s b hs
+  rw [← FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl act m (update g s b),
+    ← FormalRV.Audit.SharedGadgets.TableLoop.actFold_eq_foldl act m g]
+  exact FormalRV.Audit.SharedGadgets.PPRelease.Frames_actFold m h g s b hs
 
 /-! ### §4a.  `powerProduct`'s act. -/
 
 theorem Frames_ppInnerAct (Bw addrBase ppBase i s : Nat)
     (h1 : ppBase + (1 + s) + 2 ^ i < Bw) (h3 : addrBase + i < Bw) :
-    Frames Bw (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppInnerAct addrBase ppBase i s) := by
+    Frames Bw (FormalRV.Audit.SharedGadgets.SemanticProof.ppInnerAct addrBase ppBase i s) := by
   have h2 : ppBase + (1 + s) < Bw := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) h1
   refine Frames_write Bw _ _ h1 (fun g t b ht => ?_)
   rw [update_read_ne _ _ _ _ (show ppBase + (1 + s) + 2 ^ i ≠ t by omega),
@@ -80,18 +80,18 @@ theorem Frames_ppInnerAct (Bw addrBase ppBase i s : Nat)
 
 theorem Frames_ppOuterAct (Bw addrBase ppBase k t : Nat) (hik : 1 + t < k)
     (hsep : addrBase + k ≤ ppBase) (hBw : ppBase + 2 ^ k ≤ Bw) :
-    Frames Bw (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppOuterAct addrBase ppBase t) := by
+    Frames Bw (FormalRV.Audit.SharedGadgets.SemanticProof.ppOuterAct addrBase ppBase t) := by
   have hpow : (2 : Nat) ^ (1 + t) + 2 ^ (1 + t) ≤ 2 ^ k := by
     have : (2:Nat) ^ (1 + t) * 2 ≤ 2 ^ k := by
       rw [← pow_succ]; exact Nat.pow_le_pow_right (by omega) (by omega)
     omega
   have hone : (1 : Nat) ≤ 2 ^ (1 + t) := Nat.one_le_two_pow
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppOuterAct
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppOuterAct
   refine Frames_comp (Bw := Bw)
     (F := fun g => update g (ppBase + 2 ^ (1 + t))
       (xor (g (ppBase + 2 ^ (1 + t))) (g (addrBase + (1 + t)))))
     (G := fun h => (List.range (2 ^ (1 + t) - 1)).foldl
-      (fun g s => FormalRV.Audit.GidneyEkera2021.SemanticProof.ppInnerAct addrBase ppBase
+      (fun g s => FormalRV.Audit.SharedGadgets.SemanticProof.ppInnerAct addrBase ppBase
         (1 + t) s g) h) ?_ ?_
   · refine Frames_write Bw _ _ (by omega) (fun g u b hu => ?_)
     rw [update_read_ne _ _ _ _ (show ppBase + 2 ^ (1 + t) ≠ u by omega),
@@ -102,16 +102,16 @@ theorem Frames_ppOuterAct (Bw addrBase ppBase k t : Nat) (hik : 1 + t < k)
 theorem Frames_ppFold (Bw addrBase ppBase k m : Nat) (hm : m ≤ k - 1) (hk : 0 < k)
     (hsep : addrBase + k ≤ ppBase) (hBw : ppBase + 2 ^ k ≤ Bw) :
     Frames Bw (fun g =>
-      FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold addrBase ppBase m g) := by
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold
+      FormalRV.Audit.SharedGadgets.SemanticProof.ppFold addrBase ppBase m g) := by
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppFold
   exact Frames_foldl Bw _ m
     (fun t ht => Frames_ppOuterAct Bw addrBase ppBase k t (by omega) hsep hBw)
 
 theorem Frames_ppPrefixAct (Bw addrBase ppBase k : Nat) (hk : 0 < k)
     (hsep : addrBase + k ≤ ppBase) (hBw : ppBase + 2 ^ k ≤ Bw) :
-    Frames Bw (FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct addrBase ppBase) := by
+    Frames Bw (FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct addrBase ppBase) := by
   have h1 : (2 : Nat) ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) (by omega)
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct
   refine Frames_comp (Bw := Bw) (F := fun g => update g ppBase (!g ppBase))
     (G := fun h => update h (ppBase + 1) (xor (h (ppBase + 1)) (h addrBase))) ?_ ?_
   · refine Frames_write Bw _ _ (by omega) (fun g u b hu => ?_)
@@ -128,18 +128,18 @@ noncomputable def ppAct (a addrBase ppBase : Nat) : BasisFn → BasisFn :=
 
 /-- `powerProductRelease`'s basis act. -/
 noncomputable def relAct (a addrBase ppBase : Nat) : BasisFn → BasisFn :=
-  fun f => FormalRV.Audit.Gidney2025.PPRelease.relUndoAll a addrBase ppBase
-    (FormalRV.Audit.Gidney2025.PPRelease.actFold
-      (FormalRV.Audit.Gidney2025.PPRelease.relInnerAct ppBase a) a f)
+  fun f => FormalRV.Audit.SharedGadgets.PPRelease.relUndoAll a addrBase ppBase
+    (FormalRV.Audit.Shared.PPRelease.actFold
+      (FormalRV.Audit.SharedGadgets.PPRelease.relInnerAct ppBase a) a f)
 
 /-- the two unitary prefixes together frame the record register. -/
 theorem Frames_ppAct (a addrBase ppBase : Nat) (ha : 0 < a) (hsep : addrBase + a ≤ ppBase) :
     Frames (ppBase + 2 ^ a) (ppAct a addrBase ppBase) := by
   unfold ppAct
   exact Frames_comp (Bw := ppBase + 2 ^ a)
-    (F := FormalRV.Audit.GidneyEkera2021.SemanticProof.ppPrefixAct addrBase ppBase)
-    (G := fun g => FormalRV.Audit.GidneyEkera2021.SemanticProof.ppFold addrBase ppBase (a - 1) g)
+    (F := FormalRV.Audit.SharedGadgets.SemanticProof.ppPrefixAct addrBase ppBase)
+    (G := fun g => FormalRV.Audit.SharedGadgets.SemanticProof.ppFold addrBase ppBase (a - 1) g)
     (Frames_ppPrefixAct (ppBase + 2 ^ a) addrBase ppBase a ha hsep (le_refl _))
     (Frames_ppFold (ppBase + 2 ^ a) addrBase ppBase a (a - 1) (le_refl _) ha hsep (le_refl _))
 
-end FormalRV.Audit.Gidney2025.LookupPP
+end FormalRV.Audit.SharedGadgets.LookupPP

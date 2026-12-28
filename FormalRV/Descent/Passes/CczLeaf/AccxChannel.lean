@@ -20,10 +20,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom frameCom_channel pauliCom)
@@ -150,11 +150,11 @@ local notation "MA" => cfg.measAnc.eval env ae
 
 theorem accxC6_base (st : ACursor) (m : Nat → GExpr) (n : Nat) (hn : st.base.eval env ae = n) :
     (accxC cfg st m 6).base.eval env ae = n + 15 := by
-  simp [accxC, afterMeas, afterAuto, FormalRV.Symbolic.NExpr.eval, hn, Nat.add_assoc]
+  simp [accxC, afterMeas, afterAuto, FormalRV.Core.Symbolic.NExpr.eval, hn, Nat.add_assoc]
 
 theorem accxPairAfter_base (s : ACursor) (m : Nat → GExpr) (r n : Nat)
     (hn : s.base.eval env ae = n) : (accxPairAfter cfg m s r).base.eval env ae = n + 4 := by
-  simp [accxPairAfter, accxX1, accxZ, accxZ1, afterMeas, FormalRV.Symbolic.NExpr.eval, hn,
+  simp [accxPairAfter, accxX1, accxZ, accxZ1, afterMeas, FormalRV.Core.Symbolic.NExpr.eval, hn,
     Nat.add_assoc]
 
 theorem accxAfter_base (st : ACursor) (m : Nat → GExpr) (n : Nat)
@@ -176,7 +176,7 @@ theorem accxPairCom_eq (m : Nat → GExpr) (s : ACursor) (r : Nat) (cw puw pvw k
         (frameCom ae dim env cfg.ancBase cfg.dataOff [u])
         (frameCom ae dim env cfg.ancBase cfg.dataOff [v]) := by
   simp [accxPairCom, accxZBlock, accxXBlock, pairCom, zBlock, xBlock, accxZ1, accxZ, accxX1,
-    afterMeas, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval, hn, ← hp, ← hq, Nat.add_assoc]
+    afterMeas, groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval, hn, ← hp, ← hq, Nat.add_assoc]
 
 /-- **The allocated `|AutoCCZ>` preparation is the capsule's reset, then its gates.** -/
 theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
@@ -191,7 +191,7 @@ theorem autoPrepComA_channel (st : ACursor) (site : GExpr) (n S : Nat)
           (mB + (n + 3)) (mB + (n + 4)) (mB + (n + 5)) (mB + (n + 6)) (mB + (n + 7))
           (mB + (n + 8))) ρ) := by
   simp only [autoPrepComA, autoPrepCom, autoResetCom, resetCom, prepCom, pairGates,
-    FormalRV.Framework.BaseCom.c_eval_useq]
+    FormalRV.Core.BaseCom.c_eval_useq]
   simp [hn, hs, ← hx, ← hy, ← hz, ← hp1, ← hq1, ← hp2, ← hq2, ← hp3, ← hq3]
 
 /-- **The allocated S-ACCX template has the channel of `autoComX` at its wires**, the frames
@@ -222,7 +222,7 @@ theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GE
   have k : ∀ i j, (site i).eval env ae = S + i → aB + (S + i) = j → aB + (site i).eval env ae = j :=
     fun i j h1 h2 ↦ by rw [h1]; exact h2
   simp only [accxAllocCom, accxHeadCom, accxTailCom, autoComX, autoBodyX, pairsCom, measComX,
-    FormalRV.Framework.BaseCom.c_eval_useq]
+    FormalRV.Core.BaseCom.c_eval_useq]
   rw [accxPairCom_eq cfg ae dim env m (accxC cfg st m 6) 6 _ _ _ (site 3) (site 4) _ _ _ p1 q1 c6
       (k 3 _ (hs 3) hp1) (k 4 _ (hs 4) hq1),
     accxPairCom_eq cfg ae dim env m (accxP1 cfg st m) 10 _ _ _ (site 5) (site 6) _ _ _ p2 q2 c19
@@ -231,7 +231,7 @@ theorem accxAllocCom_channel (st : ACursor) (m site : Nat → GExpr) (a b c : GE
       (k 7 _ (hs 7) hp3) (k 8 _ (hs 8) hq3),
     autoPrepComA_channel cfg ae dim env st (site 0) n S hn ((hs 0).trans (Nat.add_zero S))
       x y z p1 q1 p2 q2 p3 q3 hx hy hz hp1 hq1 hp2 hq2 hp3 hq3]
-  simp [accxRec, accxC, afterMeas, afterAuto, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval,
+  simp [accxRec, accxC, afterMeas, afterAuto, groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval,
     zFrame, xFrame, hn, hs, ← hqa, ← hqb, ← hqc, ← hx, ← hy, ← hz, Nat.add_assoc]
 
 /-- **The allocated S-ACCX template is `CCX` on its operands, then junk**, on every input
@@ -264,7 +264,7 @@ theorem accx_lowering (st : ACursor) (m site : Nat → GExpr) (a b c : GExpr) (n
       ComFresh w (zFrame cfg ae dim env g) := fun w g hw ↦ by
     refine fresh_frameCom cfg ae dim env _ _ (fun f hf ↦ ?_)
     simp only [List.mem_singleton] at hf; subst hf
-    simpa only [wireOf, FormalRV.Symbolic.NExpr.eval] using hw
+    simpa only [wireOf, FormalRV.Core.Symbolic.NExpr.eval] using hw
   have hlt := accx_data_lt aB S mB hx hy hz hp1 hq1 hp2 hq2 hp3 hq3 hda hdb hdc hA
   rw [accxAllocCom_channel cfg ae dim env st m site a b c n S hn hs qa qb qc x y z p1 q1 p2 q2
     p3 q3 hqa hqb hqc hx hy hz hp1 hq1 hp2 hq2 hp3 hq3]

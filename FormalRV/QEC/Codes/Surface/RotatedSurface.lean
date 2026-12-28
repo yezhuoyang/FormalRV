@@ -19,7 +19,7 @@ the check counts by kernel `decide` after rewriting with `hx_length_eq_faces` an
 namespace FormalRV.QEC.Codes.Surface
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## §1. The face → support construction. -/
 
@@ -90,7 +90,7 @@ theorem colourChecks_rows_len (d : Nat) (xColour : Bool) :
 /-- **The rotated patch is well-shaped at every distance** (parametric). -/
 theorem rotatedSurface_well_shaped (d : Nat) :
     (rotatedSurface d).well_shaped = true := by
-  unfold CSSCode.well_shaped FormalRV.Framework.LDPC.matrix_has_n_cols
+  unfold CSSCode.well_shaped FormalRV.QEC.LDPC.matrix_has_n_cols
   rw [Bool.and_eq_true]
   constructor <;> rw [List.all_eq_true] <;> intro row hrow <;>
     rw [decide_eq_true_eq]

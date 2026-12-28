@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1AdderContract
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gGadgets gL1Req)
@@ -125,7 +125,7 @@ theorem adder_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
   rw [parsed_adder, elab_embed]
   have hoff : (GExpr.var "dlogBase").eval (callEnv v j) aenv = v "dlogBase" := by
     simp [callEnv, parentEnv, nexpr_eval]
-  rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+  rw [hoff, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
   exact call_lower _ _ _ _ G _ _ _ (argument_values v j aenv)
 
 /-- The actual placed call consumes its declared arithmetic and cleanup row. -/

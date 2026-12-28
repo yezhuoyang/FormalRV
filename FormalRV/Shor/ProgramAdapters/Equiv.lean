@@ -28,12 +28,9 @@ small sizes.
 namespace FormalRV.Shor.ProgramAdapters.Equiv
 
 
--- These modules are adapters in `ProgramAdapters`, outside the frozen layer
--- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
--- explicitly.
 open FormalRV.Shor.Program
-open FormalRV.Shor.Program.GateLang FormalRV.Shor.Program.Gadgets
-open FormalRV.Framework FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Shor.Program.Gadgets
+open FormalRV.Core FormalRV.Arithmetic
 
 /-- The AST program `c` (under `env`) acts on basis states exactly like the repo gate `g`. -/
 def Represents (env : List (String × Nat)) (c : Circ) (g : Gate) : Prop :=

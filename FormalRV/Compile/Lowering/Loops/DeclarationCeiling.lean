@@ -12,6 +12,7 @@ expression at every iteration; no last-trip monotonicity assumption is used.
 
 namespace FormalRV.Compile.DeclarationCeiling
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 open IndexScope
 
@@ -21,7 +22,7 @@ def rename (binder temporary : String) (expression : IdxExpr) : IdxExpr :=
 
 theorem rename_eval (binder temporary : String) (expression : IdxExpr)
     (fresh : absent temporary expression = true) (env : String → Nat)
-    (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat) :
+    (arrays : FormalRV.Core.Symbolic.ArrEnv) (i : Nat) :
     (rename binder temporary expression).eval (Symbolic.Env.update env temporary i) arrays =
       expression.eval (Symbolic.Env.update env binder i) arrays := by
   unfold rename
@@ -46,7 +47,7 @@ def generate (binder temporary : String) (lo hi expression : IdxExpr) : Option I
 /-- A successfully generated declaration bounds the body at every reached lexical iteration. -/
 theorem sound (binder temporary : String) (lo hi expression upper : IdxExpr)
     (accepted : generate binder temporary lo hi expression = some upper)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (higher : i < hi.eval env arrays) :
     expression.eval (Symbolic.Env.update env binder i) arrays ≤ upper.eval env arrays := by
   unfold generate at accepted
@@ -66,7 +67,7 @@ theorem sound (binder temporary : String) (lo hi expression upper : IdxExpr)
 
 /-- A local body declaration composes into its enclosing declaration without reopening the body. -/
 theorem covers_local (accepted : generate binder temporary lo hi expression = some upper)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i index : Nat)
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i index : Nat)
     (lower : lo.eval env arrays ≤ i) (higher : i < hi.eval env arrays)
     (localBound : index < expression.eval (Symbolic.Env.update env binder i) arrays) :
     index < upper.eval env arrays :=

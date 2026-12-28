@@ -13,14 +13,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareProductFamilyRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily (family writer)
 open HoareProductFamilyChannels (compute_prepared records)
 open HoareProductFamilyFootprint (family_mem_bounded release_input_mem release_avoids_unnamed)
-open GidneyEkera2021.HoarePowerProductCoh (command)
+open FormalRV.Audit.SharedGadgets.HoarePowerProductCoh (command)
 
 theorem compute_preparedAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) (hk : 0 < v "k")
@@ -149,7 +150,7 @@ theorem spectator_release_blockAt (b : SpecBlock) (F : Nat) (c : Ctx) (v : Strin
     have hd := List.mem_range.mp (List.mem_filter.mp hq).1
     have hr : HoareProductReleaseFamily.keepBase v ≤ q ∧ q < v "cb" := by rw [hi] at hn; omega
     have hp := Nat.two_pow_pos (v "k")
-    apply GidneyEkera2021.HoarePowerProductSupport.release_avoids
+    apply SharedGadgets.HoarePowerProductSupport.release_avoids
     · intro j hj; omega
     · intro j hj; omega
     · intro j hj; omega

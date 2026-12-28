@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareQftMeasureState
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Examples.MeasAdder.Spec (cxA)
 open HoareAddNoCarryLabels (addAct final_read final_target_sum final_carry final_rest)
 open HoareQftMeasureLowering (kickTrips adderRec Outside)

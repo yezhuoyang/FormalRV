@@ -15,6 +15,7 @@ to exercise genericity. Its checks include `billion_trip_loop_is_cheap` for para
 
 namespace FormalRV.System.SysProg
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric
 open FormalRV.QEC.Kernel
 

@@ -18,11 +18,12 @@ the word map leaves the earlier windows' records alone:
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Zhou2025.Driver
+namespace FormalRV.Audit.SharedGadgets.Driver
 
-open GEWordContract (setRegN getRegN testBit_setRegN Cells clrN testBit_clrN)
-open GERunway (rmPN rmWN rmQN mrClrN mrPreN)
-open GEFullStatePilot (cells_zeroBand cells_append)
+open FormalRV.Audit.Shared.WordContract (setRegN getRegN testBit_setRegN Cells clrN testBit_clrN)
+open FormalRV.Audit.Shared.Runway (rmPN rmWN)
+open FormalRV.Audit.SharedGadgets.Runway (rmQN mrClrN mrPreN)
+open FormalRV.Audit.SharedGadgets.FullState (cells_zeroBand cells_append)
 open FormalRV.QParamSpec.Hoare (zeroBandCells)
 
 section Frame
@@ -104,7 +105,7 @@ theorem mulOut_clrN (B : List Nat) (z : Nat)
       clrN B (mulOut T P G L pb wb ob az nZ ctrl xw m nW tSize wE wM cb nR z) := by
   have hPL : P * (L + 1) = P * L + P := by ring
   have hr : ∀ E M, (∀ w ∈ B, w < E ∨ E + M ≤ w) → getRegN (clrN B z) E M = getRegN z E M :=
-    fun E M h ↦ GEWordContract.getRegN_clrN_off B z E M h
+    fun E M h ↦ FormalRV.Audit.Shared.WordContract.getRegN_clrN_off B z E M h
   have hpb : ∀ w ∈ B, w < pb ∨ pb + P * L ≤ w := by
     intro w hw; have := (hB w hw).1; unfold MulWrites at this; omega
   have hwb : ∀ w ∈ B, w < wb ∨ wb + P * L ≤ w := by
@@ -128,4 +129,4 @@ end Frame
 #verify_clean mulOut_off
 #verify_clean mulOut_clrN
 
-end FormalRV.Audit.Zhou2025.Driver
+end FormalRV.Audit.SharedGadgets.Driver

@@ -20,8 +20,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareWrappedRows
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open ResourceProof (gDefs gGadgets)
 open HoareConstAddCoherent (constRow maskedRow PlacedRow context context_values commandAt)

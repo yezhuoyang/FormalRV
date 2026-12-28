@@ -17,10 +17,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom meas_pauli_allocated)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom)
@@ -75,7 +75,7 @@ theorem inst_and (genv : PPMGadgetEnv) (ae : ArrEnv) (env : VarEnv) (f : Nat)
         (litE env ae a) (litE env ae b) (litE env ae t)) := by
   simp [andTelAt, cnotQuartersAt, quarterAt, mAt, QParamPPMAST.seqAll, inst, litE, litF, litC,
     andList, andMeasList, andXI, andKI, andOn, cnotList, litFrom,
-    NamedQuarterAllocation.instructions, FormalRV.Symbolic.NExpr.eval, Nat.add_assoc]
+    NamedQuarterAllocation.instructions, FormalRV.Core.Symbolic.NExpr.eval, Nat.add_assoc]
 
 /-- **The scoper on the ground S-AND template**: its twelve sites become the next twelve fresh
 ones; nothing else changes. -/
@@ -266,11 +266,11 @@ theorem and_raw_allocated (hm : Function.Injective m) :
     intro k hk
     interval_cases k <;>
       simp [andRec, andCk, afterMeas, afterCcz, GenericRotationAllocation.afterPrep,
-        FormalRV.Symbolic.NExpr.eval, hn, Nat.add_assoc]
+        FormalRV.Core.Symbolic.NExpr.eval, hn, Nat.add_assoc]
   simp only [andCom, andTailCom, resetCom, prepCom, cczPrepCom, measAll, andMeasL, measRunCom,
     andMeasList, andFramesL, framesCom_append_eval, c_eval_useq, c_eval_skip]
   simp [framesCom, guardCom, andXI, andKI, andXG, andKG, eR, andCk, afterMeas, afterCcz,
-    GenericRotationAllocation.afterPrep, groundAxis, wireOf, FormalRV.Symbolic.NExpr.eval,
+    GenericRotationAllocation.afterPrep, groundAxis, wireOf, FormalRV.Core.Symbolic.NExpr.eval,
     zFrame, xFrame, hn, hs, ← h0, ← h1, ← h2, ← h3, ← h4, ← h5, ← h6, ← h7, ← h8,
     Nat.add_assoc]
 

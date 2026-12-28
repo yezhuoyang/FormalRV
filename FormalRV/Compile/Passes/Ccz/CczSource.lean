@@ -34,7 +34,7 @@ open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.AddressedPauliMatrix (Density)
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.PPM.Prog (PKind)
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open FormalRV.QParamQEC.Syntax (LFactor)
 open FormalRV.Compile.PreparationExecution (ket arity)
 open FormalRV.Compile.Passes.Layout (prodL prodEval)
@@ -111,11 +111,11 @@ noncomputable def tOut (P : Density lw) (y : Fin lw) (W : Fin (arity .tState) �
     (ra rb : Nat × CReg) (s : State (Density lw)) (x z : Bool) : State (Density lw) :=
   { (s.write ra.2 ra.1 x).write rb.2 rb.1 z with
     quantum := frameIf P z
-      (projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-        (projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x *
+      (projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z *
+        (projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x *
           prepW lw W (fun p ↦ ket .tState (bits.symm p)) s.quantum *
-          projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x) *
-        projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z) }
+          projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x) *
+        projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z) }
 
 /-- **A `|T⟩` head, run.** -/
 theorem runK_thead (ctx : VContext) (ops : List Operand) (words : List Word) (a : GExpr)
@@ -139,11 +139,11 @@ theorem runK_thead (ctx : VContext) (ops : List Operand) (words : List Word) (a 
     unfold FormalRV.Compile.CanonicalPreparation.carrier
     rw [dite_eq_left (show dc + ctx.eval a + arity .tState ≤ lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
-      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
+      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [product_append]
     exact congrArg _ (product_port (lw := lw) .z ⟨dc + ctx.eval a, hy'⟩)
   have hP2 : product lw [(.x, dc + ctx.eval a)] =
-      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.X).toMatrix := by
+      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.X).toMatrix := by
     exact product_port (lw := lw) .x ⟨dc + ctx.eval a, hy'⟩
   have hab' : ¬ (ra.reg = rb.reg ∧ ctx.eval ra.idx = ctx.eval rb.idx) :=
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
@@ -176,11 +176,11 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
     unfold FormalRV.Compile.CanonicalPreparation.carrier
     rw [dite_eq_left (show dc + ctx.eval a + arity .yState ≤ lw from hy)]
   have hP1 : product lw (words ++ [(.z, dc + ctx.eval a)]) =
-      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.Z).toMatrix := by
+      product lw words * wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [product_append]
     exact congrArg _ (product_port (lw := lw) .z ⟨dc + ctx.eval a, hy'⟩)
   have hP2 : product lw [(.x, dc + ctx.eval a)] =
-      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.BQCode.Pauli.X).toMatrix := by
+      wireOp lw ⟨dc + ctx.eval a, hy'⟩ (FormalRV.PPM.Pauli.X).toMatrix := by
     exact product_port (lw := lw) .x ⟨dc + ctx.eval a, hy'⟩
   have hab' : ¬ (ra.reg = rb.reg ∧ ctx.eval ra.idx = ctx.eval rb.idx) :=
     fun h ↦ hab ⟨h.1.symm, h.2.symm⟩
@@ -198,17 +198,17 @@ theorem runK_inject (ctx : VContext) (ops : List Operand) (words : List Word) (a
 theorem tOut_quantum {P : Density lw} {y : Fin lw} (hPh : Pᴴ = P) (hPy : OffWire lw y P)
     (W : Fin (arity .tState) → Fin lw) (ra rb : Nat × CReg) (s : State (Density lw)) (x z : Bool) :
     (tOut P y W ra rb s x z).quantum =
-      ((if z then P else 1) * (projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-          projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x)) *
+      ((if z then P else 1) * (projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z *
+          projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x)) *
         prepW lw W (fun p ↦ ket .tState (bits.symm p)) s.quantum *
-        ((if z then P else 1) * (projHalf (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix) z *
-          projHalf (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) x))ᴴ := by
-  have hZ : (wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix := wireOp_pauliZ_herm y
-  have hX : (wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix)ᴴ =
-      wireOp lw y (FormalRV.BQCode.Pauli.X).toMatrix := wireOp_pauliX_herm y
-  have hPZ : (P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      P * wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix := by
+        ((if z then P else 1) * (projHalf (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix) z *
+          projHalf (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) x))ᴴ := by
+  have hZ : (wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix := wireOp_pauliZ_herm y
+  have hX : (wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix)ᴴ =
+      wireOp lw y (FormalRV.PPM.Pauli.X).toMatrix := wireOp_pauliX_herm y
+  have hPZ : (P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      P * wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [Matrix.conjTranspose_mul, hZ, hPh, hPy]
   cases z <;>
     simp [tOut, frameIf, Matrix.conjTranspose_mul, projHalf_conjTranspose hPZ,
@@ -796,18 +796,18 @@ theorem unitV_good (ctx : VContext) (words : List Word) (u : TUnit) (n : Option 
       exact ⟨Nat.le_add_right _ _, Fin.ext rfl⟩
 
 theorem zz_inv {x y : Fin lw} (hxy : x ≠ y) :
-    wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
-    wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix *
-      (wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix) = 1 := by
+    wireOp lw x (FormalRV.PPM.Pauli.Z).toMatrix *
+    wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix *
+      (wireOp lw x (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix) = 1 := by
   rw [Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (wireOp lw y _), WireView.wireOp_comm hxy.symm,
     Matrix.mul_assoc, wireOp_pauliZ_sq, Matrix.mul_one, wireOp_pauliZ_sq]
 
 theorem zz_herm {x y : Fin lw} (hxy : x ≠ y) :
-    (wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix)ᴴ =
-      wireOp lw x (FormalRV.BQCode.Pauli.Z).toMatrix *
-        wireOp lw y (FormalRV.BQCode.Pauli.Z).toMatrix := by
+    (wireOp lw x (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix)ᴴ =
+      wireOp lw x (FormalRV.PPM.Pauli.Z).toMatrix *
+        wireOp lw y (FormalRV.PPM.Pauli.Z).toMatrix := by
   rw [Matrix.conjTranspose_mul, wireOp_pauliZ_herm, wireOp_pauliZ_herm,
     WireView.wireOp_comm hxy.symm]
 
@@ -832,8 +832,8 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
         tbitsL false] ∧
       Us.map (fun U ↦ U.tn.isSome) = [false, false, false, true, true, true, false] ∧
       (∀ U ∈ Us, U.Good dc) ∧
-      unitsQ Us = ccz3 (wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix)
-        (wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix) (kW κ yc) ∧
+      unitsQ Us = ccz3 (wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix)
+        (wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix) (kW κ yc) ∧
       (∀ rest s, runGItems dc lw k ctx
         (cczGItems a b c [u₁, u₂, u₃, u₄, u₅, u₆, u₇] [n₄, n₅, n₆] ++ rest) s =
           collect (runGItems dc lw k ctx rest)
@@ -870,19 +870,19 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
     (mN n₆ (by simp [hns]))
   set U₇ := unitV dc lw ctx [wa, wb, wc] u₇ none (mA u₇ (by simp [hus])) (mQ u₇ (by simp [hus]))
     hnone
-  have hPa : product lw [wa] = wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix :=
+  have hPa : product lw [wa] = wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix :=
     product_port .z ya
-  have hPb : product lw [wb] = wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix :=
+  have hPb : product lw [wb] = wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix :=
     product_port .z yb
   have hPc : product lw [wc] = kW κ yc := rfl
-  have hPab : product lw [wa, wb] = wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix := by rw [product_pair, hPa, hPb]
-  have hPac : product lw [wa, wc] = wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
+  have hPab : product lw [wa, wb] = wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix := by rw [product_pair, hPa, hPb]
+  have hPac : product lw [wa, wc] = wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
       kW κ yc := by rw [product_pair, hPa, hPc]
-  have hPbc : product lw [wb, wc] = wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix *
+  have hPbc : product lw [wb, wc] = wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix *
       kW κ yc := by rw [product_pair, hPb, hPc]
-  have hPabc : product lw [wa, wb, wc] = wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix * kW κ yc := by
+  have hPabc : product lw [wa, wb, wc] = wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix * kW κ yc := by
     rw [product_cons, hPa, hPbc, Matrix.mul_assoc]
   have htri := tri_kW hκ hab hac hbc
   have hdw : ∀ ws : List Word, (∀ v ∈ ws, v = wa ∨ v = wb ∨ v = wc) → DataWords dc lw ws := by
@@ -901,19 +901,19 @@ theorem ccz_source (ctx : VContext) {a b c : LFactor} {ya yb yc : Fin lw} {κ : 
       _ = (A * A) * (B * B) * (C * C) := by simp only [Matrix.mul_assoc]
       _ = 1 := by rw [hA, hB, hC, Matrix.one_mul, Matrix.one_mul]
   have habc_inv := key3 htri.sqA htri.sqB htri.sqC htri.ab htri.ac htri.bc
-  have habc_herm : (wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix * kW κ yc)ᴴ =
-      wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-      wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix * kW κ yc := by
+  have habc_herm : (wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix * kW κ yc)ᴴ =
+      wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+      wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix * kW κ yc := by
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, wireOp_pauliZ_herm, wireOp_pauliZ_herm,
       kW_herm hκ]
     calc _ = kW κ yc *
-          (wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-            wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix) := by rw [htri.ab]
-      _ = (kW κ yc * wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix) *
-            wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix := by rw [Matrix.mul_assoc]
-      _ = wireOp lw ya (FormalRV.BQCode.Pauli.Z).toMatrix *
-            (kW κ yc * wireOp lw yb (FormalRV.BQCode.Pauli.Z).toMatrix) := by
+          (wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+            wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix) := by rw [htri.ab]
+      _ = (kW κ yc * wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix) *
+            wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix := by rw [Matrix.mul_assoc]
+      _ = wireOp lw ya (FormalRV.PPM.Pauli.Z).toMatrix *
+            (kW κ yc * wireOp lw yb (FormalRV.PPM.Pauli.Z).toMatrix) := by
           rw [htri.ac, Matrix.mul_assoc]
       _ = _ := by rw [htri.bc, Matrix.mul_assoc]
   refine ⟨[U₁, U₂, U₃, U₄, U₅, U₆, U₇], rfl, rfl, ?_, ?_, ?_, ?_, ?_⟩

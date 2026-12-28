@@ -24,7 +24,7 @@ def second : QParamPPMAST := .cond ⟨.lit 0, .c⟩
   (.app (.prepMagic .tState (.lit 2)) (.measP [⟨.lit 0, .z, .q⟩] ⟨.lit 1, .c⟩))
 def ending : QParamPPMAST := .app (.cond ⟨.lit 0, .c⟩ (.frameP [⟨.lit 0, .x, .anc⟩]))
   (.app (.prepMagic .tState (.lit 3)) (.measP [⟨.lit 3, .z, .anc⟩] ⟨.lit 2, .c⟩))
-def predicate : FormalRV.Shor.Program.GateLang.GPred := .isZero (.var "n")
+def predicate : FormalRV.QParam.GateLang.GPred := .isZero (.var "n")
 
 theorem source_shape : source.progBody.getD .nop =
     .app preparation (.app measurement (.app (.ite predicate first second) ending)) := rfl

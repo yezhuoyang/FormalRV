@@ -25,15 +25,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisForget
 open FormalRV.QParam (elabAt)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open Matrix
 
 qparmspec_def gVentReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "ventCorrectAt"
@@ -252,8 +252,8 @@ theorem vcCount_succ (width mr y : Nat) :
 /-- **It is the repo's own `popCount` of `mr &&& y`** — the value
 `popCountBelow(width, ·)` produces (`Resource/Adders.gPopCountBelow_app_value`). -/
 theorem vcCount_eq_popCount (width mr y : Nat) :
-    vcCount width mr y = FormalRV.QParamSpec.QParamSpec.popCount (mr &&& y) width := by
-  rw [vcCount, FormalRV.QParamSpec.QParamSpec.popCount]
+    vcCount width mr y = FormalRV.QParamSpec.popCount (mr &&& y) width := by
+  rw [vcCount, FormalRV.QParamSpec.popCount]
   congr 1
   refine List.filter_congr (fun b _ => ?_)
   simp [Nat.testBit_and]
@@ -290,7 +290,7 @@ theorem ventCorrectAt_phase (dim mB st tB tS width mr y : Nat) (hst : 0 < st) (h
     (hdisj : ∀ i j, i < width → j < width → tB + tS * i ≠ mB + st * j) :
     vcU dim mB st tB tS (vcIn mB st tB tS width mr y) width
         * f_to_vec dim (vcIn mB st tB tS width mr y)
-      = ((-1 : ℂ) ^ (FormalRV.QParamSpec.QParamSpec.popCount (mr &&& y) width))
+      = ((-1 : ℂ) ^ (FormalRV.QParamSpec.popCount (mr &&& y) width))
           • f_to_vec dim (vcIn mB st tB tS width mr y) := by
   rw [vcU_vec dim mB st tB tS width ht _ width (le_refl width),
     vcSign_value mB st tB tS width mr y hst htS hdisj width (le_refl width),

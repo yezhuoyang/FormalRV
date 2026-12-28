@@ -14,8 +14,8 @@ Cain–Xu and GE program sweep, distinct from the `mzInto` reset sweep.
 set_option autoImplicit false
 namespace FormalRV.QParamSpec.Hoare
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.BasisReadout
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail

@@ -52,7 +52,7 @@ def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECProg → N
   | .seq a b => progChecks P d k env a + progChecks P d k env b
   | .forRange v lo hi body =>
       sumOver (lo.eval env) (hi.eval env - lo.eval env)
-        (fun i => progChecks P d k (Symbolic.Env.update env v i) body)
+        (fun i => progChecks P d k (Core.Symbolic.Env.update env v i) body)
   -- An unresolved call measures 0 checks; `QECProg.hasCall` is why that is not silent.
   | .call _ _ => 0
 

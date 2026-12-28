@@ -41,7 +41,7 @@ theorem source_succ (n : Nat) : expanded (n + 1) =
         (.leaf (CheckedExecution.sourceContext (env (n + 1)))
           (.measP [⟨.lit 1, .z, .anc⟩] ⟨.lit 0, .c⟩))) := by
   simp [expanded, source, SourceExecution.expand, SourceExecution.expandBody,
-    CheckedExecution.sourceContext, env, FormalRV.Shor.Program.GateLang.GPred.eval,
+    CheckedExecution.sourceContext, env, FormalRV.QParam.GateLang.GPred.eval,
     nexpr_eval]
 
 def replayCheck (environment : Environment) (sourceTree : SourceExecution.Action)

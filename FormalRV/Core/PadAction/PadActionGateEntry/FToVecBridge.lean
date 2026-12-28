@@ -10,7 +10,7 @@ per-gate lemmas (`f_to_vec_X_uc_eval`, `f_to_vec_T_uc_eval`, `f_to_vec_TDAG_uc_e
 `mul_add_state` and `mul_smul_state`, and `f_to_vec_SWAP`, the three-CNOT swap of two qubits.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker
 
@@ -292,4 +292,4 @@ theorem f_to_vec_SWAP (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠
       simp [update, hab, Ne.symm hab]
     · simp [update, hka, hkb]
 
-end FormalRV.Framework
+end FormalRV.Core

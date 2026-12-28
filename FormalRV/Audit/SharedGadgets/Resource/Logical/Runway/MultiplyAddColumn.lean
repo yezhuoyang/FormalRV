@@ -21,17 +21,17 @@ The `gMultiplyAddRwLoaded` folds the source's runways, runs the unchanged window
 (now over the loaded lookup-addition with a folded window) and unfolds. Its `toffoli` line adds
 `toffFoldPair`, its `clifford` line `cliffFoldPair`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.Shared.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_sum)
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN)
+open FormalRV.Audit.Shared.WordContract
 
 /-- the window loop's cost -/
 def laSumCost (we wm Wv b g p mv passv nwm tsz : Nat) (tT : Nat → Nat) : Cost :=
@@ -82,4 +82,4 @@ theorem maRwCost_fields (we wm Wv b g p mv passv nwm tsz : Nat) (tT tB : Nat →
         have := Finset.mem_range.mp hk; omega)) hnw)])
   rw [hs]; ring
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

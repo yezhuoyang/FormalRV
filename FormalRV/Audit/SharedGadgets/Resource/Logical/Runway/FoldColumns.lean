@@ -17,12 +17,12 @@ set_option autoImplicit false
 `geFoldRunways` repeats `geFoldOne` over the `P − 1` runways, `geUnfoldRunways` repeats
 `geUnfoldOne` in descending order; every trip costs the same, one runway's fold. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq popcN)
 
@@ -37,4 +37,4 @@ def unfoldAllCost (P G L : Nat) : Cost :=
   { t := (P - 1) * (14 * (L - G + 1)), toff := (P - 1) * (2 * (L - G + 1)),
     cliff := (P - 1) * (8 + 4 * (L - G) + 4 * (L - G + 1)) }
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

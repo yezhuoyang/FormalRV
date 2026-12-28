@@ -16,8 +16,8 @@ base in a wider register, for example a routed QPE stage's work register above t
 
 namespace FormalRV.Shor.EGateShift
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.Arithmetic
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute

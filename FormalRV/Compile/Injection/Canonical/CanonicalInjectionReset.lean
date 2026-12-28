@@ -12,7 +12,7 @@ term. No zero-state or separability premise is imposed on the service's input.
 
 namespace FormalRV.Compile.CanonicalInjectionReset
 
-open FormalRV.Framework FormalRV.QParamPPM
+open FormalRV.Core FormalRV.QParamPPM
 open CanonicalPaddedOperator PreparationExecution ObservedPreparationExecution
 open scoped BigOperators
 

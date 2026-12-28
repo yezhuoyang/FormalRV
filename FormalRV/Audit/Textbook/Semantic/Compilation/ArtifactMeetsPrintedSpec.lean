@@ -36,32 +36,31 @@ with the run without logical error are met at the unit's witness point
 (`ideal_run_at_witness`, `IdealRun.lean`); the located theorem itself is not instantiated.
 -/
 
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+open FormalRV.Audit.Textbook.ReqDecode (sh_outcomes_pin)
 
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctDepthL ctDepthT
   ground_endpoint_ct)
 open FormalRV.Descent.Passes.P2b
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (shPred_width)
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated ctrlElim_accepts
   gadgets_ok shift_free)
-open FormalRV.Audit.Vanilla.Compilation.Admission (elaborated_admitted four_le_exponent)
+open FormalRV.Audit.Textbook.Compilation.Admission (elaborated_admitted four_le_exponent)
 
 /-- **The artifact's compiled library and body**: printed forms of a library compiled from
 the control-eliminated gadgets and of the compilation of the control-eliminated program. -/
@@ -367,7 +366,7 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
         (SExpr.evalF vaRow_defs F c SpecText.programLterm).re ≤
       (eventProb vaRow_defs F c dim (N' ρ) shPred).re := by
   have h1 := success_probability h ρ hv ha hcl
-  rwa [FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1
+  rwa [FormalRV.Audit.Textbook.ChainOutcomes.shBound_re vaRow_defs F c N hN] at h1
 
 #verify_clean vanilla_compiled
 #verify_clean row_facts
@@ -376,4 +375,4 @@ theorem success_probability_value {dim D : Nat} {pool' : List Nat} {c : Ctx} {F 
 #verify_clean success_probability_value
 #verify_clean artifact_meets_printed_spec
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

@@ -39,8 +39,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamPPM.QuarterRotEncapsulation
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open FormalRV.QParamPPM.LadderConjugation
 open FormalRV.QParamSpecPPM.Junk

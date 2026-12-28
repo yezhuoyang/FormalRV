@@ -75,7 +75,7 @@ theorem expected_runs_at_paper {s : ℝ} (hs : 0 < s) (hs1 : s ≤ 1)
 least the source bound at the assumed point (`≥ 0.9958`) times the paper's floor `0.798`, whatever
 failed before it, is accepted after at most `1.259` runs on average. -/
 theorem expected_runs_at_assumed (fail : ℕ → ℝ) (h0 : ∀ i, 0 ≤ fail i)
-    (hfail : ∀ i, fail i ≤ 1 - GERunway.rwComplBound
+    (hfail : ∀ i, fail i ≤ 1 - FormalRV.Audit.GidneyEkera2021.Runway.rwComplBound
       (FormalRV.Shor.EkeraHastad.Recover.ehTail 1024 1024 (2 ^ 1031) (2 ^ 1017))
       (2 * 615 * (1 * 419 + 1 + 1)) 44 * (798 / 1000)) :
     ∑' k, ∏ i ∈ Finset.range k, fail i ≤ 1259 / 1000 := by

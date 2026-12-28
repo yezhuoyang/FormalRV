@@ -17,8 +17,8 @@ before any uncompute.
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Arithmetic helper: top carry of n-bit addition = `decide (a + b ≥ 2^bits)`. -/
 

@@ -16,7 +16,7 @@ namespace FormalRV.Compile.ValidationTraversal
 
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QParamPPM (QParamPPMAST PFactorS CSite MagicSpecies PPMGadget)
-open FormalRV.Shor.Program.GateLang (GExpr MapExpr)
+open FormalRV.QParam.GateLang (GExpr MapExpr)
 open FormalRV.Compile.TranslationValidation
 
 structure OutcomeBinding where

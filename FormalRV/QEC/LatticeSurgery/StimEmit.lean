@@ -14,7 +14,7 @@ is pure string emission and proves no theorems; the semantics are proved in `Sur
 
 namespace FormalRV.LatticeSurgery.StimEmit
 
-open FormalRV.Framework FormalRV.Framework.LDPC
+open FormalRV.QEC FormalRV.QEC.LDPC
 
 /-- The support (list of qubit indices where the row is `true`) of a check row. -/
 def rowSupport (row : List Bool) : List Nat :=

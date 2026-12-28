@@ -99,7 +99,8 @@ theorem Invariant.write (valid : Invariant env ctx base state cursor)
 theorem Invariant.writeFamily (valid : Invariant env ctx base state cursor)
     (family : RecordFamilies.Family) (taken : RecordFamilies.Outcomes)
     (executes : RecordFamilies.Known env (.loop family) taken) :
-    Invariant env ctx base (state.writeFamily family) (writeFamily cursor env family taken) :=
+    Invariant env ctx base (state.writeFamily family) (FamilyCompilerContext.writeFamily cursor env
+      family taken) :=
   ⟨⟨valid.scope.scalars, valid.scope.arrays, valid.scope.placement, valid.scope.ports⟩,
     valid.records.push executes, valid.reserved⟩
 

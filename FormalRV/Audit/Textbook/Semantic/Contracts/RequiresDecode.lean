@@ -41,17 +41,15 @@ holds, which is Shor's own premise and what the artifact's `∀ r < N . BasicSet
 
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
-namespace FormalRV.QParamSpec.CorpusShorRow.ReqDecode
+namespace FormalRV.Audit.Textbook.ReqDecode
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.CorpusShor
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParam (elabAt)
 open Matrix   -- `ᴴ` (conjugate transpose), as `FormalRV/QParamSpec/Basis/Rail.lean` opens it
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! # §1 The eliminators
 
@@ -93,7 +91,7 @@ def shCons : SProp' :=
 /-- **The pin.**  The two spellings above are the artifact's `requires`. -/
 theorem shor_requires_split : shShorReq.requires = SProp'.imp shAnt shCons := rfl
 
-/- and the block's binder prefix is the artifact's own `∀ r < N` (`CorpusShorRow.sh_binders`). -/
+/- and the block's binder prefix is the artifact's own `∀ r < N` (`Textbook.sh_binders`). -/
 
 /-! # §3  Grounding — how the row's `Ctx` reads the seven program parameters
 
@@ -1059,4 +1057,4 @@ theorem vanillaShor_outcomes_row
       exact Shor_correct_var_relaxed_invFact aa j N m bits anc u
         (shAnt_decode de F c m bits N aa ainv rec dim j G hN0 hg) hmodmul hwt)
 
-end FormalRV.QParamSpec.CorpusShorRow.ReqDecode
+end FormalRV.Audit.Textbook.ReqDecode

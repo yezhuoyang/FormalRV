@@ -19,10 +19,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
@@ -262,11 +262,11 @@ private theorem gN_k0_state :
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false true))ᴴ
             + ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))ᴴ) := by
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
   repeat rw [gCskip]
-  rw [gPure0, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
-    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
-    FormalRV.Framework.BaseCom.c_eval_add, gCell2, gCell2]
+  rw [gPure0, FormalRV.QParamSpec.Meaning.c_eval_embedU_pure,
+    FormalRV.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
+    FormalRV.Core.BaseCom.c_eval_add, gCell2, gCell2]
 
 -- ### §17.5 The read-off.  `recProj 6 4 2 3 = P₄(1)·P₅(1)` (both bits of `s = 3` are set), so a
 -- label contributes its full weight `1/4` when both record bits are set and `0` otherwise.  `a`
@@ -338,7 +338,7 @@ wires `0,1` — a global sign, which `v * vᴴ` cancels — so the record band w
 What is proved, and on which rail.  Nothing here evaluates a circuit by a second route:
 `gN_k1_lower` pins the `k = 1` lowering by `rfl` (exactly as §15's `gN_lower` does for `k = 0`),
 and every step below is `c_eval` on that `BaseCom`, through §15's
-`FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure` / `gN_recCell_pure` and the shipped
+`FormalRV.QParamSpec.Meaning.c_eval_embedU_pure` / `gN_recCell_pure` and the shipped
 `f_to_vec_*` basis-action lemmas of `Core/PadAction`.
 
 The circuit is read off the lowering, not assumed.  `gN_k1_lower`'s `rfl` is what says the
@@ -629,7 +629,7 @@ theorem gN_k1_prefix :
     gN_k1_cz]
   repeat rw [gk1_useq]
   repeat rw [gk1_cskip]
-  simp only [FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
+  simp only [FormalRV.QParamSpec.Meaning.c_eval_embedU_pure,
     gk1_v1, gk1_v2, gk1_v3, gk1_v4, gk1_v5, gk1_v6, gk1_v7, gk1_v8, gk1_v9, gk1_v10,
     gk1_v11, gk1_v12]
   exact gk1_final

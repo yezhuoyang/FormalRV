@@ -15,8 +15,8 @@ step, which also clears the carry register; the modular-adder layer builds on it
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## Register indexing (interleaved, LSB-first)
 

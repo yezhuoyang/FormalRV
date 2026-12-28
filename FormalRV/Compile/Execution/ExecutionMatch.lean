@@ -42,7 +42,7 @@ def groundSource (code : CodeBlock) (addressing : Addressing)
     (ctx : Instrument.Context) (factors : List PFactorS) : Option (List GroundFactor) :=
   factors.mapM (groundSourceFactor code addressing ctx)
 
-def ordinaryFactors (qubit : FormalRV.Shor.Program.GateLang.GExpr) : List PFactorS :=
+def ordinaryFactors (qubit : FormalRV.QParam.GateLang.GExpr) : List PFactorS :=
   [{ qubit := qubit, kind := .z, reg := .q }]
 
 def finalPair (environment : Environment) (protocol : Protocol) : TargetExecution.Pair :=
@@ -50,7 +50,7 @@ def finalPair (environment : Environment) (protocol : Protocol) : TargetExecutio
   (output.2 - 2, output.2)
 
 def RotationValid (code : CodeBlock) (ctx : Instrument.Context) (negative : Bool)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
     (r : TargetExecution.Rotation) : Prop :=
   r.negative = negative ∧ r.exponent = ctx.index exponent ∧ r.magic = ctx.index magic ∧
     BandRelocation.Relocated (ctx.index ancLo, ctx.index ancHi) r.ancilla ∧
@@ -59,7 +59,7 @@ def RotationValid (code : CodeBlock) (ctx : Instrument.Context) (negative : Bool
     r.factors ≠ [] ∧ r.factors.Pairwise factorsCommute
 
 instance (code : CodeBlock) (ctx : Instrument.Context) (negative : Bool)
-    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+    (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
     (r : TargetExecution.Rotation) :
     Decidable (RotationValid code ctx negative exponent magic ancLo ancHi bitLo bitHi r) := by
   unfold RotationValid
@@ -70,7 +70,7 @@ environment carried by the actual target action. Records always bind the newest 
 inductive Atom (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing) :
     Records → SourceExecution.Action → TargetExecution.Action → Records → Prop where
   | meas {before : Records} {ctx : Instrument.Context}
-      {qubit destination : FormalRV.Shor.Program.GateLang.GExpr}
+      {qubit destination : FormalRV.QParam.GateLang.GExpr}
       {environment : Environment} {protocol : Protocol}
       (hprotocol : protocol.check code decls environment = true)
       (hfactors : groundSource code addressing ctx (ordinaryFactors qubit) =
@@ -90,7 +90,7 @@ inductive Atom (code : CodeBlock) (decls : List (String × String × Nat)) (addr
         (before.bind destination.reg (ctx.index destination.idx) (finalPair environment protocol))
   | rotation {before : Records} {ctx : Instrument.Context} {negative : Bool}
       {factors : List PFactorS}
-      {exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr}
+      {exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr}
       {request : TargetExecution.Rotation}
       (hfactors : groundSource code addressing ctx factors = some request.factors)
       (hmetadata : RotationValid code ctx negative exponent magic ancLo ancHi bitLo bitHi request) :

@@ -39,9 +39,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareTailRow
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_X
   toBaseCom_measure toBaseCom_cif)
@@ -178,7 +179,7 @@ theorem copy_substE_values (v : String → Nat) (j : Nat) (env : VarEnv) (aenv :
       [HoareLoop1CopyContract.values v j "n", HoareLoop1CopyContract.values v j "cStride",
         HoareLoop1CopyContract.values v j "cBase", HoareLoop1CopyContract.values v j "tStride",
         HoareLoop1CopyContract.values v j "tBase"] := by
-  simp [HoareLoop1CopyContract.args, tailCopyWidth, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+  simp [HoareLoop1CopyContract.args, tailCopyWidth, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval,
     loopSubst, loopParams, HoareLoop1CopyContract.values, HoareLoop1CopyContract.width]
   split <;> omega
 
@@ -252,14 +253,14 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
   rw [elab_forRange]
   have hcnt : ((GExpr.var "D").subst (loopSubst v)).eval (("j", j) :: env) aenv
       - (GExpr.lit 0).eval (("j", j) :: env) aenv = v "D" := by
-    simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
+    simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
   rw [hcnt, HoareLoop1Lowering.ventCommand, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (("j", j) :: env) 0 _ _ (v "D") (fun b _ ↦ ?_)
   have hrec : ((GExpr.add HoareLoop1Lowering.mxRecE (.var "b")).subst (loopSubst v)).eval
       (("b", (GExpr.lit 0).eval (("j", j) :: env) aenv + b) :: ("j", j) :: env) aenv
       = HoareLoop1Lowering.mxBase v j + b := by
     simp [HoareLoop1Lowering.mxRecE, HoareLoop1Lowering.recE, HoareLoop1Lowering.strideE,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
+      Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
       HoareLoop1AdderContract.recordBase, recordStride]
     omega
   rw [elab_cif, hrec, show (GExpr.lit 0).eval (("j", j) :: env) aenv + b = b by simp [nexpr_eval]]
@@ -268,15 +269,15 @@ theorem vent_substE_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEn
   have hcnt2 : ((GExpr.pow (.lit 2) (.var "w1")).subst (loopSubst v)).eval
       (("b", b) :: ("j", j) :: env) aenv
       - (GExpr.lit 0).eval (("b", b) :: ("j", j) :: env) aenv = 2 ^ v "w1" := by
-    simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
+    simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
   rw [hcnt2, HoareLoop1Lowering.zRow, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
   refine ExE.toBaseCom_unrollAsc_lt aenv (("j", j) :: env) 0 _ _ (2 ^ v "w1") (fun S _ ↦ ?_)
   exact zcell_substE_lower G v j aenv _ _ b S
-    (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
-    loopParams]) (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-    (by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+    (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+    loopParams]) (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+    (by simp [HoareLoop1Lowering.cubeE, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
       loopParams])
-    (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+    (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
 
 theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv)
     (env : VarEnv) (hD : 2 ≤ v "D") :
@@ -303,9 +304,9 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
         (GExpr.var "ppBase").subst (loopSubst v)] .idM)).toBaseCom _ _ _ _ = _
     exact HoareLoop1Lowering.pp_call_lower (G + 17) (v "dim") aenv _ _ _ _ (v "w1")
       (v "addrBase") (v "ppBase")
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ ?_ ?_
   · -- the table
@@ -317,13 +318,13 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
       (HoareLoop1Lowering.cubeE.subst (loopSubst v)))).toBaseCom _ _ _ _ = _
     exact TableLoop.tbl_loop_lower (v "dim") (v "w1") (v "tOff" + j * 2 ^ v "w1") (v "ppBase")
       (v "dlogBase") 3 (v "D") (G + 19) _ _ _ _ _ _ aenv (("j", j) :: env) (("j", j) :: env)
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x y ↦ by simp [HoareLoop1Lowering.cubeE, FormalRV.Symbolic.NExpr.subst, nexpr_eval,
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (fun x ↦ by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (fun x y ↦ by simp [HoareLoop1Lowering.cubeE, FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval,
         loopSubst, loopParams])
-      (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (fun x y ↦ by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval])
+      (fun x y ↦ by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (fun x y ↦ by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (fun x y ↦ by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval])
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ ?_ ?_
   · -- the placed adder
@@ -331,11 +332,11 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
     show (elabAt gGadgets aenv ((G + 21) + 1) _ (.embed _ _)).toBaseCom _ _ _ _ = _
     rw [elab_embed]
     have hoff : ((GExpr.var "dlogBase").subst (loopSubst v)).eval (("j", j) :: env) aenv
-        = v "dlogBase" := by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
-    rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+        = v "dlogBase" := by simp [Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]
+    rw [hoff, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
     show (elabAt gGadgets aenv ((G + 1) + 20) _ _).toBaseCom _ _ _ _ = _
     apply HoareAddNoCarryPlacement.call_lower _ _ _ _ (G + 1) _ aenv _
-    simp [HoareLoop1AdderContract.adderArgs, FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst,
+    simp [HoareLoop1AdderContract.adderArgs, Symbolic.NExpr.subst, nexpr_eval, loopSubst,
       loopParams, HoareLoop1AdderContract.recordBase, recordStride]
   rw [elab_seq]
   refine toBaseCom_seq_some aenv (v "dim") _ 0 _ _ _ _ ?_ ?_
@@ -346,7 +347,7 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
         (HoareLoop1Lowering.mxBase v j) (v "D"))
     apply HoareLoop1ReadoutContract.call_lower _ _ _ _ _ (G + 15) _ aenv _
     simp [HoareLoop1ReadoutContract.readoutArgs, HoareLoop1AdderContract.adderArgs,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
+      Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.mxBase,
       HoareLoop1AdderContract.recordBase, recordStride]
     generalize (2 : Nat) ^ v "w1" = P2 at hp ⊢
     generalize j * (P2 - v "w1" + 2 * v "D" - 2) = B
@@ -366,11 +367,11 @@ theorem iteration_instantiated_lower (G : Nat) (v : String → Nat) (j : Nat) (a
         (HoareLoop1Lowering.relBase v j) PPRelease.lamCZ)
     refine HoareLoop1Lowering.release_call_lower (G + 9) (v "dim") aenv _ _ _ _ _ (v "w1")
       (v "addrBase") (v "ppBase") (HoareLoop1Lowering.relBase v j)
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
-      (by simp [FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]) ?_
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams])
+      (by simp [FormalRV.Core.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams]) ?_
     simp [HoareLoop1Lowering.relRecE, HoareLoop1Lowering.recE, HoareLoop1Lowering.strideE,
-      FormalRV.Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.relBase,
+      Symbolic.NExpr.subst, nexpr_eval, loopSubst, loopParams, HoareLoop1Lowering.relBase,
       HoareLoop1AdderContract.recordBase, recordStride]
     omega
   · rw [HoareLoop1CopyContract.parsed_uncopy]
@@ -470,10 +471,10 @@ noncomputable def phaseCom (v : String → Nat) (tb : Nat → Nat) (j : Nat) : B
     (mzBase v) (v "D") (2 ^ (v "w1" / 2)) (2 ^ (v "w1" - v "w1" / 2))
 
 noncomputable def ppLow (v : String → Nat) : BaseCom (v "dim") :=
-  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1" / 2)
+  SharedGadgets.HoarePowerProductCoh.command (v "dim") (v "addrBase") (v "ppBase") (v "w1" / 2)
 
 noncomputable def ppHigh (v : String → Nat) : BaseCom (v "dim") :=
-  GidneyEkera2021.HoarePowerProductCoh.command (v "dim") (v "addrBase" + v "w1" / 2)
+  SharedGadgets.HoarePowerProductCoh.command (v "dim") (v "addrBase" + v "w1" / 2)
     (v "ppBase" + 2 ^ (v "w1" / 2)) (v "w1" - v "w1" / 2)
 
 noncomputable def relLow (v : String → Nat) (j : Nat) : BaseCom (v "dim") :=
@@ -496,7 +497,7 @@ theorem pp_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
     (hab : abE.eval env aenv = ab) (hpb : pbE.eval env aenv = pb) :
     (elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)).toBaseCom
       aenv (v "dim") env 0
-        = some (GidneyEkera2021.HoarePowerProductCoh.command (v "dim") ab pb k) := by
+        = some (SharedGadgets.HoarePowerProductCoh.command (v "dim") ab pb k) := by
   obtain ⟨d, hd⟩ := FormalRV.Audit.Gidney2025.HoareLoop1Lowering.pp_defines
   have hc : elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [kE, abE, pbE] .idM)
       = elabAt gGadgets aenv (G + 7) env (.call "powerProduct" [.lit k, .lit ab, .lit pb]
@@ -506,8 +507,9 @@ theorem pp_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
     simp only [List.map_cons, List.map_nil, hk, hab, hpb, nexpr_eval]
   rw [hc]
   change (elabAt gGadgets aenv (G + 6) env
-    (GidneyEkera2021.SemanticProof.ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv (v "dim") env 0 = _
-  exact GidneyEkera2021.SemanticProof.pp_lower (v "dim") ab pb k G (.lit k) (.lit ab) (.lit pb)
+    (SharedGadgets.SemanticProof.ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv (v "dim") env
+      0 = _
+  exact SharedGadgets.SemanticProof.pp_lower (v "dim") ab pb k G (.lit k) (.lit ab) (.lit pb)
     aenv env rfl rfl rfl (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- the release call at general argument expressions -/
@@ -1117,10 +1119,10 @@ def ppRestZ (v : String → Nat) : List (Nat × Bool) :=
   zeroBandCells (v "ppBase" + 2 ^ kL v + 2 ^ kH v) (2 ^ v "w1" - 2 ^ kL v - 2 ^ kH v)
 def ppLowP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ kL v)).map (fun S ↦ (v "ppBase" + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto (a % 2 ^ kL v) S (kL v)))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto (a % 2 ^ kL v) S (kL v)))
 def ppHighP (v : String → Nat) (a : Nat) : List (Nat × Bool) :=
   (List.range (2 ^ kH v)).map (fun S ↦ (v "ppBase" + 2 ^ kL v + S,
-    FormalRV.Audit.GidneyEkera2021.SemanticProof.ppUpto (a / 2 ^ kL v) S (kH v)))
+    FormalRV.Audit.SharedGadgets.SemanticProof.ppUpto (a / 2 ^ kL v) S (kH v)))
 def relC (v : String → Nat) (j : Nat) : List (Nat × Bool) :=
   zeroBandCells (relBase v j) ((v "W1" - j) * relStride v)
 def wL (v : String → Nat) : Nat := 2 ^ kL v - kL v - 1
@@ -1378,7 +1380,7 @@ theorem ppLow_avoids (v : String → Nat) (h : Layout v) (q : Nat)
       v "ppBase" + 2 ^ kL v ≤ q) :
     ComAvoids q (ppLow v) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := avoid_geometry v h 0
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.command_avoids (v "dim") (kL v)
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.command_avoids (v "dim") (kL v)
     (v "addrBase") (v "ppBase") q h.half_pos (fun i hi ↦ by omega) (fun s hs ↦ by omega)
 
 theorem ppHigh_avoids (v : String → Nat) (h : Layout v) (q : Nat)
@@ -1386,7 +1388,7 @@ theorem ppHigh_avoids (v : String → Nat) (h : Layout v) (q : Nat)
       v "ppBase" + 2 ^ kL v + 2 ^ kH v ≤ q) :
     ComAvoids q (ppHigh v) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := avoid_geometry v h 0
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.command_avoids (v "dim") (kH v)
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.command_avoids (v "dim") (kH v)
     (v "addrBase" + kL v) (v "ppBase" + 2 ^ kL v) q h.half_pos' (fun i hi ↦ by omega)
     (fun s hs ↦ by omega)
 
@@ -1395,7 +1397,7 @@ theorem relLow_avoids (v : String → Nat) (h : Layout v) (j : Nat) (q : Nat)
       (v "ppBase" + 2 ^ kL v ≤ q ∧ q < relBase v j) ∨ relBase v j + wL v ≤ q) :
     ComAvoids q (relLow v j) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := avoid_geometry v h j
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.release_avoids (v "dim") q (kL v)
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.release_avoids (v "dim") q (kL v)
     (v "addrBase") (v "ppBase") (relBase v j) PPRelease.lamCZ (fun i hi ↦ by omega)
     (fun i hi ↦ by omega) (fun i hi ↦ by unfold wL at hq; omega)
 
@@ -1409,7 +1411,7 @@ theorem relHigh_avoids (v : String → Nat) (h : Layout v) (j : Nat) (q : Nat)
     unfold wL kL at *; omega
   unfold relHigh
   rw [hcb]
-  exact FormalRV.Audit.GidneyEkera2021.HoarePowerProductSupport.release_avoids (v "dim") q (kH v)
+  exact FormalRV.Audit.SharedGadgets.HoarePowerProductSupport.release_avoids (v "dim") q (kH v)
     (v "addrBase" + kL v) (v "ppBase" + 2 ^ kL v) (relBase v j + wL v) PPRelease.lamCZ
     (fun i hi ↦ by omega) (fun i hi ↦ by omega) (fun i hi ↦ by unfold wH at hq; omega)
 

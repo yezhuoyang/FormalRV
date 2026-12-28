@@ -13,21 +13,20 @@ Gidney2025 and GidneyEkera2021 use them.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
--- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
+-- `c_eval` is `FormalRV.Core.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-- the window's floor `L = (m*wExp // nA)*nA`. -/
@@ -261,4 +260,4 @@ structure IQRParamsAt (cc : Ctx) (wExp expWire mv nA : Nat) : Prop where
   lm : cc.lookupVar "m" = ((mv : Nat) : ℂ)
   ln : cc.lookupVar "nA" = ((nA : Nat) : ℂ)
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

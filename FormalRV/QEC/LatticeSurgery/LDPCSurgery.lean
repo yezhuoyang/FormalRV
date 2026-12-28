@@ -33,9 +33,8 @@ code blocks (e.g. Z̄_i ⊗ Z̄'_j with i on a memory block and j on a processor
 by this module.
 -/
 
-namespace FormalRV.Framework.LDPC
+namespace FormalRV.QEC.LDPC
 
-open FormalRV.Framework
 
 /-! ## Surgery gadget structure -/
 
@@ -80,7 +79,7 @@ open FormalRV.Framework
       the implementer claims for the merged code.  Verified
       structurally by `is_qldpc`. -/
 structure SurgeryGadget where
-  data_code         : QECCode
+  data_code         : Framework.QECCode
   ancilla_n         : Nat
   ancilla_hx        : BoolMat
   ancilla_hz        : BoolMat
@@ -209,4 +208,4 @@ def verify_surgery_schedule (gadgets : List SurgeryGadget) : Bool :=
 
 end SurgeryGadget
 
-end FormalRV.Framework.LDPC
+end FormalRV.QEC.LDPC

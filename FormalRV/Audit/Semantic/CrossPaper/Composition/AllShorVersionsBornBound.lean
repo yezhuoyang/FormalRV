@@ -49,10 +49,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.AllShorVersionsBornBound
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open Matrix
 
 /-! ## §2 Gidney 2025 — `Gidney2025.prog`, block `gidney2025` -/
@@ -122,10 +122,10 @@ theorem cainxu2026_row_is_a_born_bound
   specOutcomesOf_born_bound_nil cxTopReq de fuel c dim C pre pr bound hbind hass hout
     trivial hrow
 
-/-! ## §5 Vanilla Shor — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
+/-! ## §5 Textbook Shor — `Shor.prog`, block `shor` (the `∀ r < N` one) -/
 
-open FormalRV.QParamSpec.CorpusShor (shShorReq) in
-/-- **Vanilla Shor's row is a Born bound at every `r` the block's own `requires` admits.**
+open FormalRV.Audit.Textbook (shShorReq) in
+/-- **Textbook Shor's row is a Born bound at every `r` the block's own `requires` admits.**
 Its block carries the artifact's `∀ r < N`, so the one-binder form is used and the quantifier is
 respected rather than dropped; the block's `requires` guards it, so "every admissible `r`" means
 every `r` satisfying `BasicSetting`, not every `r < N`. -/

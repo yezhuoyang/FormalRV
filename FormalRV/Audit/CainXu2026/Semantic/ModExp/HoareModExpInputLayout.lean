@@ -13,7 +13,7 @@ modexp's, the `nA + ehL` exponent bits' and the readout's.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareModExpInputLayout
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open HoareModExpInput HoareModExpIQFT
 open ProgramProof (cxDefs cxTopReq)

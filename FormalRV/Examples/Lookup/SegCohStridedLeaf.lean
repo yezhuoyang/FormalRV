@@ -32,11 +32,10 @@ open FormalRV.Examples.Lookup.SegCohLowering
 open FormalRV.Examples.Lookup.SegCohSpecSide
 open FormalRV.Examples.Lookup.RealiserGeneric
 open FormalRV.Examples.Lookup.SegCohAssemble
-open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_eval_useq c_eval_skip)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_eval_useq c_eval_skip)
 open Matrix
 
 /-! ## §0 The strided support set

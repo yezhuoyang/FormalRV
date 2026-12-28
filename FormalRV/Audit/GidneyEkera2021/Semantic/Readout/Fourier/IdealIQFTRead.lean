@@ -49,17 +49,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.QParamSpec.CorpusShor
 open FormalRV.QParamSpec.QftInv
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.Ex1W (bandOverW)
-open FormalRV.Framework.BaseCom
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-! ## §1a The substituted body -/
@@ -250,17 +250,17 @@ end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 /-! ## The gate — every theorem in this file, axiom-checked. -/
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqrFloor_le
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqrFloor_le
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_body_subst
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_rung_lower
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_stage_lower
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_writeBits_eq_bandOverW
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_writeBits_splice
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_revN_zero
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_ladder_acts
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.c_eval_iqrCom
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.iqr_acts
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqr_writeBits_eq_bandOverW
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqr_writeBits_splice
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqr_revN_zero
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqr_ladder_acts
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.c_eval_iqrCom
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.iqr_acts
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_lookup
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_revBitsN_foldl
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.ge_revBitsN_foldl
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ge_rev_value

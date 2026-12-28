@@ -18,10 +18,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2RowCorrect
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
-open FormalRV.QParamSpec.QParamSpec.Meaning (basisOf specTriple)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParamSpec (BasisFn writeBits SExpr Band Ctx Writer Space)
+open FormalRV.QParamSpec.Meaning (basisOf specTriple)
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
 open FormalRV.Examples.MeasAdder.Spec (bandMix)
@@ -33,7 +33,7 @@ open FormalRV.Audit.Gidney2025.Loop2Row
 open FormalRV.Audit.Gidney2025.Loop2FoldState
   (l2Fold_target l2Fold_target_carry l2Fold_target_helper)
 open FormalRV.QParam.ExE (comAsc)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
@@ -48,7 +48,7 @@ theorem gL2Row_is_a_full_triple :
 `StridedBand.writerCells_strided_mem` does the `ketE` factor.  The two cleanliness factors need the
 same fact for a `ketConst`, which is the easier half — the value is the constant. -/
 
-theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.QParamSpec.DefEnv) (FF : Nat)
+theorem writerCells_strided_const_mem (de : FormalRV.QParamSpec.DefEnv) (FF : Nat)
     (cx : Ctx) (LO HI ST : SExpr) (lo hi st n : Nat) (bit : Bool)
     (hlo : SExpr.evalF de FF cx LO = (lo : ℂ)) (hhi : SExpr.evalF de FF cx HI = (hi : ℂ))
     (hst : SExpr.evalF de FF cx ST = (st : ℂ)) (hst0 : 0 < st)

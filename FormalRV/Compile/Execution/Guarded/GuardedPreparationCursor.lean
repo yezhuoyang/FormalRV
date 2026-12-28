@@ -73,7 +73,7 @@ theorem other_port (c : Cursor) (taken : Bool) (species : MagicSpecies) (source 
 /-- Taken preparation agrees with the published local preparation matcher. -/
 theorem true_matches (c : Cursor) (code : FormalRV.QParamQEC.Syntax.CodeBlock)
     (decls : List (String × String × Nat)) (ctx : Instrument.Context)
-    (species : MagicSpecies) (source : FormalRV.Shor.Program.GateLang.GExpr)
+    (species : MagicSpecies) (source : FormalRV.QParam.GateLang.GExpr)
     (hk : 0 < code.k) :
     PreparationMatch.Atom code decls c.matching (.leaf ctx (.prepMagic species source))
       (.preparation species c.family (c.band species))

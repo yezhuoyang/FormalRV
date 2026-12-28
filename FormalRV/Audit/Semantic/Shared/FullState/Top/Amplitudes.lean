@@ -12,12 +12,12 @@ readout and GidneyEkera2021's full-state top row state their branch amplitudes w
 
 set_option autoImplicit false
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.Shared.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 
@@ -39,11 +39,11 @@ theorem hadS_mul_star (n : Nat) : hadS n * star (hadS n) = (1 / 2 : ℂ) ^ n := 
 /-- the prepared amplitude -/
 noncomputable def topB4 (cm n : Nat) : ℂ := hadS cm * hadS cm * hadS n
 
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.QftInv
+open FormalRV.QParamSpec.QftInv
 
 /-- the inverse QFT's coefficient, read from the exponent band's word `x` -/
 noncomputable def iqftK (w nA M x v : Nat) : ℂ :=
   (Real.sqrt 2 / 2 : ℂ) ^ (M * w) * (ph (v % 2 ^ nA * revN nA (x % 2 ^ nA)) nA *
     ph (v / 2 ^ nA * revN (M * w - nA) (x / 2 ^ nA)) (M * w - nA))
 
-end GEFullStatePilot
+end FormalRV.Audit.Shared.FullState

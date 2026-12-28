@@ -18,18 +18,17 @@ set_option autoImplicit false
 `gMultiplicationRwLoaded` is two runway passes, and its `resource` line is the pass's line
 doubled. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
-open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
+open FormalRV.Audit.SharedGadgets.ResourceProof (toffLookupAddN cliffLookupAddN measLookupAddN
   measLaChainN)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-! ### `gMultiplicationRwLoaded` -/
 
@@ -46,7 +45,7 @@ def pairCliffN (we wm Wv b g p mv nwm tsz : Nat) (tT : Nat → Nat) : Nat :=
 /-! ### The `gMultiplicationRwLoaded` column -/
 
 theorem mulRwCost_fields (we wm Wv b g p mv nwm tsz : Nat) (tT tB : Nat → Nat)
-    (hnw : (nwm - 1) * wm ≤ vwWidthN ((b + g - 1) / g) g p) :
+    (hnw : (nwm - 1) * wm ≤ Shared.Runway.vwWidthN ((b + g - 1) / g) g p) :
     let P := (b + g - 1) / g
     let c := mulRwCost we wm Wv b g p mv nwm tsz tT
     c.toff = 2 * (nwm * toffLookupAddN (we + wm) b g p + 2 * (P - 1) * (2 * (p - g + 1))) ∧
@@ -60,4 +59,4 @@ theorem mulRwCost_fields (we wm Wv b g p mv nwm tsz : Nat) (tT tB : Nat → Nat)
   rw [a1, a2, a3, a4, a5, b1, b2, b3, b4, b5]
   refine ⟨by ring, by ring, by ring, rfl, by ring⟩
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

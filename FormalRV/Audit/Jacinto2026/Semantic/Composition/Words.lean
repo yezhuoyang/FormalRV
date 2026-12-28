@@ -22,9 +22,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open GEWordContract (setRegN getRegN testBit_setRegN Cells clrN testBit_clrN)
-open GERunway (rmPN rmWN rm_bounds)
-open GEFullStatePilot (cells_zeroBand cells_append)
+open FormalRV.Audit.Shared.WordContract (setRegN getRegN testBit_setRegN Cells clrN testBit_clrN)
+open FormalRV.Audit.Shared.Runway (rmPN rmWN rm_bounds)
+open FormalRV.Audit.SharedGadgets.FullState (cells_zeroBand cells_append)
 open FormalRV.QParamSpec.Hoare (zeroBandCells)
 open FormalRV.Audit.Shared.Semiclassical (qpeWord qpeWord_bit QPELayout qpeWord_regs qpeWord_win)
 
@@ -91,7 +91,7 @@ theorem jcMulOut_clrN (B : List Nat) (z : Nat)
     jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR (clrN B z) =
       clrN B (jcMulOut T G L aB bB xw wE wM nW tSize k sB nS rB nR z) := by
   have hr : ∀ E M, (∀ w ∈ B, w < E ∨ E + M ≤ w) → getRegN (clrN B z) E M = getRegN z E M :=
-    fun E M h ↦ GEWordContract.getRegN_clrN_off B z E M h
+    fun E M h ↦ FormalRV.Audit.Shared.WordContract.getRegN_clrN_off B z E M h
   have haB : ∀ w ∈ B, w < aB ∨ aB + L ≤ w := by
     intro w hw; have := (hB w hw).1; unfold JcMulWrites at this; omega
   have hbB : ∀ w ∈ B, w < bB ∨ bB + L ≤ w := by

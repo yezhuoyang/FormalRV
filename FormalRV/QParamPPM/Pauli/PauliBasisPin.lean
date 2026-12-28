@@ -12,8 +12,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamPPM.PauliBasisPin
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.PPM.Prog FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.PPM.Prog FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.PauliLadderPin FormalRV.QParamPPM.PauliLadderChannel

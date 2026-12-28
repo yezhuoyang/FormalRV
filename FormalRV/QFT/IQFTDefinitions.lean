@@ -15,8 +15,8 @@ contains definitions only.
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## §1. Ideal inverse-QFT matrix and its action on Fourier-weighted states
 
@@ -90,11 +90,11 @@ noncomputable def real_QFTinv2_candidate : BaseUCom 2 :=
 /-- **Phase ladder for inverse QFT on the `target`-th qubit.**
 
 SQIRPort-namespaced n-qubit version. Coexists with the
-`{dim}`-polymorphic `Framework.BaseUCom.inverse_qft_phase_ladder`.
+`{dim}`-polymorphic `Core.BaseUCom.inverse_qft_phase_ladder`.
 `inverse_qft_phase_ladder_bridge` proves that the two agree. -/
 noncomputable def inverse_qft_phase_ladder
-    (n target : Nat) : FormalRV.Framework.BaseUCom n :=
-  let rec loop (j : Nat) : FormalRV.Framework.BaseUCom n :=
+    (n target : Nat) : FormalRV.Core.BaseUCom n :=
+  let rec loop (j : Nat) : FormalRV.Core.BaseUCom n :=
     if j < n then
       UCom.seq (controlled_Rz j target (-(Real.pi / (2 ^ (j - target) : ℝ))))
                (loop (j + 1))
@@ -105,8 +105,8 @@ noncomputable def inverse_qft_phase_ladder
 /-- **Bit-reversal SWAP cascade for `n` qubits.** SQIRPort-namespaced
 n-qubit version. See `inverse_qft_phase_ladder` for the framework
 relationship note. -/
-noncomputable def bit_reversal_swaps (n : Nat) : FormalRV.Framework.BaseUCom n :=
-  let rec loop (i : Nat) : FormalRV.Framework.BaseUCom n :=
+noncomputable def bit_reversal_swaps (n : Nat) : FormalRV.Core.BaseUCom n :=
+  let rec loop (i : Nat) : FormalRV.Core.BaseUCom n :=
     if i + i + 1 < n then
       UCom.seq (SWAP i (n - 1 - i)) (loop (i + 1))
     else
@@ -116,8 +116,8 @@ noncomputable def bit_reversal_swaps (n : Nat) : FormalRV.Framework.BaseUCom n :
 /-- **Recursive layer of the real inverse-QFT for `n` qubits.**
 SQIRPort-namespaced n-qubit version. See `inverse_qft_phase_ladder`
 for the framework relationship note. -/
-noncomputable def real_QFTinv_layer (n : Nat) : FormalRV.Framework.BaseUCom n :=
-  let rec countdown (k : Nat) : FormalRV.Framework.BaseUCom n :=
+noncomputable def real_QFTinv_layer (n : Nat) : FormalRV.Core.BaseUCom n :=
+  let rec countdown (k : Nat) : FormalRV.Core.BaseUCom n :=
     match k with
     | 0 => SKIP
     | k+1 => UCom.seq (inverse_qft_phase_ladder n k) (countdown k)
@@ -161,7 +161,7 @@ noncomputable def iqftLowBits (n : Nat) (x : Fin (2^(n+1))) : Fin (2^n) :=
 This is the target of the `real_QFTinv_layer n` action on basis vector `x`. -/
 noncomputable def IQFT_column (n : Nat) (x : Fin (2^n)) :
     Matrix (Fin (2^n)) (Fin 1) ℂ :=
-  IQFT_matrix n * FormalRV.Framework.basis_vector (2^n) x.val
+  IQFT_matrix n * FormalRV.Core.basis_vector (2^n) x.val
 
 /-! ### Bit-reversal SWAP cascade basis action
 
@@ -261,7 +261,7 @@ noncomputable def embedWithExtraBit
     (n : Nat) (extra : Bool)
     (v : Matrix (Fin (2^n)) (Fin 1) ℂ) :
     Matrix (Fin (2^(n+1))) (Fin 1) ℂ :=
-  kron_vec v (FormalRV.Framework.basis_vector 2 (if extra then 1 else 0))
+  kron_vec v (FormalRV.Core.basis_vector 2 (if extra then 1 else 0))
 
 /-- **Cumulative extra phase**: product over targets `t ∈ [0, k)` of the
 phase factor contributed by qubit `n` controlling target `t`. -/
@@ -300,15 +300,15 @@ single-eigenstate semantic theorem is now unconditional (no
 /-- **Real QPE circuit using `real_QFTinv_layer`.** The non-stub
 counterpart to `real_QPE`. Structure:
   `npar_H m ; controlled_powers (lifted f) m ; lifted real_QFTinv_layer m`. -/
-noncomputable def real_QPE_layer (m anc : Nat) (f : Nat → FormalRV.Framework.BaseUCom anc) :
-    FormalRV.Framework.BaseUCom (m + anc) :=
+noncomputable def real_QPE_layer (m anc : Nat) (f : Nat → FormalRV.Core.BaseUCom anc) :
+    FormalRV.Core.BaseUCom (m + anc) :=
   UCom.seq (npar_H m)
     (UCom.seq
       (controlled_powers
         (fun i => (map_qubits (fun q => m + q) (f i)
-          : FormalRV.Framework.BaseUCom (m + anc))) m)
+          : FormalRV.Core.BaseUCom (m + anc))) m)
       (map_qubits (fun q => q) (real_QFTinv_layer m)
-        : FormalRV.Framework.BaseUCom (m + anc)))
+        : FormalRV.Core.BaseUCom (m + anc)))
 
 /-- **LSB-compatible Shor final state** (parallel to `Shor_final_state`).
 Uses `QPE_var_lsb` (the LSB-oracle-reversed wrapper) instead of `QPE_var`.
@@ -316,7 +316,7 @@ This is the state on which the LSB-chain semantic theorems apply
 directly; bridging to the published `Shor_final_state` requires a
 design decision per the autoresearch protocol. -/
 noncomputable def Shor_final_state_lsb (m n anc : Nat)
-    (f : Nat → FormalRV.Framework.BaseUCom (n + anc)) :
+    (f : Nat → FormalRV.Core.BaseUCom (n + anc)) :
     QState (2^m * 2^n * 2^anc) :=
   QState.cast (by rw [pow_add, pow_add, mul_assoc])
     (uc_eval (QPE_var_lsb m (n + anc) f) (Shor_initial_state m n anc))

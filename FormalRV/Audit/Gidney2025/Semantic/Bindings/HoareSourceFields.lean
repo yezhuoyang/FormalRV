@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareSourceFields
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- Inspect the writer template under the binders of a coherent family.
 This is syntax extraction only; state meaning remains `Ket.denote`. -/

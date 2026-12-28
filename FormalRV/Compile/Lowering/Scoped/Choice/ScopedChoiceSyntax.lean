@@ -85,7 +85,7 @@ theorem selected_spine (result : Result cfg depth before first second)
     ChoiceSyntax.selectedEnvironment]
 
 theorem correct (result : Result cfg depth before first second)
-    (predicate : FormalRV.Shor.Program.GateLang.GPred) (yesName noName : String) (guard : IdxExpr)
+    (predicate : FormalRV.QParam.GateLang.GPred) (yesName noName : String) (guard : IdxExpr)
     (indexed : ProductionPredicate.lower predicate = some guard)
     (freshYes : (env.vars.lookup yesName).getD 0 = 0)
     (freshNo : (env.vars.lookup noName).getD 0 = 0)
@@ -159,7 +159,7 @@ theorem then_expands (result : ThenResult cfg depth before first second tail)
     (then_decoding result offset above env gadgets 0 yesName noName guard).expands
 
 theorem correct_then (result : ThenResult cfg depth before first second tail)
-    (predicate : FormalRV.Shor.Program.GateLang.GPred) (yesName noName : String) (guard : IdxExpr)
+    (predicate : FormalRV.QParam.GateLang.GPred) (yesName noName : String) (guard : IdxExpr)
     (indexed : ProductionPredicate.lower predicate = some guard)
     (freshYes : (env.vars.lookup yesName).getD 0 = 0)
     (freshNo : (env.vars.lookup noName).getD 0 = 0)

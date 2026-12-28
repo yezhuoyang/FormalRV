@@ -12,7 +12,7 @@ vanishes (via `dot_overlap`).
 
 namespace FormalRV.Compile.PauliBinaryDual
 
-open FormalRV.QParamQEC.Syntax FormalRV.Framework.PauliSem FormalRV.PPM.Prog
+open FormalRV.QParamQEC.Syntax FormalRV.PPM.PauliSem FormalRV.PPM.Prog
 open CodeInterpretation CodeRankCertificate
 open scoped BigOperators
 

@@ -13,7 +13,7 @@ columns.
 
 namespace FormalRV.Compile.NamedInjectionPreparation
 
-open FormalRV.Framework FormalRV.QParamPPM
+open FormalRV.Core FormalRV.PPM FormalRV.QParamPPM
 open Matrix Complex
 
 noncomputable def column (ψ : Fin 2 → ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=

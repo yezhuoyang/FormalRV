@@ -13,16 +13,16 @@ set_option autoImplicit false
 
 /-! ## `relocAdder` from its two callees' rows only -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newAdder from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -36,7 +36,8 @@ theorem adder_requires : newAdder.requires = newChain.requires := rfl
 /-- **`relocAdder` from the two chain rows.** Each half is used only through its parsed call
 theorem; the MAJ row's output word is the UMA row's input word, so the rows compose as stated. -/
 theorem adder_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
-    (hc : ChainCtx c dim n accBase addBase) (aenv : ArrEnv) (env venv : List (String × Nat)) :
+    (hc : SharedGadgets.FullState.ChainCtx c dim n accBase addBase) (aenv : ArrEnv)
+      (env venv : List (String × Nat)) :
     ∃ C : BaseCom dim,
       (elabAt geGadgets aenv (F + 9) env
         (Circ.call "relocAdder" [GExpr.lit n, GExpr.lit accBase, GExpr.lit addBase]
@@ -94,7 +95,8 @@ theorem adder_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
 
 /-- the `relocAdder` row's action, read from the row alone -/
 theorem adder_rowAction (F dim n accBase addBase : Nat) (c : Ctx)
-    (hc : ChainCtx c dim n accBase addBase) (L : Layout dim n accBase addBase) (C : BaseCom dim)
+    (hc : SharedGadgets.FullState.ChainCtx c dim n accBase addBase) (L : Layout dim n accBase
+      addBase) (C : BaseCom dim)
     (hrow : Block newAdder newDefs (F + 8) c dim C) :
     PairAction C (fun z ↦ setRegN z (addBase + n) 1 0)
       (fun z ↦ word dim (addN n accBase addBase (setRegN z (addBase + n) 1 0))) :=
@@ -107,4 +109,4 @@ theorem adder_rowAction (F dim n accBase addBase : Nat) (c : Ctx)
 #verify_clean adder_parsedCall
 #verify_clean adder_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

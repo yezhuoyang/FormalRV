@@ -16,8 +16,8 @@ lemma `is_fresh_toUCom_shiftGate_below` and the input-locality lemma `applyNat_c
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
-open FormalRV.Framework.BaseUCom (is_fresh)
+open FormalRV.Core FormalRV.Core.Gate FormalRV.Arithmetic
+open FormalRV.Core.BaseUCom (is_fresh)
 open Function (update)
 
 /-- Relabel every qubit index of `g` by `+b`. -/
@@ -128,7 +128,7 @@ theorem is_fresh_toUCom_shiftGate_below {dim : Nat} (b q : Nat) (h0 : 0 < q) (hq
   | X p => show q ≠ p + b; omega
   | CX c t => exact ⟨by omega, by omega⟩
   | CCX a c d =>
-      exact FormalRV.Framework.BaseUCom.fresh_CCX_mp q (a + b) (c + b) (d + b)
+      exact FormalRV.Core.BaseUCom.fresh_CCX_mp q (a + b) (c + b) (d + b)
         (by omega) (by omega) (by omega)
   | seq g₁ g₂ ih₁ ih₂ => exact ⟨ih₁, ih₂⟩
 

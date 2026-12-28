@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 
 /-- The compilation of the gadget at position `i` of a library: its name and formals, and the
 printed compilation of its body. -/

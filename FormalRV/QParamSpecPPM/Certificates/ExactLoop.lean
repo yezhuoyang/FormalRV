@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.StructuralApproximation
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.Junk
 open scoped Matrix.Norms.L2Operator
 

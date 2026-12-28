@@ -15,7 +15,7 @@ namespace FormalRV.Shor.JonesToffoli
 
 set_option autoImplicit false
 
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
 open FormalRV.Shor.MeasuredANDUncompute
 
 noncomputable section

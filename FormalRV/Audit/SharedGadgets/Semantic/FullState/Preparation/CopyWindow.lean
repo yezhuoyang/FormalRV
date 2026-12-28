@@ -20,13 +20,13 @@ The leaf's `CX` trips copy window `j` of the exponent register onto the address 
 keeps the source's recursive `copyWindow` define; the proposed table has the same text for the
 five names it reaches, so its value is the canonical table's. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.QParam (elabAt unrollAsc)
 
 /-! ### The leaf's word arithmetic -/
@@ -42,4 +42,4 @@ structure CWGeom (dim w yBase j addrBase : Nat) : Prop where
 abbrev cwBinds (dim w yBase j addrBase : Nat) : List (String × Nat) :=
   [("dim", dim), ("w", w), ("yBase", yBase), ("j", j), ("addrBase", addrBase)]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -18,12 +18,13 @@ Pass `0` adds into the register `(m + 1) % 2` selects, pass `1` into the other o
 register pass `0` wrote. The source defines `rwMulP`/`rwMulW` name the two results by the parity
 of `m`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.SharedGadgets.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -31,9 +32,10 @@ section RMWords
 
 def rmQN (T : Nat → Nat) (P g L pb wb ob az nZ ctrl eW m nW tSize wE wM z : Nat) : Nat :=
   setRegN (setRegN (mrClrN P L pb wb ob az nZ ctrl z) pb (P * L)
-      (rmPN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L)) (getRegN z eW wE) m nW
+      (Shared.Runway.rmPN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L))
+        (getRegN z eW wE) m nW
         tSize))
-    wb (P * L) (rmWN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L))
+    wb (P * L) (Shared.Runway.rmWN T P g L wE wM (getRegN z pb (P * L)) (getRegN z wb (P * L))
       (getRegN z eW wE) m nW tSize)
 
 /-- The loaded multiplication's output word changes only its two arithmetic registers and
@@ -54,4 +56,4 @@ variable {dim W P g L pb wb ob tg sr az eb ew m nW wE wM ctrl cb tSize : Nat} {T
 
 end RMWords
 
-end GERunway
+end FormalRV.Audit.SharedGadgets.Runway

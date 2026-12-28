@@ -19,9 +19,10 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
+open FormalRV.Core
 open HoareDlogTables (Tables)
 open scoped BigOperators
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLookupWriters (clearBand)
 open HoareLoop4LawNumeric (bind_values)

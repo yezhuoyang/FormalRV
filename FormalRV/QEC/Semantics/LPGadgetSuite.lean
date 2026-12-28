@@ -41,7 +41,7 @@ exactly because each such check meets `S` in an even number of sites.
 namespace FormalRV.QEC.Semantics.LPSuite
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.QEC.Semantics.Symp
 open FormalRV.QEC.Semantics.Symp.SympGadget
 

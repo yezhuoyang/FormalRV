@@ -19,8 +19,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWord vWords vLeaf vFrame
   FusedGate Trio toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -281,7 +281,7 @@ theorem factsHold_bind {env : Env} {F : List Fact} {v : String} (hv : v ∉ fact
       rw [hag.eval (e := lo) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := hi) (fun x hx ↦ hsub x (by simp [Fact.freeVars, hx])),
         hag.eval (e := .var w) (fun x hx ↦ hsub x (by
-          simp only [FormalRV.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
+          simp only [FormalRV.Core.Symbolic.NExpr.freeVars, List.contains_nil, Bool.false_eq_true,
             ite_false, List.mem_singleton] at hx
           simp [Fact.freeVars, hx]))]
       exact hf'

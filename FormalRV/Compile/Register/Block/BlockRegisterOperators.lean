@@ -17,7 +17,7 @@ port intertwines the composed encoder with the matching flat-register wire opera
 namespace FormalRV.Compile.BlockRegisterOperators
 
 open BlockEncoding BlockRegister SystemTensorPermutation
-open FormalRV.BQCode FormalRV.PauliRotation
+open FormalRV.PPM FormalRV.PauliRotation
 open scoped Matrix Kronecker BigOperators
 
 noncomputable def family {P : Type} [Fintype P] [DecidableEq P] :
@@ -132,7 +132,7 @@ theorem onPort_smul {P : Type} [Fintype P] [DecidableEq P] (scalar : ℂ)
 open SignedPauliMatrix AddressedPauliMatrix
 
 theorem ambient_absent (width n : Nat) (place : Nat → Nat)
-    (p : FormalRV.Framework.PauliSem.PauliString) (j : Fin width)
+    (p : FormalRV.PPM.PauliSem.PauliString) (j : Fin width)
     (h : ∀ i, i < n → place i ≠ j.val) :
     pauliAt (ambient width n place p) j.val = .I := by
   have hf : (List.range n).find? (fun i ↦ place i == j.val) = none := by
@@ -142,7 +142,7 @@ theorem ambient_absent (width n : Nat) (place : Nat → Nat)
   simp [pauliAt, ambient, j.isLt, hf]
 
 theorem onPort_signed (width count : Nat) (port : Fin count)
-    (p : FormalRV.Framework.PauliSem.PauliString) :
+    (p : FormalRV.PPM.PauliSem.PauliString) :
     BlockRegister.onPort (signedMatrix width p) count port =
       signedMatrix (width * count)
         (ambient (width * count) width (fun i ↦ width * port.val + i) p) := by

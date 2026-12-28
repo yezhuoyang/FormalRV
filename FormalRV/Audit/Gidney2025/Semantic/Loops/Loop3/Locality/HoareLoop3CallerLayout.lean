@@ -19,9 +19,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CallerLayout
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gOnePrimeReq)
 open HoareDlogTables (Tables)
 open HoarePrimeRecordWidth (widthInt width_app_value)

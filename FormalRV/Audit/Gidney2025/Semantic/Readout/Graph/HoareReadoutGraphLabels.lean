@@ -16,7 +16,7 @@ namespace FormalRV.Audit.Gidney2025
 
 namespace ReadoutGraphLabels
 
-open FormalRV.Framework FormalRV.QParam.Ex1W
+open FormalRV.Core FormalRV.QParam.Ex1W
 open FormalRV.Audit.Gidney2025.HoareXReadoutInstrument
 open ReadoutGraphInsertion
 

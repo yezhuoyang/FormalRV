@@ -47,11 +47,12 @@ set_option maxRecDepth 100000
 namespace FormalRV.Audit.Gidney2025.PaperPointEndToEnd
 
 open HoareDlogTables (Tables)
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (FreshOff FreshOff.appL FreshOff.appR FreshOff.consR)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.CtxCongr (FreshOff)
+open FormalRV.QParamSpec.CtxCongr.FreshOff (appL appR consR)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -337,7 +338,7 @@ theorem uP_top : uP "top" = 1695 := rfl
 theorem uP_P : uP "P" = 20980 := rfl
 theorem uP_modN : uP "modN" = FormalRV.Shor.Witness.RSA2048.N := rfl
 
-theorem pctx_vars : pctx.vars = FormalRV.QParamSpec.QParamSpec.Binding.natEnv params := rfl
+theorem pctx_vars : pctx.vars = FormalRV.QParamSpec.Binding.natEnv params := rfl
 
 theorem hu_P : ∀ s, pctx.lookupVar s = (uP s : ℂ) := by
   intro s

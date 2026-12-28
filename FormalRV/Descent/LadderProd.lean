@@ -9,7 +9,7 @@ import FormalRV.Verifier.ProofGate
 
 `FormalRV/Descent/ApproxError.lean` proves the telescoping step (`prod_dist_le`): replacing factors
 inside a product of matrices of norm at most 1 moves the product by at most the sum of the moves of
-the factors. Applying it to the compiler output (`FormalRV.Framework.AQFTCompile.compileLadder`)
+the factors. Applying it to the compiler output (`FormalRV.QFT.AQFTCompile.compileLadder`)
 needs three facts, which this file proves for the gates that occur in `compileLadder` and assembles
 into a circuit-level bound:
 
@@ -33,8 +33,8 @@ order of the factors in (C2) on ladders of 0, 1 and 2 elements instead.
 
 namespace FormalRV.Descent.LadderProd
 
-open FormalRV.Framework
-open FormalRV.Framework.AQFTCompile
+open FormalRV.Core
+open FormalRV.QFT.AQFTCompile
 open scoped Matrix.Norms.L2Operator
 
 /-! ## §0. Diagonal-matrix norm toolkit.
@@ -137,7 +137,7 @@ theorem norm_uc_eval_controlled_Rz_sub_one {dim : ℕ} (q t : ℕ)
   unfold crzDiag
   by_cases h : nat_to_funbool dim j.val q ∧ nat_to_funbool dim j.val t
   · rw [ite_eq_left h]
-    exact FormalRV.Framework.ApproxQFT.dropRotationError_le lam
+    exact FormalRV.Core.ApproxQFT.dropRotationError_le lam
   · rw [ite_eq_right h]
     simp [abs_nonneg lam]
 
@@ -296,7 +296,7 @@ theorem compileLadder_error_le_tail {dim : ℕ} (hd : 0 < dim) (c c' n : ℕ) (h
         - uc_eval (compileLadder c rs : BaseUCom dim)‖
       ≤ 2 * Real.pi / 2 ^ c :=
   le_trans (le_trans (compileLadder_drop_error_le hd c c' rs hwt hc') hsum)
-    (FormalRV.Framework.ApproxQFT.aqft_ladder_error_budget c n hcn)
+    (FormalRV.Core.ApproxQFT.aqft_ladder_error_budget c n hcn)
 
 /-! ## §4. Non-vacuity.
 

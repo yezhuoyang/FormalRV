@@ -39,16 +39,15 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.CallFrame
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf outerOf_self outerOf_self_ne_zero
   conj_outerOf_of_basisAction)
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Arithmetic
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.BaseCom (c_eval c_eval_smul c_eval_finset_sum)
 open Matrix
 
 /-! ## §1  States in a cell list, and the cell-level Hoare step -/
@@ -183,7 +182,7 @@ theorem IsPairChannel.loop {dim : Nat} (cell : Nat → BaseCom dim)
   IsPairChannel.foldl cell act L h Com.cskip id (IsPairChannel.cskip dim)
 
 theorem IsPairChannel.gateCom (dim : Nat) (g : Gate) (hwt : Gate.WellTyped dim g) :
-    IsPairChannel dim (gateCom dim g) (Gate.applyNat g) := by
+    IsPairChannel dim (BasisRail.gateCom dim g) (Gate.applyNat g) := by
   intro f h
   rw [gateCom_pair dim g hwt f h, one_smul]
 

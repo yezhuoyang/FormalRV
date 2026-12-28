@@ -11,7 +11,7 @@ linearity lemmas (`pad_u_add`, `pad_u_smul`, ...), the controlled embedding `pad
 `pad_u_mul_pad_u`, which composes two padded gates on the same qubit.
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.Core
 open Matrix Complex
 open scoped Kronecker  -- enables `A ⊗ₖ B` notation for Matrix.kronecker
 
@@ -358,4 +358,4 @@ theorem pad_u_mul_pad_u (dim n : Nat) (A B : Matrix (Fin 2) (Fin 2) ℂ) :
     rw [dite_eq_right h, dite_eq_right h, dite_eq_right h, Matrix.zero_mul]
 
 
-end FormalRV.Framework
+end FormalRV.Core

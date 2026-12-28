@@ -15,15 +15,15 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.BuiltinRotationCapsules
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.Descent FormalRV.Descent.AngleDepth
 open FormalRV.PauliRotation FormalRV.PPM.Prog
 open FormalRV.QParamSpecPPM.Junk FormalRV.QParamSpecPPM.PendingApproximation
 open FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamPPM.QuarterRotEncapsulation
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open Matrix
 open scoped Matrix.Norms.L2Operator
 

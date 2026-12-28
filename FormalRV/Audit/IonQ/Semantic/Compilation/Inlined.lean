@@ -24,7 +24,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.MapInline
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 
@@ -53,7 +53,7 @@ theorem side_conditions :
 /-- **Inlining kept the source's meaning**: every command the inlined source eventually lowers
 to is one the source eventually lowers to. -/
 theorem inlined_gAt (ae : ArrEnv) (dim : Nat) (env : VarEnv) (off : Nat)
-    (C : FormalRV.Framework.BaseCom dim) :
+    (C : FormalRV.Core.BaseCom dim) :
     GAt iqInlinedGadgets ae dim env off iqInlinedProgram C →
     GAt iqGadgets ae dim env off iqProgram C :=
   mapInline_gAt iqGadgets ae dim mapInline_iq (libOK_of_b side_conditions.1)

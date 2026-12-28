@@ -51,10 +51,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021Fixed.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -208,12 +208,12 @@ theorem success_at_point
     (hcl : FormalRV.QParamSpecPPM.Junk.CleanOn (v "dim") (pool ma mb (mb + r)) ρ) :
     (9423 : ℝ) / 10 ^ 4 ≤
       (eventProb fxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
-        FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent.eventRec).re := by
+        FormalRV.Audit.SharedGadgets.HoareReadoutEvent.eventRec).re := by
   rw [row_eq, row_defs_eq] at *
   rw [artifact_eq] at hfuel hfit hN
   have hreq' := hreq
   rw [row_clauses.1, FormalRV.Audit.GidneyEkera2021.Compilation.row_defs] at hreq'
-  have Rq := GERunway.rw_req_of_requires F c v T tb hv hT hB hreq'
+  have Rq := FormalRV.Audit.GidneyEkera2021.Runway.rw_req_of_requires F c v T tb hv hT hB hreq'
   have hnA : v "nA" = 2026 := by rw [Rq.nAeq, hL, hM']
   have h5 : 5 ≤ v "ehL" + v "ehM" := by rw [hL, hM']; norm_num
   have hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re := fun k ↦ (hsynEq k).ge

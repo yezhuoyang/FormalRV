@@ -24,17 +24,18 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
 
+open FormalRV.Audit.SharedGadgets.HoareReadoutEvent
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 open FormalRV.Audit.SuccessEventBindings (ge_bmodAbs_definition)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof
-  (geDefs geTopReq measLaChainN measLaChain_value)
+open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq measLaChain_value)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 
 /-- the good-pair event GE2021's top `outcomes` reads -/
 def eventNE : SProp' :=

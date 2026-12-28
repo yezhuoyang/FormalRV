@@ -14,8 +14,8 @@ also states the pre-QFT QPE composition under the explicit hypotheses `KronVecSh
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## Shifted-data-register lemmas -/
 
@@ -80,21 +80,21 @@ Proof by induction on `c`:
 theorem uc_eval_map_qubits_shift_commutes_pad_u {m anc q : Nat}
     (c : BaseUCom anc) (hq : q < m) (U : Matrix (Fin 2) (Fin 2) ℂ) :
     pad_u (m + anc) q U *
-        FormalRV.Framework.uc_eval
+        FormalRV.Core.uc_eval
           (map_qubits (fun x => m + x) c : BaseUCom (m + anc))
-      = FormalRV.Framework.uc_eval
+      = FormalRV.Core.uc_eval
           (map_qubits (fun x => m + x) c : BaseUCom (m + anc)) *
           pad_u (m + anc) q U := by
   induction c with
   | seq c₁ c₂ ih₁ ih₂ =>
       show pad_u (m + anc) q U *
-            (FormalRV.Framework.uc_eval
+            (FormalRV.Core.uc_eval
                 (map_qubits (fun x => m + x) c₂ : BaseUCom (m + anc)) *
-              FormalRV.Framework.uc_eval
+              FormalRV.Core.uc_eval
                 (map_qubits (fun x => m + x) c₁ : BaseUCom (m + anc)))
-            = (FormalRV.Framework.uc_eval
+            = (FormalRV.Core.uc_eval
                 (map_qubits (fun x => m + x) c₂ : BaseUCom (m + anc)) *
-              FormalRV.Framework.uc_eval
+              FormalRV.Core.uc_eval
                 (map_qubits (fun x => m + x) c₁ : BaseUCom (m + anc))) *
               pad_u (m + anc) q U
       rw [← Matrix.mul_assoc, ih₂, Matrix.mul_assoc, ih₁, ← Matrix.mul_assoc]
@@ -126,10 +126,10 @@ theorem uc_eval_controlled_powers_shifted_on_common_eigenstate
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (ψ : Matrix (Fin (2^(m + anc))) (Fin 1) ℂ) (ζ : Nat → ℂ)
     (h_eig : ∀ i, i < m →
-        FormalRV.Framework.uc_eval
+        FormalRV.Core.uc_eval
           (map_qubits (fun x => m + x) (f i) : BaseUCom (m + anc)) * ψ
           = ζ i • ψ) :
-    FormalRV.Framework.uc_eval (controlled_powers
+    FormalRV.Core.uc_eval (controlled_powers
         (fun i => (map_qubits (fun x => m + x) (f i) : BaseUCom (m + anc))) m) * ψ
       = @phase_projector_product (m + anc) ζ m * ψ := by
   let g : Nat → BaseUCom (m + anc) :=
@@ -169,13 +169,13 @@ unchanged and applying the unshifted oracle to the data component `ψ`.
 
 This abbreviation packages the statement so that the conditional theorems below can take it as an
 explicit hypothesis. -/
-abbrev KronVecShiftHyp (m anc : Nat) (f : FormalRV.Framework.BaseUCom anc)
+abbrev KronVecShiftHyp (m anc : Nat) (f : FormalRV.Core.BaseUCom anc)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) : Prop :=
-  FormalRV.Framework.uc_eval
-      (map_qubits (fun q => m + q) f : FormalRV.Framework.BaseUCom (m + anc))
+  FormalRV.Core.uc_eval
+      (map_qubits (fun q => m + q) f : FormalRV.Core.BaseUCom (m + anc))
     * kron_vec χ ψ
-    = kron_vec χ (FormalRV.Framework.uc_eval f * ψ)
+    = kron_vec χ (FormalRV.Core.uc_eval f * ψ)
 
 /-- **Conditional eigen-on-kron-control.** Given the kron-vec
 interaction hypothesis and the data-register eigen-relation, the
@@ -184,14 +184,14 @@ same eigenvalue. The proof is one rewrite + a scalar pull-out
 (`kron_vec_smul_right`). -/
 theorem lifted_oracle_eigen_on_kron_control_conditional
     {m anc : Nat}
-    (f : FormalRV.Framework.BaseUCom anc)
+    (f : FormalRV.Core.BaseUCom anc)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ)
     (ζ : ℂ)
-    (h_eig : FormalRV.Framework.uc_eval f * ψ = ζ • ψ)
+    (h_eig : FormalRV.Core.uc_eval f * ψ = ζ • ψ)
     (h_shift_kron : KronVecShiftHyp m anc f χ ψ) :
-    FormalRV.Framework.uc_eval
-        (map_qubits (fun q => m + q) f : FormalRV.Framework.BaseUCom (m + anc))
+    FormalRV.Core.uc_eval
+        (map_qubits (fun q => m + q) f : FormalRV.Core.BaseUCom (m + anc))
         * kron_vec χ ψ
       = ζ • kron_vec χ ψ := by
   unfold KronVecShiftHyp at h_shift_kron
@@ -203,12 +203,12 @@ produces the uniform superposition `(1/√2^m) · ∑_x |x⟩ ⊗ ψ` on
 the control register, leaving the data register `ψ` untouched. -/
 abbrev NparHKronZerosUniformHyp (m anc : Nat)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) : Prop :=
-  FormalRV.Framework.uc_eval
-      (npar_H m : FormalRV.Framework.BaseUCom (m + anc))
+  FormalRV.Core.uc_eval
+      (npar_H m : FormalRV.Core.BaseUCom (m + anc))
     * kron_vec (kron_zeros m) ψ
     = ((1 : ℂ) / Real.sqrt (2 ^ m)) •
         ∑ x : Fin (2^m),
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
 
 /-- **Conditional pre-QFT QPE composition on a common eigenstate.**
 
@@ -232,36 +232,36 @@ It takes two explicit hypotheses:
 data-register eigen-relation alone, for `0 < m`. -/
 theorem QPE_pre_QFT_on_eigenstate_conditional
     {m anc : Nat} (hmanc : 0 < m + anc)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) (ζ : Nat → ℂ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_shift_kron_eig_uniform : ∀ i, i < m →
-      FormalRV.Framework.uc_eval
+      FormalRV.Core.uc_eval
           (map_qubits (fun q => m + q) (f i) :
-            FormalRV.Framework.BaseUCom (m + anc))
+            FormalRV.Core.BaseUCom (m + anc))
         * (((1 : ℂ) / Real.sqrt (2 ^ m)) •
             ∑ x : Fin (2^m),
-              kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+              kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
         = ζ i • (((1 : ℂ) / Real.sqrt (2 ^ m)) •
             ∑ x : Fin (2^m),
-              kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ))
+              kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ))
     (h_npar_H : NparHKronZerosUniformHyp m anc ψ) :
-    FormalRV.Framework.uc_eval (controlled_powers
+    FormalRV.Core.uc_eval (controlled_powers
         (fun i => (map_qubits (fun q => m + q) (f i) :
-          FormalRV.Framework.BaseUCom (m + anc))) m)
-      * (FormalRV.Framework.uc_eval
-            (npar_H m : FormalRV.Framework.BaseUCom (m + anc))
+          FormalRV.Core.BaseUCom (m + anc))) m)
+      * (FormalRV.Core.uc_eval
+            (npar_H m : FormalRV.Core.BaseUCom (m + anc))
           * kron_vec (kron_zeros m) ψ)
       = @phase_projector_product (m + anc) ζ m
         * (((1 : ℂ) / Real.sqrt (2 ^ m)) •
             ∑ x : Fin (2^m),
-              kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ) := by
+              kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ) := by
   unfold NparHKronZerosUniformHyp at h_npar_H
   rw [h_npar_H]
   exact uc_eval_controlled_powers_shifted_on_common_eigenstate hmanc f h_wt_all
     (((1 : ℂ) / Real.sqrt (2 ^ m)) •
       ∑ x : Fin (2^m),
-        kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+        kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     ζ h_shift_kron_eig_uniform
 
 end FormalRV.SQIRPort

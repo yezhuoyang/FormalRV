@@ -13,15 +13,16 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4ConditionalTailRows
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop4StepLowering HoareLoop4StepCoherent HoareLoop4StepComposition
 open HoareLoop4StepCells (Layout lk)
-open HoareLoop4StepChannel (VentLaw cif_deterministic)
+open FormalRV.Audit.Gidney2025.HoareLoop4StepChannel (VentLaw)
+open FormalRV.QParamSpec.HoareLoop4StepChannel (cif_deterministic)
 open HoareLoop4StepOutput (records mem_records forget_sum forget_finalBranch)
 open HoareAddNoCarryCoherent (recs mem_recs)
 open HoareLoop4LookupPrefix (tailBase)

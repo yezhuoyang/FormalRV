@@ -23,7 +23,7 @@ set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupLabels
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLoop3Layout (Layout localEnd)
 open HoareLoop3RoundCalls (swapValues recordBase record_geometry swap_geometry)
 open HoareSwapSpectatorChain (action action_output action_left action_right action_off output)
@@ -164,8 +164,8 @@ end FormalRV.Audit.Gidney2025.HoareLoop3CleanupLabels
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupChannel
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
@@ -245,7 +245,7 @@ theorem from_rows (F : Nat) (readCtx : Ctx)
   exact Triple.seq swap (Triple.exactState readout)
 
 /-- The parsed cleanup uses existing source proofs, with no assumed callee implementation. -/
-theorem parsed (G F : Nat) (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (readCtx : Ctx)
+theorem parsed (G F : Nat) (aenv : FormalRV.QParam.GateLang.ArrEnv) (readCtx : Ctx)
     (v : String → Nat) (h : Layout v) (j : Nat) (hj0 : 2 ≤ j) (hj : j < v "W3a")
     (hc : ReadoutGraphAssertions.Values readCtx (readValues v j))
     (htop : readCtx.recBase = v "top") (ht : v "top" ≤ v "cb")
@@ -271,7 +271,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3CleanupChannel
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupHandoff
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open HoareLoop3Layout (Layout)
 open HoareLoop3RoundCalls (swapValues recordBase record_geometry swap_geometry)
 open HoareSwapSpectatorChain (action_output action_left)
@@ -373,7 +373,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3CleanupHandoff
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupSelection
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout)
 open HoareLoop3RoundCalls (recordBase record_geometry command)
@@ -475,8 +475,8 @@ end FormalRV.Audit.Gidney2025.HoareLoop3CleanupSelection
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupFrame
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParamSpec.Hoare
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParamSpec.Hoare
+open FormalRV.QParamSpec.Meaning FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout)
 open HoareLoop3RoundCalls (recordBase command)
@@ -546,7 +546,7 @@ end FormalRV.Audit.Gidney2025.HoareLoop3CleanupFrame
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3CleanupScope
 
-open FormalRV.Framework FormalRV.QParamSpec.Hoare
+open FormalRV.Core FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open HoareLoop3Layout (Layout)
 open HoareLoop3InnerState (inner)

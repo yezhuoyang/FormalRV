@@ -125,7 +125,7 @@ theorem loop_low_eq_remainder (D cl md x0 : Nat) (hcl : cl ≤ D) (hmd0 : 0 < md
   rw [Nat.mod_eq_of_lt h.1] at h
   exact h.2
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 

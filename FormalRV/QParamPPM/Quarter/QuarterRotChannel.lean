@@ -41,7 +41,7 @@ prove the T gadget the same way): data is the high bit and the ancilla the low b
 
 namespace FormalRV.QParamPPM.QuarterRotChannel
 
-open FormalRV.Framework
+open FormalRV.Core
 open Complex
 
 /-! ## §1. Ingredients. -/

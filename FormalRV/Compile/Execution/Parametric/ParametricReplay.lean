@@ -59,12 +59,12 @@ theorem range_cursors (code : FormalRV.QParamQEC.Syntax.CodeBlock)
   Plan.cursors _ leaf state initial
 
 theorem headfirst (calls : SourceExecution.CallExpansion) (ctx : Instrument.Context)
-    (name : String) (lo hi : FormalRV.Shor.Program.GateLang.GExpr) (body : QParamPPMAST) :
+    (name : String) (lo hi : FormalRV.QParam.GateLang.GExpr) (body : QParamPPMAST) :
     SourceExecution.expandBody calls ctx (.forRangeH name lo hi body) =
       SourceExecution.expandBody calls ctx (.forRange name lo hi body) := rfl
 
 theorem empty_range (calls : SourceExecution.CallExpansion) (ctx : Instrument.Context)
-    (name : String) (lo hi : FormalRV.Shor.Program.GateLang.GExpr) (body : QParamPPMAST)
+    (name : String) (lo hi : FormalRV.QParam.GateLang.GExpr) (body : QParamPPMAST)
     (empty : ctx.index hi ≤ ctx.index lo) :
     SourceExecution.expandBody calls ctx (.forRange name lo hi body) = .skip := by
   simp [SourceExecution.expandBody, Nat.sub_eq_zero_of_le empty, SourceExecution.sequence]

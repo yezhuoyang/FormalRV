@@ -22,9 +22,9 @@ The 21 source gadgets the program reaches only through their twins get `False`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation.Admission
+namespace FormalRV.Audit.Textbook.Compilation.Admission
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 
 variable (Q D : Nat)
@@ -137,4 +137,4 @@ abbrev GadgetOK (g : String) : Prop := GadgetKP vaLib (SynthOK D ae) D ae (K Q D
 attribute [admission] Out Block Flag preCell preSwap preSwapC preRegSwap preMCP K
 attribute [admission_library] vaLib
 
-end FormalRV.Audit.Vanilla.Compilation.Admission
+end FormalRV.Audit.Textbook.Compilation.Admission

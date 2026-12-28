@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Audit.Jacinto2026.Semantic (jcGadgets)
 open FormalRV.Audit.Shared.UnaryQROM (splitCom wordLeaf cbRec levelRec unlookupCom)
@@ -46,8 +46,8 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
         MapExpr.idM)).toBaseCom
       aenv dim venv 0 = some (jcLaCom aenv dim W tB L eB cB jL D Du sB yB tOff cb) := by
   have hW0 := hW; have htB0 := htB; have hL0 := hL; have heB0 := heB; have hcB0 := hcB
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hW htB hL heB
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv] at hcB hjL
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at hW htB hL heB
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv] at hcB hjL
   rw [show F + 12 * D + 50 = (F + 12 * D + 49) + 1 by ring,
     FormalRV.QParam.elab_call_idM jcGadgets aenv _ env rfl _ rfl]
   simp only [Circ.substE]
@@ -55,7 +55,7 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 12 * D + 48 = (F + 12 * D + 47) + 1 by ring, call_lits aenv env rfl _
       [D + 1, Du + 1, W, eB, L, sB, cB, tB, tOff, cb] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hW, htB, hL, heB, hcB])
+      (by simp [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, hW, htB, hL, heB, hcB])
       _ rfl, show F + 12 * D + 47 + 1 = (F + 16) + 12 * D + 32 by ring,
       lookup_lower aenv env venv dim D (Du + 1) W eB L sB cB tB tOff cb (F + 16)]
     rfl
@@ -63,13 +63,13 @@ theorem la_lower (W tB L eB cB jL D Du sB yB tOff cb F : Nat) (h2 : 2 ≤ W) (hW
   refine toBaseCom_seq aenv venv 0 _ _ _ _ ?_ ?_
   · rw [show F + 12 * D + 47 = (F + 12 * D + 46) + 1 by ring, call_lits aenv env rfl _
       [W, jL, tB, yB, cB, cb + 2 ^ (D + 1) - 2] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hW, htB, hcB, hjL]) _
+      (by simp [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, hW, htB, hcB, hjL]) _
         rfl,
       show F + 12 * D + 46 + 1 = (F + 12 * D + 27) + 20 by ring]
     exact adder_lower aenv env venv dim W jL tB yB cB _ (F + 12 * D + 27) h2 hWj
   · rw [show F + 12 * D + 47 = (F + 12 * D + 46) + 1 by ring, call_lits aenv env rfl _
       [Du + 1, sB, tOff, cb + 2 ^ (D + 1) - 2 + jL - 1] (M' := MapExpr.idM) (by rfl) rfl
-      (by simp [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.NExpr.subst, hjL]) _ rfl,
+      (by simp [FormalRV.Core.Symbolic.NExpr.eval, FormalRV.Core.Symbolic.NExpr.subst, hjL]) _ rfl,
       show F + 12 * D + 46 + 1 = (F + 12 * D + 7) + 40 by ring]
     exact unl_lower aenv env venv dim W tB L eB cB Du sB tOff _ (F + 12 * D + 7) hW0 htB0 hL0 heB0
       hcB0

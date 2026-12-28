@@ -16,18 +16,18 @@ The proposed source only adds defines. Every define the top row reaches (its `re
 `ensures` and `outcomes`, closed under the bodies) resolves to the same entry in both tables, so the
 production decoders of the top `requires` and the production bound apply to the proposed row. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn CallsWithin evalF_defEnv_congr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn CallsWithin evalF_defEnv_congr
   holds_defEnv_congr)
 open FormalRV.QParamSpec.Hoare
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newTop from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "ge2021Ideal"
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState
 

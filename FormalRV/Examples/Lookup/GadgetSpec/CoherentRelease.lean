@@ -19,10 +19,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth opSupports)
 open FormalRV.Shor.ProgramAdapters.CircBornRail (outcomeProb)
@@ -83,7 +83,7 @@ which do this for the correction-free cell `X q`.
 
 section CoherentRelease
 
-open FormalRV.Framework.BaseCom (c_equiv)
+open FormalRV.Core.BaseCom (c_equiv)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (czBody)
 
@@ -204,7 +204,7 @@ theorem LookupW_constrains_the_record_band :
 /-- **Proved — the split is definitional**, and the prefix is the old one verbatim. -/
 theorem demoCom_splits (ρ : DensityMat 5) :
     c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := by
-  simp only [demoCom, demoRelease, demoPreComOLD, FormalRV.Framework.BaseCom.c_eval_useq]
+  simp only [demoCom, demoRelease, demoPreComOLD, FormalRV.Core.BaseCom.c_eval_useq]
 
 /-! #### The six branch labels the reversible prefix walks through -/
 
@@ -273,8 +273,8 @@ theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → 
     demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 3 1 _ (by norm_num) (by norm_num)
       (by norm_num))
   rw [demoPreComOLD]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
-  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Core.BaseCom.c_eval_skip]
   rw [demoStepU _ _ _ h1, demoStepU _ _ _ h2, demoStepU _ _ _ h3, demoStepU _ _ _ h4,
     demoStepU _ _ _ h5]
 

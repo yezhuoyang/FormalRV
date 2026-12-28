@@ -19,16 +19,16 @@ Two power products fill the bands with the address halves' products; the phase-u
 looked-up bits, whose parities the packed table makes equal to the masked phases; two releases
 clear the bands. Each call is used only through its row. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some)
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets upp_defines)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newUNL from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -52,7 +52,8 @@ theorem unl_lower (dim W pb ps sl ss w ab pl ph tOff cb fuel : Nat) (aenv : ArrE
       MapExpr.idM)).toBaseCom aenv dim venv 0 = some C4)
     (h5 : (elabAt geGadgets aenv (fuel + 11) env (Circ.call "powerProductRelease"
       [GExpr.lit (w - w / 2), GExpr.lit (ab + w / 2), GExpr.lit ph,
-        GExpr.lit (cb + W + pprM (w / 2))] MapExpr.idM)).toBaseCom aenv dim venv 0 = some C5) :
+        GExpr.lit (cb + W + SharedGadgets.FullState.pprM (w / 2))] MapExpr.idM)).toBaseCom aenv dim
+          venv 0 = some C5) :
     (elabAt geGadgets aenv (fuel + 16) env
       (Circ.call "ge2021Unlookup"
         [.lit W, .lit pb, .lit ps, .lit sl, .lit ss, .lit w, .lit ab,
@@ -92,4 +93,4 @@ theorem unl_lower (dim W pb ps sl ss w ab pl ph tOff cb fuel : Nat) (aenv : ArrE
 
 #verify_clean unl_lower
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

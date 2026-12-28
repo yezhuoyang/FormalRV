@@ -12,7 +12,7 @@ have disjoint physical images, without any geometric assumption (`different_bloc
 
 namespace FormalRV.Compile.AmbientCommutation
 
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 open SignedPauliMatrix AddressedPauliMatrix
 open scoped BigOperators
 

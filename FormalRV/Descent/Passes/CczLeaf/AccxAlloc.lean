@@ -18,10 +18,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamPPM.PauliBasisPin (groundAxis measurementCom meas_pauli_allocated)
 open FormalRV.QParamSpecPPM.FrameDictionary (frameCom)
@@ -46,7 +46,7 @@ theorem AllocatedAs.condNotM {cfg : Placement} {st st' : ACursor} {ae : ArrEnv} 
   · simp only [allocCircAt, hlookup, ha, Option.map_some]
   · -- `Circ.toBaseCom` of `.X w` at offset 0 is `embedU (X (0 + w))`.
     simp only [Circ.toBaseCom, hd, Nat.zero_add, condNotCom]
-  · simp only [condNotCom, FormalRV.Framework.BaseCom.c_eval_useq,
+  · simp only [condNotCom, FormalRV.Core.BaseCom.c_eval_useq,
       c_eval_meas, he]
 
 section
@@ -87,7 +87,7 @@ theorem prep_autoccz_allocated (site : GExpr) :
     AllocatedAs cfg st (afterAuto st) ae dim env (.prepAutoCcz site)
       (autoPrepComA cfg st ae dim env site) := by
   refine ⟨_, _, rfl, ?_, fun _ ↦ rfl⟩
-  simp [Circ.mzInto, Circ.toBaseCom, prepAutoCirc, autoPairCirc, FormalRV.Symbolic.NExpr.eval,
+  simp [Circ.mzInto, Circ.toBaseCom, prepAutoCirc, autoPairCirc, FormalRV.Core.Symbolic.NExpr.eval,
     mzIntoComC, autoPrepComA]
 
 variable (m : Nat → GExpr)

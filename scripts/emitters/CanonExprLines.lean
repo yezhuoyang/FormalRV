@@ -19,11 +19,11 @@ import FormalRV.QParamSpec.Parser
 import FormalRV.QParamQEC.IdxRead
 import FormalRV.Core.Symbolic.Canon
 
-open FormalRV.Symbolic FormalRV.Shor.Program.GateLang FormalRV.QEC.Parametric
+open FormalRV.Core.Symbolic FormalRV.QParam.GateLang FormalRV.QEC.Parametric
 
 /-- The canonical `g`-dialect text, or none. -/
 def canonG (src : String) : Option String :=
-  match Exercise.Parser.parseExpr src with
+  match QParamSpec.ProgParser.parseExpr src with
   | .error _ => none
   | .ok e =>
     match NExpr.canon e with
@@ -31,7 +31,7 @@ def canonG (src : String) : Option String :=
     | some c =>
       if compare e c == .eq then some "<same>" else
       let out := GExpr.pretty c
-      match Exercise.Parser.parseExpr out with
+      match QParamSpec.ProgParser.parseExpr out with
       | .ok e' => if norm e' == norm e then some out else none
       | .error _ => none
 

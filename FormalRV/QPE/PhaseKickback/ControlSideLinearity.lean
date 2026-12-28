@@ -12,8 +12,8 @@ facts `hMatrix_mul_basis_zero` and `H_zero_eq_plus`.
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## Control-side bridge for `pad_u`
 
@@ -62,10 +62,10 @@ theorem pad_u_control_kron_basis_factors
     (M : Matrix (Fin 2) (Fin 2) ℂ)
     (x : Fin (2^m)) (y : Fin (2^anc)) :
     pad_u (m + anc) n M
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val)
-                   (FormalRV.Framework.basis_vector (2^anc) y.val)
-      = kron_vec (pad_u m n M * FormalRV.Framework.basis_vector (2^m) x.val)
-                 (FormalRV.Framework.basis_vector (2^anc) y.val) := by
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val)
+                   (FormalRV.Core.basis_vector (2^anc) y.val)
+      = kron_vec (pad_u m n M * FormalRV.Core.basis_vector (2^m) x.val)
+                 (FormalRV.Core.basis_vector (2^anc) y.val) := by
   have h_combined : n < m + anc := by omega
   have h_size : m + anc - n - 1 = (m - n - 1) + anc := by omega
   rw [kron_vec_of_basis_combine]
@@ -92,9 +92,9 @@ theorem pad_u_control_kron_basis_factors
       (⟨x.val, x.isLt⟩ : Fin (2^m)) = padEquiv m n hn ((xH, xM), xL) := by
     apply Fin.ext; rw [hx]
   rw [hx_full]
-  have h_low_y : FormalRV.Framework.basis_vector (2^anc) (y.val) (kron_vec_low r) 0
+  have h_low_y : FormalRV.Core.basis_vector (2^anc) (y.val) (kron_vec_low r) 0
       = if (kron_vec_low r).val = y.val then (1 : ℂ) else 0 := by
-    rw [FormalRV.Framework.basis_vector_apply]
+    rw [FormalRV.Core.basis_vector_apply]
   rw [h_low_y]
   have hr_eq : r = padEquiv (m+anc) n h_combined
       ((rH, rM), Fin.cast (by rw [h_size]) (kron_vec_combine rL (kron_vec_low r))) := by
@@ -175,8 +175,8 @@ theorem pad_u_control_kron_basis_control_vec {m anc n : Nat} (hn : n < m)
     (M : Matrix (Fin 2) (Fin 2) ℂ)
     (x : Fin (2^m)) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     pad_u (m + anc) n M
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
-      = kron_vec (pad_u m n M * FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
+      = kron_vec (pad_u m n M * FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   conv_lhs => rw [vec_eq_sum_basis (2^anc) ψ]
   conv_rhs => rw [vec_eq_sum_basis (2^anc) ψ]
   rw [kron_vec_sum_right, Matrix.mul_sum, kron_vec_sum_right]
@@ -223,12 +223,12 @@ theorem pad_u_control_kron_vec_factors {m anc n : Nat} (hn : n < m)
 /-- **App1 control-register wrapper.** Since `BaseUnitary 1` has only
 the `R` constructor, this reduces to `pad_u_control_kron_vec_factors`. -/
 theorem uc_eval_app1_control_kron_vec {m anc n : Nat} (hn : n < m)
-    (u : FormalRV.Framework.BaseUnitary 1)
+    (u : FormalRV.Core.BaseUnitary 1)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (UCom.app1 u n : FormalRV.Framework.BaseUCom (m + anc)) * kron_vec χ ψ
+    FormalRV.Core.uc_eval
+        (UCom.app1 u n : FormalRV.Core.BaseUCom (m + anc)) * kron_vec χ ψ
       = kron_vec
-          (FormalRV.Framework.uc_eval (UCom.app1 u n : FormalRV.Framework.BaseUCom m) * χ) ψ := by
+          (FormalRV.Core.uc_eval (UCom.app1 u n : FormalRV.Core.BaseUCom m) * χ) ψ := by
   cases u with
   | R θ φ lam =>
       show pad_u (m + anc) n (rotation θ φ lam) * kron_vec χ ψ = _
@@ -241,10 +241,10 @@ on `k` with `m` fixed. The H at qubit `k < m` lifts to
 theorem uc_eval_npar_H_kron_vec_aux (m anc : Nat) (hm : 0 < m)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     ∀ k, k ≤ m →
-      FormalRV.Framework.uc_eval
-          (npar_H k : FormalRV.Framework.BaseUCom (m + anc)) * kron_vec χ ψ
+      FormalRV.Core.uc_eval
+          (npar_H k : FormalRV.Core.BaseUCom (m + anc)) * kron_vec χ ψ
         = kron_vec
-            (FormalRV.Framework.uc_eval (npar_H k : FormalRV.Framework.BaseUCom m) * χ) ψ := by
+            (FormalRV.Core.uc_eval (npar_H k : FormalRV.Core.BaseUCom m) * χ) ψ := by
   intro k
   induction k with
   | zero =>
@@ -269,10 +269,10 @@ to the control component `χ` and leaving the data component `ψ`
 unchanged. Specialization of the auxiliary lemma at `k = m`. -/
 theorem uc_eval_npar_H_kron_vec (m anc : Nat) (hm : 0 < m)
     (χ : Matrix (Fin (2^m)) (Fin 1) ℂ) (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
-    FormalRV.Framework.uc_eval
-        (npar_H m : FormalRV.Framework.BaseUCom (m + anc)) * kron_vec χ ψ
+    FormalRV.Core.uc_eval
+        (npar_H m : FormalRV.Core.BaseUCom (m + anc)) * kron_vec χ ψ
       = kron_vec
-          (FormalRV.Framework.uc_eval (npar_H m : FormalRV.Framework.BaseUCom m) * χ) ψ :=
+          (FormalRV.Core.uc_eval (npar_H m : FormalRV.Core.BaseUCom m) * χ) ψ :=
   uc_eval_npar_H_kron_vec_aux m anc hm χ ψ m (le_refl m)
 
 /-! ## H-on-zero base case + lower-level helpers -/
@@ -280,34 +280,34 @@ theorem uc_eval_npar_H_kron_vec (m anc : Nat) (hm : 0 < m)
 /-- `hMatrix * |0⟩ = (√2/2) · (|0⟩ + |1⟩)`. The fundamental Hadamard
 identity on the standard zero state. Proved by 2-entry extensionality. -/
 theorem hMatrix_mul_basis_zero :
-    hMatrix * FormalRV.Framework.basis_vector 2 0
+    hMatrix * FormalRV.Core.basis_vector 2 0
       = ((Real.sqrt 2 / 2 : ℂ)) •
-        (FormalRV.Framework.basis_vector 2 0 +
-          FormalRV.Framework.basis_vector 2 1) := by
+        (FormalRV.Core.basis_vector 2 0 +
+          FormalRV.Core.basis_vector 2 1) := by
   ext i j
   have hj : j = (0 : Fin 1) := Subsingleton.elim _ _
   subst hj
   fin_cases i
-  · simp [hMatrix, FormalRV.Framework.basis_vector_apply,
+  · simp [hMatrix, FormalRV.Core.basis_vector_apply,
           Matrix.mul_apply, Matrix.smul_apply, Matrix.add_apply]
-  · simp [hMatrix, FormalRV.Framework.basis_vector_apply,
+  · simp [hMatrix, FormalRV.Core.basis_vector_apply,
           Matrix.mul_apply, Matrix.smul_apply, Matrix.add_apply]
 
 /-- **Single-qubit H-on-zero**: `uc_eval (H 0 : BaseUCom 1) * kron_zeros 1
 = (√2/2) · (basis_vector 2 0 + basis_vector 2 1)`. The base case of
 the m-qubit `npar_H` induction. -/
 theorem H_zero_eq_plus :
-    FormalRV.Framework.uc_eval
-        (FormalRV.Framework.BaseUCom.H 0 : FormalRV.Framework.BaseUCom 1) *
-        FormalRV.Framework.kron_zeros 1
+    FormalRV.Core.uc_eval
+        (FormalRV.Core.BaseUCom.H 0 : FormalRV.Core.BaseUCom 1) *
+        FormalRV.Core.kron_zeros 1
       = ((Real.sqrt 2 / 2 : ℂ)) •
-        (FormalRV.Framework.basis_vector 2 0 +
-          FormalRV.Framework.basis_vector 2 1) := by
-  show pad_u 1 0 (FormalRV.Framework.rotation (Real.pi / 2) 0 Real.pi) *
-        FormalRV.Framework.kron_zeros 1 = _
-  rw [FormalRV.Framework.rotation_H]
+        (FormalRV.Core.basis_vector 2 0 +
+          FormalRV.Core.basis_vector 2 1) := by
+  show pad_u 1 0 (FormalRV.Core.rotation (Real.pi / 2) 0 Real.pi) *
+        FormalRV.Core.kron_zeros 1 = _
+  rw [FormalRV.Core.rotation_H]
   rw [pad_u_dim_eq_one]
-  show hMatrix * FormalRV.Framework.basis_vector 2 0 = _
+  show hMatrix * FormalRV.Core.basis_vector 2 0 = _
   exact hMatrix_mul_basis_zero
 
 

@@ -22,7 +22,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Compile.SysPasses.Monotone
 
-open FormalRV.Symbolic
+open FormalRV.Core.Symbolic
 
 /-- `v` occurs in the expression. -/
 def mentions (v : String) : NExpr → Bool

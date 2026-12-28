@@ -17,13 +17,12 @@ these bodies.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
+namespace FormalRV.Audit.SharedGadgets.HoareModularTableValue
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.CorpusShor
-open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoareWindowValue
+open FormalRV.Audit.SharedGadgets.SemanticProof
+open FormalRV.Audit.SharedGadgets.HoareWindowValue
 
 def expWordN (w nA count m e : Nat) : Nat :=
   revN w e * 2 ^ (if m * w < nA then nA - (m + 1) * w else count * w - (m + 1) * w)
@@ -245,4 +244,4 @@ theorem second_pass_clears (N g gInv w nA count m e x : Nat) (hN : 0 < N)
 #verify_clean table_window_sum_correct
 #verify_clean second_pass_clears
 
-end FormalRV.Audit.GidneyEkera2021.HoareModularTableValue
+end FormalRV.Audit.SharedGadgets.HoareModularTableValue

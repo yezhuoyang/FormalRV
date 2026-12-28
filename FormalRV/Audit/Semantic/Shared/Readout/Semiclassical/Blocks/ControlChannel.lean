@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList krausApply krausApply_nil krausApply_cons
   c_eval_eq_krausApply krausApply_posSemidef ChanPar)
 open Matrix

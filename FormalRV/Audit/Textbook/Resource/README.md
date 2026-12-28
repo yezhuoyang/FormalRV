@@ -2,7 +2,7 @@
 
 [Guide](../README.md) · [Inputs](Inputs/README.md) · [Semantic proofs](../Semantic/README.md) · [Gidney–Ekerå findings](../../GidneyEkera2021/Resource/README.md)
 
-**Name.** This study was called Vanilla until 2026-10-23, when the folder and its stages were renamed Textbook (owner's decision); the Lean namespaces keep the old name. Receipts made before that date (the VM verdicts and compile reports under `Reports/`) name the listing `Vanilla.sysprog` and the folder `FormalRV/Audit/Vanilla`, as they were made; the stage texts and their digests are unchanged.
+**Name.** The VM verdicts and compile reports under `Reports/` made before 2026-10-23 name the listing `Vanilla.sysprog` and the folder `FormalRV/Audit/Vanilla`, as they were made; the stage texts and their digests are unchanged.
 
 
 **The question.** Take the architecture of Gidney and Ekerå's 2021 estimate unchanged: the distance-27

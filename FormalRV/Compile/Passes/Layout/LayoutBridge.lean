@@ -84,8 +84,8 @@ theorem lookup_map (I : Interp) (F : List Fact) (s : CSite) :
       · simp [h, lookup_map I F s rest]
       · simp only [h, ite_false, Bool.false_eq_true]
         cases (famCandidates x s'.idx s.idx).find? (fun e ↦
-            decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) =
-              FormalRV.Symbolic.norm s.idx) && inRange F e lo hi) with
+            decide (FormalRV.Core.Symbolic.norm (s'.idx.subst [(x, e)]) =
+              FormalRV.Core.Symbolic.norm s.idx) && inRange F e lo hi) with
         | some e => simp [bandOf, bandSubst]
         | none =>
             by_cases ha : famApart x s'.idx s.idx = true
@@ -371,12 +371,12 @@ theorem afterPrep_eq (I : Interp) (Γ : AState) (Δ : RState) (sp : FormalRV.QPa
 /-- `exportOK`'s last-trip check reads a binding's kind and slot only. -/
 theorem lastTrip_map (I : Interp) (e : RExport) (v : String) (en : DEntry) :
     ((toEntry I en).slot.reg != e.site.reg || match toEntry I en with
-      | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
-          FormalRV.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
+      | .bound s _ => decide (FormalRV.Core.Symbolic.norm s.idx =
+          FormalRV.Core.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
       | _ => false) =
     (en.slot.reg != e.site.reg || match en with
-      | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
-          FormalRV.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
+      | .bound s _ => decide (FormalRV.Core.Symbolic.norm s.idx =
+          FormalRV.Core.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
       | _ => false) := by
   cases en <;> rfl
 
@@ -399,8 +399,8 @@ theorem exportOK_of (h : SumsAgree sums rsums asums) (I : Interp) (b : VProg) (v
     have htake : ((Δt.recs.map (toEntry I)).take
         ((Δt.recs.map (toEntry I)).length - (Δs.recs.map (toEntry I)).length)).all (fun en ↦
           en.slot.reg != e.site.reg || match en with
-            | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
-                FormalRV.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
+            | .bound s _ => decide (FormalRV.Core.Symbolic.norm s.idx =
+                FormalRV.Core.Symbolic.norm (e.site.idx.subst [(e.x, .var v)]))
             | _ => false) = true := by
       rw [List.length_map, List.length_map, ← List.map_take, List.all_map]
       rw [← h6]

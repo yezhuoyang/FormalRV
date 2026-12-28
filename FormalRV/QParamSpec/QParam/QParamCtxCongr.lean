@@ -29,7 +29,7 @@ reads it, because `Band.wires` reads the record base.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.QParamSpec.QParamSpec
+namespace FormalRV.QParamSpec
 
 /-! ## §0 The eliminator -/
 
@@ -371,8 +371,8 @@ def SpecBlock.varsOf (b : SpecBlock) : List String :=
 
 namespace CtxCongr
 
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
 open Matrix
 
 theorem asWriter_spec {a : Assertion} {w : Writer}
@@ -827,7 +827,7 @@ theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : Li
 
 end CtxCongr
 
-end FormalRV.QParamSpec.QParamSpec
+end FormalRV.QParamSpec
 
 /-! ## §A The axiom audit -/
 

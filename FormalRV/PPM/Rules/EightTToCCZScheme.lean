@@ -22,7 +22,7 @@ and `E ≡ 4·[a∧b∧c] (mod 8)` gives `ω^E = (-1)^[a∧b∧c]`. A Toffoli fo
 distillation-accounting convention, not part of this identity.
 -/
 
-namespace FormalRV.Framework.EightTToCCZ
+namespace FormalRV.PPM.EightTToCCZ
 
 open scoped Matrix
 
@@ -110,4 +110,4 @@ theorem tDecompMat_eq_cczMat : tDecompMat = cczMat := by
   unfold tDecompMat cczMat
   rw [hfun]
 
-end FormalRV.Framework.EightTToCCZ
+end FormalRV.PPM.EightTToCCZ

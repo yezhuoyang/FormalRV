@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Control
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.Admission
 open FormalRV.QParamSpecPPM
 open FormalRV.Audit.IonQ.Compilation
@@ -100,7 +100,7 @@ scoped macro "ctl_start" : tactic => `(tactic| (
   obtain ⟨u, hu⟩ : ∃ u : String → Nat, ∀ s,
       (Option.map (fun x => x.2) (List.find? (fun p => p.1 == s) env)).getD 0 = u s :=
     ⟨_, fun _ ↦ rfl⟩
-  simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preXor, preCx, preCswap, preTape,
+  simp only [K, val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, preXor, preCx, preCswap, preTape,
     preClear, preTopEq, preLadder, preQrom, prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd,
     preModAdd, preModCompl, preRelLadder, preModNeg, SqChain, preSqStep, preSquare, preLocalAdd,
     preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs,
@@ -115,7 +115,7 @@ scoped macro "ctl_start" : tactic => `(tactic| (
         assumption)
     | skip
   clear hrec
-  simp only [K, val, FormalRV.Symbolic.ScalarEnv.get_varEnv, preXor, preCx, preCswap, preTape,
+  simp only [K, val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, preXor, preCx, preCswap, preTape,
     preClear, preTopEq, preLadder, preQrom, prePhase, Disj, Off, Rec, Add3, Add3C, preWrapAdd,
     preModAdd, preModCompl, preRelLadder, preModNeg, SqChain, preSqStep, preSquare, preLocalAdd,
     preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB, preAddCDigit, preHsDigit, preHs,
@@ -157,7 +157,7 @@ scoped macro "ctl_special" : tactic => `(tactic| (
   simp [dict, fuse] at hR
   subst hR
   simp only [KC, X, String.reduceEq, or_self, or_false, false_or, or_true, true_or, ↓reduceIte, K,
-    val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv,
     preXor, preCx, preCswap, preTape, preClear, preTopEq, preLadder, preQrom, prePhase, Disj,
     Off, Rec, Add3, Add3C, preWrapAdd, preModAdd, preModCompl, preRelLadder, preModNeg, SqChain,
     preSqStep, preSquare, preLocalAdd, preComplC, preLocalSub, preWrapSub, preAddBDigit, preAddB,
@@ -178,7 +178,7 @@ scoped macro "upgX" : tactic => `(tactic| (
   simp only [KC, X, String.reduceEq, or_self, or_false, false_or, or_true, true_or, ↓reduceIte]
   refine fun h1 _ ↦ ⟨h1, ?_⟩
   clear h1
-  simp only [val, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
+  simp only [val, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.map, List.zip, List.zipWith,
     List.cons_append, List.nil_append, List.find?, nexpr_eval, Off]
   try simp
   try simp only [hu]))

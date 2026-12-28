@@ -12,7 +12,7 @@ The spec block is kept as the text on disk.
 
 namespace FormalRV.QParamPPM.Parser
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.PPM.Prog
 
 /-- A classical bit, in either register: `c[e]` the source program's records, `m[e]` the PPM
@@ -233,7 +233,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
                    else t
           match t.splitOn " ∧ " with
           | [srcS, maskS] =>
-            let (q, neg) ← Exercise.Parser.parsePred maskS.trimAscii.copy
+            let (q, neg) ← FormalRV.QParamSpec.ProgParser.parsePred maskS.trimAscii.copy
             if neg then .error s!"line {ln}: a record-parity mask must be a positive predicate"
             else return (.parityC v.trimAscii.copy (← parseExpr n) (← parseSlot srcS) q
               (← parseSlot dstS), rest)
@@ -280,7 +280,7 @@ partial def parseStmt (ln ind : Nat) (l : String) (rest : Lines) :
   -- `if <pred>:` with an optional `else:` at the same indent -- `QParamPPMAST.ite`, which also had
   --   no production.  `parsePred` is the `.prog` reader's, reused: one predicate grammar.
   else if l.startsWith "if " && l.endsWith ":" then
-    let (p, neg) ← Exercise.Parser.parsePred ((l.drop 3).toString.dropEnd 1).copy
+    let (p, neg) ← FormalRV.QParamSpec.ProgParser.parsePred ((l.drop 3).toString.dropEnd 1).copy
     let (thenB, rest') ← parseBlock ind rest
     if thenB.isEmpty then .error s!"line {ln}: `if` has an empty body" else
     match rest' with

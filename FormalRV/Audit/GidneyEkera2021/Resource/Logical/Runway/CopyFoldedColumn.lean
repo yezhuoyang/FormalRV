@@ -26,16 +26,17 @@ counts add to the number of the window's positions below `vwWidth`. The source's
 `min(wMul, vwWidth − k·wMul)` subtracts without truncation, so the column holds on the windows the
 callers use, `k·wMul ≤ vwWidth`. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq cost_unrollAsc_const)
 open FormalRV.Audit.GidneyEkera2021
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rsCopyW from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "geCopyFoldedWindow"
@@ -140,7 +141,7 @@ theorem geCopyFoldedWindow_R_count_parsed (dim bits G L W k : Nat) (hb : 0 < bit
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ _)
-  · exact toI_of_natCast_eq (FormalRV.QParamSpec.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (lw 64)
+  · exact toI_of_natCast_eq (FormalRV.QParamSpec.evalF_min_nat _ _ _ _ _ _ _ (lw 64)
       (valN_sub _ _ _ _ _ _ _ hvw (evalF_mul_nat _ _ _ _ _ _ _ (lk 64) (lw 64)) hk))
 
 /-- the `geCopyFoldedWindow` column, on the windows the callers use -/
@@ -164,6 +165,6 @@ theorem geCopyFoldedWindow_circuit_costs :
       (Circ.call "geCopyFoldedWindow" [.lit 9, .lit 3, .lit 5, .lit 0, .lit 4, .lit 3, .lit 60]
         MapExpr.idM)) = some { cliff := 1 } := rfl
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.geCopyFoldedWindow_R_count_parsed_holds
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.geCopyFoldedWindow_R_count_parsed_holds

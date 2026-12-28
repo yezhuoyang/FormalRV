@@ -16,10 +16,10 @@ set_option autoImplicit false
 namespace FormalRV.Compile.Passes.Fusion
 
 open Matrix
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 open FormalRV.PauliRotation (projHalf)
 open FormalRV.Compile.Passes.WireView
-open FormalRV.Framework (σx σz proj0 proj1 hMatrix)
+open FormalRV.Core (σx σz proj0 proj1 hMatrix)
 open FormalRV.QParamPPM.CczTeleport (wireOp_h_sq prepW prep_eq_insert)
 
 section phase
@@ -75,17 +75,17 @@ theorem phase_teleport (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
           rw [← hcopy]
       _ = _ := by simp only [Matrix.mul_assoc]
   rw [e1]
-  have hSx := offWire_diag3 (offWire_wireOp hax (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hbx (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcx (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSx := offWire_diag3 (offWire_wireOp hax (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hbx (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcx (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ φ (xor p ma) (xor q mb) (xor r mc))
-  have hSy := offWire_diag3 (offWire_wireOp hay (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hby (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcy (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSy := offWire_diag3 (offWire_wireOp hay (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hby (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcy (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ φ (xor p ma) (xor q mb) (xor r mc))
-  have hSz := offWire_diag3 (offWire_wireOp haz (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hbz (FormalRV.BQCode.Pauli.Z).toMatrix)
-    (offWire_wireOp hcz (FormalRV.BQCode.Pauli.Z).toMatrix)
+  have hSz := offWire_diag3 (offWire_wireOp haz (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hbz (FormalRV.PPM.Pauli.Z).toMatrix)
+    (offWire_wireOp hcz (FormalRV.PPM.Pauli.Z).toMatrix)
     (fun p q r ↦ φ (xor p ma) (xor q mb) (xor r mc))
   rw [xR_comm_mul hSx, xR_comm_mul hSy, xR_comm_mul hSz,
     three_readouts a b c x y z hax hay haz hbx hby hbz hcx hcy hcz hxy hxz hyz]
@@ -638,7 +638,7 @@ theorem hzConj_cxW {p q : Fin n} (hpq : p ≠ q) :
   have h0 : OffWire n q (wireOp n p proj0) := offWire_wireOp hpq _
   have h1 : OffWire n q (wireOp n p proj1) := offWire_wireOp hpq _
   have hzx : wireOp n q hMatrix * (wireOp n q σx * wireOp n q hMatrix) = wireOp n q σz := by
-    rw [wireOp_mul_same, wireOp_mul_same, ← Matrix.mul_assoc, FormalRV.Framework.hMatrix_σx_hMatrix]
+    rw [wireOp_mul_same, wireOp_mul_same, ← Matrix.mul_assoc, FormalRV.Core.hMatrix_σx_hMatrix]
   rw [cxW, Matrix.add_mul, Matrix.mul_add, wireOp_comm_mul q h0, wireOp_h_sq, Matrix.mul_one,
     Matrix.mul_assoc, wireOp_comm_mul q h1, hzx, proj0_diagonal, proj1_diagonal,
     show σz = Matrix.diagonal (fun c : Fin 2 ↦ if c = 1 then -1 else 1) by

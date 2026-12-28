@@ -23,7 +23,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext
   vWordL vWordsL PLayout PFam rvDatabase)
 open FormalRV.Compile.Passes.QecSemantics
@@ -60,7 +60,7 @@ theorem agrees_bind_reserved {vctx : VContext} {env : Env} (h : Agrees fams vctx
     (hx : reserved x = true) (n : Nat) : Agrees fams vctx (env.bind x n) := by
   refine ⟨h.arrays, h.family, h.lfam, fun y hy ↦ ?_⟩
   have hne : x ≠ y := by rintro rfl; simp [hx] at hy
-  rw [Env.bind_scope, Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
+  rw [Env.bind_scope, Core.Symbolic.ScalarEnv.get_cons, ite_eq_right hne]
   exact h.scalars y hy
 
 /-- Binding a source name to the same value on both sides keeps the agreement. -/
@@ -71,7 +71,7 @@ theorem agrees_bind_source {vctx : VContext} {env : Env} (h : Agrees fams vctx e
   have hs := h.scalars y hy
   simp only [VContext.scope] at hs ⊢
   rw [Env.bind_scope]
-  simp only [Symbolic.ScalarEnv.get_cons] at hs ⊢
+  simp only [Core.Symbolic.ScalarEnv.get_cons] at hs ⊢
   by_cases h1 : v = y
   · subst h1
     have h2 : rvDatabase ≠ v := fun h ↦ hvd h.symm

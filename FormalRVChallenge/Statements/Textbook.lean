@@ -15,26 +15,26 @@ namespace FormalRV.Headline.Textbook
 
 section
 
-open FormalRV.Audit.Vanilla.Compilation FormalRV.Audit.Vanilla FormalRV.Audit
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+open FormalRV.Audit.Textbook.Compilation FormalRV.Audit.Textbook FormalRV.Audit
+open FormalRV.Audit.Textbook.ReqDecode (sh_outcomes_pin)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctDepthL ctDepthT
   ground_endpoint_ct)
 open FormalRV.Descent.Passes.P2b
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (shPred_width)
-open FormalRV.QParamSpec.QParamSpec.CtxCongr (lookupVar_withVar)
-open FormalRV.Audit.Vanilla.CtrlDescend (shSlots shAnc)
+open FormalRV.QParamSpec.CorpusShor FormalRV.Audit.Textbook
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width)
+open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
+open FormalRV.Examples.Shor.CtrlDescend (shSlots shAnc)
 open FormalRV.Examples.Shor.Compilation (sourceGadgets sourceProgram elaborated ctrlElim_accepts
   gadgets_ok shift_free)
-open FormalRV.Audit.Vanilla.Compilation.Admission (elaborated_admitted four_le_exponent)
+open FormalRV.Audit.Textbook.Compilation.Admission (elaborated_admitted four_le_exponent)
 
 /-- **`Textbook.qppm` meets its own printed `spec program:` row on a machine with located
 logical errors**, as parsed from the file.
@@ -93,21 +93,21 @@ end
 
 section
 
-open FormalRV.Audit.Vanilla.Compilation FormalRV.Audit.Vanilla FormalRV.Audit
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+open FormalRV.Audit.Textbook.Compilation FormalRV.Audit.Textbook FormalRV.Audit
+open FormalRV.Audit.Textbook.ReqDecode (sh_outcomes_pin)
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (shPred_width shBound_re)
+open FormalRV.QParamSpec.CorpusShor FormalRV.Audit.Textbook
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width shBound_re)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Audit.Vanilla.ErrorBudget (rowApproxError)
+open FormalRV.Audit.Textbook.ErrorBudget (rowApproxError)
 open FormalRV.SQIRPort (invFact)
 open scoped ComplexOrder
 

@@ -25,7 +25,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1 The six per-step bounds -/
 

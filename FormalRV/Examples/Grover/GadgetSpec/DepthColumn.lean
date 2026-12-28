@@ -22,10 +22,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
@@ -676,8 +676,7 @@ proves `grover_R_depth_holds`.
 -/
 
 open FormalRV.Shor.Program.Layering
-open FormalRV.Shor.Program.Layering.Serial
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.Layering.Serial
 
 set_option maxRecDepth 40000
 
@@ -732,18 +731,18 @@ theorem grover_maxWidth_4_1_degenerate :
 
 /-! ### Axiom checks -/
 
-#verify_clean FormalRV.Shor.Program.Layering.Serial.stepSched_ripple_toff
-#verify_clean FormalRV.Shor.Program.Layering.Serial.stepSched_ripple_cliff
-#verify_clean FormalRV.Shor.Program.Layering.Serial.foldl_stepSched_ripple
-#verify_clean FormalRV.Shor.Program.Layering.Serial.layerWidthsOf_ripple
-#verify_clean FormalRV.Shor.Program.Layering.Serial.depth_and_width_of_ripple
-#verify_clean FormalRV.Shor.Program.Layering.Serial.ripple_positive_control
-#verify_clean FormalRV.Shor.Program.Layering.Serial.ripple_negative_control
-#verify_clean FormalRV.Shor.Program.Layering.Serial.lastTagged_append
-#verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_append
-#verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_of_common_wire
-#verify_clean FormalRV.Shor.Program.Layering.Serial.opSupports_seq_eq
-#verify_clean FormalRV.Shor.Program.Layering.Serial.Ripple_seq
+#verify_clean FormalRV.QParam.Layering.Serial.stepSched_ripple_toff
+#verify_clean FormalRV.QParam.Layering.Serial.stepSched_ripple_cliff
+#verify_clean FormalRV.QParam.Layering.Serial.foldl_stepSched_ripple
+#verify_clean FormalRV.QParam.Layering.Serial.layerWidthsOf_ripple
+#verify_clean FormalRV.QParam.Layering.Serial.depth_and_width_of_ripple
+#verify_clean FormalRV.QParam.Layering.Serial.ripple_positive_control
+#verify_clean FormalRV.QParam.Layering.Serial.ripple_negative_control
+#verify_clean FormalRV.QParam.Layering.Serial.lastTagged_append
+#verify_clean FormalRV.QParam.Layering.Serial.Ripple_append
+#verify_clean FormalRV.QParam.Layering.Serial.Ripple_of_common_wire
+#verify_clean FormalRV.QParam.Layering.Serial.opSupports_seq_eq
+#verify_clean FormalRV.QParam.Layering.Serial.Ripple_seq
 #verify_clean FormalRV.Examples.Grover.Spec.groverRdepthFixed_of_ripple
 #verify_clean FormalRV.Examples.Grover.Spec.grover_widths_4_1
 #verify_clean FormalRV.Examples.Grover.Spec.grover_maxWidth_4_1

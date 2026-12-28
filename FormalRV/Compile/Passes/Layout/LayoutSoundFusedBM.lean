@@ -21,8 +21,8 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Symbolic (ScalarEnv)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.Core.Symbolic (ScalarEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select
   (TUnit Quart cczPorts cczRecords VProg VLeaf Operand VContext vWordL vWordsL vLeafL vFrameL
   PLayout PFam FusedGate Trio phiF phiO phiL toffPorts toffRecords toffV toffVLeaves toffGItems
@@ -96,17 +96,17 @@ theorem simK_fused (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1)
   set yc : Fin lw := ⟨dataWire N vctx c, hcl⟩ with hyc
   set yt : Fin lw := ⟨dataWire N vctx t, htl⟩ with hyt
   have hyct : yt ≠ yc := fun h ↦ hne (by have := congrArg Fin.val h; exact this.symm)
-  set A : Density lw := wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix with hAdef
+  set A : Density lw := wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix with hAdef
   have hA_prod : product lw [(c.lkind, dataWire N vctx c)] = A := by
     rw [hkc]; exact Fusion.product_port .z yc
   obtain ⟨U, hBU, hBsq, hBh⟩ : ∃ U : Matrix (Fin 2) (Fin 2) ℂ,
       product lw [(t.lkind, dataWire N vctx t)] = wireOp lw yt U ∧
       wireOp lw yt U * wireOp lw yt U = 1 ∧ (wireOp lw yt U)ᴴ = wireOp lw yt U := by
     cases g
-    · refine ⟨(FormalRV.BQCode.Pauli.X).toMatrix, ?_, Fusion.wireOp_pauliX_sq yt,
+    · refine ⟨(FormalRV.PPM.Pauli.X).toMatrix, ?_, Fusion.wireOp_pauliX_sq yt,
         Fusion.wireOp_pauliX_herm yt⟩
       rw [show t.lkind = .x from hkt]; exact Fusion.product_port .x yt
-    · refine ⟨(FormalRV.BQCode.Pauli.Z).toMatrix, ?_, Fusion.wireOp_pauliZ_sq yt,
+    · refine ⟨(FormalRV.PPM.Pauli.Z).toMatrix, ?_, Fusion.wireOp_pauliZ_sq yt,
         Fusion.wireOp_pauliZ_herm yt⟩
       rw [show t.lkind = .z from hkt]; exact Fusion.product_port .z yt
   set B : Density lw := wireOp lw yt U with hBdef
@@ -258,13 +258,13 @@ theorem simK_fusedH (hM : M.Laws) (hchecks : ∀ b, (M.checks b).length = ck b.1
   set yt : Fin lw := ⟨dataWire N vctx t, htl⟩ with hyt
   have hyct : yt ≠ yc := fun h ↦ hne (by have := congrArg Fin.val h; exact this.symm)
   have hZc : product lw [(c.lkind, dataWire N vctx c)] =
-      wireOp lw yc (FormalRV.BQCode.Pauli.Z).toMatrix := by
+      wireOp lw yc (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [hkc]; exact Fusion.product_port .z yc
   have hZt : product lw [(t.lkind, dataWire N vctx t)] =
-      wireOp lw yt (FormalRV.BQCode.Pauli.Z).toMatrix := by
+      wireOp lw yt (FormalRV.PPM.Pauli.Z).toMatrix := by
     rw [hkt]; exact Fusion.product_port .z yt
   have hXt : product lw [((FormalRV.PPM.Prog.PKind.x), dataWire N vctx t)] =
-      wireOp lw yt (FormalRV.BQCode.Pauli.X).toMatrix := Fusion.product_port .x yt
+      wireOp lw yt (FormalRV.PPM.Pauli.X).toMatrix := Fusion.product_port .x yt
   have hvx : vWordL N dc lw vctx (.data t.asX) =
       some (.x, dataWire N vctx t) := by
     simp only [vWordL, FormalRV.QParamQEC.Syntax.LFactor.asX] at hvt ⊢

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM
 
 theorem ccz_counts (s m : Nat → GExpr) (a b c : GExpr) :
@@ -29,7 +29,7 @@ def inject7 (a b c : GExpr) (n mn : Nat) : List QParamPPMAST :=
 theorem inject7_counts (a b c : GExpr) (n mn : Nat) :
     countL (QParamPPMAST.seqAll (inject7 a b c n mn)) = 44 ∧
       countT (QParamPPMAST.seqAll (inject7 a b c n mn)) = 7 := by
-  simp [inject7, cczRotsSym, tmplList, PrimitiveRotation.depth, FormalRV.Symbolic.NExpr.eval,
+  simp [inject7, cczRotsSym, tmplList, PrimitiveRotation.depth, FormalRV.Core.Symbolic.NExpr.eval,
     NamedTAllocation.instructions,
     NamedQuarterAllocation.instructions, QParamPPMAST.seqAll, countL, countT]
 

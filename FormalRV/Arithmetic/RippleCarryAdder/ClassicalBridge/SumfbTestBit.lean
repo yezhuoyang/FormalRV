@@ -12,10 +12,10 @@ It builds on `UnfoldAndCarry`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-! ### Classical-correctness bridge: `sumfb` ↔ `Nat.testBit`
 

@@ -17,10 +17,10 @@ word (`ParPair`), the signs cancel and the result is the plain fair record mixtu
 
 set_option autoImplicit false
 
-namespace GEWordContract
+namespace FormalRV.Audit.Shared.WordContract
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge (writeCell)
@@ -28,7 +28,7 @@ open FormalRV.QParamSpec.Basis
   (mix mix_nil mix_cons mix_append mix_xConj XCov XCov_useq XCov_meas XCov_skip XCov_H XCov_X
   xConj_comm)
 open FormalRV.QParamSpec.Basis (xConj xConj_add xConj_smul)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (phAct phAct_off)
+open FormalRV.Audit.Shared.SemanticProof (phAct phAct_off)
 open Matrix
 
 /-- one phase-free `X`-basis release of wire `q` into record `r` -/
@@ -341,4 +341,4 @@ theorem relLoopPar_pair {dim : Nat} (Q : BaseCom dim) (ω : (Nat → Bool) → �
 #verify_clean relLoopParL_pair
 #verify_clean relLoopPar_pair
 
-end GEWordContract
+end FormalRV.Audit.Shared.WordContract

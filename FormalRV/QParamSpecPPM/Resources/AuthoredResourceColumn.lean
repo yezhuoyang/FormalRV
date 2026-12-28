@@ -19,7 +19,7 @@ set_option autoImplicit false
 namespace FormalRV.QParamSpecPPM.AuthoredResourceColumn
 
 open FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
-open FormalRV.Shor.Program.GateLang FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParam.GateLang FormalRV.QParamSpec
 open FormalRV.QParamSpecPPM.ResourceUsage
 
 structure Column where

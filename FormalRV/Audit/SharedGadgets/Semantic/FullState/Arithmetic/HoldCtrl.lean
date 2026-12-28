@@ -18,14 +18,14 @@ set_option autoImplicit false
 the clear control wire. The gate's bit action (`x_gate_bits`, `x_gate_set`) is also the top
 level's own `X(ctrl)`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.QParam (elabAt)
-open GEWordContract
+open FormalRV.Audit.Shared.WordContract
 
 /-! ### The gate -/
 
@@ -35,9 +35,9 @@ theorem x_gate_bits (c z q : Nat) :
   rw [testBit_flip]
   by_cases hq : q = c
   · subst hq
-    rw [FormalRV.Framework.update_eq, decide_eq_true rfl]
+    rw [FormalRV.Core.update_eq, decide_eq_true rfl]
     cases z.testBit q <;> rfl
-  · rw [FormalRV.Framework.update_neq _ _ _ _ hq, decide_eq_false (Ne.symm hq), Bool.xor_false]
+  · rw [FormalRV.Core.update_neq _ _ _ _ hq, decide_eq_false (Ne.symm hq), Bool.xor_false]
 
 theorem x_gate_set (c z : Nat) (hz : z.testBit c = false) : z ^^^ 2 ^ c = setRegN z c 1 1 := by
   apply Nat.eq_of_testBit_eq
@@ -47,4 +47,4 @@ theorem x_gate_set (c z : Nat) (hz : z.testBit c = false) : z ^^^ 2 ^ c = setReg
   · subst hq; simp [hz]
   · rw [ite_eq_right (by omega)]; simp [Ne.symm hq]
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

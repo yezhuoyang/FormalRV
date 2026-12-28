@@ -24,11 +24,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
 open FormalRV.QParamPPM.GenericQuarterChannel (CommutesAt)
 open FormalRV.QParamSpecPPM.Junk (ComFresh)
-open FormalRV.QParamSpec.QParamSpec.Meaning (resetAt resetChain forgetRest)
+open FormalRV.QParamSpec.Meaning (resetAt resetChain forgetRest)
 open Matrix
 open scoped ComplexOrder
 

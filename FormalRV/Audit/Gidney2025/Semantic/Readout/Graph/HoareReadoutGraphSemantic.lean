@@ -17,10 +17,10 @@ namespace FormalRV.Audit.Gidney2025
 namespace ReadoutGraphSemantic
 
 open scoped Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open HoareReadoutContracts (Geometry mxChain mxCell mx_comOK)
 open ReadoutGraphValues (defs)
 open ReadoutGraphSourceCheck (row inputKet recordBand bound gadgets)
@@ -120,7 +120,7 @@ theorem lower (dim W base stride cb G : Nat) (env : VarEnv) (aenv : ArrEnv) :
     change unrollAsc _ (W - 0) = _
     congr 1
     funext k
-    simp [Circ.mzInto, Circ.instantiate, Circ.substE, FormalRV.Symbolic.NExpr.subst, nexpr_eval]
+    simp [Circ.mzInto, Circ.instantiate, Circ.substE, Symbolic.NExpr.subst, nexpr_eval]
   rw [h]
   apply FormalRV.QParam.ExE.toBaseCom_unrollAsc aenv env 0 _ (mxCell dim base stride cb)
   intro k

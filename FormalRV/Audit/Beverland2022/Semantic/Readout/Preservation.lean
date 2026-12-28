@@ -22,13 +22,15 @@ remain separate.
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract GERunway
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShor.QftInv FormalRV.QParamSpec.QftInv
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.QParamSpec.QftInv
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets hadamards_lower)
 open Matrix
 open scoped BigOperators

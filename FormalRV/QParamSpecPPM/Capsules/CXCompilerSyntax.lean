@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.CXCompilerCertificate
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent
 open FormalRV.QParamSpecPPM.PendingApproximation
 
 def joint (c t : GExpr) : RotSym := ⟨false, .lit 2, [⟨c, .z, .q⟩, ⟨t, .x, .q⟩]⟩

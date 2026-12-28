@@ -16,7 +16,7 @@ digits; the decoded integer is `g` itself once `g` is at least the runway digits
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 open scoped BigOperators
 
@@ -355,11 +355,11 @@ theorem no_overflow {G cm c a n : Nat} (hd : c >>> G + n < 2 ^ cm) (ha : a ≤ n
   rw [pow_add]
   omega
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.pcN_digits
-#verify_clean GERunway.decN_rwEnc_eq
-#verify_clean GERunway.decN_rwEnc_mod
-#verify_clean GERunway.decN_rwEnc
-#verify_clean GERunway.rwEnc_surj
-#verify_clean GERunway.decN_addPN
+#verify_clean FormalRV.Audit.Shared.Runway.pcN_digits
+#verify_clean FormalRV.Audit.Shared.Runway.decN_rwEnc_eq
+#verify_clean FormalRV.Audit.Shared.Runway.decN_rwEnc_mod
+#verify_clean FormalRV.Audit.Shared.Runway.decN_rwEnc
+#verify_clean FormalRV.Audit.Shared.Runway.rwEnc_surj
+#verify_clean FormalRV.Audit.Shared.Runway.decN_addPN

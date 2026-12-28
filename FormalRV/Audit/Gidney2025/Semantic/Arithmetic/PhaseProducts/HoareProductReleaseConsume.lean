@@ -15,8 +15,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareProductReleaseConsume
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
@@ -62,11 +62,11 @@ theorem reset_family_above (v : String → Nat)
 theorem command_avoids_future (v : String → Nat)
     (hsep : v "addrBase" + v "k" ≤ v "ppBase")
     (hcb : v "ppBase" + 2 ^ v "k" ≤ v "cb") (q : Nat) (hq : endRecord v ≤ q) :
-    ComAvoids q (PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
-      (v "ppBase") (v "cb") PPRelease.lamCZ) := by
+    ComAvoids q (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
+      (v "ppBase") (v "cb") SharedGadgets.PPRelease.lamCZ) := by
   have hpow := Nat.two_pow_pos (v "k")
   unfold endRecord at hq
-  apply GidneyEkera2021.HoarePowerProductSupport.release_avoids
+  apply SharedGadgets.HoarePowerProductSupport.release_avoids
   · intro j hj; omega
   · intro j hj; omega
   · intro j hj; omega

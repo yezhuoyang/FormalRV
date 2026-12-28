@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (ph ph_add ph_zero ph_turn ph_shift ph_double ph_half
   revN_succ bnat)
 
@@ -99,7 +99,7 @@ theorem ladderAmp_eq (w z y : Nat) :
     ladderAmp w z y = (Real.sqrt 2 / 2 : ℂ) ^ w * ph (y * revN w z) w := by
   induction w with
   | zero =>
-      simp [ladderAmp, revN, FormalRV.QParamSpec.CorpusShor.revBitsN, ph_zero]
+      simp [ladderAmp, revN, FormalRV.QParamSpec.revBitsN, ph_zero]
   | succ w ih =>
       rw [ladderAmp, Finset.prod_range_succ, ← ladderAmp, ih, revN_succ,
         show y * (2 * revN w z + bnat (z.testBit w)) =

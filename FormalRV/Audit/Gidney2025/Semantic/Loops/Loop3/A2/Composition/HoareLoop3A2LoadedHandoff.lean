@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3A2LoadedHandoff
 
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 open HoareModAddBackLabels (InputFacts)
 open HoareLoop3A2ArithmeticLabels (afterRead)
 open HoareAnfLookupPrefix (loaded)
@@ -85,7 +85,7 @@ theorem after_release_input
     (hs : ∀ j < bits, f (backBase + j) = false) (hp : f (backBase + rOff) = false) :
     InputFacts off bits backBase rOff
       ((anfFoldN tanf k (bits + 1) tOff ad (2 ^ k) + b) % 2 ^ (bits + 1))
-      (LookupPP.relAct k ab pp
+      (SharedGadgets.LookupPP.relAct k ab pp
         (afterRead off bits readBase m (loaded k (bits + 1) off ab pp tOff tanf f))) := by
   exact HoareLoop3A2ArithmeticLabels.release_facts off bits backBase rOff _ k ab pp _ ha
     (by omega) (by omega) (after_read_input k bits off ab pp tOff readBase backBase rOff

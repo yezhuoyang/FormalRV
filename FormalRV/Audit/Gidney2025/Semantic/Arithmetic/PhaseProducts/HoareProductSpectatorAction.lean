@@ -15,16 +15,16 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareProductSpectatorAction
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily (label label_product label_off)
 open HoareProductSuperpositionConsume (canonical canonical_mem canonical_label_below)
 open HoareProductReleaseConsume (endRecord records records_mem)
-open GidneyEkera2021.SemanticProof (ppUpto relAct_clears_pp_at_every_k relAct_off)
-open LookupPP (relAct)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto relAct_clears_pp_at_every_k relAct_off)
+open FormalRV.Audit.SharedGadgets.LookupPP (relAct)
 
 def future (v : String → Nat) : List Nat :=
   (List.range (v "dim")).filter (fun q ↦ decide (endRecord v ≤ q))

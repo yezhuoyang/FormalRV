@@ -16,13 +16,13 @@ set_option autoImplicit false
 
 /-! ### `gMultiplyAddRwLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
-open GEWordContract
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### The parsed row -/
@@ -71,7 +71,8 @@ abbrev maBindsC (ctrlN : String) (dim wE wM W bits g L pb wb az eb ew m pass nW 
     (ctrlN, ctrl), ("cb", cb)]
 
 /-- a context binding a list binds every sublist -/
-theorem _root_.GEWordContract.Binds.mono {c : Ctx} {xs ys : List (String × Nat)} (h : Binds c ys)
+theorem _root_.FormalRV.Audit.SharedGadgets.WordContract.Binds.mono {c : Ctx}
+    {xs ys : List (String × Nat)} (h : Binds c ys)
     (hs : ∀ p ∈ xs, p ∈ ys) : Binds c xs :=
   fun p hp ↦ h p (hs p hp)
 
@@ -97,4 +98,4 @@ end Generic
 
 end MAValues
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

@@ -21,7 +21,7 @@ The bound replaces each row of the triangle by the full row, so it is slightly a
 at this point, `2.4287·10⁻⁴` (calculated; `Resource/README.md`).
 -/
 
-namespace FormalRV.Audit.Vanilla.ErrorBudget
+namespace FormalRV.Audit.Textbook.ErrorBudget
 
 open FormalRV.Descent.Passes.CliffordT (ctDepthEps ctDepthEps_nonneg certEps)
 
@@ -164,4 +164,4 @@ theorem rowApproxError_rsa2048_le : rowApproxError 4096 ≤ 244 / 1000000 := by
       ≤ 244 / 1000000 := by norm_num
   exact le_trans h hnum
 
-end FormalRV.Audit.Vanilla.ErrorBudget
+end FormalRV.Audit.Textbook.ErrorBudget

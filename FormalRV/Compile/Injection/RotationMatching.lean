@@ -18,7 +18,7 @@ open FormalRV.QParamPPM FormalRV.QParamQEC.Syntax TranslationValidation Executio
 variable (code : CodeBlock) (decls : List (String × String × Nat)) (addressing : Addressing)
   (before : ExecutionSimulation.Records) (ctx : Instrument.Context)
   (negative : Bool) (factors : List PFactorS)
-  (exponent magic ancLo ancHi bitLo bitHi : FormalRV.Shor.Program.GateLang.GExpr)
+  (exponent magic ancLo ancHi bitLo bitHi : FormalRV.QParam.GateLang.GExpr)
   (request : TargetExecution.Rotation)
 
 theorem accepted_iff :

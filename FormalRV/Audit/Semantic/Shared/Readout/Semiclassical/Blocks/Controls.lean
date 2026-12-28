@@ -31,12 +31,12 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Shared.Semiclassical
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamSpec.Hoare (PadComm ComAvoids krausList krausList_padComm)
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.QParamSpec.QftInv (revN_lt revN_revN bnat tb_band)
-open GEWordContract (Vec word)
+open FormalRV.Audit.Shared.WordContract (Vec word)
 open Matrix
 
 /-! ## Amplitudes on words -/
@@ -51,8 +51,8 @@ noncomputable def wordAmp {dim : Nat} (V : Vec dim) (x : Nat) : ℂ := vecAt V (
 /-- A word is the basis vector at its reversed index. -/
 theorem word_eq_basis (dim x : Nat) : word dim x = basis_vector (2 ^ dim) (revN dim x) := by
   have h : revN dim x = funbool_to_nat dim (fun j ↦ Nat.testBit x j) := by
-    rw [show revN dim x = FormalRV.QParamSpec.CorpusShor.revBitsN dim dim x from rfl,
-      FormalRV.QParamSpec.CorpusShor.revBitsN_eq_fb dim x dim (le_refl dim)]
+    rw [show revN dim x = FormalRV.QParamSpec.revBitsN dim dim x from rfl,
+      FormalRV.QParamSpec.revBitsN_eq_fb dim x dim (le_refl dim)]
     simp
   rw [h]
   rfl

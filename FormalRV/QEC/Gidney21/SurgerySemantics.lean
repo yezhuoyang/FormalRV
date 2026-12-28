@@ -18,8 +18,8 @@ counts on the same circuit. No fault tolerance or error injection is modelled.
 namespace FormalRV.QEC.Gidney21
 
 open FormalRV.QEC FormalRV.QEC.Circuit
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
 open FormalRV.LatticeSurgery.SurgeryDemoMerge
 open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 

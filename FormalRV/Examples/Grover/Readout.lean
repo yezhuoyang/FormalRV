@@ -32,9 +32,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Readout
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisZeroAt (ZeroAt)
 open FormalRV.QParamSpec.BasisAncillaFreshness

@@ -17,8 +17,8 @@ namespace FormalRV.Shor.VerifiedShor
 namespace Windowed
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate)
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate)
+open FormalRV.Core (Gate update)
 
 /-- **q_start-parametric base-false at disjoint positions.** If `q`
 is not any `b0Idx k` / `b1Idx k` for `k < numWin`, and the
@@ -43,8 +43,8 @@ theorem windowed2Input_qstart_zero_at_disjoint
     rw [windowed2Input_qstart_succ]
     have h_b0_n : q ≠ b0Idx n := h_b0_disj n (Nat.lt_succ_self n)
     have h_b1_n : q ≠ b1Idx n := h_b1_disj n (Nat.lt_succ_self n)
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b1_n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ h_b0_n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b1_n]
+    rw [FormalRV.Core.update_neq _ _ _ _ h_b0_n]
     exact ih
       (fun k hk => h_b0_disj k (Nat.lt_succ_of_lt hk))
       (fun k hk => h_b1_disj k (Nat.lt_succ_of_lt hk))
@@ -68,17 +68,17 @@ theorem windowed2Input_qstart_read_b0_bounded
     rw [windowed2Input_qstart_succ]
     by_cases hkn : k = n
     · subst hkn
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
             (h_b0_ne_b1 k (Nat.lt_succ_self k))]
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
       have h_b0k_ne_b1n : b0Idx k ≠ b1Idx n :=
         h_distinct_b0_b1 k n hk (Nat.lt_succ_self n) (Nat.ne_of_lt hk_lt_n)
       have h_b0k_ne_b0n : b0Idx k ≠ b0Idx n :=
         h_distinct_b0_b0 k n hk (Nat.lt_succ_self n) (Nat.ne_of_lt hk_lt_n)
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b0k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b0k_ne_b0n]
       exact ih hk_lt_n
         (fun j hj => h_b0_ne_b1 j (Nat.lt_succ_of_lt hj))
         (fun i j hi hj hij =>
@@ -104,7 +104,7 @@ theorem windowed2Input_qstart_read_b1_bounded
     rw [windowed2Input_qstart_succ]
     by_cases hkn : k = n
     · subst hkn
-      exact FormalRV.Framework.update_eq _ _ _
+      exact FormalRV.Core.update_eq _ _ _
     · have hk_lt_n : k < n :=
         Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hk) hkn
       have h_b1k_ne_b1n : b1Idx k ≠ b1Idx n :=
@@ -113,8 +113,8 @@ theorem windowed2Input_qstart_read_b1_bounded
         have := h_distinct_b0_b1 n k (Nat.lt_succ_self n) hk
           (Ne.symm (Nat.ne_of_lt hk_lt_n))
         exact Ne.symm this
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b1n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ h_b1k_ne_b0n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b1n]
+      rw [FormalRV.Core.update_neq _ _ _ _ h_b1k_ne_b0n]
       exact ih hk_lt_n
         (fun i j hi hj hij =>
           h_distinct_b0_b1 i j (Nat.lt_succ_of_lt hi)

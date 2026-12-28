@@ -37,7 +37,7 @@ def lower (code : CodeBlock) (dataFamily ancillaFamily : String) (base : IdxExpr
 theorem Scope.index (env : Environment) (ctx : Instrument.Context) (cursor : Cursor)
     (base : IdxExpr) (exports : List SymbolicPorts.Export)
     (scope : Scope env ctx cursor base exports)
-    (source : FormalRV.Shor.Program.GateLang.GExpr) (target : IdxExpr)
+    (source : FormalRV.QParam.GateLang.GExpr) (target : IdxExpr)
     (accepted : SourceIndex.lower source = some target) : ctx.index source = env.eval target := by
   have h := SourceIndex.sound source target ctx.env ctx.aenv accepted
   rw [scope.scalars, scope.arrays] at h

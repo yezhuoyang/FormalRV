@@ -20,15 +20,15 @@ accumulator, the swap exchanges the two registers, and the second multiply-accum
 `-cstInv` clears the accumulator again. The composite is register arithmetic plus one modular
 fact, `inv_cancel`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract
 
 /-! ### Words -/
 
@@ -59,4 +59,4 @@ structure MflGeom (dim bits low cst cstInv reg acc add : Nat) : Prop where
   hcst : cst < 2 ^ bits
   hra : reg + bits ≤ acc
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

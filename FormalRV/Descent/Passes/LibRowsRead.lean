@@ -27,8 +27,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 open Lean Elab
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Parser
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Parser
 open FormalRV.QParamSpecPPM
 open FormalRV.Descent.Passes.SpecText
 

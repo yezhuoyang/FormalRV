@@ -29,7 +29,7 @@ namespace FormalRV.Compile.Passes.Resolve
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (TUnit Quart cczPorts cczRecords VProg VLeaf Operand rvDatabase
   toffPorts toffRecords toffV)
 open FormalRV.Compile.PreparationExecution (arity)
@@ -92,7 +92,7 @@ def dlookup (F : List Fact) (s : CSite) : List DEntry → Option Def
   | .family s' x lo hi d :: rest =>
       if s'.reg != s.reg then dlookup F s rest else
       match (famCandidates x s'.idx s.idx).find? (fun e ↦
-          decide (FormalRV.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Symbolic.norm s.idx) &&
+          decide (Core.Symbolic.norm (s'.idx.subst [(x, e)]) = FormalRV.Core.Symbolic.norm s.idx) &&
             inRange F e lo hi) with
       | some e => some (.subst [(x, e)] d)
       | none => if famApart x s'.idx s.idx then dlookup F s rest else none
@@ -305,11 +305,11 @@ def exportOK (rsums : String → Option RSum) (b : VProg) (v : String) (start st
      | none => false) &&
     (stop.recs.take (stop.recs.length - start.recs.length)).all (fun en ↦
       en.slot.reg != e.site.reg || match en with
-        | .bound s _ => decide (FormalRV.Symbolic.norm s.idx =
-          FormalRV.Symbolic.norm (atv e.site.idx))
+        | .bound s _ => decide (FormalRV.Core.Symbolic.norm s.idx =
+          FormalRV.Core.Symbolic.norm (atv e.site.idx))
         | _ => false) &&
     (rwritten rsums b).any (fun w ↦ w.reg == e.site.reg &&
-      decide (FormalRV.Symbolic.norm w.idx = FormalRV.Symbolic.norm (atv e.site.idx)))
+      decide (FormalRV.Core.Symbolic.norm w.idx = FormalRV.Core.Symbolic.norm (atv e.site.idx)))
 
 /-- After a call through site `k`: the callee's final bindings in the caller's terms, above the
 caller's; one label consumed. -/

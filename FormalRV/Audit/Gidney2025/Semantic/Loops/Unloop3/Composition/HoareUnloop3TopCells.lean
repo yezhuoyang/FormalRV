@@ -18,10 +18,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3TopCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -727,8 +727,9 @@ theorem t7 (v : String → Nat) (h : TopLayout v) (tb : Nat → Nat) (L : List (
 /-! ## §5 The whole unit on the cells rail -/
 
 theorem relH_eq (v : String → Nat) (h : TopLayout v) :
-    relHCmd v = PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
-      (v "ppBase" + 2 ^ v "w3") (base v + 2 * v "ell" + 2 + relC v) PPRelease.lamCZ := by
+    relHCmd v = SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
+      (v "ppBase" + 2 ^ v "w3") (base v + 2 * v "ell" + 2 + relC v) SharedGadgets.PPRelease.lamCZ :=
+        by
   have hw := (tgeo v h).1
   have e : base v + 2 * v "ell" + 2 + 2 ^ v "w3" - v "w3" - 1 = base v + 2 * v "ell" + 2 + relC v :=
     by unfold relC; omega

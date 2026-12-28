@@ -33,7 +33,7 @@ Part B's field counts.
 
 namespace FormalRV.QEC.Circuit
 
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 open FormalRV.Resource
 open FormalRV.LatticeSurgery.SurfaceShorResourceCount
 open FormalRV.LatticeSurgery.SurgeryDemoSurface

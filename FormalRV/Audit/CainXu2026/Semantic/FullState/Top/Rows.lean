@@ -33,11 +33,12 @@ row with its `requires` (encoded from layout facts) gives the command's action. 
 
 namespace FormalRV.Audit.CainXu2026.CxCoset
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open GEWordContract
-open GEFullStatePilot (prepZeroN cosetP CosetGeom hadS)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (prepZeroN cosetP CosetGeom)
+open FormalRV.Audit.Shared.FullState (hadS)
 
 /-- the `cosetPrepFromZero` row's pair action, read from the row alone -/
 theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
@@ -62,15 +63,16 @@ theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
 
 end FormalRV.Audit.CainXu2026.CxCoset
 
-namespace CxIQFT
+namespace FormalRV.Audit.CainXu2026.IQFT
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open GEWordContract
-open GEFullStatePilot (lwS maNZ_valueD)
-open GEIQFTBit (IQFTParS iqfs_encode iqfs_rowAct)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (lwS)
+open FormalRV.Audit.GidneyEkera2021.FullState (maNZ_valueD)
+open FormalRV.Audit.SharedGadgets.IQFTBit (IQFTParS iqfs_encode iqfs_rowAct)
 
 /-- `cxIQFT`'s parameters -/
 abbrev iqxBinds (dim w E nE nA bits g L wM nW anz az : Nat) : List (String × Nat) :=
@@ -109,7 +111,7 @@ theorem iqx_req (F : Nat) (c : Ctx) {dim w E nE nA bits g L wM nW anz az : Nat}
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "anzBase" anz)) hrw)
       (v _ _ (hc.get "addrZone" az)) haz,
     holds_le _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (v _ _ (hc.get "addrZone" az))
-      (maNZ_valueD _ CxLW.cx_lwBuild F c (hc.get "numWinMul" nW) (hc.get "wExp" w)
+      (maNZ_valueD _ LookupAddLoaded.cx_lwBuild F c (hc.get "numWinMul" nW) (hc.get "wExp" w)
         (hc.get "wMul" wM)))
       (v _ _ (hc.get "expWire" E)) hze, e4⟩
 
@@ -121,7 +123,7 @@ theorem iqx_rowAction (F dim w E nE nA bits g L wM nW anz az : Nat) (c : Ctx)
     (hgL : g ≤ L) (haz : anz + (bits + g - 1) / g * (2 * L + 1) ≤ az)
     (hze : az + nW * lwS w wM ≤ E) (C : BaseCom dim)
     (hrow : Block sIQFT FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 3) c dim C) :
-    PairAction C id (iqftState dim E 1 nA nE) :=
+    PairAction C id (SharedGadgets.IQFT.iqftState dim E 1 nA nE) :=
   iqfs_rowAct cx_iqr_lk sIQFT sIQFT_binders sIQFT_assumes sIQFT_ensures F dim E nE nA c
     (iqx_par hc) (hc.get "dim" dim) h2
     (fun a ↦ iqx_req F _ (hc.amp a) h1 h2 h3 h4 hnW hg hL hgL haz hze) C hrow
@@ -129,4 +131,4 @@ theorem iqx_rowAction (F dim w E nE nA bits g L wM nW anz az : Nat) (c : Ctx)
 #verify_clean iqx_req
 #verify_clean iqx_rowAction
 
-end CxIQFT
+end FormalRV.Audit.CainXu2026.IQFT

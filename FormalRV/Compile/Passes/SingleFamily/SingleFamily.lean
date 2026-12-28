@@ -22,7 +22,7 @@ open Matrix Classical
 open FormalRV.QParamPPM (CSite)
 open FormalRV.QParamQEC.Syntax
 open FormalRV.QEC.Parametric (IdxExpr)
-open FormalRV.Shor.Program.GateLang (GPred VarEnv ArrEnv)
+open FormalRV.QParam.GateLang (GPred VarEnv ArrEnv)
 open FormalRV.Compile.Passes.Select (VProg VLeaf Operand VContext VGadget vLeaf vLeafL veval vWords
   vWordsL PLayout PFam singlePoint vWordsL_single veval_single VCallAlgebra rvDatabase Visible
   vbinders VClosed vbelow staticCtx)

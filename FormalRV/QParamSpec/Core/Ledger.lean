@@ -22,7 +22,7 @@ head/rest peel. Asking for a `Monoid` instance would exclude the composition car
 is left-nested and never re-associates.
 -/
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc unrollAsc_succ elab_ite_true elab_ite_false)
 
 set_option autoImplicit false

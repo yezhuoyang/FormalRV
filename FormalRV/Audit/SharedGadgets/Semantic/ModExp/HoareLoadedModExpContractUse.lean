@@ -14,14 +14,14 @@ kept.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpContractUse
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedModExpContractUse
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.Hoare.FiniteFamilyWriter
 open FormalRV.Shor.ProgramAdapters.CircPairRail
-open HoareLoadedModExpWriters
+open FormalRV.Audit.SharedGadgets.HoareLoadedModExpWriters
 
 def amplitudeContext (c : Ctx) (β : Nat → ℂ) : Ctx :=
   { c with amps := ("α", β) :: c.amps }
@@ -37,4 +37,4 @@ theorem sourceIndex_injective (v : String → Nat) :
 #verify_clean sourceIndex_injective
 #verify_clean specTriple_of_guarded_prepared
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedModExpContractUse
+end FormalRV.Audit.SharedGadgets.HoareLoadedModExpContractUse

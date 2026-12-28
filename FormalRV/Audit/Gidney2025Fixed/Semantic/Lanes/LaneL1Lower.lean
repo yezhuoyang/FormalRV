@@ -15,13 +15,13 @@ namespace FormalRV.Audit.Gidney2025Fixed.Lanes
 
 open FormalRV.Contract.CircIR (eval_var_here)
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
 open FormalRV.Audit.Gidney2025
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_cif)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAllCom tblLoopCirc tbl_loop_lower)
-open CxGenvCongr (callNames)
-open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
+open FormalRV.QParamSpec.GenvCongr (callNames)
+open FormalRV.Audit.SharedGadgets.PPRelease (ppReleaseCom lamCZ)
 open HoareReadoutContracts (mxChain)
 open ConstAdders (addNoCarryComAt)
 
@@ -63,14 +63,14 @@ theorem l1Sub_calls (j dl ad pp tO cb : Nat) : ∀ x ∈ callNames (l1Sub j dl a
     x ∈ g25Names := by
   intro x hx
   simp [l1Sub, l1Vent, tblLoopCirc, TableLoop.tblInnerCirc, TableLoop.tblCellCirc, callNames,
-    CxGenvCongr.resolved, isRev, dropRev] at hx
+    FormalRV.QParamSpec.GenvCongr.resolved, isRev, dropRev] at hx
   rcases hx with rfl | rfl | rfl | rfl <;> decide
 
 /-- a name bound below another reads through it -/
 theorem var_cons (s t : String) (x : Nat) (env : VarEnv) (aenv : ArrEnv) (h : t ≠ s) :
     (GExpr.var s).eval ((t, x) :: env) aenv = (GExpr.var s).eval env aenv := by
   have hb : (t == s) = false := by simpa using h
-  simp only [FormalRV.Symbolic.NExpr.eval, FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
+  simp only [Symbolic.NExpr.eval, FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?, hb]
 
 /-- the vent's `Z` row for readout bit `b` -/
 noncomputable def zRowL (dim : Nat) (aenv : ArrEnv) (tO j pp w1 b : Nat) : BaseCom dim :=
@@ -113,7 +113,7 @@ theorem zcellL_lower (G dim : Nat) (aenv : ArrEnv) (eenv venv : VarEnv) (tO j pp
     show some (Com.embedU (BaseUCom.Rz
       (-(Real.pi / (2 : ℝ) ^ ((GExpr.lit ((GExpr.lit 0).eval eenv aenv)).eval venv aenv)))
       (0 + (GExpr.lit (pp + S)).eval venv aenv))) = _
-    simp only [FormalRV.Symbolic.NExpr.eval, pow_zero, div_one, Nat.zero_add]
+    simp only [FormalRV.Core.Symbolic.NExpr.eval, pow_zero, div_one, Nat.zero_add]
   · rw [ite_eq_right h, ite_eq_right h]
     rfl
 
@@ -159,7 +159,7 @@ theorem l1Vent_lower (G dim : Nat) (aenv : ArrEnv) (env venv : VarEnv) (j pp tO 
 
 /-- the lane window core's command at literal arguments -/
 noncomputable def l1Com (dim : Nat) (aenv : ArrEnv) (j dl ad pp tO cb w1 D : Nat) : BaseCom dim :=
-  .useq (GidneyEkera2021.HoarePowerProductCoh.command dim ad pp w1)
+  .useq (SharedGadgets.HoarePowerProductCoh.command dim ad pp w1)
     (.useq (tblAllCom dim (arrAt aenv "Tanf") (tO + j * 2 ^ w1) pp dl 3 D (2 ^ w1))
     (.useq (addNoCarryComAt dim dl D cb) (.useq (mxChain dim dl 3 (cb + (D - 1)) D)
       (.useq (ventL dim aenv tO j pp cb w1 D)

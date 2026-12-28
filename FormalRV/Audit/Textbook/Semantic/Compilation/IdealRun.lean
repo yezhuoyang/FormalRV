@@ -16,27 +16,26 @@ synthesised rotations, so no `synthEps` table enters, unlike the printed `E` of
 `artifact_meets_printed_spec`.
 -/
 
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode (sh_outcomes_pin)
+open FormalRV.Audit.Textbook.ReqDecode (sh_outcomes_pin)
 
 open FormalRV.Audit.ShorSucceedsWithBoundedProbability (vanillaShorBound)
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Vanilla.Compilation
+namespace FormalRV.Audit.Textbook.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps)
-open FormalRV.QParamSpec.CorpusShor FormalRV.QParamSpec.CorpusShorRow
-open FormalRV.QParamSpec.CorpusShorRow.ReqDecode
-open FormalRV.QParamSpec.CorpusShorRow.ChainOutcomes (shPred_width shBound_re)
+open FormalRV.Audit.Textbook.ReqDecode
+open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width shBound_re)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
-open FormalRV.Audit.Vanilla.ErrorBudget (rowApproxError)
+open FormalRV.Audit.Textbook.ErrorBudget (rowApproxError)
 open FormalRV.SQIRPort (invFact)
 open scoped ComplexOrder
 
@@ -154,4 +153,4 @@ theorem ideal_run_at_witness (dim Bmax Rmax ab mb ma : Nat)
 #verify_clean ideal_run_success
 #verify_clean ideal_run_at_witness
 
-end FormalRV.Audit.Vanilla.Compilation
+end FormalRV.Audit.Textbook.Compilation

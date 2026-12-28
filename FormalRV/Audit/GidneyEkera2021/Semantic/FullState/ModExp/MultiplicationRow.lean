@@ -18,15 +18,16 @@ set_option autoImplicit false
 
 /-! ### `gMultiplicationRwLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedStateValue (mulPN mulWN)
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn)
+open FormalRV.Audit.SharedGadgets.HoareLoadedStateValue (mulPN mulWN)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn)
 
 /-! #### The parsed row -/
 
@@ -55,8 +56,8 @@ theorem mulNR_valueC (F : Nat) (cc : Ctx)
 theorem mulNR_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (mulBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m nW tSize ctrl cb)) :
     SExpr.evalF de (F + 4) cc mulNRE = ((2 * nW * laM (wE + wM) W : Nat) : ℂ) := by
-  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, mulNRE, lwWE, lwBuild, laBuild]) cc]
+  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, mulNRE, lwWE, lwBuild, laBuild]) cc]
   exact mulNR_valueC F cc h
 
 theorem mulPreEc_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
@@ -98,4 +99,4 @@ end MulValues
 #verify_clean mulPreEc_valueD
 #verify_clean mulHI_valueCD
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

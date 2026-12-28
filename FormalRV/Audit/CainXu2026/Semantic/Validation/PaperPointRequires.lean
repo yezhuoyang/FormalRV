@@ -36,13 +36,13 @@ set_option exponentiation.threshold 5000
 
 namespace FormalRV.Audit.CainXu2026.PaperPointRequires
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding (natEnv)
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Binding (natEnv)
 open FormalRV.QParamSpec.BasisRail (bitN)
 open FormalRV.Audit.CainXu2026.ProgramProof (cxDefs cxTopReq)
 open FormalRV.Audit.CainXu2026.RequiresExact (CxTopReq cxP cx_requires_of_req)
 open FormalRV.Audit.CainXu2026.HoareStraddledRecoverBound (tableValueSN)
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking (phaseWordN)
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking (phaseWordN)
 open FormalRV.Shor.Witness (decodeTable decodePhase decodeTable_clause decodePhase_clause
   mod_lt_pow)
 

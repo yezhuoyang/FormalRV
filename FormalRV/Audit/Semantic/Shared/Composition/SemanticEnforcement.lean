@@ -20,11 +20,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.SemanticEnforcement
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Matrix
 
 /-! ## §1 A row whose `ensures` is all-`|0⟩` is satisfied by the empty circuit
@@ -120,7 +120,7 @@ zero Toffolis, and every block in the three papers declares a positive count. -/
 whose cost is zero in every key — cannot satisfy the `resource` column of any of the three papers'
 blocks, and therefore cannot satisfy `specSat`, however easily it satisfies `specTriple`. -/
 theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
-    (cost : FormalRV.Shor.Program.GateLang.Cost) (hzero : cost.toff = 0)
+    (cost : FormalRV.QParam.GateLang.Cost) (hzero : cost.toff = 0)
     (v : SExpr) (hmem : (ResKey.toffoli, v) ∈ b.resource)
     (hpos : toI (SExpr.evalF de fuel c v) ≠ 0) :
     ¬ specCostOK b de fuel c cost := by
@@ -130,7 +130,7 @@ theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat
   exact hpos (by exact_mod_cast hk.symm)
 
 /-! The coherent arithmetic columns are
-checked in `GidneyEkera2021.HoareLoadedStateSource`; their actual finite-state
+checked in `SharedGadgets.HoareLoadedStateSource`; their actual finite-state
 recurrence is proved in `HoareLoadedStateAction`. The complete canonical program
 contract is proved in `HoareSourceSemantic`. The quantum-only skip controls above
 remain useful: cleanup alone does not imply a success probability. -/

@@ -16,7 +16,7 @@ logical operators `logicalX d` and `logicalZ d` have weight `d` (`logicalX_weigh
 namespace FormalRV.QEC.Codes.Surface
 
 open FormalRV.QEC
-open FormalRV.Framework.LDPC
+open FormalRV.QEC.LDPC
 
 /-! ## Row weights. -/
 

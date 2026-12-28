@@ -6,7 +6,7 @@ import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.Readout.IdealIQFTReadRo
 
 This module parses the `gIdealIQFT` gadget of `GE2021.prog` (`newIQFT`) and proves its row from its
 `gIdealIQFTRead` rows: `gIdealIQFT(expWire, nE, nA)` runs one `gIdealIQFTRead(1, expWire, p, nA)`
-per exponent bit `p < nE`. The text layer is `GEIQFTBit` and the fold is `CxIQFT.iqft_fold_of_facts`
+per exponent bit `p < nE`. The text layer is `IQFTBit` and the fold is `IQFT.iqft_fold_of_facts`
 at `w = 1`; the results are `iqft_parsedCall`, `iqft_req` and `iqft_rowAction`.
 -/
 
@@ -15,19 +15,21 @@ set_option autoImplicit false
 /-! ## GE2021's `gIdealIQFT` row, from its `gIdealIQFTRead` rows
 
 `gIdealIQFT(expWire, nE, nA)` runs one `gIdealIQFTRead(1, expWire, p, nA)` per exponent bit
-`p < nE`. The text layer is `GEIQFTBit`; the fold is `CxIQFT.iqft_fold_of_facts` at `w = 1`. -/
+`p < nE`. The text layer is `IQFTBit`; the fold is `IQFT.iqft_fold_of_facts` at `w = 1`. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets IQRParamsAt)
-open CxIQFT (iqftState iqft_fold_of_facts)
-open GEIQFTBit (IQFTParS iqftQkS iqfs_decode iqfs_encode iqfs_amp iqfs_block iqfs_rowAct)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (IQRParamsAt)
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState iqft_fold_of_facts)
+open FormalRV.Audit.SharedGadgets.IQFTBit (IQFTParS iqftQkS iqfs_decode iqfs_encode iqfs_amp
+  iqfs_block iqfs_rowAct)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newIQFT from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -97,4 +99,4 @@ theorem iqft_rowAction (F dim E nE nA : Nat) (c : Ctx) (h : IQFTParS c E nE nA)
 #verify_clean iqft_req
 #verify_clean iqft_rowAction
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

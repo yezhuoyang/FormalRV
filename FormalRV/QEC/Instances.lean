@@ -19,8 +19,8 @@ namespace FormalRV.QEC.Instances
 
 open FormalRV.QEC
 open FormalRV.QEC.Algebraic
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.PPMOp
+open FormalRV.QEC.LDPC
+open FormalRV.PPM.PPMOp
 
 /-! ## 1. The `[[4,2,2]]` code -/
 

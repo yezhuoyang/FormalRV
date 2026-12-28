@@ -17,11 +17,11 @@ renormalisation belong to the Born-rule layer (`prob_outcome`). The analogous CC
 (Litinski's 6-PPM protocol, on a 6-qubit register) is not treated in this file.
 -/
 
-namespace FormalRV.Framework.MagicStateTeleport
+namespace FormalRV.PPM.MagicStateTeleport
 
 open scoped Matrix
-open FormalRV.Framework
-open FormalRV.Framework.EightTToCCZ
+open FormalRV.Core
+open FormalRV.PPM.EightTToCCZ
 open Complex
 
 /-! ## §1. Ingredients. -/
@@ -109,4 +109,4 @@ theorem t_teleport_data_is_T (ψ : StateVec 1) :
         = (ω / Real.sqrt 2 : ℂ) • (Tdata ψ ⊗ᵥ (basisState 1 : StateVec 1))) :=
   ⟨t_teleport_outcome_0 ψ, t_teleport_outcome_1 ψ⟩
 
-end FormalRV.Framework.MagicStateTeleport
+end FormalRV.PPM.MagicStateTeleport

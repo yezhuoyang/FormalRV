@@ -13,15 +13,16 @@ last basis row `modMulMCP_correct`.
 open FormalRV.QParamSpec.BasisZeroAt
 open FormalRV.QParamSpec.BasisAncillaFreshness
 
-namespace FormalRV.QParamSpec.CorpusShor
+namespace FormalRV.Audit.Textbook
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.Arithmetic.Corpus
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
-open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Framework.BaseCom Matrix FormalRV.Arithmetic
+open FormalRV.Core.BaseCom Matrix FormalRV.Arithmetic
 
 /-! ## §N.34 The `Gate` arrow and `modMulMCP`'s offset
 
@@ -1199,4 +1200,4 @@ theorem modMulMCP_row_is_satisfiable (F : Nat) (c : Ctx)
     (by omega) (by omega) (by omega) (by norm_num) (by omega) (by norm_num) (by omega)
     0 [] [] Cm hCm⟩
 
-end FormalRV.QParamSpec.CorpusShor
+end FormalRV.Audit.Textbook

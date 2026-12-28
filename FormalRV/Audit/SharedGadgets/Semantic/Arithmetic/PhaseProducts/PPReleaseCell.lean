@@ -34,16 +34,17 @@ released ancilla lands at `|0⟩` in both branches and the phases are global, an
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.Gidney2025.PPRelease
+namespace FormalRV.Audit.SharedGadgets.PPRelease
 
-open FormalRV.Framework
+open FormalRV.Audit.Shared.PPRelease
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_x_pure c_eval_cx_pure)
 open FormalRV.Examples.MeasAdder (MxLC MxLC_seq')
 open FormalRV.Examples.MeasAdder.Spec (Frames)
-open FormalRV.QParamSpec.QParamSpec (BasisFn)
-open FormalRV.Framework (update update_comm)
+open FormalRV.QParamSpec (BasisFn)
+open FormalRV.Core (update update_comm)
 open FormalRV.Examples.MeasAdder.Spec (bandMix mxInto_chan_mixture)
-open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
+open FormalRV.Core.BaseCom (c_eval c_eval_smul)
 
 /-! ## §1.  The fixup fixes every scaled basis state. -/
 
@@ -51,11 +52,11 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_smul)
 `mxInto_chan_mixture`'s one hypothesis, discharged for the term the `.prog` actually lowers to. -/
 theorem cphase_fixes_smul_pureOf (dim a b : Nat) (ha : a < dim) (hb : b < dim) (hab : a ≠ b)
     (lam : ℝ) (z : ℂ) (g : Nat → Bool) :
-    c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
+    c_eval (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
         (z • pureOf dim g) = z • pureOf dim g := by
   -- `pureOf` is declared twice (`Corpus/Rail` and `CircTwoRailBridge`); they are the same term,
   --   so the lemma is used through an ascribed `have` and not by `rw`.
-  have hfix : c_eval (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
+  have hfix : c_eval (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz a b lam) : BaseCom dim)
       (pureOf dim g) = pureOf dim g :=
     FormalRV.Shor.ProgramAdapters.CircMzFragment.cphase_channel_pureOf dim a b ha hb hab lam g
   rw [c_eval_smul, hfix]
@@ -67,7 +68,7 @@ noncomputable def relCell (dim a b anc slot : Nat) (lam : ℝ) : BaseCom dim :=
   Com.useq (Com.embedU (BaseUCom.H anc))
     (Com.useq (Com.meas anc (Com.embedU (BaseUCom.X slot)) Com.cskip)
       (Com.meas slot
-        (Com.useq (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam))
+        (Com.useq (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz a b lam))
           (Com.embedU (BaseUCom.X anc)))
         Com.cskip))
 
@@ -81,7 +82,7 @@ theorem MxLC_relCell (dim a b anc slot : Nat) (hanc : anc < dim) (hslot : slot <
   intro f hf
   have hfs : f slot = false := by simpa using hf 0 (by omega)
   have hmix := mxInto_chan_mixture dim anc slot
-    hanc hslot hne (Com.embedU (FormalRV.Framework.BaseUCom.controlled_Rz a b lam))
+    hanc hslot hne (Com.embedU (FormalRV.Core.BaseUCom.controlled_Rz a b lam))
     (fun z g => cphase_fixes_smul_pureOf dim a b ha hb hab lam z g) f hfs
   refine Eq.trans hmix ?_
   show _ = ((1 : ℂ) / 2) • (bandMix dim slot 0 (update f anc false)
@@ -176,7 +177,7 @@ theorem Frames_update_false (Bw q : Nat) (hq : q < Bw) :
     Frames Bw (fun f => update f q false) := by
   intro g s b hs
   show update (update g s b) q false = update (update g q false) s b
-  exact FormalRV.Framework.update_comm g s q b false (by omega)
+  exact FormalRV.Core.update_comm g s q b false (by omega)
 
 /-- the `s`-th cell of outer trip `i` (the loop is written `for 1 ≤ S`, so trip `s` is `S =
 1+s`). -/
@@ -385,7 +386,7 @@ theorem Frames_relUndoAct (Bw addrBase ppBase i : Nat)
     show (if addrBase + i = s then b else g (addrBase + i)) = _
     rw [ite_eq_right (by omega)]
   rw [h1, h2]
-  exact FormalRV.Framework.update_comm g s (ppBase + 2 ^ i) b _ (by omega)
+  exact FormalRV.Core.update_comm g s (ppBase + 2 ^ i) b _ (by omega)
 
 theorem Frames_relUndoAll (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ ppBase) :
     Frames (ppBase + 2 ^ k) (relUndoAll k addrBase ppBase) := by
@@ -407,7 +408,7 @@ theorem Frames_relUndoAll (k addrBase ppBase : Nat) (haddr : addrBase + k ≤ pp
     show (if ppBase = s then b else _) = _
     rw [ite_eq_right (by omega)]
   rw [hread]
-  exact FormalRV.Framework.update_comm _ s ppBase b _ (by omega)
+  exact FormalRV.Core.update_comm _ s ppBase b _ (by omega)
 
 /-- the gadget, as one command. -/
 noncomputable def ppReleaseCom (dim k addrBase ppBase cb : Nat) (lam : ℝ) : BaseCom dim :=
@@ -442,21 +443,21 @@ theorem MxLC_ppRelease (dim k addrBase ppBase cb : Nat) (lam : ℝ)
 `MxLC_ppRelease` above is the ledger of the whole gadget. A paper's `PPReleaseLowering` lowers its
 parsed body to the command here. -/
 
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.cphase_fixes_smul_pureOf
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_relCell
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.Frames_actFold
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_loopVar
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_loop
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.Frames_update_false
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_relInnerBlk
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.wsum_relW
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.wsum_relW_full
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_relMeasPhase
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_pure_right
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.pure_loop
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.relUndo_pure
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.Frames_relUndoAct
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.Frames_relUndoAll
-#verify_clean FormalRV.Audit.Gidney2025.PPRelease.MxLC_ppRelease
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.cphase_fixes_smul_pureOf
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_relCell
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.Frames_actFold
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_loopVar
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_loop
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.Frames_update_false
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_relInnerBlk
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.wsum_relW
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.wsum_relW_full
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_relMeasPhase
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_pure_right
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.pure_loop
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.relUndo_pure
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.Frames_relUndoAct
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.Frames_relUndoAll
+#verify_clean FormalRV.Audit.SharedGadgets.PPRelease.MxLC_ppRelease
 
-end FormalRV.Audit.Gidney2025.PPRelease
+end FormalRV.Audit.SharedGadgets.PPRelease

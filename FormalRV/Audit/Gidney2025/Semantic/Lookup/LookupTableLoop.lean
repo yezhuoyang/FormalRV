@@ -38,9 +38,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.TableLoop
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail (bitN)
-open FormalRV.Framework
+open FormalRV.Core
 
 /-! ## §1.  The action. -/
 
@@ -219,7 +219,7 @@ theorem tbl_outer_fold (tanf : Nat → Nat) (tOff ppBase posBase posStride W : N
 
 This is where the circuit meets `AnfFoldValue.anfFoldN`, i.e. where the `ensures`' `lookupVal`
 becomes what the loop computes.  `sel` is the power-product register, which
-`GidneyEkera2021.SemanticProof.ppFold_bands` gives as the submask indicator. -/
+`SharedGadgets.SemanticProof.ppFold_bands` gives as the submask indicator. -/
 
 theorem tblBit_eq_testBit (tanf : Nat → Nat) (tOff S j : Nat) :
     tblBit tanf tOff S j = Nat.testBit (tanf (tOff + S)) j := by

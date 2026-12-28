@@ -35,7 +35,7 @@ hypothesis is discharged for the compiled stage in `ShotsOfTheStage.lean`
 (`expected_shots_of_the_stage`), with `E` the number `rowApproxError m`: no table enters.
 -/
 
-namespace FormalRV.Audit.Vanilla.ErrorBudget
+namespace FormalRV.Audit.Textbook.ErrorBudget
 
 open FormalRV.SQIRPort (invFact invFact_pos invFact_le_of_lt_factorial
   two_pow_2048_le_factorial_301)
@@ -146,4 +146,4 @@ theorem row_negative_at_paper_rate (N : ℕ) (hN : 0 < N) (E Lother : ℝ) (hE :
     linarith
   linarith
 
-end FormalRV.Audit.Vanilla.ErrorBudget
+end FormalRV.Audit.Textbook.ErrorBudget

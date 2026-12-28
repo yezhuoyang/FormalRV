@@ -50,15 +50,12 @@ analysis (`SQIRPort.Shor_correct_var`) and the success bound `astShorProgram_cor
 namespace FormalRV.Shor.ProgramAdapters.DenoteU
 
 
--- These modules are adapters in `ProgramAdapters`, outside the frozen layer
--- `FormalRV.Shor.Program`, so its names (`shorProgram`, `shorGadgets`, `revIdx`, …) are opened
--- explicitly.
 open FormalRV.Shor.Program
 open FormalRV.SQIRPort
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.Denote
 open FormalRV.Shor.ProgramAdapters.SpecTransplant
-open GExpr Circ
+open FormalRV.QParam.GateLang.GExpr FormalRV.QParam.GateLang.Circ
 
 /-! ## 1. Splitting the measurement stage off the unitary prefix.
 
@@ -101,22 +98,22 @@ abbrev dimOf (env : List (String × Nat)) (mv : String) (bitsE : GExpr) : Nat :=
     `aArg`, `ainvArg` evaluated in the environment extended with `(jv, i)` — i.e. the multipliers
     really are read out of the loop body and instantiated at the loop index. -/
 noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE : GExpr) :
-    Circ → Option (FormalRV.Framework.BaseUCom (dimOf env mv bitsE))
+    Circ → Option (FormalRV.Core.BaseUCom (dimOf env mv bitsE))
   | .prim "npar_H" [.var mv'] =>
       if mv' = mv then
-        some (FormalRV.Framework.BaseUCom.npar_H ((GExpr.var mv).eval env))
+        some (FormalRV.Core.BaseUCom.npar_H ((GExpr.var mv).eval env))
       else none
   | .prim "QFTinv" [.var mv'] =>
       if mv' = mv then
-        some (FormalRV.Framework.BaseUCom.QFTinv ((GExpr.var mv).eval env))
+        some (FormalRV.Core.BaseUCom.QFTinv ((GExpr.var mv).eval env))
       else none
   | .forRange jv' (.lit 0) (.var mv')
       (.ctrl (.var jv1)
         (.embed (.var mv1)
           (.call "modMulMCP" [bE, nE, aArg, ainvArg] _))) =>
       if jv' = jv ∧ jv1 = jv ∧ mv' = mv ∧ mv1 = mv ∧ bE = bitsE then
-        some (FormalRV.Framework.BaseUCom.npar ((GExpr.var mv).eval env) (fun i =>
-          FormalRV.Framework.BaseUCom.control i
+        some (FormalRV.Core.BaseUCom.npar ((GExpr.var mv).eval env) (fun i =>
+          FormalRV.Core.BaseUCom.control i
             (map_qubits (fun q => (GExpr.var mv).eval env + q)
               (FormalRV.Arithmetic.Gate.toUCom
                   (bitsE.eval env + FormalRV.Arithmetic.sqir_modmult_rev_anc (bitsE.eval env))
@@ -126,7 +123,7 @@ noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE :
       else none
   | .seq a b =>
       match denoteU env mv jv bitsE a, denoteU env mv jv bitsE b with
-      | some x, some y => some (FormalRV.Framework.UCom.seq x y)
+      | some x, some y => some (FormalRV.Core.UCom.seq x y)
       | _, _ => none
   | _ => none
 
@@ -134,17 +131,17 @@ noncomputable def denoteU (env : List (String × Nat)) (mv jv : String) (bitsE :
 
 /-- **The composition is the repo's QPE.** The three dictionary entries, composed in the order the
     frozen program writes them, are *definitionally* `SQIRPort.QPE_var_lsb` at the AST oracle
-    family. `rfl`: `QPE_var_lsb → QPE_var → Framework.BaseUCom.QPE → npar_H ; controlled_powers ;
+    family. `rfl`: `QPE_var_lsb → QPE_var → Core.BaseUCom.QPE → npar_H ; controlled_powers ;
     QFTinv`, `controlled_powers f n = npar n (fun i => control i (f i))`, and
     `revIndex m i = m - 1 - i` is the very expression the program's exponent evaluates to. -/
 theorem shorProgram_skeleton_eq_QPE_var_lsb (cfg : ShorCfg) :
-    FormalRV.Framework.UCom.seq (FormalRV.Framework.BaseUCom.npar_H cfg.m)
-        (FormalRV.Framework.UCom.seq
-          (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
-            FormalRV.Framework.BaseUCom.control i
+    FormalRV.Core.UCom.seq (FormalRV.Core.BaseUCom.npar_H cfg.m)
+        (FormalRV.Core.UCom.seq
+          (FormalRV.Core.BaseUCom.npar cfg.m (fun i =>
+            FormalRV.Core.BaseUCom.control i
               (map_qubits (fun q => cfg.m + q)
                 (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits (revIndex cfg.m i)))))
-          (FormalRV.Framework.BaseUCom.QFTinv cfg.m))
+          (FormalRV.Core.BaseUCom.QFTinv cfg.m))
       = QPE_var_lsb cfg.m (cfg.bits + FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
           (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits) := rfl
 
@@ -215,13 +212,13 @@ theorem denoteProbU_shorProgram_explicit (cfg : ShorCfg) :
     denoteProbU cfg shorProgram
       = some (bornPhaseSum cfg.a cfg.r cfg.N cfg.m cfg.bits
                 (FormalRV.Arithmetic.sqir_modmult_rev_anc cfg.bits)
-                (FormalRV.Framework.UCom.seq (FormalRV.Framework.BaseUCom.npar_H cfg.m)
-                  (FormalRV.Framework.UCom.seq
-                    (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
-                      FormalRV.Framework.BaseUCom.control i
+                (FormalRV.Core.UCom.seq (FormalRV.Core.BaseUCom.npar_H cfg.m)
+                  (FormalRV.Core.UCom.seq
+                    (FormalRV.Core.BaseUCom.npar cfg.m (fun i =>
+                      FormalRV.Core.BaseUCom.control i
                         (map_qubits (fun q => cfg.m + q)
                           (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits (revIndex cfg.m i)))))
-                    (FormalRV.Framework.BaseUCom.QFTinv cfg.m)))) := rfl
+                    (FormalRV.Core.BaseUCom.QFTinv cfg.m)))) := rfl
 
 /-- **The link.** The compositional denotation of the frozen program is the very quantity
     `SpecTransplant.astShorProgram_correct` bounds. `rfl`: §2's composition theorem plus §3's
@@ -392,8 +389,8 @@ theorem denoteU_msb_exponent_reads_the_text (cfg : ShorCfg) :
                 [ var "bits", var "N"
                 , mod (pow (var "a")    (pow (lit 2) (var "j"))) (var "N")
                 , mod (pow (var "ainv") (pow (lit 2) (var "j"))) (var "N") ] MapExpr.idM))))
-      = some (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
-                FormalRV.Framework.BaseUCom.control i
+      = some (FormalRV.Core.BaseUCom.npar cfg.m (fun i =>
+                FormalRV.Core.BaseUCom.control i
                   (map_qubits (fun q => cfg.m + q)
                     (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits i)))) := rfl
 
@@ -412,13 +409,13 @@ theorem denoteU_swapped_stages (cfg : ShorCfg) :
                     , mod (pow (var "a")    (pow (lit 2) revIdx)) (var "N")
                     , mod (pow (var "ainv") (pow (lit 2) revIdx)) (var "N") ] MapExpr.idM)))
           ⨾ prim "npar_H" [var "m"])
-      = some (FormalRV.Framework.UCom.seq (FormalRV.Framework.BaseUCom.QFTinv cfg.m)
-                (FormalRV.Framework.UCom.seq
-                  (FormalRV.Framework.BaseUCom.npar cfg.m (fun i =>
-                    FormalRV.Framework.BaseUCom.control i
+      = some (FormalRV.Core.UCom.seq (FormalRV.Core.BaseUCom.QFTinv cfg.m)
+                (FormalRV.Core.UCom.seq
+                  (FormalRV.Core.BaseUCom.npar cfg.m (fun i =>
+                    FormalRV.Core.BaseUCom.control i
                       (map_qubits (fun q => cfg.m + q)
                         (astModMulFamily cfg.a cfg.ainv cfg.N cfg.bits (revIndex cfg.m i)))))
-                  (FormalRV.Framework.BaseUCom.npar_H cfg.m))) := rfl
+                  (FormalRV.Core.BaseUCom.npar_H cfg.m))) := rfl
 
 end FormalRV.Shor.ProgramAdapters.DenoteU
 

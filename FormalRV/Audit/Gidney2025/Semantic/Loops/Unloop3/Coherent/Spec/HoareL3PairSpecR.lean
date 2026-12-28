@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 qparmspec_def draftRound from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3Round"

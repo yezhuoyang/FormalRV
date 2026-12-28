@@ -193,7 +193,7 @@ And §4.3 closes the loop: `quarterRot_00`, the concrete `Z`-axis branch theorem
 from `branch_00` plus these relations.  That is what makes the general theorem a generalisation
 rather than a different statement that happens to look similar. -/
 
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.QParamPPM.QuarterRotChannel
 
 /-! ### §4.1 The `Z` axis -/

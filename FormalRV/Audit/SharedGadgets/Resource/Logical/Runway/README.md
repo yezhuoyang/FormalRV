@@ -2,7 +2,7 @@
 
 [Back to the shared gadgets' resource index](../../README.md)
 
-The costs of the runway gadgets (namespace `GERunway`).
+The costs of the runway gadgets (namespace `FormalRV.Audit.SharedGadgets.Runway`).
 
 - [CopyFoldedColumn](CopyFoldedColumn.lean): the trip count of copying a window of the folded register
   (`cfTrips`, `cfTrips_eq`).

@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareForwardCallUse
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open ResourceProof (gDefs gGadgets)
 open HoareForwardSource
@@ -73,7 +73,7 @@ theorem prop_step_contract (F dim m off : Nat) (c : Ctx) (hd : off + 3*m+2 ≤ d
       fun o ↦ ?_, ?_, gidneyFirst_block (F+1) dim (callContext c dim m 0) (hdim 0)⟩
     · rw [prop_step_source]
       change some _ = some _
-      simp [firstGate, gateCom, shiftGate, nexpr_eval, FormalRV.Symbolic.NExpr.subst,
+      simp [firstGate, gateCom, shiftGate, nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst,
         Nat.add_comm]
     · exact holds_le _ _ _ _ _ _ dim
         (evalF_add_nat _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (base_value _ off))
@@ -89,7 +89,7 @@ theorem prop_step_contract (F dim m off : Nat) (c : Ctx) (hd : off + 3*m+2 ≤ d
       gidneyInterior_block F dim (k+1) (callContext c dim m (k+1)) hi (hdim (k+1))⟩
     · rw [prop_step_source]
       change some _ = some _
-      simp [interiorGate, gateCom, shiftGate, nexpr_eval, FormalRV.Symbolic.NExpr.subst,
+      simp [interiorGate, gateCom, shiftGate, nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst,
         Nat.add_comm]
     · exact ⟨holds_le _ _ _ _ _ 1 (k+1) (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hi') (by omega),
         holds_le _ _ _ _ _ _ dim (evalF_add_nat _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _
@@ -148,7 +148,7 @@ theorem forward_calls_contract (F dim j : Nat) (c : Ctx) (hd : 3*(j+2) ≤ dim) 
     exact lowered
   · rw [forward_calls_source]
     change some _ = some _
-    simp [lastGate, gateCom, nexpr_eval, FormalRV.Symbolic.NExpr.subst]
+    simp [lastGate, gateCom, nexpr_eval, FormalRV.Core.Symbolic.NExpr.subst]
 
 #verify_clean forward_calls_contract
 

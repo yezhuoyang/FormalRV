@@ -24,7 +24,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open GEWordContract (setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN)
 
 /-! ## Bits and powers of two -/
 

@@ -3,7 +3,7 @@ import FormalRV.QParamPPM.File
 /- Runtime compatibility tests for the older partial source reader. The independent total
 reader's rejection and placement theorems live in ArtifactCallConstruction. -/
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 def placementSource (suffix : String) : String :=
   "gadget touch():\n  measure Z q[0] -> c[0]\n\nprogram[q: 2, c: 1]:\n  touch()" ++

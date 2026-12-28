@@ -17,15 +17,17 @@ support count, not as a vector norm.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareModExpSupport
+namespace FormalRV.Audit.SharedGadgets.HoareModExpSupport
 
 open scoped BigOperators symmDiff Classical
-open FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.Core FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.BasisPermutationOverlap
 open HoareLoadedArithmetic (loadedAddAction)
-open HoareLoadedSupport HoareLoadedNormalization HoareLoadedPassError HoarePassResidue
-open HoareModularTableValue
+open FormalRV.Audit.SharedGadgets.HoareLoadedSupport
+  FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
+  FormalRV.Audit.SharedGadgets.HoareLoadedPassError FormalRV.Audit.SharedGadgets.HoarePassResidue
+open FormalRV.Audit.SharedGadgets.HoareModularTableValue
 
 /-- Congruence for the existing complete physical pass, including arbitrary
 assignments outside the finite device. -/
@@ -219,4 +221,4 @@ theorem two_pass_support_discrepancy
 #verify_clean pass_image_discrepancy
 #verify_clean two_pass_support_discrepancy
 
-end FormalRV.Audit.GidneyEkera2021.HoareModExpSupport
+end FormalRV.Audit.SharedGadgets.HoareModExpSupport

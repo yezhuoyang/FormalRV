@@ -25,11 +25,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareReverseSource
 
+open FormalRV.Audit.Shared FormalRV.Audit.SharedGadgets
 open scoped Matrix
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisMeasChain
 open FormalRV.Examples.MeasAdder FormalRV.Examples.MeasAdder.Spec
@@ -37,7 +38,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf)
 open FormalRV.QParamSpec.Basis (mix)
 open HoareReverseCells
 open HoareRelClassCore
-open GEWordContract (ampCtx)
+open FormalRV.Audit.Shared.WordContract (ampCtx)
 open ResourceProof (gDefs gGadgets)
 open FormalRV.Audit.Gidney2025.PlacedWords
 
@@ -399,7 +400,7 @@ theorem clsL_of_clsVal (k : ReverseCell) (i z z' : Nat) (hk : k = .first ∨ 1 �
 
 /-- the cell's released label of a word with a cleared record is the row's output word -/
 theorem action_word (k : ReverseCell) (dim i cb z : Nat) (hw : width k i ≤ cb) :
-    f_to_vec dim (action k i (Nat.testBit (clr1 cb z))) = GEWordContract.word dim
+    f_to_vec dim (action k i (Nat.testBit (clr1 cb z))) = WordContract.word dim
       (joinW cb (word k i z) z) := by
   apply f_to_vec_congr
   intro q _
@@ -422,14 +423,14 @@ theorem cell_pairs (k : ReverseCell) (v : String → Nat) (h : Geometry k v) (s 
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") z = s →
       clsVal k (v "i") z' = s →
       forgetRest (v "dim") [v "cb"] (c_eval (command k v)
-        (GEWordContract.word (v "dim") (clr1 (v "cb") z) *
-          (GEWordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
       forgetRest (v "dim") [v "cb"]
-        (GEWordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z) z) *
-          (GEWordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z') z'))ᴴ) := by
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z) z) *
+          (WordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z') z'))ᴴ) := by
   intro z z' _ _ hc hc'
   have hcls := clsL_of_clsVal k (v "i") z z' h.1 (hc.trans hc'.symm)
-  rw [GEWordContract.word_outer, cell_pair k v h _ _ (record_clean _ z)
+  rw [FormalRV.Audit.SharedGadgets.WordContract.word_outer, cell_pair k v h _ _ (record_clean _ z)
     (record_clean _ z') (by rw [cls_clr k _ _ z h.1 h.2.1,
       cls_clr k _ _ z' h.1 h.2.1]; exact hcls)]
   have hmix := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix (v "dim")
@@ -489,11 +490,11 @@ theorem row_pairs (k : ReverseCell) (hk : k = .last) (F : Nat) (c : Ctx)
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") z = s →
       clsVal k (v "i") z' = s →
       forgetRest (v "dim") [v "cb"] (c_eval C
-        (GEWordContract.word (v "dim") (clr1 (v "cb") z) *
-          (GEWordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
       forgetRest (v "dim") [v "cb"]
-        (GEWordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z) z) *
-          (GEWordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z') z'))ᴴ) := by
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z) z) *
+          (WordContract.word (v "dim") (joinW (v "cb") (word k (v "i") z') z'))ᴴ) := by
   unfold Block at hrow
   rw [(source_fields k hk).1] at hrow
   have hrow' := hrow s (by rw [valN_toN (evalF_lit_any _ _ _ _)]; exact hs)
@@ -754,7 +755,7 @@ theorem action_bits (k : ReverseCell) (i cb x q : Nat) (hw : width k i ≤ cb) :
 /-- the placed cell's released label of a word with a cleared record is the row's output word -/
 theorem action_word_at (k : ReverseCell) (dim i cb off z : Nat) (hw : off + width k i ≤ cb) :
     f_to_vec dim (shiftMap off (action k i) (Nat.testBit (clr1 cb z))) =
-      GEWordContract.word dim (joinW cb (placeW off (word k i) z) z) := by
+      FormalRV.Audit.Shared.WordContract.word dim (joinW cb (placeW off (word k i) z) z) := by
   apply f_to_vec_congr
   intro q _
   rw [testBit_joinW, testBit_placeW]
@@ -777,11 +778,11 @@ theorem cell_pairs_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) 
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") (z / 2 ^ off) = s →
       clsVal k (v "i") (z' / 2 ^ off) = s →
       forgetRest (v "dim") [v "cb"] (c_eval (commandAt k v off)
-        (GEWordContract.word (v "dim") (clr1 (v "cb") z) *
-          (GEWordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
       forgetRest (v "dim") [v "cb"]
-        (GEWordContract.word (v "dim") (joinW (v "cb") (placeW off (word k (v "i")) z) z) *
-          (GEWordContract.word (v "dim")
+        (WordContract.word (v "dim") (joinW (v "cb") (placeW off (word k (v "i")) z) z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim")
             (joinW (v "cb") (placeW off (word k (v "i")) z') z'))ᴴ) := by
   intro z z' _ _ hc hc'
   have hcls := clsL_of_clsVal k (v "i") _ _ h.1 (hc.trans hc'.symm)
@@ -792,7 +793,7 @@ theorem cell_pairs_at (k : ReverseCell) (hk : k ≠ .last) (v : String → Nat) 
         (pre k (v "i") (Nat.testBit (x / 2 ^ off))) := by
     rw [preAt_eq, clsL_shift, down_clr off _ x (by have := h.2.1; omega),
       cls_clr k _ _ _ h.1 hwc]
-  rw [GEWordContract.word_outer, cell_pair_at k hk v off h _ _ (record_clean _ z)
+  rw [WordContract.word_outer, cell_pair_at k hk v off h _ _ (record_clean _ z)
     (record_clean _ z') (by rw [hcl z, hcl z']; exact hcls)]
   have hmix := FormalRV.QParamSpec.BasisMixedEventDistance.forgetRest_normalized_mix (v "dim")
     [v "cb"] [v "cb"] (fun w hw ↦ hw)
@@ -956,11 +957,11 @@ theorem row_pairsP (k : ReverseCell) (hk : k ≠ .last) (F : Nat) (c : Ctx) (v :
     ∀ z z', z < 2 ^ v "dim" → z' < 2 ^ v "dim" → clsVal k (v "i") (z / 2 ^ off) = s →
       clsVal k (v "i") (z' / 2 ^ off) = s →
       forgetRest (v "dim") [v "cb"] (c_eval (C off)
-        (GEWordContract.word (v "dim") (clr1 (v "cb") z) *
-          (GEWordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
+        (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim") (clr1 (v "cb") z'))ᴴ)) =
       forgetRest (v "dim") [v "cb"]
-        (GEWordContract.word (v "dim") (joinW (v "cb") (placeW off (word k (v "i")) z) z) *
-          (GEWordContract.word (v "dim")
+        (WordContract.word (v "dim") (joinW (v "cb") (placeW off (word k (v "i")) z) z) *
+          (FormalRV.Audit.Shared.WordContract.word (v "dim")
             (joinW (v "cb") (placeW off (word k (v "i")) z') z'))ᴴ) := by
   have hb := block_of_placedRow (row k) gDefs (F+8) (context c v) (v "dim") restB
     (source_fields_P k hk).1 C hrow off hoff

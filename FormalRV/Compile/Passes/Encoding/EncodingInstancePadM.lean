@@ -31,7 +31,7 @@ open FormalRV.Compile.Passes.QecSemantics
 open FormalRV.Compile.Passes.Select (PLayout PFam)
 open FormalRV.Compile.CanonicalSourceExecution (Word product)
 open FormalRV.Compile.ExactCodeEncoder (logicalWord)
-open FormalRV.Framework.PauliSem (PauliString)
+open FormalRV.PPM.PauliSem (PauliString)
 open FormalRV.PauliRotation (axisMat)
 open FormalRV.Compile.Passes.WireView (prepW bits)
 open FormalRV.Compile.PreparationExecution (arity ket)

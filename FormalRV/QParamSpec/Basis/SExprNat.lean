@@ -15,8 +15,7 @@ and the final natural-number identity is closed by `nexpr_eq`.
 namespace FormalRV.QParamSpec.BasisRail
 
 open Lean Meta Elab Tactic
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Symbolic.Tactic (fnArgs)
+open FormalRV.Core.Symbolic.Tactic (fnArgs)
 
 /-- The evaluator's three fixed arguments. -/
 structure EvalCtx where

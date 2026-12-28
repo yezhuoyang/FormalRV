@@ -127,7 +127,7 @@ theorem histories
       r.compiled.output.after.core.position.bindings) :
     ∃ after, SparseReplay.Derivation cfg.code decls inputs
       (SourceExecution.expand gadgets (fuel + 1) ctx
-        (.call name args (.gen (.var FormalRV.Shor.Program.GateLang.idxVar))))
+        (.call name args (.gen (.var FormalRV.QParam.GateLang.idxVar))))
       (DynamicPreparationMatch.spine (r.compiled.body.tree r.compiled.environment)) after ∧
       (∀ c ∈ after, ScopedSparseReplay.Invariant cfg offset above env ctx (returned r caller).core
         c) ∧
@@ -170,14 +170,14 @@ theorem histories
 structure Checked (cfg : LocalLowering.Config) (offset : ProgramRelocation.Offsets)
     (above depth serial : Nat) (env : Environment) (before : ScopedSequenceRecords.State)
     (gadgets : PPMGadgetEnv) (decls : List (String × String × Nat)) (name : String)
-    (args : List FormalRV.Shor.Program.GateLang.GExpr) where
+    (args : List FormalRV.QParam.GateLang.GExpr) where
   result : Returning cfg offset above depth serial env before gadgets decls name args
   localPorts : ScopedCallReturnState.Local above result.compiled.output.after.core.position.bindings
 
 def generate (cfg : LocalLowering.Config) (offset : ProgramRelocation.Offsets)
     (above depth serial : Nat) (env : Environment) (before : ScopedSequenceRecords.State)
     (gadgets : PPMGadgetEnv) (decls : List (String × String × Nat)) (name : String)
-    (args : List FormalRV.Shor.Program.GateLang.GExpr) :
+    (args : List FormalRV.QParam.GateLang.GExpr) :
     Option (Checked cfg offset above depth serial env before gadgets decls name args) := do
   let result ← CallBodyReturn.generate cfg offset above depth serial env before gadgets decls
     name args
@@ -200,7 +200,7 @@ theorem Checked.certifies
       (returned r.result caller).core.position.bindings ∧
     ∃ certificate, SparseReplay.certifyAll cfg.code decls inputs
       (SourceExecution.expand gadgets (fuel + 1) ctx
-        (.call name args (.gen (.var FormalRV.Shor.Program.GateLang.idxVar))))
+        (.call name args (.gen (.var FormalRV.QParam.GateLang.idxVar))))
       (r.result.compiled.body.tree r.result.compiled.environment) = some certificate ∧
       (∀ c ∈ certificate.after, ScopedSparseReplay.Invariant cfg offset above env ctx
         (returned r.result caller).core c) ∧

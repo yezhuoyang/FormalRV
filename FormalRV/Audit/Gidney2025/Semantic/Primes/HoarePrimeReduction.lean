@@ -14,7 +14,7 @@ the canonical source definitions, without assuming that identity.
 set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeReduction
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs pAt_app_value)
 open HoarePrimeArithmetic HoareDlogTables

@@ -32,7 +32,7 @@ theorem checkRaw_sound (e : IdxExpr) (h : checkRaw e = true) : parseIdx e.pretty
 /-- Equal checked renderings cannot change the value at any parameter environment. -/
 theorem same_render_same_value (a b : IdxExpr) (ha : check a = true) (hb : check b = true)
     (same : ArtifactSurface.index a = ArtifactSurface.index b)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     a.eval env arrays = b.eval env arrays := by
   have hpa := check_sound a ha
   have hpb := check_sound b hb

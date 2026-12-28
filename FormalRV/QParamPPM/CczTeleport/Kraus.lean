@@ -18,9 +18,9 @@ set_option autoImplicit false
 namespace FormalRV.QParamPPM.CczTeleport
 
 open Matrix
-open FormalRV.Framework
+open FormalRV.Core
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
-open FormalRV.Framework.EightTToCCZ (cczPhase)
+open FormalRV.PPM.EightTToCCZ (cczPhase)
 open FormalRV.Compile.PreparationExecution (ket)
 open FormalRV.PauliRotation (projHalf)
 
@@ -107,10 +107,10 @@ theorem rv_ite (p : Prop) [Decidable p] (A : Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) 
     rv n (if p then A else 1) = if p then rv n A else 1 := by
   split_ifs <;> simp only [rv_one]
 
-private theorem pauliZ_toMatrix : (FormalRV.BQCode.Pauli.Z).toMatrix = σz := by
+private theorem pauliZ_toMatrix : (FormalRV.PPM.Pauli.Z).toMatrix = σz := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
-private theorem pauliX_toMatrix : (FormalRV.BQCode.Pauli.X).toMatrix = σx := by
+private theorem pauliX_toMatrix : (FormalRV.PPM.Pauli.X).toMatrix = σx := by
   ext i j; fin_cases i <;> fin_cases j <;> rfl
 
 theorem rv_zW (w : Fin n) : rv n (zW w) = pad_u n w σz := by

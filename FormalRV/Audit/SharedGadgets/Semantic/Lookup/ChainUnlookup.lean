@@ -36,17 +36,17 @@ and the callee's precondition is not entailed.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.SemanticProof
+namespace FormalRV.Audit.SharedGadgets.SemanticProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.SeqBasisWriter (cellsInd_eq_one_iff basisOf_eq_foldl)
 open FormalRV.QParamSpec.MeasFrame
 open FormalRV.QParamSpec.BasisMeasChain (MxLC Frames Frames_fixes Frames_mono)
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 
 /-! ## §3 The two unitary/release callee actions are window-local
 
@@ -56,9 +56,10 @@ makes the congruence unconditional).  For `powerProduct` and `powerProductReleas
 `FixesOn_ppAct` below `ppBase` and `Frames_ppAct` at and above `ppBase + 2^k`, and the congruence
 half is an induction through the four combinators that the `FixesOn_*` family uses. -/
 
-open FormalRV.Audit.Gidney2025.LookupPP (ppAct relAct FixesOn_ppAct FixesOn_relAct Frames_ppAct)
-open FormalRV.Audit.Gidney2025.PPRelease (actFold relInnerAct relUndoAct relUndoAll
-  Frames_actFold Frames_update_false Frames_relUndoAll)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct FixesOn_ppAct FixesOn_relAct Frames_ppAct)
+open FormalRV.Audit.Shared.PPRelease (actFold)
+open FormalRV.Audit.SharedGadgets.PPRelease (relInnerAct relUndoAct relUndoAll Frames_actFold
+  Frames_update_false Frames_relUndoAll)
 
 /-! ### §3a the two windows of a `powerProduct` / `powerProductRelease` call -/
 
@@ -138,10 +139,10 @@ theorem ofCallRW_is_a_meets_ofRW_instance :
 
 /-! ## §10 The gate -/
 
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.Frames_relAct
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppAct_off
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_off
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.meets_ofRW
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ofCallRW_is_a_meets_ofRW_instance
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.Frames_relAct
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.ppAct_off
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.relAct_off
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.meets_ofRW
+#verify_clean FormalRV.Audit.SharedGadgets.SemanticProof.ofCallRW_is_a_meets_ofRW_instance
 
-end FormalRV.Audit.GidneyEkera2021.SemanticProof
+end FormalRV.Audit.SharedGadgets.SemanticProof

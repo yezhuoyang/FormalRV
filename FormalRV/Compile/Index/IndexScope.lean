@@ -13,6 +13,7 @@ that captures the binder is rejected.
 
 namespace FormalRV.Compile.IndexScope
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 
 def absent (binder : String) : IdxExpr → Bool
@@ -25,12 +26,12 @@ def absent (binder : String) : IdxExpr → Bool
   | .recBand lo hi st => absent binder lo && absent binder hi && absent binder st
 
 theorem independent (binder : String) (e : IdxExpr) (free : absent binder e = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (value : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (value : Nat) :
     e.eval (Symbolic.Env.update env binder value) arrays = e.eval env arrays := by
   induction e <;> simp_all [absent, nexpr_eval, Symbolic.Env.update]
 
 theorem invariant (binder : String) (e : IdxExpr) (free : absent binder e = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (first second : Nat) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (first second : Nat) :
     e.eval (Symbolic.Env.update env binder first) arrays =
       e.eval (Symbolic.Env.update env binder second) arrays := by
   rw [independent binder e free, independent binder e free]

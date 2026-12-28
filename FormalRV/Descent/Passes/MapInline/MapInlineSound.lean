@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.MapInline
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParam
 open FormalRV.QParamSpecPPM.SourceExecution (At)
 open FormalRV.Contract.CircIR (eval_subst eval_subst_pred)
@@ -77,8 +77,8 @@ the inlined one after the symbolic placement, the inlined formals are formal nam
 expression mentions `#i`. -/
 structure Rel (σ : List (String × GExpr)) (π : Option GExpr) (Fi Fo D : VarEnv)
     (Wi Wo : Nat → Nat) (c : Circ) : Prop where
-  look : ∀ x, freeIn x c = true → FormalRV.Symbolic.ScalarEnv.get (Fo ++ D) x =
-    FormalRV.Symbolic.ScalarEnv.get (sigVals ae σ Fi D ++ (Fi ++ D)) x
+  look : ∀ x, freeIn x c = true → FormalRV.Core.Symbolic.ScalarEnv.get (Fo ++ D) x =
+    FormalRV.Core.Symbolic.ScalarEnv.get (sigVals ae σ Fi D ++ (Fi ++ D)) x
   wire : ∀ w, Wo w = Wi (pEval ae π Fi D w)
   forms : ∀ p ∈ Fi, p.1 ∈ formals gs
   sig : ∀ p ∈ σ, mentions idxVar p.2 = false
@@ -131,21 +131,21 @@ theorem find_filter_ne (A : VarEnv) {v x : String} (hx : x ≠ v) :
         rw [h1, List.find?_cons, List.find?_cons, ih]
 
 theorem get_filter_cons_ne (A B : VarEnv) {v x : String} (hx : x ≠ v) (j : Nat) :
-    FormalRV.Symbolic.ScalarEnv.get (A.filter (fun p => p.1 != v) ++ (v, j) :: B) x =
-      FormalRV.Symbolic.ScalarEnv.get (A ++ B) x := by
-  simp only [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, find_filter_ne A hx,
+    FormalRV.Core.Symbolic.ScalarEnv.get (A.filter (fun p => p.1 != v) ++ (v, j) :: B) x =
+      FormalRV.Core.Symbolic.ScalarEnv.get (A ++ B) x := by
+  simp only [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?_append, find_filter_ne A hx,
     List.find?_cons]
   have hne : (v == x) = false := beq_eq_false_iff_ne.mpr (Ne.symm hx)
   simp only [hne]
 
 theorem get_filter_cons_self (A B : VarEnv) (v : String) (j : Nat) :
-    FormalRV.Symbolic.ScalarEnv.get (A.filter (fun p => p.1 != v) ++ (v, j) :: B) v = j := by
+    FormalRV.Core.Symbolic.ScalarEnv.get (A.filter (fun p => p.1 != v) ++ (v, j) :: B) v = j := by
   have hn : (A.filter (fun p => p.1 != v)).find? (fun p => p.1 == v) = none :=
     List.find?_eq_none.mpr (fun a ha ↦ by
       have := (List.mem_filter.mp ha).2
       simp only [bne_iff_ne, ne_eq] at this
       simpa using this)
-  simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
+  simp [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem bindV_some {v : String} {σ σ' : List (String × GExpr)} {π : Option GExpr}
     (h : bindV v σ π = some σ') :
@@ -179,9 +179,9 @@ theorem Rel.bind {v : String} {σ σ' : List (String × GExpr)} {π : Option GEx
       Wi Wo b := by
   obtain ⟨rfl, hσ, hπ⟩ := bindV_some hb
   -- the inlined environment agrees off `v`
-  have hagree : ∀ x, x ≠ v → FormalRV.Symbolic.ScalarEnv.get
+  have hagree : ∀ x, x ≠ v → FormalRV.Core.Symbolic.ScalarEnv.get
       (Fi.filter (fun p => p.1 != v) ++ (v, j) :: D) x =
-      FormalRV.Symbolic.ScalarEnv.get (Fi ++ D) x := fun x hx ↦ get_filter_cons_ne Fi D hx j
+      FormalRV.Core.Symbolic.ScalarEnv.get (Fi ++ D) x := fun x hx ↦ get_filter_cons_ne Fi D hx j
   have hsv : sigVals ae (σ.filter (fun q => q.1 != v)) (Fi.filter (fun p => p.1 != v))
       ((v, j) :: D) = (sigVals ae σ Fi D).filter (fun p => p.1 != v) := by
     simp only [sigVals, List.filter_map]
@@ -222,16 +222,16 @@ theorem mentions_subst (y : String) (σ : List (String × GExpr)) : ∀ (e : GEx
   induction e with
   | var s =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst] at h
       split at h
       · rename_i p hp
         exact Or.inr ⟨p, List.mem_of_find?_eq_some hp, h⟩
       · exact Or.inl h
-  | lit n => intro h; simp [FormalRV.Symbolic.NExpr.subst, mentions] at h
+  | lit n => intro h; simp [FormalRV.Core.Symbolic.NExpr.subst, mentions] at h
   | add a b iha ihb | sub a b iha ihb | mul a b iha ihb | div a b iha ihb | pow a b iha ihb
   | mod a b iha ihb =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
       rcases h with h | h
       · rcases iha h with h' | h'
         · exact Or.inl (by simp [mentions, h'])
@@ -241,13 +241,13 @@ theorem mentions_subst (y : String) (σ : List (String × GExpr)) : ∀ (e : GEx
         · exact Or.inr h'
   | idx n i ih =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst, mentions] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, mentions] at h
       rcases ih h with h' | h'
       · exact Or.inl (by simp [mentions, h'])
       · exact Or.inr h'
   | ifLt a b c d iha ihb ihc ihd =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
       rcases h with ((h | h) | h) | h
       · rcases iha h with h' | h'
         · exact Or.inl (by simp [mentions, h'])
@@ -263,13 +263,13 @@ theorem mentions_subst (y : String) (σ : List (String × GExpr)) : ∀ (e : GEx
         · exact Or.inr h'
   | tableMax n b ih =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst, mentions] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, mentions] at h
       rcases ih h with h' | h'
       · exact Or.inl (by simp [mentions, h'])
       · exact Or.inr h'
   | recBand a b c iha ihb ihc =>
       intro h
-      simp only [FormalRV.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
+      simp only [FormalRV.Core.Symbolic.NExpr.subst, mentions, Bool.or_eq_true] at h
       rcases h with (h | h) | h
       · rcases iha h with h' | h'
         · exact Or.inl (by simp [mentions, h'])
@@ -322,18 +322,18 @@ theorem sigVals_zip (params : List String) (actuals : List GExpr) (Fi D : VarEnv
           rw [ih as]; rfl
 
 theorem get_append_of_not_key (A B : VarEnv) (y : String) (hy : ∀ p ∈ A, p.1 ≠ y) :
-    FormalRV.Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Symbolic.ScalarEnv.get B y := by
+    FormalRV.Core.Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Core.Symbolic.ScalarEnv.get B y := by
   have hn : A.find? (fun p => p.1 == y) = none :=
     List.find?_eq_none.mpr (fun p hp ↦ by simpa using hy p hp)
-  simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
+  simp [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hn]
 
 theorem get_append_of_key (A B C : VarEnv) (y : String) (hy : ∃ p ∈ A, p.1 = y) :
-    FormalRV.Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Symbolic.ScalarEnv.get (A ++ C) y := by
+    Symbolic.ScalarEnv.get (A ++ B) y = FormalRV.Core.Symbolic.ScalarEnv.get (A ++ C) y := by
   obtain ⟨p, hp, rfl⟩ := hy
   have hs : (A.find? (fun q => q.1 == p.1)).isSome = true :=
     List.find?_isSome.mpr ⟨p, hp, by simp⟩
   obtain ⟨q, hq⟩ := Option.isSome_iff_exists.mp hs
-  simp [FormalRV.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hq]
+  simp [FormalRV.Core.Symbolic.ScalarEnv.get_varEnv, List.find?_append, hq]
 
 theorem zip_keys {params : List String} {vals : List Nat} (hl : params.length = vals.length)
     (y : String) : (∃ p ∈ params.zip vals, p.1 = y) ↔ y ∈ params := by

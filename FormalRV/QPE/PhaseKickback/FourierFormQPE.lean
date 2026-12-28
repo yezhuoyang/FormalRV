@@ -13,8 +13,8 @@ prefix becomes `exp(2πi·x·θ)` (`phase_prefix_qpe_eq_exp_val`), giving
 -/
 
 namespace FormalRV.SQIRPort
-open FormalRV.Framework
-open FormalRV.Framework.BaseUCom
+open FormalRV.Core
+open FormalRV.Core.BaseUCom
 
 /-! ## Explicit phase-weighted form of `phase_projector_product`
 
@@ -109,13 +109,13 @@ theorem phase_projector_on_kron_basis
     (x : Fin (2^m))
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     @phase_projector (m + anc) i ζi
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
       = (if controlBit m i hi x then ζi else 1) •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   unfold phase_projector
   rw [Matrix.add_mul]
   rw [Matrix.smul_mul ζi (pad_u (m+anc) i proj1)
-        (kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)]
+        (kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)]
   rw [pad_u_control_kron_vec_factors hi proj0 _ ψ]
   rw [pad_u_control_kron_vec_factors hi proj1 _ ψ]
   obtain ⟨⟨⟨xH, xM⟩, xL⟩, hx⟩ : ∃ p, padEquiv m i hi p = x :=
@@ -152,9 +152,9 @@ theorem phase_projector_product_prefix_on_kron_basis
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     ∀ k, k ≤ m →
       @phase_projector_product (m + anc) ζ k
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
       = phase_prefix ζ m x k •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   intro k
   induction k with
   | zero =>
@@ -187,9 +187,9 @@ theorem phase_projector_product_on_kron_basis
     (x : Fin (2^m))
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ) :
     @phase_projector_product (m + anc) ζ m
-        * kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ
+        * kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ
       = phase_prefix ζ m x m •
-          kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ :=
+          kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ :=
   phase_projector_product_prefix_on_kron_basis ζ x ψ m (le_refl m)
 
 /-- **Phase-weighted form of the uniform control sum.** Applying the
@@ -207,11 +207,11 @@ theorem phase_projector_product_on_uniform_control_sum
     @phase_projector_product (m + anc) ζ m
       * (((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
           ∑ x : Fin (2^m),
-            kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ)
+            kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ)
     = ((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
         ∑ x : Fin (2^m),
           phase_prefix ζ m x m •
-            kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+            kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   rw [Matrix.mul_smul]
   rw [Matrix.mul_sum]
   congr 1
@@ -378,23 +378,23 @@ This is the state that the inverse QFT consumes: `QFTinv` (`QPE/QPE.lean`) is
 `uc_eval_real_QFTinv_layer_eq_IQFT_matrix`. -/
 theorem QPE_pre_QFT_on_eigenstate_fourier_form
     {m anc : Nat} (hmanc : 0 < m + anc) (hm : 0 < m)
-    (f : Nat → FormalRV.Framework.BaseUCom anc)
+    (f : Nat → FormalRV.Core.BaseUCom anc)
     (ψ : Matrix (Fin (2^anc)) (Fin 1) ℂ)
     (θ : ℝ)
     (h_wt_all : ∀ i, i < m → UCom.WellTyped anc (f i))
     (h_eig_data : ∀ i, i < m →
-      FormalRV.Framework.uc_eval (f i) * ψ =
+      FormalRV.Core.uc_eval (f i) * ψ =
         qpeEigenvalue m i θ • ψ) :
-    FormalRV.Framework.uc_eval (controlled_powers
+    FormalRV.Core.uc_eval (controlled_powers
         (fun i => (map_qubits (fun q => m + q) (f i) :
-          FormalRV.Framework.BaseUCom (m + anc))) m)
-      * (FormalRV.Framework.uc_eval
-            (npar_H m : FormalRV.Framework.BaseUCom (m + anc))
-          * kron_vec (FormalRV.Framework.kron_zeros m) ψ)
+          FormalRV.Core.BaseUCom (m + anc))) m)
+      * (FormalRV.Core.uc_eval
+            (npar_H m : FormalRV.Core.BaseUCom (m + anc))
+          * kron_vec (FormalRV.Core.kron_zeros m) ψ)
     = ((1 : ℂ) / Real.sqrt (2^m : ℝ)) •
         ∑ x : Fin (2^m),
           Complex.exp (2 * Real.pi * Complex.I * (x.val : ℂ) * (θ : ℂ)) •
-            kron_vec (FormalRV.Framework.basis_vector (2^m) x.val) ψ := by
+            kron_vec (FormalRV.Core.basis_vector (2^m) x.val) ψ := by
   rw [QPE_pre_QFT_on_eigenstate hmanc hm f ψ (qpeEigenvalue m · θ)
         h_wt_all h_eig_data]
   rw [phase_projector_product_on_uniform_control_sum (qpeEigenvalue m · θ) ψ]

@@ -19,9 +19,9 @@ well-typedness of both gadgets. It also defines the register layout `cuccaro_inp
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
-open FormalRV.Framework.Boolean
+open FormalRV.Core
+open FormalRV.Core.Gate
+open FormalRV.Core.Boolean
 
 /-! ## `Gate.applyNat`-level local semantics for Cuccaro MAJ/UMA
 

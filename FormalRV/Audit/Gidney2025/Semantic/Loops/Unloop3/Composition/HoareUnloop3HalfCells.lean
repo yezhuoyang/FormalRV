@@ -12,10 +12,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3HalfCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Arithmetic FormalRV.Arithmetic
@@ -173,7 +173,7 @@ theorem StepReq.layout {w : String → Nat} (h : StepReq w) : Layout w :=
     h.dlog_res, h.res_help, h.pp_top, h.top_cb, h.rec_dim⟩
 
 theorem StepReq.withAddr {w : String → Nat} (h : StepReq w) (a : Nat) :
-    StepReq (withAddr w a) :=
+    StepReq (HoareUnloop3StepCells.withAddr w a) :=
   ⟨h.ell2, h.w_pos, h.mod2, h.j2, h.k_lt, h.slot_above, h.dlog_help0, h.help_addr, h.addr_pp,
     h.pp_dim, h.band_top, h.slot_top, h.dlog_res, h.res_help, h.pp_top, h.top_cb, h.rec_dim⟩
 

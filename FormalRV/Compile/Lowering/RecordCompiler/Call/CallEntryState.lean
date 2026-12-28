@@ -14,7 +14,7 @@ establish the entry invariants.
 namespace FormalRV.Compile.CallEntryState
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr)
+open FormalRV.QParam.GateLang (GExpr)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open GuardedPreparationCursor (Cursor)

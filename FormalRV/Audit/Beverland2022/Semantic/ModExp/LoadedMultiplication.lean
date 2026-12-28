@@ -20,12 +20,15 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Beverland2022.Semantic
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
+open FormalRV.QParam.GateLang FormalRV.QParam
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open CxGenvCongr GEFullStatePilot GEWordContract GERunway
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract FormalRV.Audit.GidneyEkera2021.Runway
+  FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
 
 qparmspec_def bvLoadedMultiplication from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
   for "gMultiplicationRwLoaded"
@@ -110,8 +113,8 @@ theorem beverland_multiplication_action
 /-! ## The authored table requirement and the modular arithmetic it selects -/
 
 open scoped BigOperators
-open FormalRV.Audit.GidneyEkera2021.HoareTableRequires
-open FormalRV.Audit.GidneyEkera2021.HoareStraddledExponent
+open FormalRV.Audit.SharedGadgets.HoareTableRequires
+open FormalRV.Audit.SharedGadgets.HoareStraddledExponent
 
 qparmspec_def bvTopArithmetic from "FormalRV/Audit/Beverland2022/Beverland2022.prog"
   for "beverlandRecycled"
@@ -250,9 +253,9 @@ theorem beverland_unlookup_table
     (hv _) (hv _) (hv _) (hv _) (hv _) (hv _) hT hB hphase
   intro i hi lo hlo
   have hentry := h _
-    (FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires.block_index_lt
+    (FormalRV.Audit.SharedGadgets.HoareArithmeticRequires.block_index_lt
       _ _ m pass k hm hp hk) i hi lo hlo
-  unfold FormalRV.Audit.GidneyEkera2021.SemanticProof.tripOff
+  unfold FormalRV.Audit.SharedGadgets.SemanticProof.tripOff
   exact hentry
 
 #verify_clean beverland_table_word_bound
@@ -320,8 +323,8 @@ two-register modular label, including windows crossing the register boundary. -/
 theorem beverland_table_residue_label (N g gInv w nA ehL count a b : Nat)
     (hcover : nA + ehL ≤ count * w) (ha : a < 2 ^ nA) (hb : b < 2 ^ ehL) :
     rresN N g gInv w nA (nA + ehL) count
-      (FormalRV.QParamSpec.CorpusShor.revN nA a +
-        2 ^ nA * FormalRV.QParamSpec.CorpusShor.revN ehL b) =
+      (FormalRV.QParamSpec.revN nA a +
+        2 ^ nA * FormalRV.QParamSpec.revN ehL b) =
       (g ^ a * gInv ^ (offsetExpN N nA (nA + ehL) * b)) % N := by
   simpa only [rresN, eWin, FormalRV.Shor.WindowedArith.window, ← pow_mul,
     Nat.shiftRight_eq_div_pow, Nat.mul_comm w] using

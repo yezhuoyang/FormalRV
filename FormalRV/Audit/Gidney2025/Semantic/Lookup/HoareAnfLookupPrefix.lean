@@ -18,14 +18,15 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareAnfLookupPrefix
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.Shor.ProgramAdapters.CircPairRail (outerOf superOf)
 open TransplantedLeafSpecs (g25PowerProductReq)
 open TransplantedLeafSpecs.Row (gDefsHere)
-open GidneyEkera2021.SemanticProof (ppAct_off ppUpto ppProd_eq)
-open LookupPP (ppAct ppAct_bands tblAcc_congr)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off ppUpto ppProd_eq)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands tblAcc_congr)
 open TableLoop (tblAll tblAllCom tbl_outer_fold tblAcc_eq_anfFold_bit)
 open SubmaskPP (subProd_eq_ppProd)
 open AnfFold (anfFoldN)

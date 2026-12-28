@@ -18,9 +18,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.CainXu2026.HoareIQFTRequires
 
-open FormalRV.Framework FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.QParamSpec.Meaning
-open HoareLayout HoareIQFTContract SemanticProof
+open FormalRV.Core FormalRV.QParamSpec
+open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Meaning
+open HoareLayout HoareIQFTContract FormalRV.Audit.CainXu2026.SemanticProof
 
 private def coreFields : SProp' :=
   ([.cmp .lt (.lit 0) (.var "wExp"), .cmp .lt (.lit 0) (.var "nA"),
@@ -63,7 +63,7 @@ theorem conditions_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   have hsum := eq_of_holds _ _ _ _ _ _ _ (x1 "nA")
     (evalF_add_nat _ _ _ _ _ _ _ (x1 "ehL") (x1 "ehM")) h5
   have hmults := eq_of_holds _ _ _ _ _ _ _ (x1 "numMults")
-    (GEWordContract.ceilDiv_value cxDefs rfl F c _ _ (v "nA" + v "ehL") (v "wExp")
+    (SharedGadgets.WordContract.ceilDiv_value cxDefs rfl F c _ _ (v "nA" + v "ehL") (v "wExp")
       (evalF_add_nat _ _ _ _ _ _ _ (x "nA") (x "ehL")) (x "wExp") hw) h6
   have hband := evalF_mul_nat cxDefs (F + 1) c _ _ _ _ (x1 "numMults") (x1 "wExp")
   have hER := le_of_holds _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (x1 "expWire") hband)

@@ -16,11 +16,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls FormalRV.QParamPPM.ToCirc
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.DJTransport (measNorm)
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 
 /-- **The pass chain's endpoint under the Clifford+T policy, with or without `S-CCZ` and
 the Toffoli window rule** (every form but `.andOpen`: `CliffordT.ground_endpoint_ct_and`). -/

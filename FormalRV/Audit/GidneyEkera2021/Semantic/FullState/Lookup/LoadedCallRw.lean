@@ -15,17 +15,19 @@ set_option autoImplicit false
 
 /-! ## `gLaRwAtLoaded` with a folded source: requires, lowering, parsed call, row action -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets copyWindowN)
-open CxGenvCongr GEFullStatePilot GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.QParamSpec.GenvCongr FormalRV.Audit.GidneyEkera2021.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.SharedGadgets.WordContract
 
 /-- the requires, as stated, over the values -/
 structure LRGeom (dim W bits g L sb tg ob az eb ew k ctrl cb wE wM : Nat) : Prop where
@@ -211,4 +213,4 @@ theorem lr_req (F : Nat) (c : Ctx) {dim wE wM W bits g L sb tg ob az eb ew m k c
       holds_lt _ _ _ _ _ _ _ hidx
         (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) (v _ _ _ (hca.get "W" W) _)) (hTW a ha)⟩
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway

@@ -21,14 +21,14 @@ Trip `i` adds `bit(x, i) * (cst * 2^i mod 2^bits)` into the accumulator through 
 call. The loop is `PairAction.rangeOn` over the call's row (it admits only words with the work
 band clear); the arithmetic is `mac_fold`, over the spec words. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.SharedGadgets.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
 
 /-! ### The two rows -/
 
@@ -48,4 +48,4 @@ structure MaclGeom (dim bits low src acc add : Nat) : Prop where
   G : MacGeom dim bits src acc add
   hlow : low ≤ bits
 
-end GEFullStatePilot
+end FormalRV.Audit.SharedGadgets.FullState

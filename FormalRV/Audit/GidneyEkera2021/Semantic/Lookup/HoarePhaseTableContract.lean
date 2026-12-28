@@ -15,11 +15,11 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.HoarePhaseTableContract
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.GidneyEkera2021.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoarePhaseTablePacking
+open FormalRV.Audit.SharedGadgets.HoarePhaseTablePacking
 
 /-- Exactly the source definitions reachable from a packed phase-table word. -/
 def phaseDefinitions : List String :=

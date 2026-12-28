@@ -21,9 +21,8 @@ namespace FormalRV.QParamSpec.BasisCosetAdditionValidity
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open Finset Matrix
 
 /-- Adding a reduced residue can advance the finite-coset index by at most one. -/
@@ -73,7 +72,7 @@ theorem relocAdder_coset_residue (bits cm N offset addend j accBase addBase : Na
     (hj : j < 2 ^ cm - 1) :
     FormalRV.Arithmetic.decodeReg (fun i ↦ accBase + i) bits
       (FormalRV.Arithmetic.Gate.applyNat
-        (FormalRV.Framework.Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
+        (FormalRV.Core.Gate.seq (ascGate (relocMajGt bits accBase addBase) bits)
           (ascGate (relocUmaGt bits accBase addBase) bits)) f) % N =
       (offset + addend) % N := by
   rw [relocAdder_applyNat accBase addBase bits hv f,

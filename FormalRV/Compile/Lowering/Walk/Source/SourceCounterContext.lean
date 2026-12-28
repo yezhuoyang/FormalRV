@@ -12,7 +12,7 @@ of stored source or target environments is asserted.
 namespace FormalRV.Compile.SourceCounterContext
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr GPred VarEnv)
+open FormalRV.QParam.GateLang (GExpr GPred VarEnv)
 open Instrument (Context)
 
 structure Apart (counter : String) (a b : Context) : Prop where

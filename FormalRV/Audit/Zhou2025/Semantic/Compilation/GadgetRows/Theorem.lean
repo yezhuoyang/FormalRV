@@ -15,17 +15,17 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
 open FormalRV.Descent.Passes.GadgetRowGiven FormalRV.Descent.Passes.LibRows
 open FormalRV.Audit.Zhou2025.Compilation
-open FormalRV.Audit.GidneyEkera2021.Compilation (countS countA)
+open FormalRV.Audit.SharedGadgets.Compilation (countS countA)
 
 /-- **Every gadget row of `Zhou2025.qppm` meets its printed located row, conditional on its
 source row.**  For every gadget row `d` of the artifact (`zhRows`, `zh_names`), at every parameter

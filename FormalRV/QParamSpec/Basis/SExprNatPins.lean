@@ -10,7 +10,6 @@ This module checks `sexpr_nat` on expression shapes that occur in the paper audi
 
 namespace FormalRV.QParamSpec.BasisRail.SExprNatPins
 
-open FormalRV.QParamSpec.QParamSpec
 
 example (de : DefEnv) (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = ((v s : ℕ) : ℂ)) :

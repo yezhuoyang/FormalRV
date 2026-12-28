@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM
 
 /-- The synthesis requests of a ground instruction, counted as `budget` charges them. -/

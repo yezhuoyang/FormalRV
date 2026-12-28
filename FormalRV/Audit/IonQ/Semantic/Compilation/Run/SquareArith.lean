@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Run
 
-open GEWordContract (setRegN)
+open FormalRV.Audit.Shared.WordContract (setRegN)
 
 /-- When a positioned digit is exact: its wrap addition, or its wrap subtraction. -/
 def CDigExact (sg n kap K d X T : Nat) : Prop :=

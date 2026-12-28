@@ -1,4 +1,4 @@
--- The namespace `Exercise.Parser` below differs from the file path; filename/namespace
+-- The namespace `QParamSpec.ProgParser` below differs from the file path; filename/namespace
 -- divergence is this repo's convention.
 import FormalRV.QParamSpec.Core.Normalise
 import FormalRV.QParamSpec.Core.SpecAst
@@ -14,9 +14,9 @@ The string helpers that reconvert `String.Slice` results (`drp`, `drpR`, `splitC
 `ProgFile`), and the refusal type `Err` with its one spelling `Err.pretty`.
 -/
 
-namespace Exercise.Parser
+namespace FormalRV.QParamSpec.ProgParser
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Core (normE)
 open FormalRV.QParamSpec.Core (CmpOp SProp SpecDecl DefBody DefineDecl dimVar)
 
@@ -384,4 +384,4 @@ instance : Inhabited ProgFile := ⟨{}⟩
 /-- The gadget environment a file defines. -/
 def ProgFile.env (f : ProgFile) : GadgetEnv := f.gadgets.map GadgetDecl.toDef
 
-end Exercise.Parser
+end FormalRV.QParamSpec.ProgParser

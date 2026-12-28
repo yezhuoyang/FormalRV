@@ -8,7 +8,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MultiplyAddRow
 This module states the words of the `gMultiplyAddRwLoaded` row. Canonical-table defines are called
 with their argument values (`app_lits`, `ge_call`); the row's words are the target, source and
 cleared words (`maTgE`, `maSrE`, `maClrEc`), the input and output (`maPreEc`, `maQEc`, `maHI`) and
-the binding lists (`maBinds`, `maBindsC`, `zoneBindsC`). It also proves `GEWordContract.Binds.mono`:
+the binding lists (`maBinds`, `maBindsC`, `zoneBindsC`). It also proves `WordContract.Binds.mono`:
 a context binding a list binds every sublist.
 
 Its declarations that read no program are in
@@ -19,14 +19,15 @@ set_option autoImplicit false
 
 /-! ### `gMultiplyAddRwLoaded`: the parsed row -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
+open FormalRV.QParamSpec.DefCongr (DefAgreeOn DefClosedOn evalF_defEnv_congr)
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 /-! #### Canonical-table defines, called with their argument values -/
@@ -39,8 +40,8 @@ theorem app_lits (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (args : List SE
   have hl : (vs.map SExpr.lit).map (SExpr.evalF de f c) = vs.map (fun v ↦ ((v : Nat) : ℂ)) := by
     rw [List.map_map]
     exact List.map_congr_left (fun v _ ↦ evalF_lit_any de f c v)
-  rw [FormalRV.QParamSpec.QParamSpec.DefCongr.evalF_app_unfold,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.evalF_app_unfold, h, hl]
+  rw [FormalRV.QParamSpec.DefCongr.evalF_app_unfold,
+    FormalRV.QParamSpec.DefCongr.evalF_app_unfold, h, hl]
 
 /-- a define both tables share, over a closed name set, at literal arguments -/
 theorem ge_call (S : List String) (hag : DefAgreeOn geDefs newDefs S)
@@ -52,11 +53,11 @@ theorem ge_call (S : List String) (hag : DefAgreeOn geDefs newDefs S)
   rw [app_lits newDefs f c nm args vs h]
   refine (evalF_defEnv_congr geDefs newDefs S hag hcl (f + 1) _ ?_ c).symm
   intro x hx
-  simp only [FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, List.map_map,
+  simp only [FormalRV.QParamSpec.DefCongr.SExpr.appsOf, List.map_map,
     List.mem_cons] at hx
   rcases hx with rfl | hx
   · exact hnm
-  · simp [Function.comp_def, FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf] at hx
+  · simp [Function.comp_def, FormalRV.QParamSpec.DefCongr.SExpr.appsOf] at hx
 
 /-! #### The parsed row -/
 
@@ -120,15 +121,15 @@ theorem maNZ_valueD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat
     (hn : cc.lookupVar "numWinMul" = (nW : ℂ)) (hE : cc.lookupVar "wExp" = (wE : ℂ))
     (hM : cc.lookupVar "wMul" = (wM : ℂ)) :
     SExpr.evalF de (F + 3) cc maNZE = ((nW * lwS wE wM : Nat) : ℂ) := by
-  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maNZE, lwBuild, laBuild]) cc]
+  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, maNZE, lwBuild, laBuild]) cc]
   exact maNZ_value F cc hn hE hM
 
 theorem maNR_valueCD (de : DefEnv) (hde : DefAgreeOn newDefs de lwBuild) (F : Nat) (cc : Ctx)
     (h : Binds cc (maBindsC ctrlN dim wE wM W bits g L pb wb az eb ew m pass nW tSize ctrl cb)) :
     SExpr.evalF de (F + 4) cc maNRE = ((nW * laM (wE + wM) W : Nat) : ℂ) := by
-  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.QParamSpec.DefCongr.CallsWithin,
-    FormalRV.QParamSpec.QParamSpec.DefCongr.SExpr.appsOf, maNRE, lwWE, lwBuild, laBuild]) cc]
+  rw [lw_ev de hde _ _ (by simp [FormalRV.QParamSpec.DefCongr.CallsWithin,
+    FormalRV.QParamSpec.DefCongr.SExpr.appsOf, maNRE, lwWE, lwBuild, laBuild]) cc]
   exact maNR_valueC F cc h
 
 /-- the cleared word's value, `Z` read at any fuel from `F` on, in any table that agrees on the
@@ -197,4 +198,4 @@ end MAValues
 #verify_clean maPreEc_valueD
 #verify_clean maHI_valueCD
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

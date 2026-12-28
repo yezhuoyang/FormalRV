@@ -14,10 +14,10 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.AxisProductCommute
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PauliRotation
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 open FormalRV.Descent
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 
 theorem products {M : Type*} [Monoid M] (xs ys : List M)
     (h : ∀ x ∈ xs, ∀ y ∈ ys, x * y = y * x) : xs.prod * ys.prod = ys.prod * xs.prod := by

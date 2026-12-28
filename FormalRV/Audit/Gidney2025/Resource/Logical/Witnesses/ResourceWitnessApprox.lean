@@ -26,10 +26,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 
 /-- The first prime's ledger at literal arguments. The proof is not `rfl`, because the kernel would
 unfold the whole ledger on both sides and exceed `-M 8000`. `simp only [onePrimeAt]` and

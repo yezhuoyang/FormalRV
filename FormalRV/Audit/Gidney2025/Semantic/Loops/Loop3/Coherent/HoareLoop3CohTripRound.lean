@@ -16,11 +16,12 @@ set_option linter.unusedSectionVars false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3Coherent
 
+open FormalRV.Audit.Shared
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang (ArrEnv)
+open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop3A2OuterInvariant (residue)
@@ -48,8 +49,8 @@ theorem swap_pair (c : Ctx) (v : String → Nat) (h : HoareLoop3Layout.Layout v)
     (FormalRV.Audit.HoareSwapContracts.command (HoareLoop3RoundCalls.swapValues v))
     (HoareLoop3RoundCalls.swap_geometry v h) (FormalRV.Audit.HoareSwapFullRow.block 0 c _)
   have hw (u : Nat → Bool) : f_to_vec (v "dim") u =
-      GEWordContract.word (v "dim") (bitWord u (v "dim")) := by
-    unfold GEWordContract.word
+      FormalRV.Audit.Shared.WordContract.word (v "dim") (bitWord u (v "dim")) := by
+    unfold FormalRV.Audit.Shared.WordContract.word
     exact f_to_vec_congr _ _ _ (fun q hq ↦ (testBit_bitWord u _ q hq).symm)
   unfold outerOf
   rw [hw f, hw g]

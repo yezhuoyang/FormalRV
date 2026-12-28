@@ -31,7 +31,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 prog_env zhSourceGadgets from "FormalRV/Audit/Zhou2025/Zhou2025.prog"
 prog_def zhSourceProgram from "FormalRV/Audit/Zhou2025/Zhou2025.prog"

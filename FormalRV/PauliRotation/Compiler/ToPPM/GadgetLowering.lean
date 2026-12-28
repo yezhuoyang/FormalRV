@@ -18,7 +18,7 @@ QFT (with `kinds_qpe` for its axes).
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.BQCode
+open FormalRV.PPM
 open FormalRV.Resource
 open Matrix
 
@@ -70,7 +70,7 @@ theorem kinds_ccz (a b c : Nat) :
 
 /-- **Every compiled gadget axis uses only Z and X factors** — the kinds
 side condition of the preservation theorem, once and for all. -/
-theorem gateRots_kinds (g : FormalRV.Framework.Gate) :
+theorem gateRots_kinds (g : FormalRV.Core.Gate) :
     ∀ r ∈ gateRots g, ∀ f ∈ r.axis,
       f.kind = PKind.z ∨ f.kind = PKind.x := by
   induction g with
@@ -103,7 +103,7 @@ measurement branch, the lowered PPM program of the compiled gadget, applied
 to `ψ ⊗ (magic/stabilizer ancillas)`, equals the explicit branch scalar
 times `gphase g` times the gadget's own Boolean semantics `applyMat m g`
 applied to the data, tensored with the collapsed ancillas. -/
-theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
+theorem lowerGate_denote (m : Nat) (g : FormalRV.Core.Gate)
     (hops : opsOK g = true) (hw : width g ≤ m)
     (ω : Nat → Bool) (outs : List Bool) (ψ : Fin (2 ^ m) → ℂ) :
     (progDenote (ampsWidth m (ancAmps (gateRots g))) ω outs
@@ -122,7 +122,7 @@ theorem lowerGate_denote (m : Nat) (g : FormalRV.Framework.Gate)
 
 /-! ## §2b. The Hadamard row, standalone.
 
-**`H` was not covered by `lowerGate_denote` and nothing said so.**  `Framework.Gate` is exactly
+**`H` was not covered by `lowerGate_denote` and nothing said so.**  `Core.Gate` is exactly
 `I | X | CX | CCX | seq` (`Gate` in `FormalRV/Core/Gate.lean`), so the capstone above says nothing whatever about a
 Hadamard.  The only place `H`'s lowering had a matrix-level theorem was bundled inside
 `lowerShorQPE_denote`, as one factor of a QPE stage — unusable for any other caller, and invisible
@@ -230,7 +230,7 @@ algorithm — H-layer, modexp oracle, banded inverse QFT — applied to
 `ψ ⊗ ancillas`, equals the branch scalar times the composed closed form
 (IQFT block · oracle's `applyMat` · H-layer block) on the data, tensored
 with the ancilla collapses. -/
-theorem lowerShorQPE_denote (n k : Nat) (oracleG : FormalRV.Framework.Gate)
+theorem lowerShorQPE_denote (n k : Nat) (oracleG : FormalRV.Core.Gate)
     (hops : opsOK oracleG = true) (hw : width oracleG ≤ n)
     (hk : k + 1 ≤ n)
     (hb : ∀ r ∈ qpeRots (k + 1) (gateRots oracleG),

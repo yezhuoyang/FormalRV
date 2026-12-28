@@ -14,12 +14,12 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4LookupContract
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.CallFrame
 open ResourceProof (gDefs gGadgets gL4StepReq)
-open HoareLookupWriters LookupPP
+open HoareLookupWriters FormalRV.Audit.Gidney2025.LookupPP
 open HoareLoop4Admission (StepGuard step_guard_iff)
 open HoareLoop4Window (body callEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

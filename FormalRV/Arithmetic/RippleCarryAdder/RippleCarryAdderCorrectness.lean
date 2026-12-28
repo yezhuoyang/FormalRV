@@ -17,8 +17,8 @@ preserved read register and the cleared carry register. Resource counts are in
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## The base adder `gidney_adder` -/
 

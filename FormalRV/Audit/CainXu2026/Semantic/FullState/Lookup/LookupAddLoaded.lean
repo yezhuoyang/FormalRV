@@ -22,48 +22,49 @@ clear on every word, as in `cxLaRunwayAt`. Its row is GE2021's `lw_chainV` at th
 `v = clear anzBase`, the lookup-add entering through `lax_rowAction` and the four copies through
 the transported `copyWindowTo` row. The row is checked on CainXu's own define table. -/
 
-namespace CxLW
+namespace FormalRV.Audit.CainXu2026.LookupAddLoaded
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.DefCongr
+open FormalRV.Audit.CainXu2026 FormalRV.Audit.GidneyEkera2021 FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.DefCongr
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.Audit.CainXu2026.SemanticProof (cxGadgets)
 open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some arrAt)
-open GEWordContract
-open GEFullStatePilot (LWGeom LWLay lw_lay lwS laM laBuild lwBuild lw_ev lwZbE lwZsE lwPreEc
-  lwQEc lwHI lwBindsC lwPreEc_valueD lwQEc_valueD lwHI_valueCD lwZb_valueCD lwZs_valueC
-  ZoneBaseDefs
-  lwPc_valueCD lwW_valueC lw_chainV lw_A3 cwBinds CWGeom cw_rowAction UNLTable pprM
-  readsAt_add readsAt_var tbar_decode tbar_encode testBit_cwN_out)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
+open FormalRV.Audit.SharedGadgets.FullState (LWGeom LWLay lw_lay lwS laM laBuild lwBuild lwZbE lwZsE
+  lwPreEc lwQEc lwHI lwBindsC lwZb_valueCD ZoneBaseDefs lwW_valueC lw_chainV lw_A3 cwBinds CWGeom
+  UNLTable pprM readsAt_add readsAt_var testBit_cwN_out)
+open FormalRV.Audit.GidneyEkera2021.FullState (lw_ev lwPreEc_valueD lwQEc_valueD lwHI_valueCD
+  lwZs_valueC lwPc_valueCD cw_rowAction tbar_decode tbar_encode)
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
 open FormalRV.Audit.CainXu2026.CxFixup (pfDefs)
 open FormalRV.Audit.CainXu2026.CxFullLeaves (fuel_cast)
-open CxLA (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds RunFacts DecFit laxDefs laOwE
-  cx_pfHolds)
+open FormalRV.Audit.CainXu2026.LookupAdd (LAGeom laPreN laQN anzE anzBinds anzE_value laxBinds
+  RunFacts DecFit laxDefs laOwE cx_pfHolds)
 open Matrix
 
 /-! ### CainXu's lookup output: right after the target register's pieces -/
 
 abbrev lwClrN (P L tg zb S ctrl z : Nat) : Nat :=
-  GEFullStatePilot.lwClrN P L (tg + P * L) zb S ctrl z
+  FormalRV.Audit.SharedGadgets.FullState.lwClrN P L (tg + P * L) zb S ctrl z
 
 abbrev lwPreN (P L tg zb S ctrl cb M z : Nat) : Nat :=
-  GEFullStatePilot.lwPreN P L (tg + P * L) zb S ctrl cb M z
+  FormalRV.Audit.SharedGadgets.FullState.lwPreN P L (tg + P * L) zb S ctrl cb M z
 
 abbrev lwQN (P L g tg zb S ctrl eb ew sb k wE wM tOff : Nat) (T : Nat → Nat) (z : Nat) : Nat :=
-  GEFullStatePilot.lwQN P L g tg (tg + P * L) zb S ctrl eb ew sb k wE wM tOff T z
+  FullState.lwQN P L g tg (tg + P * L) zb S ctrl eb ew sb k wE wM tOff T z
 
 abbrev lwX1 (P L tg zb ctrl cb eb ew wE wM W z : Nat) : Nat :=
-  GEFullStatePilot.lwX1 P L (tg + P * L) zb ctrl cb eb ew wE wM W z
+  FormalRV.Audit.SharedGadgets.FullState.lwX1 P L (tg + P * L) zb ctrl cb eb ew wE wM W z
 
 abbrev lwX2 (P L tg zb ctrl cb eb ew sb k wE wM W z : Nat) : Nat :=
-  GEFullStatePilot.lwX2 P L (tg + P * L) zb ctrl cb eb ew sb k wE wM W z
+  FormalRV.Audit.SharedGadgets.FullState.lwX2 P L (tg + P * L) zb ctrl cb eb ew sb k wE wM W z
 
 /-- CainXu's table agrees with GE2021's on the loaded words' defines -/
-theorem cx_lwBuild : DefAgreeOn GEFullStatePilot.newDefs
+theorem cx_lwBuild : DefAgreeOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs lwBuild := by
   intro nm hnm
   simp only [lwBuild, laBuild, List.cons_append, List.nil_append, List.mem_cons,
@@ -95,7 +96,7 @@ qparmspec_def sLWx from
   for "cxLaAt"
 
 /-- the lookup output's base, as the source writes it -/
-def lwObE : SExpr := (SExpr.var "tgtBase").add (GEFullStatePilot.laPcE.mul (.var "pieceLen"))
+def lwObE : SExpr := (SExpr.var "tgtBase").add (FullState.laPcE.mul (.var "pieceLen"))
 
 theorem lwx_binders : sLWx.binders = [("α", none)] := rfl
 theorem lwx_assumes :
@@ -196,7 +197,7 @@ theorem lwx_geom (F : Nat) (c : Ctx) {T tb : Nat → Nat}
     tbar_decode F c (hc.get "W" W) (readsAt_add (hc.get "wExp" wE) (hc.get "wMul" wM)
       (by decide) (by decide) (by decide) (by decide))
       (readsAt_var (hc.get "tOff" tv) (by decide) (by decide)) harrT harr
-      ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, GEFullStatePilot.tbarLaw,
+      ((cx_pfHolds (F + 4) c _ (by simp [SProp'.appsOf, SExpr.appsOf, FullState.tbarLaw,
         pfDefs])).mpr h25),
     hL2, le_of_holds _ _ _ _ _ _ _ vp vL h18,
     lt_of_holds _ _ _ _ _ _ _ vL (evalF_mul_nat _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) vp) h19,
@@ -368,8 +369,8 @@ theorem lwx_anz {dim W bits g L sb tg anz az eb ew k ctrl cb wE wM : Nat}
   have := G.hkw
   apply setRegN_zero_self
   intro S hS
-  simp (disch := omega) only [lwX2, GEFullStatePilot.lwX2, GEFullStatePilot.lwX1,
-    GEFullStatePilot.lwPreN, GEFullStatePilot.lwClrN, testBit_cwN_out, testBit_setRegN_out,
+  simp (disch := omega) only [lwX2, FullState.lwX2, FormalRV.Audit.SharedGadgets.FullState.lwX1,
+    FullState.lwPreN, FullState.lwClrN, testBit_cwN_out, testBit_setRegN_out,
     testBit_setRegN_in, Nat.zero_testBit]
 
 /-! ### The lowering -/
@@ -431,7 +432,7 @@ theorem lwx_lower (dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb G : N
 
 def lwxDefs : List String := laxDefs ++ ["zoneStride"]
 
-theorem lwx_agree : DefAgreeOn GEFullStatePilot.newDefs
+theorem lwx_agree : DefAgreeOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs
     FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs lwxDefs := by
   intro nm hnm
   simp only [lwxDefs, laxDefs, pfDefs, List.cons_append, List.nil_append, List.mem_cons,
@@ -439,7 +440,7 @@ theorem lwx_agree : DefAgreeOn GEFullStatePilot.newDefs
   rcases hnm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
 
-theorem lwx_closed : DefClosedOn GEFullStatePilot.newDefs lwxDefs := by
+theorem lwx_closed : DefClosedOn FormalRV.Audit.GidneyEkera2021.FullState.newDefs lwxDefs := by
   intro nm hnm d hd
   simp only [lwxDefs, laxDefs, pfDefs, List.cons_append, List.nil_append, List.mem_cons,
     List.not_mem_nil, or_false] at hnm
@@ -508,16 +509,17 @@ theorem lwx_parsedCall
       (laxBinds dim (wE + wM) W bits g L lg az (az + (wE + wM)) (az + 2 * (wE + wM))
         (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb) := by
     simp [Binds, bindCtx, Ctx.lookupVar]
-  obtain ⟨C1, l1, r1⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 32) dim wE eb ew az _ b1
+  obtain ⟨C1, l1, r1⟩ := Transport.cw_parsedCall F (G + 6 * (wE + wM) + 32) dim wE eb ew az _ b1
     aenv eenv venv
-  obtain ⟨C2, l2, r2⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (az + wE)
+  obtain ⟨C2, l2, r2⟩ := Transport.cw_parsedCall F (G + 6 * (wE + wM) + 31) dim wM sb k (az + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C3, l3, r3⟩ := CxLA.lax_parsedCall F G dim (wE + wM) W bits g L lg az (az + (wE + wM))
+  obtain ⟨C3, l3, r3⟩ := LookupAdd.lax_parsedCall F G dim (wE + wM) W bits g L lg az
+      (az + (wE + wM))
     (az + 2 * (wE + wM)) (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _ b3
     aenv hT htb harrT harr eenv venv
-  obtain ⟨C4, l4, r4⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (az + wE)
+  obtain ⟨C4, l4, r4⟩ := Transport.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wM sb k (az + wE)
     _ b2 aenv eenv venv
-  obtain ⟨C5, l5, r5⟩ := CxShared.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wE eb ew az _ b1
+  obtain ⟨C5, l5, r5⟩ := Transport.cw_parsedCall F (G + 6 * (wE + wM) + 29) dim wE eb ew az _ b1
     aenv eenv venv
   rw [show G + 6 * (wE + wM) + 32 + 3 = G + 6 * (wE + wM) + 35 by omega] at l1
   rw [show G + 6 * (wE + wM) + 31 + 3 = G + 6 * (wE + wM) + 34 by omega] at l2
@@ -543,14 +545,14 @@ theorem lwx_parsedCall
       ⟨hwE, fun i hi i2 hi2 ↦ by omega, by omega, by omega⟩
     have CG2 : CWGeom dim wM sb k (az + wE) :=
       ⟨hwM, fun i hi i2 hi2 ↦ G0.hdisj i hi i2 hi2, by omega, by omega⟩
-    have back := fun (C : BaseCom dim) (w' yb j' ab' : Nat) (r : Block CxShared.sCW
+    have back := fun (C : BaseCom dim) (w' yb j' ab' : Nat) (r : Block Transport.sCW
         FormalRV.Audit.CainXu2026.CxFullLeaves.cxNewDefs (F + 2 * w' + 2)
         (bindCtx c (cwBinds dim w' yb j' ab')) dim C) ↦
-      CxShared.shared_back (b1 := GEFullStatePilot.newCW) (b2 := CxShared.sCW)
-        ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok CxShared.sCW) (by apps_ok CxShared.sCW) r
+      Transport.shared_back (b1 := FullState.newCW) (b2 := FormalRV.Audit.CainXu2026.Transport.sCW)
+        ⟨rfl, rfl, rfl, rfl⟩ (by apps_ok Transport.sCW) (by apps_ok Transport.sCW) r
     have m1 := cw_rowAction F dim wE eb ew az _ b1 CG1 C1 (back C1 _ _ _ _ r1)
     have m2 := cw_rowAction F dim wM sb k (az + wE) _ b2 CG2 C2 (back C2 _ _ _ _ r2)
-    have m3 := CxLA.lax_rowAction F dim (wE + wM) W bits g L lg az (az + (wE + wM))
+    have m3 := LookupAdd.lax_rowAction F dim (wE + wM) W bits g L lg az (az + (wE + wM))
       (az + 2 * (wE + wM)) (az + 2 * (wE + wM) + 2 ^ ((wE + wM) / 2)) tg anz ctrl tv cb T tb _
       b3 harrT harr GA hTW hTab ⟨G0.hb, hL2, hlo, hhi, by omega, by omega⟩ hfit C3 r3
     have m4 := cw_rowAction F dim wM sb k (az + wE) _ b2 CG2 C4 (back C4 _ _ _ _ r4)
@@ -618,4 +620,4 @@ theorem lwx_rowAction (F dim wE wM W bits g L lg sb tg anz az eb ew k ctrl tv cb
 #verify_clean lwx_parsedCall
 #verify_clean lwx_rowAction
 
-end CxLW
+end FormalRV.Audit.CainXu2026.LookupAddLoaded

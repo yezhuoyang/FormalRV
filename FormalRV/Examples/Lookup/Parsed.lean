@@ -33,10 +33,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Lookup.Parsed
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 
 /-! ## §1 The context
 
@@ -221,7 +220,7 @@ theorem lookup_evalF_tablePop (dim : Nat) (tbl : List Nat) (d W ab nb pb ps ct :
     simp only [toN, toI_natCast, Int.toNat_natCast]
   · intro j _
     refine evalF_wordPop_call 62 _ tbl W j ?_ ?_ ?_
-    · have hsh : (_root_.FormalRV.QParamSpec.QParamSpec.Ctx.withVar
+    · have hsh : (FormalRV.QParamSpec.Ctx.withVar
           (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)) "k"
           ((j : ℕ) : ℂ)).lookupVar "W"
         = (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)).lookupVar
@@ -284,7 +283,7 @@ theorem lookup_R_count_parsed_holds (dim : Nat) (tbl : List Nat) (d W ab nb pb p
           (lkCtx dim tbl (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct)) cost := by
   obtain ⟨ce, hsym, hR⟩ := FormalRV.Examples.Lookup.Spec.lookup_R_count_holds d tbl
   refine ⟨FormalRV.Examples.Lookup.Spec.lookupCost d W tbl, ?_, ?_⟩
-  · have hs := FormalRV.Shor.Program.GateLang.costSymN_sound
+  · have hs := FormalRV.QParam.GateLang.costSymN_sound
       (FormalRV.Examples.Lookup.Spec.lookupAenv tbl) _ 0 ce
       (FormalRV.Examples.Lookup.Spec.lookupEnv d W ab nb pb ps ct) hsym
     rw [show Circ.cost? _ _ _ = Circ.costN? 0 _ _ _ from rfl, hs, hR W ab nb pb ps ct]

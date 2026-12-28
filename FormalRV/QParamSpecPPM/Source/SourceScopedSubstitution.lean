@@ -17,8 +17,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.SourceScopedSubstitution
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.QParam.GateLang FormalRV.QParam
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.SourceCallSubstitution
 
 def forwardCalls (gs : GadgetEnv) : Circ → Bool
@@ -144,7 +144,7 @@ theorem elab_literalize (gs : GadgetEnv) (ae : ArrEnv) :
         intro p hp
         simp only [literalize, List.mem_map] at hp
         obtain ⟨p', _, rfl⟩ := hp
-        simp [FormalRV.Symbolic.NExpr.freeVars]
+        simp [FormalRV.Core.Symbolic.NExpr.freeVars]
       have hck : ∀ k : Nat, (c.subst (σ.filter (fun p ↦ p.1 != v))).eval ((v, k) :: env) ae
           = (c.subst (literalize env ae (σ.filter (fun p ↦ p.1 != v)))).eval ((v, k) :: env) ae :=
         fun k ↦ by

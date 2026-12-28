@@ -166,18 +166,18 @@ theorem born_event_isometry_sub_sq_le {m n : Nat} (event : Finset (Fin m))
 /-- The vector-sum estimate applies to the repository's existing Born probability meaning. -/
 theorem probability_of_outcome_event_sub_le_sqrt {n : Nat}
     (event : Finset (Fin n)) (ψ φ : QState n)
-    (hψ : FormalRV.Framework.Pure_State_Vector ψ)
-    (hφ : FormalRV.Framework.Pure_State_Vector φ) :
-    |(∑ i ∈ event, FormalRV.Framework.probability_of_outcome
-        (FormalRV.Framework.basis_vector n i.val) ψ) -
-      ∑ i ∈ event, FormalRV.Framework.probability_of_outcome
-        (FormalRV.Framework.basis_vector n i.val) φ| ≤
+    (hψ : FormalRV.Core.Pure_State_Vector ψ)
+    (hφ : FormalRV.Core.Pure_State_Vector φ) :
+    |(∑ i ∈ event, FormalRV.Core.probability_of_outcome
+        (FormalRV.Core.basis_vector n i.val) ψ) -
+      ∑ i ∈ event, FormalRV.Core.probability_of_outcome
+        (FormalRV.Core.basis_vector n i.val) φ| ≤
           Real.sqrt (∑ i, Complex.normSq (ψ i 0 - φ i 0)) := by
   have hb : ∀ (ξ : QState n) (i : Fin n),
-      FormalRV.Framework.probability_of_outcome
-        (FormalRV.Framework.basis_vector n i.val) ξ = Complex.normSq (ξ i 0) := by
+      FormalRV.Core.probability_of_outcome
+        (FormalRV.Core.basis_vector n i.val) ξ = Complex.normSq (ξ i 0) := by
     intro ξ i
-    exact FormalRV.Framework.probability_of_outcome_basis_apply n i.val i.isLt ξ
+    exact FormalRV.Core.probability_of_outcome_basis_apply n i.val i.isLt ξ
   simp_rw [hb]
   exact born_event_sub_le_sqrt event ψ φ hψ hφ
 

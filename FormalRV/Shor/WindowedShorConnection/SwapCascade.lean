@@ -15,7 +15,7 @@ step of the in-place multiplier at the concrete layout.
 namespace FormalRV.Arithmetic.WindowedShorConnection
 
 open FormalRV.SQIRPort
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 open FormalRV.Shor.VerifiedShor
 open FormalRV.Shor.VerifiedShor.Windowed
@@ -77,11 +77,11 @@ theorem swapTargetWindows_preserves_disjoint
     have h_t1_ne_b1n : 4 * n + 5 ≠ b1Idx n := by have := h_b1_above n hlt; omega
     have h_t0_ne_b0n : 4 * n + 3 ≠ b0Idx n := by have := h_b0_above n hlt; omega
     rw [qubit_swap_correct _ _ _ h_t1_ne_b1n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_p_ne_b1 n hlt)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_p_ne_t1 n hlt)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_p_ne_b1 n hlt)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_p_ne_t1 n hlt)]
     rw [qubit_swap_correct _ _ _ h_t0_ne_b0n]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_p_ne_b0 n hlt)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_p_ne_t0 n hlt)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_p_ne_b0 n hlt)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_p_ne_t0 n hlt)]
     exact ih f
       (fun k hk => by have := h_b0_above k (Nat.lt_succ_of_lt hk); omega)
       (fun k hk => by have := h_b1_above k (Nat.lt_succ_of_lt hk); omega)
@@ -102,8 +102,8 @@ theorem windowed2Input_at_window_disjoint
   | zero => rfl
   | succ n ih =>
     rw [windowed2Input_succ]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_b1_disj n (Nat.lt_succ_self n))]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_disj n (Nat.lt_succ_self n))]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_b1_disj n (Nat.lt_succ_self n))]
+    rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_disj n (Nat.lt_succ_self n))]
     exact ih (fun k hk => h_b0_disj k (Nat.lt_succ_of_lt hk))
              (fun k hk => h_b1_disj k (Nat.lt_succ_of_lt hk))
 
@@ -146,15 +146,15 @@ theorem swapTargetWindows_read_t0
     have h_b1n : 4 * n + 5 ≠ b1Idx n := by have := h_b1_above n hlt; omega
     have h_b0n : 4 * n + 3 ≠ b0Idx n := by have := h_b0_above n hlt; omega
     rw [qubit_swap_correct _ _ _ h_b1n]
-    rw [FormalRV.Framework.update_neq _ _ _ _
+    rw [FormalRV.Core.update_neq _ _ _ _
       (show 4 * k + 3 ≠ b1Idx n by have := h_b1_above n hlt; omega)]
-    rw [FormalRV.Framework.update_neq _ _ _ _ (show 4 * k + 3 ≠ 4 * n + 5 by omega)]
+    rw [FormalRV.Core.update_neq _ _ _ _ (show 4 * k + 3 ≠ 4 * n + 5 by omega)]
     rw [qubit_swap_correct _ _ _ h_b0n]
     by_cases hkn : k = n
     · rw [hkn]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (show 4 * n + 3 ≠ b0Idx n by have := h_b0_above n hlt; omega)]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
       exact swapTargetWindows_preserves_disjoint b0Idx b1Idx n (b0Idx n) f
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
@@ -163,9 +163,9 @@ theorem swapTargetWindows_read_t0
         (fun j hj => h_dist_b0b0 n j hlt (Nat.lt_succ_of_lt hj) (by omega))
         (fun j hj => h_dist_b0b1 n j hlt (Nat.lt_succ_of_lt hj) (by omega))
     · have hkn' : k < n := by omega
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (show 4 * k + 3 ≠ b0Idx n by have := h_b0_above n hlt; omega)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (show 4 * k + 3 ≠ 4 * n + 3 by omega)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (show 4 * k + 3 ≠ 4 * n + 3 by omega)]
       exact ih hkn'
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
@@ -192,12 +192,12 @@ theorem swapTargetWindows_read_t1
     rw [qubit_swap_correct _ _ _ h_b1n]
     by_cases hkn : k = n
     · rw [hkn]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (show 4 * n + 5 ≠ b1Idx n by have := h_b1_above n hlt; omega)]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _ ((h_b0_ne_b1 n hlt).symm)]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _ ((h_b0_ne_b1 n hlt).symm)]
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b1Idx n ≠ 4 * n + 3 by have := h_b1_above n hlt; omega)]
       exact swapTargetWindows_preserves_disjoint b0Idx b1Idx n (b1Idx n) f
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
@@ -207,13 +207,13 @@ theorem swapTargetWindows_read_t1
         (fun j hj => h_dist_b1b0 n j hlt (Nat.lt_succ_of_lt hj) (by omega))
         (fun j hj => h_dist_b1b1 n j hlt (Nat.lt_succ_of_lt hj) (by omega))
     · have hkn' : k < n := by omega
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (show 4 * k + 5 ≠ b1Idx n by have := h_b1_above n hlt; omega)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (show 4 * k + 5 ≠ 4 * n + 5 by omega)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (show 4 * k + 5 ≠ 4 * n + 5 by omega)]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show 4 * k + 5 ≠ b0Idx n by have := h_b0_above n hlt; omega)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (show 4 * k + 5 ≠ 4 * n + 3 by omega)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (show 4 * k + 5 ≠ 4 * n + 3 by omega)]
       exact ih hkn'
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
@@ -241,11 +241,11 @@ theorem swapTargetWindows_read_b0
     rw [qubit_swap_correct _ _ _ h_b1n]
     by_cases hkn : k = n
     · rw [hkn]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (h_b0_ne_b1 n hlt)]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _ (h_b0_ne_b1 n hlt)]
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b0Idx n ≠ 4 * n + 5 by have := h_b0_above n hlt; omega)]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
       exact swapTargetWindows_preserves_disjoint b0Idx b1Idx n (4 * n + 3) f
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
@@ -254,14 +254,14 @@ theorem swapTargetWindows_read_b0
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
     · have hkn' : k < n := by omega
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (h_dist_b0b1 k n (Nat.lt_succ_of_lt hkn') hlt (by omega))]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b0Idx k ≠ 4 * n + 5 by have := h_b0_above k (Nat.lt_succ_of_lt hkn'); omega)]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (h_dist_b0b0 k n (Nat.lt_succ_of_lt hkn') hlt (by omega))]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b0Idx k ≠ 4 * n + 3 by have := h_b0_above k (Nat.lt_succ_of_lt hkn'); omega)]
       exact ih hkn'
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
@@ -289,11 +289,11 @@ theorem swapTargetWindows_read_b1
     rw [qubit_swap_correct _ _ _ h_b1n]
     by_cases hkn : k = n
     · rw [hkn]
-      rw [FormalRV.Framework.update_eq]
+      rw [FormalRV.Core.update_eq]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show 4 * n + 5 ≠ b0Idx n by have := h_b0_above n hlt; omega)]
-      rw [FormalRV.Framework.update_neq _ _ _ _ (show 4 * n + 5 ≠ 4 * n + 3 by omega)]
+      rw [FormalRV.Core.update_neq _ _ _ _ (show 4 * n + 5 ≠ 4 * n + 3 by omega)]
       exact swapTargetWindows_preserves_disjoint b0Idx b1Idx n (4 * n + 5) f
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
@@ -302,14 +302,14 @@ theorem swapTargetWindows_read_b1
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)
         (fun j hj => by have := h_b1_above j (Nat.lt_succ_of_lt hj); omega)
     · have hkn' : k < n := by omega
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
       (h_dist_b1b1 k n (Nat.lt_succ_of_lt hkn') hlt (by omega))]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b1Idx k ≠ 4 * n + 5 by have := h_b1_above k (Nat.lt_succ_of_lt hkn'); omega)]
       rw [qubit_swap_correct _ _ _ h_b0n]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (h_dist_b1b0 k n (Nat.lt_succ_of_lt hkn') hlt (by omega))]
-      rw [FormalRV.Framework.update_neq _ _ _ _
+      rw [FormalRV.Core.update_neq _ _ _ _
         (show b1Idx k ≠ 4 * n + 3 by have := h_b1_above k (Nat.lt_succ_of_lt hkn'); omega)]
       exact ih hkn'
         (fun j hj => by have := h_b0_above j (Nat.lt_succ_of_lt hj); omega)

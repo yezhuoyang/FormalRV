@@ -30,13 +30,13 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Exact
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamSpec.Hoare (Word)
 open FormalRV.Audit.IonQ.Compilation.Run
 open FormalRV.Audit.IonQ.Driver (iqQ iqR0 iqNE iqRb iqXw iqAnc iqCtl IqModel)
 open FormalRV.Audit.Shared.Semiclassical (blkWord blkWord_bit)
 open FormalRV.Audit.Shared.MeasAdder (regVal regVal_testBit regVal_lt)
-open FormalRV.Symbolic (tableOf)
+open FormalRV.Core.Symbolic (tableOf)
 
 /-! ## The layout of the model -/
 

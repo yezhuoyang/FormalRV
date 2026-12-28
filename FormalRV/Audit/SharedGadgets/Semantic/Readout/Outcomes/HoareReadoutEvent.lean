@@ -15,17 +15,17 @@ read `GE2021.prog`.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
+namespace FormalRV.Audit.SharedGadgets.HoareReadoutEvent
 
 open scoped BigOperators Classical
-open FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisReadoutEvent
 open FormalRV.QParamSpec.BasisRail (bitWord)
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (measLaChainN)
+open FormalRV.Audit.SharedGadgets.ResourceProof (measLaChainN)
 
 /-- the record band start: the lookup-release records come first -/
 def readStart : SExpr :=
@@ -55,4 +55,4 @@ theorem readStart_shape :
     readStart = .app "measLaChain"
       [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"] := rfl
 
-end FormalRV.Audit.GidneyEkera2021.HoareReadoutEvent
+end FormalRV.Audit.SharedGadgets.HoareReadoutEvent

@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.MapInline
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqGadgets iqProgram)
 

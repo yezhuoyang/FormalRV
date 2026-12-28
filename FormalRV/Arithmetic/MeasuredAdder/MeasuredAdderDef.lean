@@ -45,8 +45,8 @@ References: Gidney, arXiv:1709.06648 (temporary AND); Cain–Xu 2026 (`n` Toffol
 
 namespace FormalRV.Arithmetic.MeasuredAdder
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.Arithmetic
 open FormalRV.Shor.MeasUncompute
 

@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamPPM.ScopedCalls
 open FormalRV.QParamSpecPPM
 open FormalRV.QParamSpecPPM.DJTransport (measNorm)
@@ -118,7 +118,7 @@ theorem prep_append (A B : List RotSym) :
 
 section Pend
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 open FormalRV.QParamSpecPPM.RunCertificateProducer (check)
 open FormalRV.QParamSpecPPM.ScopedCheckedRun (merged)
@@ -268,7 +268,7 @@ end Pend
 
 section Meas
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
@@ -343,7 +343,7 @@ theorem substEWithAvoid_nil : ∀ p : QParamPPMAST, p.substEWithAvoid [] [] = p 
 
 section Loop
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpecPPM.ContextualAllocation (Placement AllocatedAs)
 local notation "ACursor" => FormalRV.QParamSpecPPM.ContextualAllocation.Cursor
 

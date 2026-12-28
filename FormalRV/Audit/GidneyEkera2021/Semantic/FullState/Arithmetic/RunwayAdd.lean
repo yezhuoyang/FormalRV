@@ -23,17 +23,18 @@ area into its accumulator band through one `relocAdder` call. The row clears eve
 (`setRegS` at stride `pieceLen + 1`) and ends with the whole runway prefix holding every piece's
 sum. The size defines are the canonical table's text. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.FullState
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt unrollAsc)
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets geSlotWidthBody gePieceCountBody
-  geCeilDivBody)
-open FormalRV.Audit.CainXu2026.RelocMajRow (Layout)
-open GEWordContract
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
+open FormalRV.Audit.SharedGadgets.SemanticProof (geSlotWidthBody gePieceCountBody geCeilDivBody)
+open FormalRV.Audit.SharedGadgets.RelocMajRow (Layout)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def newRWA from
   "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
@@ -296,4 +297,4 @@ theorem rwa_parsedCall (F dim bits gSep L rb ob : Nat) (c : Ctx)
 
 #verify_clean rwa_parsedCall
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

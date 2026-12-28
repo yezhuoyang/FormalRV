@@ -19,8 +19,8 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.TopFramed
 
 open scoped BigOperators ComplexOrder
-open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)
@@ -187,7 +187,8 @@ theorem q_post (r : Nat) (hr : r < 2 ^ v "w") (α : Nat → ℂ) :
   have hout : Ket.toVec gDefs (F + 2) cc Q.dim outKet = outV Q r α := by
     rw [QftMeasureFramed.vec_out Q G F cc hQV r hr hrv, hamp]; rfl
   rw [hsr, hout] at hsel
-  have hp := GEWordContract.forgetRest_perm Q.dim (QftMeasureFramed.rest_perm Q G F cc hQV)
+  have hp := SharedGadgets.WordContract.forgetRest_perm Q.dim (QftMeasureFramed.rest_perm Q G F cc
+      hQV)
   exact ((hp _).symm.trans hsel).trans (hp _)
 
 /-- the given row's classical records on every pair of tables -/

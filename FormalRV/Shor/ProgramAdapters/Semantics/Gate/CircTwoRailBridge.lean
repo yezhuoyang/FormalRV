@@ -28,9 +28,9 @@ treats measurement on basis states.
 
 namespace FormalRV.Shor.ProgramAdapters.CircTwoRailBridge
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
-open FormalRV.Shor.Program.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom
+open FormalRV.QParam.GateLang
 open FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 open FormalRV.Arithmetic
 open Matrix

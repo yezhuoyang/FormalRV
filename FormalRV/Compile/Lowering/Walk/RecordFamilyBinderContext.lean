@@ -13,6 +13,7 @@ records are unchanged.
 
 namespace FormalRV.Compile.RecordFamilyBinderContext
 
+open FormalRV.Core
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open RecordFamilies (Family Export Known writes Represents Tracks)
@@ -38,7 +39,7 @@ theorem scalars (env : Environment) (binder : String) (value : Nat) :
   · simp [EnvironmentTransport.bind, Symbolic.Env.update, List.lookup, equal,
       beq_eq_false_iff_ne.mpr equal]
 
-theorem under_inner (vars : String → Nat) (tables : FormalRV.Symbolic.ArrEnv)
+theorem under_inner (vars : String → Nat) (tables : FormalRV.Core.Symbolic.ArrEnv)
     (binder inner : String) (value iteration : Nat) (index : IdxExpr)
     (unused : (inner == binder || IndexScope.absent binder index) = true) :
     index.eval (Symbolic.Env.update (Symbolic.Env.update vars binder value) inner iteration)

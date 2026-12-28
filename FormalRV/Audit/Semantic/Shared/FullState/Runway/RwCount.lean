@@ -14,7 +14,7 @@ of indices (`count_digit`), so at most `(P*n + J0)/2^cm` of all indices are bad:
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 open scoped BigOperators
 
@@ -207,8 +207,8 @@ theorem count_bad (P cm n : Nat) (hP : 0 < P) :
       (P * n + 1) * 2 ^ ((P - 1) * cm) :=
   count_badJ P cm n 1 hP
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.count_digit
-#verify_clean GERunway.count_badJ
-#verify_clean GERunway.count_bad
+#verify_clean FormalRV.Audit.Shared.Runway.count_digit
+#verify_clean FormalRV.Audit.Shared.Runway.count_badJ
+#verify_clean FormalRV.Audit.Shared.Runway.count_bad

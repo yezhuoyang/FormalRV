@@ -11,7 +11,7 @@ part below `2^a` survives reduction modulo `2^(a+W)`), `sub_shift` and `testBit_
 
 set_option autoImplicit false
 
-namespace GERunway
+namespace FormalRV.Audit.Shared.Runway
 
 /-- a low part below `2^a` survives reduction modulo `2^(a+W)` -/
 theorem mod_split {a W lo y : Nat} (hlo : lo < 2 ^ a) :
@@ -56,6 +56,6 @@ theorem testBit_lo_hi {o x y : Nat} (hx : x < 2 ^ o) (i : Nat) :
     (x + 2 ^ o * y).testBit i = if i < o then x.testBit i else y.testBit (i - o) := by
   rw [Nat.add_comm]; exact Nat.testBit_two_pow_mul_add y hx i
 
-end GERunway
+end FormalRV.Audit.Shared.Runway
 
-#verify_clean GERunway.sub_shift
+#verify_clean FormalRV.Audit.Shared.Runway.sub_shift

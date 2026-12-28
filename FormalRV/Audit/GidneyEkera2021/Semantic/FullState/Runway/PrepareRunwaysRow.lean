@@ -17,15 +17,18 @@ set_option autoImplicit false
 
 /-! ## `gePrepareRunways`: the parsed row, from its two calls' rows -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
-open CxGenvCongr FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.GenvCongr FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.Shared.FullState
+  FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
 /-! ### Pins -/
@@ -58,7 +61,8 @@ theorem prLk_of {c : Ctx} {dim bits cm N Ninv k gSep reg acc add : Nat}
   ⟨hc.get "bits" bits, hc.get "cm" cm, hc.get "N" N, hc.get "Ninv" Ninv, hc.get "k" k,
     hc.get "gSep" gSep, hc.get "regBase" reg, hc.get "accBase" acc, hc.get "addBase" add⟩
 
-theorem PrLk.bind {cc : Ctx} {bits cm N Ninv k gSep reg acc add : Nat}
+theorem _root_.FormalRV.Audit.SharedGadgets.Runway.PrLk.bind {cc : Ctx} {bits cm N Ninv k gSep reg
+    acc add : Nat}
     (h : PrLk cc bits cm N Ninv k gSep reg acc add) (v : String)
     (hv : v ∉ ["bits", "cm", "N", "Ninv", "k", "gSep", "regBase", "accBase", "addBase"])
     (x : ℂ) : PrLk (cc.withVar v x) bits cm N Ninv k gSep reg acc add := by
@@ -306,6 +310,6 @@ theorem pr_rowAction (F dim bits cm N Ninv k gSep reg acc add : Nat) (c : Ctx)
     (fun g _ ↦ pr_Qw F c hc g (pr_gpos G))
     (fun g ↦ pr_req (F + 7) _ (hc.amp g) G) hrow
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.pr_parsedCall
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.pr_parsedCall

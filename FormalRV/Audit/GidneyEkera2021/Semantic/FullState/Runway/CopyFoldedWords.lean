@@ -27,11 +27,12 @@ Virtual bit `v` of a folded register sits on one wire: a non-top piece's low `G`
 piece, or a fold carry. Window `k` of the virtual word is copied into the address band by three
 CX loops; every target is hit once and no source is a target. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators
 open FormalRV.QParamSpec.BasisRail (bitN bitN_lt_two)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.WordContract
 
 /-- window `k` of the virtual word -/
 def vwWindowN (P G L R W k z : Nat) : Nat :=
@@ -205,6 +206,6 @@ theorem cfGates_nodup (P G L R W k addr : Nat) :
     obtain ⟨t, ht, rfl⟩ := hy
     rcases hx with ⟨s, hs, hxy⟩ | ⟨s, hs, hxy⟩ <;> omega
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.cf_word
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.cf_word

@@ -17,9 +17,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -1132,8 +1132,9 @@ theorem mx_readout_after_copies (F : Nat) (c : Ctx) (v : String → Nat) (h : La
 
 
 theorem relH_eq (v : String → Nat) (h : Layout v) :
-    relHCmd v = PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
-      (v "ppBase" + 2 ^ v "w3") (records v + 5 * v "ell" + 5 + relW v) PPRelease.lamCZ := by
+    relHCmd v = SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "w3") (v "addrBase" + v "w3")
+      (v "ppBase" + 2 ^ v "w3") (records v + 5 * v "ell" + 5 + relW v)
+        SharedGadgets.PPRelease.lamCZ := by
   have hg := geo v h
   have hcb : records v + 5 * v "ell" + 5 + 2 ^ v "w3" - v "w3" - 1 =
       records v + 5 * v "ell" + 5 + relW v := by unfold relW; omega

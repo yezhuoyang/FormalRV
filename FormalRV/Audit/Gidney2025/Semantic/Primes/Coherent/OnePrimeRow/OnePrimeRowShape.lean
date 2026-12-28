@@ -15,7 +15,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.OnePrimeFramed
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open HoarePrimeCoherentInput (amplitudeIndex)
 
 /-- `dlogBase + 3(D+2)`, `accBase + 3(f+2)`, `accBase + 3(f+1)`, `expBase + m` -/

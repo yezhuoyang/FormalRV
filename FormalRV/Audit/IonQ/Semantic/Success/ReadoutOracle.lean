@@ -28,12 +28,12 @@ set_option autoImplicit false
 namespace FormalRV.Audit.IonQ.Success
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare (krausList)
-open FormalRV.QParamSpec.CorpusShor (revN)
+open FormalRV.QParamSpec (revN)
 open FormalRV.Audit.Shared.Semiclassical
-open GEFullStatePilot (hadS topB4 iqftK)
+open FormalRV.Audit.Shared.FullState (hadS topB4 iqftK)
 open Matrix
 
 /-- The exponent word of the scalars `(a, b)`: each register's bits reversed, the first register

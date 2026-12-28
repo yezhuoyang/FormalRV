@@ -20,8 +20,8 @@ results `modmult_swap_acc_mult_aux_wellTyped` and `modmult_swap_acc_mult_wellTyp
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-- q_start port of `modmult_swap_acc_mult_aux_at_target_out_range`
 (`FormalRV/Arithmetic/ModMult/Internal/AccumulatorRange/SwapConcrete.lean`). At an accumulator bit

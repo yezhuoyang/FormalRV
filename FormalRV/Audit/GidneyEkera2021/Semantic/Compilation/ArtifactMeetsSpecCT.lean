@@ -19,10 +19,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.GidneyEkera2021.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.Audit.GidneyEkera2021
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
@@ -38,13 +39,13 @@ theorem artifact_meets_spec_ct
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
-    (hrecord : ∃ width, GEFullStatePilot.newTop.qWidth = some width ∧
-      c.recBase = toN (SExpr.evalF GEFullStatePilot.newDefs (F + 6) c width))
+    (hrecord : ∃ width, FormalRV.Audit.GidneyEkera2021.FullState.newTop.qWidth = some width ∧
+      c.recBase = toN (SExpr.evalF FullState.newDefs (F + 6) c width))
     (hTT : ∀ row, arrAt aenv "T" row = T row)
     (hTB : aenv.find? (fun p ↦ p.1 == "Tbar") = some ("Tbar", tb))
     (hT : ∀ row, c.lookupArr "T" row = (T row : ℂ))
     (hB : ∀ row, c.lookupArr "Tbar" row = (tb row : ℂ))
-    (hreq : SProp'.holds GEFullStatePilot.newDefs (F + 6) c GEFullStatePilot.newTop.requires)
+    (hreq : SProp'.holds FullState.newDefs (F + 6) c FullState.newTop.requires)
     (D Bmax Rmax ab mb ma n : Nat)
     (hD : D ≤ ab) (hA : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < v "dim")
     (hadm : (dict geSourceProgram).map (fun R ↦ admitLB D aenv
@@ -59,7 +60,7 @@ theorem artifact_meets_spec_ct
         geArtifact.prog = some actual ∧
       inst geArtifact.gadgets aenv f env geArtifact.prog = some Gp ∧
       ε ≤ 2 / 10 ^ 9 * countAll Gp ∧
-      ApproxSemanticAt GEFullStatePilot.newTop GEFullStatePilot.newDefs (F + 6) c (v "dim") D
+      ApproxSemanticAt FullState.newTop FullState.newDefs (F + 6) c (v "dim") D
         (pool ma mb (mb + r)) ε actual := by
   obtain ⟨actual, ε, Gp, hden, hinst, hε, happ⟩ :=
     artifact_meets_spec (ctPolicy aenv) (ctEps aenv) (ctPolicy_callFree aenv) F env venv aenv c v

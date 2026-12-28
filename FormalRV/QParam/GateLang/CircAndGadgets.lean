@@ -11,7 +11,7 @@ definitions (`GadgetDef`, `GadgetEnv`) with reversal as a gadget name (`Circ.cal
 `Circ.reverse`); and call inlining and partial evaluation (`Circ.expand`, `Circ.pevalAt`).
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-- The general parametric quantum-circuit language. Directly recursive ⇒ `Repr` derives.
 
@@ -213,7 +213,7 @@ def Circ.applyNat (env : List (String × Nat)) : Circ → (Nat → Bool) → (Na
 /-- Shift every qubit index of a `Gate` up by `off`. Mirrors the repo's `Gate.shift` (defined in the
     arithmetic layer, which this frozen module must not import — they are proved equal in
     `Equiv`). -/
-def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
+def gateShift (off : Nat) : FormalRV.Core.Gate → FormalRV.Core.Gate
   | .I         => .I
   | .X q       => .X (off + q)
   | .CX a b    => .CX (off + a) (off + b)
@@ -221,7 +221,7 @@ def gateShift (off : Nat) : FormalRV.Framework.Gate → FormalRV.Framework.Gate
   | .seq g h   => .seq (gateShift off g) (gateShift off h)
 
 /-- Two shifts compose to one shift by the sum of the offsets. -/
-theorem gateShift_gateShift (o p : Nat) : ∀ g : FormalRV.Framework.Gate,
+theorem gateShift_gateShift (o p : Nat) : ∀ g : FormalRV.Core.Gate,
     gateShift o (gateShift p g) = gateShift (o + p) g := by
   intro g; induction g with
   | I => rfl
@@ -239,7 +239,7 @@ theorem gateShift_gateShift (o p : Nat) : ∀ g : FormalRV.Framework.Gate,
     convenience for the array-free reversible programs `Equiv` reasons about — it evaluates
     index expressions with an empty `ArrEnv`, so it is only meaningful when `c.arrSyms = []`.
     **The sound path is `Circ.toGate?`**, which returns `none` on every one of those cases. -/
-def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Framework.Gate
+def Circ.toGate (env : List (String × Nat)) : Circ → FormalRV.Core.Gate
   | .skip        => .I
   | .X q         => .X (q.eval env)
   | .CX a b      => .CX (a.eval env) (b.eval env)
@@ -714,4 +714,4 @@ def GadgetEnv.pretty (genv : GadgetEnv) : String :=
       ++ (if d.doc == "" then "" else "   -- " ++ d.doc) ++ "\n"
       ++ String.intercalate "\n" (Circ.renderG genv "  " d.body)))
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

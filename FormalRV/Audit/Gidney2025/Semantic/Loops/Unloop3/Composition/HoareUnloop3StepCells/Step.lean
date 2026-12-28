@@ -17,9 +17,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.SharedGadgets
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget FormalRV.Shor.ProgramAdapters.CircPairRail
@@ -564,7 +565,7 @@ theorem products_family (v : String → Nat) (h : Layout v)
   have one (ab pb : Nat) (hs : ab + v "w3" ≤ pb)
       (hf : pb + 2 ^ v "w3" ≤ v "dim") (g : I → Nat → Bool)
       (hp : ∀ i ∈ S, ∀ j < 2 ^ v "w3", g i (pb + j) = false) :
-      c_eval (GidneyEkera2021.HoarePowerProductCoh.command (v "dim") ab pb (v "w3"))
+      c_eval (SharedGadgets.HoarePowerProductCoh.command (v "dim") ab pb (v "w3"))
         (superOf (v "dim") S a g) =
         superOf (v "dim") S a (fun i ↦ LookupPP.ppAct (v "w3") ab pb (g i)) := by
     let pv := powerValues v ab pb 0
@@ -578,7 +579,7 @@ theorem products_family (v : String → Nat) (h : Layout v)
   apply one (v "addrBase" + v "w3") (v "ppBase" + 2 ^ v "w3")
     (by omega) (by omega)
   intro i hi j hj
-  rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
+  rw [SharedGadgets.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
   simpa only [Nat.add_assoc] using hz i hi (2 ^ v "w3" + j) (by omega)
 
@@ -586,7 +587,7 @@ theorem products_family (v : String → Nat) (h : Layout v)
 
 noncomputable def ventSign (v : String → Nat) (tb : Nat → Nat) (base b : Nat)
     (f : Nat → Bool) : ℂ :=
-  (-1 : ℂ) ^ GidneyEkera2021.HoareUnlookPhaseupCoh.phaseExponent
+  (-1 : ℂ) ^ SharedGadgets.HoareUnlookPhaseupCoh.phaseExponent
     (fun lo hi ↦ (tb (base + b * 2 ^ v "w3" + lo)).testBit hi)
     (v "ppBase") (v "ppBase" + 2 ^ v "w3") (2 ^ v "w3") (2 ^ v "w3") f
 
@@ -626,9 +627,9 @@ theorem productsLabel_record (v : String → Nat) (h : Layout v) (f : Nat → Bo
   have hg := geo v h
   have ha := h.addr_pp
   unfold productsLabel
-  rw [GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
+  rw [SharedGadgets.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)]
-  exact GidneyEkera2021.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
+  exact SharedGadgets.SemanticProof.ppAct_off _ _ _ h.w_pos (by omega) _ _
     (by rintro ⟨k, hk, he⟩; omega)
 
 /-- Chain both product calls through source assertions, then both phaseup grids. -/
@@ -678,7 +679,7 @@ theorem products_vents_family (F : Nat) (c : Ctx) (v : String → Nat) (h : Layo
 
 open HoareProductFamilyConsume (above)
 open HoareProductSuperpositionConsume (canonical)
-open GidneyEkera2021.SemanticProof (ppUpto)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppUpto)
 
 /-- The two actual reverse releases compose using their parsed pre/postconditions. -/
 theorem releases_family (v : String → Nat) (h : Layout v)
@@ -738,7 +739,7 @@ theorem releases_family (v : String → Nat) (h : Layout v)
   have zeroHigh (x : ι) (hx : x ∈ S) (q : Nat) (hq : base ≤ q)
       (hd : q < HoareProductReleaseConsume.endRecord hi) :
       LookupPP.relAct (v "w3") (v "addrBase") (v "ppBase") (lab x) q = false := by
-    rw [GidneyEkera2021.SemanticProof.relAct_off (v "w3") (v "addrBase") (v "ppBase")
+    rw [SharedGadgets.SemanticProof.relAct_off (v "w3") (v "addrBase") (v "ppBase")
       lowSep (lab x) q (by
       rintro ⟨j, hj, he⟩; change v "ppBase" + 2 ^ v "w3" ≤ base at lowCb; omega)]
     exact hz x hx q hq hd
@@ -751,8 +752,10 @@ theorem releases_family (v : String → Nat) (h : Layout v)
 
 #verify_clean releases_family
 
-open LookupPP (ppAct ppAct_bands relAct)
-open GidneyEkera2021.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k ppUpto)
+open FormalRV.Audit.SharedGadgets.LookupPP (ppAct relAct)
+open FormalRV.Audit.Gidney2025.LookupPP (ppAct_bands)
+open FormalRV.Audit.SharedGadgets.SemanticProof (ppAct_off relAct_off relAct_clears_pp_at_every_k
+  ppUpto)
 
 /-- The two product postconditions supply both release product-word preconditions. -/
 theorem products_release_inputs (v : String → Nat) (h : Layout v) (f : Nat → Bool)

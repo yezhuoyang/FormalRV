@@ -10,7 +10,7 @@ the one index-expression language of all four program languages, with its verifi
 and the specification logics of `.prog` and `.qppm` state their triples against `c_eval`;
 [Arithmetic](../Arithmetic/README.md), [QFT](../QFT/README.md), [QPE](../QPE/README.md) and
 [Shor](../Shor/README.md) prove their circuits against `uc_eval`. Declarations live in namespace
-`FormalRV.Framework`, those of `Symbolic/` in `FormalRV.Symbolic`.
+`FormalRV.Core`, those of `Symbolic/` in `FormalRV.Core.Symbolic`.
 
 ## Example
 

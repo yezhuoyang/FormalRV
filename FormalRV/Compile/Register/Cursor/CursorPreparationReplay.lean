@@ -20,7 +20,7 @@ open DynamicPreparationSimulation (AtCursor)
 variable {code : CodeBlock} {dataCapacity sourceWidth width : Nat}
   {inventory : List GroundFactor} {place : Placement} {before : GuardedPreparationCursor.Cursor}
   {ctx : Instrument.Context} {species : MagicSpecies}
-  {destination : FormalRV.Shor.Program.GateLang.GExpr}
+  {destination : FormalRV.QParam.GateLang.GExpr}
 
 theorem correct
     (cursor : CursorLogicalLayout.Certificate code dataCapacity sourceWidth inventory before.ports)

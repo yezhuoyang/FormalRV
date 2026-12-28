@@ -27,8 +27,8 @@ each. `Gate.tcount` agrees with the independent counter `countT` of
 
 namespace FormalRV.Arithmetic
 
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 
 /-! ## §1. Preparations are T-free (X / CX / I only). -/
 

@@ -13,14 +13,14 @@ alone.
 
 set_option autoImplicit false
 
-namespace GEWordContract
+namespace FormalRV.Audit.Shared.WordContract
 
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParamSpec.SeqBasisWriter
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open Matrix
 
@@ -142,9 +142,9 @@ theorem forget_comm_bandSup {dim E M : Nat} {C : BaseCom dim} (κ : Nat → Nat 
   congr 1
   exact hpair _ _ (bitWord_lt _ dim) (bitWord_lt _ dim)
 
-end GEWordContract
+end FormalRV.Audit.Shared.WordContract
 
-#verify_clean GEWordContract.call_args_any
-#verify_clean GEWordContract.PairAction.on_sum
-#verify_clean GEWordContract.MargAction.on_sum
-#verify_clean GEWordContract.forget_comm_bandSup
+#verify_clean FormalRV.Audit.Shared.WordContract.call_args_any
+#verify_clean FormalRV.Audit.Shared.WordContract.PairAction.on_sum
+#verify_clean FormalRV.Audit.Shared.WordContract.MargAction.on_sum
+#verify_clean FormalRV.Audit.Shared.WordContract.forget_comm_bandSup

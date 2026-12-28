@@ -24,8 +24,8 @@ spent. The positivity statements over `ℂ` need `open scoped ComplexOrder`, wit
 
 namespace FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 
 set_option autoImplicit false
 
@@ -39,7 +39,7 @@ This file does not prove it locally: a local copy here would be one more duplica
 copy is `BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`,
 which is the only lemma its proof uses. -/
 
-#verify_clean FormalRV.Framework.BaseUCom.proj_conjTranspose
+#verify_clean FormalRV.Core.BaseUCom.proj_conjTranspose
 
 /-! ## §2. Well-formedness -/
 

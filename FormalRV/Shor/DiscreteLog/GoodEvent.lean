@@ -23,7 +23,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Shor.DiscreteLog
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 
 /-- The estimate below the phase `T/R`, on `N` bits. -/
 def nearLow (N T R : SExpr) : SExpr :=

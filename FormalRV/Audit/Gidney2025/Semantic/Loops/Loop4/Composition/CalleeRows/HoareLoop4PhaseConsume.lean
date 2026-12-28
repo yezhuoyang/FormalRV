@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLoop4PhaseConsume
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open HoareLoop4StepLowering
 open HoareLoop4StepChannel (ventSign)

@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes.MapInline
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- Does the expression mention the variable? -/
 def mentions (v : String) : GExpr → Bool

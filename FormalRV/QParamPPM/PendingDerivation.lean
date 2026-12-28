@@ -15,7 +15,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamPPM
 
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParam.GateLang
 
 /-- A checked derivation of one actual pending-run compilation. Calls remain calls: resolving
 their definitions belongs to the existing inliner and must be certified separately. -/

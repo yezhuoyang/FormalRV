@@ -30,15 +30,13 @@ emits be written down.
 
 namespace FormalRV.QParamPPM.Parser
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
 open FormalRV.PPM.Prog
 
 /-- Shared with the `.prog` reader — not a second arithmetic. -/
--- The namespace is `Exercise.Parser`, not `FormalRV.QParamSpec.Parser`: the file lives at
--- `FormalRV/QParamSpec/Parser.lean` and declares this namespace.
-abbrev parseExpr := Exercise.Parser.parseExpr
+abbrev parseExpr := FormalRV.QParamSpec.ProgParser.parseExpr
 /-- Shared with the `.prog` reader. -/
-abbrev indentOf := Exercise.Parser.indentOf
+abbrev indentOf := FormalRV.QParamSpec.ProgParser.indentOf
 
 def clean (l : String) : String := ((l.splitOn "#").headD "").trimAscii.copy
 

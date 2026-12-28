@@ -13,7 +13,7 @@ every actual is evaluated before any formal is bound, including shadowed formals
 namespace FormalRV.Compile.CallEntryContext
 
 open FormalRV.QParamPPM
-open FormalRV.Shor.Program.GateLang (GExpr MapExpr VarEnv idxVar)
+open FormalRV.QParam.GateLang (GExpr MapExpr VarEnv idxVar)
 open FormalRV.QEC.Parametric (IdxExpr)
 open TranslationValidation (Environment)
 open Instrument (Context)

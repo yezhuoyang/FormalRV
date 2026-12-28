@@ -22,7 +22,7 @@ namespace FormalRV.Shor.VerifiedShor
 namespace MCPAdapter
 open FormalRV.SQIRPort
 open FormalRV.Arithmetic
-open FormalRV.Framework (Gate update)
+open FormalRV.Core (Gate update)
 
 /-! ### Level-3 layout structure
 

@@ -23,9 +23,9 @@ unfolding, not an impossibility proof: nothing here shows that no `Com.embedU` h
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval c_equiv c_useq_congr c_equiv_useq_embedU_embedU)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval c_equiv c_useq_congr c_equiv_useq_embedU_embedU)
+open FormalRV.Core.BaseUCom (proj)
 
 set_option autoImplicit false
 

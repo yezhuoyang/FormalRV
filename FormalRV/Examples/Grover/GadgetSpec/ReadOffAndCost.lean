@@ -20,10 +20,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
@@ -209,7 +209,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
 
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_add_comm
-#verify_clean FormalRV.Shor.Program.GateLang.cost_zero_add
+#verify_clean FormalRV.QParam.GateLang.cost_zero_add
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_reverse
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cRev_unrollAsc
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_const

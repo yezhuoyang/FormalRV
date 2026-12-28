@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoarePowerProductRelease
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam
+open FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open TransplantedLeafSpecs.Row (gDefsHere)
 open HoareProductFamily (family writer)
@@ -62,8 +62,8 @@ theorem source_bounds (F : Nat) (c : Ctx) (v : String → Nat)
 theorem block (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ n, c.lookupVar n = (v n : ℂ)) :
     Block releaseReq gDefsHere (F + 2) c (v "dim")
-      (PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
-        (v "ppBase") (v "cb") PPRelease.lamCZ) := by
+      (SharedGadgets.PPRelease.ppReleaseCom (v "dim") (v "k") (v "addrBase")
+        (v "ppBase") (v "cb") SharedGadgets.PPRelease.lamCZ) := by
   unfold Block
   rw [release_fields.1]
   intro keep hk α hr

@@ -17,18 +17,18 @@ arithmetic interpretations and the `writeBits` operation.
 
 set_option autoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation
+namespace FormalRV.Audit.SharedGadgets.HoareLoadedPreparation
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Arithmetic
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.Arithmetic
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisMulConst
 open FormalRV.QParamSpec.BasisCosetPrep FormalRV.QParamSpec.BasisCosetReadout
 open FormalRV.QParamSpec.BasisEncodingValidity
 open FormalRV.QParam.Ex1
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (iqr_writeBits_eq_bandOverW)
-open FormalRV.Audit.GidneyEkera2021.HoareLoadedNormalization
+open FormalRV.QParam.GateLang
+open FormalRV.Audit.SharedGadgets.SemanticProof (iqr_writeBits_eq_bandOverW)
+open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
 /-- The existing two-coset family, with the program's actual initial residues and control. -/
 noncomputable def preparedVector (dim bits cm N pb wb EW expBits ctrl : Nat) :
@@ -37,4 +37,4 @@ noncomputable def preparedVector (dim bits cm N pb wb EW expBits ctrl : Nat) :
     f_to_vec dim (twoCosetBasis bits cm N pb wb EW expBits
       (update (fun _ ↦ false) ctrl true) (fun _ ↦ 1) (fun _ ↦ 0) a)
 
-end FormalRV.Audit.GidneyEkera2021.HoareLoadedPreparation
+end FormalRV.Audit.SharedGadgets.HoareLoadedPreparation

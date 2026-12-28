@@ -14,29 +14,29 @@ namespace FormalRV.Compile.ExactPauliAction
 
 open FormalRV.Compile.ExactCodeEncoder
 open FormalRV.Compile.SignedPauliMatrix
-open FormalRV.Framework.PauliSem
+open FormalRV.PPM.PauliSem
 
 local notation "GI" => GaussianInt
 
 def flip (j : Fin 2) : Fin 2 := ⟨1 - j.val, by omega⟩
 
-def single (p : FormalRV.BQCode.Pauli) (j : Fin 2) : Fin 2 × GI :=
+def single (p : FormalRV.PPM.Pauli) (j : Fin 2) : Fin 2 × GI :=
   match p with
   | .I => (j, 1)
   | .X => (flip j, 1)
   | .Y => (flip j, if j = 0 then ⟨0, 1⟩ else -⟨0, 1⟩)
   | .Z => (j, if j = 0 then 1 else -1)
 
-theorem single_entry (p : FormalRV.BQCode.Pauli) (i j : Fin 2) :
+theorem single_entry (p : FormalRV.PPM.Pauli) (i j : Fin 2) :
     exactPauli p i j = if i = (single p j).1 then (single p j).2 else 0 := by
   cases p <;> fin_cases i <;> fin_cases j <;> decide
 
-theorem single_destination_injective (p : FormalRV.BQCode.Pauli) :
+theorem single_destination_injective (p : FormalRV.PPM.Pauli) :
     Function.Injective (fun j ↦ (single p j).1) := by
   intro i j h
   cases p <;> fin_cases i <;> fin_cases j <;> simp_all [single, flip]
 
-def action : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) → Fin (2 ^ n) → Fin (2 ^ n) × GI
+def action : (n : Nat) → (Nat → FormalRV.PPM.Pauli) → Fin (2 ^ n) → Fin (2 ^ n) × GI
   | 0, _, j => (j, 1)
   | n + 1, f, j =>
       let split := finProdFinEquiv.symm j
@@ -45,7 +45,7 @@ def action : (n : Nat) → (Nat → FormalRV.BQCode.Pauli) → Fin (2 ^ n) → F
       (finProdFinEquiv (high.1, low.1), high.2 * low.2)
 
 set_option backward.isDefEq.respectTransparency false in
-theorem action_entry (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (i j : Fin (2 ^ n)) :
+theorem action_entry (n : Nat) (f : Nat → FormalRV.PPM.Pauli) (i j : Fin (2 ^ n)) :
     exactOps n f i j = if i = (action n f j).1 then (action n f j).2 else 0 := by
   induction n generalizing f with
   | zero => simp [exactOps, action, Matrix.one_apply]
@@ -71,7 +71,7 @@ theorem action_entry (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) (i j : Fin (2
       simp only [heq]
       split <;> split <;> simp_all
 
-theorem action_destination_injective (n : Nat) (f : Nat → FormalRV.BQCode.Pauli) :
+theorem action_destination_injective (n : Nat) (f : Nat → FormalRV.PPM.Pauli) :
     Function.Injective (fun j ↦ (action n f j).1) := by
   induction n generalizing f with
   | zero => exact fun _ _ h ↦ h

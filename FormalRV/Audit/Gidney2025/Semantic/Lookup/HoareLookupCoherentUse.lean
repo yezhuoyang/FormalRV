@@ -15,10 +15,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.Gidney2025.HoareLookupCoherentUse
 
 open scoped BigOperators Classical
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
-open HoareLookupWriters HoareLookupContract LookupPP
+open HoareLookupWriters HoareLookupContract FormalRV.Audit.Gidney2025.LookupPP
 open ResourceProof (gDefs)
 
 noncomputable def output (v : String → Nat) (tanf : Nat → Nat) (addr y : Nat) : Nat :=

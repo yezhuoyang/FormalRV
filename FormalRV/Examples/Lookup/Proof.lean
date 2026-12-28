@@ -31,10 +31,9 @@ open FormalRV.QParamSpec
 
 namespace FormalRV.Examples.Lookup
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
+open FormalRV.Core
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §1 The program and spec halves, from the file -/
@@ -376,7 +375,7 @@ end FormalRV.Examples.Lookup
 
 namespace FormalRV.Examples.Lookup.SegCohD2Run
 
-open FormalRV.Framework
+open FormalRV.Core
 
 /-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
 noncomputable def hh : ℂ := (Real.sqrt 2 : ℂ) / 2
@@ -403,9 +402,9 @@ end FormalRV.Examples.Lookup.SegCohD2Run
 
 namespace FormalRV.Examples.Lookup.SegCohGeneric
 
-open FormalRV.QParamSpec.QParamSpec.Meaning (c_eval_embedU_pure)
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec.Meaning (c_eval_embedU_pure)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open FormalRV.Shor.MeasuredANDUncompute (f_to_vec_CZ)
 open Matrix
 

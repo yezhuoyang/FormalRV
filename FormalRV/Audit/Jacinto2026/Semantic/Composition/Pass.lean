@@ -16,7 +16,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Jacinto2026.Driver
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Audit.Shared.UnaryQROM
 open FormalRV.Audit.Shared.LookupAdd (LAClean laRecs laOut)
 open FormalRV.QParamSpec.Hoare (MixAct loopRecs loopAct loopAct_inv mem_loopRecs)
@@ -38,7 +38,7 @@ abbrev jcWinWidth (W E jL Du : Nat) : Nat :=
   (2 ^ (E + Du + 1) - 2) + (jL - 1) + W + (2 ^ (Du + 1) - 2) + (2 ^ E - 1)
 
 /-- a window's action -/
-abbrev jcWinOut (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL Du sB yB tOff : Nat) :
+abbrev jcWinOut (aenv : FormalRV.QParam.GateLang.ArrEnv) (W eB E jL Du sB yB tOff : Nat) :
     (Nat → Bool) → Nat → Bool :=
   laOut (jcEntry aenv tOff) W yB jL (jcAw eB E sB) (sB + Du) (E + Du)
 
@@ -53,7 +53,7 @@ theorem jcWin_recs (Wn : JcWin dim eB E sB Du yB cB tB W jL cb rb nR) {w : Nat}
   rcases hw with h | h | h | h | h
   · rw [splitRecs_cbRec, FormalRV.Examples.Lookup.SegCohSpecSide.mem_bandOf] at h; omega
   · obtain ⟨k, hk, rfl⟩ := FormalRV.Audit.Shared.MeasAdder.mem_recWires h; omega
-  · simp only [GEWordContract.recs, List.mem_map, List.mem_range] at h
+  · simp only [FormalRV.Audit.Shared.WordContract.recs, List.mem_map, List.mem_range] at h
     obtain ⟨j, hj, rfl⟩ := h; omega
   · have := (levelRec_split (cb + 2 ^ (E + Du + 1) - 2 + jL - 1 + W) Du 0).2 w h; omega
   · have := mem_deinitRecs_band h; omega
@@ -169,7 +169,7 @@ abbrev jcPassRecs (W E jL wM nF cbP S : Nat) : List Nat :=
     jcWinRecs W E jL (jL - nF * wM - 1) (cbP + nF * S)
 
 /-- the pass's action: the full windows', then the last's -/
-abbrev jcPassOut (aenv : FormalRV.Shor.Program.GateLang.ArrEnv) (W eB E jL wM nF src yB tO tS : Nat)
+abbrev jcPassOut (aenv : FormalRV.QParam.GateLang.ArrEnv) (W eB E jL wM nF src yB tO tS : Nat)
     (F : Nat → Bool) : Nat → Bool :=
   jcWinOut aenv W eB E jL (jL - nF * wM - 1) (src + nF * wM) yB ((tO + nF) * tS)
     (loopAct (fun k ↦ jcWinOut aenv W eB E jL (wM - 1) (src + k * wM) yB ((tO + k) * tS)) nF F)
@@ -186,7 +186,7 @@ theorem jcPass_recs_below (Pl : JcPassLay dim eB E src yB cB tB W jL wM nF cbP S
   have := Pl.stride
   constructor <;> omega
 
-variable (aenv : FormalRV.Shor.Program.GateLang.ArrEnv)
+variable (aenv : FormalRV.QParam.GateLang.ArrEnv)
 variable {aB bB nW tS : Nat}
 
 /-- **A pass as a measuring relabelling**: on a clean label it applies its windows' additions in

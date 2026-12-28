@@ -45,7 +45,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.RecursiveFuel
 
-open FormalRV.QParamSpec.QParamSpec
+open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisRail
 
 /-! ## §0.  `xorNN` as a fold — the shape a `Σ` denotes. -/

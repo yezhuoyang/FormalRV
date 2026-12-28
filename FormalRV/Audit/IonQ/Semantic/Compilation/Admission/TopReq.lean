@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.IonQ.Compilation.Admission
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.BasisRail
+open FormalRV.QParamSpec FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.IonQ.Semantic.Bindings (iqDefs iqTop)
 
 /-- **The clauses of the top `requires` the admission reads.** -/

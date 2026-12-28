@@ -14,7 +14,7 @@ may be entangled with the old helper before reset. This module proves the genera
 
 namespace FormalRV.Compile.PreparedHelperTrace
 
-open FormalRV.Framework FormalRV.QParamPPM FormalRV.PauliRotation
+open FormalRV.Core FormalRV.QParamPPM FormalRV.PauliRotation
 open PreparationExecution PreparationObservation
 open scoped BigOperators Kronecker
 

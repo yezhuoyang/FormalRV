@@ -11,11 +11,11 @@ library's theorem.
 namespace FormalRV.Headline.Textbook
 
 theorem artifact_meets_printed_spec :
-    type_of% @Audit.Vanilla.Compilation.artifact_meets_printed_spec :=
-  @Audit.Vanilla.Compilation.artifact_meets_printed_spec
+    type_of% @Audit.Textbook.Compilation.artifact_meets_printed_spec :=
+  @Audit.Textbook.Compilation.artifact_meets_printed_spec
 
 theorem ideal_run_success :
-    type_of% @Audit.Vanilla.Compilation.ideal_run_success :=
-  @Audit.Vanilla.Compilation.ideal_run_success
+    type_of% @Audit.Textbook.Compilation.ideal_run_success :=
+  @Audit.Textbook.Compilation.ideal_run_success
 
 end FormalRV.Headline.Textbook

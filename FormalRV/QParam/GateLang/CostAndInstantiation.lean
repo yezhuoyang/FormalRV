@@ -10,7 +10,7 @@ values, and the negative controls of the groundness guard. Then `Circ.instantiat
 from a parametric program to a concrete circuit.
 -/
 
-namespace FormalRV.Shor.Program.GateLang
+namespace FormalRV.QParam.GateLang
 
 /-! ## §9. Resource cost, tallied over the program's own AST -/
 
@@ -779,4 +779,4 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     -- inline and resolve the body first, reverse the result.  Reversing before inlining
     -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
 
-end FormalRV.Shor.Program.GateLang
+end FormalRV.QParam.GateLang

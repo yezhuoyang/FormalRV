@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.ArrFreeLower
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Symbolic (NExpr)
+open FormalRV.QParam.GateLang
+open FormalRV.Core.Symbolic (NExpr)
 
 /-- an expression reads no table -/
 def eAF : NExpr → Bool
@@ -414,7 +414,7 @@ theorem toBaseCom_ctrl (a : ArrEnv) (dim : Nat) (q : GExpr) (b : Circ)
     (hb : ¬ ∃ t k, b = .Rz t k) (env : VarEnv) (off : Nat) :
     (Circ.ctrl q b).toBaseCom a dim env off =
       match b.toBaseCom a dim env off with
-      | some bc => FormalRV.Framework.Com.control? (off + q.eval env a) bc
+      | some bc => FormalRV.Core.Com.control? (off + q.eval env a) bc
       | none => none := by
   cases b <;> first | rfl | exact absurd ⟨_, _, rfl⟩ hb
 

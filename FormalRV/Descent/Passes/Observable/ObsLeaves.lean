@@ -24,10 +24,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Descent.Passes
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
+open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (ComOK)
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM
-open FormalRV.Framework.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
+open FormalRV.QParam.GateLang FormalRV.QParamPPM
+open FormalRV.Core.BaseUCom (WellTyped_seq_iff WellTyped_app1_iff WellTyped_app2_iff)
 open FormalRV.QParamSpecPPM.Junk (mixOn)
 open FormalRV.QParamSpecPPM.ConditionalCapsule (conditionalJ)
 open FormalRV.QParamPPM.QuarterRotEncapsulation

@@ -5,7 +5,7 @@ import FormalRV.Arithmetic.Correctness
 # Reversible-classical `Gate` IR as a contract instance
 
 This module instantiates the generic contract vocabulary of `Contract.Obligation` for
-`FormalRV.Framework.Gate`, once for every `Gate`-level gadget certificate. It supplies the
+`FormalRV.Core.Gate`, once for every `Gate`-level gadget certificate. It supplies the
 interpretation `interp` over `Gate.applyNat`, the sequential law `sequential`, the wire and register
 observations `wire` and `register` (with `wire_eq_zero_iff`), the static predicate `wellTyped`, and
 the T-count, gate-count and depth cost models `tcountModel`, `gcountModel` and `depthModel`, each
@@ -19,7 +19,7 @@ layer depends on an IR.
 
 namespace FormalRV.Contract.GateIR
 
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Arithmetic
 
 universe u

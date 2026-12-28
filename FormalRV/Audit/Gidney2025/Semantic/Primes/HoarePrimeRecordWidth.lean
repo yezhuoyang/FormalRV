@@ -14,7 +14,7 @@ set_option autoImplicit false
 set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoarePrimeRecordWidth
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs)
 

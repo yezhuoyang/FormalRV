@@ -21,10 +21,10 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Examples.Grover.Spec
 
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
-open FormalRV.Framework.BaseUCom (proj)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
+open FormalRV.Core.BaseUCom (proj)
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.ProgramAdapters.CircTwoRailBridge (pureOf)
 open FormalRV.Shor.Program.Layering (toffoliDepth maxLayerWidth)
@@ -213,16 +213,16 @@ theorem gN_recCell_pure {dim : Nat} (q r : Nat) (hr : r < dim) (hqr : q ≠ r)
   have hB0 : proj r dim false * (proj q dim false * v) = proj q dim false * v := by
     rw [proj_pair_comm dim q r hqr, hv0]
   show c_eval (Com.meas r _ Com.cskip) (c_eval (Com.meas q _ Com.cskip) (v * vᴴ)) = _
-  rw [BaseCom.c_eval_meas_pure1, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure]
+  rw [BaseCom.c_eval_meas_pure1, FormalRV.QParamSpec.Meaning.c_eval_embedU_pure]
   show c_eval (Com.meas r _ Com.cskip)
       ((uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))
           * (uc_eval (BaseUCom.X r : BaseUCom dim) * (proj q dim true * v))ᴴ
         + (proj q dim false * v) * (proj q dim false * v)ᴴ) = _
-  rw [FormalRV.Framework.BaseCom.c_eval_add, BaseCom.c_eval_meas_pure1, BaseCom.c_eval_meas_pure1,
+  rw [FormalRV.Core.BaseCom.c_eval_add, BaseCom.c_eval_meas_pure1, BaseCom.c_eval_meas_pure1,
     hA1, hA0, hB1, hB0, gN_pure_zero,
-    FormalRV.Framework.BaseCom.c_eval_zero, FormalRV.Framework.BaseCom.c_eval_zero,
-    FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
-      FormalRV.Framework.BaseCom.c_eval_skip]
+    FormalRV.Core.BaseCom.c_eval_zero, FormalRV.Core.BaseCom.c_eval_zero,
+    FormalRV.QParamSpec.Meaning.c_eval_embedU_pure,
+      FormalRV.Core.BaseCom.c_eval_skip]
   simp
 
 /-- The `k = 0` lowering, explicitly.  The `k`-loop makes zero trips and is literally `cskip`:
@@ -290,7 +290,7 @@ theorem grover_N_of_k0_and_k1
 
 #verify_clean FormalRV.Examples.Grover.Spec.gN_pure_zero
 -- the two algebraic facts the migrated readout cell added
-#verify_clean FormalRV.Framework.proj_X_swap
+#verify_clean FormalRV.Core.proj_X_swap
 #verify_clean FormalRV.Examples.Grover.Spec.proj_pair_comm
 #verify_clean FormalRV.Examples.Grover.Spec.gN_recCell_pure
 #verify_clean FormalRV.Examples.Grover.Spec.gN_lower

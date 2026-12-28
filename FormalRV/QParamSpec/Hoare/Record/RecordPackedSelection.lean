@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpec.Hoare.RecordPackedSelection
 
-open Matrix FormalRV.Framework
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open Matrix FormalRV.Core
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.SeqBasisWriter (cellsProj cellsProj_append)
 open RecordChannelFrame (band_cells)
 open RecordJointSelection (projectors_commute)

@@ -16,12 +16,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
-namespace FormalRV.Audit.GidneyEkera2021.ResourceProof
+namespace FormalRV.Audit.SharedGadgets.ResourceProof
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.QParamSpec.QParamSpec.Binding
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
+open FormalRV.QParamSpec.Binding
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 
 /-! Shared width evaluation for gadget assertions and program resource formulas. -/
@@ -73,4 +73,4 @@ def measLookupAddN (wv Wv : Nat) : Nat := (2 ^ wv - 1) + measUnlookN Wv wv
 def measLaChainN (weV wmV Wv nm nwm : Nat) : Nat :=
   2 * nm * nwm * measLookupAddN (weV + wmV) Wv
 
-end FormalRV.Audit.GidneyEkera2021.ResourceProof
+end FormalRV.Audit.SharedGadgets.ResourceProof

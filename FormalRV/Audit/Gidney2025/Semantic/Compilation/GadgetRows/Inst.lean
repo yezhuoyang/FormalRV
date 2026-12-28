@@ -17,11 +17,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Compilation.GadgetRows
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParam FormalRV.QParamPPM FormalRV.Descent.Passes
 open FormalRV.Descent.Passes.SpecText
 open FormalRV.QParamSpecPPM
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthL ctDepthT)
@@ -75,7 +75,7 @@ theorem vent_row_lib
   case pre =>
     rw [hg, hxs]
     simp only [callEnv, hargsx]
-    simp only [ventName, ventXs, Admission.K, Admission.val, FormalRV.Symbolic.ScalarEnv.get_varEnv,
+    simp only [ventName, ventXs, Admission.K, Admission.val, Symbolic.ScalarEnv.get_varEnv,
       List.zip, List.zipWith, List.cons_append, List.nil_append, List.find?]
     simpa using hpre
   case src =>

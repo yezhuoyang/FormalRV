@@ -20,20 +20,21 @@ The parsed program is eight statements (`rwProg_split`): two runway preparations
 2-7 defined here. `X(ctrl)` is the program's own gate, and every other statement is a call.
 `rw_top_chain` composes the eight statements, each through the action of its callee's row. -/
 
-namespace GEFullStatePilot
+namespace FormalRV.Audit.GidneyEkera2021.FullState
 
+open FormalRV.Audit.SharedGadgets.FullState
 open scoped ComplexOrder
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.CallFrame
-open FormalRV.Shor.Program.GateLang FormalRV.Arithmetic
+open FormalRV.QParam.GateLang FormalRV.Arithmetic
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.QParam (elabAt)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Audit.GidneyEkera2021
 open FormalRV.Audit.GidneyEkera2021.SemanticProof (geGadgets)
-open CxIQFT (iqftState IQFTPar)
-open GEWordContract
+open FormalRV.Audit.SharedGadgets.IQFT (iqftState IQFTPar)
+open FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 
 prog_def newProg from
@@ -95,7 +96,7 @@ theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
     (G : CosetGeom dim bits cm N Ninv k reg acc add) (C : BaseCom dim)
     (hrow : Block newCoset newDefs (F + 5) c dim C) :
     PairAction C (fun z ↦ prepZeroN bits reg acc add z)
-      (fun z ↦ hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
+      (fun z ↦ Shared.FullState.hadS cm • ∑ j ∈ Finset.range (2 ^ cm),
         word dim (setRegN (prepZeroN bits reg acc add z) reg bits (k + j * N))) :=
   pairAction_of_blockK newCoset newDefs (F + 5) dim c C cosetP _ _ _ coset_binders coset_assumes
     coset_ensures (hc.get "dim" dim)
@@ -106,4 +107,4 @@ theorem coset_rowAction (F dim bits cm N Ninv k reg acc add : Nat) (c : Ctx)
       rwa [show F + 1 + 4 = F + 5 by omega] at this)
     (coset_Q F c hc) (coset_Qw F c hc) (fun g ↦ coset_req _ _ (hc.amp g) G) hrow
 
-end GEFullStatePilot
+end FormalRV.Audit.GidneyEkera2021.FullState

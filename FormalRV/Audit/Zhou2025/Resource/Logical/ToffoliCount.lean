@@ -25,16 +25,17 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Zhou2025.ResourceCount
 
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Shor.Program.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
+open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_seq cost_add_eq)
 open FormalRV.Audit.GidneyEkera2021
-open FormalRV.Audit.Zhou2025.Driver (zWidth)
-open FormalRV.Audit.GidneyEkera2021.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
-open GERunway
+open FormalRV.Audit.SharedGadgets.Driver (zWidth)
+open FormalRV.Audit.SharedGadgets.ResourceProof (hadamardsCost toffLookupAddN cosetPrepLowCost)
+open FormalRV.Audit.GidneyEkera2021.Runway FormalRV.Audit.Shared.Runway
+  FormalRV.Audit.SharedGadgets.Runway
 open FormalRV.Audit.Zhou2025.Semantic
-open CxGenvCongr (callNames)
+open FormalRV.QParamSpec.GenvCongr (callNames)
 
 /-! ## The driver, as the file writes it -/
 

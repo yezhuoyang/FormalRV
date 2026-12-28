@@ -21,10 +21,9 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.Basis
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParamSpec.Meaning
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 
 /-! ## §1 An `X` on a wire commutes with gates off it -/
@@ -88,13 +87,13 @@ theorem conj_xConj (dim w : Nat) (M : Square dim)
 
 /-- `skip` is covariant under every flip. -/
 theorem XCov_skip (dim w : Nat) : XCov dim w (Com.cskip : BaseCom dim) := fun ρ => by
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, FormalRV.Framework.BaseCom.c_eval_skip]
+  rw [FormalRV.Core.BaseCom.c_eval_skip, FormalRV.Core.BaseCom.c_eval_skip]
 
 /-- Two covariant commands in sequence are covariant. -/
 theorem XCov_useq (dim w : Nat) (C1 C2 : BaseCom dim) (h1 : XCov dim w C1) (h2 : XCov dim w C2) :
     XCov dim w (Com.useq C1 C2) := fun ρ => by
-  rw [FormalRV.Framework.BaseCom.c_eval_useq, h1, h2,
-    FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [FormalRV.Core.BaseCom.c_eval_useq, h1, h2,
+    FormalRV.Core.BaseCom.c_eval_useq]
 
 /-- A unitary that commutes with the `X` pad on `w` is covariant under a flip on `w`. -/
 theorem XCov_embedU (dim w : Nat) (U : BaseUCom dim)
@@ -116,7 +115,7 @@ theorem XCov_meas (dim w m : Nat) (T E : BaseCom dim) (hwm : w ≠ m)
     intro b
     rw [proj_eq_pad]
     exact pad_u_disjoint_comm' dim m w _ σx (Ne.symm hwm)
-  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseCom.c_eval_meas,
+  rw [FormalRV.Core.BaseCom.c_eval_meas, FormalRV.Core.BaseCom.c_eval_meas,
     BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
   rw [conj_xConj dim w _ (hcomm true), conj_xConj dim w _ (hcomm false), hT, hE, xConj_add]
 
@@ -126,7 +125,7 @@ theorem cEval_mix (dim : Nat) (C : BaseCom dim) : ∀ (ws : List Nat) (A B : Den
     (∀ w ∈ ws, XCov dim w C) → c_eval C A = B → c_eval C (mix dim ws A) = mix dim ws B
   | [],     A, B, _, hA => by rw [mix_nil, mix_nil, hA]
   | w :: t, A, B, h, hA => by
-      rw [mix_cons, mix_cons, FormalRV.Framework.BaseCom.c_eval_add,
+      rw [mix_cons, mix_cons, FormalRV.Core.BaseCom.c_eval_add,
         h w (by simp) (mix dim t A),
         cEval_mix dim C t A B (fun u hu => h u (by simp [hu])) hA]
 

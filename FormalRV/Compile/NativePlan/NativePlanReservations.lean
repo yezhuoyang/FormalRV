@@ -22,7 +22,7 @@ def equalIndex (a b : IdxExpr) : Bool :=
     IndexNormalization.normalize (ArtifactSurface.foldIndex b)
 
 theorem equalIndex_eval (accepted : equalIndex a b = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     a.eval env arrays = b.eval env arrays := by
   have same : IndexNormalization.normalize (ArtifactSurface.foldIndex a) =
       IndexNormalization.normalize (ArtifactSurface.foldIndex b) := by
@@ -48,9 +48,9 @@ def pitchCheck (v : String) (lo hi demand pitch : IdxExpr) : Bool :=
   (SymbolicBoundWalk.boundOver v lo hi demand).any (equalIndex pitch)
 
 theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i : Nat)
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i : Nat)
     (lower : lo.eval env arrays ≤ i) (upper : i < hi.eval env arrays) :
-    demand.eval (Symbolic.Env.update env v i) arrays ≤ pitch.eval env arrays := by
+    demand.eval (Core.Symbolic.Env.update env v i) arrays ≤ pitch.eval env arrays := by
   cases found : SymbolicBoundWalk.boundOver v lo hi demand with
   | none => simp [pitchCheck, found] at accepted
   | some ceiling =>
@@ -60,10 +60,10 @@ theorem pitch_bound (accepted : pitchCheck v lo hi demand pitch = true)
     exact (SymbolicBoundWalk.sound v lo hi demand ceiling found).2 env arrays i lower upper
 
 theorem reservation (accepted : pitchCheck v lo hi demand pitch = true)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) (i base : Nat)
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) (i base : Nat)
     (inside : i < hi.eval env arrays - lo.eval env arrays) :
     (ResourcePitch.band base (pitch.eval env arrays) i
-      (0, demand.eval (Symbolic.Env.update env v (lo.eval env arrays + i)) arrays)).2 ≤
+      (0, demand.eval (Core.Symbolic.Env.update env v (lo.eval env arrays + i)) arrays)).2 ≤
         base + (hi.eval env arrays - lo.eval env arrays) * pitch.eval env arrays :=
   ResourcePitch.bounded inside (pitch_bound accepted env arrays _ (by omega) (by omega))
 
@@ -105,7 +105,7 @@ def preparationCheck (s : Step) (width : Nat) : Bool :=
 
 theorem preparation_width (accepted : preparationCheck s width = true)
     (actual : s.target.spine = .stmt (.alloc .logical band) :: rest)
-    (env : String → Nat) (arrays : FormalRV.Symbolic.ArrEnv) :
+    (env : String → Nat) (arrays : FormalRV.Core.Symbolic.ArrEnv) :
     band.lo.eval env arrays = s.before.resources.logical.eval env arrays ∧
       band.hi.eval env arrays = s.before.resources.logical.eval env arrays + width ∧
       band.hi.eval env arrays - band.lo.eval env arrays = width := by

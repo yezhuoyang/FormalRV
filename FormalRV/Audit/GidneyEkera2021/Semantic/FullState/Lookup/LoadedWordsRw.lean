@@ -19,14 +19,16 @@ The exponent window is copied as before; window `k` of the folded source's virtu
 xor-ed into the zone; the lookup-add adds the addressed entry into the target; both copies are
 undone. The virtual window reads only the source register, which no other step touches. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
+open FormalRV.Audit.Shared.Runway
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open FormalRV.Audit.GidneyEkera2021.SemanticProof (copyWindowN)
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.SemanticProof (copyWindowN)
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 
 /-! ### The virtual window reads only the source register -/
 
@@ -287,7 +289,7 @@ theorem lr_final (G : LRLay dim W g L P tg ob zb ctrl cb eb ew sr wE wM) (z : Na
       testBit_cwN_out, testBit_xorRegN_in, testBit_xorRegN_out, testBit_setRegN_in,
       testBit_setRegN_out, Nat.zero_testBit, Bool.false_xor, Bool.xor_self]
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.lr_A3
-#verify_clean GERunway.lr_final
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.lr_A3
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.lr_final

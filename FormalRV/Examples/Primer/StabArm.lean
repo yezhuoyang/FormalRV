@@ -43,13 +43,12 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpec.StabArm
 
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CorpusPrimer
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
-open FormalRV.Shor.Program.GateLang (Circ)
+open FormalRV.QParam.GateLang (Circ)
 
 /-! ## §A The parity of the data band -/
 
@@ -152,7 +151,7 @@ theorem cxCom_pure (dim d a : Nat) :
       c_eval (cxCom dim d a n) (x * xᴴ) = (cxU dim d a n * x) * (cxU dim d a n * x)ᴴ
   | 0,     x => by rw [cxU_zero, Matrix.one_mul]; rfl
   | n + 1, x => by
-      rw [cxCom_succ, FormalRV.Framework.BaseCom.c_eval_useq, cxCom_pure dim d a n x,
+      rw [cxCom_succ, FormalRV.Core.BaseCom.c_eval_useq, cxCom_pure dim d a n x,
         c_eval_embedU_pure, cxU_succ]
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
@@ -161,7 +160,7 @@ theorem rzCom_pure (dim d : Nat) :
       c_eval (rzCom dim d n) (x * xᴴ) = (rzU dim d n * x) * (rzU dim d n * x)ᴴ
   | 0,     x => by rw [rzU_zero, Matrix.one_mul]; rfl
   | n + 1, x => by
-      rw [rzCom_succ, FormalRV.Framework.BaseCom.c_eval_useq, rzCom_pure dim d n x,
+      rw [rzCom_succ, FormalRV.Core.BaseCom.c_eval_useq, rzCom_pure dim d n x,
         c_eval_embedU_pure, rzU_succ]
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
@@ -196,7 +195,7 @@ theorem O1 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
     BaseUCom.proj a dim false
         * (uc_eval (BaseUCom.H a) * (cxU dim d a n * BaseUCom.proj a dim false))
       = h2 • BaseUCom.proj a dim false := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
@@ -221,7 +220,7 @@ theorem O2 (ha : a < dim) (hne : ∀ i, i < n → d + i ≠ a) (hlt : ∀ i, i <
     BaseUCom.proj a dim true
         * (uc_eval (BaseUCom.H a) * (cxU dim d a n * BaseUCom.proj a dim false))
       = h2 • (uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj a dim false)) := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.smul_mul]
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim a ha f]
@@ -251,7 +250,7 @@ theorem O3 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     uc_eval (BaseUCom.X a)
         * (rzU dim d n * (uc_eval (BaseUCom.X cb) * (uc_eval (BaseUCom.X a) * rzU dim d n)))
       = uc_eval (BaseUCom.X cb) := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [rzU_basis dim d n f hlt, Matrix.mul_smul, f_to_vec_X_uc_eval dim a ha,
     Matrix.mul_smul, f_to_vec_X_uc_eval dim cb hcb,
@@ -269,7 +268,7 @@ theorem O4 (hcb : cb < dim) :
     BaseUCom.proj cb dim true
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false)
       = uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -283,7 +282,7 @@ theorem O4 (hcb : cb < dim) :
 theorem O5 (hcb : cb < dim) :
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X cb) * BaseUCom.proj cb dim false) = 0 := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -296,7 +295,7 @@ theorem O5 (hcb : cb < dim) :
 /-- **A record at `0` is not at `1`.** -/
 theorem O6 (hcb : cb < dim) :
     BaseUCom.proj cb dim true * BaseUCom.proj cb dim false = 0 := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc, Matrix.zero_mul]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -313,7 +312,7 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
     BaseUCom.proj cb dim false
         * (uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj cb dim false))
       = uc_eval (BaseUCom.X a) * (rzU dim d n * BaseUCom.proj cb dim false) := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   simp only [Matrix.mul_assoc]
   rw [proj_false_on_f_to_vec dim cb hcb f]
   cases hfc : f cb with
@@ -416,17 +415,17 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
       (Com.useq (Com.meas a (Com.embedU (BaseUCom.X cb)) Com.cskip)
         (Com.meas cb (Com.useq (rzCom dim d n) (Com.embedU (BaseUCom.X a))) Com.cskip)))
       (c_eval (cxCom dim d a n) (v * vᴴ)) = _
-  rw [cxCom_pure dim d a n v, FormalRV.Framework.BaseCom.c_eval_useq, c_eval_embedU_pure]
-  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  rw [cxCom_pure dim d a n v, FormalRV.Core.BaseCom.c_eval_useq, c_eval_embedU_pure]
+  rw [FormalRV.Core.BaseCom.c_eval_useq]
   rw [show uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v)
         = uc_eval (BaseUCom.H a : BaseUCom dim) * (cxU dim d a n * v) from rfl]
   rw [BaseCom.c_eval_meas_pure1 dim a, hP0, hP1, c_eval_embedU_pure,
-    FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
+    FormalRV.Core.BaseCom.c_eval_skip, Matrix.mul_smul]
   rw [BaseCom.c_eval_meas_pure2 dim cb]
   rw [Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul, Matrix.mul_smul,
     hQ1u, hQ1v, hQ0u, hQv]
   simp only [smul_zero, Matrix.zero_mul, add_zero, zero_add]
-  rw [FormalRV.Framework.BaseCom.c_eval_skip, FormalRV.Framework.BaseCom.c_eval_useq,
+  rw [FormalRV.Core.BaseCom.c_eval_skip, FormalRV.Core.BaseCom.c_eval_useq,
     rzCom_pure, c_eval_embedU_pure, Matrix.mul_smul, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, h2_star, h2_sq]
   rw [outer_of_mul dim (uc_eval (BaseUCom.X cb : BaseUCom dim)) (Xw_conjTranspose dim cb) v,
@@ -503,9 +502,9 @@ theorem satisfiesKetStab_of_two_branches (de : DefEnv) (fuel : Nat) (c : Ctx) (d
       = forgetRest dim (restWires dim (Ket.wires de fuel c kt)) A
         + forgetRest dim (restWires dim (Ket.wires de fuel c kt))
             (pad_u dim w σx * A * pad_u dim w σx)
-      from FormalRV.Framework.BaseCom.c_eval_add _ _ _]
+      from FormalRV.Core.BaseCom.c_eval_add _ _ _]
   rw [forgetRest_blind_mem dim w _ hmem]
-  exact (FormalRV.Framework.BaseCom.c_eval_add _ _ _).symm
+  exact (FormalRV.Core.BaseCom.c_eval_add _ _ _).symm
 
 /-! ### §I-e the two controls — the arm must change something, and must still refuse something -/
 
@@ -587,22 +586,22 @@ theorem gadgetPaper_ensures_is_not_a_writer :
 theorem gp_lower_pin1 :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
         (Circ.call "gadgetPaper"
-          [FormalRV.Shor.Program.GateLang.GExpr.var "d",
-           FormalRV.Shor.Program.GateLang.GExpr.var "a",
-           FormalRV.Shor.Program.GateLang.GExpr.var "n",
-           FormalRV.Shor.Program.GateLang.GExpr.var "cb"]
-          FormalRV.Shor.Program.GateLang.MapExpr.idM)).toBaseCom
+          [FormalRV.QParam.GateLang.GExpr.var "d",
+           FormalRV.QParam.GateLang.GExpr.var "a",
+           FormalRV.QParam.GateLang.GExpr.var "n",
+           FormalRV.QParam.GateLang.GExpr.var "cb"]
+          FormalRV.QParam.GateLang.MapExpr.idM)).toBaseCom
           [] 3 [("d",0),("a",1),("n",1),("cb",2)] 0
       = some (gpChanN 3 0 1 1 2) := rfl
 
 theorem gp_lower_pin2 :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",2),("n",2),("cb",3)]
         (Circ.call "gadgetPaper"
-          [FormalRV.Shor.Program.GateLang.GExpr.var "d",
-           FormalRV.Shor.Program.GateLang.GExpr.var "a",
-           FormalRV.Shor.Program.GateLang.GExpr.var "n",
-           FormalRV.Shor.Program.GateLang.GExpr.var "cb"]
-          FormalRV.Shor.Program.GateLang.MapExpr.idM)).toBaseCom
+          [FormalRV.QParam.GateLang.GExpr.var "d",
+           FormalRV.QParam.GateLang.GExpr.var "a",
+           FormalRV.QParam.GateLang.GExpr.var "n",
+           FormalRV.QParam.GateLang.GExpr.var "cb"]
+          FormalRV.QParam.GateLang.MapExpr.idM)).toBaseCom
           [] 4 [("d",0),("a",2),("n",2),("cb",3)] 0
       = some (gpChanN 4 0 2 2 3) := rfl
 
@@ -820,11 +819,11 @@ theorem gadgetPaper_row_is_satisfiable (de : DefEnv) (F : Nat) :
 theorem gadgetPaper_row_is_about_the_corpus_circuit :
     (FormalRV.QParam.elabAt primerGadgets [] 8 [("d",0),("a",1),("n",1),("cb",2)]
         (Circ.call "gadgetPaper"
-          [FormalRV.Shor.Program.GateLang.GExpr.var "d",
-           FormalRV.Shor.Program.GateLang.GExpr.var "a",
-           FormalRV.Shor.Program.GateLang.GExpr.var "n",
-           FormalRV.Shor.Program.GateLang.GExpr.var "cb"]
-          FormalRV.Shor.Program.GateLang.MapExpr.idM)).toBaseCom
+          [FormalRV.QParam.GateLang.GExpr.var "d",
+           FormalRV.QParam.GateLang.GExpr.var "a",
+           FormalRV.QParam.GateLang.GExpr.var "n",
+           FormalRV.QParam.GateLang.GExpr.var "cb"]
+          FormalRV.QParam.GateLang.MapExpr.idM)).toBaseCom
           [] 3 [("d",0),("a",1),("n",1),("cb",2)] 0
       = some (gpChanN 3 0 1 1 2)
     ∧ ∀ de F, specTriple gadgetPaperReq de F
@@ -839,7 +838,7 @@ writes on all `dim` wires, at any `n`: it leaves the record wire mixed. -/
 
 theorem uc_eval_X_sq (dim cb : Nat) (hcb : cb < dim) :
     uc_eval (BaseUCom.X cb : BaseUCom dim) * uc_eval (BaseUCom.X cb : BaseUCom dim) = 1 := by
-  refine FormalRV.Framework.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
+  refine FormalRV.Core.matrix_eq_of_f_to_vec _ _ (fun f => ?_)
   rw [Matrix.mul_assoc, f_to_vec_X_uc_eval dim cb hcb, f_to_vec_X_uc_eval dim cb hcb,
     update_eq, update_idem, Bool.not_not, update_self, Matrix.one_mul]
 

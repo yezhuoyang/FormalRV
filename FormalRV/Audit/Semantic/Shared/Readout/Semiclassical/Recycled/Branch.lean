@@ -22,10 +22,10 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Shared.Semiclassical
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open GERunway (ixSet)
-open GEFullStatePilot (hadS)
-open GEWordContract (word Vec)
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.Audit.Shared.Runway (ixSet)
+open FormalRV.Audit.Shared.FullState (hadS)
+open FormalRV.Audit.Shared.WordContract (word Vec)
 open FormalRV.QParamSpec.QftInv (tb_band)
 open Matrix
 
@@ -168,7 +168,7 @@ theorem semiAmp_step (Pcm nA p w r b a : Nat) (x : (Nat × Nat) × Nat) (hnA : 0
       ∏ i ∈ Finset.range w, semiBit nA (p + i) ((x.2 + 2 ^ p * a).testBit (p + i))
         (r + 2 ^ p * b) := by
     unfold windowFactor
-    rw [GEFullStatePilot.hadS, ← Finset.card_range w, ← Finset.prod_const, Finset.card_range,
+    rw [FullState.hadS, ← Finset.card_range w, ← Finset.prod_const, Finset.card_range,
       ← Finset.prod_mul_distrib]
     refine Finset.prod_congr rfl (fun i hi ↦ ?_)
     have hi' := Finset.mem_range.mp hi

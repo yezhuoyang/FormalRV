@@ -18,12 +18,12 @@ syndrome-extraction circuit implements the merge (`surface3_merged_syndrome_circ
 namespace FormalRV.LatticeSurgery.SurgeryDemoSurface
 
 open FormalRV.Framework
-open FormalRV.Framework.LDPC
-open FormalRV.Framework.SurgeryCorrect
-open FormalRV.Framework.SurgeryReadout
-open FormalRV.Framework.PauliSem
-open FormalRV.Framework.PPMUpdate
-open FormalRV.Framework.PPMOp
+open FormalRV.QEC.LDPC
+open FormalRV.QEC.SurgeryCorrect
+open FormalRV.QEC.SurgeryReadout
+open FormalRV.PPM.PauliSem
+open FormalRV.PPM.PPMUpdate
+open FormalRV.PPM.PPMOp
 open FormalRV.QEC
 open FormalRV.QEC.Instances
 

@@ -11,7 +11,7 @@ transport Pauli rows along it; no factorial layout search or matrix enumeration 
 
 namespace FormalRV.Compile.EncoderWirePlacement
 
-open Matrix FormalRV.Framework.PauliSem FormalRV.PauliRotation
+open Matrix FormalRV.PPM.PauliSem FormalRV.PauliRotation
 open SignedPauliMatrix SystemTensorPermutation
 
 def permutation {n : Nat} (c t : Fin (n + 2)) : Equiv.Perm (Fin (n + 2)) :=

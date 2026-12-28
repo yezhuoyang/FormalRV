@@ -29,7 +29,7 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.Loop2FoldState
 
-open FormalRV.QParamSpec.QParamSpec (BasisFn writeBits)
+open FormalRV.QParamSpec (BasisFn writeBits)
 open FormalRV.QParamSpec.BasisMxLCFold (foldMap)
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_id shiftMap_at shiftMap_comp)
 open FormalRV.QParamSpec.BasisRail (strideWires)

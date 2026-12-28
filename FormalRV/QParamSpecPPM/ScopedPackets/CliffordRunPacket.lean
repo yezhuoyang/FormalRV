@@ -11,7 +11,7 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.CliffordRunPacket
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.Shor.Program.GateLang
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.QParam.GateLang
 open FormalRV.QParamPPM FormalRV.QParamSpecPPM.ContextualAllocation
 open FormalRV.QParamSpecPPM.ScopedProductionCore
 open FormalRV.QParamSpecPPM.ScopedCheckedRun (merged items command junk target)

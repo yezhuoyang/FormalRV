@@ -15,7 +15,7 @@ amplitudes are `qpe_prob` (`normSq_qpe_phase_state_apply`), and proves Parseval'
 finite orthonormal families (`normSq_sum_apply_orth`).
 -/
 
-namespace FormalRV.Framework
+namespace FormalRV.QPE
 
 /-- **Ideal QPE amplitude** at measurement outcome `y` on an `m`-bit
 precision register for true phase `θ ∈ [0, 1)`:
@@ -509,4 +509,4 @@ theorem normSq_sum_apply_orth {n r : Nat}
     · intro h; exact absurd (Finset.mem_univ _) h
   exact_mod_cast h_cast
 
-end FormalRV.Framework
+end FormalRV.QPE

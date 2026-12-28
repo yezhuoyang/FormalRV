@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4AdderReadout
 
-open FormalRV.Framework FormalRV.QParam FormalRV.Shor.Program.GateLang
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.QParam FormalRV.QParam.GateLang
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.CallFrame
 open FormalRV.QParamSpec.BasisRail
 open ResourceProof (gDefs gGadgets gL4StepReq)
@@ -90,7 +90,7 @@ theorem lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
   apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
   · rw [elab_embed]
     have hoff : (GExpr.var "accBase").eval (callEnv v) aenv = v "accBase" := rfl
-    rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+    rw [hoff, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
     exact HoareModAddSubPlacement.call_lower _ _ _ _ G _ _ _ (argument_values v aenv).1
   · exact HoareLoop1ReadoutContract.call_lower _ _ _ _ _ (G + 16) _ _ _
       (argument_values v aenv).2
@@ -264,7 +264,7 @@ theorem fixup_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) :
     apply FormalRV.Shor.ProgramAdapters.CircBaseComBridge.toBaseCom_seq
     · rw [elab_embed]
       have hoff : (GExpr.var "accBase").eval (callEnv v) aenv = v "accBase" := rfl
-      rw [hoff, Circ.toBaseCom, FormalRV.Symbolic.NExpr.eval, Nat.zero_add]
+      rw [hoff, Circ.toBaseCom, FormalRV.Core.Symbolic.NExpr.eval, Nat.zero_add]
       exact conditional_lower (G + 1) v aenv
     · simp only [elab_seq, elab_H, elab_measure, elab_cif, elab_X]
       change (Circ.seq (.H (.lit (flag v)))

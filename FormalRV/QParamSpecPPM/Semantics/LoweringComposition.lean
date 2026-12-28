@@ -66,11 +66,11 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.Junk
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 -- §8 reads the OBLIGATION's own projector, so the spec layer's `Writer`/`padBand` must be in scope.
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec
+open FormalRV.QParamSpec.Meaning
 open Matrix
 
 /-! ## §1 The two relations -/

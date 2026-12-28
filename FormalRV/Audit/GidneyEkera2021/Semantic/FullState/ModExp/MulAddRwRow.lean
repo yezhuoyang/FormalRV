@@ -20,13 +20,15 @@ The row's pre word clears both registers' carry cells, the lookup-output area, t
 records and sets the control; its post word writes the source define `rwPassSum` into the
 target. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-open GEFullStatePilot GEWordContract
+open FormalRV.QParamSpec.DefCongr
+open FormalRV.Audit.GidneyEkera2021.FullState FormalRV.Audit.SharedGadgets.FullState
+  FormalRV.Audit.Shared.WordContract FormalRV.Audit.SharedGadgets.WordContract
 
 qparmspec_def rwMA from "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   for "gMultiplyAddRwLoaded"
@@ -343,8 +345,8 @@ theorem mrQE_value (F : Nat) (cc : Ctx) {z : Nat} {T : Nat → Nat}
 
 end MRValues
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.vwWord_value
-#verify_clean GERunway.rwPass_value
-#verify_clean GERunway.mrQE_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.vwWord_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.rwPass_value
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.mrQE_value

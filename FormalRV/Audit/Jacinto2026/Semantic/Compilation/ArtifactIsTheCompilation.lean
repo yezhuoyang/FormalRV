@@ -24,7 +24,7 @@ set_option maxRecDepth 100000
 
 namespace FormalRV.Audit.Jacinto2026.Compilation
 
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.Descent.Passes
 
 qppm_file_def jcArtifact from "FormalRV/Audit/Jacinto2026/Jacinto2026.qppm"
 

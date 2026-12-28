@@ -13,7 +13,7 @@ the zero-state precondition instead of asking callers to assume it.
 
 namespace FormalRV.Compile.EncoderBackwards
 
-open Matrix FormalRV.Framework.PauliSem
+open Matrix FormalRV.PPM.PauliSem
 open SignedEncoderTableau
 open scoped Kronecker
 

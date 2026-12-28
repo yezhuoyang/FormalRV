@@ -25,12 +25,14 @@ set_option autoImplicit false
 The source register is folded, each window's `gLaRwAtLoaded` row adds its entry into the target
 piece by piece, and the source is unfolded. -/
 
-namespace GERunway
+namespace FormalRV.Audit.GidneyEkera2021.Runway
 
-open FormalRV.Framework FormalRV.Framework.BaseCom
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Audit.Shared.Runway FormalRV.Audit.SharedGadgets.Runway
+open FormalRV.Core FormalRV.Core.BaseCom
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail
-open GEFullStatePilot GEWordContract
+open FormalRV.Audit.SharedGadgets.FullState FormalRV.Audit.Shared.WordContract
+  FormalRV.Audit.SharedGadgets.WordContract
 open Matrix
 open scoped ComplexOrder
 
@@ -558,9 +560,9 @@ theorem mr_chain (Y : MRLay dim W P g L pb wb ob tg sr az eb ew nW wE wM ctrl cb
 
 end MRSteps
 
-end GERunway
+end FormalRV.Audit.GidneyEkera2021.Runway
 
-#verify_clean GERunway.mr_adm
-#verify_clean GERunway.mr_vw
-#verify_clean GERunway.mr_step
-#verify_clean GERunway.mr_chain
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.mr_adm
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.mr_vw
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.mr_step
+#verify_clean FormalRV.Audit.GidneyEkera2021.Runway.mr_chain

@@ -15,10 +15,10 @@ set_option autoImplicit false
 namespace FormalRV.Audit.GidneyEkera2021.MaskedPhaseContractRegression
 
 open scoped BigOperators
-open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
-open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.Core FormalRV.Core.BaseCom Matrix
+open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.Hoare
-open SemanticProof
+open FormalRV.Audit.SharedGadgets.SemanticProof
 open FormalRV.QParamSpec.BasisCZ
 
 def amplitude (n : Nat) : ℂ := if n = 0 ∨ n = 80 then 1 else 0

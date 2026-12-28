@@ -40,8 +40,8 @@ set_option relaxedAutoImplicit false
 
 namespace FormalRV.QParamSpecPPM.Junk
 
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom
+open FormalRV.Core
+open FormalRV.Core.BaseCom
 open FormalRV.QParamPPM.MeasureResetCore
 open Matrix
 

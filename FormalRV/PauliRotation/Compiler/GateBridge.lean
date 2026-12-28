@@ -26,7 +26,7 @@ unitary up to a global phase, is `gateRots_denote_applyNat`.
 namespace FormalRV.PauliRotation
 
 open FormalRV.PPM.Prog
-open FormalRV.Framework (Gate)
+open FormalRV.Core (Gate)
 open FormalRV.Resource
 
 /-! ## §1. The compiler. -/

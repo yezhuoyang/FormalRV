@@ -29,12 +29,11 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriver
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Examples.Lookup.SegCohGeneric
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.Meaning
+open FormalRV.QParamSpec.Meaning
 open FormalRV.QParam
-open FormalRV.Shor.Program.GateLang
-open FormalRV.Framework
-open FormalRV.Framework.BaseCom (c_eval)
+open FormalRV.QParam.GateLang
+open FormalRV.Core
+open FormalRV.Core.BaseCom (c_eval)
 open Matrix
 
 /-! ## §0 Plumbing -/
@@ -759,7 +758,7 @@ theorem inVec_nf_generic :
       = ((List.range (2^d)).map
           (fun j => g j • f_to_vec (2*d + W + 2^d) (segBasisAt d W j jy ju))).sum := by
   rw [Assertion.toVec, SegCohD2.lkSegPre_ket, SegCohD2Run.preKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
+    FormalRV.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
     (2*d + W + 2^d) "k" _ "α" _ SegCohD2Run.preW SegCohD2Run.preW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))
@@ -773,7 +772,7 @@ theorem outVec_nf_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ)) (hW : W + 2 �
           (fun j => g j • f_to_vec (2*d + W + 2^d)
             (segBasisAt d W j (xorLowN W jy (ju * tv j)) ju))).sum := by
   rw [SegCohD2Run.postKet_pin,
-    FormalRV.QParamSpec.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
+    FormalRV.QParamSpec.Meaning.toVec_sumBasis lkDefs 64 (segCtxAtG d W sl ss tf jy ju g)
     (2*d + W + 2^d) "k" _ "α" _ SegCohD2Run.postW SegCohD2Run.postW_isBasis (2^d)
       (nK_generic d W sl ss tf jy ju g)]
   refine congrArg List.sum (List.map_congr_left (fun j _ => ?_))

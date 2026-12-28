@@ -15,10 +15,10 @@ gate-reversed uncompute is the identity. It builds on `FirstBit`.
 -/
 
 namespace FormalRV.Arithmetic
-open FormalRV.Framework
-open FormalRV.Framework.Gate
+open FormalRV.Core
+open FormalRV.Core.Gate
 open FormalRV.PaperClaims
-open FormalRV.BQCode
+open FormalRV.PPM
 
 /-- T-count of the last-bit step: 7 (1 Toffoli; CX is tcount-0). -/
 theorem tcount_gidney_adder_bit_step_faithful_last (i : Nat) :

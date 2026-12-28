@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace FormalRV.QParamSpecPPM.GenericTCapsule
 
-open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.PPM.Prog
-open FormalRV.Shor.Program.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
+open FormalRV.Core FormalRV.Core.BaseCom FormalRV.PPM.Prog
+open FormalRV.QParam.GateLang FormalRV.QParamPPM FormalRV.QParamPPM.ToCirc
 open FormalRV.Descent FormalRV.Descent.AngleDepth FormalRV.PauliRotation
 open FormalRV.QParamPPM.TInjectionPin FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterProduction FormalRV.QParamPPM.GenericTProduction
