@@ -1,70 +1,60 @@
-# Source-linked selector transport
+# SelectorTransport: an empty range of records stays empty
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A guard applies an X correction if two parities are both 1. From `actual.qec`:
 
-The actual QEC body, its rendered text and its SysProg output are exported together by
-`compiler/test/selector_bands.ml`. It invokes the production `Rules2.compile` with the complete
-machine input from `GuardedInstrument/branching.sysprog` and an explicit program resource spec.
-The resource specification remains a proposed bound; guarded resource admission is pending.
-There are no gadget declarations in this fixture.
+```
+params  n, base, count
+witness n=0, base=3, count=2
 
-## Bug and correction
-
-QEC bands use half-open endpoints; SysProg uses inclusive natural-number endpoints. The old
-printer translated `(base, count)` into `[base : base+count-1]`. At `base=count=0`, natural
-subtraction made this `[0:0]`: it invented one input bit. A false empty parity could consequently
-apply an X correction instead of skipping it.
-
-`Sys_ast.band_endpoints` now prints `[base+(1-count) : base+count-1]`, using natural subtraction.
-For every nonempty band the lower endpoint is unchanged. Empty bands have no keys, including
-when both base and count are zero. Literal singleton spelling remains unchanged. Unknown symbolic
-lengths can have longer lower-endpoint expressions; this is needed to preserve their zero case.
-
-Simplification performed by the OCaml expression printer is tested on 2,048 endpoint cases.
-
-## Source-linked guarantees
-
-The QEC fixture guards a physical X frame with the conjunction of two separate XOR bands:
-`c[0,n)` and `c[base,base+count)`. `Source.lean` exports the exact QEC body passed to R2.
-The source AST/text association remains an exporter trust boundary.
-
-## Independent checks
-
-`ftq_vm/test_selector_transport.py` compares actual target execution to the source's half-open
-bands for 1,500 parameter/record configurations on an entangled two-qubit input. Restoring the old
-printed lower endpoint makes the quantum audit execute the wrong X correction. The ordinary VM
-still rejects empty operands; only the separate ideal guard interpreter opts into empty-selector
-semantics. Production guarded resource admission remains `UNSUPPORTED_CONTROL` until selector
-read charging is implemented.
-
-From the configured OCaml toolchain in `compiler`, regenerate the three exported files with:
-
-```text
-dune exec test/selector_bands.exe -- --export ../FormalRV/Examples/SelectorTransport ../FormalRV/Examples/GuardedInstrument/branching.sysprog
+program[LogicData: 1, c: n + base + count, ancilla: 0] (Surface[1] LogicData, Surface[0] LogicalAncilla):
+  when c[0,n), c[base,base + count):
+    frame X[LogicData[0][0]]
 ```
 
-From the repository root, run the selector audit with:
+A range in `.qec` excludes its end, `[0,n)`; a range in `.sysprog` includes it. The translation `c[0:n - 1]` is wrong at
+`n = 0`: subtraction stops at 0, so it reads `c[0:0]`, one record instead of none. The compiler moves the lower end as
+well:
 
-```text
-python3 -m unittest ftq_vm.test_selector_transport
+```
+when c[1 - n:n - 1], c[base + (1 - count):base + count - 1]:
+  @0 ns  pauli_frame_update  X data[0]
 ```
 
-These results close this selector
-transport defect, not universal QEC→SysProg quantum correctness or compiler SSA preservation.
+| `n` | `c[1 - n:n - 1]` | Records |
+|---:|---|---|
+| 0 | `c[1:0]` | none |
+| 1 | `c[0:0]` | `c[0]` |
+| 3 | `c[0:2]` | `c[0]`, `c[1]`, `c[2]` |
 
-Validation at this checkpoint: the complete OCaml test suite,
-2,048 endpoint cases, 1,500 independent quantum/record configurations, and all 294 VM tests pass.
+The parity of no records is 0, so at `n = 0` the correction never runs.
 
 ## Check this example
 
 From the repository root:
 
 ```sh
+(cd compiler && dune build @test/runtest-selector_bands)
 python3 -m unittest ftq_vm.test_selector_transport
+lake build FormalRV.Examples.SelectorTransport.Source
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- `compiler/test/selector_bands.ml` compares the printed range with the original on 2,048 combinations of start and
+  length.
+- The Python test runs the compiled guard on 1,500 choices of `n`, `base`, `count` and record values, on a data qubit
+  entangled with a second qubit, and compares the state with the source's meaning. With `c[0:n - 1]` the wrong X is
+  applied.
+- [`Source.lean`](Source.lean) holds the body of `actual.qec` as Lean data, written by the same program as the text. No
+  theorem uses it.
+
+The resource VM validates `actual.sysprog` with 1 qubit and 100 ns and counts the records, which no instruction writes,
+in `protocol_findings`. No VM case reads the listing. The Python VM has no guards (`UNSUPPORTED_CONTROL`); the test uses
+an interpreter of its own.
+
+To write the three files again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/selectors
+(cd compiler && dune exec test/selector_bands.exe -- --export _scratch/selectors ../FormalRV/Examples/GuardedInstrument/branching.sysprog)
+```

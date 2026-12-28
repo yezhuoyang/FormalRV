@@ -1,89 +1,75 @@
-# Small code and scheduling certificates
+# ScheduledExtraction: timing the stabilizer checks of two small codes
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The example compiles syndrome extraction for the LP2 code `[[6,2,2]]` and the Steane code `[[7,1,3]]`. From
+`lp2_one.qec`:
 
-LP2 [[6,2,2]] and Steane [[7,1,3]] fixtures expose scheduling costs before paper-scale composition. A weight-four X check costs `1000 + 100 + 1000 + 4*200 + 1000 = 3900 ns` on the test machine; a Z check omits H. Disjoint calls can overlap only when their ownership and service constraints allow it.
+```
+program[LogicData: 1, c: 0, ancilla: 4] (LP2[1] LogicData):
+  extract LogicData[0][0] rounds=1 using ancilla[0,4) -> syndrome[0,4)
+  decode rounds=1 syndrome[0,4)
+```
+
+The compiler measures the checks one after the other, each with one ancilla. The first X check of `lp2_one.sysprog`:
+
+```
+  @0 ns  request_ancilla  count=1  ancilla[abase]
+  @1000 ns  H  ancilla[abase]
+  @1100 ns  route  ancilla[abase], data[dbase:dbase + 3]
+  @2100 ns  CNOT  ancilla[abase], data[dbase]
+  @2300 ns  CNOT  ancilla[abase], data[dbase + 1]
+  @2500 ns  CNOT  ancilla[abase], data[dbase + 2]
+  @2700 ns  CNOT  ancilla[abase], data[dbase + 3]
+  @2900 ns  measure  basis=X  ancilla[abase]  -> syndrome[cbase]
+  @3900 ns  release_ancilla  count=1  ancilla[abase]
+```
+
+An X check of weight 4 takes 1,000 + 100 + 1,000 + 4 × 200 + 1,000 = 3,900 ns, a Z check, without the `H`, 3,800 ns.
+LP2 has two checks of each kind, 15,400 ns a round; the Steane code has three, 23,100 ns. Decoding adds 2,000 ns.
+
+| Listing | Contents | Completion | Peak qubits |
+|---|---|---:|---:|
+| `lp2_one` | One round | 17,400 ns | 7 |
+| `lp2_two` | Two rounds, one decoding of all 8 syndromes | 32,800 ns | 7 |
+| `lp2_slow` | One round; preparation 2,000 ns, decoding 4,000 ns | 23,400 ns | 7 |
+| `steane_one` | One round | 25,100 ns | 8 |
+| `steane_two` | Two rounds, one decoding of all 12 syndromes | 48,200 ns | 8 |
+| `steane_slow` | One round; preparation 2,000 ns, decoding 4,000 ns | 33,100 ns | 8 |
+| `lp2_parallel` | One round on each of two blocks, two gate slots | 17,400 ns | 14 |
+| `lp2_serial` | The same with one gate slot | 32,800 ns | 13 |
+| `record_frame` | A gadget writes `c[3]`, the program decodes it at 1,000 ns | 3,000 ns | 1 |
+
+The last three test the scheduler of the compiler. It must use the addresses that a call really has: two calls on
+different blocks may overlap, and a decoder waits for the call that writes its record. `lp2_serial` stays serial because
+each call reserves one gate slot for its whole span.
+
+Each of the first six listings has the `.qec`, `.machine` and `.spec` it was compiled with beside it. The machine values
+are examples, not those of hardware.
 
 ## Check this example
 
-No Lean module checks the files of this folder. From the repository root:
+From the repository root:
 
 ```sh
+mkdir -p compiler/_scratch/extraction
+(cd compiler && dune exec test/scheduled_extraction.exe -- _scratch/extraction)
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The first command compiles the nine listings into a scratch folder and checks their completions and peaks. The VM cases
+in `ftq_vm/ocaml/test/cases/scheduled_extraction.cases` run the stored ones and changed copies of them:
 
-<details>
-<summary>Earlier design notes and hand calculations</summary>
+| Listing | Change | Verdict |
+|---|---|---|
+| `lp2_parallel` | One gate slot, one decoder, or one unit of a bandwidth less than used | `CAPACITY_NOT_ADMITTED` |
+| `lp2_one` | No decoding | validated, counted in `syndrome_never_decoded` |
+| `lp2_one` | Two checks write the same syndrome | validated, counted in `record_overwrite` |
+| `late_h` | The first `H` stands before its `CNOT`s in the file but starts after them | validated |
 
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
+`late_h.sysprog` is a copy of `lp2_one` with a wrong circuit: without the `H` at the start the check does not measure
+the X stabilizer. The resource VM takes the order from the start times and does not compare it with the order of the
+lines; the Python VM does and refuses the listing with `DEPENDENCY_ORDER`. This is one of the [rules that only the
+Python VM has](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
 
-These fixtures exercise LP2 `[[6,2,2]]` and Steane `[[7,1,3]]` before attempting paper-sized
-programs. Every positive `.sysprog` has an explicit machine, gadget contracts and program budget.
-The latencies and capacities are test assumptions, not claims about physical hardware.
-
-| Fixture | Physical and reserved peak | Finish (ns) |
-|---|---:|---:|
-| LP2, one round | 7 | 17,400 |
-| LP2, two rounds | 7 | 32,800 |
-| LP2, slower reset/decoder | 7 | 23,400 |
-| Steane, one round | 8 | 25,100 |
-| Steane, two rounds | 8 | 48,200 |
-| Steane, slower reset/decoder | 8 | 33,100 |
-| Two disjoint LP2 calls, two gate slots | 14 | 17,400 |
-| Two disjoint LP2 calls, one gate slot | 13 | 32,800 |
-| Nonzero record-frame producer and decoder | 1 | 3,000 |
-
-An X check of weight four takes `1000 + 100 + 1000 + 4*200 + 1000 = 3900 ns`.
-A Z check omits the H and takes `3800 ns`. LP2 has two rows of each kind; Steane has three.
-The decoder adds 2000 ns. The slow machines double reset and decoder latency. The two-round
-cases write twice as many syndrome bits into fresh identities and issue one explicit decoder
-request; its larger input pays the corresponding classical bandwidth.
-
-## Compiler correction
-
-[resource_schedule.ml](../../../compiler/lib/legacy_r2/resource_schedule.ml) now summarizes `Sys_ast.gadget_body_for_export ~gadgets g`,
-the same address transformation used by the renderer. Previously it summarized raw R2 bodies,
-which still have implicit local-zero ancilla and record frames. This produced both spurious
-dependencies between disjoint calls and missing dependencies on a nonzero returned record base.
-
-The LP2 pair is now scheduled by the real optimizer: `32800 -> 17400 ns` when two gate slots
-are available. It stays at 32800 ns with one slot. `record_frame.sysprog` checks the other
-failure mode: measurement writes `c[3]`, and the decoder reading `c[3]` starts at 1000 ns.
-Gadgets still reserve their complete intervals and do not share borrowed data qubits.
-
-## Formal claims and boundaries
-
-The deliberate negative fixture
-`late_h.sysprog` moves the first ancilla H after its CNOTs. The Python
-VM reports `DEPENDENCY_ORDER`. The resource VM validates the listing (17,400 ns, 8 qubits) and
-counts nothing for it in `protocol_findings`: it orders events by time and does not check source
-order, one of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-This is not an accepted program.
-
-Non-CSS and signed-row
-compiler regressions are also run separately; their coverage is not promoted to a universal theorem.
-
-## Regeneration and checks
-
-With the repository's OCaml environment loaded, build `test/scheduled_extraction.exe` under
-`compiler/`, then run it with this directory as its output argument. It emits six actual R2
-`.qec`/`.machine`/`.spec`/`.sysprog` cases, the two optimizer comparisons, the record-frame case.
-`late_h.sysprog` is a deliberately edited negative control.
-
-Run
-`dune runtest --root ftq_vm/ocaml` for the focused VM cases
-(`ftq_vm/ocaml/test/cases/scheduled_extraction.cases`).
-The broader regression command is `python3 -m unittest discover -s ftq_vm -p 'test_*.py'`.
-
-The current validation passed all 204 VM tests.
-The compiler's circuit regressions also passed 128 readout pullbacks, 1868 preserved observables
-and 392 rejected mutations; its SSA, lifetime, scheduler, renaming and local-scaling controls passed.
-
-</details>
+No Lean module checks the files of this folder.

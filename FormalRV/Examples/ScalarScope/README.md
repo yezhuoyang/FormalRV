@@ -1,100 +1,80 @@
-# Scalar scope before QEC lowering
+# ScalarScope: every scalar name must be declared
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A `.qec` program uses scalar names in addresses, ranges, loop bounds and arguments. The compiler checks that each is a
+parameter, a formal parameter of the gadget or an enclosing loop variable. It does so on the program as written, before
+it simplifies: `missing - missing` folds to 0, and a check of the output would not see the undeclared name.
 
-R2 now checks its incoming QEC AST before simplification, family-argument erasure or
-loop elimination. Checking only the emitted system program can miss an invalid original
-expression: `missing - missing` may simplify to zero, and a family extent can disappear
-entirely from the system signature. The new check does not infer missing parameters.
+The example passes the parameter `k` to a gadget. From `scope90.qec`:
 
-[qec_scalar_scope.ml](../../../compiler/lib/qec_admission/qec_scalar_scope.ml) inspects all statement constructors, including logical
-addresses, both band endpoints, extraction parents, merge-check workspace, split yields,
-classical selectors, synthesis bands and table-bound indices. It checks scalar actuals
-after positional family/scalar projection, but before simplifying the actual expressions.
-It also checks declarations, totals, witness names, every unused gadget, guards and all
-loop bodies. Loop bounds use the enclosing scope; the body receives a fresh binder; that
-binder cannot escape into the following statement. A family identifier is not a scalar.
+```
+params  k
+witness k=3
 
-This pass checks scalar scope only. It does not establish table availability, numeric
-operand bounds, family ownership, protocol readiness or historical allocation uniqueness.
-Those remain separate obligations. In particular, accepting a lexically valid loop does
-not itself prove that a varying family extent fits the caller on every iteration.
+gadget touchSized[LogicData: 3, c: 0, ancilla: 0](FiveQubit[n] LogicData, n):
+  frame Z[LogicData[n - 1][0]]
 
-## Lean rules
-
-`Compile.QecScalarScope.check_sound` and `check_complete` relate the executable check to
-the inductive `Scoped` contract for all six QEC program constructors. Statement expression
-collection covers every QEC statement constructor. `every_declared_body` exports scope
-proofs for the complete program and every gadget, including uncalled ones.
-
-`eval_congr` proves that an accepted expression's value depends only on its declared scalar
-scope, for arbitrary valuations and a shared array environment. `statement_eval_congr`
-applies it to every collected statement payload. No arbitrary fallback value can affect
-an accepted scalar expression. The statement deliberately does not assert that an absent
-array/table binding is acceptable; table availability needs its separate admission rule.
-
-The existing extraction certificate command now emits `qec_scalar_scope` beside its
-family, source, quantum, protocol, storage and resource proof gates. Existing theorem
-statements and the canonical system-level scope checker remain unchanged.
-
-## Actual compiler artifacts
-
-Both sources declare parameter `k`, with witness `k = 3`, and a FiveQubit family of `k`
-blocks. The complete program calls `touchSized(LogicData, k)`. The callee binds scalar `n`
-to that actual and updates logical Z on block `n - 1`. The emitted call retains `k`.
-
-| File | Frame-update latency | Physical qubits at k = 3 | Actual finish |
-| --- | --- | --- | --- |
-| scope90.sysprog | 90 ns | 5 × 3 = 15 | 90 ns |
-| scope170.sysprog | 170 ns | 5 × 3 = 15 | 170 ns |
-
-Each file has explicit machine, gadget and program specifications, with units.
-
-The VM independently observes 5, 10 and 15 qubits for `k = 1, 2, 3`; it rejects
-`k = 4` against the 15-qubit machine. It also rejects a missing call scalar and an increased
-frame-update latency that no longer fits the schedule.
-
-The remaining machine services are
-explicit but inactive in this frame-only workload; the existing independent VM suite
-tests their active capacities, bandwidths and latencies separately.
-
-## Replay and remaining boundary
-
-Validation on 2026-09-10: the full OCaml
-suite passed, both saved VM audits matched the hand calculations, and all 263 VM tests
-passed.
-
-From `compiler`, in the configured OCaml environment:
-
-```text
-dune runtest --build-dir _build_system_contracts
-dune exec --build-dir _build_system_contracts test/qec_scalar_scope.exe -- ../FormalRV/Examples/ScalarScope
+program[LogicData: k, c: 0, ancilla: 0] (FiveQubit[k] LogicData):
+  touchSized(LogicData, k)
 ```
 
-From the repository root:
+`n` is bound to `k`, and the frame update acts on the last of the `k` blocks. The compiled gadget keeps the names:
 
-```text
-dune runtest --root ftq_vm/ocaml
-python3 -m unittest discover -s ftq_vm -p "test_*.py"
+```
+gadget touchSized[data: k*5, ancilla: rv_pabase, c: 0, syndrome: 0](n, rv_pabase) spans 90 ns:
+  @0 ns  pauli_frame_update  Z data[(n - 1)*5:(n - 1)*5 + 4]
 ```
 
-The compiler regression checks 19 malformed statement payloads, six hidden/escaped-scalar
-cases, five malformed files, table indices, and a 100,000-call source without expanding
-callee bodies. This is a structural-walk scalability test, not a benchmark of a complete
-paper quantum/resource proof.
+| Listing | Frame update | Physical qubits at `k = 3` | Completion |
+|---|---:|---:|---:|
+| `scope90.sysprog` | 90 ns | 5 × 3 = 15 | 90 ns |
+| `scope170.sysprog` | 170 ns | 5 × 3 = 15 | 170 ns |
 
-The production driver currently passes the QEC AST produced by R1 into R2; this change
-does not add a standalone OCaml reader for arbitrary `.qec` text. Universal parser/executable
-refinement, complete body addressing and protocol/quantum correctness for every lowering
-branch, and universal allocator SSA preservation remain open. Source and target scope
-checks are both necessary but do not by themselves prove their semantic equivalence.
+Each `.qec` has the `.machine` and `.sysspec` it was compiled with beside it.
+
+## The check
+
+[`qec_scalar_scope.ml`](../../../compiler/lib/qec_admission/qec_scalar_scope.ml) visits every statement and every
+gadget, also one that is never called. A loop's bounds are read in the outer scope; its body also sees the loop
+variable, which is unknown again after the loop. The name of a code block family is not a scalar.
+
+[`QecScalarScope.lean`](../../Compile/Admission/QecScalarScope.lean) defines the same check on the Lean syntax and
+proves:
+
+| Theorem | Statement |
+|---|---|
+| `check_sound`, `check_complete` | The check accepts a program body exactly when it satisfies the inductive definition `Scoped` |
+| `every_declared_body` | In an accepted file the program and every gadget body are `Scoped` |
+| `eval_congr`, `statement_eval_congr` | The value of an accepted expression depends only on the declared names |
+
+The check covers names only: not whether a table exists, an index is in range or a record is ready.
 
 ## Check this example
 
-No Lean module checks the files of this folder.
+From the repository root:
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+```sh
+(cd compiler && dune build @test/runtest-qec_scalar_scope)
+dune runtest --root ftq_vm/ocaml
+lake build FormalRV.Compile.Admission.QecScalarScope
+```
+
+The compiler test refuses 19 statements with an undeclared name, 6 programs that hide one in a call, an empty loop or a
+guard or use a loop variable outside its loop, and 5 malformed files. It accepts a program with 100,000 calls.
+
+`ftq_vm/ocaml/test/cases/qec_scalar_scope.cases` runs the listings and changed copies of them:
+
+| Change | Verdict |
+|---|---|
+| `k = 1`, `2`, `3` | 5, 10, 15 qubits |
+| `k = 4` | `QUBIT_CAPACITY`: 20 qubits on a machine with 15 |
+| The call passes the undeclared name `missing` | `UNBOUND_PARAMETER` |
+| A longer frame update | `CALL_SPAN` |
+
+No Lean module checks the files of this folder. To write them again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/scalar-scope
+(cd compiler && dune exec test/qec_scalar_scope.exe -- _scratch/scalar-scope)
+```

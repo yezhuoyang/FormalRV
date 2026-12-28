@@ -1,73 +1,74 @@
-# Counted physical ranges: compiler, proof, independent audit
+# PhysicalRanges: prepare and release a counted range of qubits
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The `.qec` statement `alloc ancilla[0,n)` becomes one request for `n` qubits; the compiler adds the release. For
+`slow.qec`, `n=4`:
 
-These four files are actual `Rules2.compile` outputs. The generator passes an explicit machine
-and program contract and a physical `alloc ancilla[0,n)` QEC program. R2 supplies the return.
-These four have no gadget or factory calls, so no such implementation contract is needed.
-
-| Case | Count | Reset latency | Ancilla bandwidth | Exact peak | Exact completion |
-|---|---:|---:|---:|---:|---:|
-| empty | 0 | 1000 ns | 4 qubits/us | 0 qubits | 0 ns |
-| single | 1 | 1000 ns | 1 qubit/us | 1 qubit | 1000 ns |
-| fast | 4 | 1000 ns | 4 qubits/us | 4 qubits | 1000 ns |
-| slow | 4 | 2000 ns | 2 qubits/us | 4 qubits | 2000 ns |
-
-The whole allocation is reserved during preparation. The return is explicit and has zero duration.
-For each nonempty case the bandwidth demand is `ceil(1000 * count / reset_ns)` qubits/us.
-All other capacities and latencies remain explicit in each file; the programs use none of those
-other services. They isolate the ancilla parameter rather than replacing the wider sensitivity suite.
-
-[SystemSites.lean](../../Compile/System/Protocol/SystemSites.lean) proves the shared raw range encoding preserves every physical key,
-length, uniqueness, membership bounds and allocation/release shape for arbitrary environments.
-Adjacent reserved name intervals are disjoint. Empty spans name nothing and are rejected as
-reached requests. These local statements do not certify arbitrary source lowering or the OCaml
-expression simplifier. Literal singleton elision is covered separately. The existing selector
-proof now uses the same `RangeEncoding.keys` theorem instead of duplicating natural arithmetic.
-
-The compiler regressions exposed and fixed empty physical encoding, reversed-range width in SSA,
-and declaration bounds that omitted inclusive endpoints, workspace or bare-site allocation counts.
-The later [DeclarationLoops](../DeclarationLoops/README.md) work replaces last-iteration declaration
-inference with certified interval bounds. Whole-traversal and universal compiler correctness remain open.
-
-The VM audit independently reproduces all four resource results. Negative controls reject insufficient
-bandwidth/capacity, early release, missing release, a short runtime budget, mismatched counts, empty
-physical operands and undersized declarations.
-
-`split_factory.sysprog` separately exercises the production R2 release pass on a physical input AST
-whose factory has two disjoint workspace spans. It is a pass-level fixture, not a full QEC lowering
-example. Its explicit factory contract declares one output, five workspace qubits, 5000 ns and zero
-internal service demand. One output is prepared for 1000 ns, then the factory holds both spans until
-6000 ns. The compiler returns both workspace spans and the output separately. The canonical text
-certificate and VM agree on six physical qubits, despite a ten-address declaration. Removing either
-workspace return fails the leak check. Reducing factory capacity with consistent headers also fails.
-This regression caught a singleton-only pattern that omitted every return for multi-span workspaces.
-Factory contract validity remains an explicit implementation assumption.
-
-Reproduce from the repository root (with the OCaml switch active):
-
-```powershell
-Push-Location compiler
-dune exec test/physical_ranges.exe -- --export ../FormalRV/Examples/PhysicalRanges ../FormalRV/Examples/GuardedInstrument/branching.sysprog
-Pop-Location
-dune runtest --root ftq_vm/ocaml
+```
+@0 ns  request_ancilla  count=4  ancilla[0:3]
+@2000 ns  release_ancilla  count=4  ancilla[0:3]
 ```
 
-The shared base machine is read from the guarded example's complete machine input; the generator
-overrides the normalized `request_ancilla` latency and ancilla supply explicitly for these cases.
-Generated QEC text records the source program; the machine is supplied separately to R2 and recorded
-in the output. Guarded resource admission is not used by any example in this directory.
+All `n` qubits count from the start of the preparation, and the request reserves `ceil(1000 * n / reset_ns)`
+qubits/us.
+
+| Program | `n` | Preparation | Bandwidth of the machine | Peak qubits | Completion |
+|---|---:|---:|---:|---:|---:|
+| `empty` | 0 | 1,000 ns | 4 qubits/us | 0 | 0 ns |
+| `single` | 1 | 1,000 ns | 1 qubit/us | 1 | 1,000 ns |
+| `fast` | 4 | 1,000 ns | 4 qubits/us | 4 | 1,000 ns |
+| `slow` | 4 | 2,000 ns | 2 qubits/us | 4 | 2,000 ns |
+
+The listing of `empty` has no request: a request for zero qubits is refused.
+
+## A factory workspace in two pieces
+
+In `split_factory.sysprog` a magic factory uses two separate ranges, two and three qubits:
+
+```
+@0 ns  request_ancilla  count=1  ancilla[0]
+@1000 ns  ancilla[0] request_magic  state=|T>  with ancilla[1:2], ancilla[7:9]
+@6000 ns  release_ancilla  count=3  ancilla[7:9]
+@6000 ns  release_ancilla  count=2  ancilla[1:2]
+@6000 ns  release_ancilla  count=1  ancilla[0]
+```
+
+The output is prepared in 1,000 ns and the factory runs for 5,000 ns, so the program ends at 6,000 ns with a
+peak of 1 + 5 = 6 qubits, although ten names are declared. The compiler test starts from a system program
+without the releases and adds one per range. That the factory needs five qubits and 5,000 ns is an assumption,
+its contract.
 
 ## Check this example
 
-No Lean module checks the files of this folder. From the repository root:
+From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+(cd compiler && dune build @test/runtest-physical_ranges)
+lake build FormalRV.Compile.System.Protocol.SystemSites
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+`ftq_vm/ocaml/test/cases/physical_ranges.cases` validates the five listings and refuses these changes:
+
+| Change | Refusal |
+|---|---|
+| One qubit or one qubit/us less, or no factory | `CAPACITY_NOT_ADMITTED` |
+| Release 1 ns before the preparation ends | `QUBIT_BUSY` |
+| A release left out | `ANCILLA_LEAK` |
+| `count=4` with a range of three qubits, or with an empty range | `ALLOCATION_SHAPE` |
+| Three ancilla names declared, four used | `REGISTER_BOUNDS` |
+| Budget 1 ns too short | `PROGRAM_BUDGET` |
+
+[`SystemSites.lean`](../../Compile/System/Protocol/SystemSites.lean) proves for all parameter values that a
+range names exactly its `count` different qubits (`encode_keys`, `encode_length`, `encode_unique`), that request
+and release name the same ones (`allocated_keys`, `released_keys`), and that ranges one after the other are
+disjoint (`disjoint_spans`). It does not cover the lowering in OCaml, and no Lean module reads the listings of
+this folder.
+
+To write the files again, give the test program a scratch folder and a listing whose machine it starts from:
+
+```sh
+mkdir -p compiler/_scratch/physical-ranges
+(cd compiler && dune exec test/physical_ranges.exe -- --export _scratch/physical-ranges ../FormalRV/Examples/GuardedInstrument/branching.sysprog)
+```

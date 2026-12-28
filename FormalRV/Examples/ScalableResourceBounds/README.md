@@ -1,164 +1,105 @@
-# Concrete upper bounds and independent lower bounds
+# ScalableResourceBounds: lower bounds beside upper bounds
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A schedule shows that a program can run in some time: an upper bound. A lower bound must hold for every schedule of the
+same instructions, so it can only use the instructions and the machine, never the start times. A program contract can
+state both:
 
-An upper bound comes from a feasible schedule; a lower bound needs compulsory work or dependencies that survive rescheduling. Here the causal extraction floor includes 550 ns measurement plus 10,000 ns decoding. Sequential and parallel schedules can have different admitted completion times and peaks.
+```
+spec program:
+  resource { qubits_min: 9 total, qubits: 20 total, runtime_min: 10550 ns, runtime: 25700 ns }
+```
 
-No Lean module checks the files of this folder.
+Three arguments give a lower bound on the time:
 
-<details>
-<summary>Earlier design notes and hand calculations</summary>
+- **Dependence.** A decoder waits for the measurement that writes its record.
+- **Service work.** Demand times duration, added over all instructions, divided by the capacity of the machine.
+- **One instruction.** The program takes at least as long as its longest instruction.
 
-These checkpoint notes include retired modules and superseded status claims.
+The initial data qubits, or the ancillas of one release, bound the qubits from below.
 
-All listings contain an explicit machine, helper reservations and a named program
-resource contract. `qubits`/`runtime` are upper bounds;
-`qubits_min`/`runtime_min` are lower bounds, with `total`/`ns` units.
+## One surface-code round, two schedules
 
-| Listing | Admitted execution | Declared time interval | Declared qubit interval |
+[`parallel.qec`](parallel.qec) extracts the 8 syndromes of a distance-3 surface code and decodes them.
+`causal.sysprog` runs the 8 checks one after the other, `parallel.sysprog` overlaps them. Both contain the same
+instructions, with the same order on every qubit and record.
+
+| Listing | Completion | Peak qubits | `runtime_min` | Reason |
+|---|---:|---:|---:|---|
+| `causal` | 25,700 ns | 10 | 10,550 ns | Measurement 550 ns, then decoding 10,000 ns |
+| `parallel` | 16,725 ns | 17 | 10,550 ns | The same |
+| `service` | 16,725 ns | 17 | 2,000 ns | 8 routes move 32 qubits for 1,000 ns at 16 qubits/us |
+
+`qubits_min` is 9, the data qubits. `service` is `parallel` with a weaker claim. The numbers of the machine are
+examples, not those of a paper.
+
+## Small programs
+
+| Listing | What it contains | Completion | Peak qubits | Lower bounds | Reason for `runtime_min` |
+|---|---|---:|---:|---|---|
+| `loop_chunks` | Loop of 64 calls with one 137 ns gate | 8,768 ns | 1 | 8,768 ns, 1 | 64 gates, one gate slot |
+| `wide_ledger` | 3 gates of 137 ns on 65 qubits | 411 ns | 65 | 411 ns, 65 | 3 gates, one gate slot |
+| `primitive_local` | One call that prepares 2 ancillas and applies 3 gates | 1,600 ns | 3 | 1,301 ns, 1 | One preparation |
+| `clocked_primitive_local` | The same call at 321 ns | 1,921 ns | 3 | 1,301 ns, 1 | One preparation |
+| `looped_private_ports` | 3 iterations, a fresh ancilla name in each | 3,300 ns | 4 | 2,100 ns, 3 | 3 preparations of 700 ns, 2 qubits/us each |
+| `permuted_ports` | Data arguments in the order 1, 0 | 2,587 ns | 3 | 1,700 ns, 2 | One decoding |
+| `permuted_decoder_band` | Records written in the order 12, 11, read as `11:12` | 2,600 ns | 2 | 2,600 ns, 2 | Measurement 900 ns, then decoding 1,700 ns |
+| `repeated_route_history` | 3 calls: route, `CNOT`, measure, decode | 7,800 ns | 2 | 3,300 ns, 2 | 3 decodings of 1,100 ns, one decoder |
+| `arithmetic_route_history` | The same with addresses such as `data[0 + 0]` | 7,800 ns | 2 | 3,300 ns, 2 | The same |
+| `mixed_call_decoder` | The same with the decoder outside the call | 7,800 ns | 2 | 3,300 ns, 2 | The same |
+| `variable_call_decoder` | Calls with 0, 1 and 2 samples | 9,000 ns | 2 | 3,600 ns, 1 | Classical data, see below |
+
+The completion is that of the last call, which may return after its last instruction: in `primitive_local` the work ends
+at 1,575 ns and the call returns at 1,600 ns. `loop_chunks`, `wide_ledger` and `permuted_decoder_band` reach their lower
+bounds, so no schedule is faster or uses fewer qubits. The others leave a gap.
+
+`variable_call_decoder` measures 3 records in 500 ns each and decodes them in 700 ns each. Both send 1 bit at a rounded
+rate of 2 bits/us, the capacity of the machine, so they need at least 3 × 500 + 3 × 700 = 3,600 ns.
+
+## Check this example
+
+From the repository root:
+
+```sh
+dune runtest --root ftq_vm/ocaml
+python3 -m ftq_vm.sysprog FormalRV/Examples/ScalableResourceBounds/loop_chunks.sysprog --json
+python3 -m unittest ftq_vm.test_scalable_resources
+```
+
+The resource VM checks the upper bounds. It reads `qubits_min` and `runtime_min` but does not check them. The Python VM
+does: it prints its own lower bounds as `lower_bound_evidence` and refuses a larger claim with
+`LOWER_BOUND_UNSUPPORTED`. [The list of rules that only the Python VM
+has](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) includes this one. No Lean module checks the files of
+this folder.
+
+The unit test also compiles `parallel.qec` with the `qec_sys` program, which it builds first unless `QEC_SYS` names one.
+To do the same by hand:
+
+```sh
+mkdir -p compiler/_scratch/bounds
+(cd compiler && dune exec bin/qec_sys.exe -- ../FormalRV/Examples/ScalableResourceBounds/parallel.qec --machine ../FormalRV/Examples/ScalableResourceBounds/parallel.machine --system-spec ../FormalRV/Examples/ScalableResourceBounds/parallel.sysspec -o _scratch/bounds/parallel.sysprog)
+```
+
+With `service.sysspec` it gives `service.sysprog`.
+
+Changes that the tests make (the cases are in `ftq_vm/ocaml/test/cases`, in a file named after the listing; those of the
+first two listings are in `scalable_resources.cases`, those of `primitive_local` in `primitive_local_assembly.cases`):
+
+| Listing | Change | Resource VM | Python VM, if different |
 |---|---|---|---|
-| `causal.sysprog` | 25,700 ns, 10 qubits | [10,550, 25,700] ns | [9, 20] |
-| `parallel.sysprog` | 16,725 ns, 17 qubits | [10,550, 25,700] ns | [9, 20] |
-| `service.sysprog` | 16,725 ns, 17 qubits | [2,000, 25,700] ns | [9, 20] |
-| `loop_chunks.sysprog` | 8,768 ns, 1 qubit | [8,768, 8,768] ns | [1, 1] |
-| `wide_ledger.sysprog` | 411 ns, 65 qubits | [411, 411] ns | [65, 65] |
-| `primitive_local.sysprog` | 1,575 ns work, 1,600 ns return, 3 qubits | [1,301, 1,600] ns | [1, 3] |
-| `arithmetic_route_history.sysprog` | 7,800 ns, 2 qubits | [3,300, 7,800] ns | [2, 2] |
+| `loop_chunks` | Gate of 138 ns | `CALL_SPAN` | |
+| `loop_chunks` | Gate of 136 ns, same bound | validated | `LOWER_BOUND_UNSUPPORTED` |
+| `loop_chunks` | Gate of 136 ns, calls every 136 ns, bounds 8,704 ns | validated | |
+| `wide_ledger` | 64 qubits | `QUBIT_CAPACITY` | |
+| `wide_ledger` | 2 gate slots, same bound | validated | `LOWER_BOUND_UNSUPPORTED` |
+| `parallel` | A route 50 ns earlier, before the last gate of the old route | validated, `gate_without_route` | `ROUTE_REQUIRED` |
+| `looped_private_ports` | One ancilla name for all iterations | `LOOP_PRIVATE_ALIAS` | |
+| `variable_call_decoder` | Ancilla names used again by the next call | `SSA_REALLOCATION` | |
+| `permuted_decoder_band` | Decoding at 899 ns | `RECORD_NOT_READY` | |
+| `permuted_decoder_band` | Decoder reads only record 11 | validated, `syndrome_never_decoded` | `PENDING_SYNDROME` |
+| `repeated_route_history` | Calls every 2,599 ns | `CAPACITY_NOT_ADMITTED` | |
+| `arithmetic_route_history` | Address with an unknown name | `UNBOUND_PARAMETER` | |
 
-The resource VM validates equivalent closed arithmetic and refuses free
-parameters (`UNBOUND_PARAMETER`) and insufficient routing bandwidth (`CAPACITY_NOT_ADMITTED`).
-It validates the listing whose decoder reads the wrong record and counts it in the report-only
-findings `read_unwritten` and `syndrome_never_decoded` of `protocol_findings`; a read with no
-completed producer is refused by the Python VM (`RECORD_NOT_READY`), under a rule listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. These are the cases of
-`ftq_vm/ocaml/test/cases/arithmetic_route_history.cases`.
-
-The first three listings are distance-three surface extraction followed by decoding. Machine values
-are provisional test assumptions, not a claim about a paper's physical machine.
-The sequential and parallel witnesses have identical machine and resource contracts,
-including helper reservations.
-
-The causal floor is measurement latency (550 ns) plus decoding latency (10,000 ns)
-along an actual shared syndrome record. It applies to every admitted retiming that
-preserves the source dependencies. The qubit floor is the nine initial data qubits.
-
-The work example deliberately selects a different proof rule: eight routing requests
-cover 32 total qubit operands. At 1,000 ns per request and 16 qubits/us capacity,
-routing work forces at least 2,000 ns. This floor is weaker than the causal floor.
-It uses exactly the integer service rates charged by the VM, including per-request rounding.
-
-The independent VM compares every quantum and classical identity's ordered instruction stream.
-
-The scheduler regression covers route-bundle invalidation: rerouting one member
-invalidates the entire old bundle, even if the next gate uses another member. A
-mutation that starts the second route at 1,325 ns is rejected with `ROUTE_REQUIRED`.
-The fixed schedule waits until 1,375 ns. Source release does not erase the ordering
-obligation to the old bundle's users.
-
-Recompile `parallel.qec` with `parallel.machine` and `parallel.sysspec` for the parallel
-listing, or with `service.sysspec` for the work-bound listing. Run `python3 -m unittest ftq_vm.test_scalable_resources` for independent
-VM controls, including recompilation of the routing regression.
-
-The distance-25 component's faster schedule passes the VM.
-
-`loop_chunks.sysprog` has 64 opaque `pulse` calls inside a witnessed loop. Its different machine uses a 137 ns one-qubit gate and
-one gate slot: mandatory work is `64 * 137 = 8768` ns, exactly matching the schedule. VM controls
-increase the gate duration to 138 ns (call span rejected), decrease it to 136 ns
-(old work evidence insufficient), then reschedule and update both bounds to 8704 ns.
-
-`wide_ledger.sysprog` has 65 qubits and exactly 411 ns:
-three mandatory 137 ns gates share one gate slot. Gates touch indices 31, 32 and 64,
-crossing the shared-lease boundaries, while all untouched data remain allocated. VM controls reject 64-qubit capacity and reject the old 411 ns lower bound
-after increasing the number of gate slots to two.
-
-The new hand-written fixture uses 1,301 ns preparation, 137 ns gates and an
-ancilla bandwidth of 2 qubits/us. Two ancillas plus one borrowed data qubit require three
-qubits. Work ends at 1,575 ns, both ancillas are released, and the gadget returns at
-1,600 ns. The local data lease becomes ready at
-137 ns, while the caller sees it locked until 1,600 ns.
-
-Seven independent VM tests accompany this fixture in
-`ftq_vm/ocaml/test/cases/primitive_local_assembly.cases`.
-
-`permuted_ports.sysprog` adds a complete source with two
-parallel 137 ns gates, a 750 ns measurement, a 1700 ns decoder, and a private ancilla
-prepared in 1250 ns and explicitly released. Physical execution and the opaque call
-both finish at 2587 ns with a three-qubit peak. The printed lower bounds are two
-qubits and 1700 ns; the latter is a conservative mandatory-decoder bound, not a claim
-that the chosen schedule attains it.
-
-The gadget first uses data inputs in order `[1, 0]`. Eight cases of
-`ftq_vm/ocaml/test/cases/permuted_ports.cases` check both orders, missing decoding/release,
-gate and classical capacities, and changed preparation and measurement latencies. The
-resource VM validates both orders and refuses the missing release (`ANCILLA_LEAK`), the
-two capacity controls (`CAPACITY_NOT_ADMITTED`) and the two latency controls (`QUBIT_BUSY`,
-`RECORD_NOT_READY`). It validates the listing without the decoder and counts its bit in the
-report-only finding `syndrome_never_decoded` of `protocol_findings`; an undecoded syndrome
-is refused by the Python VM (`PENDING_SYNDROME`), under a rule listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-
-`looped_private_ports.sysprog` exercises a loop inside a gadget with a different machine:
-700 ns preparation, 180 ns gates, one gate slot and 2 qubits/us ancilla bandwidth. Each of
-three iterations prepares one fresh ancilla identity, applies two sequential gates and releases
-the ancilla. Three declared data qubits plus one live ancilla give a four-qubit peak; the physical
-finish is 3260 ns and the opaque return is 3300 ns. The time floor is a conservative ancilla-service work bound, not a tight optimum.
-
-Seven independent VM controls include the initial mistake caught during development: reusing
-the same retired ancilla identity in later iterations. Fresh SSA identities preserve the
-four-qubit peak because release permits reuse of physical capacity. Missing release, too little
-ancilla bandwidth, changed preparation/gate latency and a shortened call span remain rejected.
-
-`permuted_decoder_band.sysprog` uses another machine: 900 ns measurement, 1700 ns decoding,
-one decoder and 4 bits/us classical bandwidth. Two parallel measurements produce syndrome
-12 and then syndrome 11; the decoder reads band 11:12 at 900 ns.
-
-Five cases of `ftq_vm/ocaml/test/cases/permuted_decoder_band.cases` cover the exact result,
-a decoder one nanosecond too early, an omitted syndrome input, no decoder slot and
-insufficient simultaneous classical bandwidth. The resource VM gives the exact result and
-refuses the early decoder (`RECORD_NOT_READY`) and the two capacity controls
-(`CAPACITY_NOT_ADMITTED`). It validates the listing with the omitted syndrome input and
-counts that bit in the report-only finding `syndrome_never_decoded`; the Python VM refuses
-it (`PENDING_SYNDROME`, a rule listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
-
-`repeated_route_history.sysprog` calls the same two-data-qubit gadget three times. Each call
-routes for 700 ns, performs a 300 ns CNOT, measures for 500 ns and decodes for 1100 ns. The
-two-qubit peak and 7800 ns upper bound include the whole-call borrowed-qubit reservations.
-The printed 3300 ns lower bound is conservative: three decoder jobs require that much service
-time on one decoder under every admitted instruction-preserving schedule.
-
-Eight cases of `ftq_vm/ocaml/test/cases/repeated_route_history.cases` cover the result,
-3 qubits/us routing bandwidth for two routed qubits over 700 ns, 2 bits/us classical bandwidth
-for a 500 ns measurement, decoder capacity, route latency, missing routes/decoding and
-overlapping calls with shared borrowed qubits. The resource VM gives the result and refuses
-the routing, classical and decoder capacity controls and the overlapping calls
-(`CAPACITY_NOT_ADMITTED`) and a longer route latency (`QUBIT_BUSY`). It validates the
-listings without the routes and without the decodes, and counts them in the report-only
-findings `gate_without_route` and `syndrome_never_decoded`; the Python VM refuses them
-(`ROUTE_REQUIRED`, `PENDING_SYNDROME`, rules listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
-
-`variable_call_decoder.sysprog` varies each opaque call's size and duration and follows it
-with a nested decoder loop. Its separate machine uses 300 ns preparation, 500 ns measurement,
-700 ns decoding, 4 qubits/us ancilla bandwidth and 2 bits/us classical bandwidth.
-
-| Iteration | Private samples | Call interval (ns) | Decoder intervals (ns) |
-| --- | --- | --- | --- |
-| 0 | 0 | 0 to 0 | none |
-| 1 | 1 | 3000 to 3800 | 3800 to 4500 |
-| 2 | 2 | 6000 to 7600 | 7600 to 8300; 8300 to 9000 |
-
-Each sample prepares one ancilla for 300 ns, measures for 500 ns and releases it. The retained
-data input plus one live private ancilla gives an exact two-qubit peak, including the data
-that the gadget never touches. Three samples produce 12 physical instructions. The printed
-program bounds are 1 to 2 qubits and 3600 to 9000 ns: the lower time bound follows from 7200
-units of reserved classical service work divided by the two-unit capacity. The concrete
-schedule supplies the upper bound; optimality is not asserted.
-
-The nine VM regressions vary ancilla/classical bandwidth, decoder count/latency, call spacing,
-qubit capacity and SSA freshness, and reject a singleton route in the routed sibling example.
-
-</details>
+A name such as `gate_without_route` after "validated" is a count in `protocol_findings`, which the resource VM reports
+without refusing. The cases also lower the capacities and raise the latencies that each program uses.

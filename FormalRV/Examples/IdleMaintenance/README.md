@@ -1,139 +1,111 @@
-# Explicit maintenance and nested execution composition
+# IdleMaintenance: error correction of an idle block, written out
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A `[[4,2,2]]` block that waits must keep measuring its two checks, `XXXX` and `ZZZZ`. These listings write every round
+of it as physical operations: prepare an ancilla, route it, four controlled gates, measure, release, decode. They test
+qubits, time and services, not the encoded state or a logical error rate.
 
-These small programs maintain the `+XXXX` and `+ZZZZ` checks of a [[4,2,2]] block, accounting for repeated extraction, decoder readiness, and workspace. Saved faster schedules illustrate feasible upper bounds.
+`maintain` repeats `maintainRound`, which calls `checkX` and then `checkZ`:
+
+```
+gadget checkX[data: 8, ancilla: 8, c: 0, syndrome: 8](d, a, s) spans 5900 ns:
+  @0 ns  request_ancilla  count=1  ancilla[a]
+  @1000 ns  H  ancilla[a]
+  @1100 ns  route  ancilla[a], data[d:d + 3]
+  @2100 ns  CNOT  ancilla[a], data[d + 0]
+  @2300 ns  CNOT  ancilla[a], data[d + 1]
+  @2500 ns  CNOT  ancilla[a], data[d + 2]
+  @2700 ns  CNOT  ancilla[a], data[d + 3]
+  @2900 ns  measure  basis=X  ancilla[a]  -> syndrome[s]
+  @3900 ns  release_ancilla  count=1  ancilla[a]
+  @3900 ns  syndrome[s] -> decode_syndrome  rounds=1
+```
+
+The X check takes 1,000 + 100 + 1,000 + 4·200 + 1,000 + 2,000 = 5,900 ns. The Z check has no `H` and takes 5,800 ns. A
+round takes 11,700 ns.
+
+| Listing | Rounds per block | Blocks | Peak qubits | Completion |
+|---|---:|---:|---:|---:|
+| `one_round.sysprog` | 1 | 1 | 5 | 11,700 ns |
+| `three_rounds.sysprog` | 3 | 1 | 5 | 35,100 ns |
+| `parallel_nested.sysprog` | 2 | 2 | 10 | 23,400 ns |
+| `staggered_nested.sysprog` | 2 | 2 | 10 | 25,400 ns |
+
+Each block has four data qubits and one live ancilla. The data is counted once, although it passes through three levels
+of calls, and the ancilla names of later rounds add no qubits. The second block of `staggered_nested` starts 2,000 ns
+later.
+
+A preparation reserves 1 qubit/us, a route of the ancilla and four data qubits 5 qubits/us, a measurement 1 bit/us, and
+a decoder call for one bit 1 bit/us (1 bit in 2,000 ns, rounded up). Rates of overlapping operations are added.
+
+A call reserves its services for its whole span. The decoder jobs of the two blocks of `staggered_nested` never
+overlap, but the calls do, so the machine must have two decoders.
+
+## Listings that must not pass
+
+The listings of [`controls/`](controls/) each change one thing:
+
+| Control | Change | Resource VM |
+|---|---|---|
+| `missing_release` | The ancilla of `checkX` is not released | `GADGET_BUDGET` |
+| `route_early` | A `CNOT` 1 ns before the end of its route | `QUBIT_BUSY` |
+| `shared_data` | Both blocks on the same data | `QUBIT_BUSY` |
+| `shared_records` | Both blocks write the same records | `RECORD_NOT_READY` |
+| `decoder_capacity` | One decoder for two parallel blocks | `CAPACITY_NOT_ADMITTED` |
+| `hidden_decoder_gap` | One decoder for two staggered blocks | `CAPACITY_NOT_ADMITTED` |
+| `missing_decode` | The syndrome of `checkX` is never decoded | Validated; counted under `syndrome_never_decoded` |
+
+`controls/expected.json` holds the codes of the Python VM, which refuses all seven (`PENDING_SYNDROME` for
+`missing_decode`).
+
+## Decoder jobs of several rounds
+
+`bounded_decode.sysprog` is maintenance as the compiler emits it, with the parameter `rounds` (witness 5). A round takes
+7,700 ns and is not followed by its own decoder call. At 2 bits/us and a latency of 2,000 ns, one job can read four
+records, which are two rounds. Five rounds need three jobs, of 2, 2 and 1 rounds:
+
+| Listing | Decoder calls start at | Completion | Peak qubits |
+|---|---|---:|---:|
+| `bounded_decode.sysprog` | 38,500, 40,500, 42,500 ns | 44,500 ns | 5 |
+| `bounded_decode_scheduled.sysprog` | 15,400, 30,800, 38,500 ns | 40,500 ns | 5 |
+
+The first runs all jobs after the last round: 5·7,700 + 3·2,000 ns. The second is the output of the compiler's
+scheduler for five rounds. Both keep the written budget of 44,500 ns.
+
+[`DecodeBatching.lean`](../../QParamSpecSys/Machine/DecodeBatching.lean) proves the formulas for every number of rounds:
+each round and each record is in exactly one job (`unique_batch`, `unique_record_batch`), each job fits the bandwidth
+(`batch_fits`), no larger job would (`maximal`), and a job is refused when not even one round fits
+(`zero_capacity_refuses`).
+
+A `decode` written in the source is not split, because a decoder may need all its rounds together. If its input does
+not fit the decoder latency, the call gets an input interval of its own ([`SizedDecode`](../SizedDecode/README.md)).
+
+| Listing | Schedule | Completion | Peak qubits |
+|---|---|---:|---:|
+| `atomic_decode.sysprog` | Four measurements one after the other, then `decode rounds=2` of four bits | 6,000 ns | 4 |
+| `atomic_decode_scheduled.sysprog` | Two measurements at a time | 4,000 ns | 4 |
+
+The second time is the shortest possible: two bits/us allow two measurements of 1,000 ns at once, and the decoder needs
+all four records.
 
 ## Check this example
 
-No Lean module checks the files of this folder. From the repository root:
-
-```sh
-python3 -m unittest ftq_vm.test_idle_maintenance
-```
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
-
-<details>
-<summary>Earlier design notes and hand calculations</summary>
-
-These text programs maintain the two declared checks `+XXXX` and `+ZZZZ` of a
-`[[4,2,2]]` block. They test resource and protocol execution, not quantum-state
-correctness or a logical error-rate guarantee. No positive case contains `idle_extract`.
-
-Every check prepares a named ancilla, completes routing before its controlled gates,
-measures a fresh syndrome record, explicitly releases the ancilla, and decodes the
-record. `maintain` loops over `maintainRound`, which calls `checkX` and `checkZ`.
-All four gadgets have named resource specifications; every file has a machine and
-program specification with explicit units.
-
-## Hand calculations
-
-One X check takes `1000 + 100 + 1000 + 4*200 + 1000 + 2000 = 5900 ns`.
-One Z check takes `1000 + 1000 + 4*200 + 1000 + 2000 = 5800 ns`.
-The chosen schedule therefore takes `11700 ns` per decoded round. These are concrete
-schedule costs, not claims that every possible schedule needs this much time.
-
-| File | Rounds per block | Blocks | Peak physical qubits | Completion |
-|---|---:|---:|---:|---:|
-| `one_round.sysprog` | 1 | 1 | 5 | 11700 ns |
-| `three_rounds.sysprog` | 3 | 1 | 5 | 35100 ns |
-| `parallel_nested.sysprog` | 2 | 2 | 10 | 23400 ns |
-| `staggered_nested.sysprog` | 2 | 2 | 10 | 25400 ns |
-
-The staggered case starts its second call at 2000 ns. Four borrowed data qubits
-stay allocated per block. Only one private extraction ancilla is live per block
-at a time. Fresh virtual ancilla names across rounds do not accumulate live space.
-Borrowed data is charged once, including through all three call levels. The parallel
-case has fourteen call occurrences but still reserves only ten physical qubits.
-
-The machine provides 1000 ns ancilla preparation and routing, 100/200 ns physical
-gates, 1000 ns measurements, and 2000 ns decoding. A one-qubit preparation reserves
-`ceil(1000*1/1000) = 1 qubits/us`; a route covering the ancilla and four data qubits
-reserves `5 qubits/us`. Measurement traffic reserves `1 bits/us`; decoding one bit
-over 2000 ns also reserves `1 bits/us` under the conservative integer-rate model.
-Rates are summed on overlapping half-open intervals. Batch operands become ready
-at completion, not partway through their service interval.
-
-Each opaque maintenance call reserves one decoder for its entire declared span.
-The staggered case's actual decoder jobs do not overlap, but the calls' decoder
-reservations do overlap. The VM must
-therefore require two decoders. This is the intended cost of encapsulation.
-
-## Independent audit and invalid controls
-
 From the repository root:
 
-```text
-python3 -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog --json
-python3 -m unittest ftq_vm.test_idle_maintenance
+```sh
 dune runtest --root ftq_vm/ocaml
+(cd compiler && dune build @test/runtest-decode_batch @test/runtest-atomic_decode)
+lake build FormalRV.QParamSpecSys.Machine.DecodeBatching
 ```
 
-Seven controls remove decoding or release, start a controlled gate before routing
-completes, overlap calls sharing data or records, or reduce decoder capacity. The
-`hidden_decoder_gap` control fails only at whole-call reservation admission; its
-physical decoder peak alone would misleadingly appear sufficient.
+The cases are `idle_maintenance.cases`, `decode_batching.cases` (0 to 9 rounds, other decoder latencies, each capacity
+one too small) and `atomic_decode.cases` of `ftq_vm/ocaml/test/cases/`. The Python VM, a test oracle, has its own tests:
 
-Current R2 replaces the legacy count-only idle paths with addressed checks and
-explicit physical operations; see `../CompiledMaintenance/README.md`. Canonical
-admission still refuses executable count-only idle instructions. These finite
-examples do not establish a continuous-protection insertion policy, universal
-compiler quantum correctness, or complete DJ/Shor resource bounds.
+```sh
+python3 -m ftq_vm run-sysprog FormalRV/Examples/IdleMaintenance/parallel_nested.sysprog --json
+python3 -m unittest ftq_vm.test_idle_maintenance ftq_vm.test_decode_batching -v
+```
 
-## Compiler-emitted bounded decoder jobs (2026-09-11)
-
-`bounded_decode.sysprog` is actual `Rules2.maintain_block` output followed by the compiler's
-retirement pass, with symbolic round count and witness 5. It maintains the declared [[4,2,2]]
-code with +XXXX/+ZZZZ checks. Each round costs 7700 ns before decoding. At 2 bits/us and
-2000 ns decoder latency, one job can read four records, hence two complete rounds. The five
-rounds require batches [2,2,1], finishing at 44500 ns with five live physical qubits.
-
-`bounded_decode_scheduled.sysprog` is the compiler scheduler's output for a concrete five-round
-input. Decoder starts are 15400, 30800 and 38500 ns; completion is 40500 ns with the same
-five-qubit peak. Both files retain all ten measurements and ten explicit ancilla releases.
-The scheduled file's authored 44500 ns budget is satisfied by its stronger 40500 ns observation.
-40500 ns is a concrete upper bound; global schedule optimality is not asserted.
-
-[DecodeBatching.lean](../../QParamSpecSys/Machine/DecodeBatching.lean) proves symbolic batch/record uniqueness, bandwidth admission,
-maximal complete-round batch size, and refusal when one complete round cannot fit. Its
-subtraction-based formulas agree with the emitted natural arithmetic. The OCaml implementation
-also refuses integer overflow. Production contexts receive capacity from the mandatory machine
-declaration; all gadget compilation contexts receive it too.
-
-Reproduce the independent checks with `python3 -m unittest ftq_vm.test_decode_batching -v`.
-They cover zero through nine rounds, partial tails, reduced capacities, varied decoder latency,
-missing protocols, overlapping decoder jobs and actual optimized output. Sparse quantum replay
-preserves an encoded state entangled with a spectator and detects a missing check gate.
-
-The batching fix covers compiler-inserted maintenance. Explicit source `Decode` lowering is a
-separate path and is not automatically batched by this change. Fully symbolic scheduling,
-guarded resource admission and universal QEC/SSA compiler correctness remain open.
-
-## Atomic source decode and matching upper/lower bounds (2026-09-11)
-
-The separate explicit source decode now receives an atomic bandwidth check whenever its input
-size is statically known. A coupled decoder problem is preserved as one job; partitioning it
-requires an algorithm-specific equivalence contract. Oversized known bands are refused with
-the input size, bandwidth, latency and maximum allowed size. Symbolic bands retain the existing
-parametric syntax and require resource admission at their instantiation.
-
-`atomic_decode.sysprog` contains four measurement producers and actual lowering of
-`decode rounds=2 c[7,11)`, with a 6000 ns initial schedule. The compiler's optimized
-`atomic_decode_scheduled.sysprog` runs two measurements at a time and finishes in **4000 ns**.
-The full checkpoint passed 407 VM tests and the OCaml regression suite. These atomic rules do
-not assert equivalence between a coupled source decoder and independently decoded batches,
-noisy decoding correctness, or universal whole-compiler correctness.
-
-### Opaque alternatives with a shared service envelope (2026-09-11)
-
-The 4000 ns implementation keeps its opaque 6000 ns reservation.
-The VM separately wraps both real files as gadgets, verifies their full
-reservations, rejects reclaiming the fast implementation's unused tail without extra bandwidth,
-and rejects overlapping calls on the same data. All 410 VM tests pass.
-
-</details>
+[`CompiledMaintenance`](../CompiledMaintenance/README.md) shows maintenance that the compiler inserts into a program. No
+Lean module reads the listings of this folder.

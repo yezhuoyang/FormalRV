@@ -1,26 +1,43 @@
-# Source admission and staged lowering
+# SourcePasses/Current: the effects of a gadget
 
-[Examples guide](../../README.md) · [Compiler](../../../../compiler/README.md) · [VM and syscalls](../../../../ftq_vm/README.md)
+[Examples](../../README.md) · [Compiler](../../../../compiler/README.md)
 
-These fixtures preserve the loops and gadget calls in the real `LoopMerge` and
-`GadgetLoop` QPPM examples. The compiler checks source interfaces, normalizes
-binders, infers effects, then lowers the admitted source to QEC.
+Before the compiler lowers a `.qppm` program to `.qec`, it checks the declared names, renames loop variables that hide
+another name, and computes for each gadget whether it prepares magic states (`ports`) and whether it writes
+measurement results to `c[…]` (`c`) or `m[…]` (`m`). In [`GadgetLoop.qppm`](../../QParamPPM/GadgetLoop.qppm) the
+gadget `zzm` measures into `c[0]`:
 
-For example, a gadget that measures into `c[0]` has a classical-write effect;
-a gadget containing only `skip` does not. This distinction must follow the actual
-source being compiled, rather than a cached analysis of another program.
-[Effects.lean](Effects.lean) contains the exported effect tables. It contains data,
-not a proof that the OCaml analysis is correct. The earlier sibling `Audit.lean`
-is no longer present, so it supplies no current certificate.
-
-To regenerate into a review directory, run from `compiler/`:
-
-```powershell
-New-Item -ItemType Directory -Force _scratch/source-pass-review | Out-Null
-dune exec test/source_passes.exe -- --examples ../FormalRV/Examples _scratch/source-pass-review
+```
+gadget zzm(p, q):
+  measure Z q[p] Z q[q] -> c[0]
+  when c[0]:
+    frame X q[q]
 ```
 
-The executable also checks duplicate formals, reserved names, shadowed binders,
-and source-dependent effects. Direct QEC exports omit the CLI resource census.
-The neighboring [Before fixtures](../Before/README.md) preserve the original
-bug and must not be regenerated.
+so its entry in [`Effects.lean`](Effects.lean) is
+
+```lean
+[("zzm", { ports := false, c := true, m := false })]
+```
+
+`LoopMerge.qppm` has no gadget and an empty table. The file is data written by the compiler; no theorem uses it.
+
+## Check this example
+
+From the repository root:
+
+```sh
+(cd compiler && dune build @test/runtest-source_passes)
+lake build FormalRV.Examples.SourcePasses.Current.Effects
+```
+
+[`source_passes.ml`](../../../../compiler/test/source_passes.ml) requires that the compiler refuses duplicate and
+reserved parameter names, that it renames a loop variable `n` inside a program with a parameter `n`, and that the
+effects belong to the program at hand: `touch` with a measurement has `c = true`, `touch` with an empty body has not.
+
+To write the table and the `.qec` of both programs again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/source-passes
+(cd compiler && dune exec test/source_passes.exe -- --examples ../FormalRV/Examples _scratch/source-passes)
+```

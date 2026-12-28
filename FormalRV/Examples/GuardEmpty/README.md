@@ -1,63 +1,63 @@
-# Symbolic empty guard selectors
+# GuardEmpty: a guard on an empty range of records
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The predicate `(xor c[0,n)) AND c[1]` is false at `n=0`, because the parity of no record is 0. The compiler must keep
+that empty group in the predicate, and must not emit a transfer of zero records for it. It puts the transfer in a loop
+that runs zero times or once:
 
-The predicate `(xor c[0:n]) AND c[1]` is false at `n=0`. Omitting an empty transfer must preserve that empty predicate group.
+```
+@5000 ns  c[1] -> pauli_frame_update
+for 0 <= rv_guard_read_present < 1 - (1 - n) every 0 ns:
+  @5000 ns  c[1 - n:n - 1] -> pauli_frame_update
+when c[1 - n:n - 1], c[1]:
+  @6500 ns  c[2] -> decode_syndrome  rounds=1
+```
+
+Subtraction stops at 0, so the loop has no trip at `n=0` and one trip at `n>0`, and `c[1 - n:n - 1]` is the range from
+`c[0]` to `c[n-1]`.
+
+[`compiler/test/guard_empty_scope.ml`](../../../compiler/test/guard_empty_scope.ml) writes the listings, given an output
+folder. It lowers the guard `Guard [c[0,n), c[1,2)] (Decode c[2,3))` with the compiler and puts three measurements and a
+decoder call, written by hand, in front of it.
+
+| Listing | Selector read | Parameter |
+|---|---:|---|
+| `n.sysprog` | 1,500 ns | `n` |
+| `rv_guard_read_present.sysprog` | 500 ns | `rv_guard_read_present`, the name of the loop variable; the compiler renames its variable |
+
+`NAME_skipped.sysprog` and `NAME_taken.sysprog` are the two paths of the guard, written without it.
+
+## Resources
+
+The three measurements take 1,000 ns each and the first decoder 2,000 ns, so the selector reads start at 5,000 ns. A
+taken body adds a decoder call of 2,000 ns after the read. The three data qubits stay allocated: the peak is 3.
+
+| Parameter `n` | Bits read | 500 ns read | 1,500 ns read |
+|---:|---:|---:|---:|
+| 0 | 1 | 2 bits/us | 1 bit/us |
+| 1 | 2 | 4 bits/us | 2 bits/us |
+| 2 | 3 | 6 bits/us | 3 bits/us |
+
+| | 500 ns read | 1,500 ns read |
+|---|---:|---:|
+| Finish, body skipped | 5,500 ns | 6,500 ns |
+| Finish, body taken | 7,500 ns | 8,500 ns |
+
+At `n=2` the record `c[1]` is in both groups and is transferred twice. Each transfer is rounded up to whole bits/us on
+its own, so the 1,500 ns machine reserves 1 + 2 = 3 bits/us where the joint payload would need 2.
 
 ## Check this example
 
+```sh
+dune runtest --root ftq_vm/ocaml                            # from the repository root
+(cd compiler && dune build @test/runtest-guard_empty_scope)   # the lowering at n = 0, 1, 2, both paths
+```
+
+The cases of `ftq_vm/ocaml/test/cases/guard_empty_scope.cases` give the guarded listings the times 7,500 and 8,500 ns
+and the rates above at `n=0` and `n=1`, and refuse a machine one bit/us below them (`CAPACITY_NOT_ADMITTED`). At the
+stored witness `n=2` the resource VM refuses both guarded listings: the two groups of the `when` overlap in `c[1]`
+(`DUPLICATE_OPERAND`). It validates the four listings of the single paths. The compiler reads overlapping groups one by
+one, see [`GuardOverlap`](../GuardOverlap/README.md).
+
 No Lean module checks the files of this folder.
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
-
-<details>
-<summary>Earlier design notes and hand calculations</summary>
-
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
-
-`compiler/test/guard_empty_scope.ml` exports the actual R2 lowering of the QEC helper
-`Guard [c[0,n), c[1,2)] (Decode c[2,3))`.
-The three measurements and initial decoder are a manually built
-system prefix, so these fixtures are helper-lowering checks, not whole-QEC compiler certificates.
-
-The original predicate is `(xor c[0..n)) AND c[1]`. At n=0 its first group is empty and
-false. Removing that group would change the program. The compiler instead omits its
-read syscall using a fresh zero-or-one loop, while retaining both predicate groups.
-The fixed group and each present symbolic group transfer in the same selector interval.
-The old implementation emitted a reached empty band at n=0, which the VM rejects.
-
-| Machine / n=2 | Selector time | Skipped time | Taken time | Peak qubits | Selector bandwidth |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `rv_guard_read_present` | 500 ns | 5500 ns | 7500 ns | 3 | 6 bits/us |
-| `n` | 1500 ns | 6500 ns | 8500 ns | 3 | 3 bits/us |
-
-Each machine measures three data qubits in 1000 ns each, then decodes the first two
-records in 2000 ns. Selector reads begin at 5000 ns. A taken body adds another 2000-ns
-decoder. Data qubits remain allocated throughout; the reads allocate no qubits.
-The skipped body still pays for selector latency and traffic. At n=2, c[1] is read in
-both groups: three record occurrences transfer, not two unique records.
-
-The current machine model reserves integer bits/us per service. Thus splitting transfers
-uses `ceil(1000/latency) + ceil(n*1000/latency)` rather than rounding their combined
-payload once. The 1500-ns machine conservatively reserves 3 bits/us instead of 2.
-This quantization is explicit; these examples do not claim globally optimal scheduling.
-
-The independent VM tests n=0,1,2 on both machines, all eight physical measurement outcomes,
-fresh-name capture, the old empty read, missing decoder/transfer, early body starts,
-changed latency, and bandwidth just below the required capacity. The guard-dependency
-audit accepts read-only service sequences through loops, compares record multiplicities,
-and checks body start times against every selected service's completion.
-
-This work does not prove every OCaml lowering branch or universal SSA preservation.
-The subsequent `GuardOverlap` examples address static overlapping groups and unknown bases:
-the compiler splits transfers unless their record ranges are provably disjoint.
-
-Validation: the full isolated OCaml regression suite and all 494 VM tests pass. The final additional completion-order
-mutation also passes the focused four-test VM run.
-
-</details>

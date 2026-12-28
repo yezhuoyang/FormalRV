@@ -1,67 +1,30 @@
-# Concurrent gadget lifetime proofs
+# LifetimeInterleaving: two calls at the same time
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+Two gadgets that are checked separately run at the same time on different qubits. Their peaks add. In
+`private_staggered.sysprog` the second call starts while the first still holds its two ancillas:
 
-These hand-calculated examples combine two separately checked gadget lifetime runs. The new
-`LifetimeInterleaving.run_weave` theorem derives a canonical global run for any chronological
-interleaving that preserves each component's instruction order and has disjoint full footprints.
-No global lifetime run or VM result is a premise of that theorem.
-
-| Example | Local peaks | Global peak | Last primitive (ns) | Source horizon (ns) |
-|---|---|---:|---:|---:|
-| private_parallel | 2 + 2 | 4 | 1100 | 1100 |
-| private_staggered | 2 + 2 | 4 | 1600 | 1600 |
-| factory_parallel | 3 + 3 | 6 | 6000 | 6000 |
-| factory_private | 3 + 2 | 5 | 6000 | 6000 |
-| borrowed_parallel | 1 + 1 | 2 | 600 | 1500 |
-
-The private and factory calls explicitly release their allocations, including factory workspace.
-The borrowed example starts from data qubits in a different order from the component partition:
-the composition theorem preserves complete leases up to permutation, not an arbitrary ordering
-of the allocation list.
-
-No Lean module checks the files of this folder.
-
-## A discovered admission gap
-
-Primitive admission alone allowed two pulse calls on the same borrowed data qubit at 0 and
-500 ns: the gates last 100 ns, while each encapsulated call lasts 1000 ns. The Python VM
-rejected this (`CALL_OWNERSHIP`).
-The resource VM validates it and counts nothing for it in `protocol_findings`: it holds a
-borrowed input per piece, from first to last use, and for call storage its semantics are the
-rule of record (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
-
-`SourceOwnership` now retains source call boundaries and checks complete quantum footprints
-before primitive materialization. Both resource proof commands require a `source_ownership`
-certificate. The same invalid text now fails at this prerequisite. Calls also exclude outside
-primitive instructions during their spans. Nested calls are checked within the parent's scope;
-loop trips are all retained with their actual argument bindings and offsets. A release ordered
-before a call at its starting timestamp is allowed; a release inside that call is not.
-
-Mutations of the real source
-files are cases of `ftq_vm/ocaml/test/cases/lifetime_interleaving.cases`: the Python VM refuses
-the shared-borrow, nested, loop and outside-use mutations (`CALL_OWNERSHIP`) and the resource VM
-validates those four; the resource VM refuses the capacity, alias and budget controls
-(`CAPACITY_NOT_ADMITTED`, `DOUBLE_ALLOCATION`, `PROGRAM_BUDGET`).
-
-Run from the repository root:
-
-```sh
-dune runtest --root ftq_vm/ocaml
+```
+gadget preparePair[data: 0, ancilla: 2, c: 0, syndrome: 0](base) spans 1100 ns:
+  @0 ns  request_ancilla  count=2  ancilla[base:base + 1]
+  @1000 ns  H  ancilla[base]
+  @1100 ns  release_ancilla  count=2  ancilla[base:base + 1]
+program[data: 0, ancilla: 4, c: 0, syndrome: 0]:
+  @0 ns  call preparePair(0)
+  @500 ns  call preparePair(2)
 ```
 
-The source checker deliberately refuses
-runtime guards. Symbolic scheduling, positive idle-maintenance admission, and universal quantum
-compiler correctness remain separate unfinished obligations. Declared spans and resource upper
-budgets are not schedule-independent runtime lower bounds.
+| Listing | Calls | Peaks | Program peak | Last operation ends | Program ends |
+|---|---|---|---:|---:|---:|
+| `private_parallel` | Two `preparePair`, both at 0 ns | 2 + 2 | 4 | 1,100 ns | 1,100 ns |
+| `private_staggered` | The same, 500 ns apart | 2 + 2 | 4 | 1,600 ns | 1,600 ns |
+| `factory_parallel` | Two magic states, each with two qubits of workspace | 3 + 3 | 6 | 6,000 ns | 6,000 ns |
+| `factory_private` | One magic state and one `preparePair` | 3 + 2 | 5 | 6,000 ns | 6,000 ns |
+| `borrowed_parallel` | Two gates of 100 ns in calls of 1,000 ns, 500 ns apart | 1 + 1 | 2 | 600 ns | 1,500 ns |
 
-The analogous service-capacity gap is now also closed at the command boundary:
-`source_services` checks complete authored reservations for all nested calls and loop trips.
-For example, two disjoint calls whose 100 ns gates do not overlap still require two gate slots
-when their 1000 ns call spans overlap. This restriction follows the encapsulation contract.
+Services add in the same way, for the whole span of a call: `borrowed_parallel` needs two gate slots, although
+its two gates never overlap.
 
 ## Check this example
 
@@ -69,7 +32,31 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+lake build FormalRV.QParamSpecSys.Execution.LifetimeInterleaving
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The resource VM validates the five listings with these peaks and ends. The changed listings are in
+`ftq_vm/ocaml/test/cases/lifetime_interleaving.cases`; three of them start from
+[`GadgetServices`](../GadgetServices/).
+
+| Change | Resource VM |
+|---|---|
+| A machine with one qubit less than the two peaks, or with one factory for two magic states | `CAPACITY_NOT_ADMITTED` |
+| Both calls on the same private ancillas | `DOUBLE_ALLOCATION` |
+| A program budget equal to one of the two peaks | `PROGRAM_BUDGET` |
+| Two overlapping calls on one borrowed data qubit, whose gates do not overlap; also in a nested call or a loop | Validated |
+| A gate of the caller on a data qubit that a running call borrows and does not use at that moment | Validated |
+
+## Whole calls or single operations
+
+The last two rows depend on what a call holds. The resource VM holds a borrowed qubit from its first to its last
+use in the call. The Python VM holds it for the whole span and refuses these listings (`CALL_OWNERSHIP`, one of
+the rules listed in
+[`VM_RULES_PYTHON_ONLY_2026-10-11.md`](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md)). So do the
+Lean commands `sys_certify_resources` and `sys_certify_scheduled_resources`: they ask for the whole-span
+condition of [`SourceOwnership.lean`](../../QParamSpecSys/SourceChecks/SourceOwnership.lean).
+
+The general statement for two calls is the theorem `run_weave` of
+[`LifetimeInterleaving.lean`](../../QParamSpecSys/Execution/LifetimeInterleaving.lean). If two operation lists
+are accepted alone and use disjoint qubits, every merge of them in time order is accepted, and its peak is at
+most the sum of the two peaks. No Lean module reads the five listings.

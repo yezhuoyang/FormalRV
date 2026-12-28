@@ -1,55 +1,60 @@
-# Source operand families
+# OperandFamilies: every operand names a declared block family
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A `.qec` program names its encoded blocks by family, here `LogicData`:
 
-This regression fixes a reproduced R2 miscompilation: the QEC statement
-`frame Z[LogicDat[0][0]]`, with only `LogicData` declared, used to emit
-`pauli_frame_update Z data[0:4]`. The target alone was resource-feasible. The old
-source family checker visited call arguments but skipped statement operands, and
-the lowering dispatch treated every non-`LogicalAncilla` name as data.
+```
+program[LogicData: 1, c: 0, ancilla: 0] (FiveQubit[1] LogicData):
+  frame Z[LogicData[0][0]]
+```
 
-[qec_operand_families.ml](../../../compiler/lib/qec_admission/qec_operand_families.ml) now runs at the original QEC AST boundary,
-before lowering. It checks factors in frames, conditional frames, both conditional
-merge alternatives, merges, merge batches, extraction parents, split yields,
-logical measurements and rotations. It visits unused gadgets, guards and zero-trip
-loops without expanding calls. A 100,000-statement regression checks traversal scale.
+A listing has only the registers `data` and `ancilla`; the family names are gone. If the source said `LogicDat`
+and the compiler took it for data, the listing would look correct and no later check could find the mistake. The
+compiler therefore checks the names before the lowering
+([`qec_operand_families.ml`](../../../compiler/lib/qec_admission/qec_operand_families.ml)) and refuses with
+`unknown operand family`.
 
-Each unit has one data-register role and one encoded-ancilla role. One explicitly
-declared data-family name replaces the inherited name; multiple declarations are
-refused because the current system ABI has no distinct placement for them. With no
-data-family formal, a gadget inherits the program's data name. Legacy root AST
-headers with no family formal retain the canonical `LogicData` default.
-`LogicalAncilla` remains a distinct register role; its actual availability still
-requires the allocation/lifetime proof. Family code types and call boundaries are
-checked separately by the existing family admission rule.
+- A program has one data family and the family `LogicalAncilla`. Without a declaration the data family is
+  `LogicData`.
+- A gadget without a declaration uses the data family of the program.
+- Two data families in one program are refused, because they would share the one register `data`.
+- The check covers every operand: frames, merges and both arms of a conditional merge, extraction, split,
+  logical measurements, rotations and surgery. It includes gadgets that are never called, guards, and loops with
+  no trip.
 
-Each program uses five physical
-qubits; execution times are 70 ns and 190 ns, set by the respective frame latency.
-No gadget is declared in these two leaf programs, so there is no gadget contract to add.
+It does not check the code type of a family, the addresses, or the lifetime of an encoded ancilla; other checks
+do.
 
-The resource VM validates both programs (70 ns and 190 ns, 5 qubits) and refuses insufficient
-qubit capacity (`QUBIT_CAPACITY`) and an increased frame latency (`PROGRAM_BUDGET`); these are
-cases of `ftq_vm/ocaml/test/cases/operand_families.cases`. It cannot reconstruct an erased QEC family typo.
+## The two programs
 
-Reproduce the fixtures with the `qec_operand_families` OCaml test executable, passing
-this directory as its output argument. Run `dune runtest --root ftq_vm/ocaml` for
-the VM cases. The complete OCaml suite and 268 VM tests pass at this checkpoint.
+`frame70` and `frame190` are the program above on a `[[5,1,3]]` block, with a `.qec`, a `.machine` and a
+`.sysspec` file each. The machines differ in the duration of a frame update.
 
-This is not universal QEC-to-SysProg quantum
-refinement. Extraction-address/seam bindings, numerical address bounds, arbitrary
-family relocation, every SSA allocator template and whole-program quantum composition
-remain separate obligations.
+| Listing | Statement | Qubits | Time |
+|---|---|---:|---:|
+| `frame70.sysprog` | `@0 ns  pauli_frame_update  Z data[0:4]` | 5 | 70 ns |
+| `frame190.sysprog` | The same | 5 | 190 ns |
 
 ## Check this example
 
 From the repository root:
 
 ```sh
+(cd compiler && dune build @test/runtest-qec_operand_families)
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The compiler test refuses a wrong name in each kind of statement, in a loop, in a guard and in an unused gadget,
+and runs the check on 100,000 statements. The cases of `ftq_vm/ocaml/test/cases/operand_families.cases` validate
+both listings and refuse `frame70` on a machine with 4 qubits (`QUBIT_CAPACITY`) and with a longer frame update
+(`PROGRAM_BUDGET`).
+
+To write the files again, give the test program a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/operand-families
+(cd compiler && dune exec test/qec_operand_families.exe -- _scratch/operand-families)
+```
+
+No Lean module checks the files of this folder.

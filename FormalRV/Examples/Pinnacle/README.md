@@ -1,24 +1,61 @@
-# Pinnacle accumulator reduction regression
+# Pinnacle: adding four partial sums and cleaning up
 
-This example isolates the four-lane accumulator-combination obligation in Pinnacle v2, Section VI.2.1 ([arXiv:2602.11457v2](https://arxiv.org/html/2602.11457v2)). The paper combines partial accumulator values in a binary tree, then uncomputes the other working registers. The example implements the reversible addition tree and restores its modified intermediate accumulator. It leaves each original non-root accumulator available for the paper's subsequent per-prime uncomputation.
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Audit of the
+paper](../../Audit/Pinnacle/README.md)
 
-The parameterized [source stage](AccumulatorReduction.prog) uses the existing `.prog` language and the shared [modular arithmetic library](../../Arithmetic/ModularAdder/README.md). There is no new syntax. Its four inputs are residues `a,b,c,d < N`; its output is `((a+b+c+d) mod N,b,c,d)`. The first layer adds lane 1 into lane 0 and lane 3 into lane 2; the second adds lane 2 into lane 0; the inverse of the lane-3-to-lane-2 addition restores lane 2. Every workspace bit starts and ends at zero.
+Pinnacle v2, Section VI.2.1 ([arXiv:2602.11457v2](https://arxiv.org/html/2602.11457v2)), adds partial accumulator values
+in a binary tree and then uncomputes the other registers. This example is that step for four lanes.
 
-This is a component regression, not a reconstructed Pinnacle factoring program or resource result. The shared unitary modular adder is used to test the combination and cleanup obligation; it is not Pinnacle's optimized measured adder, approximate residue representation, or compact working-register layout. The example does not implement residue generation, prime assignment, input streaming, Clifford-frame cleanup, final per-prime uncomputation or sampling. Its source order does not certify physical parallelism. It makes no claim about the paper's `kappa`, `Lambda`, qubit totals, runtime or error probability. No QEC or System stage is provided.
+[`AccumulatorReduction.prog`](AccumulatorReduction.prog) maps four residues `a, b, c, d < N` to
+`((a+b+c+d) mod N, b, c, d)`:
 
-Each lane uses `4*bits+6` wires: its residue occupies positions `1+3*k`; the rest hold modular-adder workspace and a temporary coherent copy of the source residue. The imported addition requires `1 <= bits`, `1 < N <= 2^bits` and `2^k mod N > 0` for `0 <= k < bits`. These are explicit source preconditions; odd moduli greater than one satisfy the last condition.
-
-The [OCaml regression](../../../compiler/analysis/system_sensitivity/pinnacle_reduction_cases.ml) reads and checks the actual source through the shared compiler, lowers it to QPPM, expands its gates with the existing `Source_events` extractor and executes only exact X, CX and CCX basis-state rules. It compares every wire, including all workspace, on the 3,107 valid input tuples for `(bits,N)=(2,3),(3,5),(3,7)`. A negative control replaces the final inverse addition with a forward addition: its root sum is still correct, but the sibling accumulator is corrupted, so full-register comparison must reject it. These finite regressions are not a parameterized Lean proof.
-
-From the repository root, with the OCaml toolchain available:
-
-```powershell
-Set-Location compiler
-dune exec --build-dir _build_pinnacle_20261017 analysis/system_sensitivity/pinnacle_reduction_cases.bc -- ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog
-New-Item -ItemType Directory -Force _scratch/pinnacle-20261017 | Out-Null
-dune exec --build-dir _build_pinnacle_20261017 bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog -o _scratch/pinnacle-20261017/AccumulatorReduction.qppm
-Set-Location ..
-python3 scripts/program_sources.py check FormalRV/Examples/Pinnacle/AccumulatorReduction.qppm compiler/_scratch/pinnacle-20261017/AccumulatorReduction.qppm
+```
+gadget pnFourAccumulatorReduce[q: 4*(4*bits+6)](bits, N):
+  pnAccumulatorAdd(bits, N, 0, 1) @ id()
+  pnAccumulatorAdd(bits, N, 2, 3) @ id()
+  pnAccumulatorAdd(bits, N, 0, 2) @ id()
+  uncompute pnAccumulatorAdd(bits, N, 2, 3) @ id()
 ```
 
-The [QPPM stage](AccumulatorReduction.qppm) is compiler output. Compilation is a successful generation and parse milestone, not semantic or resource certification. The active paper audit's status and remaining gaps are recorded in its [Semantic guide](../../Audit/Pinnacle/Semantic/README.md) and [Resource guide](../../Audit/Pinnacle/Resource/README.md).
+`pnAccumulatorAdd(bits, N, dst, src)` adds lane `src` into lane `dst` modulo `N`. The first two lines compute `a+b` in
+lane 0 and `c+d` in lane 2, the third the full sum in lane 0, and the last restores `c` in lane 2. All workspace starts
+and ends at zero.
+
+A lane has `4*bits+6` wires. Bit `k` of its residue is on wire `1+3*k`; the other wires are workspace of the adder and a
+temporary copy of the added residue. The adder is `maModMultConst` of the shared
+[modular arithmetic library](../../Arithmetic/ModularAdder/README.md). The specification requires `1 <= bits`,
+`1 < N <= 2^bits`, and `2^k mod N > 0` for all `k < bits`; the last holds for every odd `N > 1`.
+
+[`AccumulatorReduction.qppm`](AccumulatorReduction.qppm) is the compiled stage.
+
+## Check this example
+
+[`pinnacle_reduction_cases.ml`](../../../compiler/analysis/system_sensitivity/pinnacle_reduction_cases.ml) reads the
+source, compiles it, expands its gates and runs the `X`, `CX` and `CCX` gates on basis states. It compares every wire,
+workspace included, for all valid inputs with `(bits, N)` = (2, 3), (3, 5) and (3, 7): 3⁴ + 5⁴ + 7⁴ = 3,107 cases. It
+also counts the Toffoli gates, `4*bits*(10*(bits+1)+2)` by the `resource` line. With a forward addition in place of the
+last line the sum is still right but lane 2 is not, and the comparison must fail.
+
+```sh
+cd compiler
+dune exec analysis/system_sensitivity/pinnacle_reduction_cases.bc -- ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog
+```
+
+To compile the stage again and compare it with the stored one:
+
+```sh
+mkdir -p _scratch/pinnacle
+dune exec bin/prepare_qppm.exe -- --source ../FormalRV/Examples/Pinnacle/AccumulatorReduction.prog -o _scratch/pinnacle/AccumulatorReduction.qppm
+cd ..
+python3 scripts/program_sources.py check FormalRV/Examples/Pinnacle/AccumulatorReduction.qppm compiler/_scratch/pinnacle/AccumulatorReduction.qppm
+```
+
+## Limits
+
+- The specification is tested on these sizes; there is no Lean proof of it.
+- The adder is a unitary one. The paper uses a measured adder, approximate residues and a more compact register layout.
+- Residue generation, input streaming, the final uncomputation per prime and sampling are not part of the example. There
+  is no `.qec` or `.sysprog` stage, so it says nothing about the qubits, runtime or error probability of the paper.
+
+The state of the full audit is in its [semantic guide](../../Audit/Pinnacle/Semantic/README.md) and
+[resource guide](../../Audit/Pinnacle/Resource/README.md).

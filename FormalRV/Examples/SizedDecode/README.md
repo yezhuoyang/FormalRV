@@ -1,78 +1,66 @@
-# Atomic decoder input service
+# SizedDecode: a decoder call that takes time to receive its input
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+`decode_syndrome` normally takes the decoder latency of the machine. With `input_ns` the call has two phases: it first
+receives its records, then computes. From `fast_scheduled.sysprog`:
 
-These examples use the existing decoder syscall with an explicit input phase:
-
-```text
-@2000 ns c[7:9] -> decode_syndrome rounds=27 input_ns=1500 ns
+```
+  @0 ns  measure  basis=Z  data[0]  -> c[7]
+  @0 ns  measure  basis=Z  data[1]  -> c[8]
+  @1000 ns  measure  basis=Z  data[2]  -> c[9]
+  @2000 ns  c[7:9] -> decode_syndrome  rounds=27  input_ns=1500 ns
 ```
 
-The job transfers the complete named input for 1,500 ns, then computes for the machine's
-700-ns decoder latency. It uses one decoder slot until 4,200 ns. Its input rate is
-`ceil(3 * 1000 / 1500) = 2 bits/us`. Compute time is not included in the denominator.
-The current conservative model reserves that rate for the entire job, including compute.
-The result becomes decoded only at the end. No input is split into independent decode jobs.
+The call receives 3 bits in 1,500 ns, which is `ceil(3 × 1000 / 1500)` = 2 bits/us, computes for 700 ns and ends at
+4,200 ns. It holds one decoder and reserves the 2 bits/us until it ends. Its records count as decoded only then.
 
-The old syntax without `input_ns` keeps its previous fixed-duration meaning. R2 uses that form
-for literal inputs that fit; oversized or symbolic authored inputs get the explicit phase.
-Compiler-owned complete-round maintenance batching is unchanged. No machine fields were added.
+The compiler writes `input_ns` when the input does not fit into the decoder latency at the machine's bandwidth, or when
+its size is symbolic. It never splits an input into several calls.
 
-| Example | Classical capacity | Decoder latency | Declared runtime lower | Admitted upper |
-| --- | ---: | ---: | ---: | ---: |
-| `fast_scheduled` | 2 bits/us | 700 ns | 3,700 ns | 4,200 ns |
-| `slow_scheduled` | 1 bit/us | 1,300 ns | 7,300 ns | 7,300 ns |
-| `parallel` | 2 bits/us | 700 ns | 6,700 ns | 6,700 ns |
+| Listing | Classical bandwidth | Decoder latency | Completion | `runtime_min` | Peak qubits |
+|---|---:|---:|---:|---:|---:|
+| `fast` | 2 bits/us | 700 ns | 5,200 ns | 3,700 ns | 3 |
+| `fast_scheduled` | 2 bits/us | 700 ns | 4,200 ns | 3,700 ns | 3 |
+| `slow`, `slow_scheduled` | 1 bit/us | 1,300 ns | 7,300 ns | 7,300 ns | 3 |
+| `parallel` | 2 bits/us | 700 ns | 6,700 ns | 6,700 ns | 6 |
 
-The first two programs use three physical data qubits. The parallel program uses six and
-runs two disjoint-input decoder jobs together, each with a 3,000-ns input interval and a
-1-bit/us reservation. Both decoder slots and both bits/us are needed. All files contain the
-complete machine and program specifications with explicit units.
+The `_scheduled` listings come out of the compiler's scheduler. On the fast machine it runs two measurements together;
+on the slow one there is bandwidth for only one. `parallel` runs two calls together, each with 3 bits in 3,000 ns, and
+needs both decoders and both bits/us.
 
-`compiler/test/sized_decode.ml` lowers actual QEC decode nodes, preserves symbolic payload
-size, source round count and record identities, and invokes the resource scheduler. Parallel
-measurements improve the fast case from 5,200 to 4,200 ns. The lower bound comes
-from total reserved classical work, in `(bits/us) * ns`, divided by capacity in `bits/us`:
-7,400/2, 7,300/1 and 13,400/2 ns.
-The slow and parallel schedules attain this bound for their fixed instruction reservations;
-the fast case retains a 500-ns gap. The parallel file has authored per-job bandwidth reservations
-rather than a claim that the compiler searches all possible bandwidth allocations.
-
-`QParamSpecSys/SizedDecode.every_duration_lower` proves the stronger local size/latency bound
-even when the positive input interval varies. Its `certificate_lower` theorem extracts the
-bandwidth premise from the full machine certificate. The existing global bandwidth-volume
-theorems continue to hold. Parameter substitution, record readiness, record-identity preservation
-and decoder-response links include the new form.
-
-`ftq_vm/test_sized_decode.py` independently checks hand calculations, overlapping service
-reservations, parameter scope, explicit units, zero input time, early use of decoded results,
-and a one-nanosecond transfer shortfall that would be hidden by averaging over compute time.
-Its enormous symbolic input check parses the source without expanding the payload.
-
-Run `dune runtest --root ftq_vm/ocaml` from the repository root.
-The resource VM validates `fast`, `slow`, `fast_scheduled` and `parallel` at their
-hand-calculated times and refuses their invalid variants; these are cases of
-[`sized_decode.cases`](../../../ftq_vm/ocaml/test/cases/sized_decode.cases). It also validates
-`slow_scheduled` at 7,300 ns and 3 qubits.
-Compiler output alone is never counted as proof of admission.
-
-The real GE2021 `readout.sysprog` now compiles with a 102,375-ns transfer and 12,000-ns compute
-phase for its atomic 19,656-bit input. Its machine remains fixed. With bounded routing and
-shared maintenance the resource VM validates the full readout of `../GE2021Readout` at 2,871
-qubits; its run-time bound is the 116,787,945 ns of the call reservations, above the
-107,127,345-ns physical completion proved there. The full
-readout Lean certificate remains open, as do all three complete paper resource certificates.
+`runtime_min` is the classical work divided by the bandwidth. In `fast` three measurements of 1,000 ns take 1 bit/us
+each and the decoder call 2 bits/us for 2,200 ns: (3,000 + 4,400) / 2 = 3,700 ns. In `slow` the sum is 3,000 + 4,300 and
+in `parallel` 6,000 + 7,400. The slow and the parallel schedules reach the bound.
 
 ## Check this example
 
 From the repository root:
 
 ```sh
+(cd compiler && dune build @test/runtest-sized_decode)
+dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_sized_decode
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+`ftq_vm/ocaml/test/cases/sized_decode.cases` runs all listings but `slow_scheduled`, and changed copies:
+
+| Change | Refusal |
+|---|---|
+| `fast` with an input time of 1,499 ns | `CAPACITY_NOT_ADMITTED`: 3 bits/us, although 3 bits in 2,199 ns would be 2 |
+| `fast` without a decoder, `parallel` with one | `CAPACITY_NOT_ADMITTED` |
+| `parallel` with an input time of 1,500 ns in one call | `CAPACITY_NOT_ADMITTED` |
+| A frame update that reads `c[7]` at 4,500 ns, after the input but before the end | `RECORD_UNDECODED` |
+| An input time of 0 ns | `DURATION` |
+| An input time without a unit | `UNIT` |
+
+[`SizedDecode.lean`](../../QParamSpecSys/Decode/SizedDecode.lean) proves for every program that a call cannot end before
+its input has arrived at the full bandwidth and the decoder latency has passed (`every_duration_lower`,
+`certificate_lower`). No Lean module checks the files of this folder.
+
+To write the listings again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/sized-decode
+(cd compiler && dune exec test/sized_decode.exe -- _scratch/sized-decode)
+```

@@ -1,92 +1,82 @@
-# Public gadget resource interfaces
+# PublicGadgetInterface: what a gadget borrows, keeps and returns
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A gadget's `spec` can name the qubits and records that cross the call boundary, in a `resource_interface` clause after
+`resource`. In [`parallel_returns.sysprog`](parallel_returns.sysprog) two calls prepare one ancilla each and hand it to
+the caller:
 
-`parallel_returns.sysprog` is an executable example. Two `prepareReturn` calls run concurrently
-from 0 to 1000 ns, each returning one explicitly named ancilla. Two one-qubit gates then run
-from 1000 to 1100 ns; explicit releases finish the program. Peak memory is 2 qubits.
-
-The interface is part of the authored gadget specification, immediately after `resource`:
-
-```text
+```
 spec prepareReturn:
-  resource { qubits: 1 total, runtime: 1000 ns, gates: 0 total, factories: 0 total, decoders: 0 total, classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 1 total }
+  resource { qubits: 1 total, runtime: 1000 ns, …, ancilla_bandwidth: 1 qubits/us, returned_ancilla_qubits: 1 total }
   resource_interface { borrows: none; private: ancilla[base]; returns: ancilla[base]; private_qubits: 1 total; reads: none; controls: none; writes: none; pending: none; decodes: none; routing: local }
+
+gadget prepareReturn[data: 0, ancilla: 1, c: 0, syndrome: 0](base) spans 1000 ns:
+  @0 ns  request_ancilla  count=1  ancilla[base]
+
+program[data: 0, ancilla: 2, c: 0, syndrome: 0]:
+  @0 ns  call prepareReturn(0)
+  @0 ns  call prepareReturn(1)
+  @1000 ns  H  ancilla[0]
+  @1000 ns  H  ancilla[1]
+  @1100 ns  release_ancilla  count=1  ancilla[0]
+  @1100 ns  release_ancilla  count=1  ancilla[1]
 ```
 
-All ten interface fields are required when a clause is present. `none` means the empty set.
-The current parser requires the complete `resource_interface` clause on one line.
-Ranges use the existing **inclusive** SysProg endpoints. Scalar expressions use the gadget's
-formals and program parameters, with the existing natural-number arithmetic.
+The calls run from 0 to 1,000 ns, the gates to 1,100 ns, and the program releases what it received: 2 qubits, 1,100 ns.
 
-| Field | Meaning | Unit |
-| --- | --- | --- |
-| `borrows` | Caller-owned qubits needed at entry, exclusively protected for the full call; never released by the gadget | Named qubit identities |
-| `private` | Complete private identity footprint, including temporary ancillas, magic outputs, factory workspace, and nested child allocations | Named qubit identities |
-| `returns` | Exactly the private allocations transferred to the caller at return; all other private allocations must have been explicitly released | Named qubit identities |
-| `private_qubits` | Maximum private qubits reserved throughout the whole call, **in addition to** borrowed qubits | `total` |
-| `reads` | Records consumed before any local production of those records | Named classical/syndrome identities |
-| `controls` | Subset of `reads` requiring completed decoding: frame-update inputs and syndrome inputs of non-decoder instructions | Named classical/syndrome identities |
-| `writes` | Exact set of records produced by the gadget, including nested calls | Named classical/syndrome identities |
-| `pending` | Exactly the produced syndrome records still requiring decoding when the gadget returns | Named syndrome identities |
-| `decodes` | Exact set of records decoded by the gadget; may include imported caller records | Named classical/syndrome identities |
-| `routing` | Must be `local`: no incoming route is assumed, and no hidden child route is exported | Policy, no physical unit |
+## The clause
 
-`private` is an address footprint, **not** the simultaneous allocation count. A gadget may use
-728 distinct private identities over its implementation while needing only 629 simultaneous
-private qubits. These must not be conflated. A caller must still retain its own other allocations.
+It stands on one line and has all ten fields; `none` is the empty set. Ranges are inclusive, as everywhere in a listing.
+Expressions may use the gadget's parameters and the program's parameters.
 
-The existing `resource` clause supplies time/qubit bounds and the six service reservations:
-gates, factories, decoders, classical bandwidth, routing bandwidth and ancilla bandwidth.
-Service reservations last for the full declared gadget span. Two disjoint gadgets may overlap
-only when their summed reservations fit the machine on every axis. Borrowed memory is counted
-once, and private reservations are added to resident caller memory. Returned allocations are
-unavailable before the call finishes. Source span must fit the runtime upper bound; the upper
-bound is not an assertion of an optimal schedule. Scheduling-independent lower bounds retain
-their separate proof obligations.
+| Field | Meaning |
+|---|---|
+| `borrows` | Qubits of the caller that the gadget uses; reserved for the whole call, never released by the gadget |
+| `private` | All other qubit names it uses: ancillas, magic states, factory workspace, those of nested calls |
+| `returns` | The private qubits handed to the caller at the end; the gadget releases all others itself |
+| `private_qubits` | The most private qubits held at once, in addition to the borrowed ones, with the unit `total` |
+| `reads` | Records read before the gadget writes them |
+| `controls` | The part of `reads` that must already be decoded, such as the input of a frame update |
+| `writes` | All records the gadget writes, nested calls included |
+| `pending` | Written syndrome records that are not yet decoded at the end |
+| `decodes` | All records the gadget decodes, its own or those of the caller |
+| `routing` | Always `local`: the gadget relies on no route made by the caller, and the caller on none made inside |
 
-## Implemented checks and trust boundary
+`private` counts names and `private_qubits` counts qubits: a gadget that releases an ancilla and allocates another uses
+two names and one qubit.
 
-* OCaml accepts, scope-checks and preserves the clause in explicit system contract inputs;
-  conflicting carried interfaces are rejected. It does not claim to prove the declaration.
-* The independent VM checks the footprint, returned identities, record interface, nested
-  private reservation and all existing machine constraints against actual execution. Its
-  call report includes the resolved authored interface. This audit still expands execution.
-  `--require-public-interfaces` refuses every gadget lacking a declaration, including unused
-  gadgets. JSON output always lists missing public interfaces so coverage is reviewable.
+The `resource` clause gives the qubits, the runtime and the six services: gates, factories, decoders, classical, routing
+and ancilla bandwidth. A call reserves them for its whole span. Two calls overlap only if the machine has room for the
+sum. Returned qubits are available when the call ends.
 
-No Lean module checks the files of this folder.
+## Who checks the clause
 
-## Work still required
+| Tool | Check |
+|---|---|
+| Compiler | Accepts the clause in a system contract, checks its form, copies it to the listing |
+| Resource VM | Checks the resources of the program, not the clause; with `--require-specs`, only the field names |
+| Python VM | Compares every field with the execution; refusal `GADGET_INTERFACE` or `GADGET_ROUTE_REQUIRED` |
 
-Full whole-program instances and paper contracts remain
-to be constructed. Existing files without the clause retain their prior admission path; they have
-not been automatically migrated or newly certified. The VM still expands executions, and the
-canonical whole-program physical certificate is still required; this extension alone does not
-eliminate large-trace work in existing paper proofs.
+The clause describes resources. It says nothing about the quantum state of a returned qubit, for example whether it is a
+good magic state.
 
-These are **resource** contracts. They account for factory slots, physical workspace, latency,
-outputs, and explicit allocation release through existing resource checks. They do not establish
-the quantum state or fidelity of an output advertised as a magic state. No quantum-semantic
-conclusion should be inferred from a qubit identity in `returns`.
+## Check this example
 
-No performance improvement is claimed for full GE2021 yet.
+From the repository root:
 
-## Validation (2026-09-17)
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog --json --validate-resources
+python3 -m ftq_vm.sysprog FormalRV/Examples/PublicGadgetInterface/parallel_returns.sysprog --require-public-interfaces
+python3 -m unittest ftq_vm.test_public_interface
+dune runtest --root ftq_vm/ocaml
+(cd compiler && dune build @test/runtest-system_contract_input)
+```
 
-* OCaml system-contract tests pass, including clause preservation through compilation and
-  refusal of conflicting or malformed declarations.
-* VM regressions cover public interfaces, nested routes, returned allocation readiness, ancilla
-  preparation and variable decoder inputs. See `ftq_vm/test_public_interface.py` for deliberately
-  false declarations and hidden-routing counterexamples.
-  `test_public_interface` and `test_sized_decode` are Python suites; the call-storage,
-  call-readiness, ancilla-preparation and gadget-service checks are cases of the resource VM
-  (`ftq_vm/ocaml/test/cases`). The gadget-service cases refuse underdeclaring each of the six
-  reservation axes (`GADGET_PROFILE_NOT_ADMITTED`).
-* Strict VM admission of `parallel_returns.sysprog` passes at 2 physical/reserved qubits and
-  1100 ns. This simulation has no lower-bound evidence; it is not a whole-program Lean theorem.
-* These checks are not a measurement or a proof of full GE2021 performance. No complete paper
-  resource theorem has been obtained from this extension yet.
+With `--require-public-interfaces` the Python VM refuses a listing in which some gadget has no clause; its JSON output
+always lists such gadgets. `ftq_vm/test_public_interface.py` changes the clause in fifteen ways, each refused, and tests
+nested calls, imported records and routes. `ftq_vm/ocaml/test/cases/public_interface.cases` runs the same listings
+through the resource VM, which validates the fifteen false clauses and refuses a machine that prepares only 1 qubit/us
+(`CAPACITY_NOT_ADMITTED`). [The list of rules that only the Python VM
+has](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md) includes this one. No Lean module checks the files of
+this folder.

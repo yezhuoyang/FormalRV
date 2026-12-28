@@ -1,49 +1,42 @@
-# Work out a system program's resources by hand
+# System programs by hand
 
-[Project overview](../../../README.md) · [Examples guide](../README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Resource VM](../../../ftq_vm/README.md) · [Compiler](../../../compiler/README.md)
 
-These small, saved programs expose the costs of preparation, routing, measurement,
-decoding, factories, and concurrent jobs. They use **illustrative machine
-assumptions**, not estimates for a paper or hardware device.
+These small listings show what preparation, routing, measurement, decoding, factories and concurrent work cost. Each
+excerpt gives the contract and the body; the linked listing also has the machine. Work out the qubits and the completion
+time, then run the resource VM:
 
-Each example below shows real SysProg syntax and its authored resource contract.
-The excerpts omit the common machine header; run the linked complete fixture.
-Python highlighting is used for readability; SysProg is its own language.
+```sh
+dune build --root ftq_vm/ocaml ./resource_vm.exe
+ftq_vm/ocaml/_build/default/resource_vm.exe FormalRV/Examples/SystemAudit/prepare_release.sysprog
+```
 
-## The common machine
+It prints `RESOURCE_VALIDATED: 3 qubits; 1100 ns` among other lines, or the code of a refusal.
 
-| Capacity | Assumption |
-|---|---:|
-| Physical qubits | 8 |
-| Simultaneous gates / decoders / factories | 2 / 2 / 2 |
-| Classical bandwidth | 32 bits/us |
-| Routing bandwidth | 4 qubits/us |
-| Ancilla preparation bandwidth | 10 qubits/us |
+## The machine
 
-| Operation | Duration |
-|---|---:|
-| One-qubit gate / two-qubit gate | 100 / 200 ns |
-| Measurement | 300 ns |
-| Ancilla preparation / routing | 1000 / 1000 ns |
-| Decoding / magic request | 2000 / 5000 ns |
-| Frame update | 50 ns |
-| Release | 0 ns |
+All listings here use one machine. Its numbers are examples, not those of a paper or a device.
 
-Timestamps are absolute. A range such as `ancilla[0:2]` includes both endpoints:
-it names **three** qubits. Declared data qubits are resident at entry. Ancillas
-count from allocation until release, including time spent preparing or waiting.
+| Capacity | Value | | Operation | Duration |
+|---|---:|---|---|---:|
+| Physical qubits | 8 | | One-qubit gate, two-qubit gate | 100, 200 ns |
+| Gate slots, decoders, factories | 2 each | | Measurement | 300 ns |
+| Classical bandwidth | 32 bits/us | | Ancilla preparation, route | 1,000 ns each |
+| Routing bandwidth | 4 qubits/us | | Decoding | 2,000 ns |
+| Ancilla preparation | 10 qubits/us | | Magic state | 5,000 ns |
+| | | | Frame update; release | 50 ns; 0 ns |
 
-The VM rounds each request's bandwidth upward:
-`rate = ceil(1000 × transferred items / duration in ns)`.
-It adds the rates of overlapping requests and checks them against the machine.
-Averages over the whole program cannot establish this condition.
+Start times count from the start of the program. A range includes both ends: `ancilla[0:2]` names three qubits. Data
+qubits are present from the start, ancillas from their allocation to their release, also while they are being prepared.
 
-## 1. Preparation, release, and physical reuse
+A request for `n` items in `t` ns takes `ceil(1000 * n / t)` items per us. The rates of requests that overlap are added
+and must fit the machine at every moment; an average over the program does not count.
 
-[prepare_release.sysprog](prepare_release.sysprog) prepares three qubits, uses
-one, then releases all three:
+## 1. Preparation, release and reuse
 
-```python
+[`prepare_release.sysprog`](prepare_release.sysprog) prepares three qubits, uses one and releases all:
+
+```
 spec program:
   resource { qubits: 3 total, runtime: 1100 ns }
 program[data: 0, ancilla: 3, c: 0, syndrome: 0]:
@@ -52,13 +45,11 @@ program[data: 0, ancilla: 3, c: 0, syndrome: 0]:
   @1100 ns  release_ancilla  count=3  ancilla[0:2]
 ```
 
-The preparation requires `3 / 1 us = 3 qubits/us`. All three qubits remain live
-while H runs on one of them. Peak space is **3 qubits** and completion is
-`1000 + 100 = 1100 ns`. Release adds no duration.
+Peak 3 qubits, 3 prepared qubits/us, completion 1,000 + 100 = 1,100 ns.
 
-In [reuse.sysprog](reuse.sysprog), two batches share physical capacity:
+In [`reuse.sysprog`](reuse.sysprog) two batches follow each other:
 
-```python
+```
 spec program:
   resource { qubits: 4 total, runtime: 2000 ns }
 program[data: 0, ancilla: 8, c: 0, syndrome: 0]:
@@ -68,27 +59,19 @@ program[data: 0, ancilla: 8, c: 0, syndrome: 0]:
   @2000 ns  release_ancilla  count=4  ancilla[4:7]
 ```
 
-Release precedes the next allocation at the shared boundary. The eight virtual
-identities therefore need **4 physical qubits / 2000 ns**. Releasing a qubit frees
-capacity; its old identity remains retired.
+At 1,000 ns the release comes before the allocation, so eight names need 4 physical qubits. A release frees the qubit,
+not the name: a name is allocated only once.
 
-**Try a failure:** move the first example's H to 999 ns: `QUBIT_BUSY`.
-In the reuse example, replace the second batch's `ancilla[4:7]` by
-`ancilla[0:3]` in both lines: `SSA_REALLOCATION`.
+| Change | Refusal |
+|---|---|
+| `prepare_release`: `H` at 999 ns | `QUBIT_BUSY` |
+| `reuse`: `ancilla[0:3]` also in the second batch | `SSA_REALLOCATION` |
 
-From the repository root:
+## 2. Routing, measurement, decoding and feedback
 
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/prepare_release.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/reuse.sysprog
+[`gates_decode_frame.sysprog`](gates_decode_frame.sysprog) is a chain in which each step waits for the one before:
+
 ```
-
-## 2. Routing, measurement, decoding, and feedback
-
-[gates_decode_frame.sysprog](gates_decode_frame.sysprog) contains a complete
-dependency chain:
-
-```python
 spec program:
   resource { qubits: 2 total, runtime: 3650 ns }
 program[data: 2, ancilla: 0, c: 1, syndrome: 0]:
@@ -101,81 +84,44 @@ program[data: 2, ancilla: 0, c: 1, syndrome: 0]:
   @3600 ns  c[0] -> pauli_frame_update  X data[0]
 ```
 
-H and S overlap, so their combined elapsed time is 100 ns. The rest of the chain
-waits for completed inputs:
-
-| Interval | What becomes ready at its end |
-|---|---|
-| 0–100 ns | Both one-qubit gates |
-| 100–1100 ns | Route for the two-qubit gate |
-| 1100–1300 ns | CNOT |
-| 1300–1600 ns | Raw measurement record `c[0]` |
-| 1600–3600 ns | Decoded record |
-| 3600–3650 ns | Conditional X frame update |
-
-Thus `100 + 1000 + 200 + 300 + 2000 + 50 = 3650 ns`, with **2 resident qubits**.
-Measurement does not deallocate its data qubit.
-
-Routing two qubits over 1000 ns needs 2 qubits/us. The measurement writes one bit
-over 300 ns, requiring `ceil(1000/300) = 4 bits/us`. The frame reads that bit over
-50 ns, requiring **20 bits/us**. Decoding and feedback therefore have resource
-costs as well as readiness obligations.
-
-| Change to a copy | Why the VM rejects it |
-|---|---|
-| Remove the route | `ROUTE_REQUIRED`: CNOT lacks a completed route |
-| Decode at 1599 ns | `RECORD_NOT_READY`: measurement is unfinished |
-| Update the frame at 3599 ns | `DECODE_REQUIRED`: decoding is unfinished |
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/gates_decode_frame.sysprog
-```
-
-Expected: `final_time=3650 ns, peak_qubits=2, reserved_peak_qubits=2, operations=7`.
-
-### Compute a classical parity
-
-A parity combines classical records without allocating another qubit. This is an
-**illustrative body fragment**, not an extra saved fixture. Assume `c[0]` and
-`c[1]` are decoded by 2300 ns, `c[2]` is a fresh declared output, and frame latency
-is 50 ns. Increase classical bandwidth to at least **60 bits/us**; the common
-32-bits/us machine above is insufficient.
-
-```python
-@2300 ns  c[0:1] -> parity bits=2 ⊕ v < 2 . (c[v] ∧ 1) -> c[2]
-```
-
-The intended Boolean result is `c[2] = c[0] XOR c[1]`:
-
-| `c[0]` | `c[1]` | `c[2]` |
+| Interval | Ready at its end | Rate |
 |---|---|---|
-| 0 | 0 | 0 |
-| 0 | 1 | 1 |
-| 1 | 0 | 1 |
-| 1 | 1 | 0 |
+| 0–100 ns | Both one-qubit gates, in two gate slots | |
+| 100–1,100 ns | The route for the `CNOT` | 2 qubits/us |
+| 1,100–1,300 ns | The `CNOT` | |
+| 1,300–1,600 ns | The record `c[0]` | 1 bit in 300 ns: 4 bits/us |
+| 1,600–3,600 ns | The decoded record | 1 bit in 2,000 ns: 1 bit/us |
+| 3,600–3,650 ns | The X correction, if `c[0]` is 1 | 1 bit in 50 ns: 20 bits/us |
 
-The request transfers **two inputs plus one output**:
-`ceil(3 × 1000 / 50) = 60 bits/us` during 2300–2350 ns.
-The new record is ready at **2350 ns**, with no added qubits, gate slots, or decoder
-slots. The resource VM checks traffic and readiness; the truth table states the
-operation's Boolean meaning, not a quantum-state simulation.
+The completion is 100 + 1,000 + 200 + 300 + 2,000 + 50 = 3,650 ns, the peak 2 qubits. A measurement does not release its
+qubit.
 
-**Try a failure:** 59 bits/us gives `SERVICE_CAPACITY`. Starting at 2299 ns while
-decoding is unfinished gives `DECODE_REQUIRED` in the literal Python VM.
+| Change | Verdict |
+|---|---|
+| Decoding at 1,599 ns | `RECORD_NOT_READY` |
+| Frame update at 3,599 ns | `RECORD_UNDECODED` |
+| Classical bandwidth 19 bits/us | `CAPACITY_NOT_ADMITTED` |
+| No route | validated; `gate_without_route` is counted in the `protocol_findings` of the JSON report |
 
-The existing [native parity tests](../../../ftq_vm/test_ocaml_record_parity.py)
-exercise three inputs plus one output—`4 × 1000 / 50 = 80 bits/us`—and an
-insufficient-bandwidth control. With the [native VM prerequisites](../../../ftq_vm/README.md):
+### A classical parity
 
-```sh
-python3 -m unittest ftq_vm.test_ocaml_record_parity
+`parity` computes the parity of records without a qubit. As an example, suppose that `c[0]` and `c[1]` are decoded at
+2,300 ns and `c[2]` is not written yet:
+
+```
+  @2300 ns  c[0:1] -> parity bits=2 ⊕ v < 2 . (c[v] ∧ 1) -> c[2]
 ```
 
-## 3. A factory needs workspace as well as output
+This writes `c[2] = c[0] XOR c[1]`. It takes the duration of a frame update, so `c[2]` is ready at 2,350 ns. It moves
+two bits in and one out: `ceil(3 * 1000 / 50)` = 60 bits/us. The machine above has only 32 and refuses it
+(`CAPACITY_NOT_ADMITTED`); one with 60 accepts it, one with 59 does not. A start at 2,299 ns gives `RECORD_UNDECODED`.
+`python3 -m unittest ftq_vm.test_ocaml_record_parity` runs a parity of three bits, at 80 bits/us, in the resource VM.
 
-[factory.sysprog](factory.sysprog) supplies an explicit implementation contract:
+## 3. A factory needs workspace
 
-```python
+[`factory.sysprog`](factory.sysprog) states what its factory needs and requests one magic state:
+
+```
 spec factory:
   resource { output_qubits: 1 total, workspace_qubits: 2 total, latency: 5000 ns, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 1 bits/us, qubit_routing_bandwidth: 1 qubits/us }
 spec program:
@@ -188,36 +134,24 @@ program[data: 1, ancilla: 3, c: 0, syndrome: 0]:
   @6000 ns  release_ancilla  count=1  ancilla[0]
 ```
 
-The output qubit is prepared first. The magic request acquires two additional
-workspace qubits and holds them through production. During that interval:
+- The request allocates the two workspace qubits itself: 1 data + 1 output + 2 workspace = 4 qubits.
+- The completion is 1,000 + 5,000 = 6,000 ns.
+- During the request the factory holds one factory slot, one decoder and one gate slot. With the `H` that makes two gate
+  slots.
 
-- Space is `1 data + 1 output + 2 workspace = 4 qubits`.
-- Completion is `1000 + 5000 = 6000 ns`.
-- The factory reserves one factory slot and its stated internal services.
-  Its one gate slot plus the overlapping H require **two gate slots**.
-- Output and workspace both need explicit release.
+| Change | Refusal |
+|---|---|
+| `with ancilla[1]` | `FACTORY_WORKSPACE` |
+| No release of the workspace | `ANCILLA_LEAK` |
+| A machine with one gate slot | `CAPACITY_NOT_ADMITTED` |
 
-The machine's magic duration and factory latency are both 5000 ns in this
-fixture. The contract is an illustrative accounting assumption; it does not prove
-that the factory produces a sufficiently accurate magic state.
-
-**Try a failure:** change `with ancilla[1:2]` to `with ancilla[1]`:
-`FACTORY_WORKSPACE`. Removing the workspace release gives `ANCILLA_LEAK`.
-Reducing the machine to one gate slot gives `SERVICE_CAPACITY` even though only
-one ordinary gate is printed.
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/factory.sysprog
-```
-
-Expected: `final_time=6000 ns, peak_qubits=4, reserved_peak_qubits=4, operations=5`.
+The contract is an assumption. The check does not show that the factory delivers a good magic state.
 
 ## 4. Overlap determines demand
 
-[overlap_preparation.sysprog](overlap_preparation.sysprog) starts the second
-preparation before the first finishes:
+In [`overlap_preparation.sysprog`](overlap_preparation.sysprog) the second preparation starts before the first ends:
 
-```python
+```
 spec program:
   resource { qubits: 7 total, runtime: 1500 ns }
 program[data: 0, ancilla: 7, c: 0, syndrome: 0]:
@@ -227,70 +161,38 @@ program[data: 0, ancilla: 7, c: 0, syndrome: 0]:
   @1500 ns  release_ancilla  count=3  ancilla[4:6]
 ```
 
-From 500 to 1000 ns, both preparations are active: **7 live qubits** and
-`4 + 3 = 7 qubits/us` of preparation bandwidth. The program finishes at **1500 ns**.
+From 500 to 1,000 ns there are 7 live qubits and 4 + 3 = 7 prepared qubits/us. A machine with 6 qubits/us is refused,
+although the average over the program is only 7 / 1.5 ≈ 4.67.
 
-**Try a failure:** reduce `ancilla_bandwidth` from 10 to 6 qubits/us.
-The VM reports `SERVICE_CAPACITY`, with required 7 and capacity 6.
-The whole-program average, `7 / 1.5 ≈ 4.67 qubits/us`, would miss this overload.
+The other listings:
 
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/overlap_preparation.sysprog
-```
+| Listing | Calculation | Qubits | Completion | Refused with |
+|---|---|---:|---:|---|
+| [`parallel_routes`](parallel_routes.sysprog) | Two routes of two qubits: 2 + 2 = 4 qubits/us; then two gates | 4 | 1,200 ns | 3 qubits/us |
+| [`parallel_decoders`](parallel_decoders.sysprog) | Two measurements: 4 + 4 = 8 bits/us; then two decoder calls | 2 | 2,300 ns | 1 decoder or 7 bits/us |
+| [`parallel_factories`](parallel_factories.sysprog) | Two outputs and 2 × 2 workspace qubits; 1,000 + 5,000 ns | 6 | 6,000 ns | 1 factory |
+| [`parallel_calls`](parallel_calls.sysprog) | Two calls with one gate each, on different qubits | 2 | 100 ns | |
+| [`nested_calls`](nested_calls.sysprog) | 2 × 2 loop iterations with a call of 100 ns | 1 | 400 ns | |
+| [`private_calls`](private_calls.sysprog) | Two calls of 1,100 ns, one after the other, with two ancillas each | 2 | 2,200 ns | |
+| [`parallel_private_calls`](parallel_private_calls.sysprog) | The same calls at the same time | 4 | 1,100 ns | |
+| [`empty_loop`](empty_loop.sysprog) | A loop from 5 to 3 runs no iteration; its data qubit is present | 1 | 0 ns | |
+| [`time_units`](time_units.sysprog) | A gate at `1 µs`, then two more | 1 | 1,300 ns | |
 
-The same rule applies to other concurrent services:
-
-| Saved fixture | Hand calculation | Result | Rejected machine change |
-|---|---|---|---|
-| [parallel_routes](parallel_routes.sysprog) | Two two-qubit routes need `2 + 2 = 4 qubits/us`; parallel gates add 200 ns | 4 qubits / 1200 ns | Routing bandwidth 4 → 3 |
-| [parallel_decoders](parallel_decoders.sysprog) | Two 300 ns measurements, then two concurrent 2000 ns decodes | 2 qubits / 2300 ns | Decoder slots 2 → 1 |
-| [parallel_factories](parallel_factories.sysprog) | Two outputs plus two workspaces of size two; two concurrent 5000 ns jobs after preparation | 6 qubits / 6000 ns | Factory slots 2 → 1 |
-
-For example, the complete operation body of `parallel_decoders` is:
-
-```python
-spec program:
-  resource { qubits: 2 total, runtime: 2300 ns }
-program[data: 2, ancilla: 0, c: 0, syndrome: 2]:
-  @0 ns  measure  basis=X  data[0]  -> syndrome[0]
-  @0 ns  measure  basis=Z  data[1]  -> syndrome[1]
-  @300 ns  syndrome[0] -> decode_syndrome  rounds=1
-  @300 ns  syndrome[1] -> decode_syndrome  rounds=1
-```
-
-Each measurement reserves `ceil(1000/300) = 4 bits/us`, so their overlap needs
-**8 bits/us**. Reducing classical bandwidth to 7 also fails, even with enough
-decoder slots. Each completed syndrome is decoded before return.
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_routes.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_decoders.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/parallel_factories.sysprog
-```
-
-## What is checked, and what is not
-
-The independent Python VM reads the actual program, derives durations and service
-demand, tracks allocation and record readiness, and checks the authored bounds.
-It does not accept the hand calculations or a compiler's printed census as proof.
-
-[expected.json](expected.json) records all 14 hand-calculated observations.
-
-No Lean module checks the files of this folder.
+## Check this example
 
 From the repository root:
 
 ```sh
+dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_sysprog
 ```
 
-The [VM regression tests](../../../ftq_vm/test_sysprog.py) exercise early use,
-missing routes/decoders/releases, insufficient capacity, and contract errors.
-Saved or previously passing checks must be rerun after input changes.
+`ftq_vm/ocaml/test/cases/sysprog.cases` runs all 14 listings and changed copies of them through the resource VM; the
+unit test does the same with the Python VM. The Python VM uses the codes `DECODE_REQUIRED` and `SERVICE_CAPACITY` for
+`RECORD_UNDECODED` and `CAPACITY_NOT_ADMITTED`, and refuses the listing without a route with `ROUTE_REQUIRED`.
+[`expected.json`](expected.json) lists the qubits, the completion and the calculation of each listing;
+`ftq_vm/small_cases.py` writes it and the listings.
 
-These results concern the modeled resource and protocol conditions. They do not
-prove quantum-state evolution, noisy decoding, factory fidelity, universal
-compiler correctness, or a complete paper resource claim.
-See [bound semantics](BOUND_SEMANTICS.md) for the distinction between a feasible
-schedule and a claim about all schedules, and [public calls](../PublicFrames/README.md)
-for private-memory reservations across gadget boundaries.
+These checks concern resources, not the quantum state or the quality of a decoder or factory, and no Lean module checks
+the files of this folder. [`BOUND_SEMANTICS.md`](BOUND_SEMANTICS.md) explains the difference between one schedule and a
+claim about all of them, [PublicFrames](../PublicFrames/README.md) the reservations of a gadget call.

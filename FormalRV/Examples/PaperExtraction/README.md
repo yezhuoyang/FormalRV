@@ -1,61 +1,72 @@
-# Current compiler extraction: local paper prerequisite
+# PaperExtraction: one and two extraction rounds of a small surface code
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+Syndrome extraction of one surface `[[9,1,3]]` block, compiled from `.qec`, small enough to add up by hand. The code
+and the machines are test inputs: they are not those of an audited paper, whose programs are in
+[`FormalRV/Audit`](../../Audit/README.md).
 
-These fixtures use the actual `Rules2.compile` entry point, with an explicit machine and
-independent gadget/program contracts. `compiler/tools/paper_extraction.ml` builds the source
-and outputs. The declared code is an illustrative Surface [[9,1,3]] component. It does not
-stand in for the distinct code families or full workloads of the three papers.
-This is local compiler evidence, not universal compiler correctness or a paper theorem.
+`two.qec` and its compiled `main`:
 
-## Checked results
+```
+extract LogicData[0][0] rounds=2 using ancilla[0,16) -> syndrome[0,16)
+decode rounds=2 syndrome[0,16)
+```
 
-| Fixture | Peak physical qubits | Completion | Evidence |
-| --- | ---: | ---: | --- |
-| one | 10 | 25,700 ns | VM |
-| two | 10 | 41,400 ns | VM |
-| borrowed | 10 | 41,650 ns | VM |
-| Slow/one | 10 | 44,820 ns | VM |
-| Slow/two | 10 | 72,640 ns | VM |
-| Signed/one | 10 | 25,750 ns | VM |
-| Signed/two | 10 | 41,500 ns | VM |
+```
+@0 ns  call surfaceRound(0, 0, 0)
+@15700 ns  call surfaceRound(0, 8, 8)
+@31400 ns  syndrome[0:15] -> decode_syndrome  rounds=2
+```
 
-The baseline eight-check round has four X checks (two weight 2, two weight 4) and four
-Z checks (two weight 2, two weight 4). The hand calculation is
-`8*reset + 4*gate1q + 24*gate2q + 8*route + 8*measure = 15,700 ns`.
-Decode costs a further 10,000 ns, once after the complete extraction request. Nine borrowed
-data qubits plus one live scratch qubit give peak 10. Eight virtual scratch names per round
-do not mean eight simultaneously live scratch qubits.
+A round measures four X checks and four Z checks, two of weight 2 and two of weight 4 in each basis, one after the
+other. That is 24 two-qubit gates:
 
-The Slow machine changes all six exercised latencies: reset 500, gate1q 35, gate2q 70,
-route 2000, measurement 750, decoder 17000 ns. Its round is 27,820 ns. Its routing and
-ancilla service demands change from 5 and 4 to 3 and 2 qubits/us respectively. Classical
-traffic remains 2 bits/us after upward rounding. These are explicit experimental machines,
-not recovered hardware assumptions from the papers. Factories and magic production are
-not exercised here; their existing dedicated fixtures remain necessary.
+`8*reset + 4*gate1q + 24*gate2q + 8*route + 8*measure` = 2,000 + 100 + 1,200 + 8,000 + 4,400 = 15,700 ns.
 
-`borrowed` prepares nine physical qubits, calls the actual logical-ancilla helper twice with
-disjoint private frames, decodes, and releases the borrowed block. It asserts no logical
-initialization from this physical reset. The compiler's extraction-only release pass now
-distinguishes private RAnc from borrowed RAncPatch; ordinary bodies still conservatively
-test their physical aliasing. Overlapping actual arguments are rejected by admission.
+The decoder adds 10,000 ns once, after all rounds. Nine data qubits and one live ancilla give a peak of 10; the eight
+ancilla names of a round are used one after the other.
 
-## Independent checks
+| Listing | What differs | Peak qubits | Completion |
+|---|---|---:|---:|
+| `one` | One round | 10 | 25,700 ns |
+| `two` | Two rounds | 10 | 41,400 ns |
+| `borrowed` | Two rounds on nine ancillas prepared for them, 250 ns before, and released at the end | 10 | 41,650 ns |
+| `Slow/one` | A slower machine, one round | 10 | 44,820 ns |
+| `Slow/two` | A slower machine, two rounds | 10 | 72,640 ns |
+| `Signed/one` | One check has a negative sign, one round | 10 | 25,750 ns |
+| `Signed/two` | The same, two rounds | 10 | 41,500 ns |
+
+- `Slow`: reset 500, one-qubit gate 35, two-qubit gate 70, route 2,000, measurement 750 and decoder 17,000 ns. A round
+  takes 27,820 ns. A round reserves 3 qubits/us of routing and 2 qubits/us of preparation, in place of 5 and 4; the
+  classical rate stays 2 bits/us, because rates are rounded up.
+- [`Signed`](Signed/README.md): the sign costs two gates of 25 ns per round and changes what a record means.
+- `borrowed.sysprog` is a caller written by hand around the compiled gadgets `surfaceRoundLogicalAncilla` of `two`.
+  Preparing nine physical qubits does not prepare a logical state.
+
+No listing uses a factory.
+
+## Check this example
 
 From the repository root:
 
-```powershell
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/PaperExtraction/two.sysprog --json --validate-resources
 python3 -m unittest ftq_vm.test_current_paper_extraction
-python -X utf8 scripts/vm_audits/audit_current_paper_extraction.py
 ```
 
-`VM_AUDIT.json` records the saved positive fixtures and negative admission controls,
-including insufficient capacity, private-name reuse, aliasing, and premature
-decoding. Re-run checks after input changes. Earlier migration notes in this guide
-referred to retired paper helpers and do not describe the current paper status;
-see [the audit guides](../../Audit/README.md) for paper-specific evidence and gaps.
+The resource VM validates the seven listings with the numbers of the table; no case of `ftq_vm/ocaml/test/cases/` reads
+them. The Python test runs them in the Python VM, a test oracle, and refuses changed listings: each capacity one too
+small, an ancilla name used twice, a private ancilla that is also a borrowed one, and a decoder call 1 ns early.
+`scripts/vm_audits/audit_current_paper_extraction.py` writes `borrowed.sysprog` and the results of that run,
+`VM_AUDIT.json`, into this folder.
 
-No Lean module checks the files of this folder.
+[`compiler/tools/paper_extraction.ml`](../../../compiler/tools/paper_extraction.ml) writes the `.qec`, `.machine`,
+`.sysspec` and `.sysprog` files of `one` and `two`, given a machine file and an output folder:
+
+```sh
+mkdir -p compiler/_scratch/paper-extraction
+(cd compiler && dune exec tools/paper_extraction.exe -- ../FormalRV/Examples/PaperExtraction/one.machine _scratch/paper-extraction)
+```
+
+`--negative-z` adds the sign of `Signed`. No Lean module checks the files of this folder.

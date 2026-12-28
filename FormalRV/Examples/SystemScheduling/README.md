@@ -1,266 +1,176 @@
 # Scheduling: loops, calls and resource bounds
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Resource VM](../../../ftq_vm/README.md) · [Compiler](../../../compiler/README.md)
 
-These small schedules let you check the arithmetic before running the VM: count
-live qubits, mark each operation's time interval, and add demands that overlap.
-The machine is an artificial test machine, not a paper's hardware estimate.
-All commands below run from the repository root. Code blocks contain actual
-SysProg fragments with Python highlighting; linked files supply the full machine
-and contracts. SysProg ranges such as `ancilla[0:1]` include both endpoints.
+Given the instructions and a machine, when can each instruction start? These listings are schedules of the compiler
+for small bodies, often one body on two machines. Mark the interval of each operation, count the live qubits, add the
+demands that overlap, and then run the resource VM:
+
+```sh
+dune build --root ftq_vm/ocaml ./resource_vm.exe
+ftq_vm/ocaml/_build/default/resource_vm.exe FormalRV/Examples/SystemScheduling/parallel_gates.sysprog
+```
+
+The machine is that of [System programs by hand](../SystemAudit/README.md#the-machine): among others two gate slots, two
+decoders and two factories, gates of 100 and 200 ns, measurement 300 ns, preparation and routes 1,000 ns, decoding
+2,000 ns. A listing whose name says `capacity` or `bandwidth` has less of one resource.
 
 ## 1. Gate slots and bounded loops
 
-[parallel_gates](parallel_gates.sysprog) has four resident data qubits, 100 ns
-single-qubit gates and two gate slots:
+[`parallel_gates`](parallel_gates.sysprog) has four data qubits:
 
-```python
-@0 ns    H data[0]
-@0 ns    H data[1]
-@100 ns  H data[2]
-@100 ns  H data[3]
+```
+  @0 ns  H  data[0]
+  @0 ns  H  data[1]
+  @100 ns  H  data[2]
+  @100 ns  H  data[3]
 ```
 
-There are two waves of two gates: **4 peak qubits, 200 ns**. In
-[gate_capacity](gate_capacity.sysprog), one slot forces four waves at 0, 100,
-200 and 300 ns: **4 peak qubits, 400 ns**. The four gates require 400 gate-slot
-nanoseconds. Dividing by two slots gives a lower bound, attained by the first schedule:
+Two slots run the gates in pairs: 4 qubits, 200 ns. [`gate_capacity`](gate_capacity.sysprog) has one slot and needs
+400 ns. The four gates take 400 ns of slot time, so two slots need at least 400 / 2 = 200 ns: the first schedule is
+optimal.
 
-```math
-T\ge\frac{4\times100}{2}=200\ \mathrm{ns}.
+[`nested_calls`](../SystemAudit/nested_calls.sysprog) repeats a call of 100 ns on one qubit:
+
+```
+  for 2 <= i < 4 every 200 ns:
+    for 5 <= j < 7 every 100 ns:
+      @0 ns  call pulse(0)
 ```
 
-The saved [bounded_loop](bounded_loop.sysprog) fixture contains the same expanded
-four-gate schedule. It records a finite-loop scheduling result; it contains no
-retained loop. Its saved total is 200 ns. The current generator retains the
-counter-dependent loop at 400 ns, so auditing the saved file and regenerating it
-are different checks.
-
-For a loop that remains visible, [nested_calls](../SystemAudit/nested_calls.sysprog)
-repeats a 100 ns `pulse` on the **same** data qubit:
-
-```python
-for 2 <= i < 4 every 200 ns:
-  for 5 <= j < 7 every 100 ns:
-    @0 ns  call pulse(0)
-```
-
-Each loop has two trips. Periods shift from the lower bound, giving starts
-**0, 100, 200, 300 ns**, not 900 ns from multiplying the written indices.
-Four successive uses of one qubit give **1 peak qubit, 400 ns, 4 operations**.
-The [empty-loop control](../SystemAudit/empty_loop.sysprog) uses bounds 5 to 3:
-zero trips, zero runtime, but its declared resident data qubit still counts.
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/parallel_gates.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/bounded_loop.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemAudit/nested_calls.sysprog
-```
+Both loops run twice. The time counts from the first iteration, not from index 0, so the calls start at 0, 100, 200
+and 300 ns: 1 qubit, 400 ns. A loop with the bounds 5 and 3 runs no iteration
+([`empty_loop`](../SystemAudit/empty_loop.sysprog)).
 
 ## 2. Concurrent services and decoder contention
 
-[parallel_readout](parallel_readout.sysprog) measures two resident qubits, then
-decodes each result. Measurement lasts 300 ns; decoding lasts 2,000 ns:
+[`parallel_readout`](parallel_readout.sysprog) measures two qubits and decodes both results:
 
-```python
-@0 ns    measure basis=Z data[0] -> c[0]
-@0 ns    measure basis=Z data[1] -> c[1]
-@300 ns  c[0] -> decode_syndrome rounds=1
-@300 ns  c[1] -> decode_syndrome rounds=1
+```
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @0 ns  measure  basis=Z  data[1]  -> c[1]
+  @300 ns  c[0] -> decode_syndrome  rounds=1
+  @300 ns  c[1] -> decode_syndrome  rounds=1
 ```
 
-With two decoders, both jobs finish at **300 + 2,000 = 2,300 ns**, using
-**2 peak qubits**. With one decoder, [decoder_capacity](decoder_capacity.sysprog)
-starts the second decode at 2,300 ns and finishes at **4,300 ns**. The measured
-qubits remain allocated: completing a measurement is not a release.
+With two decoders both results are ready at 300 + 2,000 = 2,300 ns. With one,
+[`decoder_capacity`](decoder_capacity.sysprog) decodes the second result from 2,300 to 4,300 ns. The peak is 2 qubits in
+both, since a measurement does not release its qubit.
 
-Each measurement writes one bit over 300 ns. The model rounds each reserved rate
-up: **ceil(1,000 / 300) = 4 bits/µs**, or **8 bits/µs** for the concurrent pair.
-Each decoder reads one bit over 2,000 ns, reserving **1 bit/µs** after rounding.
-Capacity must cover these overlapping reservations, not just average traffic.
-
-**Negative check:** reduce `decoders: 2` to `decoders: 1` in the parallel schedule
-without moving either job. Demand is still two, so the VM rejects it: the Python VM
-with `SERVICE_CAPACITY`, the resource VM with `CAPACITY_NOT_ADMITTED`. Reducing classical
-bandwidth to 7 bits/µs similarly rejects the simultaneous measurements. These variants
-are cases of `ftq_vm/ocaml/test/cases/scheduling_audit.cases`; the fixtures are not edited:
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/decoder_capacity.sysprog
-dune runtest --root ftq_vm/ocaml
-```
+A measurement sends 1 bit in 300 ns, `ceil(1000 / 300)` = 4 bits/us, both together 8. A decoder call reads 1 bit in
+2,000 ns, rounded up to 1 bit/us. If the machine of `parallel_readout` has one decoder or 7 bits/us and the start times
+stay, the VM refuses the listing with `CAPACITY_NOT_ADMITTED`.
 
 ## 3. Retained calls and private memory
 
-In [disjoint_calls](disjoint_calls.sysprog), `pulse` has a 1,000 ns span and
-reserves one gate slot for that span, including its internal idle interval:
+A call stays one unit for the scheduler. It reserves its qubits and the services in its `spec` for its whole span. In
+[`disjoint_calls`](disjoint_calls.sysprog) the gadget has a gap:
 
-```python
+```
 gadget pulse[data: 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1000 ns:
-  @0 ns    H data[q]
-  @900 ns  H data[q]
+  @0 ns  H  data[q]
+  @900 ns  H  data[q]
 ```
 
-Two calls on data[0] and data[1] can start at zero. Their reservations require
-two gate slots and finish at **1,000 ns**. Two calls on data[0] in
-[shared_call_exclusion](shared_call_exclusion.sysprog) must occupy separate
-whole-call intervals, so they finish at **2,000 ns**. The idle gap does not let
-a caller borrow the callee's qubit: the Python VM refuses a second call placed in
-the gap (`CALL_OWNERSHIP`). The resource VM validates that variant (1,100 ns, 1 qubit)
-and counts nothing for it in `protocol_findings`; for call storage its semantics are
-the rule of record (`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`).
+Calls on two qubits run together. Calls on the same qubit run one after the other
+([`shared_call_exclusion`](shared_call_exclusion.sysprog)); the gap is not used. In
+[`private_calls`](private_calls.sysprog) each call prepares two ancillas for 1,000 ns, applies one `H` and releases
+them.
 
-[private_calls](private_calls.sysprog) instead calls a gadget that requests two
-private ancillas, prepares them for 1,000 ns, applies a 100 ns H, and releases both:
-
-```python
-@0 ns     request_ancilla count=2 ancilla[base:base + 1]
-@1000 ns  H ancilla[base]
-@1100 ns  release_ancilla count=2 ancilla[base:base + 1]
-```
-
-| Saved schedule | Call starts (ns) | Peak qubits | Finish (ns) |
+| Listing | Call starts | Peak qubits | Completion |
 |---|---|---:|---:|
-| [disjoint_calls](disjoint_calls.sysprog) | 0, 0 | 2 borrowed | 1,000 |
-| [shared_call_exclusion](shared_call_exclusion.sysprog) | 0, 1,000 | 1 borrowed | 2,000 |
-| [private_calls](private_calls.sysprog) | 0, 0 | 2 + 2 private | 1,100 |
-| [private_call_capacity](private_call_capacity.sysprog) | 0, 1,100 | 2 private | 2,200 |
+| `disjoint_calls` | 0, 0 ns | 2 | 1,000 ns |
+| `shared_call_exclusion` | 0, 1,000 ns | 1 | 2,000 ns |
+| `private_calls` | 0, 0 ns | 4 | 1,100 ns |
+| `private_call_capacity`, 2 physical qubits | 0, 1,100 ns | 2 | 2,200 ns |
 
-For the last row, only two physical slots exist: the second call must wait for
-the first release. Private storage is reserved for the call's span; its physical
-live interval can be shorter in other gadgets. The
-[call-memory example](../CallMemory/README.md) isolates that difference.
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_calls.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/private_call_capacity.sysprog
-dune runtest --root ftq_vm/ocaml
-```
+The resource VM is less strict than the scheduler: it validates a second `pulse` that starts in the gap of the first.
+The Python VM refuses it (`CALL_OWNERSHIP`). [CallMemory](../CallMemory/README.md) shows the difference between the
+memory that a call reserves and the memory it uses.
 
 ## 4. Returned storage and caller cleanup
 
-[returned_preparation](returned_preparation.sysprog) prepares one ancilla in a
-1,000 ns call and transfers it to the caller. Its contract includes
-`returned_ancilla_qubits: 1 total`; the gadget does not release the output.
-The caller uses and releases two returned outputs:
+A gadget can hand an ancilla to its caller. Its `spec` then has `returned_ancilla_qubits: 1 total`, and the caller
+releases the qubit. The program of [`returned_preparation`](returned_preparation.sysprog):
 
-```python
-@0 ns     call prepareReturn(0)
-@0 ns     call prepareReturn(1)
-@1000 ns  H ancilla[0]
-@1000 ns  H ancilla[1]
-@1100 ns  release_ancilla count=1 ancilla[0]
-@1100 ns  release_ancilla count=1 ancilla[1]
+```
+  @0 ns  call prepareReturn(0)
+  @0 ns  call prepareReturn(1)
+  @1000 ns  H  ancilla[0]
+  @1000 ns  H  ancilla[1]
+  @1100 ns  release_ancilla  count=1  ancilla[0]
+  @1100 ns  release_ancilla  count=1  ancilla[1]
 ```
 
-Two preparations overlap, followed by two overlapping H gates: **2 peak qubits,
-1,100 ns**. Returning from a call changes ownership, not physical occupancy.
-With only one slot, [returned_capacity](returned_capacity.sysprog) cannot start
-its second call at 1,000 ns: the first output is still live during H. It starts
-after the caller releases at 1,100 ns and finishes at **2,200 ns**, with
-**1 peak qubit**. The existing negative control starts it early and checks
-`QUBIT_CAPACITY` (the resource VM: `CAPACITY_NOT_ADMITTED`), required 2 versus capacity 1.
-
-The preparation → H dependency gives a **1,000 + 100 = 1,100 ns lower bound**
-for every legal retiming of the first fixture's operations. Its feasible schedule
-attains that bound.
-
-```sh
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_preparation.sysprog
-python3 -m ftq_vm.sysprog FormalRV/Examples/SystemScheduling/returned_capacity.sysprog
-dune runtest --root ftq_vm/ocaml
-```
+The peak is 2 qubits and the completion 1,100 ns. No schedule is faster, because each `H` waits for its preparation:
+1,000 + 100 ns. With one physical qubit ([`returned_capacity`](returned_capacity.sysprog)) the second call waits for the
+release at 1,100 ns, not for the end of the first call at 1,000 ns, and the program takes 2,200 ns. A second call at
+1,000 ns is refused with `CAPACITY_NOT_ADMITTED`.
 
 ## Upper bounds, lower bounds and proof scope
 
-A passing replay establishes that **this schedule** fits its declared machine
-and budget. A lower bound must apply to **every admitted retiming** of the same
-work. It does not exclude a different quantum algorithm or a different instruction
-implementation. A printed `runtime` field is an upper budget, not a lower-bound premise.
+A validated listing shows that this schedule fits its machine and its budget. The `runtime` in a contract is an upper
+bound. A lower bound must hold for every schedule of the same instructions, as the two bounds in sections 1 and 4 do; it
+does not exclude another algorithm. [`BOUND_SEMANTICS.md`](../SystemAudit/BOUND_SEMANTICS.md) treats this in detail.
 
-## Saved fixture catalog
+The compiler's [scheduler](../../../compiler/lib/legacy_r2/resource_schedule.ml) tries several orders of priority and
+keeps the shortest schedule. This need not be the best one. A loop with symbolic bounds stays a loop. The scheduler is
+not proved correct; its output is checked. The checks concern resources, not the quantum state, and no Lean module
+checks the files of this folder.
 
-[expected.json](expected.json) records these hand totals for the saved bytes.
-They are reproducible with the independent Python VM. The
-[compiler regression](../../../compiler/test/resource_schedule.ml) constructs
-related inputs; changes to its current policy need not regenerate the same
-listings, as the bounded-loop example illustrates.
+## All listings
 
-<details>
-<summary>All 26 saved schedules and their arithmetic</summary>
+[`expected.json`](expected.json) has the same numbers.
 
-| Example | Peak qubits | Completion (ns) | Hand calculation |
+| Listing | Peak qubits | Completion (ns) | Calculation |
 |---|---:|---:|---|
-| parallel_gates | 4 | 200 | Four 100 ns gates, two gate slots |
-| gate_capacity | 4 | 400 | The same gates, one slot |
-| dependency_chain | 2 | 200 | Two successive uses of data[0], alongside data[1] |
-| parallel_preparation | 4 | 1100 | Two disjoint two-qubit preparations, then parallel H gates |
-| preparation_bandwidth | 4 | 2100 | Preparation bandwidth 2 qubits/us serializes the requests |
-| live_qubit_capacity | 2 | 2200 | The second request waits for explicit release |
-| parallel_routing | 4 | 1200 | Two routes in parallel, followed by two CNOTs |
-| routing_bandwidth | 4 | 2200 | Routing capacity admits only one two-qubit route at a time |
-| parallel_readout | 2 | 2300 | Parallel 300 ns measurements and 2000 ns decodes |
-| decoder_capacity | 2 | 4300 | One decoder serializes the two jobs |
-| classical_bandwidth | 2 | 2600 | Both measurements finish by 600 ns, then parallel decodes |
-| parallel_magic | 6 | 6000 | Prepare two outputs; run two factories with two workspace qubits each |
-| factory_capacity | 4 | 11000 | One factory slot; release its workspace before the next job |
-| disjoint_calls | 2 | 1000 | Two independent, retained 1000 ns calls |
-| shared_call_exclusion | 1 | 2000 | The same borrowed qubit requires disjoint whole-call intervals |
-| private_calls | 4 | 1100 | Two calls, each with two private ancillas |
-| private_call_capacity | 2 | 2200 | Only one private call frame fits |
-| returned_preparation | 2 | 1100 | Two returned ancillas, then parallel H gates and explicit caller release |
-| returned_capacity | 1 | 2200 | One physical slot; a returned output stays live until caller release |
-| returned_magic | 6 | 6100 | Two factories release workspace and transfer outputs, then parallel H gates |
-| recycled_private_parallel | 2 | 2000 | Two calls reuse one private slot each |
-| recycled_private_capacity | 1 | 4000 | One slot still serializes the whole calls |
-| nested_recycled_private | 2 | 4000 | Recursive one-slot summaries |
-| bounded_loop | 4 | 200 | Four constant loop trips on distinct qubits, two gate slots |
-| compiled_prepare_two | 2 | 1100 | QEC allocation/preparation lowered through Rules2; both H gates overlap |
-| compiled_prepare_five | 5 | 1300 | QEC preparation, then three rounds of at most two H gates |
+| `parallel_gates` | 4 | 200 | Four gates of 100 ns, two gate slots |
+| `gate_capacity` | 4 | 400 | The same gates, one slot |
+| `dependency_chain` | 2 | 200 | Two gates on `data[0]`, one after the other, and one on `data[1]` |
+| `parallel_preparation` | 4 | 1,100 | Two preparations of two qubits, then `H` gates |
+| `preparation_bandwidth` | 4 | 2,100 | 2 prepared qubits/us: one preparation after the other |
+| `live_qubit_capacity` | 2 | 2,200 | 2 physical qubits: the second preparation waits for the release |
+| `parallel_routing` | 4 | 1,200 | Two routes, then two `CNOT` gates |
+| `routing_bandwidth` | 4 | 2,200 | 2 routed qubits/us: one route after the other |
+| `parallel_readout` | 2 | 2,300 | Two measurements, then two decodings |
+| `decoder_capacity` | 2 | 4,300 | One decoder: one decoding after the other |
+| `classical_bandwidth` | 2 | 2,600 | 4 bits/us: one measurement after the other until 600 ns, then two decodings |
+| `parallel_magic` | 6 | 6,000 | Two outputs, two factories with two workspace qubits each |
+| `factory_capacity` | 4 | 11,000 | One factory; its workspace is released before the next request |
+| `disjoint_calls` | 2 | 1,000 | Two calls on different qubits |
+| `shared_call_exclusion` | 1 | 2,000 | Two calls on one qubit |
+| `private_calls` | 4 | 1,100 | Two calls with two ancillas each |
+| `private_call_capacity` | 2 | 2,200 | The same on 2 physical qubits |
+| `returned_preparation` | 2 | 1,100 | Two returned ancillas, then `H` gates and the release by the caller |
+| `returned_capacity` | 1 | 2,200 | The same on 1 physical qubit |
+| `returned_magic` | 6 | 6,100 | Two calls return a magic state each, then `H` gates |
+| `recycled_private_parallel` | 2 | 2,000 | Each call uses two ancilla names one after the other, on one qubit |
+| `recycled_private_capacity` | 1 | 4,000 | The same on 1 physical qubit |
+| `nested_recycled_private` | 2 | 4,000 | Two calls, each with two such calls inside |
+| `bounded_loop` | 4 | 200 | A loop of four gates, expanded, two gate slots |
+| `compiled_prepare_two` | 2 | 1,100 | Preparation of two qubits in the plus state, compiled from `.qec` |
+| `compiled_prepare_five` | 5 | 1,300 | The same for five qubits: the `H` gates in groups of 2, 2 and 1 |
 
+The last two listings have their `.qec` and `.machine` files beside them.
 
-</details>
+## Check this example
 
-The `compiled_prepare_two` and `compiled_prepare_five` fixtures record actual
-physical lowering of QEC preparation, loop expansion and release insertion.
-Their `.qec` and `.machine` siblings record the test inputs and assumptions.
-They originate from constructed QEC ASTs, so these tests alone do not establish
-correctness of the production text parser.
-
-## Scheduler design and remaining limits
-
-The [scheduler](../../../compiler/lib/legacy_r2/resource_schedule.ml) tries
-critical-path, source-order and duration priorities and selects the shortest
-candidate. Dependencies, live qubits and six service capacities constrain
-placement. A release can enable an allocation at the same timestamp. Retained
-calls hold their footprints and complete service profiles over their spans;
-unsupported regions retain their input schedule with diagnostics. In particular,
-counter-dependent or symbolic loops need not be flattened. A witness does not
-silently specialize a symbolic source, and three scheduling heuristics do not
-prove global optimality.
-
-Private capacity uses a recursively summarized peak, while exclusion keeps the
-union of private identities. Thus [recycled_private_parallel](recycled_private_parallel.sysprog)
-uses two physical slots for two calls that each allocate two identities at
-different times. [recycled_private_capacity](recycled_private_capacity.sysprog)
-serializes them with one slot; [nested_recycled_private](nested_recycled_private.sysprog)
-checks nested summaries. Returned outputs stay live until caller release;
-nested transfers propagate, and releasing a borrowed input is refused.
-
-VM replay independently
-checks named gadget budgets and transfers. A complete compositional refinement
-of physical ownership/protocol state and universal quantum correctness of the
-OCaml scheduling pass remain separate obligations. These fixtures establish
-modeled resources and protocols, not stabilizer correctness or fault tolerance.
-General symbolic scheduling, runtime branches, positive idle-maintenance and
-complete DJ/Shor certificates are outside this suite's completed claims.
-
-## Reproduce the complete saved audit
+From the repository root:
 
 ```sh
+(cd compiler && dune build @test/runtest-resource_schedule)
 dune runtest --root ftq_vm/ocaml
 ```
 
-The command runs the VM/hand pairs and the negative controls as cases
-(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). These checks do not
-rerun any full-paper audit.
+`compiler/test/resource_schedule.ml` schedules the bodies and compares the results with the table.
+`ftq_vm/ocaml/test/cases/scheduling_audit.cases` runs all 26 listings and refuses changed copies: each capacity lowered
+below its use, a gate before the end of its preparation, a budget 1 ns too small.
+
+To write the listings again, use a scratch folder:
+
+```sh
+mkdir -p compiler/_scratch/scheduling
+(cd compiler && dune exec test/resource_schedule.exe -- _scratch/scheduling)
+```
+
+One listing comes out differently: `bounded_loop` keeps its loop and takes 400 ns.

@@ -1,59 +1,60 @@
-# Mixed physical and conditional-frame ordering
+# MixedFrameOrdering: source order and time order
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The lines of a listing need not be in the order of their times. In `fast.sysprog` a conditional Pauli frame at 1,000 ns
+is written before a route at 0 ns:
 
-These hand-authored SysProg files isolate chronological reordering of measurement,
-decoding, conditional Y, routing, a two-iteration H loop, CNOT and unconditional Z.
-They are scheduling audit cases, not new complete QEC compiler exports. Both files
-have explicit machine units and a program resource specification.
+```
+program[data: 4, ancilla: 0, c: 1, syndrome: 0]:
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @400 ns  c[0] -> decode_syndrome  rounds=1
+  @1000 ns  c[0] -> pauli_frame_update  Y data[1]
+  @0 ns  route  data[2], data[3]
+  for 0 <= i < 2 every 70 ns:
+    @500 ns  H  data[2]
+  @640 ns  CNOT  data[2], data[3]
+  @790 ns  pauli_frame_update  Z data[3]
+```
 
-| Quantity | Slow | Fast |
+Two chains run beside each other on different qubits: measurement, decoder and conditional `Y`; and route, two `H`,
+`CNOT` and `Z`. The first chain ends last. The listings are written by hand, not compiled.
+
+| Quantity | `slow` | `fast` |
 |---|---:|---:|
-| Live qubits | 4 | 4 |
-| Measurement duration | 700 ns | 400 ns |
-| Decoder duration | 1,100 ns | 600 ns |
-| Frame duration | 500 ns | 250 ns |
-| Route duration, two qubits | 900 ns | 500 ns |
-| One-qubit gate duration | 130 ns | 70 ns |
-| CNOT duration | 270 ns | 150 ns |
-| Classical capacity | 2 bits/us | 4 bits/us |
-| Routing capacity | 3 qubits/us | 4 qubits/us |
-| Concrete completion upper bound | 2,300 ns | 1,250 ns |
-| Measurement/decoder lower bound | 1,800 ns | 1,000 ns |
+| Measurement | 700 ns | 400 ns |
+| Decoder | 1,100 ns | 600 ns |
+| Frame update | 500 ns | 250 ns |
+| Route of two qubits | 900 ns | 500 ns |
+| One-qubit gate | 130 ns | 70 ns |
+| `CNOT` | 270 ns | 150 ns |
+| Classical bandwidth, 1 bit per frame update | 2 bits/us | 4 bits/us |
+| Routing bandwidth, 2 qubits per route | 3 qubits/us | 4 qubits/us |
+| End of measurement and decoder | 1,800 ns | 1,000 ns |
+| End of the second chain | 1,930 ns | 1,040 ns |
+| Completion | 2,300 ns | 1,250 ns |
+| Peak qubits | 4 | 4 |
 
-The measurement and route begin together on disjoint data. Measurement completion
-allows decoding; decoding completion allows the conditional Y frame. On the other
-two qubits, route completion allows two consecutive H instructions, then CNOT and Z.
-That second chain finishes at 1,930/1,040 ns. The complete schedule finishes when
-the conditional frame's reserved window ends. Routing bandwidth charges two qubits
-over the route duration: the required integer capacities are 3 and 4 qubits/us.
-The frame reads one classical bit over 500/250 ns, requiring 2/4 bits/us.
-Unused ancilla/factory service parameters remain explicit but are not exercised here.
-
-The source listing places the conditional Y before the independent route/gate/Z
-chain. The chronological schedule moves the latter earlier.
-
-No Lean module checks the files of this folder.
-
-The independent Python audit executes both source and chronological instruction
-orders on all 16 computational-basis inputs and an entangled complex input, retaining
-both measurement outcomes. It compares them with a manual result (the two H gates
-cancel), detects moving Y before its measurement writer, and mutates the active
-machine capacities, latencies, routing bandwidth and classical bandwidth separately.
-Missing route and decode calls are also rejected by the resource VM.
-
-Run `python3 -m unittest ftq_vm.test_mixed_frame_ordering` from the repository root.
+`sparse_slow.sysprog` and `sparse_fast.sysprog` are the same programs with one billion ancilla names declared and none
+allocated. Their resources are the same: a declared name is not a qubit.
 
 ## Check this example
 
 From the repository root:
 
 ```sh
+dune runtest --root ftq_vm/ocaml
 python3 -m unittest ftq_vm.test_mixed_frame_ordering
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The resource VM validates the four listings with the completions and peaks above. It reports one `gate_without_route`,
+the `CNOT`, because the two `H` stand between it and its route. The changes of
+`ftq_vm/ocaml/test/cases/mixed_frame_ordering.cases` lower one capacity or lengthen one duration of the machine at a
+time, and each is refused. Two others are validated: without the route, and without the decoder call, which is counted
+under `read_before_decode`. The Python VM, a test oracle, refuses these two (`ROUTE_REQUIRED`, `DECODE_REQUIRED`).
+
+The Python test also simulates the states. On all 16 basis inputs and one entangled input, for both measurement results,
+the operations in source order and in time order give the same state as the calculation by hand, in which the two `H`
+cancel. If the conditional `Y` is moved before the measurement, the state differs.
+
+No Lean module checks the files of this folder.

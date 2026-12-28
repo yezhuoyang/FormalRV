@@ -1,8 +1,16 @@
-# Historical readout regression
+# GidneyReadoutHistory: a second specification of a readout, for comparison
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+`before_graph.prog` is a variant of the Gidney2025 program in which the readout gadget `mxDescending` is specified on
+basis states. In the program of the audit, `FormalRV/Audit/Gidney2025/Gidney2025.prog`, the same gadget has a
+specification on superpositions, with the extra guard `top <= cb`.
 
-`before_graph.prog` is the previous Gidney2025 logical input used by the legacy-to-current specification comparison proofs. It is kept outside the paper audit directory. The current paper source remains `FormalRV/Audit/Gidney2025/Gidney2025.prog`. This fixture is not a full-paper physical resource input.
+`FormalRV/Audit/Gidney2025/Semantic/Readout/Graph/HoareReadoutGraphSyntax.lean` reads both and compares the two guards
+(theorem `guard`):
+
+```sh
+lake build FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphSyntax
+```
+
+The folder has no other use: no stage is compiled from it, and it gives no resource result.

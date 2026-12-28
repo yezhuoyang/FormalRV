@@ -1,105 +1,72 @@
-# Checked public calls and nested protocol loops
+# PublicCalls: a gadget that calls another in a loop
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The gadget `probe` of [PublicFrames](../PublicFrames/README.md) prepares two ancillas, routes them, applies a `CNOT`,
+measures, decodes and releases, in 2,000 ns. Here a `wrapper` calls it twice in a loop, and the program calls the
+wrapper twice. From `parallel.sysprog`:
 
-Two wrappers each execute a two-iteration protocol loop on disjoint frames. Their saved parallel schedule needs four qubits and 4000 ns; a single decoder serializes them to two qubits and 8000 ns. [Resources](Resources.lean) checks the reservations. [Arguments](Arguments.lean) is generated data; the former separate argument-proof file is absent.
+```
+gadget wrapper[data: 0, ancilla: rv_pabase + 4, c: rv_synbase + 2, syndrome: rv_synbase + 4](unused, rv_pabase, rv_synbase) spans 4000 ns:
+  for 0 <= i < 2 every 2000 ns:
+    @0 ns  call probe(rv_synbase + i*2, 99, rv_pabase + i*2)
 
-## Current evidence boundary
+program[data: 0, ancilla: 14, c: 22, syndrome: 24]:
+  @0 ns  call wrapper(99, 0, 0)
+  @0 ns  call wrapper(77, 10, 20)
+```
 
-The earlier checkpoint below names proof files that are no longer present: `ArgumentsProof.lean`. Those claims do not provide a current certificate.
+Each argument is an address inside the caller's frame, so the ancillas of the four `probe` calls start at 0, 2, 10 and
+12. A wrapper uses four ancilla names, but two qubits at a time.
 
-Current local source: [Arguments.lean](Arguments.lean), [Resources.lean](Resources.lean). File presence is an inventory check, not a fresh proof build.
+| Listing | Decoders | Decoder latency | Wrapper starts | Completion | Peak qubits |
+|---|---:|---:|---|---:|---:|
+| `parallel` | 2 | 200 ns | 0, 0 ns | 4,000 ns | 4 |
+| `decoder_limited` | 1 | 200 ns | 0, 4,000 ns | 8,000 ns | 2 |
+| `slow_decoder` | 2 | 700 ns | 0, 0 ns | 5,000 ns | 4 |
+
+The program reserves the resources in the `spec` of each wrapper for the wrapper's whole span and does not add those of
+the calls inside. With one decoder the wrappers therefore run one after the other.
 
 ## Check this example
 
-The local [Resources.lean](Resources.lean) states the checked obligations. From the repository root:
+From the repository root:
 
 ```sh
+(cd compiler && dune build @test/runtest-public_calls)
+dune runtest --root ftq_vm/ocaml
 lake build FormalRV.Examples.PublicCalls.Resources
-dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- `compiler/test/public_calls.ml` checks how the compiler shifts the arguments of a call. It must refuse wrong argument
+  counts, wrong signatures of the built-in helper gadgets, duplicate parameters, and calls to unknown or ambiguous
+  gadgets.
+- [`Resources.lean`](Resources.lean) certifies the three listings and proves the peaks and completions of the table
+  (`parallel_exact`, `decoder_limited_exact`, `slow_decoder_exact`) and the four reserved qubits of `parallel`
+  (`wrapper_reserved_peak`).
+- `ftq_vm/ocaml/test/cases/public_calls.cases` changes `parallel`:
 
-<details>
-<summary>Earlier design notes and hand calculations</summary>
+| Change | Refusal |
+|---|---|
+| `probe` gets the record address `i*2`, without the wrapper's base | `RECORD_NOT_READY` |
+| `probe` gets the ancilla address `i*2`, without the wrapper's base | `DOUBLE_ALLOCATION` |
+| Both iterations use the same ancilla names | `LOOP_PRIVATE_ALIAS` |
+| `probe` gets two arguments | `ARITY` |
+| One decoder or one unit of a bandwidth less | `CAPACITY_NOT_ADMITTED` |
+| The wrapper declares 21 classical bits/us although its calls need 20 | `CAPACITY_NOT_ADMITTED` |
 
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
+The last row shows that a caller pays for what the wrapper declares.
 
-These are actual public-frame/declaration/scheduler outputs from physical gadget ASTs, not
-complete QEC compilation examples. The source of the three fixtures is the `--export-nested`
-mode of `compiler/test/public_frames.ml`. They extend `PublicFrames` with a wrapper containing
-a two-iteration loop. Each iteration calls the seven-instruction preparation/routing/CNOT/
-measurement/decoding/release protocol. Two wrappers are called on disjoint frames.
+[`Arguments.lean`](Arguments.lean) holds four argument lists before and after the shift, written by the compiler test;
+no theorem uses it. [`PublicCall.lean`](../../Compile/Lowering/Calls/PublicCall.lean) defines the shift (`rebase`) and
+proves for every caller valuation that a shifted argument has the value of the argument plus its offset
+(`accepted_variable`), and that substituting the arguments into an expression preserves its value (`expression_eval`).
+These theorems are about the Lean definition, not about the OCaml code.
 
-| Machine | Outer call starts (ns) | Completion (ns) | Actual / opaque reserved peak |
-|---|---|---|---|
-| parallel | 0, 0 | 4000 | 4 / 4 |
-| decoder_limited | 0, 4000 | 8000 | 2 / 2 |
-| slow_decoder | 0, 0 | 5000 | 4 / 4 |
-
-Each wrapper uses four distinct historical ancilla names but has a peak of two live qubits.
-The whole program allocates/releases exactly `{0,1,2,3,10,11,12,13}`. All six call occurrences
-return zero ancillas. The root reserves two qubits per wrapper for its complete interval; it
-does not add the wrapper reservation to its children's reservations. Decoder slots and all
-declared service profiles follow the same call boundary. Single-decoder serialization of the
-whole wrappers is intentional encapsulation, not a claim about arbitrary inlined schedules.
-
-`Resources.lean` uses the canonical scheduled certificate command, including source ownership,
-completion, SSA and service composition. `ftq_vm/ocaml/test/cases/public_calls.cases` independently checks
-the arithmetic, exact names, released-name reuse, nested base loss and wrong arity. Lowering
-decoder or bandwidth capacities is refused. Raising only the wrapper's declared classical
-bandwidth above its children's actual demand is also charged and refused: local proof
-encapsulation does not permit the caller to ignore the wrapper's authored profile.
-
-## Compiler fix and local proof
-
-Before the fix, `gadget_body_for_export` silently accepted short/long extraction-helper calls,
-wrong reserved helper signatures, duplicate callee declarations, duplicate formals, and unknown
-ordinary callees when the caller had no frame. All six regression controls now refuse these
-cases. Reordered ordinary formals and both fixed extraction-helper conventions retain their
-expected offsets. With a complete declaration table, each call must resolve uniquely. Standalone
-gate-level inspection may omit the table only for the two known extraction helpers, whose
-canonical three-argument signature is still checked.
-
-[PublicCall.lean](../../Compile/Lowering/Calls/PublicCall.lean) proves checked rebasing with shared normalized simultaneous substitution.
-It preserves arity and formal uniqueness and establishes evaluation for arbitrary callee scalar
-expressions. The original argument and its frame offset are both evaluated in the caller.
-`Arguments.lean` is generated from four actual compiler input/output argument lists, including
-the loop's call shape, reordered generic arguments, and both extraction helpers.
-`ArgumentsProof.lean` checks these exact exports and proves their meaning for every caller
-valuation. A formal name appearing inside an actual argument is not accidentally rebound early.
-
-The public-frame historical SSA lemmas now reuse `CompositionalSSA.transported_histories`,
-removing a duplicate induction while preserving their public theorem signatures.
-
-This is not universal correctness of the OCaml traversal. General internal namespace merging,
-arbitrary nested binder transport, source quantum semantics for all QEC lowering branches, and
-guarded resource admission remain separate obligations. These fixtures certify upper bounds;
-they do not establish tight all-schedules lower bounds.
-
-## Reproduction
-
-From `compiler`, run:
+To write the generated files again, use a scratch folder:
 
 ```sh
-dune exec test/public_frames.exe -- --export-nested ../FormalRV/Examples/PublicCalls ../FormalRV/Examples/PhysicalRanges/fast.sysprog
-dune exec test/public_calls.exe -- --export ../FormalRV/Examples/PublicCalls
+mkdir -p compiler/_scratch/public-calls
+(cd compiler && dune exec test/public_frames.exe -- --export-nested _scratch/public-calls ../FormalRV/Examples/PhysicalRanges/fast.sysprog)
+(cd compiler && dune exec test/public_calls.exe -- --export _scratch/public-calls)
 ```
-
-From the repository root, run:
-
-```sh
-lake build  FormalRV.Examples.PublicCalls.Resources
-dune runtest --root ftq_vm/ocaml
-```
-
-The six baseline controls are expected to be refused and the fixed controls to pass. These are
-finite regressions, not a proof that the compiler is correct.
-
-</details>

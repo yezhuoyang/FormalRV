@@ -1,162 +1,43 @@
-# Local gadget resource proofs
+# LocalGadgetScaling: deep call trees and shared expressions
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A program with half a million gates can be a listing of a few lines, if the compiler and the VM treat a gadget
+once and reuse the result. The two listings are call trees in which `layerK` calls `layerK-1` twice:
 
-The compiler scheduler emits `nested_pair.sysprog`: two independent five-level call trees, each containing
-16 physical H gates. The concrete schedule takes **1600 ns and 2 physical qubits**. Every gadget
-reserves one gate slot for its full call window; the two roots overlap because they borrow
-different data qubits and their reservations fit the machine's two gate slots. No internal
-idle gap authorizes sharing a borrowed qubit.
-
-The OCaml scheduler now caches summaries by `(gadget name, actual scalar arguments)` within a
-single analysis. The machine, factory specification and contracts are fixed for that cache.
-Time offsets are applied at each occurrence. Transitive callee names are retained so cached
-summaries cannot hide recursion under a new ancestor. Distinct argument tuples, changed
-contracts and changed machines do not reuse a stale summary. Each callee has its own traversal
-budget; repeated calls no longer spend that budget on their children's instructions again.
-
-`large_nested_pair.sysprog` has 19 gadget definitions and denotes **524288 H gates** in two
-independent roots. The scheduler analyzes each of its two distinct leaves once. Its intended
-observation is 2 qubits and 26214400 ns; this larger artifact is a scheduler scale fixture,
-not a completed Lean/VM resource certificate. The small artifact is independently audited by
-`ftq_vm/ocaml/test/cases/local_gadget_scaling.cases`, including deliberately invalid shared-qubit, capacity and
-deadline mutations.
-
-Current limits: scheduler caching applies to identical concrete argument tuples; arbitrary rebasing
-families and symbolic scheduling remain separate work. The scheduler retains bounded search
-limits and is heuristic, not a proof of optimality. Paper-scale R2 compilation and the three
-complete paper resource theorems must not be inferred from these controls.
-
-R2 maintenance now constructs each local duration at time zero and shifts its endpoints once,
-avoiding subtraction of a large inherited clock to recover a local duration. The index folder
-also preserves and reuses immutable shared expressions with a bounded weak cache. A separate
-OCaml control folds a 26-level shared expression denoting 33554432 leaves in a bounded allocation
-and checks arithmetic/overflow behavior. This is an expression-scale control, not a
-33554432-instruction quantum resource proof.
-
-The additive normalizer now has a shared-expression path that summarizes repeated subtrees
-without expanding their leaves. A 35-level control normalizes 34359738368 represented summands;
-1000 generated expressions are compared with the previous tree normalizer, including term
-order and subtraction boundaries. Exact syntax comparisons likewise avoid re-expanding shared
-prefixes. Shared normalization is enabled in gadget lowering and individual release frames;
-an unrestricted cache across the entire release tree was deliberately avoided.
-
-Each clock translation now folds its shared origin once and reuses the canonical Add rules
-at every endpoint. The cache is cleared on return or exception; R1 and general source parsing
-retain the tree path. Release children are processed before opening the parent's local cache.
-Whole-scope completion bounds are computed lazily, only when a last use in a call, loop or
-guard needs that fallback. Unknown overlaps still count as possible uses.
-
-[IndexEquality.lean](../../QParamSpecSys/Materialize/IndexEquality.lean) gives a proof-producing additive cancellation procedure.
-It preserves alias indicators and truncated differences for **every** parameter and table
-valuation. Its separation theorem justifies proving interval disjointness from a positive
-reduced difference. Subtraction cancellation and cancellation of a zero multiplication factor
-have explicit counterexamples. `IndexCancellation.lean` is generated from **18 actual OCaml
-outputs**, checks agreement with the Lean procedure, and derives universal alias/difference
-theorems for those outputs. This is a local compiler refinement control, not a proof of the
-entire OCaml compiler.
-
-`local_clock_scaling.ml` checks 8100 endpoint comparisons, 1404 symbolic range comparisons,
-1000 instructions sharing one shifted origin, and preservation of whole-scope release bounds
-when the final use is a call. Its maintenance checks retain operand identity and all six service
-weights. Clock-order and representation-size traversals memoize shared nodes; representation
-size saturates at `max_int` only as an optimization heuristic, never as a resource bound.
-
-Release search now walks backward to the final possible use; per-position release lists retain
-the previous ordering for coincident returns. [LastUse.lean](../../QParamSpecSys/Materialize/LastUse.lean) proves equivalence to
-the forward scan, that the result stays in scope, and that no actual use follows it when the
-alias predicate is conservative. `LastUseOutputs.lean` checks **64 actual compiler outputs**
-against that rule. The OCaml controls exhaust **8188 use patterns**, traverse/rebuild both
-left- and right-associated **100001-instruction** spines, and insert **100000 explicit returns**
-with the expected count, endpoint and order. The large opaque-call control tests compiler
-structure, not resource admission or a quantum algorithm. This proves a source-position rule;
-safe release time still depends on the admitted schedule's ordering and lifetime obligations.
-
-Substitution, binder occurrence checks and loop-envelope traversal preserve shared index
-subexpressions, with memo tables local to each invocation. Negative occurrence results and
-unsupported envelopes are cached too. A 35-level shared-expression control verifies simultaneous
-substitution and an exact bound over the loop binder. An independent total-Nat evaluator checks
-**56000 envelopes and 56000 substitutions**, including zero division/remainder and table reads.
-These are arithmetic regression controls, not a universal proof of the OCaml envelope algorithm.
-Already-active clock cache scopes no longer recompute expression sizes just to enable the cache.
-Primitive release endpoint folding uses a separate bounded weak cache owned by that release pass.
-Whole-scope completion checks retain their own local cache. Nested address checks cannot evict
-the primitive clock results.
-The folder and overflow rules are unchanged, and exception controls check that the enclosing
-cache settings are restored. This cache does not outlive its owning pass.
-
-The Gidney–Ekerå diagnostic with the private primitive clock cache completes both `cuccaroMAJ`
-lowering and release (16.219 and 122.250 CPU seconds in that probe) and advances to
-`cuccaroUMA` lowering and release. The full probe still reaches its 180-second wall limit during
-`cuccaroUMA` release. Whole-scope symbolic completion bounds remain expensive. These timings
-are diagnostic, not stable benchmarks or a complete paper compilation. No paper resource
-certificate follows.
-
-The subsequent registered-Cuccaro review constructs loop, surgery-round, factor-ladder and
-batched-magic durations at time zero, then shifts their endpoints once. Release completion
-likewise factors a common inherited clock when a direct operation or call anchors the scope.
-Missing call summaries, out-of-order endpoints or a captured loop binder retain the previous
-conservative path. Empty calls still contribute their declared return horizon.
-
-[ClockResidual.lean](../../QParamSpecSys/Core/ClockResidual.lean) proves the additive decomposition for every scalar and table
-environment. It also proves `max(t, g*(t+d)) = t+g*d` for an admitted zero-or-one guard, using
-the same verified Boolean-bound checker as loop allocation. This keeps a serial conditional
-clock additive rather than duplicating its prefix in truncated-subtraction maxima.
-`ClockOutputs.lean` checks **169 actual OCaml decomposition results**, including refusals,
-with kernel reduction and derives exact evaluation for all their environments. The review
-script regenerates and checks this fixture. These are local refinement theorems; they do not
-establish general compiler correctness.
-
-Native controls independently check nested-loop endpoints, empty loops, shifted operands and
-all six service demands, 120 completion configurations, empty-call return horizons, 560
-guarded-maximum comparisons and linear clock size across 256 conditional phases. The latest
-integration run also passes surgery semantics, resource lifetimes, guard allocation, six
-scheduled extraction cases and symbolic service contracts. The complete native suite passes
-on both the clock and final renderer versions (`clock-final-native-suite.log` and
-`shared-render-native-suite.log`, exit 0).
-The small LP2/CCZ QEC and system artifacts remain byte-identical. The first Cuccaro release
-scope improves from about 54 to 10 CPU seconds. The later `ccCtrlModAddConst` release completes
-in about 208 CPU seconds, versus 223 in the earlier probe. The public run completes lowering,
-scheduling and the driver checks, then spends over 300 CPU seconds in uncached rendering.
-Those measurements do not establish complete corpus freshness or a paper resource bound.
-
-System rendering now owns a bounded normalization-cache scope. Name discovery visits each
-shared index once per lexical scope, retaining free-name and escaped-binder diagnostics.
-The reference renderer remains one implementation with two cache contexts; 484 byte comparisons
-check agreement, and a 35-level doubling DAG (over 68 billion represented tree nodes) prints
-the same compact term as its explicitly multiplied form. Separate controls cover the same
-index moving from a loop/gadget scope to the program scope, and cache restoration after
-overflow. The LP2/CCZ artifacts stay byte-identical; extraction/lifetime tests still pass.
-The actual Cuccaro render subsequently completed, producing 396,901,271 bytes in 611 CPU
-seconds. A renderer-owned physical-node fold cache and persistent normalization summaries
-reduce replay of that same saved AST to 119 CPU seconds. The complete outputs have identical
-SHA-256 hashes; no arithmetic rule changed. The final native suite passes
-(`persistent-render-native-suite.log`). This is a renderer speedup, not a whole-pipeline
-benchmark or a completed large-file Lean certificate.
-The complete Cuccaro text check then failed at the configured 8 GB Lean memory limit.
-The 397 MB artifact remains diagnostic scratch output, not an accepted replacement for
-the registered system file. The corpus release checkpoint records the failure explicitly.
-
-With `FORMALRV_PROFILE=1`, setting `FORMALRV_PROFILE_SYS_SNAPSHOT` to a scratch filename writes
-the fully lowered system AST before driver checking/rendering. It preserves sharing so those
-phases can be diagnosed without repeating lowering. This is trusted local diagnostic data in
-the current compiler's runtime format, not a public compiler input or a resource certificate.
-
-Reproduce compiler fixtures from the repository root:
-
-```sh
-dune build --root compiler --build-dir _build_call_scope test/resource_schedule.exe test/explicit_maintenance.exe test/local_gadget_scaling.exe test/index_cancellation.exe test/local_clock_scaling.exe
-dune runtest --root ftq_vm/ocaml
-lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
+```
+gadget layer0[data: q + 1, ancilla: 0, c: 0, syndrome: 0](q) spans 100 ns:
+  @0 ns  H  data[q]
+gadget layer4[data: q + 1, ancilla: 0, c: 0, syndrome: 0](q) spans 1600 ns:
+  @0 ns  call layer3(q)
+  @800 ns  call layer3(q)
+program[data: 2, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call layer4(0)
+  @0 ns  call layer4(1)
 ```
 
+| Listing | Gadgets | Gates `H` | Time | Peak qubits |
+|---|---:|---:|---:|---:|
+| `nested_pair.sysprog` | 5 | 2 · 2⁴ = 32 | 2⁴ · 100 = 1,600 ns | 2 |
+| `large_nested_pair.sysprog` | 19 | 2 · 2¹⁸ = 524,288 | 2¹⁸ · 100 = 26,214,400 ns | 2 |
 
-Set `FORMALRV_PROFILE=1` for per-gadget R2 diagnostics. Its default code, when the input omits a
-code declaration, is explicitly reported as diagnostic surface distance 3. The supplied example
-machine is not an authenticated specification for any of the audited papers.
+The two trees run at the same time, because they use different data qubits and the machine has two gate slots.
+Every gadget reserves one gate slot for its whole span. The scheduler of the compiler analyzes a gadget once per
+value of its arguments, so the 2¹⁸ calls of `layer0` in one tree cost one analysis.
+
+## Lean checks of compiler outputs
+
+Three generated Lean files hold inputs and outputs of small OCaml functions of the compiler. Each file proves
+that the outputs agree with a rule that is proved in Lean for all inputs.
+
+| File | Outputs | Rule |
+|---|---:|---|
+| [`IndexCancellation.lean`](IndexCancellation.lean) | 18 | Equal addends on the two sides of an address comparison may be dropped ([`IndexEquality.lean`](../../QParamSpecSys/Materialize/IndexEquality.lean)). Subtraction and a factor that may be zero do not cancel. |
+| [`LastUseOutputs.lean`](LastUseOutputs.lean) | 64 | The backward search finds the last use of an allocation ([`LastUse.lean`](../../QParamSpecSys/Materialize/LastUse.lean)). |
+| [`ClockOutputs.lean`](ClockOutputs.lean) | 169, with refusals | A start time splits into a common origin and a rest, `time = origin + rest`, for all parameters ([`ClockResidual.lean`](../../QParamSpecSys/Core/ClockResidual.lean)). |
+
+The theorems `all_parameters`, `all_differences`, `all_uses_before` and `output_exact` state the consequence for
+the stored outputs. They are about these outputs, not about the OCaml functions on other inputs.
 
 ## Check this example
 
@@ -164,7 +45,19 @@ From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+(cd compiler && dune build @test/runtest-local_gadget_scaling @test/runtest-index_cancellation @test/runtest-local_clock_scaling)
+lake build FormalRV.Examples.LocalGadgetScaling.IndexCancellation FormalRV.Examples.LocalGadgetScaling.LastUseOutputs FormalRV.Examples.LocalGadgetScaling.ClockOutputs
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The resource VM validates both listings with the numbers of the table.
+`ftq_vm/ocaml/test/cases/local_gadget_scaling.cases` checks `nested_pair` and three changes of it: both trees on
+one qubit (`QUBIT_BUSY`), one gate slot (`CAPACITY_NOT_ADMITTED`) and a budget of 1,599 ns (`PROGRAM_BUDGET`).
+No case reads `large_nested_pair`.
+
+`local_gadget_scaling.exe --export DIR` writes the two listings, `index_cancellation.exe --export FILE` writes
+`IndexCancellation.lean`, and `local_clock_scaling.exe` writes the other two (`--export FILE`,
+`--export-clock FILE`). The tests also run the compiler's expression and release passes on large inputs, such as
+100,001 instructions in one sequence.
+
+Two calls of a gadget with different arguments are analyzed separately. The scheduler is a heuristic and does
+not claim the shortest schedule.

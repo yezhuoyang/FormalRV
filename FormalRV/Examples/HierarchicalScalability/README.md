@@ -1,72 +1,49 @@
-# Hierarchical proof scalability
+# HierarchicalScalability: loops scheduled without unrolling them
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The compiler schedules a rectangular loop nest once per loop body, keeps the call inside it, and derives the periods of
+the loops. The work does not grow with the number of trips. These two listings have the trip counts 2 and 3 as
+literals; [`NestedCompactRouting`](../NestedCompactRouting/README.md) has the same nest with parameters.
 
-## Compiler change and independent execution
+`literal_fast.sysprog`:
 
-Previously the compact scheduler required a symbolic loop bound. A literal bound selected the
-expanding analysis even for an otherwise identical rectangular loop. Literal bounds now use the
-same compact path: schedule the closed leaf once, retain the call, and derive enclosing periods.
-Compiler controls cover zero dimensions, one billion literal iterations, and nested literal
-counts whose product is one billion. Each output remains under 4,000 bytes.
+```
+gadget internalRoute[data: 2, ancilla: 0, c: 0, syndrome: 0](a, b) spans 1000 ns:
+  @0 ns  route  data[a], data[b]
+program[data: 4, ancilla: 0, c: 0, syndrome: 0]:
+  for 0 <= i < 2 every 3600 ns:
+    for 0 <= j < 3 every 1200 ns:
+      @0 ns  route  data[0:1]
+      @0 ns  call internalRoute(2, 3)
+      @1000 ns  CNOT  data[0:1]
+```
 
-Counter-dependent footprints and triangular loops still need suitable parametric summaries.
-At this entry point their original schedules are retained; a known count no longer licenses
-unrolling them. Retaining a schedule is not admission or a promise that its authored budget fits.
-The old bounded-loop regression now explicitly expects this retained structure and its 400 ns
-completion, instead of the former expanded 200 ns schedule.
+Each route moves two qubits in 1,000 ns and the `CNOT` takes 200 ns. At 4 qubits/us the two routes run together and a
+trip takes 1,200 ns. At 2 qubits/us the call starts after the first route, beside the `CNOT`, and a trip takes 2,000 ns.
 
-The two local `.sysprog` files are actual compiler test outputs with literal dimensions 2 and 3.
-They retain both loops and the named gadget, and declare machine, gadget and program specs.
-
-| Output | Routing capacity | VM completion | VM peak | Written lower time |
-| --- | ---: | ---: | ---: | ---: |
+| Listing | Routing capacity | Completion, 6 trips | Peak | Written lower bound |
+|---|---:|---:|---:|---:|
 | `literal_fast.sysprog` | 4 qubits/us | 7,200 ns | 4 qubits | 6,000 ns |
 | `literal_slow.sysprog` | 2 qubits/us | 12,000 ns | 4 qubits | 12,000 ns |
 
-The resource VM validates both literal text variants at the completion and peak of the table.
-
-## Repeating the audit
-
-Build the compiler tests `nested_compact_routing`,
-`compact_routing` and `resource_schedule` under `compiler/_build_resource_review`.
-From the repository root, run the resource VM's tests and the VM on a literal listing:
-
-```sh
-dune runtest --root ftq_vm/ocaml
-dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/HierarchicalScalability/literal_fast.sysprog --json --validate-resources
-```
-
-The resource VM's cases for the families reused here are
-[`nested_compact_routing.cases`](../../../ftq_vm/ocaml/test/cases/nested_compact_routing.cases),
-[`compact_guarded_frames.cases`](../../../ftq_vm/ocaml/test/cases/compact_guarded_frames.cases),
-[`machine_parameters.cases`](../../../ftq_vm/ocaml/test/cases/machine_parameters.cases) and
-[`compact_boundary_memory.cases`](../../../ftq_vm/ocaml/test/cases/compact_boundary_memory.cases).
-They include every machine parameter, variable-size bandwidth requests and explicit workspace
-release. The resource VM validates the listing that uses borrowed qubits during a callee's
-internal idle gap and counts nothing in `protocol_findings` (case
-`test_unused_internal_time_does_not_release_borrowed_qubits`); whole-call exclusion is one of
-the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-
-## Remaining integration work
-
-General scheduling and
-interface inference inside compound callers/callees can still traverse concrete iterations or
-distinct argument tuples. Replace those analyses with parameterized contracts and preserve
-source, protocol, SSA, return-ownership and service obligations at each boundary. A saved local
-memory proof alone is insufficient. Complete paper certificates remain 0/3.
-
-The previously failing `scheduled_extraction` regression now passes: output syndrome summaries
-let two opaque extraction calls use the expected 17,400 ns schedule. Parent response checks
-consume the local readiness summaries. `../DecoderPorts` contains nested
-machine-sensitive examples.
-
 ## Check this example
 
-No Lean module checks the files of this folder.
+From the repository root:
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/HierarchicalScalability/literal_fast.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/HierarchicalScalability/literal_slow.sysprog --json --validate-resources
+(cd compiler && dune build @test/runtest-nested_compact_routing)
+```
+
+The resource VM validates both listings with the completion and the peak of the table. The compiler test writes the
+listings, given an output folder. It also schedules nests with a trip count of zero, with one billion trips, and with
+1,000,000 times 1,000 trips; each output stays below 4,000 bytes.
+
+A triangular loop, or a loop whose body uses other qubits in each trip, keeps the schedule it came with. The resource VM
+then decides whether that schedule fits its budget.
+
+No case of `ftq_vm/ocaml/test/cases/` reads the two listings; the parametric nest is tested in
+[`nested_compact_routing.cases`](../../../ftq_vm/ocaml/test/cases/nested_compact_routing.cases). No Lean module checks the
+files of this folder.

@@ -1,108 +1,93 @@
-# GE2021 distance-27 extraction resource certificate
+# GE2021Round: one extraction round of the distance-27 code
 
-[Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
+[Examples](../README.md) · [Compiler](../../../compiler/README.md) · [Resource VM](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+One syndrome extraction of the distance-27 surface code of the GE2021 audit: 729 data qubits, 728 checks, then one
+decoder call. The gadget `surfaceRound` compiled here is, byte for byte, the one in
+[`GE2021Readout`](../GE2021Readout/README.md), where both the active extraction and the idle maintenance call it.
 
-This component uses the exact code from `Audit/Resource/PaperInputs/GE2021/program.qec` and
-the unchanged component machine. `compiler/tools/ge2021_round.ml` emits its inputs; the
-production `qec_sys` compiler emits `round.sysprog`. Both active extraction and idle
-maintenance in the real GE2021 readout use this `surfaceRound` implementation.
+| File | What it is |
+|---|---|
+| `round.qec` | The code of `FormalRV/Audit/Resource/PaperInputs/GE2021/program.qec`, one `extract` and one `decode` |
+| `round.machine` | The component machine; its latencies and rates are test assumptions, not values of the paper |
+| `round.sysspec` | The budgets of the two gadgets and of the program |
+| `round.sysprog` | The compiled listing (`compiler/bin/qec_sys.ml`) |
+| `repetition.sysprog` | The same gadgets under a written caller that repeats the round `n` times (witness `n=27`) |
 
-| Bound | Physical qubits | Time (ns) |
-| --- | ---: | ---: |
-| Written lower bound | 729 | 351,000 |
-| Written upper bound | 1,457 | 400,000 |
+`compiler/tools/ge2021_round.ml` writes the first three files from the audit's `.qec` stage and a machine file.
 
-## Local proof and caller interface
+## One round
 
-`VerifiedResourceReindex.reindex` connects the physical certificate to its equal scheduled
-source while keeping the ledger and operations as direct fields. This removes a large
-conversion bottleneck in later budget/observation checks. The ordinary scheduled-certificate
-command uses the same constructor.
-
-The extraction contract reserves 12 gate slots, 12 bits/us classical traffic, 12 qubits/us
-routing and 18 qubits/us ancilla preparation. It uses no factory or decoder internally.
-The enclosing decoder consumes one decoder slot and raises classical demand to 61 bits/us.
-The machine remains at 96 gate slots, 12 decoders, and bandwidths 192/12/20 respectively.
-
-The local interface borrows 729 data qubits and reserves 629 additional private qubits for
-the whole 353,800-ns call. All 728 private ancilla identities are released; no private qubits
-are returned.
-
-The bounds and explicit machine/gadget specifications appear in `repetition.sysprog`, whose default witness is 27.
-The fixture preserves the compiled extraction gadgets and adds a parametric caller; it
-is not the output of a new QEC lowering.
-
-Linking and
-composing the complete readout's other blocks, maintenance and logical measurement remain
-necessary. Full readout and whole-paper resource theorems remain open.
-
-## Reproducible gate
-
-Run from the repository root:
-
-```text
-dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Round/round.sysprog --json --validate-resources
-dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Round/repetition.sysprog --json --validate-resources
+```
+@0 ns       call surfaceRound(0, 0, 0)
+@353800 ns  syndrome[0:727] -> decode_syndrome  rounds=1
 ```
 
-The verdicts of the resource VM in this section are the cases of
-`ftq_vm/ocaml/test/cases/ge2021_round_controls.cases`.
+The call borrows the 729 data qubits and reserves 629 private qubits for its whole span of 353,800 ns, so the peak is
+729 + 629 = 1,358 physical qubits. All 728 private ancilla names are released before the call ends. The decoder takes
+12,000 ns, which gives 353,800 + 12,000 = 365,800 ns.
 
-The resource VM validates `round.sysprog` at 1,358 qubits and 365,800 ns. It refuses a
-machine one unit short of the program's demand on any axis: 1,357 qubits, 11 gates, no decoder,
-60 bits/us classical, 11 qubits/us routing or 17 qubits/us ancilla preparation
-(`CAPACITY_NOT_ADMITTED`), and validates on the machine that has exactly that demand on all
-six. With the machine's decoder latency changed from 12,000 ns to 6,000
-or 24,000 ns it validates the unchanged circuit at 359,800 or 377,800 ns. With the ancilla and
-record addresses moved to 1,000,000 and 700,000 and the entry delayed by 42 ns it validates
-the same 1,358 qubits; large virtual addresses add no physical qubits. With 100 more
-resident data qubits the reserved peak is 1,458, one above the program's written budget of
-1,457, and the VM refuses the listing (`PROGRAM_BUDGET`); with that budget raised by 100 it
-validates at 1,458 qubits.
+| Bound of the program | Physical qubits | Time (ns) |
+|---|---:|---:|
+| Written lower bound | 729 | 351,000 |
+| Written upper bound | 1,457 | 400,000 |
+| Resource VM | 1,358 | 365,800 |
 
-On `repetition.sysprog` at one round the resource VM refuses a one-nanosecond-short
-transfer, 191 bits/us in place of the required 192 and a missing decoder slot
-(`CAPACITY_NOT_ADMITTED`); it also refuses a zero-round instance (`DURATION`). On a
-96 bits/us machine it refuses the unchanged transfer (`CAPACITY_NOT_ADMITTED`) and, with the
-input interval recomputed, the unchanged runtime budget (`PROGRAM_BUDGET`); with the interval
-and the budget both recomputed at 96 bits/us it admits one round at 373,384 ns and the same
-1,358 qubits.
-At two rounds it refuses a retired ancilla identity reused by the next call
-(`LOOP_PRIVATE_ALIAS`). It validates the listing whose second call writes the first call's
-syndrome record, and counts the 728 bits in the report-only findings `record_overwrite` and
-`read_unwritten` of `protocol_findings`. It refuses one nanosecond of overlap between the two
-calls on three sums in turn: 24 qubits/us of routing against the machine's 12, then
-36 qubits/us of ancilla preparation against the machine's 20 (`CAPACITY_NOT_ADMITTED`), then
-1,987 qubits against the program's written budget of 1,358 (`PROGRAM_BUDGET`). With those
-three widened it validates the overlap on the borrowed data qubits at 1,987 qubits and counts
-nothing. Both rules are among those listed
-in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. The resource VM refuses an ancilla
-register shortened by one address, a syndrome register shortened by one bit
-(`REGISTER_BOUNDS`), and a gadget return span shortened by one nanosecond (`CALL_SPAN`).
+| Service | `surfaceRound` | Whole round | Machine |
+|---|---:|---:|---:|
+| Gate slots | 12 | 12 | 96 |
+| Decoders | 0 | 1 | 12 |
+| Classical traffic (bits/us) | 12 | 61 | 192 |
+| Routing (qubits/us) | 12 | 12 | 12 |
+| Ancilla preparation (qubits/us) | 18 | 18 | 20 |
 
-The repeated listing retains the source loop and batch-decodes its outputs. The resource VM
-validates it at these round counts:
+The 61 bits/us are the 728 syndrome bits read within the 12,000 ns of the decoder, rounded up.
 
-| Rounds | Decoder input bits | Input transfer (ns) | Physical completion (ns) | Peak qubits |
-| --- | ---: | ---: | ---: | ---: |
+## Repeated rounds
+
+`repetition.sysprog` keeps the source loop and decodes all rounds in one batch:
+
+```
+for 0 <= i < n every 353800 ns:
+  @0 ns  call surfaceRound(0, 728*i, 728*i)
+@353800*n ns  syndrome[0:728*n - 1] -> decode_syndrome  rounds=n  input_ns=(728000*n + 191)/192 ns
+```
+
+Here the decoder input has an interval of its own, `input_ns`: 728·n bits at 192 bits/us, before 12,000 ns of decoding.
+The time is 353,800·n plus the transfer plus 12,000 ns; the peak does not grow with `n`.
+
+| Rounds | Decoder input bits | Input transfer (ns) | Completion (ns) | Peak qubits |
+|---:|---:|---:|---:|---:|
 | 1 | 728 | 3,792 | 369,592 | 1,358 |
 | 2 | 1,456 | 7,584 | 727,184 | 1,358 |
 | 27 | 19,656 | 102,375 | 9,666,975 | 1,358 |
 
-These witnesses explicitly reserve input transfer at 192 bits/us followed by 12,000 ns
-decoding. The original single-round certificate uses the existing fixed-duration decoder
-whose entire 728-bit traffic fits its 12,000-ns interval; the repeated listing uses
-the separate sized-decoder instruction.
-
-Complete paper resource theorems remain **0/3**; the next integration target is the
-preserved-loop GE2021 readout.
-
 ## Check this example
 
-No Lean module checks the files of this folder.
+From the repository root:
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+```sh
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Round/round.sysprog --json --validate-resources
+dune exec --root ftq_vm/ocaml ./resource_vm.exe -- FormalRV/Examples/GE2021Round/repetition.sysprog --json --validate-resources
+```
+
+Both print `RESOURCE_VALIDATED` with the numbers above. `dune runtest --root ftq_vm/ocaml` runs these and the changed
+listings of `ftq_vm/ocaml/test/cases/ge2021_round_controls.cases`:
+
+| Change | Verdict |
+|---|---|
+| `round`, machine with exactly 1,358 qubits, 12 gates, 1 decoder and 61/12/18 bandwidths | validated |
+| `round`, machine one unit below that on any one axis | `CAPACITY_NOT_ADMITTED` |
+| `round`, decoder latency 6,000 or 24,000 ns | validated at 359,800 or 377,800 ns |
+| `round`, ancillas from address 1,000,000, records from 700,000, start 42 ns later | validated, 1,358 qubits |
+| `round`, 100 more resident data qubits: peak 1,458 against the budget of 1,457 | `PROGRAM_BUDGET`; validated with the budget raised by 100 |
+| `repetition`, zero rounds | `DURATION` |
+| `repetition`, one round, transfer 1 ns too short, 191 bits/us, or no decoder | `CAPACITY_NOT_ADMITTED` |
+| `repetition`, one round at 96 bits/us | `CAPACITY_NOT_ADMITTED`; with `input_ns` recomputed `PROGRAM_BUDGET`; with the budget recomputed too, validated at 373,384 ns |
+| `repetition`, two rounds that use the same ancilla names | `LOOP_PRIVATE_ALIAS` |
+| `repetition`, two rounds that write the same records | validated; 728 bits counted under `record_overwrite` and `read_unwritten` |
+| `repetition`, two rounds overlapping by 1 ns | `CAPACITY_NOT_ADMITTED` (routing 24, preparation 36); on a wider machine `PROGRAM_BUDGET` at 1,987 qubits; validated with that budget |
+| `repetition`, ancilla or syndrome register one short | `REGISTER_BOUNDS` |
+| `repetition`, gadget span 1 ns short | `CALL_SPAN` |
+
+No Lean module checks the files of this folder. A bound on this component is not a bound on the GE2021 program.
