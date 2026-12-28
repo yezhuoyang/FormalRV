@@ -128,15 +128,15 @@ let with_facts (fs : (idx * idx) list) f =
   facts := fs @ saved;
   Fun.protect ~finally:(fun () -> facts := saved) f
 
-(** The facts of a unit: [None] the program, [Some g] gadget g. *)
+(* The facts of a unit: [None] the program, [Some g] gadget g. *)
 (** Gadgets the clone pass (`Clone_by_family`) made: (clone, source).  A clone has its source's `requires`. *)
 let clone_origin : (string * string) list ref = ref []
 let origin_of (g : string) = Option.value ~default:g (List.assoc_opt g !clone_origin)
-(** Copies made by a QPPM pass that runs before `Clone_by_family` (`Split_residues`): (copy, source). They
+(* Copies made by a QPPM pass that runs before `Clone_by_family` (`Split_residues`): (copy, source). They
     are in [clone_origin] too; `Clone_by_family` keeps them when it starts afresh. *)
 let pre_clone_origin : (string * string) list ref = ref []
 let origin_of_pre (g : string) = Option.value ~default:g (List.assoc_opt g !pre_clone_origin)
-(** Copies made for given values of some formals (`Shape_copies`): (copy, [(formal, value)]).  The copy is
+(* Copies made for given values of some formals (`Shape_copies`): (copy, [(formal, value)]).  The copy is
     called only with those values, so its `requires` carries them (`Qec_requires`). *)
 let clone_values : (string * (string * int) list) list ref = ref []
 
@@ -688,7 +688,7 @@ let resolve ?(allow_default=false) fs ~binders wire =
       | None when range<>None ->
           bad "layout: wire expression %s crosses a family boundary or is out of range" (pp wire)
       | None ->
-      (* Scratch FORMALRV_LAYOUT_DEFAULT_FAMILY=NAME: a wire whose interval cannot be
+      (* Under FORMALRV_LAYOUT_DEFAULT_FAMILY=NAME: a wire whose interval cannot be
          established belongs to NAME. Sound only for inputs whose other families are
          addressed by literal wires (the pbc_qppm processor slots); counted.  R1 only:
          the pass chain never takes it ([allow_default] false). *)

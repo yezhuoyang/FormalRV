@@ -17,6 +17,7 @@ let rec stable bindings = function
   | Arr(_,i) | TableMax(_,i) -> stable bindings i
   | Add(a,b) | Sub(a,b) | Mul(a,b) | Div(a,b) | Mod(a,b) | Pow(a,b) ->
       stable bindings a && stable bindings b
+  | IfLt _ | RecBand _ | Sum _ as e -> no_index_image e
 
 let validate (file : qec_file) =
   let exception Invalid of string in

@@ -56,7 +56,7 @@ let workspace_ns (f : sys_file) : int =
   | Some t0, Some t1 -> 4 * (t1 - t0)
   | _ -> Printf.printf "FAIL prompt releases: the listing has no magic request with a 4-qubit workspace release\n"; exit 1
 
-(* The outcome-0 branch (`when ¬c[..]:`, 2026-10-19): a factory request inside it has its request and
+(* The outcome-0 branch (`when ¬c[..]:`): a factory request inside it has its request and
    releases inside the negated guard, as inside a guard.  The system-call pass walked `Guard` bodies only,
    and C4 refused the use of the delivered state (Beverland2022's PSSPC rotation). *)
 let negated = String.concat "\n"

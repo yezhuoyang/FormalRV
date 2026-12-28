@@ -7,8 +7,8 @@
        P4 merge    Clifford merge inside runs               Pass_merge
        P5 select   rotation -> template                     Pass_select
        P6 alloc    template -> indexed PPM                  Pass_alloc
-       P7 account  resource columns                         Ppmc.counts_with   (unchanged)
-       P8 emit     spec transport + print                   Progc.assemble     (unchanged)
+       P7 account  resource columns                         Ppmc.counts_with
+       P8 emit     spec transport + print                   Progc.assemble
 
    `to_ppm` below is P6 ∘ P5 ∘ P4 ∘ P3, and it is the production lowering:
    `Progc.compile_path` calls it for every body. *)

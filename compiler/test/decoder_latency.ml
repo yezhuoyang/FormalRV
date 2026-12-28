@@ -1,5 +1,5 @@
-(* The decoder's latency as a function of a decode's input bits (`decoder_latency_model`, owner decision
-   2026-10-10) and the streamed decode (`stream-decodes`).  The numbers are the resource VM's
+(* The decoder's latency as a function of a decode's input bits (`decoder_latency_model`) and the
+   streamed decode (`stream-decodes`).  The numbers are the resource VM's
    (ftq_vm/ocaml/test/cases/decoder_latency_model.cases holds the same cases for the VM), so the compiler schedules what
    the VM charges.  A staged compile of one extraction and its decode carries the model into the listing's
    machine block and, with `stream-decodes`, prints the streamed decode. *)

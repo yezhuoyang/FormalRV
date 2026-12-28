@@ -1,5 +1,5 @@
 (* Data footprints and family-monomorphic gadget placement under a multi-code layout.
-   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2 (staging step 4 of §5).
+   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2.
 
    Footprint.  The footprint of a gadget is a finite set of [Code_layout.term]s over its
    local data wires (its data base taken as 0): one per data operand, its loop binders

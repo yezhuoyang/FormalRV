@@ -1,4 +1,4 @@
-(* `point-checks` (user decision 2026-10-26): a C5 obligation the symbolic proof leaves open is decided at
+(* `point-checks`: a C5 obligation the symbolic proof leaves open is decided at
    the parameter point (`--point`), each unit at its formals over the instances called there.
 
    A unit g(k, m) declares an ancilla frame of width k and requests ancilla[frame, frame + m): it lies

@@ -147,6 +147,15 @@ let () =
   let cxs = List.length (List.filter (function Stmt (Transversal { tgate = "CX"; _ }) -> true | _ -> false) items) in
   check "the trip teleports by transversal CX: four of its own, two of the box" (cxs = 6);
   check "no merge" (not (List.exists (function Stmt (MergeOp _) -> true | _ -> false) items));
+  (* the box's own round on the carry block runs on B, the block that holds the carry *)
+  let round_on_a = [ Stmt (Extract (Gexpr.Lit 1, Some { eblk = { fam = data; blk = Gexpr.Lit 0; log = Gexpr.Lit 0 }; edst = band 1 1
+                                                      ; eblocks = 1; eanc = Some (band 1 1); eparents = None; ephase = None; erange = None }))
+                   ; Stmt (Decode (Gexpr.Lit 1, Some (CSyn, band 1 1))) ] in
+  let rounds_on_b box =
+    let t = Spacelike_chain.trip ~box ~data_fam:data ~a:(Gexpr.Lit 0) ~cin:(Gexpr.Lit 2) ~imports:[] () in
+    List.length (List.filter (function Stmt (Extract (_, Some si)) -> si.eblk.fam = lanc | _ -> false) (Spacelike.flatten t.body)) in
+  check "a round on the carry block moves to the Bell half that holds it"
+    (rounds_on_b box = 0 && rounds_on_b (Spacelike.seq_of (Spacelike.flatten box @ round_on_a)) = 1);
   (* frames on cin leave the trip as exports: the next trip applies them to its carry block, this one's cin *)
   let exported st =
     List.iter (fun (offs, tg) ->

@@ -37,7 +37,7 @@ let trim = String.trim
 let starts_with p s =
   String.length s >= String.length p && String.sub s 0 (String.length p) = p
 
-(** The key set is the `.sysprog` header's key set, and that is not a
+(* The key set is the `.sysprog` header's key set, and that is not a
     coincidence: `cycle`/`react`/`factories` are the two `# cycle` / `# schedule`
     lines, the remaining eight are the `# holds` line, in its own order.
     `d` is deliberately absent — it comes from the `code` line and already does
@@ -50,7 +50,7 @@ let starts_with p s =
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
   ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"
-  (* Scratch: one decoding job's input rate. *)
+  (* One decoding job's input rate. *)
   ; "decoder_bandwidth"
   (* Optional: the capacity on live classical bits, and the
      rounds of syndrome history a decoder keeps per maintained block. *)

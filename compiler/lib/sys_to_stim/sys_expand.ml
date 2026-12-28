@@ -190,7 +190,7 @@ let rec op ctx env offset ?guard (o : A.op) =
        emit ctx (Frame (paulis, cells)) start dur
    | None, (A.DecodeSyndrome _ | A.DecodeSyndromeInput _ | A.DecodeSyndromeStreamed _) ->
        emit ctx (Classical (A.opkind_pretty o.kind)) start dur
-   | None, (A.RequestMagic _ | A.PpmRotate _ | A.IdleExtract _) ->
+   | None, (A.RequestMagic _ | A.PpmRotate _ | A.IdleExtract _ | A.PauliFrameTable | A.Premise _) ->
        unsupported "`%s` is abstract at this layer and has no physical circuit to simulate" (A.opkind_pretty o.kind))
 
 (* [path]: the place of [p] in the gadget being expanded, `.i` per item of a sequence, `f` per loop,

@@ -235,7 +235,7 @@ let check_siblings n =
 
 (* Under a layout the merge's band comes from Local_plan.measurement_protocol_for_families, which
    counts blocks before relocation like the single-code protocol: a loop trip's fresh block at
-   local index 0 is not the enclosing block 0 (Beverland2022's PSSPC rotation, 2026-10-19). *)
+   local index 0 is not the enclosing block 0 (Beverland2022's PSSPC rotation). *)
 let check_families () =
   let code = Code.of_name "steane" 3 in
   let width target = idx_eval (fun _ -> 0)

@@ -124,7 +124,7 @@ let () =
   expect_refused "A-T4 a split family that is not the surgery's products" (replace "ALL v from 0 to 2 . Z[LogicData[0][v]] = split" "ALL v from 1 to 3 . Z[LogicData[0][v]] = split" family);
   Printf.printf "surgery certificate: accepted as written and as families (printed back as families); %d planted defects refused\n" !refused
 
-(* A triangle graph whose parent check needs BOTH edge deformations. Each
+(* A triangle graph whose parent check needs both edge deformations. Each
    fragment alone anticommutes with a vertex check; the combined row commutes.
    The full check-band width explicitly selects its one cycle and physical
    recovery. This is a compiler fixture, not a paper workload. *)

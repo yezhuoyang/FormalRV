@@ -95,7 +95,7 @@ let lowered ?(on = true) ?(lowering = Qec_lowering.R1 "test") ?layout ?src w =
 
 let has = Prog.contains_sub
 
-(* The chain's rule (Lower_fuse.match_row, 2026-11-03) against R1's: the same record product where R1 lowers;
+(* The chain's rule (Lower_fuse.match_row) against R1's: the same record product where R1 lowers;
    and under a multi-family layout with a shifted call, which R1 refuses (#30, Gidney2025's `gLoop1`), the row
    is still one product. *)
 let chain () =

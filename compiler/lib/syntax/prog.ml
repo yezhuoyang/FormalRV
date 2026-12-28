@@ -98,6 +98,7 @@ let rec pretty_p (paren : bool) (e : gexpr) : string =
   | Pow (a, b) -> pretty_p true a ^ "^(" ^ pretty_p false b ^ ")"
   | Mod (a, b) -> wrap (pretty_p true a ^ " mod " ^ pretty_p true b)
   | Arr (n, i) -> n ^ "[" ^ pretty_p false i ^ "]"
+  | TableMax (n, i) -> "tablemax(" ^ n ^ ", " ^ pretty_p false i ^ ")"
   (* A record band, in the surface spelling GRAMMAR.md §6 gives it, and the same
      one the Lean printer writes: a `Lit 1` stride prints as the contiguous form,
      so what the reader built is what comes back. *)
@@ -131,7 +132,7 @@ let pred_of = function
     expression unevaluable — every other name still does. *)
 let rec closed_under (bv : string list) = function
   | Var v -> List.mem v bv
-  | Arr _ -> false
+  | Arr _ | TableMax _ -> false
   | Lit _ -> true
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
       closed_under bv a && closed_under bv b
@@ -159,7 +160,7 @@ let rec eval_e (env : (string * int) list) (e : gexpr) : int =
       let base = eval_e env a and k = eval_e env b in
       let rec go acc i = if i <= 0 then acc else go (acc * base) (i - 1) in
       go 1 k
-  | Arr _ -> 0
+  | Arr _ | TableMax _ -> 0
   | IfLt (x, y, a, b) -> if eval_e env x < eval_e env y then eval_e env a else eval_e env b
   (* Same convention as `Arr` above, and unreachable in practice: a `RecBand` is
      built only by the spec dialect's `requires` reader, which lives on the Lean side;
@@ -188,6 +189,7 @@ let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
   | Pow (a, b) -> Pow (subst_e s a, subst_e s b)
   | Mod (a, b) -> Mod (subst_e s a, subst_e s b)
   | Arr (n, i) -> Arr (n, subst_e s i)
+  | TableMax (n, i) -> TableMax (n, subst_e s i)
   | IfLt (x, y, a, b) -> IfLt (subst_e s x, subst_e s y, subst_e s a, subst_e s b)
   | RecBand (lo, hi, st) -> RecBand (subst_e s lo, subst_e s hi, subst_e s st)
   (* The binder shadows.  A substitution reaching a `sum(v, …)` must not rewrite
@@ -244,7 +246,7 @@ let rec mentions_e (v : string) (e : gexpr) : bool =
   | Lit _ -> false
   | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Pow (a, b) | Mod (a, b) ->
       mentions_e v a || mentions_e v b
-  | Arr (_, i) -> mentions_e v i
+  | Arr (_, i) | TableMax (_, i) -> mentions_e v i
   | IfLt (x, y, a, b) ->
       mentions_e v x || mentions_e v y || mentions_e v a || mentions_e v b
   | RecBand (lo, hi, st) -> mentions_e v lo || mentions_e v hi || mentions_e v st
@@ -306,7 +308,7 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
         match (go x, go y, go a, go b) with
         | Some _, Some _, Some (_, ha), Some (_, hb) -> Some (Lit 0, Add (ha, hb))
         | _ -> None)
-  | Arr (_, i) -> if mentions_e v i then None else Some (e, e)
+  | Arr (_, i) | TableMax (_, i) -> if mentions_e v i then None else Some (e, e)
   | RecBand (_, _, _) -> if mentions_e v e then None else Some (e, e)
   (* A sum whose range or body still varies with an outer binder has no endpoint
      bound this walk can produce; the outer loop wraps it in a `Sum` of its own
@@ -580,9 +582,8 @@ let parse_slot (s : string) : gexpr =
 (* §5b.  Predicates. *)
 
 let rec parse_pred (s : string) : gpred * bool =
-  (* ~ ASCII escapes, not literal UTF-8.  A previous edit round-tripped these
-     three characters through latin-1 and double-encoded them, so the replace
-     never fired and every `if i != 0:` in the corpus was refused. *)
+  (* The three literals are UTF-8.  Saved in another encoding they no longer match, and every
+     `if i ≠ 0:` is refused. *)
   let s = replace "≥" ">=" (replace "≤" "<=" (replace "≠" "!=" (trim s))) in
   if starts_with "not " s then
     let p, n = parse_pred (drp 4 s) in
@@ -941,7 +942,7 @@ let take_indented (ind : int) (ls : string list) : string list * string list =
   in
   go [] ls
 
-(** The file reader.  `spec` blocks are skipped here and re-read as text
+(* The file reader.  `spec` blocks are skipped here and re-read as text
     by `spec_blocks`: the emitter transfers them verbatim, so parsing them into
     an `Assertion` only to print them back would need a printer agreeing with
     the reader exactly. *)

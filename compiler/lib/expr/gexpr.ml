@@ -278,6 +278,7 @@ let rec of_gexpr (e : gexpr) : idx =
   | Div (a, b) -> Div (of_gexpr a, of_gexpr b)
   | Mod (a, b) -> Mod (of_gexpr a, of_gexpr b)
   | Arr (name, e) -> Arr (name, of_gexpr e)
+  | TableMax (name, e) -> TableMax (name, of_gexpr e)
   (* Runtime record bands and bounded resource sums have no index image.
      Neither may be replaced by zero or by an unjustified trip-count product. *)
   | RecBand (_, _, _) ->
@@ -1192,7 +1193,7 @@ let bound_over ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx
   else if mentions v lo || mentions v hi then None
   else Option.map (fun (_, h) -> fold_shared h) (extremes ~preserve_invariants ~v ~lo ~hi x)
 
-(* Scratch (FORMALRV_CASE_BOUND=1): a case-split bound of a per-trip width.
+(* Under FORMALRV_CASE_BOUND=1: a case-split bound of a per-trip width.
 
    `extremes` bounds each operand of a monus independently, so a difference of two
    terms that grow together with the binder -- `min(g, (k+1)w) - k*w`, a window's

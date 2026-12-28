@@ -405,7 +405,7 @@ let () =
   (* Pinnacle keeps the address above its product workspace. Its ordered
      shared helper is called on local [0,k),[k,k+2^k) and then placed by the
      authored pnProduct map. Compare physical source events, not contracts
-     asserted by the formerly invalid direct calls. Runtime guards are
+     asserted by the direct calls. Runtime guards are
      all-taken, so these rows also retain every correction's record read. *)
   let pinnacle_path="FormalRV/Audit/Pinnacle/Pinnacle.prog" in
   let pinnacle=Progc.load_prog pinnacle_path |> Prog.parse_file |> Progc.elaborate in

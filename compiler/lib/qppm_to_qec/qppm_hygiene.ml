@@ -10,7 +10,7 @@ let rec expr_names = function
   | Lit _ -> []
   | Add(a,b) | Sub(a,b) | Mul(a,b) | Div(a,b) | Mod(a,b) | Pow(a,b) ->
       expr_names a @ expr_names b
-  | Arr(name,i) -> name :: expr_names i
+  | Arr(name,i) | TableMax(name,i) -> name :: expr_names i
   | IfLt(a,b,c,d) -> List.concat_map expr_names [a;b;c;d]
   | RecBand(a,b,c) -> List.concat_map expr_names [a;b;c]
   | Sum(v,hi,b) -> v :: (expr_names hi @ expr_names b)

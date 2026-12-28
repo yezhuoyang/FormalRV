@@ -1,6 +1,6 @@
 (** Checked structural recursion, separate from mutable code emission. *)
 exception Refused of string
-(** Carries the analyzed gadget's formal/actual association. It cannot be forged
+(* Carries the analyzed gadget's formal/actual association. It cannot be forged
     or paired with another gadget at the solver boundary. *)
 type t
 val rank : t -> string

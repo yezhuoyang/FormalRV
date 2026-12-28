@@ -16,7 +16,7 @@
      is the gadget;
    - C2 checks a merge once per shape; the shape now includes how each factor is measured, so a
      mixed merge measured by the tree and an all-literal merge of the same product are two shapes
-     (they were one: the mixed merge could be taken as checked by the other, review of 2026-10-13);
+     (otherwise the mixed merge could be taken as checked by the other);
    - a merge of literal factors only is the same listing with the option as without it;
    - without `fan-ladders` the option changes nothing (the listing is the same text).
    C2's own judgement is that the compile does not raise. *)

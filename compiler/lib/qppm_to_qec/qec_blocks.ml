@@ -1,4 +1,4 @@
-(* Scratch: small analyses of `.qec` bodies shared by optimization passes. *)
+(* Small analyses of `.qec` bodies shared by optimization passes. *)
 
 open Gexpr
 open Qec_ast

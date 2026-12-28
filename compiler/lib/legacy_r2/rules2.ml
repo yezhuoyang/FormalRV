@@ -163,7 +163,7 @@ let validate_machine_declaration (m : machine) (kvs : (string * int) list) =
     | _ -> ()) kvs
 
 type ctx2 =
-  { mutable code : Code.block    (* Temporarily specialized for a maintenance block. *)
+  { mutable code : Code.block    (* replaced while a maintenance block is lowered *)
   ; families : Qec_families.t option
   ; data_family : string
   ; m : machine
@@ -230,7 +230,7 @@ type ctx2 =
   ; mutable record_floor : idx  (* explicit shared records reserved before fresh_bits *)
   ; mutable record_reserved : idx list
   ; mutable record_floor_applied : bool
-  (* Scratch (FORMALRV_TRIP_RECORDS=1): a loop body's context, whose explicit records the caller's floor
+  (* Under FORMALRV_TRIP_RECORDS=1: a loop body's context, whose explicit records the caller's floor
      already clears for every trip; its own explicit ends never raise its floor. *)
   ; mutable trip_local_records : bool
   (* The last merge's outcome bit — what the split's frame fixup is
@@ -352,7 +352,7 @@ let maintenance_name c code reg =
   let name=if reg=RData then "rv_maintenance_data" else "rv_maintenance_ancilla" in
   match c.families with None -> name | Some _ -> name ^ "__" ^ code.Code.name
 
-(** Take [w] fresh physical ancilla indices.  The cursor only moves forward,
+(* Take [w] fresh physical ancilla indices.  The cursor only moves forward,
     so no index is ever handed out twice. *)
 (** Physical-ancilla width per gadget, filled in as gadgets are lowered.
 
@@ -360,8 +360,8 @@ let maintenance_name c code reg =
       parametric bounds has a symbolic width — `(hi - lo) * W` — and storing it
       as an int would mean `match fold w with Lit k -> k | _ -> 0`: every such gadget
       would be recorded as width zero, so the caller's cursor would never advance past
-      it and the next call would start at the same base.  A silent 0 for "I could not
-      compute this" is the failure mode this whole project keeps paying for. *)
+      it and the next call would start at the same base.  A width that cannot be computed
+      is refused, never taken as 0. *)
 let pa_width : (string, idx) Hashtbl.t = Hashtbl.create 32
 
 (** Which self-recursive gadgets got a solved closed form for each width, so the
@@ -384,10 +384,8 @@ let solved_of (nm : string) : bool * bool =
     may name a callee declared later (`formals_of` is pre-filled for exactly that),
     and a self-recursive gadget can never be filled before its own body is lowered.
     Both cases are refused at the call site rather than defaulted to zero - see the
-    `Qec_ast.Call` arm.  `pa_width`'s own docstring is the reason: "A silent 0 for
-    'I could not compute this' is the failure mode this whole project keeps paying
-    for", and a silent 0 here does not merely mis-size a register, it deletes the
-    callee's entire duration from the schedule. *)
+    `Qec_ast.Call` arm: a silent 0 here would delete the callee's entire duration from
+    the schedule. *)
 let g_span : (string, idx) Hashtbl.t = Hashtbl.create 32
 (* Keyed by the code's identity, not its name: two codes may share a name (`rotated_surface 3` and `5`). *)
 let y_plus_cache : (string * int * int * int * Code.oper list,
@@ -596,7 +594,7 @@ let formals_of : (string, string list) Hashtbl.t = Hashtbl.create 32
 (* Full source signatures retain family positions until actuals have been paired. *)
 let source_formals_of : (string, Qec_ast.formal list) Hashtbl.t = Hashtbl.create 32
 
-(* Scratch (FORMALRV_PARALLEL_TRIPS=1): the factories one run of a lowered
+(* Under FORMALRV_PARALLEL_TRIPS=1: the factories one run of a lowered
    gadget may hold at once, a conservative estimate filled after each gadget is
    lowered (see [factory_peak_of_body]). *)
 let factory_peak_tbl : (string, int) Hashtbl.t = Hashtbl.create 32
@@ -724,7 +722,7 @@ let fresh_pa (c : ctx2) (w : idx) : idx =
   c.pa_next <- fold (Add (b, w));
   b
 
-(* Scratch (FORMALRV_EXACT_CLOCK_MAX=1): the maximum of two clock values.  `Qec_ast.max_idx` falls back to
+(* Under FORMALRV_EXACT_CLOCK_MAX=1: the maximum of two clock values.  `Qec_ast.max_idx` falls back to
    the sum of two symbolic values, which is sound but charges both operands; under natural-number
    subtraction max(a, b) = a + (b - a) exactly, for every valuation.  The exact form repeats `a`, so a
    chain of maxima doubles in tree size at every step; beyond `exact_max_tree` nodes the sum is kept. *)
@@ -768,9 +766,8 @@ let seq_ordered (fs : (unit -> prog) list) : prog =
 let init_ordered (n : int) (f : int -> 'a) : 'a list =
   map_ordered f (List.init n (fun i -> i))
 
-(* A zero `dur` is the cheat the layer below forbids.  `System/Compile.lean`s
-   `opHold` records it: a zero-duration occupancy "overlaps nothing, so a prover could
-   hide every conflict by declaring it", which is why `VM.Occ.OK` requires `0 < dur`.
+(* A zero `dur` would hide a conflict, because an occupancy without duration overlaps nothing;
+   `VM.Occ.OK` in Lean therefore requires `0 < dur`.
    `opHoldNs` charges each `PauliFrameUpdate` site `frameUpdateNs`, so ticking those
    sites at 0 would make every gadget span short by its trailing frame updates.
    The remaining `tick c 0` sites are a call
@@ -950,7 +947,7 @@ let conflict_order (stabs : Code.oper list) : (int * Code.oper) list =
   List.stable_sort (fun (a, _) (b, _) -> compare colour.(a) colour.(b))
     (List.mapi (fun j h -> (j, h)) stabs)
 
-(* Scratch (FORMALRV_STANDARD_ROUND=1, with --local-checks): the
+(* Under FORMALRV_STANDARD_ROUND=1, with --local-checks: the
    standard four-layer schedule of the rotated surface code.  Data qubit q sits
    at row q/d, column q mod d.  Every check is a plaquette (or a boundary half
    plaquette) whose corners are NW, NE, SW, SE; an X check touches them in
@@ -1223,7 +1220,7 @@ let maintenance_widths (c : ctx2) rounds =
     | Some profile -> profile.ancillas_per_round,profile.records_per_round in
   fold(Mul(rounds,Lit a)),fold(Mul(rounds,Lit b))
 
-(* Scratch (FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md): a streamed decode's input.
+(* Under FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md: a streamed decode's input.
    The window is the span of the rounds that wrote the records it decodes, ending when it starts; the
    volume is the syndrome volume of the decoded region: rounds x the checks per round of every block
    it covers (from the declared code), plus a merge's own product checks.  Every emitting site derives
@@ -1480,7 +1477,7 @@ let maintenance_window count max_excluded uncovered =
   endpoint false 0 (Lit 1) (Lit 0),
   fold (Sub (count, endpoint true 0 (Lit 1) (Lit 0)))
 
-(* Scratch (FORMALRV_CONCURRENT_IDLE): the idle patches of a family as disjoint
+(* Under FORMALRV_CONCURRENT_IDLE: the idle patches of a family as disjoint
    loop ranges between its excluded patch indices, so an idle loop running
    concurrently with the parents' extraction never has a parent inside its hull.
    Indices are symbolic; with monus arithmetic the ranges are [0, min e) and, for
@@ -1500,7 +1497,7 @@ let idle_segments count (excl : idx list) : (idx * idx) list =
     (lo, add lo (mul first (sub next lo))) in
   (Lit 0, List.fold_left lower count excl) :: List.map segment indexed
 
-(* Scratch: inside a concurrent `rv_pgroup` the idle maintenance is the group's.  Each member would otherwise
+(* Inside a concurrent `rv_pgroup` the idle maintenance is the group's.  Each member would otherwise
    maintain the same idle blocks (its non-parents) at the same time as the others.  A member's
    `idle_addressed` records its parents and rounds here and emits nothing; the group then maintains the blocks
    that no member's merge used, once, after its members (the same after-the-merge model as a single merge). *)
@@ -1625,7 +1622,7 @@ let idle_addressed_inner (c : ctx2) rounds excluded : prog =
 
 (* Kept for callers requesting maintenance of the whole known scope. A count
    of excluded blocks cannot identify which stabilizers must be extracted. *)
-(* Scratch (FORMALRV_BACKGROUND=1): idle blocks are the background service's. *)
+(* Under FORMALRV_BACKGROUND=1: idle blocks are the background service's. *)
 let idle_addressed (c : ctx2) rounds excluded : prog =
   match !group_idle with
   | None -> if Sys_ast.background_maintenance () then Skip else idle_addressed_inner c rounds excluded
@@ -1652,7 +1649,7 @@ let idle_block c rounds excluded =
     one level down: logical patch → physical block. *)
 let data_base (c : ctx2) (patch : idx) : idx = Mul (patch, Lit c.code.Code.n)
 
-(** A logical patch, as the data qubits it is.
+(* A logical patch, as the data qubits it is.
 
     All data qubits share the same name `data`.  A `patch[a]`
     register of its own, spelled differently, indexed differently (patch `a` versus
@@ -1865,7 +1862,7 @@ let factor_logical_sites (c : ctx2) (f : Qec_ast.lfactor) : (site * Code.pauli) 
          ; spauli = Some (paxis_of kd) }, kd))
       sites
 
-(* Scratch FORMALRV_COMBINE_SITES: the product of a joint check's per-site Paulis, one entry per
+(* Under FORMALRV_COMBINE_SITES: the product of a joint check's per-site Paulis, one entry per
    physical site, and whether the product carries a -1. *)
 let combine_sites (ops : (site * Code.pauli) list) : ((site * Code.pauli) list * bool) option =
   let letter = function Code.PX -> (1, 0, 0) | Code.PZ -> (0, 1, 0) | Code.PY -> (1, 1, 1) in
@@ -1901,15 +1898,15 @@ let fan_member (c : ctx2) (fam : Qec_ast.fan) (stem : string) =
     logical = rn fam.Qec_ast.ffactor.Qec_ast.logical } in
   (fresh, member, rn fam.Qec_ast.fmask)
 
-(* Scratch: a separate CCZ factory contract (`spec factory_ccz:`), read by
+(* A separate CCZ factory contract (`spec factory_ccz:`), read by
    qec_sys from the machine file.  CCZ requests use it; T requests keep the
    ordinary `spec factory:`. *)
 let factory_ccz : Factory_decl.t option ref = ref None
 
-(* Scratch FORMALRV_MAGIC_BATCH / FORMALRV_MAGIC_BATCH_NS: trip count of the enclosing `__par` loop. *)
+(* Under FORMALRV_MAGIC_BATCH / FORMALRV_MAGIC_BATCH_NS: trip count of the enclosing `__par` loop. *)
 let par_trips : idx option ref = ref None
 
-(* Scratch (FORMALRV_PLUS_FOLD_ROUNDS=1, with FORMALRV_MERGED_ROUND and FORMALRV_MERGE_IDLE): a transversal
+(* Under FORMALRV_PLUS_FOLD_ROUNDS=1, with FORMALRV_MERGED_ROUND and FORMALRV_MERGE_IDLE: a transversal
    |+> on a fresh logical-ancilla block leaves its Z-type checks unprojected, and its own `rounds` rounds
    project them.  When the block's next use is a merge, the merged rounds (`all_block_cells`) measure every
    live block's checks, this block's included, so they project the same checks; the preparation's own
@@ -1974,21 +1971,21 @@ let rec mark_peepholes (p : Qec_ast.prog) : unit =
 let magic_batch = match Sys.getenv_opt "FORMALRV_MAGIC_BATCH", Sys.getenv_opt "FORMALRV_MAGIC_BATCH_NS" with
   | Some p, Some l -> Some (int_of_string p, int_of_string l) | _ -> None
 
-(* Scratch (FORMALRV_MERGED_ROUND=1): a canonical merge is held back until the
+(* Under FORMALRV_MERGED_ROUND=1: a canonical merge is held back until the
    next statement.  When that statement is the merge's own extraction, both are
    lowered as one loop whose trip is one round of the merged region: the joint
    checks and every parent's own round.  Anything else emits the merge unchanged
    first. *)
 let factory_autoccz : Factory_decl.t option ref = ref None
 
-(* Scratch (FORMALRV_MERGED_ROUND=1): a canonical merge is held back until the
+(* Under FORMALRV_MERGED_ROUND=1: a canonical merge is held back until the
    next statement.  When that statement is the merge's own extraction, both are
    lowered as one loop whose trip is one round of the merged region: the joint
    checks and every parent's own round.  Anything else emits the merge unchanged
    first. *)
 let pending_merge : (Qec_ast.ltarget * Qec_ast.merged_blk) option ref = ref None
 
-(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): a held-back `mergebatch`, and
+(* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B: a held-back `mergebatch`, and
    the batch mode in which `merge_circuit` hands one product's round body back instead of looping it. *)
 
 let pending_batch : (Qec_ast.ltarget list * Qec_ast.merged_blk) option ref = ref None
@@ -2005,12 +2002,12 @@ let cat_chunk_width = 4
    trip's private names of every product lie in one window of width `stride`.  (base, bits, stride, off_i). *)
 let batch_helpers : (idx * idx * idx * idx) option ref = ref None
 
-(* Scratch (FORMALRV_PLUS_PREFETCH=1): runtime-guard nesting depth of the statement being lowered.  A
+(* Under FORMALRV_PLUS_PREFETCH=1: runtime-guard nesting depth of the statement being lowered.  A
    fresh block's preparation is moved earlier only at depth 0: a guarded operation cannot start before
    its selector is known. *)
 let guard_depth = ref 0
 
-(* Scratch (FORMALRV_MERGE_DECODE=1): after a merged-round group, the decodes
+(* Under FORMALRV_MERGE_DECODE=1: after a merged-round group, the decodes
    that follow start together when the rounds end, instead of one after another
    after the idle maintenance.  (start, span): the clock is start + span, where
    span is the longest of the idle maintenance and the decodes so far, kept
@@ -2023,7 +2020,7 @@ let fan_workspace (site : Qec_ast.extract_site option) : Qec_ast.band =
    every member's block too.  Closed by the merge's split. *)
 let open_fan : Qec_ast.fan option ref = ref None
 
-(* Scratch (FORMALRV_MERGE_DECODE=1): after a merged-round group, the decodes
+(* Under FORMALRV_MERGE_DECODE=1: after a merged-round group, the decodes
    that follow start together when the rounds end, instead of one after another
    after the idle maintenance.  (start, span): the clock is start + span, where
    span is the longest of the idle maintenance and the decodes so far, kept
@@ -2172,7 +2169,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
   let cat_chunk = cat_chunk_width in
   let cat_lead = ref None in
   let combined_negative = ref false in
-  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected
+  (* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A: a record-selected
      factor's controlled Paulis run under a guard on its selector's bands.  Its sites must be disjoint from
      every other factor's, so presence never changes another site's letter. *)
   let selected = List.filter (fun f -> f.Qec_ast.lsel <> None) tgt in
@@ -2241,7 +2238,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
   let cat_negative =
     (List.length (List.filter (fun f -> factor_negative (code_for c f.Qec_ast.lfam) f) tgt) mod 2 = 1)
     <> !combined_negative in
-  (* Scratch (FORMALRV_MERGE_ROUTE_ONCE=1): one route licenses the merge's
+  (* Under FORMALRV_MERGE_ROUTE_ONCE=1: one route licenses the merge's
      operands, its surgery ancilla and all of its declared check qubits for the
      whole merge, instead of one route per check per round.  The operands do not
      move between rounds.  Per-round cat helpers are requested next to the routed
@@ -2349,7 +2346,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
     let route_at = c.t in
     let routes = if reroute || routed then [] else
       [Op (mk Route ~at:(tick c c.m.route_latency_ns) ~sites:route_sites)] in
-    (* Scratch fan family: every selected member block is routed at the same
+    (* Fan family: every selected member block is routed at the same
        instant as the fixed operands, then joins the ladder one block at a time. *)
     let fan_members stem = match fan with
       | Some fam when connection ->
@@ -2368,7 +2365,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
           let route = Op (mk Route ~at:route_at ~sites) in
           [ ForRange (fresh, fam.Qec_ast.flo, fam.Qec_ast.fhi, Lit 0,
               ForRange (sel, Lit 0, mask, Lit 0, route)) ] in
-    (* Scratch (FORMALRV_FAN_FIXED_CAT=1): in a fan-out merge measured through a cat, the fixed factors'
+    (* Under FORMALRV_FAN_FIXED_CAT=1: in a fan-out merge measured through a cat, the fixed factors'
        sites join the same cat on helpers of their own (at most `cat_chunk` sites each) instead of a serial
        ladder from the check qubit.  The measured observable is unchanged: every helper's slice multiplies
        into the one product the cat reads.  Kept only for single-representative fixed factors whose
@@ -2413,7 +2410,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
             [ ForRange (fresh, lo, hi, period, ForRange (sel, Lit 0, mask, period, body)) ],
             (fun _ -> [])
           end else begin
-            (* Scratch FORMALRV_FAN_PRODUCT=1: the selected members' logicals multiply to one Pauli supported
+            (* Under FORMALRV_FAN_PRODUCT=1: the selected members' logicals multiply to one Pauli supported
                inside the data of the blocks the family spans (patch(lo) .. patch(hi-1)), so the joint check is
                one cat over every data qubit of those blocks -- an upper bound on the product's support, charged
                like the representative logical -- with one helper per `cat_chunk` data qubits, instead of one
@@ -2583,7 +2580,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
         ~at:(tick c c.m.decoder_latency_ns) ~reads:[ seam_band ] ?stream) ] in
   seq_all (sel_service @ prep @ [ loop ] @ dec)
 
-(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): a `mergebatch` as one loop of
+(* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B: a `mergebatch` as one loop of
    rounds.  Each product's round (its cat check and its helper check, as `merge_circuit` builds them) is shifted
    so that its data-touching ladder starts when the previous product's ladder ends: the products never use a
    physical qubit at the same time, and everything else in their rounds (cat spreads, readouts, helper checks)
@@ -2816,7 +2813,7 @@ let extract_families (c:ctx2) rounds site =
   let idle=idle_addressed c rounds excluded in
   mk_seq body idle
 
-(* Scratch (FORMALRV_MERGED_ROUND=1): the extraction that follows a merge, as
+(* Under FORMALRV_MERGED_ROUND=1: the extraction that follows a merge, as
    one round of every distinct parent, for the merge's round binder [rv] and a
    start time [at] inside that round.  Parents run their round together.  The
    records, helper and alias guards are exactly those of `extract_families` and
@@ -2920,7 +2917,7 @@ let extraction_cells (c:ctx2) rounds site =
     max_span (List.map snd cells), excluded parents
   end
 
-(* Scratch (FORMALRV_BACKGROUND=1): the longer of one data round and one logical-
+(* Under FORMALRV_BACKGROUND=1: the longer of one data round and one logical-
    ancilla round, kept inside each merged round after the joint check. *)
 let background_round_span (c : ctx2) : idx =
   let span name dreg = match Hashtbl.find_opt g_span name with
@@ -2928,7 +2925,7 @@ let background_round_span (c : ctx2) : idx =
     | None -> (extraction_gadget ~dreg ~name ~m:c.m ?routing_bandwidth:c.routing_bandwidth c.code).gspan in
   Qec_ast.max_idx (span extraction_gadget_name RData) (span lanc_extraction_gadget_name RAncPatch)
 
-(* Scratch (FORMALRV_BACKGROUND=1): the QEC service of one maintained block, from
+(* Under FORMALRV_BACKGROUND=1: the QEC service of one maintained block, from
    the code and the machine: its measure qubits (one per check), one gate per
    measure qubit in the densest layer, one outcome per check within one readout
    (the VM's integer rate), one reset per check within one reset window, and
@@ -2939,7 +2936,7 @@ let maintenance_declaration (code : Code.block) (m : machine) (round : idx) : st
   Printf.sprintf "spec maintenance:\n  resource { block_qubits: %d total, measure_qubits: %d total, gates: %d total, decoders: 1 total, classical_data_bandwidth: %d bits/us, ancilla_bandwidth: %d qubits/us, round: %s ns }"
     code.Code.n checks checks (checks * rate m.measure_ns) (checks * rate m.reset_ns) (pp (fold round))
 
-(* Scratch (FORMALRV_MERGE_IDLE=1, with FORMALRV_MERGED_ROUND=1): one round of
+(* Under FORMALRV_MERGE_IDLE=1, with FORMALRV_MERGED_ROUND=1: one round of
    every live block, parents included, for the merge's round binder [rv] and a
    start time [at] inside the round.  Every patch then runs its round in every
    round of the merge, as in the paper's model, instead of idle blocks running
@@ -3037,7 +3034,7 @@ let all_block_cells (c:ctx2) rounds =
     Some (cell, span, decodes)
   with Exit -> None
 
-(* Scratch (FORMALRV_MERGE_IDLE=1): the syndrome band of a merge whose parents
+(* Under FORMALRV_MERGE_IDLE=1: the syndrome band of a merge whose parents
    were maintained by `all_block_cells`; its authored decode is replaced by the
    per-block decodes. *)
 let replaced_decode : Qec_ast.band option ref = ref None
@@ -3058,7 +3055,7 @@ let flush_merge (c : ctx2) : prog =
 let pending_alloc : Qec_ast.stmt option ref = ref None
 let releasing_alloc = ref false
 
-(* Scratch (FORMALRV_READ_GROUP=1): the open read window (start, span). *)
+(* Under FORMALRV_READ_GROUP=1: the open read window (start, span). *)
 let read_window : (idx * idx) option ref = ref None
 
 let close_read_window (c : ctx2) =
@@ -3120,7 +3117,7 @@ let pgroup_shares_blocks (b : Qec_ast.prog) : bool =
     | s :: rest -> List.exists (fun s' -> List.exists (fun k -> List.mem k s') s) rest || clash rest in
   clash sets
 
-(* Scratch (FORMALRV_PAR_SERIAL_SHARED=1): can two trips of a parallel loop over [v] name a common logical
+(* Under FORMALRV_PAR_SERIAL_SHARED=1: can two trips of a parallel loop over [v] name a common logical
    block?  Not when the body calls no gadget, measures no fan family, and every block it names is [v]'s image
    with a positive literal stride and mentions no name bound inside the body.  Otherwise running the trips at
    once needs a joint (high-rate) surgery on the shared blocks; under the flag the trips run one after
@@ -3142,7 +3139,7 @@ let par_trips_disjoint (v : string) (b : Qec_ast.prog) : bool =
     && (match fold (Sub (subst_idx [ v, Add (Var v, Lit 1) ] patch, patch)) with
         | Lit k -> k > 0 | _ -> false)) (prog_blocks b)
 
-(* Scratch (FORMALRV_PORT_PITCH=1 with FORMALRV_BACKGROUND=1): call port timing.
+(* Under FORMALRV_PORT_PITCH=1 with FORMALRV_BACKGROUND=1: call port timing.
    Set after [hold_of].  Given the context, the loop binder, the source body and
    the lowered body with its per-trip period, it returns a smaller literal pitch
    when every block two trips share is first used by the later trip after the
@@ -3150,7 +3147,7 @@ let par_trips_disjoint (v : string) (b : Qec_ast.prog) : bool =
 let port_pitch_hook : (ctx2 -> string -> idx -> idx -> Qec_ast.prog -> prog -> int -> int option) ref =
   ref (fun _ _ _ _ _ _ _ -> None)
 
-(* Scratch (FORMALRV_CALL_PREFIX=1 with FORMALRV_BACKGROUND=1): a call starts up to
+(* Under FORMALRV_CALL_PREFIX=1 with FORMALRV_BACKGROUND=1: a call starts up to
    its callee's prefix earlier, the prefix being a lower bound on the time of the
    callee's first event a caller can see (a use of a block it is passed, a read
    of a caller record, a guarded region).  Everything before it (a factory
@@ -3179,7 +3176,7 @@ let with_floor floor f =
   hoist_floor := floor;
   Fun.protect ~finally:(fun () -> hoist_floor := saved) f
 
-(* Scratch (FORMALRV_RESET_READ=1): set while lowering a destructive data read
+(* Under FORMALRV_RESET_READ=1: set while lowering a destructive data read
    that the next statement resets; the reset re-encodes the block, so the read's
    own re-encode is not emitted. *)
 let suppress_reencode = ref false
@@ -3192,7 +3189,7 @@ let reset_follows (a : Qec_ast.prog) (b : Qec_ast.prog) =
       && fold f.Qec_ast.logical = fold g.Qec_ast.logical
   | _ -> false
 
-(* Scratch (FORMALRV_MERGE_GROUP=1 with FORMALRV_BACKGROUND=1): consecutive
+(* Under FORMALRV_MERGE_GROUP=1 with FORMALRV_BACKGROUND=1: consecutive
    canonical merges on distinct blocks start together.  (start, end, parents):
    a merge whose parent blocks are all new to the group joins it; each merge's
    surgery-ancilla preamble (allocation and |+>, on fresh qubits) is placed at the
@@ -3212,7 +3209,7 @@ let close_merge_group (c : ctx2) =
 let merge_keys (tgt : Qec_ast.ltarget) =
   List.map (fun (f : Qec_ast.lfactor) -> f.Qec_ast.lfam ^ ":" ^ pp (fold f.Qec_ast.patch)) tgt
 
-(* Scratch (FORMALRV_PARALLEL_TRIPS=1): a loop trip that is one call whose block
+(* Under FORMALRV_PARALLEL_TRIPS=1: a loop trip that is one call whose block
    arguments (formals the callee, or a callee it passes them to, uses as patch
    addresses) and per-trip bases all move with the loop index. *)
 let independent_trips (v : string) (b : Qec_ast.prog) : bool =
@@ -3490,13 +3487,13 @@ let rec lower (c : ctx2) (p : Qec_ast.prog) : prog =
   require_addressed_decoded c;
   result
 
-(* Scratch (FORMALRV_MERGED_ROUND / FORMALRV_MERGE_DECODE): a held-back merge
+(* Under FORMALRV_MERGED_ROUND / FORMALRV_MERGE_DECODE: a held-back merge
    is emitted before any node other than its own extraction, and a decode
    window closes at any node other than a decode.  A block that ends with a
    held-back merge is refused: its extraction is outside the block. *)
 and lower_reserved (c : ctx2) (p : Qec_ast.prog) : prog =
   (* Not inside a self-recursive gadget: grouped merges there defeat the VM's
-     summary reuse over the recursion (for example on the GE2021 lookup).  Scratch
+     summary reuse over the recursion (for example on the GE2021 lookup).  The flag
      FORMALRV_MERGE_GROUP_RECURSIVE=1 lifts this; groups still open only on a
      literal clock, so no symbolic maximum enters the recursion. *)
   let grouped = flag "FORMALRV_MERGE_GROUP" && Sys_ast.background_maintenance ()
@@ -3561,7 +3558,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
     require_addressed_decoded c | _ -> ());
   match p with
   | Qec_ast.Skip -> Skip
-  (* Scratch (FORMALRV_EXCLUSIVE_BRANCHES=1): the two guard loops R1.6 writes for
+  (* Under FORMALRV_EXCLUSIVE_BRANCHES=1: the two guard loops R1.6 writes for
      `if p then x else y` run exactly one trip between them when their brackets
      are complementary, hi_g = 1 - hi_e with hi_e = 1 - (...) in {0, 1}.  They are
      placed sequentially (the else branch starts after [p]*P_g, which is 0 whenever
@@ -3608,7 +3605,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
       let period_g = !last_trip_period in
       let pe = lower_reserved c e in
       let period_e = !last_trip_period in
-      (* Scratch FORMALRV_EXACT_BRANCHES=1: when neither bracket mentions a loop binder in scope (e.g. the
+      (* Under FORMALRV_EXACT_BRANCHES=1: when neither bracket mentions a loop binder in scope (e.g. the
          recursion depth `d` of a recursive gadget), the sequential lowering above already charged the
          exact [p]*P_g + [not p]*P_e; keep it.  The binder-free max is needed only where an enclosing loop
          would bound the two brackets term by term. *)
@@ -3638,12 +3635,12 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
       let pa = lower_reserved c a in
       let pb = lower_reserved c b in
       mk_seq pa pb
-  (* Scratch (FORMALRV_PEEL_LAST=1): the program unit's outermost calling loops
+  (* Under FORMALRV_PEEL_LAST=1: the program unit's outermost calling loops
      are lowered as trips [lo, lo') and [lo', hi), lo' = lo + ((hi - 1) - lo), so
      a width term that only the last trip incurs is not charged to every trip. *)
   | Qec_ast.ForRange (v, _, _, b) when v = "rv_pmember" -> lower_reserved c b
   | Qec_ast.ForRange (v, _, _, b) when v = "rv_pgroup" && pgroup_shares_blocks b ->
-      (* Scratch: members that name a common logical block cannot run at the same time; without a declared
+      (* Members that name a common logical block cannot run at the same time; without a declared
          joint-surgery service they run one after another (the honest cost).  See
          docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B. *)
       let rec flat = function Qec_ast.Seq (x, y) -> flat x @ flat y | Qec_ast.Skip -> [] | x -> [ x ] in
@@ -3718,7 +3715,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
           inherited_blocks = c.inherited_blocks
         ; patch_bases = []; allocation_extents = []; last_out = None; last_seam = None;
           last_sa = None; last_tgt = None; last_name = None } in
-      (* Scratch (FORMALRV_TRIP_RECORDS=1): the caller's record floor already clears every explicit record
+      (* Under FORMALRV_TRIP_RECORDS=1: the caller's record floor already clears every explicit record
          of every trip (`explicit_record_ends` bounds them over the binder), and the body's invented bits
          are placed from that cleared base.  Re-flooring the sub-context at the body's own explicit ends,
          which move with the binder, would put each trip's invented bits above its explicit records and
@@ -3869,7 +3866,7 @@ width %s
          over-reserved; time may not — a branch that does not run takes no time, and
          charging it one trip would make the schedule claim a duration the machine
          never spends.  `[p]` is 0 or 1, so `[p] * period` is exact in both cases. *)
-      (* Scratch (FORMALRV_PARALLEL_TRIPS=1 with FORMALRV_BACKGROUND=1): a loop
+      (* Under FORMALRV_PARALLEL_TRIPS=1 with FORMALRV_BACKGROUND=1: a loop
          whose trip is one call in which every block argument and every per-trip
          base (ancilla, logical ancilla, syndrome, record) moves with the loop
          index runs its trips together: all at once when the callee holds no
@@ -3902,7 +3899,7 @@ width %s
             if k >= 2 then Some ((w + k - 1) / k) else None
         | _ -> None in
       let present = fold (Sub (Lit 1, Sub (Lit 1, Loop_reservation.actual extent))) in
-      (* Scratch (FORMALRV_PORT_PITCH=1 with FORMALRV_BACKGROUND=1): a loop whose
+      (* Under FORMALRV_PORT_PITCH=1 with FORMALRV_BACKGROUND=1: a loop whose
          trip is one call, or one exclusive if/else pair of calls, starts trip k+1
          as soon as every block it shares with an earlier trip is free of that
          trip's uses (see [port_pitch]).  The last trip still runs its full width. *)
@@ -4051,7 +4048,7 @@ width %s
         if f > 0 then c.t <- fold (Add (!hoist_floor, Sub (Sub (c.t, Lit f), !hoist_floor)))
       end;
       Call (nm, args @ [ b ], tick_idx c sp)
-  (* Scratch (FORMALRV_PLUS_PREFETCH=1): `alloc LogicalAncilla B; prepare |+> (or |Y+>) -> B` names a fresh
+  (* Under FORMALRV_PLUS_PREFETCH=1: `alloc LogicalAncilla B; prepare |+> (or |Y+>) -> B` names a fresh
      block (the .qec is SSA for ancilla blocks) whose preparation reads no data and no record, so it may run
      before it is needed: both statements are lowered on a relative clock (as `relative_clock`) and placed to
      end at the current time, max(0, t - duration), instead of starting there; the clock after them is
@@ -4077,7 +4074,7 @@ width %s
   | Qec_ast.Stmt (Qec_ast.PrepState _) -> lower_prep_leaf c p
   | Qec_ast.Stmt s -> lower_stmt_reserved c s
 
-(* Scratch (FORMALRV_PLUS_FOLD_ROUNDS=1): a transversal |+> marked by `mark_peepholes` skips its own
+(* Under FORMALRV_PLUS_FOLD_ROUNDS=1: a transversal |+> marked by `mark_peepholes` skips its own
    initialisation rounds (see `plus_fold`). *)
 and lower_prep_leaf (c : ctx2) (p : Qec_ast.prog) : prog =
   match p with
@@ -4261,7 +4258,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
        | _ -> ());
       (* The request names every qubit it claims — `ancilla[base : base + n - 1]`. *)
       let site = site_block RAncPatch base n in
-      (* Scratch (FORMALRV_BACKGROUND=1): a logical block is a maintained patch; its
+      (* Under FORMALRV_BACKGROUND=1: a logical block is a maintained patch; its
          site carries a tag that the listing prints as `patch` (see op_line). *)
       let patch = Sys_ast.background_maintenance () && areg = Qec_ast.ALogical in
       let site = if patch then { site with spauli = Some PaZ } else site in
@@ -4309,7 +4306,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       let rounds = Code.rounds c.code in
       let base = fold base in
       let at q = { sreg = RAncPatch; sidx = add_normalized base (Lit q); shi = None; spauli = None } in
-      (* Scratch: the encoder, its ASAP layers and their verification are pure functions of
+      (* The encoder, its ASAP layers and their verification are pure functions of
          the code, so they are computed once per code (~30-70 s on LP24). *)
       let gates, verified_layers = match Hashtbl.find_opt y_plus_cache (y_plus_key c.code) with
         | Some entry -> entry
@@ -4446,7 +4443,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   (* Extract each distinct addressed parent block's checks. The explicit
      `using ancilla[...]` band contains one fresh check qubit per round/check;
      prefix sums compact symbolic block aliases without duplicating the code. *)
-  (* Scratch (FORMALRV_MERGED_ROUND=1): the held-back merge and this, its own
+  (* Under FORMALRV_MERGED_ROUND=1: the held-back merge and this, its own
      extraction, as one loop of merged-region rounds; idle blocks are then
      maintained as before. *)
   | Qec_ast.Extract (rounds, site) when !pending_batch <> None ->
@@ -4661,7 +4658,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
      A Y logical is refused, not measured in Z.  On a CSS code Y = X*Z up to
      phase and has no single-basis transversal reading; picking Z silently would
      return a different operator's outcome with no error anywhere. *)
-  (* Scratch record parity: one classical instruction writing one record bit.
+  (* Record parity: one classical instruction writing one record bit.
      The family band is renamed to a fresh binder; `reads` is its hull (bounds
      only) and `bits` the number of record bits actually read. *)
   | Qec_ast.ParityRec (v, n, mask, sels, dst) ->
@@ -4686,7 +4683,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         | Some (_, w) -> w | None -> band.rlen in
       let bits = List.fold_left (fun acc b -> fold (Add (acc, Mul (n, width b)))) (Lit 0) bands in
       let writes = [ { rreg = CRec; rbase = dst.Qec_ast.lo; rlen = Lit 1 } ] in
-      (* Scratch (FORMALRV_EXACT_PARITY): with a small literal term count, the
+      (* Under FORMALRV_EXACT_PARITY: with a small literal term count, the
          bands each term reads (its mask not 0), merged where they meet, and
          their exact bit count.  The hull of a term family whose bounds go
          through truncated subtraction can span the whole frame. *)
@@ -4927,7 +4924,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
      their bands after the final use. *)
   | Qec_ast.Release ->
       refuse "legacy QEC release has no named ownership boundary; system releases are derived from last use"
-  (* Scratch (FORMALRV_MERGE_IDLE=1): the parents' records were decoded per
+  (* Under FORMALRV_MERGE_IDLE=1: the parents' records were decoded per
      block when the merge's rounds ended; this band was never written. *)
   | Qec_ast.Decode (_, Some (Qec_ast.CSyn, _)) when Sys_ast.background_maintenance () ->
       Skip
@@ -4954,7 +4951,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
          symbolically: printing [lo,lo) as an inclusive singleton would invent
          a dependency, especially at a zero loop/round witness. *)
       let width = Service_ports.width ports in
-      (* Scratch (FORMALRV_MERGE_DECODE=1): inside a decode window every decode
+      (* Under FORMALRV_MERGE_DECODE=1: inside a decode window every decode
          starts when the merged rounds end; the clock moves to the latest of
          the window's floor and every decode's end. *)
       let window = !decode_window in
@@ -5344,7 +5341,7 @@ let hold_idx (m : machine) (k : opkind) : idx =
 
 let op_end (m : machine) (o : op) : idx = fold (Add (o.at, hold_idx m o.kind))
 
-(* Scratch (FORMALRV_PORT_PITCH): call port timing.
+(* Under FORMALRV_PORT_PITCH: call port timing.
 
    A block key is a register and a linear form (sorted variable coefficients and
    a constant rounded down to a multiple of the block size n).  Truncated
@@ -5812,8 +5809,8 @@ let port_pitch (c : ctx2) (v : string) (lo : idx) (hi : idx) (b : Qec_ast.prog) 
 
 let () = port_pitch_hook := port_pitch
 
-(* Scratch (FORMALRV_LIST_SCHEDULE=1: every non-recursive gadget; log with
-   FORMALRV_LIST_SCHEDULE_LOG=1):
+(* Under FORMALRV_LIST_SCHEDULE=1: every non-recursive gadget; log with
+   FORMALRV_LIST_SCHEDULE_LOG=1:
    dependency-driven start times for the top-level statements ("units") of a
    gadget body, instead of the serial lowering clock.  Units keep their program
    order and their internal timing; each starts as early as
@@ -6063,7 +6060,7 @@ let list_schedule (m : machine) (n : int) (body : prog) : (prog * int) option =
           let move = !first - dur_request - s in
           arr.(i) <- (u, uses, delta + move, e + move) end
     | _ -> ()) arr;
-  (* Scratch (FORMALRV_STREAM_DECODE): units move independently, so a streamed decode's window,
+  (* Under FORMALRV_STREAM_DECODE: units move independently, so a streamed decode's window,
      derived at its emitting site from its rounds, may no longer reach back to the earliest write of
      the records it reads in this body.  Widen it to that write's start (never narrow it), so every
      record it reads is written inside [t - W, t].  A window reaching before the body's start while
@@ -6100,7 +6097,7 @@ let list_schedule (m : machine) (n : int) (body : prog) : (prog * int) option =
     match acc with Skip -> u | _ -> Seq (u, acc)) placed Skip in
   Some (body, stop)
 
-(* Scratch (FORMALRV_PARALLEL_TRIPS=1): a conservative number of factories one
+(* Under FORMALRV_PARALLEL_TRIPS=1: a conservative number of factories one
    run of a lowered body may hold at once: magic requests and calls add up in
    sequence, exclusive guard branches take the larger, a loop's overlapping trips
    multiply (capped at the machine's factories, which port timing never exceeds). *)
@@ -6611,7 +6608,7 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
       inserts.(index) <- wrap (Op (mk (ReleaseAncilla cnt) ~at ~sites:[b])) :: inserts.(index) in
     Compile_profile.stage "R2 release endpoint" (fun () -> match arr.(last) with
     | Op op when Sys_ast.background_maintenance () ->
-        (* Scratch (FORMALRV_BACKGROUND=1): listing order is not time order once
+        (* Under FORMALRV_BACKGROUND=1: listing order is not time order once
            merged rounds start the ancilla's own check early, so the return waits
            for the latest end among all primitive uses, not the last-listed one. *)
         (* Only ends whose difference folds to a literal are compared; an
@@ -7496,7 +7493,7 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
              (fun () -> Gexpr.with_physical_fold_cache(fun () ->
                Gexpr.with_normalization_cache(fun () ->
                  Gexpr.with_fold_cache (fun () -> lower c' g.Qec_ast.gbody)))) in
-           (* Scratch (FORMALRV_LIST_SCHEDULE): dependency-driven unit start times. *)
+           (* Under FORMALRV_LIST_SCHEDULE: dependency-driven unit start times. *)
            let body, clock_end =
              if self_span <> None || not (list_schedule_enabled g.Qec_ast.gname) then body, c'.t
              else match list_schedule m c'.code.Code.n body with
@@ -7721,12 +7718,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
     ok := false;
     notes := "B0d VIOLATED: checks are measured and nothing decodes them." :: !notes);
   (* Syscall completeness: a decoding system call is easy to forget. *)
-  (* The expected imbalance is the `|Y+>` policy, and it is subtracted by name.
-     R1 deliberately does not free a `|Y+>` preparation: the state must stay live
-     until the gadget consuming it measures it, and the artifact does not say
-     when that is.  Freeing early would under-state peak tiles, the forbidden
-     direction.  So `y_unfreed` allocations are expected to be outstanding — and
-     anything beyond that is a real leak. *)
+  (* Every ancilla the program allocates must have been requested. *)
   if cnt.allocs > cnt.requests then (
     ok := false;
     notes :=

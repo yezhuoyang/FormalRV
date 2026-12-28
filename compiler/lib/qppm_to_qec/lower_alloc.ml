@@ -258,7 +258,7 @@ let cover_gates () = !(Optional_passes.cover_gates.cell)
     that bring one block of it online and prepare it. *)
 type cover = { cfam : string; ccode : Code.block; online : band -> prog }
 
-(** The cover of [width] qubits for X rows of [data]: a block of the file's ancilla code when that
+(* The cover of [width] qubits for X rows of [data]: a block of the file's ancilla code when that
     code has one logical qubit, the width, and passes the certificate on the rows [labels] of
     [data] (the system stage certifies every row it expands); else, under a layout, a block of the
     chain of that width with Z links, declared by the lowering.  The chain is declared at the

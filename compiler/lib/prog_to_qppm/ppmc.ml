@@ -18,11 +18,8 @@
    the same places.  Where this file is faster it is because OCaml is compiled
    and Lean's emitter runs in the interpreter — not because it does less.
 
-   What this does not do.  It does not run the control pre-pass
-   (`elimCtrlG`/`ctlClose`, `Audit/Textbook/CtrlDescend.lean`), which the two
-   Shor units need and whose slot table is a hand-validated input rather than a
-   derivation.  Those two refuse here, by name, rather than emitting something
-   plausible. *)
+   A controlled call is not lowered here: `Ctrl_elim` removes control before this file runs, and
+   a program that still holds one is refused by name. *)
 
 open Gexpr
 open Prog
@@ -690,7 +687,7 @@ let creg_str = function C -> "c" | M -> "m"
 let axis_of (p : pfactor list) : string =
   String.concat " "
     (List.map (fun f -> kind_letter f.kind ^ " " ^ preg_str f.reg ^ "[" ^ pretty f.qubit ^ "]"
-      (* Scratch: a record-selected factor `^m[k]` (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
+      (* A record-selected factor `^m[k]` (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
       ^ (match f.sel with None -> "" | Some s -> "^" ^ creg_str s.creg ^ "[" ^ pretty s.cidx ^ "]")) p)
 
 (** The exponent is parenthesised when it is compound: `rzRotSym` builds

@@ -1,4 +1,4 @@
-(** Pure local lowering. Emission, reservations and returned bindings are projections
+(* Pure local lowering. Emission, reservations and returned bindings are projections
     of one plan. Source lookup/admission and control-flow state stay in Rules1. *)
 (** After code admission and operand resolution, before choosing any allocation
     bases. Exact parent demand and conservative reservation stay distinct. *)

@@ -147,7 +147,7 @@ let conflict_test () =
   done done done done;
   Printf.printf "surgery windows: %d operand-form pairs decided as the trip enumeration does\n" !cases;
   (* a frame on the block the next trip prepares: split, the frame of trip 1 would act on block 2 before trip 2's
-     magic prepares it (independent review, 2026-10-09). The block is held to its trip's cell of LogicalAncilla. *)
+     magic prepares it. The block is held to its trip's cell of LogicalAncilla. *)
   let la e = { Qec_ast.lfam = "LogicalAncilla"; patch = e; logical = Gexpr.Lit 0; lkind = Qppm_ast.X; bound_depth = 0; lsel = None } in
   let v = Gexpr.Var "v" in
   let items = [ Qec_ast.Stmt (Qec_ast.Frame [ la (Gexpr.Add (v, Gexpr.Lit 1)) ]);

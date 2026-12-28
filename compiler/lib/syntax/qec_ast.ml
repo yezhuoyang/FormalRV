@@ -46,7 +46,7 @@ type band = { lo : idx; hi : idx }
       inventing a third bit for the answer claims a measurement that never
       happens.  So the `.qec` names the seam, and R2 — which owns those bits — resolves it. *)
 type csel =
-  (** The XOR-parity of a declared band, and the loop depth the writer was bound at.
+  (* The XOR-parity of a declared band, and the loop depth the writer was bound at.
 
       The depth is not bookkeeping — without it the loop rule shifts a reference.  A selector
         names a band; it does not declare one.  When a guard inside a loop resolves to a slot whose
@@ -109,7 +109,7 @@ type lfactor =
        loops it was bound inside, which is exactly the loops that shifted its
        `alloc`. *)
   ; bound_depth : int
-  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected
+  (* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A: a record-selected
      factor, printed `Z[F[b][l]]^c[lo,hi)`.  Present exactly when the selector's parity is 1; on one
      logical, present factors combine by XOR of their letters (X + Z = Y), sign +.  [None] is the
      unconditional factor. *)
@@ -333,7 +333,7 @@ type part_row =
 type surgery_part =
   { pname : string; pcode : string; psites : int; pancilla : int; pcokernel : int; prows : part_row list
   ; pfamily : (string * int * int) option
-      (* `symmetry=NAME cyclic=A,G` (adoption design O6, step 3): the part is invariant under the code
+      (* `symmetry=NAME cyclic=A,G`: the part is invariant under the code
          symmetry NAME; its ancilla below A and its gives below G are laid out block-cyclically, so that rows may
          be written as families `ALL s < m . ROW` (expanded by the reader; the rows here are literal) *) }
 type system_bit = SbAnc of int * int | SbBridge of int      (* s.a[k] | bridge[b] *)
@@ -350,20 +350,12 @@ type system_row =
          Admission checks that it meets every new check of every slot evenly. *)
 type surgery_system = { sname : string; smeasures : int; sbridges : int; srows : system_row list
                        ; sfamily : (string * int) option   (* `symmetry=NAME cyclic=G`: products below G cyclic *) }
-(* `symmetry NAME of CODE shift=m labels=c` (adoption design O6, step 3): the permutation that shifts every
+(* `symmetry NAME of CODE shift=m labels=c`: the permutation that shifts every
    qubit index and every check index cyclically inside its block of m (x -> m (x / m) + (x mod m + 1) mod m),
    acting on the declared rows' labels by i -> (i + c) mod (c m) below c m and fixing the others. Admission
    checks it exactly: each check maps to the check of the shifted index, each orbit row to the row of the shifted
    label, as operators. *)
 type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : int }
-(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised).
-   Placement is a renaming of the
-   family's flat qubit indices onto (block, label), chosen by the compiler; the program does not see it. An index
-   p in region i lives at block B_i + (p - LO_i) / u, label (p - LO_i) mod u, with u = the code's orbit labels per
-   block (the 16 x 91 = 1456 of LP24; the fixed labels of a placed block stay unused); every other index is packed
-   densely in the first blocks, at p minus the lengths of the regions below it. Bounds are index expressions in
-   the parameters. *)
-type placement = { plfam : string; plunit : int; plregions : (Gexpr.idx * Gexpr.idx * Gexpr.idx) list }
 (* `cat NAME on CODE weight=W verify=M:` with rows `gives[g] L[l].. = [-] P[q]..`
    (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A): logical Pauli products of one block of CODE, each with the
    physical representative a cat state couples to. W is the weight of the cat states of a measurement through
@@ -378,7 +370,7 @@ type cat_row =
   ; cgphysical : (Qppm_ast.pkind * int) list }  (* letter, data qubit of the block *)
 type cat_decl = { cname : string; ccode : string; cweight : int; cverify : int; crows : cat_row list }
 type surgery_decl =
-  | SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry | SPlace of placement
+  | SPart of surgery_part | SSystem of surgery_system | SSym of code_symmetry
   | SCat of cat_decl
 
 (* The index maps of a symmetry of order m and stride c, applied s times: block-cyclic for qubits, checks, new
@@ -481,7 +473,7 @@ type stmt =
   | Request of region                                   (* Syscall *)
   | MergeOp of ltarget * merged_blk option
   | CondMerge of csel list * ltarget * ltarget          (* selective destruction *)
-  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products measured
+  (* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B: commuting products measured
      in one shared set of rounds, product i with its own helper ancilla (manc slot i), 2*rounds check qubits
      and 2*rounds outcome bits (mcheck_anc / mout slice i).  Without a descriptor it is the refused
      form. *)
@@ -567,7 +559,7 @@ type stmt =
       turns about, the magic count, and the two bands it declares.  What this
       layer adds is that `rounds` and the syndrome width are computed from the
       declared code, not assumed. *)
-  (** A logical Pauli measurement — destructive, and **not** a syndrome round.
+  (* A logical Pauli measurement — destructive, and **not** a syndrome round.
 
       Logical Pauli measurement and syndrome extraction are each compiled with
       respect to the code type.
@@ -924,7 +916,7 @@ let shift_nth_from_end (k : int) (xs : idx list) (f : idx -> idx) : idx list =
   List.rev (List.mapi (fun i e -> if i = k then f e else e) (List.rev xs))
 
 (** Add [base] to every classical band the program writes. *)
-(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected factor's
+(* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A: a record-selected factor's
    selector names a band like a guard's, so every walk that moves the guard's register moves it too. *)
 let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
   let f (x : lfactor) = match x.lsel with
@@ -1143,7 +1135,7 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
      `…, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, <registers>` *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 4 args (fun e -> Add (base, e)))
 
-(** The synthetic formals every gadget gains.  No source line can write one:
+(* The synthetic formals every gadget gains.  No source line can write one:
     they carry the reserved prefix below. *)
 (** Generated names carry no special character.
 
@@ -1271,7 +1263,7 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
   | Call (nm, args) when has_source nm -> Call (nm, shift_nth_from_end 7 args (fun e -> Add (base, e)))
   | Call _ -> p
 
-(** The `.qec` declaration totals, computed from the body.
+(* The `.qec` declaration totals, computed from the body.
 
     `bits`   the highest classical bit written, +1 (extracts and logical reads)
     `anc`    ancilla tiles allocated
@@ -1280,7 +1272,7 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
     A loop multiplies its body by its trip count, symbolically when the bounds
       are symbolic — `3*n` is the honest answer, and inventing a numeral for it
       would be the fabricated-figure defect these declarations exist to expose. *)
-(** A call contributes its callee's totals.  Without this a program made of
+(* A call contributes its callee's totals.  Without this a program made of
     calls declares `anc: 0, q: 1` — a number that is arithmetically the walk's
     own answer and useless as a review aid, which is the whole point of these
     declarations.

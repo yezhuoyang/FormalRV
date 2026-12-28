@@ -8,8 +8,11 @@
 ; A new module goes in the folder of its subject and nothing else is written for it: `formalrv_compile.ml`
 ; is generated from the folders' contents, as aliases only (`-no-alias-deps`), so a program that opens
 ; `Formalrv_compile` links the modules it uses and no others.
+;
+; Warning 57 is off: a guarded or-pattern tests the first alternative that matches, and splitting such an arm
+; in two could change which listing is emitted.
 (env
- (_ (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-67-69-70 -warn-error -a))))
+ (_ (flags (:standard -w +a-4-9-26-27-32-33-37-39-40-41-42-44-45-57-67-69-70 -warn-error -a))))
 
 (library
  (name formalrv_compile)

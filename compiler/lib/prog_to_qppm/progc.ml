@@ -126,8 +126,7 @@ let subject_of (nm : string) : string =
     | _ -> err "no `Examples/` folder is known for `%s` -- add it to `subject_of`" nm
 
 (** The three paper units live under [FormalRV/Audit/<Paper>/] beside the proofs
-    that audit them, not under [Examples/].  [Examples/README.md]: "FormalRV/Audit/
-    is a separate lane and is not part of this tree." *)
+    that audit them, not under [Examples/]. *)
 let is_paper (nm : string) : bool =
   nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
 
@@ -200,8 +199,7 @@ let rec_base_table (gs : gadget_decl list) : string -> int option =
   fun nm -> List.assoc_opt (callee_of nm) tbl
 
 (** `Lit 0` is special-cased so a surface base of `0` yields the program's
-    width exactly, not `w + 0` — which is what keeps the elaborated circuit
-    character-identical to the legacy spelling. *)
+    width exactly, not `w + 0`. *)
 let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ =
   circ_map_call
     (fun nm args ->
@@ -385,11 +383,6 @@ let build_memo (gs : ppm_gadget list) : memo =
   go n []
 
 let rec callees_of : Qppm_ast.ast -> string list = function
-  (* Through `callee_of`, like every other by-name lookup.  Otherwise a reversed call
-     names a gadget the closure cannot find, and `recursive_gadgets` and the
-     `bound:` label are computed against an incomplete graph.  Byte-neutral on
-     this corpus — `mcz` already reaches `andChain` through its forward call — and
-     wrong the moment a gadget is only ever reached backwards. *)
   | Call (nm, _, _) -> [ nm ]
   | App (a, b) -> callees_of a @ callees_of b
   | Cond (_, b) | CondNot (_, b) | Embed (_, b) -> callees_of b

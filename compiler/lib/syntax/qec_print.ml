@@ -65,7 +65,7 @@ let fmt_target (_fam : string) (t : ltarget) : string =
          Printf.sprintf "%s[%s[%s][%s]]%s"
            (Qppm_ast.pkind_pretty f.lkind)
            f.lfam (pp (fold_pr f.patch)) (pp (fold_pr f.logical))
-           (* Scratch: a record-selected factor, `^c[lo,hi)` (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
+           (* A record-selected factor, `^c[lo,hi)` (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md). *)
            (match f.lsel with None -> "" | Some s -> "^" ^ fmt_csel [ s ]))
        t)
 
@@ -113,7 +113,7 @@ let system_row_line = function
         (String.concat "" (List.map (fun (s, l, i) -> Printf.sprintf "%s[%d.%d]" (surgery_letter l) s i) ops))
         (String.concat "" (List.map (function SbAnc (s, k) -> Printf.sprintf " %d.a[%d]" s k
                                              | SbBridge b -> Printf.sprintf " bridge[%d]" b) bits))
-(* Rows as families (adoption design O6, step 3): a row is printed as `ALL s < m . ROW` when the next m rows are
+(* Rows as families : a row is printed as `ALL s < m . ROW` when the next m rows are
    its images under the symmetry, in order, so that the reader's expansion gives back the same rows. *)
 let family_lines ~m expand line rows =
   let a = Array.of_list rows in
@@ -395,7 +395,7 @@ type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic
                  `drops.cond_flattened`, which counts the ones it could not keep;
                  with `QECProg.guard` that number is 0 and this one is the census. *)
               ; guards : int
-              (* logical stabiliser-state preparations — `|Y+>` today *)
+              (* logical stabiliser-state preparations: `|Y+>` *)
               ; preps : int
               (* transversal logical gates (docs/design/TRANSVERSAL_GATES.md); printed only when
                  nonzero, so a file without one prints as before *)

@@ -968,7 +968,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some r ->
         let ge, ne = Sysc_lin.facts_of_requires r in
         Sysc_lin.with_facts ~ge ~ne (fun () ->
-          { u with ubody = Sysc_opt.monus_bounds (Sysc_opt.map_idx_prog Sysc_opt.decide_presences u.ubody) }))
+          { u with ubody = Sysc_opt.monus_bounds (Sysc_opt.map_idx_prog (fun x -> Sysc_opt.decide_presences x) u.ubody) }))
     ex.Sysc_expand.units in
   let ex = { ex with Sysc_expand.units } in
   (* optional: the controls of product measurements and the merge qubits in the conjugate basis,
@@ -2121,7 +2121,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           :: List.filter_map (fun (ph : Code.phase) ->
                if ph == base then None else
                let per, peaks, r = load (helper ph) in
-               (* a phase's load as its contract states it: the owner's numbers with the one
+               (* a phase's load as its contract states it: the machine's numbers with the one
                   decoder the phase line prints; under `derive-contracts` the decoders that keep up
                   with its syndrome, |phase| bits once a period, and their batch (the VM recomputes
                   them from the batch: job(b) <= k x b x period) *)

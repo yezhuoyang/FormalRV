@@ -467,7 +467,7 @@ type site = { s_lo : int; s_hi : int; s_what : string }
 let gadget_of (f : qec_file) (nm : string) : gadget option =
   List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets
 
-(** Collect every syndrome band and every ancilla band, grounded.
+(* Collect every syndrome band and every ancilla band, grounded.
     [fuel] bounds call nesting so a cyclic table cannot hang the checker. *)
 (** The offsets a call adds.
 
@@ -848,11 +848,8 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
             let w = max 1 (ev e n) in
             List.iter
               (fun (st : Sys_ast.site) ->
-                (* The register is part of the identity.  `a[7]` and `ap[7]` are
-                   a physical qubit and a whole logical patch; keying on the
-                   index alone made every extraction collide with the patch
-                   allocation that preceded it. *)
-                (* One register, one key.  `RAncPatch` and `RAnc` print as `ancilla`
+                (* `anc_off` places the index of a physical ancilla and of a patch in one space.
+                   One register, one key.  `RAncPatch` and `RAnc` print as `ancilla`
                    and draw from one cursor, so keying them apart would hide a
                    collision between a patch and a physical ancilla - which is the
                    whole reason the two spaces are one space and not two names. *)

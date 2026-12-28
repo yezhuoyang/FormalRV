@@ -8,10 +8,10 @@ type selected
 
 (** Unique program parameters, gadget names and gadget formals; no reserved names. *)
 val check_names : Qppm_ast.qppm_file -> named
-(** Reject implicit scalar capture, separate mutable gadget formals from globals,
+(* Reject implicit scalar capture, separate mutable gadget formals from globals,
     normalize loop binders, and check resulting scope before resource analysis. *)
 val normalize : named -> scoped
-(** Derive conservative write effects from this exact normalized source. *)
+(* Derive conservative write effects from this exact normalized source. *)
 val analyze : scoped -> analyzed
 val prepare : Qppm_ast.qppm_file -> analyzed
 val source : analyzed -> Qppm_ast.qppm_file

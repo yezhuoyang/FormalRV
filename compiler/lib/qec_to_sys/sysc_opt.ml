@@ -64,6 +64,7 @@ let rec table_presences (p : prog) : prog =
       if fold lo = Lit 0 && table_bit (fold hi) then (incr table_slots; For (v, lo, Sub (Lit 1, Sub (Lit 1, hi)), body))
       else For (v, lo, hi, body)
   | Guard (bs, body) -> Guard (bs, table_presences body)
+  | GuardNot (bs, body) -> GuardNot (bs, table_presences body)
   | Cases (sel, arms) -> Cases (sel, List.map (fun (j, a) -> (j, table_presences a)) arms)
   | Skip | Op _ | Call _ | Def _ | IDef _ -> p
 

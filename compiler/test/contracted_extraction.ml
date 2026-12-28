@@ -2,7 +2,7 @@ open Formalrv_compile
 open Gexpr
 open Contracted_extraction
 
-(* Illustrative implementation assumptions, NOT an established FT protocol. *)
+(* Illustrative implementation assumptions, not an established FT protocol. *)
 let contract = {name="illustrative-steane-contract";code=Code.steane;minimum_rounds=2;
   ancillas_per_round=8;records_per_round=7;minimum_round_ns=100;
   services={gates=3;factories=1;decoders=2;classical=4;routing=5;ancilla=6}}

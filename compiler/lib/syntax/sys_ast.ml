@@ -56,10 +56,10 @@ let inclusive_endpoints base count =
 
 (* §1.  Registers and sites. *)
 
-(** Which register a site names.  Four, not one: `patch` is logical (a whole
+(* Which register a site names.  They are kept apart: `patch` is logical (a whole
     code block), `d`/`a` are physical data and ancilla qubits, `s` is a syndrome
     bit.  Conflating them is how a logical index gets used as a physical one. *)
-(** The ancilla patch is a register of its own.  A `.qec` `alloc anc[lo,hi)`
+(* The ancilla patch is a register of its own.  A `.qec` `alloc anc[lo,hi)`
     names an ancilla **patch** — a whole logical code block used as a merge seam
     or to hold a |Y+> — while a syndrome round's `a[...]` names a **physical**
     qubit inside one patch.  They are not the same object
@@ -217,7 +217,7 @@ let site_block (r : reg) (base : idx) (n : idx) : site =
       let lo,hi = inclusive_endpoints base n in
       { sreg = r; sidx = lo; shi = Some hi; spauli = None }
 
-(** Which classical register a band lives in.
+(* Which classical register a band lives in.
 
     Two registers, not one.  `syndrome[i]` holds what the decoder consumes;
       `c[i]` holds algorithm outcomes — a logical measurement's result, the
@@ -369,13 +369,7 @@ type opkind =
         happening at once.  Here it is one instruction with a start time, and
         the parallelism lives in the schedule. *)
   | IdleExtract of idx * idx
-  (** Syscall: hand the routing corridor back.
-      It was emitted as nothing.  `Release -> Skip` meant every `route` in
-        every listing was taken and never returned — the corridor count only
-        ever went up, so a schedule could never find the machine's 4 routes
-        exhausted and `peak_routes` was meaningless.  A syscall that is easy to
-        forget is exactly the one to make a constructor. *)
-  (** Request fresh physical ancillas in the tensor-product state |0>.
+  (* Request fresh physical ancillas in the tensor-product state |0>.
       This syscall includes reset and is charged `reset_ns`; there is no
       separate reset opcode. The returned sites are uncorrelated with existing
       data. Preparation circuits may therefore apply H for |+>, or a CSS
@@ -392,7 +386,7 @@ type opkind =
       syndrome bits that produces.  The three numbers are `magic`, `rounds`
       and `bits` — not one aggregate — because a schedule needs the factory
       demand, the time and the decoder load separately. *)
-  (** **`pneg` — without it, `+pi/8 P` and `-pi/8 P` are the same
+  (* **`pneg` — without it, `+pi/8 P` and `-pi/8 P` are the same
       instruction.**
       The `.qec` distinguishes them (`ppmrot(-pi/2^e)` vs `ppmrot(pi/2^e)`).  Without
       the sign here, `Shor`'s `qftInv` would emit `-pi/8 Z0`, `-pi/8 Z1`
@@ -406,9 +400,9 @@ type opkind =
      `spec premise.NAME`, holding its sites, writing its records; never a figure of record alone *)
   | Premise of string
 
-(* Scratch (FORMALRV_STREAM_DECODE=1): decoder jobs are streamed, see rules2. *)
+(* Under FORMALRV_STREAM_DECODE=1: decoder jobs are streamed, see rules2. *)
 let streamed_decodes () = Sys.getenv_opt "FORMALRV_STREAM_DECODE" = Some "1"
-(* Scratch (FORMALRV_BACKGROUND=1): maintained blocks are a background service. *)
+(* Under FORMALRV_BACKGROUND=1: maintained blocks are a background service. *)
 let background_maintenance () = Sys.getenv_opt "FORMALRV_BACKGROUND" = Some "1"
 
 let opkind_pretty = function
@@ -427,7 +421,7 @@ let opkind_pretty = function
   | ParityRecord (v, n, m, bd, bits) ->
       Printf.sprintf "parity  bits=%s  \xe2\x8a\x95 %s < %s . (%s \xe2\x88\xa7 %s)"
         (pp (fold_pr bits)) v (pp (fold_pr n))
-        (String.concat " \xe2\x88\xa7 " (List.map band_pretty bd)) (pp (fold_pr m))
+        (String.concat " \xe2\x88\xa7 " (List.map (fun b -> band_pretty b) bd)) (pp (fold_pr m))
   | IdleExtract (p, r) ->
       Printf.sprintf "idle_extract  patches=%s  rounds=%s" (pp (fold_pr p)) (pp (fold_pr r))
   | RequestAncilla n -> Printf.sprintf "request_ancilla  count=%s" (pp (fold_pr n))
@@ -444,7 +438,7 @@ let map_parity_band f = function
   | ParityRecord (v, n, m, bd, bits) -> ParityRecord (v, n, m, List.map f bd, bits)
   | k -> k
 
-(* Scratch (FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md): the input of a streamed
+(* Under FORMALRV_STREAM_DECODE=1, docs/design/STREAMED_DECODE.md: the input of a streamed
    decode, derived by R2.  [swindow] ns: the span of the rounds that wrote the records it decodes,
    ending when it starts.  [sbits]: the syndrome volume of the decoded region. *)
 type stream_input = { swindow : idx; sbits : idx }
@@ -464,7 +458,7 @@ type op =
      result outlives the instruction and the workspace does not, so a single list would make
      `peakLive` unable to tell a 9-qubit output from an 819-qubit distillery. *)
   ; work : site list
-  (* Scratch (FORMALRV_STREAM_DECODE=1): a `DecodeSyndrome`'s streamed input, printed
+  (* Under FORMALRV_STREAM_DECODE=1: a `DecodeSyndrome`'s streamed input, printed
      `bits=N  streamed  window_ns=W ns`.  A decode without one is printed non-streamed: a one-shot
      readout has nothing to stream, and an input R2 did not derive is never guessed. *)
   ; stream : stream_input option }
@@ -623,7 +617,7 @@ let map_indices e body =
     | k -> k in
   let rec walk = function
     | Skip -> Skip
-    | Op o -> Op {o with kind=kind o.kind;at=e o.at;stream=Option.map (map_stream e) o.stream;
+    | Op o -> Op {kind=kind o.kind;at=e o.at;stream=Option.map (map_stream e) o.stream;
         sites=List.map site o.sites;work=List.map site o.work;
         consumes=List.map site o.consumes;
         reads=List.map band o.reads;writes=List.map band o.writes}
@@ -655,7 +649,7 @@ let extraction_role name =
   let name=canonical_extraction_call name in
   if name="surfaceRound" || has_prefix "surfaceRound__" name then Some RData
   else if name="surfaceRoundLogicalAncilla" || has_prefix "surfaceRoundLogicalAncilla__" name then Some RAncPatch
-  (* Scratch FORMALRV_SHARED_ENCODER helper: same convention, block in `ancilla` at `dbase`. *)
+  (* Under FORMALRV_SHARED_ENCODER helper: same convention, block in `ancilla` at `dbase`. *)
   else if name="prepareYPlusEncoder" then Some RAncPatch
   else None
 
@@ -672,8 +666,7 @@ let rec erase_maintenance_calls = function
 (** What a declaration must state.
     The totals a reviewer needs to check SSA bounds and resource claims without
     reading the body: how many classical bits, ancilla qubits and data qubits
-    this gadget uses.  Computed from the body, never asserted — a declared
-    total that the body can contradict is worse than none. *)
+    this gadget uses.  Computed from the body, so the body cannot contradict it. *)
 (* The declaration is a bound, in the `.prog` bracket form.
 
    The form is the `.prog` file's: `program
@@ -852,7 +845,7 @@ let op_line ?relative (o : op) : string =
        Buffer.add_string b (Printf.sprintf "  bits=%s  streamed  window_ns=%s ns"
          (pp (fold_pr s.sbits)) (pp (fold_pr s.swindow)))
    | _ -> ());
-  (* Scratch (FORMALRV_BACKGROUND=1): a logical block is maintained while allocated.
+  (* Under FORMALRV_BACKGROUND=1: a logical block is maintained while allocated.
      R2 tags its allocation site with an axis (a site of a request carries none
      otherwise) and the release copies that site; the listing says `patch`. *)
   let o = match o.kind, o.sites with
@@ -1502,7 +1495,7 @@ let render ?entrypoint ?(relative_gadgets=[]) ?layout f =
 
 let pa_base_formal : string = "rv_pabase"
 
-(** Add [base] to every physical-ancilla index in the program. *)
+(* Add [base] to every physical-ancilla index in the program. *)
 (** Shift physical-ancilla indices by [base].
 
     [regs] says which registers move.  The distinction is load-bearing:

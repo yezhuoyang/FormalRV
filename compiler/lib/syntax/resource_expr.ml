@@ -75,4 +75,4 @@ let rec eval env = function
   | Pow(a,b) -> checked_pow (eval env a) (eval env b)
   | Div(a,b) -> let x=eval env a and y=eval env b in if y=0 then 0 else x/y
   | Mod(a,b) -> let x=eval env a and y=eval env b in if y=0 then x else x mod y
-  | Arr _ | TableMax _ -> bad ()
+  | Arr _ | TableMax _ | IfLt _ | RecBand _ | Sum _ -> bad ()

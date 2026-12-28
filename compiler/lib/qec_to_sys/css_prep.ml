@@ -222,7 +222,7 @@ let y_plus_uncached (block : Code.block) : gate list =
   in
   basis.(logical_pivot) <- Some logical_row;
   if Sys.getenv_opt "FORMALRV_RREF_ENCODER" = Some "1" then begin
-    (* Scratch FORMALRV_RREF_ENCODER=1: full reduction.  Every stabilizer pivot is cleared from every other
+    (* Under FORMALRV_RREF_ENCODER=1: full reduction.  Every stabilizer pivot is cleared from every other
        stabilizer row and from the logical row (the logical row never reduces a stabilizer row, so the i
        phase stays on logical X0).  Then no stabilizer pivot is ever a CNOT target, every CNOT goes from a
        pivot into a non-pivot qubit or into the logical pivot, and all of them commute except that the

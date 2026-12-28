@@ -158,7 +158,7 @@ let preparation_body p =
     | YPlus -> PrepState(PSYPlus,PFresh p.destination) in
   seq_all [Stmt(Alloc(ALogical,p.destination));Stmt state]
 
-(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products measured in
+(* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B: commuting products measured in
    one shared set of rounds.  Product i owns helper slot i, check slice [i*2d, (i+1)*2d) and outcome slice
    [i*2d, (i+1)*2d); the parents are the union of every product's blocks. *)
 type batch =

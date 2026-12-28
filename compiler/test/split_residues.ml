@@ -285,7 +285,7 @@ let () =
         (List.map level_of (order "up") = [ Some 0; Some 1; Some 2 ]));
   (* the pins of a window copy (Split_residues.attach_pins) name the copy's formals as R1 lowered them: a formal
      that shadows a program parameter is renamed by the hygiene (`m` -> `qecParamN`), and a pin written with the
-     source name would state a fact about the parameter (CainXu M9, 2026-10-09: `numMults = 3029` read as the
+     source name would state a fact about the parameter (in CainXu, `numMults = 3029` read as the
      parameter, 606) *)
   let shadow = parse "params m\ncode surface d=1\ngadget leaf(m, b):\n  frame X data[b + m]\nprogram[q: 8, c: 8]:\n  leaf(2, 1)\n" in
   let lowered = (Rules1.compile (Code.of_name "surface" 1) shadow).Rules1.file in

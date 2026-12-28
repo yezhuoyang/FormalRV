@@ -16,8 +16,7 @@
 
    The installed instance (20,980 primes, `Resource/Inputs/Instance/rsa2048.inputs`)
    is `gen_residue_instance`'s output; `residue_instance_cases` checks that these formulas give
-   its scalar inputs exactly, and that its primes pass the checks below. The instance
-   `rsa2048_2026-10-10.inputs` (21,696 primes) was computed outside the repository. *)
+   its scalar inputs exactly, and that its primes pass the checks below. *)
 
 (* The parameter point *)
 

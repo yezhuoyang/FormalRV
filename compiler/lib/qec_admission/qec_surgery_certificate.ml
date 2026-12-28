@@ -102,7 +102,7 @@ let class_of (code : Code.block) (ops : (Qppm_ast.pkind * int) list) : Bytes.t =
       List.iter (fun j -> xor_into b (anti_col code j)) js) ops;
   b
 
-(* A-Y1 (adoption design O6, step 3): a declared symmetry is a code automorphism of the declared form, exactly:
+(* A-Y1 : a declared symmetry is a code automorphism of the declared form, exactly:
    every check maps to the check of the shifted index and every orbit row to the row of the shifted label, as
    operators (sign included). *)
 let check_symmetry (codes : Code.block list) (y : code_symmetry) =

@@ -1,4 +1,4 @@
-(* High-rate surgery at the .qec layer (owner decisions 2026-10-06; design revision 4): the reader and the
+(* High-rate surgery at the .qec layer (design revision 4): the reader and the
    printer agree on `part` / `system` blocks and the `surgery` / `extract surgery` / `split .. -> c` statements,
    on the design's FourTwoTwo examples, and the reader refuses malformed forms. *)
 open Formalrv_compile

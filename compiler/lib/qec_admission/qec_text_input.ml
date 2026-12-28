@@ -241,7 +241,7 @@ let system_row t =
   | _ -> bad ("unsupported system row `" ^ t ^ "`")
 
 (* A `part` or `system` block of the codes section: its header line and its deeper rows. A row
-   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed row and its images under the declared
+   `ALL s < m . ROW` is a family : the seed row and its images under the declared
    symmetry, s = 0 .. m - 1, in order; the reader expands it, so the declaration holds literal rows. *)
 let surgery_decl ?(syms : code_symmetry list = []) (hdr : string) (rows : string list) : surgery_decl =
   if not (P.ends_with ":" hdr) then bad "a part/system header ends with `:`";
@@ -697,7 +697,7 @@ let leaf families templates active t =
     let axis=target families axis in
     if axis=[] then bad "a Clifford frame has a Pauli product";
     List.iter (fun (x:lfactor) -> if x.lfam<>f || fold x.patch<>fold (expr i) then
-      bad "every factor of a Clifford frame is on its block %s" blk) axis;
+      bad ("every factor of a Clifford frame is on its block " ^ blk)) axis;
     Stmt(CliffordFrame{cfneg=neg;cfaxis=axis})
   end
   else if prefix "frame on " t then conditional_frame families (drop 9 t)
@@ -823,7 +823,7 @@ let parse text =
           surgery := List.rev parsed_surgery;
           declared_codes:= !codes;
           merged:=List.map (fun (row:P.line) -> at row (fun () ->
-            (* Scratch: a joint-measurement template (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B). *)
+            (* A joint-measurement template (SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B). *)
             if List.length(split " = canonical_batch base=" row.txt)=2 then begin
               let name,rest=pair " = canonical_batch base=" row.txt in
               let base,rest=pair " products=" rest in

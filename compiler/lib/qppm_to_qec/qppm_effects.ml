@@ -30,7 +30,7 @@ let preparation_may_write port species destination =
           |> Local_plan.preparation_bindings |> List.length in
         target>=first && target-first<width
     | _ -> true
-    with Gexpr.Refused _ | Match_failure _ -> true
+    with Gexpr.Refused _ -> true
 
 let rec body ?port calls = function
   | PrepMagic(species,destination) ->

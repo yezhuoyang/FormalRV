@@ -1,4 +1,4 @@
-(* A staged compile pass starts from fresh module state (owner decision 2026-10-10).
+(* A staged compile pass starts from fresh module state.
 
    Sysc.compile_shared calls every sysc module's `reset` first thing (Sysc.reset_pass_state), so a
    pass is a function of its arguments: the pass `local-rounds` runs after a helper keeps its routes

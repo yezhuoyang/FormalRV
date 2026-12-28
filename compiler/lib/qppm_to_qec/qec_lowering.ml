@@ -37,7 +37,7 @@ let layout_status =
 let reset_read_status =
   "`reset-read`: lowered by the chain, Lean pass pending, not verified end to end"
 
-(** `record-fanout` in the chain (#30; `Lower_fuse.match_row`, the record row): R1's rule
+(** `record-fanout` in the chain (`Lower_fuse.match_row`, the record row): R1's rule
     and bytes, but no Lean pass covers it yet, so a program lowered with it is not verified end to
     end.  In the chain it also lowers under a multi-family layout, where R1 refuses shifted calls. *)
 let record_fanout_status =

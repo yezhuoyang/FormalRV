@@ -27,7 +27,7 @@ let check_reserved_names (f : qppm_file) : unit =
     | Var s -> name s
     | Lit _ -> ()
     | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) -> expr a; expr b
-    | Arr (s,e) -> name s; expr e
+    | Arr (s,e) | TableMax (s,e) -> name s; expr e
     | IfLt (a,b,x,y) -> List.iter expr [a;b;x;y]
     | RecBand (a,b,c) -> List.iter expr [a;b;c]
     | Sum (v,hi,body) -> name v; expr hi; expr body in

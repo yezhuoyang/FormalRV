@@ -1,4 +1,4 @@
-(* Transversal logical gates (docs/design/TRANSVERSAL_GATES.md), stage 1: which codes admit a
+(* Transversal logical gates (docs/design/TRANSVERSAL_GATES.md): which codes admit a
    two-block transversal gate (`Sysc_transversal.admits`), and the `.qec` statement's text.
 
    Checked: transversal CX is admitted on the rotated surface code at d = 3 and 5 and on the Steane

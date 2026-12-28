@@ -1,6 +1,6 @@
 (* Rule table R1 :  .qppm  →  .qec
 
-   Seventeen constructors in the OCaml QPPM AST. Every constructor has a row or a
+   Every constructor of the OCaml QPPM AST has a row or a
    named refusal.  There is no catch-all — a catch-all is what lets a new
    constructor lower to `Skip`, costing nothing, the day it is added.
 
@@ -194,7 +194,7 @@ and ctx =
      advances it, and `if` branches (R1.6) stay at their parent's depth because
      their separate source-binding contexts keep the same depth and are never shifted. *)
   ; depth : int
-  (* Kept for the legacy report shape; unprepared ports are refused. *)
+  (* A field of the printed report, always 0: unprepared ports are refused. *)
   ; mutable anc_unprepared : int
   ; mutable blk_next : int }     (* merged-block names: T0, T1, ...  *)
 
@@ -282,7 +282,7 @@ let bind_slot (c : ctx) (s : csite) (sel : Qec_ast.csel) : unit =
         :: c.c_exports
   | _ -> ()
 
-(** The guard's `.qec` selector — resolved against the measurement that wrote the slot.
+(* The guard's `.qec` selector — resolved against the measurement that wrote the slot.
 
     The `.qppm` index is not passed through into a `.qec` `c[...]`: that would drop the
       register and ignore where the outcome landed.  `when m[1]` would become `frame on c[1]`
@@ -591,7 +591,7 @@ let read_record (c : ctx) (s : csite) =
     (Qec_ast.SelSrc (s.creg, fold (of_gexpr s.cidx)), drops_zero)
   else of_csite c s
 
-(** A source Pauli factor → a logical factor.  This is where A5's naive map is
+(* A source Pauli factor → a logical factor.  This is where A5's naive map is
     actually applied. *)
 (** Running total of factors that named an unbound ancilla slot, across every
     gadget and the program body.  Module-level for the same reason `pa_width` is:
@@ -686,7 +686,7 @@ let anc_lookup (c : ctx) (e : idx) : idx * int =
 
 let of_factor (c : ctx) (f : pfactor) : lfactor =
   let e = of_gexpr f.qubit in
-  (* Scratch: a record-selected factor's record resolves exactly as a `when` selector does
+  (* A record-selected factor's record resolves exactly as a `when` selector does
      (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A). *)
   let lsel = match f.sel with
     | None -> None
@@ -737,7 +737,7 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
             let x = norm (fold (of_gexpr a.qubit)) in
             let y = norm (fold (of_gexpr b.qubit)) in
             let positive = function Lit n -> n > 0 | _ -> false in
-            (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): an unselected
+            (* docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A: an unselected
                factor and a record-selected one of another letter on one wire measure, for every record
                value, the XOR of their letters (X, or Y = X.Z^1 with sign +), which is Hermitian. *)
             if x = y && operation = "measurement" && (a.sel = None) <> (b.sel = None) then ()
@@ -754,7 +754,7 @@ let check_pauli_factors (operation : string) (p : pfactor list) : bool =
 (** Every source Pauli measurement, including Meas and singleton MeasP,
     is nondestructive. A destructive transversal physical readout is a separate
     QEC operation and is never substituted for these source measurements. *)
-(* Scratch FORMALRV_DEAD_PORT_READ=1: a one-factor X or Z measurement of a
+(* Under FORMALRV_DEAD_PORT_READ=1: a one-factor X or Z measurement of a
    prepared ancilla port is lowered as the destructive transversal readout of
    that block, and the port is marked consumed.  In ppmc's output every port is
    prepared once and read once, so this is its final use; any later reference is
@@ -795,7 +795,7 @@ let port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
 let dead_port_readout (c : ctx) (f : pfactor) (dst : csite) : prog option =
   if not !dead_port_read then None else port_readout c f dst
 
-(* Scratch (FORMALRV_RESET_READ=1), `reset`: ppmc's
+(* Under FORMALRV_RESET_READ=1, `reset`: ppmc's
      R(Z_q) R(X_q) R(Z_q); measure Z q -> c; when c: [body; frame X q]
    (three |Y+> quarter rotations, each a port, M(P Z_y), M(X_y) and two
    conditional P frames, all with the same sign) is H, a Z readout and a flip to
@@ -809,7 +809,7 @@ let reset_read_enabled = Optional_passes.reset_read.cell
 (* `reset-read-linear`: the rule also tells two records apart by a nonzero constant difference of
    their index polynomials (`const_diff`), as `match_fused` does; without it only a folded difference
    that is a positive literal counts, and `m[6·i]` beside `m[6·i + 1]` is not told apart, so a
-   canonical `.qppm`'s loop of H, readout and flip keeps its three |Y+> quarter rotations (finding J9).
+   canonical `.qppm`'s loop of H, readout and flip keeps its three |Y+> quarter rotations.
    Off by default: it changes R1's output wherever the rule then applies. *)
 let reset_read_linear = Optional_passes.reset_read_linear.cell
 let reset_read_count = ref 0
@@ -1152,14 +1152,14 @@ let fused_cx_obligations = ref 0
 
 type fused_gate = FusedCX | FusedCZ
 
-(* Scratch (FORMALRV_FUSE_CX_PAIR=1), see `match_fused_pair`. *)
+(* Under FORMALRV_FUSE_CX_PAIR=1, see `match_fused_pair`. *)
 let fuse_cx_pair_enabled = Optional_passes.fuse_cx_pair.cell
 
 let rec spine_take k p =
   if k = 0 then Some ([], p) else
   match p with
   | App (App (a, b), rest) -> spine_take k (App (a, App (b, rest)))
-  (* Scratch (FORMALRV_FUSE_CX_PAIR=1): a nested statement list ends in Nop
+  (* Under FORMALRV_FUSE_CX_PAIR=1: a nested statement list ends in Nop
      (e.g. the Toffoli fusion's re-emitted negative quarter); it is no item. *)
   | App (Nop, rest) when !fuse_cx_pair_enabled -> spine_take k rest
   | Nop -> None
@@ -1201,7 +1201,7 @@ let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =
     ; PrepMagic (YPlus, a2); MeasP ([ t4; za2 ], r4); MeasP ([ xa2 ], r5)
     ; Cond (s4, FrameP [ t5 ]); Cond (s5, FrameP [ t6 ]); FrameP [ t7 ] ]
     when !fuse_cx_pair_enabled ->
-      (* Scratch (FORMALRV_FUSE_CX_PAIR=1): the same CX with its Z_c quarter
+      (* Under FORMALRV_FUSE_CX_PAIR=1: the same CX with its Z_c quarter
          first, as the Toffoli fusion leaves it; the rotations commute. *)
       if c1.reg = Q && c1.kind = Z && t1.reg = Q && t1.kind = X
          && List.for_all (same c1) [ c2; c3; c4; c5; c6; c7 ]
@@ -1223,7 +1223,7 @@ let match_fused (items : ast list) : (fused_gate * pfactor * pfactor) option =
       then Some (FusedCZ, z1, w1) else None
   | _ -> None
 
-(* Scratch (FORMALRV_FUSE_HCXH=1): ppmc's H_t, CX(c,t), H_t, where H is three
+(* Under FORMALRV_FUSE_HCXH=1: ppmc's H_t, CX(c,t), H_t, where H is three
    same-sign |Y+> quarters R(Z_t) R(X_t) R(Z_t) (each exactly H up to phase) and
    CX is the seventeen-statement pattern `match_fused` accepts, is CZ(c,t): one
    lattice-surgery CZ (`lower_fused` with a Z target). *)
@@ -1280,7 +1280,7 @@ let match_hcxh (items : ast list) : (pfactor * pfactor) option =
            Some (ctrl, { t1 with kind = Z })
        | _ -> None)
 
-(* Scratch (FORMALRV_FUSE_CX_PAIR=1): ppmc's CX(c,t) CX(c,u) whose two -pi/4
+(* Under FORMALRV_FUSE_CX_PAIR=1: ppmc's CX(c,t) CX(c,u) whose two -pi/4
    Z_c quarters were merged into one Z_c frame:
      R(Z_c X_t); frame Z_c; R(X_t) frame X_t; R(Z_c X_u); R(X_u) frame X_u,
    R(P) being a |Y+> port, M(P Z_y), M(X_y) and the two conditional P frames.
@@ -1707,7 +1707,7 @@ let rv_surgery (c : ctx) (tgt : ltarget) =
   let _, sel = Local_plan.measurement_binding ~depth:c.depth plan in
   (Local_plan.measurement_body plan, sel)
 
-(* Scratch (FORMALRV_QEC_BATCH=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B):
+(* Under FORMALRV_QEC_BATCH=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B:
    commuting products measured as one `mergebatch`; returns the block and product i's outcome selector. *)
 let rv_batch (c : ctx) (products : ltarget list) =
   if c.layout <> None then refuse "a joint measurement batch with a family layout is not implemented";
@@ -2056,7 +2056,7 @@ let transversal_port_window (c : ctx) (p : ast) : (prog * ast) option =
    |Y+> port, M(Z_f Z_x), M(X_x) and its frames, is exp(-i pi/4 Z) up to phase: S (S-dagger for a negative rotation),
    on a k = 1 code whose declared S has no move, then one round.  Its two records are not written, so the rule applies
    only when neither has a reader yet that a kept register names.  The rotated surface code's S is the mid-round fold
-   (docs/design/TRANSVERSAL_GATES.md, stage 4): its code declares no such gate, and it keeps its surgery. *)
+   (docs/design/TRANSVERSAL_GATES.md, "Limits"): its code declares no such gate, and it keeps its surgery. *)
 let transversal_s_window (c : ctx) (p : ast) : (prog * ast) option =
   if not !(Optional_passes.transversal_s.cell) || c.code.Code.k <> 1 then None else
   let unwritten (r : csite) =
@@ -2199,7 +2199,7 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
   let pa, ma = rv_surgery c [ fa; port 0 Z ] in
   let pb, mb = rv_surgery c [ fb; port 1 Z ] in
   let pc, mc = rv_surgery c [ fc; port 2 Z ] in
-  (* Scratch (FORMALRV_CCZ_TWIST=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, identity CCZ):
+  (* Under FORMALRV_CCZ_TWIST=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, identity CCZ:
      the three corrections CZ_bc^ma, CZ_ac^mb, CZ_ab^mc (CX for the Toffoli target) are absorbed into
      twisted readouts of the CCZ blocks, X_x Z_y^mc Z_z^mb, X_y Z_x^mc Z_z^ma, X_z Z_x^mb Z_y^ma, which
      commute and touch no data.  The residual frames below are unchanged.  No test
@@ -2247,7 +2247,7 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
     ; Guard ([ ma ], Stmt (CondFrame ([ mc ], [ fb ])))
     ; Guard ([ mb ], Stmt (CondFrame ([ mc ], [ fa ]))) ])
 
-(* Scratch (FORMALRV_AUTOCCZ=1): the CCZ and Toffoli
+(* Under FORMALRV_AUTOCCZ=1: the CCZ and Toffoli
    fusions consume an AutoCCZ state (Gidney & Fowler 2019, arXiv:1905.08916),
    as GE2021's adder does (main.tex 773-775).  The state is a system call
    (`magic |AutoCCZ>`): the VM's factory service delivers nine blocks, the CCZ
@@ -2510,7 +2510,7 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
       let pr, dr, n1 = lower_in c declared lg n tail in
       (* the outcome is stored in a retained source register, as every other measurement's is and
          as the chain's A-Readout does: the guard reads that cell, so without the store nothing
-         orders it after the read (issue #37) *)
+         orders it after the read *)
       (mk_seq (store_after rc (SelBits (CRec, bits, c.depth)) read) pr, dr, n1)
   | _ ->
   match (if capture = None && !fuse_cx_pair_enabled then spine_take 23 p else None) with

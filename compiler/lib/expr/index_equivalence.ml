@@ -74,6 +74,7 @@ let checker () =
     | Mod(a,b) -> binary (fun a b -> Remainder(a,b)) (fun x y -> if y=0 then x else x mod y) a b
     | Arr(name,a) -> intern (Array(name,go a))
     | TableMax(name,a) -> intern (Maximum(name,go a))
+    | IfLt _ | RecBand _ | Sum _ as e -> no_index_image e
   and binary node evaluate a b =
     let a,b = go a,go b in
     match get a,get b with

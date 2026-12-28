@@ -133,7 +133,7 @@ let interface_expressions name line =
           let indices = String.sub site (i+1) (String.length site-i-2)
             |> String.split_on_char ':' in
           if List.length indices > 2 then bad "%s: invalid interface range" name;
-          List.map Resource_expr.parse indices)) fields
+          List.map (fun text -> Resource_expr.parse text) indices)) fields
 
 let parse text =
   let rec go result = function

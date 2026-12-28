@@ -1,7 +1,7 @@
 (* `call-ranges` (Sysc_opt.cut_ranges, regime_points, call_ranges): a loop of one call printed as
    consecutive ranges of its index, at literal points clipped by the loop's upper bound.
 
-   1. The ranges are the loop at EVERY value of the upper bound, whatever the points: checked by
+   1. The ranges are the loop at every value of the upper bound, whatever the points: checked by
       running both, for an upper bound below, between and above the points and below the loop's
       own start.  Controls: a loop whose body is not one call, whose start is not 0, or with
       no point above its start is left alone.

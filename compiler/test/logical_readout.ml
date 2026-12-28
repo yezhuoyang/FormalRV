@@ -1,5 +1,5 @@
-(* A destructive logical readout reads the whole block (Sysc_expand.expand_measure, owner decision
-   2026-11-04; docs/design/STIM_LER_EXPORT.md, "What to simulate").
+(* A destructive logical readout reads the whole block (Sysc_expand.expand_measure;
+   docs/design/STIM_LER_EXPORT.md, "What to simulate").
 
    The program merges Z of a data block with Z of a |+> logical ancilla, splits, reads the ancilla's
    X logical and applies Z to the data block on the outcome, on the d = 3 rotated surface code. Reading

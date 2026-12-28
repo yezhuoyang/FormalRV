@@ -34,7 +34,7 @@ let gen (pool : idx array) (depth : int) : idx =
 
 let outcome f e = match f e with r -> Ok r | exception Refused m -> Error m
 
-(* `extremes` as it was before it kept a node whose operands bound to themselves (2026-12-02): the
+(* `extremes` without the rule that keeps a node whose operands are bound to themselves: the
    reference the shared version must agree with, pair for pair *)
 let extremes_before ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : (idx * idx) option =
   let memo = IndexNodes.create 32 and contains = mention_test v in

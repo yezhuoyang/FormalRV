@@ -90,7 +90,7 @@ let () =
   parse_refused "source cannot select a subset of stabilizer checks"
     "trailing text after QEC address"
     (replace " rounds=1 using" " checks=inner rounds=1 using" storage_text);
-  (* Owner-approved (2026-09-27): |0>, |+> and |Y+> are prepared on a fresh
+  (* |0>, |+> and |Y+> are prepared on a fresh
      logical ancilla or on an existing logical qubit. *)
   let zero_text = replace "  skip" "  prepare |0> -> LogicalAncilla[0,1)" (Qec_print.render input) in
   let zero = Qec_text_input.parse zero_text in

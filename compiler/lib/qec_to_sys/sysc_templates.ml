@@ -923,7 +923,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
                   Sysc_opt.rename_groups (fun g -> if List.mem g defs then Printf.sprintf "%s#%s%d" g v i else g) b in
                 inst ((v, Lit i) :: List.remove_assoc v sub) b) (List.init (max 0 (hi - lo)) (fun k -> lo + k))
           | Call (name, args) when Sysc_expand.is_dispatch_helper name -> inline_call sub name args
-          | Guard _ | Call _ | Cases _ -> mismatch "%s: the rounds of a family merge contain a guard, a call or a case" c.mc_unit
+          | Call _ | Cases _ -> mismatch "%s: the rounds of a family merge contain a call or a case" c.mc_unit
         (* a representative helper's call, by its own semantics: the alternative the (literal)
            selector names, its formals bound to the arguments; an argument `rv_base_g + x` names
            cell x of the caller's group g (the check qubit, a workspace, a port block).  The helper

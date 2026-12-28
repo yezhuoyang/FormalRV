@@ -5228,7 +5228,7 @@ let expand_clifford_frame : (env -> Qec_ast.ltarget -> prog) ref =
 (* [via]: `catmeasure ... via frame`, each part's cat as wide as its declaration's weight, the bound of
    the representative the block's run-time frame selects (its sites are the catalog's representative of
    the product as written, so the coupling's qubits are those of the frame-free product). *)
-let expand_cat_measure (e : env) ?(via = false) ~(cats : string list) ~(wname : string) ~(products : Qec_ast.ltarget list)
+let expand_cat_measure (e : env) ~(via : bool) ~(cats : string list) ~(wname : string) ~(products : Qec_ast.ltarget list)
     ~(blocks : (string * idx) list) ~(stitch : int) ~(anc : Qec_ast.band) ~(rounds : idx) ~(out : Qec_ast.band) : prog =
   let where = Printf.sprintf "%s: catmeasure `%s`" e.unit_name wname in
   if products = [] then refuse "%s measures no product" where;

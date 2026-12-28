@@ -578,7 +578,7 @@ let () =
                   ((Gc.quick_stat ()).Gc.top_heap_words * 8 / 1048576) verdict
           end) cases
   | [ _; "--star-literal"; path ] ->
-      (* variant B, measured before it is built (owner decision 2026-10-08): a window of the labels an adder loop
+      (* variant B, measured before it is built: a window of the labels an adder loop
          measures in one block that are not whole orbits, generated literally (no symmetry), each product with
          Z[0] of its own LP24 port block. The cases are leftover progressions of M9's w-register addition
          (WINDOWS_A_PORTS.md, section 5): wire c + a r for lo <= r < hi, the block holding most of its labels.

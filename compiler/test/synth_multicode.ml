@@ -1,4 +1,4 @@
-(* Synthesized rotations in a multi-code file (2026-10-04).
+(* Synthesized rotations in a multi-code file.
 
    Under a layout the synthesis items (`--opt synth-rotations`, Rotation_synthesis) have no call
    site in the program: the staged compiler calls them from its word walks.  Clone_by_family

@@ -2492,7 +2492,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
               let found = inside v lo hi (fun () ->
                 search (fun env ->
                   if Sysc_prove.eval_bounded env (Var v) + 1 >= Sysc_prove.eval_bounded env hi then None
-                  else before_at env { x with starts = [] ; ends = x.ends }
+                  else before_at env { starts = [] ; ends = x.ends }
                       { starts = List.map (fun (s, p) -> (at next s, at next p)) x.starts; ends = [] })) in
               (* SYSC_C5_EXPLAIN=1: the first pair not proved, at the point under `point-checks` *)
               let explained = if Sys.getenv_opt "SYSC_C5_EXPLAIN" <> Some "1" then "" else begin

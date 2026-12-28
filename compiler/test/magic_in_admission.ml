@@ -1,4 +1,4 @@
-(* `magic_in` header clauses (owner decision 2026-10-07, `prefetch-magic`): the reader and printer round-trip
+(* `magic_in` header clauses (`prefetch-magic`): the reader and printer round-trip
    them, and Qec_magic_in accepts the delivery shapes it documents and refuses the others. *)
 open Formalrv_compile
 

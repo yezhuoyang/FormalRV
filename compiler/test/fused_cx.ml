@@ -236,7 +236,7 @@ let rec run env p bs = match p with
             done) op.sites;
           [b]
       | Route | DecodeSyndrome _ | DecodeSyndromeInput _ -> [b]
-      (* Scratch record parity: XOR over the binder of (AND of the band
+      (* Record parity: XOR over the binder of (AND of the band
          parities AND mask). *)
       | ParityRecord (v, n, mask, bands, _) ->
           let value = ref false in
@@ -412,7 +412,7 @@ let check_layered_y code =
   Printf.printf "%s layered |Y+>: %d encoder gates at %d instants, no routes, all checks and logical Y0 read +1\n"
     code.Code.name !gates (Hashtbl.length instants)
 
-(* Scratch record parity through the production R1 and R2: measure q0..q2 into
+(* Record parity through the production R1 and R2: measure q0..q2 into
    c[0..2] in a loop, then `parity m <- XOR j < 3 . (c[j] AND (T[j] >> 0) % 2 = 1)`
    and `when m: X q3`.  For every basis input and every table, every branch must
    leave q0..q2 unchanged and q3 equal to the masked parity. *)
@@ -1077,7 +1077,7 @@ let check_standard_round () =
    | Some _ -> print_endline "standard round: the d = 27 rotated surface code passes the layer and order checks"
    | None -> fail "standard round: the d = 27 surface code is not recognised")
 
-(* ── Spacelike carry (scratch; AutoCCZ s.5, owner go-ahead 2026-09-27). ────
+(* ── Spacelike carry (AutoCCZ s.5). ────
    One adder trip: a Bell pair (A, B), the carry a teleported into B, then the
    MAJ box on (B, b, cin).  Wires: 0 = a, 1 = b, 2 = cin, 3 = A, 4 = B. *)
 let spacelike_trip_circuit () =

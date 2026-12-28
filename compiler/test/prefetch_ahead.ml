@@ -5,7 +5,7 @@
    - `rank-copies`: one copy of a recursive gadget per rank, each request at the copy's top level;
    - the factory budget still binds a request ahead (one factory: the pitch is a factory latency);
    - `Factory_rate`: production against demand, PASS and FAIL.
-   Every listing here was also run through resource_vm --validate-resources --require-specs by hand (2026-11-01);
+   Every listing here was also validated by resource_vm --validate-resources --require-specs;
    the compiler's dune tree cannot depend on the VM's project, so `PF_OUT=DIR` writes them for that. *)
 open Formalrv_compile
 open Test_support

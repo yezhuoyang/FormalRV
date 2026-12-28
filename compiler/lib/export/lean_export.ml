@@ -116,6 +116,7 @@ let rec idx = function
   | Gexpr.Mod (a,b) -> node "mod" [idx a;idx b]
   | Gexpr.Arr (s,i) -> node "arr" [string s;idx i]
   | Gexpr.TableMax (s,i) -> node "tableMax" [string s;idx i]
+  | Gexpr.IfLt _ | Gexpr.RecBand _ | Gexpr.Sum _ as e -> Gexpr.no_index_image e
 
 let rec gexpr = function
   | Gexpr.Lit n -> node "lit" [nat n]
@@ -130,6 +131,7 @@ let rec gexpr = function
   | Gexpr.IfLt (x,y,a,b) -> node "ifLt" [gexpr x;gexpr y;gexpr a;gexpr b]
   | Gexpr.RecBand (lo,hi,step) -> node "recBand" [gexpr lo;gexpr hi;gexpr step]
   | Gexpr.Sum _ -> refuse "Sum has no constructor in the authoritative Lean GExpr"
+  | Gexpr.TableMax _ -> refuse "TableMax has no constructor in the authoritative Lean GExpr"
 
 let gpred = function
   | Gexpr.PIsZero e -> node "isZero" [gexpr e]

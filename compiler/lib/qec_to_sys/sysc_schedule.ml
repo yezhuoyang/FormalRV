@@ -549,7 +549,7 @@ let ready (a : access) : int =
   (* `software-frames`: a guard reads the frame table up to its last read inclusive, and the VM takes an update
      issued at that instant as issued by the read (a producer issued by a read port's last time must be complete
      by its first), so what follows a guard's write of the ledger starts one ns after it.  A packed call's ledger
-     entry is a write when its body holds a guard, though its first use of the ledger may be an update (#34). *)
+     entry is a write when its body holds a guard, though its first use of the ledger may be an update. *)
   let after_guard = if a.space = ledger_space then 1 else 0 in
   let take w rd = r := max !r (max (if w > 0 then w + after_guard else w) (if a.write then rd else 0)) in
   (match Hashtbl.find_opt sp.sigs sg with
@@ -1363,7 +1363,7 @@ let contract_footprints : (string, fp list option) Hashtbl.t = Hashtbl.create 16
    by the read (a producer issued by a read port's last time must be complete by its first), and a statement
    placed after such a unit starts where the unit ends, which may be that read; so such a unit's declared span
    ends one ns after its last operation.  Callers' spans, step tables and closed forms read the declared span,
-   so they all keep the gap (#34). *)
+   so they all keep the gap. *)
 let ledger_writers : (string, unit) Hashtbl.t = Hashtbl.create 16
 let rec writes_ledger (p : prog) : bool = match p with
   | Guard _ | GuardNot _ | Op (Frame (_, [])) -> true
@@ -1388,7 +1388,7 @@ let rec starts_with_ledger (p : prog) : bool =
    ledger may run no trip (Jacinto2026's and Beverland2022's semiclassical readouts: the guards on earlier outcomes,
    none in the first trip), and the ns after it still moves what follows.  The VM lays a loop's last region from its
    first event and for the sum of its steps, so the loop may end that much after the sum; what follows a loop that
-   writes the ledger waits for it too (#34). *)
+   writes the ledger waits for it too. *)
 let rec ledger_lead (body : prog) : int =
   let rec go n = function
     | (For (_, _, _, b) as it) :: rest when writes_ledger it -> go (n + 1 + ledger_lead b) rest
@@ -4215,7 +4215,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
     let start = !base in
     base := clean (Add (!base, span_bound span));
     (* `software-frames`: a loop, guard or dispatch whose body writes the ledger exports its guards' reads up to
-       its end; what follows starts one ns later (`ledger_writers`, #34), and after a loop also its trips' lead
+       its end; what follows starts one ns later (`ledger_writers`), and after a loop also its trips' lead
        (`ledger_lead`) *)
     if ledger && !software_frames then base := fold (Add (!base, Lit (1 + lead)));
     (* F82: the statement's decoders over its span (a loop records its own, `loop_at`) *)

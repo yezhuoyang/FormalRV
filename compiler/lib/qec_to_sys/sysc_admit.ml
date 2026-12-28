@@ -21,7 +21,7 @@ type admitted =
 
 let ok = function Ok x -> x | Error m -> refuse "%s" m
 
-(* A multi-code file (YOKED_COLD_STORAGE_PROPOSAL.md, P2-sys): one typed family per code region,
+(* A multi-code file (YOKED_COLD_STORAGE_PROPOSAL.md, P2): one typed family per code region,
    each block of its family's code.  A1 for every declared code is `Qec_families.admit`'s; the
    other invariants are the validators R2 applies to a mapped file. *)
 (* `magic_in` header clauses (prefetch-magic): every call of a gadget

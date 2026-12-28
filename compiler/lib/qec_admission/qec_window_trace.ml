@@ -227,7 +227,7 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
             ignore (measure ~idle ~conds:(conds @ under) "measure" ops [ (lo + j, lo + j + 1) ])) all
     | Magic (k, n, Some b) -> create ~conds env (Printf.sprintf "%d %s" (need "a magic count" env n) (Qec_print.magic_pretty k)) b
     | Magic (_, _, None) -> unsupported "a magic state without a destination"
-    | PrepState (p, PFresh b) -> prepare ~conds env (Qec_print.pstate_pretty p) b
+    | PrepState (p, (PFresh b | PFreshOf (_, b))) -> prepare ~conds env (Qec_print.pstate_pretty p) b
     | PrepState (p, PLogical f) -> emit ~conds ("prepare " ^ Qec_print.pstate_pretty p) [ (fst (operand env f), "reset") ] []
     | Frame t -> emit ~conds "frame" (List.map (operand env) t) []
     | CondFrame (ss, t) -> emit ~conds "frame" (List.map (operand env) t) (List.map (read env) ss)
@@ -265,6 +265,7 @@ let enumerate ?(frame_bases : string -> int list option = fun _ -> None) ~(resid
     | PpmRot _ -> unsupported "a rotation"
     | Transversal _ | TransversalFan _ -> unsupported "a transversal gate"
     | CatMeasure _ -> unsupported "a cat-state measurement"
+    | CliffordFrame _ -> unsupported "a run-time Clifford frame"
     | MergeBatch _ -> unsupported "a merge batch" in
   let rec walk ~conds env (p : prog) = match p with
     | Skip -> ()

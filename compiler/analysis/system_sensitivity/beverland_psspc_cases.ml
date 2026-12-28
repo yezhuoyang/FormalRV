@@ -195,10 +195,11 @@ let () =
     (seq_all[q.original;ForRange("i",Var "i",Add(Var "i",Lit 1),FrameP [ai])]) in
   check "self-referential loop headers do not identify old and bound variables"
     (r.materialized=1 && List.mem_assoc "symbolic wire separation is unresolved" r.boundaries);
-  check "unrecognized bound syntax is conservatively removed at a loop binder"
+  check "a fact that names the binder inside a table maximum is removed at the loop"
     (Pbc_frame.unshadowed [TableMax("T",Var "i"),Lit 0] "i"=[]);
-  check "unrecognized loop header syntax adds no binder facts"
-    (Pbc_frame.loop_bounds [] "i" (TableMax("T",Var "n")) (Lit 4)=[]);
+  check "a loop header with a table maximum gives the two facts of its binder"
+    (Pbc_frame.loop_bounds [] "i" (TableMax("T",Var "n")) (Lit 4)
+     =[TableMax("T",Var "n"),Var "i";Add(Var "i",Lit 1),Lit 4]);
   let _,r=Pbc_frame.apply_generated ~bounds:[Lit 1,TableMax("T",Var "i")]
     ~discard_final_quantum:true (seq_all[q.original;FrameP [ai]]) in
   check "unsupported inequality syntax retains the unresolved-alias boundary"

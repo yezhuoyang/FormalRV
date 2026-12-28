@@ -32,7 +32,7 @@ let () =
       require "accepted inequality contradicted by independent evaluation" (eval a<=eval b)
     done done
   end) terms) terms;
-  (* -- 2026-10-04: path-sensitive conditionals, monus cases, floor quotients, derived facts -- *)
+  (* -- path-sensitive conditionals, monus cases, floor quotients, derived facts -- *)
   let rec ev env e = match e with
     | Lit n -> n | Var v -> env v
     | Add (a, b) -> ev env a + ev env b

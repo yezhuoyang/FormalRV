@@ -1228,9 +1228,8 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
      binder) and has one pair of trips, and the listing has no name of these forms (B1), so the
      names are new where they are put: `made_name` tests that against the facts and scopes they
      join and takes another name if not ([not_new] counts it, printed with SYSC_L2B_STATS beside
-     the names made: 0 on every listing so far).  A count above 0 is not an error, the attempt
-     goes on under the other name; it is news, the first listing in which a loop is renamed
-     twice in one attempt, and worth a word to whoever keeps this check (docs/codemap).  No
+     the names made: 0 on every listing so far).  A count above 0 is not an error: the attempt
+     goes on under the other name, and the count shows a loop renamed twice in one attempt.  No
      table here or in the prover is keyed by a made name with a value its facts decide: `apart`,
      `lates`, `prefix_ctxs` and `instance_memo` are keyed by nodes, a context's memo is its own,
      and the prover's atom tables are functions of their keys. *)
@@ -2702,8 +2701,7 @@ let refuted (test : (idx -> int) -> bool) (es : idx list) : bool =
     | Arr _ | TableMax _ | IfLt _ | RecBand _ -> true
     | Lit _ | Var _ -> false
     | Add (a, b) | Sub (a, b) | Mul (a, b) | Div (a, b) | Mod (a, b) | Pow (a, b) -> tables a || tables b
-    | Sum (_, n, b) -> tables n || tables b
-    | _ -> true in
+    | Sum (_, n, b) -> tables n || tables b in
   not (List.exists tables es) &&
   List.exists (fun seed ->
     let env x = 1 + Hashtbl.hash (x, seed) mod 997 in

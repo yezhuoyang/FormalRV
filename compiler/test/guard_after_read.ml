@@ -3,8 +3,8 @@
    `pauli_frame_update_ns`, and the body runs when it has ended.
 
    `pack-loops` places a guard as one item, by the footprint of its body.  That item did not wait for the
-   read (soundness finding S15; F67 in docs/design/QEC_TO_SYS_PASSES.md; the census of the paper listings
-   is in docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md):
+   read (soundness finding S15; F67 in docs/design/QEC_TO_SYS_PASSES.md; the VM's rule is in
+   docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md, "Guards"):
 
    - a body that is free when its selector is decoded started with the read (first program below);
    - a read that `late-items` moves towards the end of its unit ended after the body had begun (second
@@ -18,7 +18,7 @@
    The control reads the compiled listing: every guard has its read beside it, and no instruction of its
    body starts before that read ends.
 
-   A negated selector of a body that is not frames only (the outcome-0 branch; user decision, 2026-10-19) is
+   A negated selector of a body that is not frames only (the outcome-0 branch) is
    the negated guard `when ¬SEL:` after the read of its own bands; beside positive selectors it sits inside
    their guard, which has its own read. *)
 open Formalrv_compile

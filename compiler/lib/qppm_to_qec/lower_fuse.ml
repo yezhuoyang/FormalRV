@@ -725,7 +725,7 @@ and fusable_fused (p : prog) : (leaf * prog) option =
           | _ -> None)
       | _ -> None)
 
-(** The pass on a body.  `fuse-toffoli` is tried first, as R1's `lower_step` does; its pieces
+(* The pass on a body.  `fuse-toffoli` is tried first, as R1's `lower_step` does; its pieces
     are not visited again (R1 lowers a trailing negative quarter with the rest of the spine, so
     a fusion reaching from it into the rest is R1's alone). *)
 (** Fusions made since [reset_counts], by kind, for the driver's report. *)
@@ -739,7 +739,7 @@ let counts : (string * int ref) list =
     itself asks only that the body does not NAME the read qubit; that a qubit named otherwise is
     another qubit is what the check proves. *)
 let reset_reads : (string * Qec_ast.lfactor * Qec_ast.lfactor list * (string * idx * idx) list) list ref = ref []
-(** The unit whose body is being rewritten (set by the driver of the passes), and the loops entered. *)
+(* The unit whose body is being rewritten (set by the driver of the passes), and the loops entered. *)
 let current_unit = ref ""
 let loops_around : (string * idx * idx) list ref = ref []
 

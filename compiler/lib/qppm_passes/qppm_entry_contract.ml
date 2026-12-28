@@ -36,7 +36,7 @@ let dimension_clauses dimension clauses =
         refuse "dimension binding would capture a quantified entry-contract variable";
       List.iter (fun e ->
         try ignore (Gexpr.of_gexpr e) with
-        | Gexpr.Refused _ | Match_failure _ ->
+        | Gexpr.Refused _ ->
             refuse "dimension binding requires binder-free index expressions")
         (clause_expressions c);
       Requires.subst ["dim",dimension] [c]
@@ -75,7 +75,7 @@ let wrap source =
       | Some q,Some c -> q,c
       | _ -> refuse "dimension binding requires explicit program q and c bounds" in
     let width = try Gexpr.fold (Gexpr.Add (Gexpr.of_gexpr q,Gexpr.of_gexpr c)) with
-      | Gexpr.Refused _ | Match_failure _ ->
+      | Gexpr.Refused _ ->
           refuse "program dimension has no supported finite index expression" in
     check_scope globals width;
     ignore (dimension_clauses width clauses);

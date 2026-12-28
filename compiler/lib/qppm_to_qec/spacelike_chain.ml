@@ -1,4 +1,4 @@
-(* Scratch: one trip of the spacelike MAJ/UMA sweep
+(* One trip of the spacelike MAJ/UMA sweep
    (AutoCCZ s.5), generated from the box gadget's own `.qec` body.
 
    A trip gadget has the box's formals (a, b, cin, the synthetic bases and the two
@@ -208,15 +208,16 @@ let trip ~(box : prog) ~(data_fam : string) ~(a : idx) ~(cin : idx)
     | Stmt s -> Stmt (match s with
         | MergeOp (t, m) -> MergeOp (List.map to_b t, Option.map (fun (m : merged_blk) ->
             { m with mfan = Option.map (fun fn -> { fn with ffactor = to_b fn.ffactor }) m.mfan }) m)
-        | Extract (r, Some si) -> Extract (r, Some { si with eparents = Option.map (List.map to_b) si.eparents })
+        | Extract (r, Some si) ->
+            let on_a = si.eblk.fam = data_fam && fold si.eblk.blk = fold a in
+            Extract (r, Some { si with eparents = Option.map (List.map to_b) si.eparents;
+              eblk = if on_a then { si.eblk with fam = lanc; blk = Lit ib } else si.eblk })
         | Split (Some s) -> Split (Some { s with yields = List.map to_b s.yields })
         | Frame t -> Frame (List.map to_b t)
         | CondFrame (l, t) -> CondFrame (l, List.map to_b t)
         | MeasLogical (f, b) -> MeasLogical (to_b f, b)
         | PrepState (s, PLogical f) -> PrepState (s, PLogical (to_b f))
         | Transversal t -> Transversal { t with tblocks = List.map to_b t.tblocks }
-        | Extract (r, Some si) when si.eblk.fam = data_fam && fold si.eblk.blk = fold a ->
-            Extract (r, Some { si with eblk = { si.eblk with fam = lanc; blk = Lit ib } })
         | x -> x) in
   let box' = map_factors box' in
   (* Cursors after the box. *)

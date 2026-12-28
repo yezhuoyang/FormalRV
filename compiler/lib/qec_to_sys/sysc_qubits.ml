@@ -75,7 +75,7 @@ type ctx =
   ; mutable order : int                               (* the statements met, in listing order *)
   (* the loops the walk is inside, each index over its whole range: an inner loop of zero or one trip
      over these is charged its trip, as the VM's compressed walk of a loop body (one trip with the
-     index abstract) charges it (issue #35) *)
+     index abstract) charges it *)
   ; mutable ranges : B.env
   (* the qubits a premise operation holds live beside its sites while it lasts (`spec premise.NAME`'s
      `workspace_qubits`), as the VM's premise rule charges them *)
@@ -385,7 +385,7 @@ let rec events (c : ctx) (calls : (string * B.itv list, unit) Hashtbl.t) (sc : s
         let count_lo, count_hi = pointwise sc (Sysc_schedule.clean (Sub (hi, lo))) in
         (* a loop of zero or one trip over the enclosing loops' ranges (a presence loop, `x/2^k%2` of an
            enclosing index k) is one trip, as the VM's compressed walk charges it (its optional loop): a
-           trip walked at its own index may read the bit 0 there (issue #35) *)
+           trip walked at its own index may read the bit 0 there *)
         let count_lo, count_hi = match count_hi with
           | Some 0 when c.ranges <> [] && pointwise (over_ranges c sc) (Sysc_schedule.clean (Sub (hi, lo))) = (0, Some 1) -> (0, Some 1)
           | _ -> (count_lo, count_hi) in

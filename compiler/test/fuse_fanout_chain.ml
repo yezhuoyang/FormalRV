@@ -97,7 +97,7 @@ let () =
   check "one family: the mask is the table bit" (has on
     " * PROD j from 0 to 3 if T[0]/2^j%2 . X[LogicData[j + 1][0]]");
   let r1, _ = printed "R1" (compile ~chain:false ~fan:true row) in
-  (* Guarded fan-out (owner decision 2026-10-07): the chain prints R1's bytes inside the guard
+  (* Guarded fan-out: the chain prints R1's bytes inside the guard
      `for 0 <= rv_g0 < 1 - (1 - T[0]%8):` (some trip selected), then the empty arm. *)
   let guard = "  for 0 <= rv_g0 < 1 - (1 - T[0]%8):" and other = "  for 0 <= rv_e0 < 1 - (1 - (1 - T[0]%8)):" in
   let unguard text =

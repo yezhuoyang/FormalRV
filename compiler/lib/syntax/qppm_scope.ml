@@ -8,7 +8,7 @@ let rec expr bound = function
   | Lit _ -> []
   | Add (a,b) | Sub (a,b) | Mul (a,b) | Div (a,b) | Mod (a,b) | Pow (a,b) ->
       expr bound a @ expr bound b
-  | Arr (_,i) -> expr bound i
+  | Arr (_,i) | TableMax (_,i) -> expr bound i
   | IfLt (a,b,x,y) -> List.concat_map (expr bound) [a;b;x;y]
   | RecBand (a,b,c) -> List.concat_map (expr bound) [a;b;c]
   | Sum (v,hi,b) -> expr bound hi @ expr (v :: bound) b

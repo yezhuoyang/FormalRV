@@ -1,4 +1,4 @@
-(* Scratch: the spacelike carry of AutoCCZ s.5, as a
+(* The spacelike carry of AutoCCZ s.5, as a
    program rewrite of a straight-line `.qec` segment.  No IR semantics change:
    the rewritten program equals the original under program-order semantics, by
    two identities.

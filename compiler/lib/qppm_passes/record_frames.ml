@@ -179,7 +179,7 @@ let apply ~(source : string) (file : qppm_file) : result =
       let distinct = Pbc_frame.distinct_from_requires clauses and bounds = Code_layout.facts_of_requires clauses in
       (* A body that measures or frames a data qubit in Y is left alone.  With one, the state vector disagrees
          with a conjugated read followed later by a Y read of the same qubit, and with `Pbc_frame`'s stage 1 on a
-         Y read (compiler/test/record_frames.ml); the defect is not found yet. *)
+         Y read (compiler/test/record_frames.ml); the cause is not known. *)
       match rewrite ~distinct ~bounds g.gbody with
       | b -> { g with gbody = b }
       | exception (Pbc_frame.Refused why | Failure why) -> refused := (g.gname, why) :: !refused; g) file.gadgets in

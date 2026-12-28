@@ -44,7 +44,7 @@ let check name want got =
 
 (* An opaque atom (a node whose normal form exceeds 256 monomials) is keyed by its structure, so
    a rebuilt copy of it has the same canonical key (C2 compares the record cells of a merge's rounds
-   with the expected ones; Beverland2022, 2026-10-19).  A product of two 20-term sums is opaque. *)
+   with the expected ones; Beverland2022).  A product of two 20-term sums is opaque. *)
 let big prefix = Gexpr.(List.fold_left (fun acc i -> Add (acc, Var (Printf.sprintf "%s%d" prefix i)))
     (Var (prefix ^ "0")) (List.init 19 (fun i -> i + 1)))
 let product () = Gexpr.(Add (Mul (Mul (big "x", big "y"), Var "n"), Lit 3))

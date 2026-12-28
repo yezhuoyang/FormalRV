@@ -1,4 +1,4 @@
-(* Hook-safe round ladders (Sysc_expand.hook_safe, owner decision 2026-11-04).
+(* Hook-safe round ladders (Sysc_expand.hook_safe).
 
    A fault on a check's ancilla after two gates of a weight-4 face spreads the check's Pauli onto the
    two data qubits the ladder reaches last.  Along the logical of that Pauli such hooks halve the

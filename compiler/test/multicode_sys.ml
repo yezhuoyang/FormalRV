@@ -1,5 +1,4 @@
-(* The staged .qec -> .sysprog compiler on multi-code files (YOKED_COLD_STORAGE_PROPOSAL.md §5,
-   P2-sys).
+(* The staged .qec -> .sysprog compiler on multi-code files (YOKED_COLD_STORAGE_PROPOSAL.md §3 P2).
 
    A two-family program, Hot (surface d=3, k=1) and Cold (the yoked fixture
    YokedSurface2D_d3_w4 [[144,2,12]], phases inner every 1 round and outer every 312), is lowered
@@ -156,7 +155,7 @@ let () =
     [ "surfaceRound__Surface"; "surfaceRound__" ^ yoked_name ^ "__inner"; "surfaceRound__" ^ yoked_name ^ "__outer" ];
   check "literal, explicit: idle yoked blocks are maintained by phase, never with all their checks at once"
     (count ex ("call surfaceRound__" ^ yoked_name ^ "(") = count none ("call surfaceRound__" ^ yoked_name ^ "("));
-  (* Wall time (2026-10-02, corrected 2026-10-03): an idle family gets ceil(rounds * W / S) rounds
+  (* Wall time: an idle family gets ceil(rounds * W / S) rounds
      of its own helper, W the scheduled span of one extraction round, S the idle helper's span; a
      phased family counts its base (period-1) rounds so, and a period-P phase ceil(base / P).  The
      scheduler runs an extraction's slot loops one after another, so W is the sum of the slots'

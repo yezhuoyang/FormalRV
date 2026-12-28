@@ -1,5 +1,5 @@
-(* C6 trips (`Sysc_keep.c6_trips`) on listings written out by hand: the cases a review of
-   2026-10-13 found the check wrong on.
+(* C6 trips (`Sysc_keep.c6_trips`) on listings written out by hand, one per way two
+   trips can meet.
 
    The check reads a finished listing.  For a loop whose trips overlap in time it must either show
    that no two operations of two trips meet on a cell out of order, or list the loop (`trip_unverified`,

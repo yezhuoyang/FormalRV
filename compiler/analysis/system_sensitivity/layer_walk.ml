@@ -136,10 +136,8 @@ let conditional_count e =
         let pa,ca=flags a and pb,cb=flags b in pa && pb,ca || cb
     | IfLt(a,b,c,d) -> List.for_all (fun e->fst(flags e)) [a;b;c;d],true in
   let plain,conditional=flags e in plain && conditional
-(* QEC already uses the index language, whose shared evaluator supports
-   TableMax. The source admission helper currently has no TableMax arm; do not
-   re-admit an index tree through that narrower source helper. No arithmetic or
-   table semantics are reimplemented here. *)
+(* An index expression is kept as it is; only an expression with a source form (a conditional) is
+   translated. *)
 let rec is_index = function
   | Gexpr.Lit _ | Var _ -> true
   | Add(a,b) | Sub(a,b) | Mul(a,b) | Pow(a,b) | Div(a,b) | Mod(a,b) ->
@@ -147,9 +145,7 @@ let rec is_index = function
   | Arr(_,a) | TableMax(_,a) -> is_index a
   | IfLt _ | RecBand _ | Sum _ -> false
 let index_image e =
-  if is_index e then e else
-  try Gexpr.of_gexpr e with Match_failure _ ->
-    refuse "unsupported mixed source/index expression at contract boundary"
+  if is_index e then e else Gexpr.of_gexpr e
 let norm e = try if conditional_count e then e else Gexpr.norm (Gexpr.fold (index_image e))
   with Gexpr.Refused s -> refuse ("cost expression: "^s)
 let charges xs = Charges (List.map (fun c -> {c with count=norm c.count}) xs)

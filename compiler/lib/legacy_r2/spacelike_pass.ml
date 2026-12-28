@@ -1,4 +1,4 @@
-(* Scratch: carry-teleport pipelining, a general `.qec` pass
+(* Carry-teleport pipelining, a general `.qec` pass
    (FORMALRV_PIPELINE_CARRY=1; log with FORMALRV_PIPELINE_CARRY_LOG=1).
 
    It applies to every loop `for k in [0, n)`, in any gadget or the program body,

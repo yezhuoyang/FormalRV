@@ -803,7 +803,7 @@ let () =
     ~contracts:(System_contracts.of_text (spec_for
       ["surfaceRound__Steane";"surfaceRoundLogicalAncilla__Steane"])) Code.steane same.file in
   check "same-code named families are also disjoint" (same_sys.ftotals.t_data=Lit 21);
-  (* `reset-read` under a layout (2026-10-12): the read qubit's block is of its own family's code.
+  (* `reset-read` under a layout: the read qubit's block is of its own family's code.
      ppmc's H on q[2] (three quarters), `measure Z q[2] -> c[0]` and `when c[0]: [frame Z q[0];
      frame X q[2]]` is one transversal X readout of Processor[0], its reset to |0> and the guarded
      body: no surgery; the readout band is the family code's X representative (3 for Steane). *)
@@ -946,7 +946,7 @@ Processor steane d=3 wires=[2,3)
     "Hot surface d=3 wires=[0, 4)\nCold YokedSurface2D_d3_w4 d=12 wires=[4, top + 8)\n" in
   refused_with "a call whose footprint straddles two families" "straddles two code families"
     (fun () -> ignore (Lower_passes.compile ~layout:two surface (program "  pair() @ shift(3)\n" "top + 8")));
-  (* 2026-10-04: a gadget two families need used to be refused ("would be compiled for two code
+  (* A gadget that two families need is not refused ("would be compiled for two code
      families"); it is now cloned, one copy per family (Clone_by_family), and lowers *)
   (let r = Lower_passes.compile ~layout:two surface
        (program "  single() @ shift(1)\n  single() @ shift(5)\n" "top + 8") in
@@ -967,7 +967,7 @@ Processor steane d=3 wires=[2,3)
        "Hot surface d=3 wires=[0, top)\nCold YokedSurface2D_d3_w4 d=12 wires=[top + 1, top + 8)\n"));
   refused_with "R1 still refuses shifted calls under a layout" "shifted calls need specialization"
     (fun () -> ignore (Rules1.compile ~layout:two surface (program "  single() @ shift(5)\n" "top + 8")));
-  (* ── 2026-10-03: the layout analysis reads `requires` conjuncts as facts ──
+  (* ── the layout analysis reads `requires` conjuncts as facts ──
      Hot = [0, n), Cold = [n, top).  Wire n + 1 is in Cold only if n + 2 <= top. *)
   let facts_layout = Code_layout.parse ~declared:yoked
     "Hot surface d=3 wires=[0, n)\nCold YokedSurface2D_d3_w4 d=12 wires=[n, top)\n" in
@@ -1018,7 +1018,7 @@ Processor steane d=3 wires=[2,3)
   with_requires "spec lp:\n  requires n + m <= top\n" (fun () ->
     refused_with "a fact one short of the loop's last wire still refuses" "cannot establish a single code family"
       (fun () -> ignore (compile_facts "  lp()\n")));
-  (* Owner decision 2026-10-03: global-only conjuncts of the program's requires reach every gadget *)
+  (* Global-only conjuncts of the program's requires reach every gadget *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     let r = compile_facts "  g()\n" in
     check "a global-only program fact decides a gadget's wire (the gadget has no requires)"
@@ -1032,7 +1032,7 @@ Processor steane d=3 wires=[2,3)
   with_requires "spec program:\n  requires n + a + 1 <= top\n" (fun () ->
     refused_with "a program fact naming a local (not a parameter) is not exported" "cannot establish a single code family"
       (fun () -> ignore (compile_facts "  h(0)\n")));
-  (* ── 2026-10-04: path-sensitive bounds.  A loop bound with a conditional (`min`) is proved by
+  (* ── path-sensitive bounds.  A loop bound with a conditional (`min`) is proved by
      cases on its condition, each case adding the branch condition as a fact. ── *)
   let path_layout = Code_layout.parse ~declared:yoked
     "Hot surface d=3 wires=[0, 8)\nCold YokedSurface2D_d3_w4 d=12 wires=[8, 20)\nHot2 surface d=3 wires=[20, 43)\n" in
@@ -1054,7 +1054,7 @@ Processor steane d=3 wires=[2,3)
     (List.mem "Cold" (path_factors (min_loop "8+3*j+i")));
   refused_with "the same correlated wires one higher leave Cold" "crosses a family boundary"
     (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (min_loop "9+3*j+i"))));
-  (* ── 2026-11-24: an arm of `if` runs only where its condition holds (Lower_select.narrow) ── *)
+  (* ── an arm of `if` runs only where its condition holds (Lower_select.narrow) ── *)
   let arm cond wire = "  for 0 <= i < 4:\n    if " ^ cond ^ ":\n      measure Z data[" ^ wire ^ "] -> c[0]\n" in
   check "under `i != 0` the wire 20 - i stays in Cold (20 at i = 0 is Hot2's)"
     (List.mem "Cold" (path_factors (arm "i != 0" "20-i")));
@@ -1062,10 +1062,10 @@ Processor steane d=3 wires=[2,3)
     (List.mem "Cold" (path_factors (arm "3-(i+1) != 0" "17+i")));
   refused_with "`i != 0` bounds i from below only: 17 + i still reaches Hot2" "crosses a family boundary"
     (fun () -> ignore (Lower_passes.compile ~layout:path_layout surface (path_src (arm "i != 0" "17+i"))));
-  (* ── 2026-10-04: a bound the program's requires states, not the naturals *)
+  (* ── a bound the program's requires states, not the naturals *)
   with_requires "spec program:\n  requires n + 2 <= top\n" (fun () ->
     check "a program fact still decides a wire (control)" ((compile_facts "  g()\n").Rules1.refusals = []));
-  (* ── 2026-10-04: requires_hook survives a conjunct that overflows the naturals once bound ── *)
+  (* ── requires_hook survives a conjunct that overflows the naturals once bound ── *)
   let hook_specs = Requires.of_qppm_text
     "spec g:\n  requires n + 2 <= top \xe2\x88\xa7 1 < 2^e \xe2\x88\xa7 n + w <= top\n" in
   let hooked = Code_layout.requires_hook ~gadget_bind:(function "g" -> [ "w", Lit 3 ] | _ -> [])
@@ -1073,7 +1073,7 @@ Processor steane d=3 wires=[2,3)
     ~bind:[ "e", Lit 1100 ] hook_specs (Some "g") in
   check "an overflowing conjunct (2^1100) is dropped, the others kept"
     (List.map Requires.clause_text hooked = [ "n + 2 \xe2\x89\xa4 top"; "n + 3 \xe2\x89\xa4 top" ]);
-  (* ── 2026-10-04: a gadget over its own formals is placed by its unshifted call sites ── *)
+  (* ── a gadget over its own formals is placed by its unshifted call sites ── *)
   let site_src text = { (Qppm_parse.parse_file ("params n, top, m\ncode surface d=3\n" ^ text)) with Qppm_ast.codes_decl = yoked } in
   let site_assign text =
     let src = site_src text in
@@ -1089,7 +1089,7 @@ Processor steane d=3 wires=[2,3)
     check "a gadget that places its own wires stays Global" (absolute "h" = Data_footprint.Global);
     let dead = site_assign "gadget h(a):\n  measure Z data[a] -> c[0]\ngadget dead():\n  h(0) @ id()\nprogram[q: top, c: 1]:\n  h(n + 1) @ id()\n" in
     check "a call in a gadget nothing reaches does not constrain the placement" (placed_cold "h" dead));
-  (* -- 2026-10-04: a gadget two families need is cloned, one copy per family (Clone_by_family) -- *)
+  (* -- a gadget two families need is cloned, one copy per family (Clone_by_family) -- *)
   let clone_layout = Code_layout.parse ~declared:yoked
     "Hot surface d=3 wires=[0, 4)\nCold YokedSurface2D_d3_w4 d=12 wires=[4, 8)\n" in
   let g_h = "gadget h(a):
@@ -1135,7 +1135,7 @@ Processor steane d=3 wires=[2,3)
    | None -> check "outer__Cold exists" false);
   let rc = Lower_passes.compile ~layout:clone_layout surface (clone_src ~gadgets:(g_h ^ g_outer) "  outer(1) @ id()\n  outer(5) @ id()\n") in
   check "the chain lowers without drops" (rc.Rules1.refusals = [] && rc.unresolved = [] && drops_lost rc.drops = 0);
-  (* a loop whose wires straddle two families inside ONE call is not cloned and is still refused *)
+  (* a loop whose wires straddle two families inside one call is not cloned and is still refused *)
   let straddle, slog = cloned_of ~gadgets:g_pair "  span(2) @ id()\n" in
   check "a straddling call gets no clone (and a gadget whose operands each place themselves needs none)" (not (List.exists (fun n -> String.length n > 4 && String.sub n 0 4 = "pair" && n <> "pair") (names straddle)) && slog = []);
   (* facts of a gadget's formals at its call sites: pair(1, 5) puts a in Hot and b in Cold at its only site, so
@@ -1173,7 +1173,7 @@ Processor steane d=3 wires=[2,3)
   refused_with "endpoint candidates must hold at every incompatible reachable site" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface
       (cascade_src "  cascade(2, 0, 4) @ id()\n  cascade(2, 4, 0) @ id()\n")));
-  (* ── 2026-11-24: a scaled formal whose actual is a minimum has its literal bound as a fact ── *)
+  (* ── a scaled formal whose actual is a minimum has its literal bound as a fact ── *)
   let width_src bound = { (Qppm_parse.parse_file ("params m\ncode surface d=3\n" ^
       "gadget width(w):\n  for 0 <= i < w:\n    measure Z data[4 + 2·w - (i+1)] -> c[0]\n" ^
       "program[q: 8, c: 1]:\n  width((if " ^ bound ^ " < m then " ^ bound ^ " else m)) @ id()\n"))
@@ -1188,7 +1188,7 @@ Processor steane d=3 wires=[2,3)
          (List.concat_map Qec_operand_families.factors (statements g.gbody))) widened.Rules1.file.gadgets) = [ "Cold" ]);
   refused_with "min(3, m) admits w = 3, whose wire 9 is past Cold" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (width_src "3")));
-  (* ── 2026-11-25: a formal subtracted from a sum naming another has the order as a fact ── *)
+  (* ── a formal subtracted from a sum naming another has the order as a fact ── *)
   let tail_src d t = { (Qppm_parse.parse_file ("params m\ncode surface d=3\n" ^
       "gadget tail(D, tr):\n  for 0 <= i < tr:\n    measure Z data[D + 4 - tr + i] -> c[0]\n" ^
       "program[q: 8, c: 1]:\n  tail((if " ^ d ^ " < m then " ^ d ^ " else m), (if " ^ t ^ " < m then " ^ t ^ " else m)) @ id()\n"))
@@ -1206,7 +1206,7 @@ Processor steane d=3 wires=[2,3)
     (not (List.mem (Var "tr", Var "D") (Site_facts.facts_of "tail")));
   refused_with "tr = 3 > D = 2 puts the wire 3 in Hot" "cannot establish a single code family"
     (fun () -> ignore (Lower_passes.compile ~layout:clone_layout surface (tail_src "2" "3")));
-  (* ── 2026-11-25: a formal's least literal bound over its sites, and a quotient bounded by it ── *)
+  (* ── a formal's least literal bound over its sites, and a quotient bounded by it ── *)
   let low_src = { (Qppm_parse.parse_file ("code surface d=3\n" ^
       "gadget low(j):\n  measure Z data[13 - (3·j)/2] -> c[0]\n" ^
       "program[q: 8, c: 1]:\n  for 4 <= j < 7:\n    low(j) @ id()\n"))
@@ -1219,7 +1219,7 @@ Processor steane d=3 wires=[2,3)
     (lowed.Rules1.refusals = [] && List.sort_uniq compare (List.concat_map (fun (g : Qec_ast.gadget) ->
        if g.gname <> "low" then [] else List.map (fun (f : lfactor) -> f.lfam)
          (List.concat_map Qec_operand_families.factors (statements g.gbody))) lowed.Rules1.file.gadgets) = [ "Cold" ]);
-  (* ── 2026-11-26: a guard the facts decide, and a callee's bound from its caller's proved range ── *)
+  (* ── a guard the facts decide, and a callee's bound from its caller's proved range ── *)
   let guarded = of_gexpr (IfLt (Lit 0, Mul (Lit 3, Var "t"), Add (Lit 4, Var "t"), Lit 0)) in
   check "the guard 0 < 3t under 1 <= t <= 3 is decided: the wire 4 + t is placed in Cold"
     (Code_layout.with_facts [ (Lit 1, Var "t"); (Add (Var "t", Lit 1), Lit 4) ] (fun () ->
@@ -1272,7 +1272,7 @@ Processor steane d=3 wires=[2,3)
        "", "  for 0 <= n < 2:\n    globalSpan(2) @ id()\n"]);
   Optional_passes.site_bounds.cell := false;
   check "no stale facts after the tests" (!Code_layout.facts = [] && !Code_layout.requires_source None = []);
-  (* ── 2026-10-02: unproved layout obligations as executable `requires` conjuncts ── *)
+  (* ── unproved layout obligations as executable `requires` conjuncts ── *)
   let has_clause (g : gadget) text = List.exists (fun c -> Requires.clause_text c = text) g.grequires in
   check "the nonempty obligations are carried as `requires` conjuncts of every gadget"
     (sym_qec.gadgets <> [] && List.for_all (fun g -> has_clause g "0 < expBase" && has_clause g "expBase < top") sym_qec.gadgets);
@@ -1316,7 +1316,7 @@ Processor steane d=3 wires=[2,3)
     check ("every Global call prints data base 0: " ^ name)
       (List.for_all (fun (_, args) -> List.hd args = Lit 0) global_calls))
     [ "measurement", "measurement"; "transfer", "transfer"; "streaming", "transfer" ];
-  (* ── 2026-10-02: a Free gadget calls only Free gadgets (L4 `callAdm`) ── *)
+  (* ── a Free gadget calls only Free gadgets (L4 `callAdm`) ── *)
   let lit_two = Code_layout.parse ~declared:yoked
       "Hot surface d=3 wires=[0, 2)\nCold YokedSurface2D_d3_w4 d=12 wires=[2, 6)\n" in
   let free_src = { (Qppm_parse.parse_file
@@ -1342,7 +1342,7 @@ Processor steane d=3 wires=[2,3)
   (match Lower_select.select free_env (Qppm_ast.Call ("pair", [], Qppm_ast.MapId)) with
    | Lower_ir.Stop m when contains m "(Free) may call only" -> incr rejection_count
    | _ -> failwith "multi-code layout: L4 admitted a call from a Free unit to a Global gadget");
-  (* ── 2026-10-02: an unshifted Global call needs an offset L4's zeroB recognises ── *)
+  (* ── an unshifted Global call needs an offset L4's zeroB recognises ── *)
   let zero_src placement = { (Qppm_parse.parse_file
       ("params n\ncode surface d=3\ngadget pair():\n  measure Z data[0] Z data[1] -> c[0]\nprogram[q: 6, c: 1]:\n  pair()"
        ^ placement ^ "\n")) with Qppm_ast.codes_decl = yoked } in

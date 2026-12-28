@@ -353,7 +353,7 @@ let () =
         (same_channel ~fresh qubits [ scratch ] (sim orig rho) (sim file rho))
     done;
     Printf.printf "semantics: %s: equal over 3 random inputs\n" name) sim_cases;
-  (* ---- 2026-10-04: general-basis move (a cold wire read as X, Y, Z and measured) ---- *)
+  (* ---- general-basis move (a cold wire read as X, Y, Z and measured) ---- *)
   let move_cases = [
     (* name, bits, program text, gadgets, wires that differ after (reset in both), expected log *)
     "consumed in X and Y: a call reads the cold wire as X, Y and measures it", 4,
@@ -593,10 +593,10 @@ program[q: 43, c: 2]:
    check "the cold span fits the scratch range without an obligation" (r.obligations = []);
    let gl = List.find (fun (g : gadget) -> g.gname = "gl") f.gadgets in
    check "the call is shifted into Hot2" (has (render gl.gbody) "@ shift(20)");
-   (* 2026-10-04: the layout's path-sensitive bounds place the conditional loops, so the rewritten
+   (* The layout's path-sensitive bounds place the conditional loops, so the rewritten
       program lowers and the staged compiler accepts it *)
    ignore (staged ~gadgets:[ "cx"; "gl" ] (lower yoked ~layout:g25_layout f)));
-  (* 2026-10-04: a conditional-bounded loop reaching the scratch range is detected path-sensitively, one
+  (* A conditional-bounded loop reaching the scratch range is detected path-sensitively, one
      that stops below it is proved clear *)
   (let src wire = "code surface d=3
 " ^ plain_cx ^
@@ -612,7 +612,7 @@ program[q: 43, c: 2]:
    check "a conditional loop below the scratch range is clear of it" (not (line_with clear.log "may be touched by the source"));
    let _, reaches = run yoked ~layout:g25_layout (src "38+i") in
    check "a conditional loop reaching the scratch range (38 + 2 = 40) is refused" (line_with reaches.log "may be touched by the source" && reaches.rewritten = 0));
-  (* 2026-10-04: the scratch endpoints follow `--specialize` like the layout's.  Hot2 = [20, top),
+  (* The scratch endpoints follow `--specialize` like the layout's.  Hot2 = [20, top),
      scratch [top - 3, top); the source reads wires 20 + i only. *)
   (let sym_layout = "Hot1 surface d=3 wires=[0, 8)
 Cold YokedSurface2D_d3_w4 d=12 wires=[8, 20) stream-to=Hot2[top - 3, top)

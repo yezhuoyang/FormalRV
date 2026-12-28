@@ -165,7 +165,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                  List.exists (fun name -> List.mem name locals || Code_layout.is_fresh name ||
                    not(List.mem name g.gparams || List.mem name file.params)) names then None
               else Some(e,List.filter (fun name -> not(List.mem name g.gparams)) names)
-            with Refused _ | Match_failure _ -> None) endpoints) in
+            with Refused _ -> None) endpoints) in
           let bases e = List.filter (fun p -> additive p e) g.gparams in
           let singles = List.sort_uniq compare (List.concat_map bases wires) in
           (* A formal that is no wire base but scales one (`pnR + k*w3` in a call's actuals), or that the
@@ -178,7 +178,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              below. *)
           let scalars = if not wide then [] else
             let names e = try Some (List.sort_uniq compare (Qppm_scope.expr [] e))
-              with Refused _ | Match_failure _ -> None in
+              with Refused _ -> None in
             let keep_fold e = try fold e with Refused _ -> e in
             let names_in v e = match names e with Some ns -> List.mem v ns | None -> false in
             let rec unit_affine = function
@@ -242,7 +242,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              of the caller its proved lower bound.  Proved at every site below. *)
           mark (Printf.sprintf "scalars (%d)" (List.length scalars));
           let lowers = if not wide then [] else
-            let names_in v e = try List.mem v (Qppm_scope.expr [] e) with Refused _ | Match_failure _ -> false in
+            let names_in v e = try List.mem v (Qppm_scope.expr [] e) with Refused _ -> false in
             let actuals_here = List.concat_map (function D.Site (_, args, _, _) -> args | _ -> []) own_events in
             let rec lower_bound facts binders e =
               match e with
@@ -383,19 +383,19 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
                       (try Code_layout.by_trip_facts ~binders
                         (subst_idx (List.combine g.gparams actuals) e)
                         (fun ~hyps w -> prove ~hyps w f.hi)
-                       with Refused _ | Match_failure _ -> false)
+                       with Refused _ -> false)
                   | `HiScalar (p, h, _) ->
                       (try Code_layout.by_trip_facts ~binders (Add (value p actuals, Lit 1))
                         (fun ~hyps w -> prove ~hyps w h)
-                       with Refused _ | Match_failure _ -> false)
+                       with Refused _ -> false)
                   | `LoScalar (p, m) ->
                       (try Code_layout.by_trip_facts ~binders (value p actuals)
                         (fun ~hyps w -> prove ~hyps (Lit m) w)
-                       with Refused _ | Match_failure _ -> false)
+                       with Refused _ -> false)
                   | `Rel (q, p) ->
                       (try Code_layout.by_trip_facts_rn ~binders (fun ~hyps ~rn ->
                          prove ~hyps (rn (value q actuals)) (rn (value p actuals)))
-                       with Refused _ | Match_failure _ -> false)) in
+                       with Refused _ -> false)) in
                 (* Diagnostics observe the existing failed decision; they add no
                    facts and do not turn a refused bound into an assumption. *)
                 if not proved && Sys.getenv_opt "FORMALRV_SITE_FACTS_TRACE" = Some g.gname then begin

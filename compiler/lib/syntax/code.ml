@@ -82,7 +82,7 @@ let oper_of_word ?(negative = false) (w : string) : oper =
   String.iteri (fun q c -> match pauli_of_char c with Some p -> sites := (q, p) :: !sites | None -> ()) w;
   { negative; sites = List.rev !sites }
 
-(** A code block, exactly as the `codes:` section declares it.
+(* A code block, exactly as the `codes:` section declares it.
 
     `[[n,k,d]]` is the code, not the footprint.  The papers quote 2(d+1)^2 —
       1568 for GE2021, 1352 for Gidney 2025 — which is a patch's physical
@@ -737,7 +737,7 @@ let five_qubit : block =
   ; n = 5
   ; k = 1
   ; d = 3
-  ; stabs = List.map oper_of_word [ "XZZXI"; "IXZZX"; "XIXZZ"; "ZXIXZ" ]
+  ; stabs = List.map (fun word -> oper_of_word word) [ "XZZXI"; "IXZZX"; "XIXZZ"; "ZXIXZ" ]
   ; log_x = [ oper_of_word "XXXXX" ]
   ; log_z = [ oper_of_word "ZZZZZ" ]; phases = []; tgates = [] }
 

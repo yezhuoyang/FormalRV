@@ -90,7 +90,7 @@ let sites ?(distinct=[]) ?(bounds=[]) axes =
           else if not (Ppmc.known_distinct distinct a b ||
             (try Nat_inequality.le ~hyps:bounds ~monus:true (Add(a,Lit 1)) b ||
               Nat_inequality.le ~hyps:bounds ~monus:true (Add(b,Lit 1)) a
-             with Gexpr.Refused _ | Match_failure _ -> false)) then
+             with Gexpr.Refused _ -> false)) then
             refuse "symbolic wire separation is unresolved") rest;
         check rest in
   check all;all
@@ -146,7 +146,7 @@ let family_bases fv (group : quarter list) =
 (* Whether wire [g] is b + fv for some fv in [lo, hi), decided under [bounds]; [In] gives that fv as g - b. *)
 type member = In of gexpr | Out | Unknown
 let member ~bounds b lo hi g =
-  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ | Match_failure _ -> false in
+  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
   let low=Add (b,lo) and high=Add (b,hi) in
   if le low g && le (Add (g,Lit 1)) high then In (canonical (Sub (g,b)))
   else if le (Add (g,Lit 1)) low || le high g then Out
@@ -178,7 +178,7 @@ let conjugate_family ~distinct ~bounds fv flo fhi group (negative,fs) =
       | In t -> if not (List.exists (fun (t',_,_) -> t'=t) !trips) then trips:=(t,b,x.qubit)::!trips
       | Out -> ()
       | Unknown -> raise (Split (Range (x.qubit,b,flo,fhi)))) bases) fs;
-  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ | Match_failure _ -> false in
+  let le a c = try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
   List.iteri (fun i (t,_,_) -> List.iteri (fun j (t',_,_) ->
       if i<j && not (le (Add (t,Lit 1)) t' || le (Add (t',Lit 1)) t) then
         refuse "two trips of a family are not proved apart") !trips) !trips;
@@ -268,16 +268,14 @@ type rotation_calls = {
 
 let unshadowed distinct variable =
   List.filter (fun (a,b) ->
-    try not (Prog.mentions_e variable a || Prog.mentions_e variable b)
-    with Match_failure _ -> false) distinct
+    not (Prog.mentions_e variable a || Prog.mentions_e variable b)) distinct
 
 (* Bounds are facts about the active source branch, not sampled values. A
    shadowing loop removes every outer fact that mentions its binder; if a loop
    header itself mentions that name, its old and new values cannot be identified. *)
 let loop_bounds bounds variable lo hi =
   let outer=unshadowed bounds variable in
-  if (try Prog.mentions_e variable lo || Prog.mentions_e variable hi
-      with Match_failure _ -> true) then outer else
+  if Prog.mentions_e variable lo || Prog.mentions_e variable hi then outer else
     (lo,Var variable)::(Add(Var variable,Lit 1),hi)::outer
 
 let branch_bounds bounds predicate positive = match predicate,positive with
@@ -290,7 +288,7 @@ let branch_bounds bounds predicate positive = match predicate,positive with
    facts call apart, which the lowering, rightly, refuses as an alias. *)
 let prune_dead=ref false
 let decided bounds predicate =
-  let le a c=try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ | Match_failure _ -> false in
+  let le a c=try Nat_inequality.le ~hyps:bounds ~monus:true a c with Gexpr.Refused _ -> false in
   if not !prune_dead then None else match predicate with
   | PIsZero e -> if le (Lit 1) e then Some false else if le e (Lit 0) then Some true else None
   | PNonzero e -> if le e (Lit 0) then Some false else if le (Lit 1) e then Some true else None
@@ -458,7 +456,7 @@ let corrected_x_cx ~distinct ~bounds ~outside p =
          | _ -> None)
        | _ -> None)
   | _ -> None
-  with Refused _ | Gexpr.Refused _ | Match_failure _ -> None
+  with Refused _ | Gexpr.Refused _ -> None
 
 (* A body that holds a quarter gadget, the shape [take_quarter] reads. *)
 let rec holds_quarter = function
@@ -514,7 +512,7 @@ let piecewise head =
            (match List.map (fun w -> Array.init (z-a) (fun k ->
                  let e=Grid_layers.subst v (Lit (a+k)) w in
                  if Prog.closed_e e then Prog.eval0 e else raise Exit)) odd with
-            | exception (Exit | Failure _ | Division_by_zero | Gexpr.Refused _ | Match_failure _) -> None
+            | exception (Exit | Failure _ | Division_by_zero | Gexpr.Refused _) -> None
             | values ->
                 (* a piece ends where some wire's step changes *)
                 let breaks=List.sort_uniq compare (a::z::List.concat_map (fun vals ->
@@ -581,7 +579,7 @@ let rewrites_selector bounds frame p =
   let apart (a : csite) (b : csite)=a.creg<>b.creg ||
     (try Nat_inequality.le ~hyps:bounds ~monus:true (Add (a.cidx,Lit 1)) b.cidx ||
          Nat_inequality.le ~hyps:bounds ~monus:true (Add (b.cidx,Lit 1)) a.cidx
-     with Gexpr.Refused _ | Match_failure _ -> false) in
+     with Gexpr.Refused _ -> false) in
   let rec writes = function
     | Nop | PrepMagic _ | FrameP _ | FrameC _ | Rot _ | Gate _ -> []
     | App (a,b) | Ite (_,a,b) -> writes a @ writes b
@@ -829,7 +827,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
         if not (List.for_all (fun q -> List.for_all affine q.rotation.raxis) c) then refuse_family "a wire is not b + v";
         let bases=family_bases v c in
         let diagonal=List.for_all (fun q -> List.for_all (fun (f : pfactor) -> f.kind=Z) q.rotation.raxis) c in
-        let le a c'=try Nat_inequality.le ~hyps:b ~monus:true a c' with Gexpr.Refused _ | Match_failure _ -> false in
+        let le a c'=try Nat_inequality.le ~hyps:b ~monus:true a c' with Gexpr.Refused _ -> false in
         let span=Sub (hi,lo) in
         let disjoint=List.for_all (fun b1 -> List.for_all (fun b2 ->
             b1=b2 || le (Add (b1,span)) b2 || le (Add (b2,span)) b1) bases) bases in

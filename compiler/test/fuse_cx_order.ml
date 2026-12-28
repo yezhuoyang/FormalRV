@@ -1,5 +1,5 @@
 (* `fuse-cx` on a CX whose three quarter rotations stand in the order R(Z_c) R(Z_c X_t) R(X_t)
-   (Lower_fuse.match_fused, Rules1.match_fused; docs/design/QPPM_TO_QEC_PASSES.md, "Migration").
+   (Lower_fuse.match_fused, Rules1.match_fused; docs/design/QPPM_TO_QEC_PASSES.md §8.7).
 
    ppmc writes a CX as R(Z_c X_t) R(Z_c) R(X_t).  After a Toffoli the first of two CNOTs from one
    control has its Z_c rotation first.  The rotations commute, so both orders are the CX:

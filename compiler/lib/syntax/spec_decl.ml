@@ -10,9 +10,8 @@
 
        spec { runtime_ns_min: 135000, peak_qubits_max: 44 }
 
-   written in the root `.prog`'s preamble, carried by `Prog.header_preamble` into
-   the `.qppm`, read back off that text here, and printed into the `.sysprog`
-   beside the `machine { … }` block.
+   written with the machine declaration, read here, and printed into the `.sysprog` beside the
+   `machine { … }` block.
 
    The whole point is that this compiler does not know the numbers.  A
      compiler that computes the bound it is then checked against proves nothing:
@@ -95,7 +94,7 @@ let parse_line (line : string) : (string * int) list =
     out;
   out
 
-(** The declaration as it sits in a file, returned as its own text.
+(* The declaration as it sits in a file, returned as its own text.
 
     Top-level only (column 0): an indented `spec {` is not a header line.
     At most one: two would be two answers to "what does this listing claim",

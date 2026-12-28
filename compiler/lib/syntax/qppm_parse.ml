@@ -4,7 +4,7 @@
    spellings and every statement keyword are that reader's, so a file that parses
    there parses here.
 
-   Four traps the Lean reader paid for, inherited deliberately:
+   Four rules it shares with the Lean reader:
      1. `frame(pi/2^(0+2)) Z q[0]` — the angle's own parentheses must be matched,
         never `split_on ")"`, which cuts at the inner one.
      2. `ppmrot(...)` — same.
@@ -252,7 +252,7 @@ let parse_slot (s : string) : csite =
 
 
 let rec parse_factor (s : string) : pfactor =
-  (* Scratch: a top-level `^m[e]` / `^c[e]` suffix selects the factor by that record
+  (* A top-level `^m[e]` / `^c[e]` suffix selects the factor by that record
      (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A). *)
   let t0 = trim s in
   let depth = ref 0 and cut = ref (-1) in
@@ -596,8 +596,8 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
 (* §7.  The file. *)
 
 (** A `codes:` block in a source: the user's own code declarations, in exactly
-        the `.qec` `codes:` grammar â€” `<Name> [[n,k,d]]:` then `stab <row>`,
-        `logX[i] <row>`, `logZ[i] <row>` with `Code.oper_parse` reading each row â€”
+        the `.qec` `codes:` grammar — `<Name> [[n,k,d]]:` then `stab <row>`,
+        `logX[i] <row>`, `logZ[i] <row>` with `Code.oper_parse` reading each row —
         so a code the registry does not build becomes usable the moment the file
         says what it is, signs and mixed letters included.  Rows are not checked
         here; `Code.check_wf` is the gate, and the driver runs it on the resolved

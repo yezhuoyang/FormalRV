@@ -1,11 +1,11 @@
-import FormalRV.Compile.ArtifactRead
+import FormalRV.Compile.Artifact.ArtifactRead
 open FormalRV.Compile
 open FormalRV.QParamQEC.Syntax
 deriving instance Repr for FormalRV.QParamPPM.PPMGadget
 deriving instance Repr for SourceFile
 set_option maxRecDepth 20000
 #eval show IO Unit from do
-  let mut result := "import FormalRV.Compile.ArtifactRead\n\n/-! Explicit AST candidates from the independent Lean surface reader.\nThe adjacent raw-reader certificates check these candidates in the kernel. -/\n\nnamespace FormalRV.CompilerArtifactTests.Parsed\n\n"
+  let mut result := "import FormalRV.Compile.Artifact.ArtifactRead\n\n/-! Explicit AST candidates from the independent Lean surface reader.\nThe adjacent raw-reader certificates check these candidates in the kernel. -/\n\nnamespace FormalRV.CompilerArtifactTests.Parsed\n\n"
   for name in ["Encoded", "RepeatPreparation", "GuardedOverwrite", "GeneralCode"] do
     let sourceText ← IO.FS.readFile ("compiler/test/fixtures/translation/Artifact" ++ name ++ ".qppm")
     let targetText ← IO.FS.readFile ("compiler/test/fixtures/translation/Artifact" ++ name ++ ".qec")
