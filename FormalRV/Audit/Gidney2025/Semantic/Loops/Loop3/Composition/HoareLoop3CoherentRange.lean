@@ -62,7 +62,9 @@ theorem exact_input (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) (j : N
     {I : Type} (S : Finset I) (x r : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) :
     invariant T Q c v j S x r a f 0 (superOf (v "dim") S a f) := by
   constructor
-  · simp [ClassicalOnWires, records, bandProj]
+  · change superOf (v "dim") S a f = ∑ m : Fin 1, bandProj (v "dim") [] (Nat.testBit m.val) *
+      superOf (v "dim") S a f * (bandProj (v "dim") [] (Nat.testBit m.val))ᴴ
+    simp [bandProj]
   · intro m hm
     simp [records, usedScratch, familyState, weight, evolve, RecordPackedSequence.branch,
       bandProj]

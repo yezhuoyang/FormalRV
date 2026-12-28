@@ -95,16 +95,15 @@ theorem post_of_source (F Q : Nat) (c : Ctx) (v : String → Nat)
   refine ⟨hout.1, ?_⟩
   intro m
   have he := hout.2 m
-  refine he.trans ?_
-  congr 2
+  refine he.trans (congrArg (fun sigma ↦ forgetRest (v "dim") (restWires (v "dim")
+    (Ket.wires gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k))
+      (reading c v (u + 2) k S a f x r b m.val) target)) ((1 / 2 : ℂ) • sigma)) ?_)
   apply FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp
   intro i hi
-  change a i * SExpr.evalF gDefs (HoareLoop3StepValue.fuel Q (values v (u + 2) k))
-    (entry c v (u + 2) k S a f x r b m.val i) HoareLoop3A2PostFamily.phase = _
-  rw [HoareLoop3CoherentArithmetic.phase_value F Q c
+  exact congrArg (a i * ·) (HoareLoop3CoherentArithmetic.phase_value F Q c
     (entry c v (u + 2) k S a f x r b m.val i) v hv hr aenv ht T hT
     u k (x i) (r i) (b i) m.val (f i) hu hk (hb i hi)
-    (entry_values c v hv (u + 2) k S a f x r b m.val i) ht]
+    (entry_values c v hv (u + 2) k S a f x r b m.val i) ht)
 
 
 theorem output_admits_successor (F Q : Nat) (c : Ctx) (v : String → Nat)

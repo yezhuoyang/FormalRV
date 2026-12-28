@@ -79,7 +79,7 @@ theorem addC_point (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0
   have hne' : qA.1 ≠ ((qT.1.val : ℕ) : ZMod p) := by rwa [ZMod.natCast_zmod_val]
   obtain ⟨hB, hsum⟩ := affSum_add W ha₁ ha₂ ha₃ ((mem_nsPts W).mp hA) hT' hne'
   refine ⟨hB, ?_⟩
-  convert hsum using 2; simp
+  simpa only [ZMod.natCast_zmod_val] using! hsum
 
 theorem addC_mem (ha₁ : W.a₁ = 0) (ha₂ : W.a₂ = 0) (ha₃ : W.a₃ = 0) {qA qT : ZMod p × ZMod p}
     (hA : qA ∈ nsPts W) (hT : qT ∈ nsPts W) (hne : qA.1 ≠ qT.1) : addC qA qT ∈ nsPts W :=
@@ -277,11 +277,12 @@ theorem card_triple_AT (PA : Finset α) (PT : Finset β) (N c : Nat) (P : α →
         ⟨fun z ↦ (z.1.1, z.1.2, z.2), fun a b h ↦ by
           simp only [Prod.mk.injEq] at h; exact Prod.ext (Prod.ext h.1 h.2.1) h.2.2⟩ := by
     ext ⟨a, b, r⟩
-    simp only [mem_filter, mem_product, mem_map, Function.Embedding.coeFn_mk, Prod.exists,
-      Prod.mk.injEq]
+    simp only [mem_filter, mem_product, mem_map, Prod.exists]
     constructor
-    · rintro ⟨⟨ha, hb, hr⟩, hP⟩; exact ⟨a, b, r, ⟨⟨⟨ha, hb⟩, hP⟩, hr⟩, rfl, rfl, rfl⟩
-    · rintro ⟨a', b', r', ⟨⟨⟨ha, hb⟩, hP⟩, hr⟩, rfl, rfl, rfl⟩; exact ⟨⟨ha, hb, hr⟩, hP⟩
+    · rintro ⟨⟨ha, hb, hr⟩, hP⟩; exact ⟨a, b, r, ⟨⟨⟨ha, hb⟩, hP⟩, hr⟩, rfl⟩
+    · rintro ⟨a', b', r', ⟨⟨⟨ha, hb⟩, hP⟩, hr⟩, h⟩
+      cases h
+      exact ⟨⟨ha, hb, hr⟩, hP⟩
   rw [e, card_map, card_product, card_range, mul_comm]
   exact Nat.mul_le_mul_left _ h
 

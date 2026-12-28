@@ -427,18 +427,17 @@ theorem s15Vented_inl :
       c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
         (superOf (v "dim") S a lab) i j *
         c15L v aenv table (Sum.inl (m2, (r, m))) (labelOf (v "dim") i) (labelOf (v "dim") j) := by
-  simp only [s15Vented, c15L, Sum.elim_inl, s14Label_eq]
-  rw [s14Vented_eq]
-  ring
+  have assoc (p q x y z : ℂ) : p * q * x * 1 * y * z = p * (q * x * 1 * y * z) := by ring
+  refine Eq.trans ?_ (assoc _ _ _ _ _)
+  exact congrArg (· * _ * 1 * _ * _) (s14Vented_eq v aenv table S a lab r m i j)
 
 theorem s15Vented_inr :
     s15Vented v aenv table S a lab (Sum.inr (r, m, i, j)) =
       c_eval (.useq (lookup1Cmd v aenv) (subCmd v))
         (superOf (v "dim") S a lab) i j *
         c15L v aenv table (Sum.inr (r, m)) (labelOf (v "dim") i) (labelOf (v "dim") j) := by
-  simp only [s15Vented, c15L, Sum.elim_inr, s14Label_eq]
-  rw [s14Vented_eq]
-  ring
+  refine Eq.trans ?_ (mul_assoc _ _ _)
+  exact congrArg (· * _) (s14Vented_eq v aenv table S a lab r m i j)
 
 theorem s15Label_inl_f :
     s15Label v aenv (fun x ↦ s14Label v x x.2.2.1) (Sum.inl (m2, (r, m, i, j))) =

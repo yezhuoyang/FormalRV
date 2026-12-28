@@ -76,8 +76,8 @@ theorem lower (G : Nat) (v : String → Nat) (j : Nat) (aenv : ArrEnv) :
     Nat.sub_zero, Nat.zero_add]
   change (unrollAsc (fun k ↦ elabAt candidate aenv (G + 45) (callEnv v j k)
     HoareLoop3A2ParentCall.statement) (v "W3b")).toBaseCom aenv (v "dim") (outerEnv v j) 0 = _
-  rw [command, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
-  exact ExE.toBaseCom_unrollAsc_lt aenv (outerEnv v j) 0 _ _ _ (fun k _ ↦ hs k)
+  exact (ExE.toBaseCom_unrollAsc_lt aenv (outerEnv v j) 0 _ _ _ (fun k _ ↦ hs k)).trans
+    (congrArg some (FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl _ _))
 
 def factor (T : Tables) (v : String → Nat) (j x : Nat) :=
   T.gr (v "i") ^ (window (v "w3") j x * 2 ^ (j * v "w3"))

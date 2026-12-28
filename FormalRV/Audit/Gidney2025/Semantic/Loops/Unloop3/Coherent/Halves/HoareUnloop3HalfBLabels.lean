@@ -387,9 +387,7 @@ theorem outLabelB_trip_low (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k 
   have hh := h.all
   have hkb : k * bandWidth v ≤ v "W3b" * bandWidth v := Nat.mul_le_mul_right _ hk
   have hkw := kw_le v k h.wb_pos
-  rw [outLabel_ite]
-  simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
-    trB_dim, trB_j, trB_k, trB_cb, HoareUnloop3HalfLowering.trip_rOff_true, trB_bw, trB_flag]
+  rw [outLabel_trip_ite v true k _ _ _ _ _ _ rfl, HoareUnloop3HalfLowering.trip_rOff_true]
   unfold slotB0 at hh
   (ite_omega <;> try simp only [Nat.sub_zero])
 
@@ -405,15 +403,11 @@ theorem outL_hLabB (v : String → Nat) (h : HLayB v) (k : Nat) (hk : k < v "W3b
     rw [← trB_cb]; exact trB_slot v h k hk
   funext q
   by_cases cD : v "dim" ≤ q
-  · rw [hLabB_out v h _ _ _ _ _ q cD, outLabel_ite]
-    simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase,
-      trB_helpBase, trB_dim, trB_j, trB_k, hsl, trB_cb, trB_bw, trB_flag]
+  · rw [hLabB_out v h _ _ _ _ _ q cD, outLabel_trip_ite v true k _ _ _ _ _ _ hsl]
     unfold slotB slotB0 at *
     ite_omega
   have hqd : q < v "dim" := by omega
-  rw [outLabel_ite]
-  simp only [trB_w3, trB_ell, trB_dlogBase, trB_resBase, trB_addrBase, trB_ppBase, trB_helpBase,
-    trB_dim, trB_j, trB_k, hsl, trB_cb, trB_bw, trB_flag]
+  rw [outLabel_trip_ite v true k _ _ _ _ _ _ hsl]
   by_cases c1 : q = slotB v k
   · subst c1
     rw [hLabB_slot v h _ _ _ _ _ k hk, ite_eq_left rfl, mB_testBit]

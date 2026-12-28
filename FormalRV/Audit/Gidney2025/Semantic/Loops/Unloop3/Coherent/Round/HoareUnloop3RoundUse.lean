@@ -281,7 +281,7 @@ theorem rowB_members (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (t
     · intro q' hq' hne
       rw [Pi.single_apply, ite_eq_right (fun he ↦ hne (hbEnc_injective v q' w hq' hw he)), zero_smul]
     · intro hn; exact absurd hw hn
-  simp only [vInB, vOutB, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+  simp only [vInB, vOutB, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc
   rw [single p hp, single q hq, single p hp, single q hq] at hc
   unfold outerOf
@@ -313,13 +313,13 @@ theorem rowV_family (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
   simp only [Bool.false_eq_true, ite_false, ite_true] at hin hout
   have hvec1 : vInV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
       HoareVent.coef cc v false z • f_to_vec (v "dim") (lab v z) := by
-    simp only [vInV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+    simp only [vInV, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
       LinearMap.proj_apply, HoareVent.coef]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
   have hvec2 : vOutV v g = ∑ z ∈ Finset.range (2 ^ v "dim"),
       HoareVent.coef cc v true z • f_to_vec (v "dim") (lab v z) := by
-    simp only [vOutV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+    simp only [vOutV, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
       LinearMap.proj_apply, HoareVent.coef, smul_smul]
     refine Finset.sum_congr rfl (fun z _ ↦ ?_)
     simp [cc, Ctx.lookupAmp]
@@ -368,7 +368,7 @@ theorem rowV_members (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     · intro q _ hne
       rw [Pi.single_apply, ite_eq_right hne, zero_smul]
     · intro hn; exact absurd (Finset.mem_range.mpr hw) hn
-  simp only [vInV, vOutV, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+  simp only [vInV, vOutV, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
     LinearMap.proj_apply] at hc
   rw [single z hz, single z' hz', single z hz, single z' hz'] at hc
   unfold outerOf

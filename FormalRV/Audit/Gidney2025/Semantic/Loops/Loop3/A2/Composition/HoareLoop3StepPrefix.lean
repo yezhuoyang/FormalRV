@@ -150,7 +150,7 @@ theorem prefix_family (R : Nat) (c : Ctx) (v : String → Nat)
   have hcp := HoareLoop3CoherentCopies.copies R c v
     (fun high ↦ HoareLoop3CopyContract.geometry v h high) S a lab
     (fun high ↦ HoareLoop3A2Callees.copies R c v high)
-  rw [c_eval_useq] at hcp
+  replace hcp := (c_eval_useq _ _ _).symm.trans hcp
   change c_eval (copyC v false) (c_eval (copyC v true) (superOf (v "dim") S a lab)) = _ at hcp
   rw [hcp]
   have hcop : ∀ x ∈ S, ∀ j < 2 ^ (2 * v "w3"),
@@ -171,7 +171,7 @@ theorem prefix_family (R : Nat) (c : Ctx) (v : String → Nat)
         have := g.help_addr; have := g.addr_pp; omega)
     (arrAt aenv "Tanf") S a (fun x ↦ HoareLoop3CoherentCopies.copied v (lab x)) hcop
     (productC v) (HoareLoop3A2Callees.product R c v hv)
-  rw [c_eval_useq] at hch
+  replace hch := (c_eval_useq _ _ _).symm.trans hch
   exact hch
 
 /-- Statement 5 through the parsed subtraction row: its records are forgotten. -/

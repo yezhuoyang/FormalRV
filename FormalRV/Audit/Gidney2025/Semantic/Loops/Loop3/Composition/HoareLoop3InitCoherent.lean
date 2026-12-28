@@ -127,7 +127,10 @@ theorem from_rows (F K : Nat) (c : Ctx) (v : String → Nat) (h : Layout v)
       (c_eval (HoareLookupContract.command (lookupValues v) (arrAt aenv "Tanf"))
         (c_eval (HoareCascadeContract.command (copyValues v))
           (superOf (v "dim") S a f)))) = _
-  rw [copy_family F c v h S a f copyRow]
+  refine (congrArg (fun rho ↦ forgetRest (v "dim") (scratch v)
+    (c_eval (HoareCascadeContract.command (copyValues v))
+      (c_eval (HoareLookupContract.command (lookupValues v) (arrAt aenv "Tanf")) rho)))
+    (copy_family F c v h S a f copyRow)).trans ?_
   have commute (ρ : DensityMat (v "dim")) :
       c_eval (HoareCascadeContract.command (copyValues v))
           (forgetRest (v "dim") (scratch v) ρ) =

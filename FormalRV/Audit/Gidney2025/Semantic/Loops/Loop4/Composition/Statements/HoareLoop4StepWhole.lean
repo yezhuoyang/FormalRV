@@ -323,8 +323,7 @@ theorem step_whole (lab0 : ι → Nat → Bool)
   have hstep : c_eval (HoareLoop4StepLowering.command v aenv tb) (superOf (v "dim") S a lab0) =
       c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
         (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab)))) := by
-    show c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
-      (c_eval (step14Cmd v aenv) (c_eval (copyCmd v) (superOf (v "dim") S a lab0))))) = _
+    simp only [HoareLoop4StepLowering.command, step14Cmd, suffixCmd, uncopyCmd, c_eval_useq]
     rw [show c_eval (copyCmd v) (superOf (v "dim") S a lab0) =
       superOf (v "dim") S a (fun x ↦ copyAct v (lab0 x)) from hcp, hlab]
   rw [hstep]

@@ -368,6 +368,38 @@ theorem Z_testBit (q : Nat) (hq : q < v "dim") :
 
 end trips
 
+/-- The exit label of trip `k`, wire by wire, in the half's own values; `s` is the trip's flag
+record. -/
+theorem outLabel_trip_ite (v : String → Nat) (high : Bool) (k m z x y o q : Nat) {s : Nat}
+    (hs : v "cb" + k * bandWidth v + trip v high k "rOff" = s) :
+    outLabel (trip v high k) m z x y o q =
+      if q = s then m.testBit 0
+      else if q = flag v then false
+      else if v "helpBase" + 2 ≤ q ∧ q < v "helpBase" + 2 + 3 * (v "ell" + 1) ∧
+          (q - (v "helpBase" + 2)) % 3 = 0 then false
+      else if v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
+          (q - (v "helpBase" + 1)) % 3 = 0 then o.testBit ((q - (v "helpBase" + 1)) / 3)
+      else if v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
+          (q - v "helpBase") % 3 = 0 then false
+      else if v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3") then false
+      else if v "addrBase" ≤ q ∧ q < v "addrBase" + 2 * v "w3" then false
+      else if v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1 ≤ q ∧
+          q < v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1 + 3 * v "w3" ∧
+          (q - (v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1)) % 3 = 0 then
+        y.testBit ((q - (v "resBase" + 3 * ((v "W3b" - 1 - k) * v "w3") + 1)) / 3)
+      else if v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1 ≤ q ∧
+          q < v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1 + 3 * v "w3" ∧
+          (q - (v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1)) % 3 = 0 then
+        x.testBit ((q - (v "dlogBase" + 3 * ((v "W3a" - 1 - v "u2") * v "w3") + 1)) / 3)
+      else if v "cb" + k * bandWidth v + bandWidth v ≤ q ∧
+          q < v "cb" + k * bandWidth v + bandWidth v +
+            (v "dim" - (v "cb" + k * bandWidth v + bandWidth v)) then
+        (z >>> (v "cb" + k * bandWidth v + bandWidth v)).testBit
+          (q - (v "cb" + k * bandWidth v + bandWidth v))
+      else if 0 ≤ q ∧ q < 0 + (v "cb" + k * bandWidth v) then z.testBit (q - 0) else false := by
+  subst hs
+  exact outLabel_ite (trip v high k) m z x y o q
+
 /-- On the half's record band below the trip, the trip row's exit label is its spectator
 word. -/
 theorem outLabel_trip_low (v : String → Nat) (h : HLay v) (k : Nat) (hk : k ≤ v "W3b")
@@ -376,9 +408,7 @@ theorem outLabel_trip_low (v : String → Nat) (h : HLay v) (k : Nat) (hk : k �
   have hh := h.all
   have hkb : k * bandWidth v ≤ v "W3b" * bandWidth v := Nat.mul_le_mul_right _ hk
   have hkw := kw_le v k h.wb_pos
-  rw [outLabel_ite]
-  simp only [tr_w3, tr_ell, tr_dlogBase, tr_resBase, tr_addrBase, tr_ppBase, tr_helpBase, tr_dim,
-    tr_j, tr_k, tr_cb, tr_rOff, tr_bw, tr_flag]
+  rw [outLabel_trip_ite v false k _ _ _ _ _ _ rfl, tr_rOff]
   simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, Nat.sub_zero]
 
 /-- The trip row's exit label reads the spectator word only at the wire itself. -/
@@ -411,14 +441,10 @@ theorem outL_hLab (v : String → Nat) (h : HLay v) (k : Nat) (hk : k < v "W3b")
   have hkw := kw_le v k (by omega)
   funext q
   by_cases cD : v "dim" ≤ q
-  · rw [hLab_out v h _ _ _ _ q cD, outLabel_ite]
-    simp only [tr_w3, tr_ell, tr_dlogBase, tr_resBase, tr_addrBase, tr_ppBase, tr_helpBase,
-      tr_dim, tr_j, tr_k, tr_cb, tr_rOff, tr_bw, tr_flag]
+  · rw [hLab_out v h _ _ _ _ q cD, outLabel_trip_ite v false k _ _ _ _ _ _ (tr_slot v h k hk)]
     simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false]
   have hqd : q < v "dim" := by omega
-  rw [outLabel_ite]
-  simp only [tr_w3, tr_ell, tr_dlogBase, tr_resBase, tr_addrBase, tr_ppBase, tr_helpBase, tr_dim,
-    tr_j, tr_k, tr_cb, tr_rOff, tr_bw, tr_flag]
+  rw [outLabel_trip_ite v false k _ _ _ _ _ _ (tr_slot v h k hk)]
   by_cases c1 : q = slotA v
   · subst c1
     rw [hLab_slot v h]
