@@ -16,11 +16,8 @@ input facts, not separate table-correctness oracles.
 Under explicit scalar layout and number conditions, the existing `stepT` word map
 sends every pair of coset indices satisfying the `GoodIx` room condition into the
 next ideal residue set. A separate theorem identifies the terminal reference residue
-with the intended two-register modular label. These statements do not yet compose
-the full coherent channel: the complete circuit theorem still needs the existing
-bad-index error bound transported through the recycled measurement schedule.
+with the intended two-register modular label.
 
 The conclusion traces out the call's fresh internal measurement records. It retains
-all other wires and their coherence. The whole recycled loop, its classical feedback
-invariant, the global approximation bound, and its final factoring event are not yet
-established here.
+all other wires and their coherence. The whole recycled loop, the approximation bound
+and the recoverable outcome are proved in [Composition](../Composition/README.md).

@@ -5,5 +5,5 @@ from the existing GE2021 proof. It also composes the two preparations and the co
 flip, retaining the first register's coherence through the second preparation.
 
 The hypotheses state register separation, capacity, odd modulus, canonical inverse,
-and coset range bounds. Instantiating them from the full source contract and composing
-the later recycled loop remain separate obligations.
+and coset range bounds. [Composition](../Composition/README.md) instantiates them from the source
+contract and composes the recycled loop.

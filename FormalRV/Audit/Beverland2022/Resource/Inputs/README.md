@@ -1,8 +1,6 @@
 # Inputs
 
-**Full-stack implementation milestone completion: 37.5% (3/8), as of
-18 October 2026.** See the [shared completion rubric and remaining milestones](../Reports/Validation.md#completion-percentage).
-This is the overall audit status, not this component's proof coverage or a time estimate.
+[Resource audit](../README.md) · [Validation](../Reports/Validation.md)
 
 [PaperPoint.json](PaperPoint.json) pins the gate-based nanosecond, physical-error `10^-4`
 RSA-2048 point in Appendix F of [2211.07629v1](https://arxiv.org/html/2211.07629v1).
@@ -40,7 +38,7 @@ Appendix A. It omits services the publication does not fix. Production lowering 
 it until those services are explicitly supplied. In particular, omitted fields are not zero,
 infinite capacity, or defaults borrowed from GE2021.
 
-By user decision of 19 October 2026, values the paper does not fix are now chosen
+By our decision of 19 October 2026, values the paper does not fix are chosen
 by us and kept separately in [Assumed](Assumed/README.md): a complete parameter point
 (`cm = 44`, `nA = 2048`, `ehL = 1024` from the later QDK sample, derived values, tight
 register bases) and a complete machine (the paper's fields plus nine chosen services).
@@ -77,7 +75,5 @@ exactly when `bits=2048`. This remains a partial probe: padding, exponent widths
 derived geometry, lookup tables and machine services are unbound. The
 padding-dependent `Ninv` is distinct from `gInv` and remains unbound.
 
-[PSSPC](PSSPC/README.md) contains compiler-generated stages of this same source
-after external T synthesis and compile-time Clifford-frame transport. It retains
-unresolved operations explicitly and records the remaining PSSPC, QEC, and machine
-obligations; it is not a replacement for the published fast-block implementation.
+[PSSPC](PSSPC/README.md) describes the transformation that produces the logical stage from the authored source. It is not
+a replacement for the published fast-block implementation.

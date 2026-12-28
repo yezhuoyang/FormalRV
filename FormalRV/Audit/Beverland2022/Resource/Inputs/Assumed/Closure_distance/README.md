@@ -13,7 +13,7 @@ The paper chooses its code distance from an error budget: an operation of A logi
 | `round_ns` | 600 | **ours**: one syndrome round of our compiled surface code (F25); a logical step is d rounds |
 | `tile_per_d2` | 2 | a tile is 2d² qubits, 338 at d = 13 (F16) |
 
-A step reads the run's steps and tiles at the distance it was compiled at (the VM's runtime and qubit bounds) and reprices only P(d). `distance_budget scale` writes the machine at the new distance by the owner's distance rule: decode latency ⌈t₀·d³/d₀³⌉, a distilled factory's latency and output period t₀·d/d₀, its output patch d² qubits; board, counts and bandwidths as they are. The factory's 5,760 workspace qubits stay the paper's figure.
+A step reads the run's steps and tiles at the distance it was compiled at (the VM's runtime and qubit bounds) and reprices only P(d). `distance_budget scale` writes the machine at the new distance by the distance rule: decode latency ⌈t₀·d³/d₀³⌉, a distilled factory's latency and output period t₀·d/d₀, its output patch d² qubits; board, counts and bandwidths as they are. The factory's 5,760 workspace qubits stay the paper's figure.
 
 Results, 2 November 2026:
 

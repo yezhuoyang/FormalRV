@@ -1,9 +1,5 @@
 # Published hardware inputs
 
-**Full-stack implementation milestone completion: 37.5% (3/8), as of
-18 October 2026.** See the [shared completion rubric and remaining milestones](../../Reports/Validation.md#completion-percentage).
-This is the overall audit status, not this component's proof coverage or a time estimate.
-
 [Resource audit](../../README.md) · [System obligations](../../System/README.md)
 
 [Published.json](Published.json) records the two RSA configurations in
@@ -28,8 +24,8 @@ primitive SWAP duration, zero routing latency, or routing bandwidth.
 
 Primitive timings, decoder services and service capacities required by
 [`Machine_decl.require_complete`](../../../../../../compiler/lib/syntax/machine_decl.ml)
-remain explicit missing inputs. No complete `.machine` is manufactured from
-these aggregate timings.
+are not in the paper. The machines of the audit choose them and say so
+([Assumed](../Assumed/README.md), [Standard](../Standard/README.md)).
 
 The magic engine stores multiple logical states in one GB block and performs
 joint measurements through bridges. The current factory API admits a complete
@@ -44,8 +40,7 @@ extrapolated in Section V.2.2. The input fidelity and code-distance values remai
 published assumptions.
 Finite stabilizer and logical-operator checks do not prove either quantity.
 
-The public-evidence check on 18 October 2026 also distinguishes missing
-algorithm choices from machine services. Section VI.2.3 gives search ranges
+The paper also leaves algorithm choices open. Section VI.2.3 gives search ranges
 for `s`, `f`, `ell`, `w3`, `w4` and `rho`, but does not identify every winning
 parameter tuple in the results table. The relation `w1=k/2` fixes 8/7 for the
 selected processing codes; it does not supply the remaining choices, residue

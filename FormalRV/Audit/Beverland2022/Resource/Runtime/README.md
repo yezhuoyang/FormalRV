@@ -7,7 +7,7 @@ Each stage has two written files:
 
 The point is our assumed one ([`../Inputs/Assumed/`](../Inputs/Assumed/)): the paper's (ns, 10⁻⁴) surface-code example at d = 13, with the exponent length `nA + ehL = 3072` that we chose. `HierarchicalRuntime.lean` reads the files and pins the assumptions, the established bounds and their exact gaps. Reports: [`../Reports/HierarchicalRuntime/`](../Reports/HierarchicalRuntime/). The paper's success model is [`Beverland2022.success`](Beverland2022.success).
 
-[`RerunOnFailure.lean`](RerunOnFailure.lean): a run is judged by the factor test, which accepts only real factors, and the expected number of runs up to the first accepted one is at most `1/(s·f)` (`expected_runs_of_success`), `f ≥ 0.798` from the paper's own model (`floor_at_paper`). `s` is a hypothesis; that the paper's model describes our compiled run is not proved. `expected_runs_at_assumed`: with the source bound at the assumed point (`≥ 0.9958`, `SourceSuccess.bound_at_assumed`) times that floor, at most `1.259` expected runs against the paper's one; its premise is the composition: the final branch family (open), independent runs, and the paper's fault model for the compiled run, which needs the fault-tolerant table write (B22 F20).
+[`RerunOnFailure.lean`](RerunOnFailure.lean): a run is judged by the factor test, which accepts only real factors, and the expected number of runs up to the first accepted one is at most `1/(s·f)` (`expected_runs_of_success`), `f ≥ 0.798` from the paper's own model (`floor_at_paper`). `s` is a hypothesis; that the paper's model describes our compiled run is not proved. `expected_runs_at_assumed`: with the source bound at the assumed point (`≥ 0.9958`, `SourceSuccess.bound_at_assumed`) times that floor, at most `1.259` expected runs against the paper's one; its premises are the facts of the RSA-2048 instance that the source bound needs, independent runs, and the paper's fault model for the compiled run, which needs the fault-tolerant table write (B22 F20).
 
 ## Toffolis, as the paper counts them
 
@@ -60,7 +60,7 @@ The 2,728,213,246 Toffolis are 0.731 of the paper's M_Tof = 3.73·10⁹ over the
 
 `export_hierarchy.exe --expected-attempts . <out.json> FormalRV/Audit/Beverland2022/Resource/Runtime/Beverland2022`. Each row changes one assumption of the row above.
 
-**No source success is proved for this program at this point.** The paper takes one run of the noiseless algorithm to succeed: it does not count sampling repeats (html:2220-2222). The rows from "source" down are therefore *conditional* on that assumed success of 1.
+**The rows take the paper's source success of 1.** The paper takes one run of the noiseless algorithm to succeed: it does not count sampling repeats (html:2220-2222). The rows from "source" down are therefore *conditional* on that success. Lean proves at least 0.9958 for the parsed program at this point, given the facts of the RSA-2048 instance ([Point.lean](../../Semantic/Composition/Point.lean), `bv_source_success_at_assumed`); the rows do not use that bound.
 
 | Row | Λ | Success | Expected attempts | Expected time |
 |---|---:|---:|---:|---:|

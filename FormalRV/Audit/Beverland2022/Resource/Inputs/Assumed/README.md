@@ -2,7 +2,7 @@
 
 [Inputs](../README.md) · [Validation](../../Reports/Validation.md)
 
-By user decision of 19 October 2026, the audit does not ask the authors for
+By our decision of 19 October 2026, the audit does not ask the authors for
 missing inputs. Where Beverland et al. (arXiv 2211.07629v1) do not specify a
 value, we choose one, keep it in this folder, separate from the public
 [`PublicKnown.inputs`](../PublicKnown.inputs) and
@@ -57,7 +57,7 @@ qubits each; one QEC round = 4×50 + 2×100 = 400 ns, `logical_step_ns` 5,200 =
 | `ancilla_bandwidth` | 43,062,890 qubits/µs | **chosen** | every measure qubit reset within one 100 ns reset |
 | `classical_data_bandwidth` | 43,062,890 bits/µs | **chosen** | every outcome sent within its 100 ns readout |
 | `qubit_routing_bandwidth` | 21,531,445 qubits/µs | **chosen** | every tile's 338 qubits reconnected within one 400 ns route |
-| `decoder_window_rounds` | 10 | **chosen** | the value the user chose for the GE2021 and Gidney2025 machines (one decoder per surface block needs a batch of at least 9 rounds); required once contracts print `decode_batch_rounds` |
+| `decoder_window_rounds` | 10 | **chosen** | our value for the GE2021 and Gidney2025 machines (one decoder per surface block needs a batch of at least 9 rounds); required once contracts print `decode_batch_rounds` |
 
 The `spec factory` contract (required by `request_magic`; the QEC requests only
 `|T>`) keeps the paper's factory: 5,760 workspace qubits and a 72.8 µs latency.

@@ -1,7 +1,0 @@
-lower: 1 .qppm under FormalRV/Audit/Beverland2022  (dry run — pass --write)
-
-CHECK FormalRV/Audit/Beverland2022\Beverland2022.qppm
-  Beverland2022.qppm         REFUSED
-      MACHINE: missing required machine input `react`; lowering never supplies implicit defaults
-
-  0 written, 0 would be written, 0 unchanged, 0 differ from disk, 1 refused, 0 controls

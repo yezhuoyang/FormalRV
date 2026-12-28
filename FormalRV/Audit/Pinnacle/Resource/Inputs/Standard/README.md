@@ -3,7 +3,7 @@
 [Inputs](../README.md) · [Assumed point](../Assumed/README.md) · [System row](../../Reports/HierarchicalRuntime/Pinnacle.system.json)
 
 [`Pinnacle.machine`](Pinnacle.machine) (md5 `649609ba02eb73fe5309279c61220246`) is the machine of the System row.
-It follows the standard the owner set on 10 November 2026 for the machines of all seven audits (ResourceVC,
+It follows the standard set on 10 November 2026 for the machines of all seven audits (ResourceVC,
 supplement table `tab:machine-standard`): a value the paper states comes first, then a value computed from
 the paper's numbers, then one shared value per hardware type; the decoder comes from the literature when
 the paper states neither a decoder nor a reaction time that bounds it; capacities are sized from the
@@ -25,7 +25,7 @@ The execution inputs are unchanged ([`Assumed.inputs`](../Assumed/Assumed.inputs
 | `decoder_bandwidth` | absent | 254 bits/µs | board: a decoder reads one block's 254 checks each 1 µs cycle |
 | `qubits` | 86,031 | 84,000 | board, raised to the program's peak (83,596) |
 | `max_parallel_gates` | 40,132 | 41,036 | board: every check qubit of the paper's board busy |
-| `qubit_routing_bandwidth` | 84,136 qubits/µs | 239,000 qubits/µs | the program's peak: on the 100 ns route the 158 maintained blocks reserve 238,310 qubits/µs, which the VM refused against 84,136 (owner's decision, 12 November 2026, issue #27) |
+| `qubit_routing_bandwidth` | 84,136 qubits/µs | 239,000 qubits/µs | the program's peak: on the 100 ns route the 158 maintained blocks reserve 238,310 qubits/µs, which the VM refused against 84,136 (our decision, 12 November 2026, issue #27) |
 
 The other fields (166 decoders, one factory, the classical data and ancilla bandwidths, the 18 µs T state,
 the 40 ns frame update, the 10-round decoder window, the factory contract and the maintenance input) are

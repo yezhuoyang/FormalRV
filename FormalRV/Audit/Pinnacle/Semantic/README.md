@@ -24,5 +24,3 @@ python3 scripts/build/build_hoare.py --target FormalRV.Targets.Pinnacle --source
 The driver itself is built from `compiler/analysis/system_sensitivity/prepare_mapped_qppm.ml`; its build directory is disposable. After source edits, use the repository's source-aware Lean build helper rather than relying on cached parser bindings.
 
 Remaining work includes coherent composition for the new orchestration and deferred vents, a general compact-lookup theorem, correctness of the map normalization, concrete input/table validation, source-to-resource contracts, and the downstream qLDPC execution and machine proof. Parallel batching, accumulator aggregation and Clifford-frame cleaning at `ρ > 1` are not implemented by this serial slice. Neither QPPM generation nor shared-body equalities discharge those obligations.
-
-An older overview is retained locally as ignored historical material. Its references to modules absent from this checkout are not current proof evidence. Neither that overview nor the presence of this directory establishes completed audit coverage.

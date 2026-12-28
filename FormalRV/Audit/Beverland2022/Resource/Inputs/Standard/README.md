@@ -3,7 +3,7 @@
 [Assumed point](../Assumed/README.md) · [System row](../../Reports/HierarchicalRuntime/Beverland2022.system.json)
 
 [`Beverland2022.machine`](Beverland2022.machine) (md5 `8bfa6df4a856c751e57481195bf9d70b`) is the machine of the
-System row. It follows the standard the owner set on 10 November 2026 for the machines of all seven audits
+System row. It follows the standard set on 10 November 2026 for the machines of all seven audits
 (ResourceVC, supplement table `tab:machine-standard`): a value the paper states comes first, then a value
 computed from the paper's numbers, then one shared value per hardware type; the decoder comes from the
 literature when the paper states neither a decoder nor a reaction time that bounds it; capacities are sized

@@ -26,7 +26,6 @@ is proved equal to `star (fourierK w r x)` for every width `w`, outcome `r`,
 and input word `x`. The proof reuses the existing negative Fourier phase laws through
 the shared `kern_phase_character` theorem; it assumes no kernel-correctness premise.
 This fixes the sign and exact coefficient without reversing the outcome word.
-Connecting the interleaved source program to this kernel remains a separate obligation.
 
 [Geometry.lean](Geometry.lean) extracts the allocation facts from the parsed top-level
 guard. It relates visited cells to their quantum/record bounds, separates every
@@ -47,8 +46,7 @@ zero; multiplication preserves all readout labels and arbitrary coherent familie
 forgetting only its fresh arithmetic records; each readout/reset branch preserves the
 next multiplication's admission.
 The mathematical five-bit reference window has the required reversed bit order,
-including windows that cross the exponent-register boundary. Establishing its
-relation to the live recycled wires remains part of the loop induction. General
+including windows that cross the exponent-register boundary. General
 workspace and frame lemmas live with `mrPreN` and `rmQN` in the shared GE arithmetic modules.
 
 The same module projects the actual per-window `hadamards` call from the source. For
@@ -56,8 +54,7 @@ any coherent input family with all five recycled wires clear, its channel create
 uniform superposition on the active `min(5, nA + ehL - 5*m)` wires, with the exact
 `hadS` amplitudes. Every output branch retains readout records, keeps inactive
 final-window controls at zero, and preserves multiplication admission. These are local
-state results: the loop induction must establish their clear-wire and admission premises
-at every iteration.
+state results; the whole loop is proved in [Composition](../Composition/README.md).
 
 [Window.lean](Window.lean) projects and lowers the complete inner readout loop from
 the same source, including the final partial window. Its channel is proved as a finite
@@ -80,18 +77,8 @@ record band and retains every readout record. The multiplication action is
 obtained from its existing proof, with no supplied implementation or channel
 correctness premise. Geometry, valid tables, initial arithmetic admission, five
 clear recycled wires, common prior history, and fresh output records remain
-explicit input conditions. Establishing them at every iteration and relating
-these labels to the reference algorithm remain outer-loop obligations.
+explicit input conditions. The whole loop is proved in [Composition](../Composition/README.md).
 
 The shared measurement/reset channel is reused from
 [ExpMeasure.lean](../../../../QParamSpec/Hoare/Measure/ExpMeasure.lean); the feedback-loop proof
-reuses the existing bounded-loop and coherent-pair rules. Validation is recorded in
-[the audit report](../../Resource/Reports/Validation.md). There is no new circuit syntax, evaluator,
-axiom, or assumed whole-program correctness.
-
-Remaining obligations are the coherent interleaved multiplication/readout induction,
-including the clear-wire and admission invariants and the history-dependent amplitudes;
-the resulting outcome marginal's equality to the intended inverse-Fourier distribution;
-and transport of the arithmetic error and factoring-success bounds. The proved local
-reload, preservation and bit-order interfaces, complete source-cycle channel, and
-exact mathematical Fourier kernel do not by themselves establish that outer iteration.
+reuses the existing bounded-loop and coherent-pair rules.

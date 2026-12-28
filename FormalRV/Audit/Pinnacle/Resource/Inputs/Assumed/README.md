@@ -2,7 +2,7 @@
 
 [Inputs](../README.md) · [Hardware ledger](../Hardware/README.md) · [Validation](../../Reports/Validation.md)
 
-By user decision of 19 October 2026, the audit does not ask the authors for
+By our decision of 19 October 2026, the audit does not ask the authors for
 missing inputs. Pinnacle v2 ([arXiv 2602.11457v2](https://arxiv.org/html/2602.11457v2))
 gives search ranges and rounded budgets (Table V) but no optimizing tuple, no
 residue primes, no lookup tables and no machine services. Where the paper does
@@ -45,7 +45,7 @@ bits (approximation: 37,819).
 | `W1`, `W3a`, `W3b`, `W4` | 293, 7, 7, 4 | derived | contract ceilings `(m+w1-1)//w1`, `(ell+w3-1)//w3`, `(ell+w4-1)//w4` |
 | `P` | 29,960 | **chosen** (paper formula) | the paper's approximate prime count `⌈n·m/(ell·w1)⌉`, the replay's primary rounding. The contract only needs `0 < P` |
 | `modN`, `shT`, `trunc` | RSA-2048 `N`; 2019; 418,570,653 | public; derived; derived | `N` as in Beverland's `PublicKnown.inputs`; `shT = len N - f` (the Gidney2025 convention); `trunc = Mtrunc(modN, shT) = N >> 2019` (29 bits), the modulus the T4 table clause reduces by. Contract `2^maskBits ≤ trunc ≤ 2^f` |
-| `maskBits` | 24 | **chosen** | `f - 5`, the margin of the Gidney2025 owner decision (28 at f = 33); masked share `2^24/trunc = 0.040` (Gidney2025: 0.056). The contract allows 1–28 |
+| `maskBits` | 24 | **chosen** | `f - 5`, the margin we chose for Gidney2025 (28 at f = 33); masked share `2^24/trunc = 0.040` (Gidney2025: 0.056). The contract allows 1–28 |
 | `gradBits` | 32 | **chosen** | `= D`, as in Gidney2025 (32 = D there); contract `gradBits ≤ D` |
 | `pnAcc`, `pnD`, `pnR`, `pnA`, `pnB`, `pnTop` | 2048, 2077, 2109, 2129, 2161, 2194 | derived | contract equalities `pnAcc = m`, `pnD = pnAcc+f`, `pnR = pnD+D`, `pnA = pnR+ell`, `pnB = pnA+D`, `pnTop = pnB+D+1`. `pnTop - m = 146` is the paper's working width κ at this tuple |
 | `pnStep`, `pnL2`, `pnL3`, `pnL4`, `pnU3`, `pnU2`, `pnPrime` | 3,968; 1,162,624; 1,289,600; 1,519,744; 1,535,616; 1,960,192; 2,087,168 | derived | contract record-layout formulas |
@@ -104,7 +104,7 @@ compiled QEC, with 254 declared checks per block.
 | `ancilla_bandwidth` | 207,295 qubits/µs | **chosen, raised for the System row** | first chosen as every check qubit reset within one 200 ns reset (200,660 qubits/µs). The background maintenance takes all of that (158 blocks × 1,270 qubits/µs), and the computation takes 6,635 more at once, so the System row is computed with 207,295 (gap 5) |
 | `classical_data_bandwidth` | 23,984,930 bits/µs | **chosen, raised for the System row** | first chosen as every outcome sent within its 200 ns readout (200,660 bits/µs). The compiled System schedule holds 23,968,340 bits/µs in the tail phase-up `pnTailPhase` and so in the entry contract `qecEntryContract0` (gap 4), and the background maintenance adds 16,590 (158 blocks × 105 bits/µs), so the System row is computed with 23,984,930 |
 | `qubit_routing_bandwidth` | 84,136 qubits/µs | **chosen** | every block's qubits (147 × 508 + 11 × 860) reconnected within one 1 µs route |
-| `decoder_window_rounds` | 10 | **chosen** | the value the user chose for the GE2021 and Gidney2025 machines, kept by the Beverland point; it equals the paper's 10-cycle reaction window |
+| `decoder_window_rounds` | 10 | **chosen** | our value for the GE2021 and Gidney2025 machines, kept by the Beverland point; it equals the paper's 10-cycle reaction window |
 
 The `spec factory` contract (required by `request_magic`) keeps the paper's
 engine: 1,807 workspace qubits and an 18 µs latency. Its other fields are
