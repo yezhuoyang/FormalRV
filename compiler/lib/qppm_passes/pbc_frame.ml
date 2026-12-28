@@ -391,7 +391,7 @@ let rec fixed ?rotation_calls ?call_transport ~distinct ?(bounds=[]) frame p =
           transport ~distinct ~bounds ~conjugate:axis p) with
         | Some p -> p | None -> refuse "call boundary"))
   | FrameC _ -> refuse "unsigned FrameC has no executable rotation angle"
-  | Gate _ -> refuse "gate leaf requires the existing P3-P6 lowering"
+  | Gate _ -> refuse "a gate is not a rotation: it goes through the gate passes (dictionary P3 to allocation P6)"
 
 (* A corrected X read leaves its target in |+>, including with coherent
    spectators. A following CX into that target is therefore the identity.

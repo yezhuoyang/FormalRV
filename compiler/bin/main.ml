@@ -521,6 +521,8 @@ let report_one name = function
           Printf.printf "  %-22s   gadget %s REFUSED: %s\n" "" g e)
         refs
 
+let () = Refusal.report_uncaught "main"
+
 let () =
   match Array.to_list Sys.argv with
   | _ :: "selftest" :: _ -> print_endline (Ssa_check.negative_control ());
@@ -788,7 +790,7 @@ let () =
                            | exception ((Sys_error _ | Unix.Unix_error _) as error) ->
                                incr refused;
                                Printf.printf "  %-26s %s NOT INSTALLED: %s\n"
-                                 name what (Printexc.to_string error))
+                                 name what (Refusal.message error))
                         end else begin
                           incr pending;
                           Printf.printf "  %-26s %s WOULD WRITE %s\n" name what dst
@@ -796,7 +798,7 @@ let () =
                   with (Sys_error _ | Unix.Unix_error _) as error ->
                     incr refused;
                     Printf.printf "  %-26s %s NOT INSTALLED: %s\n"
-                      name what (Printexc.to_string error)
+                      name what (Refusal.message error)
                 in
                 install stage_qec (base ^ ".qec") ".qec    ";
                 install stage_sys (base ^ ".sysprog") ".sysprog"

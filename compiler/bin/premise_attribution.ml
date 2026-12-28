@@ -5,6 +5,8 @@
    --base is the audited verdict, compiled with no premise; each --with is the same program compiled with one
    premise granted, --all with every one.  A verdict that is not RESOURCE_VALIDATED is refused, and so is a --base
    verdict conditional on a premise or a --with verdict that does not list its premise as used. *)
+let () = Formalrv_compile.Refusal.report_uncaught "premise_attribution"
+
 let () =
   let args = Array.to_list Sys.argv in
   let rec flag_values flag = function

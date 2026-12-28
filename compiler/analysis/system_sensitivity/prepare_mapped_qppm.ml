@@ -120,4 +120,4 @@ let () = try
    | None -> ());
   if report.inlined_calls>0 then Printf.printf
     "Map normalization is mirrored in Lean (Descent/Passes/MapInline); a unit is certified where it is pinned.\n"
-with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1
+with error -> Printf.eprintf "%s\n" (Refusal.message error);exit 1

@@ -63,4 +63,4 @@ let () = try
   | Error message -> Printf.eprintf "%s\n" message;
       if !materialize then begin write ();print_endline "Residual Cliffords are executed; this is not the full paper PSSPC schedule." end
       else exit 2
-with error -> Printf.eprintf "%s\n" (Printexc.to_string error);exit 1
+with error -> Printf.eprintf "%s\n" (Refusal.message error);exit 1

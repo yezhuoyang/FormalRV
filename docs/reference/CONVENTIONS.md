@@ -32,6 +32,9 @@ edit one, bring the part you touch in line.
 | Structure, inductive, class | `UpperCamelCase` | `Encoding`, `VProg` |
 | Hypothesis | `h` + what it states | `hdisj`, `hlen` |
 
+- A definition or a lemma ported from SQIR keeps its SQIR name (`uc_eval`, `c_eval`, `pad_u`, `f_to_vec`,
+  `basis_vector`), so that a reader can follow the Coq original. `FormalRV.SQIRPort` is the namespace of the
+  ported statements in `QPE`, `QFT` and `Shor`.
 - Every file starts (after its imports) with a module docstring: `/-! # Title` and one paragraph saying what the
   file proves or defines, its main declarations in backquotes, and which module consumes them.
 - Every exported theorem has a docstring of one or two sentences stating it in words.
