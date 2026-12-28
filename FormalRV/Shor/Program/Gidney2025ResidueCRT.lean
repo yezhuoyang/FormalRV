@@ -143,7 +143,7 @@ theorem coeff_unit_of_distinct_primes (p : ℕ → ℕ) (n : ℕ) (hp : ∀ i < 
       1 [MOD p i] := by
   refine mul_pow_sub_two_modEq_one (hp i hi) ?_
   rw [← mul_prod_erase (range n) p (mem_range.mpr hi),
-    Nat.mul_div_cancel_left _ (hp i hi).pos, (hp i hi).prime.dvd_finset_prod_iff]
+    Nat.mul_div_cancel_left _ (hp i hi).pos, (hp i hi).prime.dvd_finsetProd_iff]
   rintro ⟨k, hk, hd⟩
   have hk' := mem_erase.mp hk
   exact hk'.1 (hinj k (mem_range.mp hk'.2) i hi

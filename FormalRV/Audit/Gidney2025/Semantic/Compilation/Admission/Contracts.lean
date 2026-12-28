@@ -377,12 +377,14 @@ scoped macro "callk" : tactic => `(tactic| (
       u3W] <;>
     try simp)))
 
-/-- Split the obligations: conjunctions, binders, leaf runs by the run and backend checks, and
-arithmetic by `omega` (with every power of two known positive).  Call sites are left open. -/
+/-- Split the obligations: conjunctions, binders, a `decide p = true` by `p`, leaf runs by the run
+and backend checks, and arithmetic by `omega` (with every power of two known positive).  Call sites
+are left open. -/
 scoped macro "obl" : tactic => `(tactic| (
   repeat' (first
     | (refine Or.inl ⟨?_, by decide⟩)
     | apply And.intro
+    | apply decide_eq_true
     | intro)
   all_goals (try (pow_pos; omega))))
 

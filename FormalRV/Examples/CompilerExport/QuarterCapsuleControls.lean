@@ -69,7 +69,7 @@ theorem negative_frame_matters :
     simp [conjBy, σz, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
       Matrix.vecMul, dotProduct]
   have he := congrArg (fun M ↦ M 0 1) h
-  dsimp only at he
+  beta_reduce at he
   rw [frame] at he
   have hi := congrArg Complex.im he
   norm_num [conjBy, sMatrix, Matrix.mul_apply, Fin.sum_univ_two,

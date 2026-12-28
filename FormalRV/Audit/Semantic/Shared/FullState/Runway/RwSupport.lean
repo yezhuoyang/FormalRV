@@ -42,7 +42,7 @@ theorem step_symmDiff {ι α : Type*} [DecidableEq ι] [DecidableEq α] (S : Fin
     intro a ha b hb hab
     exact hI (Finset.mem_filter.mp ha).1 (Finset.mem_filter.mp hb).1 (hf hab)
   have hint := Finset.card_le_card hsub
-  have hsplit := Finset.filter_card_add_filter_neg_card_eq_card (s := S) good
+  have hsplit := Finset.card_filter_add_card_filter_not (s := S) good
   have := card_symmDiff_add_twice_inter ((S.image I).image f) (S.image I')
   omega
 

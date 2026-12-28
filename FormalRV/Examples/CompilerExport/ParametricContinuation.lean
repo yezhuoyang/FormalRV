@@ -59,8 +59,8 @@ noncomputable def source_derivation (count exponent : Nat) :
   simp [ExecutionMatch.groundSource, ExecutionMatch.groundSourceFactor, factors, cursor,
     GuardedPreparationCursor.Cursor.matching, GuardedPreparationCursor.Cursor.ports,
     CheckedExecution.addressing, CheckedExecution.sourceContext, environment,
-    Instrument.Context.site, Instrument.Context.index, code, ParametricRotationLoop.target,
-    nexpr_eval, Except.toOption]
+    Instrument.Context.site, Instrument.Context.index, ParametricRotationCertificate.code,
+    ParametricRotationLoop.target, nexpr_eval, Except.toOption]
 
 theorem target_expanded (count exponent : Nat) :
     GuardedTargetExecution.expand target.gadgets 258 8

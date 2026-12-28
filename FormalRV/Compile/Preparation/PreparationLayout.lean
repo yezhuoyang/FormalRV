@@ -31,14 +31,16 @@ noncomputable def reset (ψ : Fin n → ℂ) : Kraus (s × Fin n) (s × Fin n) :
 theorem discardRight_run (ρ : Matrix (s × Fin n) (s × Fin n) ℂ) :
     discardRight.run ρ = partialTrace ρ := by
   ext i j
-  simp [Kraus.run, discardRight, partialTrace, Matrix.mul_apply, Matrix.conjTranspose_apply,
-    Finset.sum_apply, Matrix.sum_apply] <;> rfl
+  simp only [Kraus.run, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  simp [discardRight, partialTrace]
+  rfl
 
 theorem discardMiddle_run (ρ : Matrix ((s × Fin n) × Fin n) ((s × Fin n) × Fin n) ℂ) :
     discardMiddle.run ρ = PreparationObservation.observeFresh ρ := by
   ext i j
-  simp [Kraus.run, discardMiddle, PreparationObservation.observeFresh, Matrix.mul_apply,
-    Matrix.conjTranspose_apply, Finset.sum_apply, Matrix.sum_apply] <;> rfl
+  simp only [Kraus.run, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
+  simp [discardMiddle, PreparationObservation.observeFresh]
+  rfl
 
 theorem reset_run (ψ : Fin n → ℂ) (ρ : Matrix (s × Fin n) (s × Fin n) ℂ) :
     (reset ψ).run ρ = deliver ψ ρ := rfl
@@ -47,7 +49,8 @@ theorem discard_reset_operator (ψ : Fin n → ℂ) (old fresh : Fin n) :
     (discardMiddle (s := s)).operator old * resetKraus ψ fresh =
       resetKraus ψ old * (discardRight (s := s × Fin n)).operator fresh := by
   ext i j
-  simp only [discardMiddle, discardRight, Matrix.mul_apply]
+  simp only [Matrix.mul_apply]
+  simp only [discardMiddle, discardRight]
   simp only [ite_mul, one_mul, zero_mul, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
   by_cases hj : j.2 = fresh
   · rcases j with ⟨⟨data, previous⟩, current⟩

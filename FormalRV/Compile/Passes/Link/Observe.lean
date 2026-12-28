@@ -150,7 +150,6 @@ variable (L : Layout)
 /-- The data wires, read in a logical register. -/
 def dataOut : Wiring L.dim L.lw :=
   ⟨fun w ↦ if h : w.val < L.dc ∧ w.val < L.dim then some ⟨w.val, h.2⟩ else none, fun e f w h1 h2 ↦ by
-    simp only at h1 h2
     split at h1 <;> split at h2 <;> simp_all [Fin.ext_iff]⟩
 
 /-- The record wires. -/

@@ -167,7 +167,6 @@ theorem lkup_ybound :
     toN (SExpr.evalF lkDefs 64 ctxL ((SExpr.lit 2).pow (SExpr.var "W"))) = 4 := by
   simp [ctxL, SExpr.evalF, Ctx.lookupVar, toN, toI]
   norm_num
-  rfl
 
 /-- the second conjunct of the reduction's hypothesis carries no content on its own —
     `A := ½ · target` solves it for any target.  So `h` below is an equation on `C` alone. -/
@@ -276,7 +275,7 @@ theorem lkup_y_band_is_tight (jy : Nat) (g : ℕ → ℂ) :
   refine ⟨?_, lkup_ybound.trans (by norm_num)⟩
   simp [ctxAtL, ctxL, Ctx.withVar, Band.wires, SExpr.evalF, Ctx.lookupVar, toN, toI]
 
-theorem two_pow_one : (⌊((2 : ℂ) ^ (1:ℤ)).re⌋).toNat = 2 := by norm_num; rfl
+theorem two_pow_one : (⌊((2 : ℂ) ^ (1:ℤ)).re⌋).toNat = 2 := by norm_num
 
 /-- entry `(0,0)` of the input at `y = 0`: the all-zero basis index carries `α(0)`. -/
 theorem inVecL_jy0_entry (g : ℕ → ℂ) : inVecL 0 g 0 0 = g 0 := by

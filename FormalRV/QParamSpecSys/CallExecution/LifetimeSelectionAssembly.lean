@@ -65,12 +65,12 @@ private def prove (type : Expr) (rewrites : Array Expr := #[]) : TacticM Expr :=
 private def checked (type value : Expr) : MetaM Expr := saveProof type value
 
 private def listAppend (type left right : Expr) : Expr :=
-  mkApp3 (mkConst ``List.append [levelZero]) type left right
+  mkApp3 (mkConst ``List.append [Level.zero]) type left right
 
 private def leaseAppend (left right : Expr) : Expr := listAppend (mkConst ``Lease) left right
 
 private def lengthOf (leases : Expr) : Expr :=
-  mkApp2 (mkConst ``List.length [levelZero]) (mkConst ``Lease) leases
+  mkApp2 (mkConst ``List.length [Level.zero]) (mkConst ``Lease) leases
 
 private def ledger (live : Expr) (peak clock : Nat) : Expr :=
   mkApp3 (mkConst ``Ledger.mk) live (toExpr peak) (toExpr clock)
@@ -133,7 +133,7 @@ private partial def replace (tree : Tree) (keys : List Key) (keyExpr : Expr)
       let keyType := toTypeExpr Key
       withLocalDeclD `key keyType fun key ↦ do
         let member ← mkAppM ``Membership.mem #[keyExpr, key]
-        let coded := mkApp (mkConst ``code) key
+        let coded := mkApp (mkConst ``LifetimeSelection.code) key
         let outside ← mkAppM ``Or #[← mkAppM ``LT.lt #[coded, toExpr tree.lo],
           ← mkAppM ``LE.le #[toExpr tree.hi, coded]]
         mkForallFVars #[key] (← mkArrow member outside)
@@ -147,7 +147,7 @@ private partial def replace (tree : Tree) (keys : List Key) (keyExpr : Expr)
     let beforeValues := tree.entries.filter fun lease ↦ keys.contains lease.key
     let foreign := tree.entries.filter fun lease ↦ !keys.contains lease.key
     let afterValues := result.filter fun lease ↦
-      tree.lo ≤ code lease.key && code lease.key < tree.hi
+      tree.lo ≤ LifetimeSelection.code lease.key && LifetimeSelection.code lease.key < tree.hi
     let updated := (foreign ++ afterValues).mergeSort (fun a b ↦ code a.key ≤ code b.key)
     let next ← leaf tree.lo tree.hi updated
     let before ← saveData (toExpr beforeValues)
@@ -198,7 +198,7 @@ private def joinParts (timing env : Expr) (left right : Part) : TacticM Part := 
 private def checkRun (timing env ops before after : Expr)
     (values : List SysOp) (envValue : String → Nat) (initial : Ledger) : TacticM Expr := do
   let type ← mkEq (mkApp4 (mkConst ``Lifetimes.run) timing env ops before)
-    (mkApp2 (mkConst ``Option.some [levelZero]) (mkConst ``Ledger) after)
+    (mkApp2 (mkConst ``Option.some [Level.zero]) (mkConst ``Ledger) after)
   if let [op] := values then
     if let .releaseAncilla count := op.kind then
       let keys := initial.live.map Lease.key

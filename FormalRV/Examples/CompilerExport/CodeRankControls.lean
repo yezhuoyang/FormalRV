@@ -23,7 +23,7 @@ def surface3Witness : Witness surface3 where
   rank := 8
   basisIndex := id
   dual i := unitVector 9 (![2, 0, 5, 6, 9, 10, 15, 17] i)
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 theorem surface3_accepts : check surface3 surface3Witness = true := by decide +kernel
 
@@ -31,13 +31,13 @@ def steaneWitness : Witness steane where
   rank := 6
   basisIndex := id
   dual i := unitVector 7 (![3, 1, 0, 10, 8, 7] i)
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 def lp2Witness : Witness lp2 where
   rank := 4
   basisIndex := id
   dual i := unitVector 6 (![0, 4, 6, 10] i)
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 theorem steane_accepts : check steane steaneWitness = true := by decide
 theorem lp2_accepts : check lp2 lp2Witness = true := by decide
@@ -103,7 +103,7 @@ def noncssWitness : Witness noncss where
   rank := 2
   basisIndex := id
   dual i := if i = 0 then unitVector 3 3 else unitVector 3 0 + unitVector 3 3
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 theorem noncss_accepts : check noncss noncssWitness = true := by decide
 

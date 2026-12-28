@@ -310,7 +310,8 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
           · exact lpBatch2_generators_commute _ r7_mem _ r6_mem
           · rfl)
     rw [target0_is_product]
-    simpa [List.prod_cons, mul_one] using! h
+    rw [List.prod_cons, List.prod_cons, List.prod_nil, mul_one] at h
+    exact h
   · have h := decode_reads_product [rowMat 17 r8, rowMat 17 r9] m₁ (by simp [h₁])
       (by intro M hM; simp only [List.mem_cons, List.not_mem_nil, or_false] at hM
           rcases hM with h | h <;> subst h <;> exact hinv _)
@@ -322,7 +323,8 @@ theorem lpBatch2_parallel_ppm (m₀ m₁ : List Bool) (h₀ : m₀.length = 2) (
           · exact lpBatch2_generators_commute _ r9_mem _ r8_mem
           · rfl)
     rw [target1_is_product]
-    simpa [List.prod_cons, mul_one] using! h
+    rw [List.prod_cons, List.prod_cons, List.prod_nil, mul_one] at h
+    exact h
 
 /-! ## §5. The limit, as a theorem. -/
 

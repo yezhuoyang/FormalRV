@@ -151,7 +151,7 @@ theorem protocol_checked (n : Nat) :
     ((ctx n).frame.protocol (ctx n).logicalFamily protocol).check code target.mergedDecls
       (environment n) = true := by
   apply (Protocol.check_iff _ _ _ _).mpr
-  simp [Protocol.Valid, protocol, target, code, ctx, CheckedExecution.targetContext,
+  simp [Protocol.Valid, protocol, target, LoopGap.code, ctx, CheckedExecution.targetContext,
     environment, ValidationTraversal.CallFrame.protocol, ValidationTraversal.CallFrame.target,
     ValidationTraversal.CallFrame.factor, ValidationTraversal.CallFrame.address,
     ValidationTraversal.CallFrame.classical, ValidationTraversal.offsetBand,
@@ -181,7 +181,8 @@ theorem measurement_constructed (n : Nat) : SparseReplay.Derivation code target.
     simp [ExecutionMatch.groundSource, ExecutionMatch.groundSourceFactor,
       Instrument.Context.site, Instrument.Context.index, CheckedExecution.sourceContext,
       environment, nexpr_eval, continuation_port,
-      code, target, groundTarget, groundFactor, protocol, ctx, CheckedExecution.targetContext,
+      LoopGap.code, target, groundTarget, groundFactor, protocol, ctx,
+      CheckedExecution.targetContext,
       ValidationTraversal.CallFrame.protocol, ValidationTraversal.CallFrame.target,
       ValidationTraversal.CallFrame.factor, Environment.eval,
       readPrefix, FormalRV.QParamQEC.Syntax.Prog.spine, Except.toOption]

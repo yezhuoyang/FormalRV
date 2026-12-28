@@ -90,7 +90,7 @@ theorem triple_of_basis_support {dim : Nat} (C : BaseCom dim)
     simp only [Matrix.conjTranspose_mul] at hg'
     unfold satCells at ht ⊢
     rw [Matrix.mul_add, Matrix.add_mul, ht]
-    congr 1
+    refine congrArg₂ (· + ·) ?_ rfl
     calc
       _ = (cellsProj dim M * (K * f_to_vec dim f)) *
           (((f_to_vec dim g)ᴴ * Kᴴ) * (cellsProj dim M)ᴴ) := by

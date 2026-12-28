@@ -16,17 +16,33 @@ set_option maxHeartbeats 2000000
 
 theorem obsFirst_trace : PreparationTrace.TracePreserving obsFirst := by
   unfold PreparationTrace.TracePreserving PreparationTrace.gram
+  have h0 : obsFirst.operator (0 : Fin 2) =
+      (!![1, 0, 0, 0; 0, 0, 1, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  have h1 : obsFirst.operator (1 : Fin 2) =
+      (!![0, 1, 0, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [Fin.sum_univ_two, h0, h1]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [obsFirst, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Fin.sum_univ_succ, Matrix.one_apply, finProdFinEquiv]
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ, Matrix.one_apply]
 
 theorem obsSecond_trace : PreparationTrace.TracePreserving obsSecond := by
   unfold PreparationTrace.TracePreserving PreparationTrace.gram
+  have h0 : obsSecond.operator (0 : Fin 2) =
+      (!![1, 0, 0, 0; 0, 1, 0, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  have h1 : obsSecond.operator (1 : Fin 2) =
+      (!![0, 0, 1, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  rw [Fin.sum_univ_two, h0, h1]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [obsSecond, Matrix.sum_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Fin.sum_univ_succ, Matrix.one_apply, finProdFinEquiv]
+    simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ, Matrix.one_apply]
 
 theorem observations_trace (ports : Ports) : PreparationTrace.TracePreserving (observations ports) := by
   unfold observations

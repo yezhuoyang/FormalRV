@@ -61,7 +61,7 @@ def rank : Witness code where
   rank := 8
   basisIndex := id
   dual i := unitVector 9 (![2, 0, 5, 6, 9, 10, 15, 17] i)
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 theorem rank_valid : rank.Valid := by decide +kernel
 
@@ -78,7 +78,9 @@ def table : Fin 2 → Sparse (Fin 512) := ![
 
 /-- The displayed columns are computed from the declared checks. -/
 theorem generated_from_declaration : seedColumns code seeds = table := by
-  have h : ∀ j, seedColumns code seeds j = table j := by decide +kernel
+  -- `id` states the column at `Sparse (Fin 512)`, the type whose equality is decided
+  have h : ∀ j : Fin 2, @id (Sparse (Fin 512)) (seedColumns code seeds j) = table j := by
+    decide +kernel
   exact funext h
 
 theorem gram_checked : gramCheck 4096 (seedColumns code seeds) = true := by

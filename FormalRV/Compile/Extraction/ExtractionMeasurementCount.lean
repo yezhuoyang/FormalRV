@@ -51,7 +51,7 @@ theorem check_measurements (check : Check) :
     | nil => rfl
     | cons atom atoms ih => cases atom <;> simp [Atom.token, tokenMeasured, ih]
   cases basis : check.basis <;> cases fresh : check.reset <;>
-    simp [Check.tokens, basis, fresh, tokenMeasured, atoms]
+    simp [Check.tokens, basis, fresh, tokenMeasured, atoms, List.filter_cons]
 
 theorem decoded_count {env : String → Nat} {ops : List SysOp} {count : Nat}
     {checks : List Check} (accepted : decodeChecks env count ops = some checks) :

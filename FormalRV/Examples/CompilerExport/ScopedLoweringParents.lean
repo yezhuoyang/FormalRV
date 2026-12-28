@@ -123,7 +123,7 @@ theorem compiled_checked (i : Nat) :
       RelocatedParents.temporary, ScopedParentCount.logical]
   · rw [compiled_factors]
     simp [RelocatedParents.temporary, ScopedParentCount.logical, Environment.eval, nexpr_eval,
-      code, ScopedLoopParentsFixture.target]
+      ScopedLoopParents.code, ScopedLoopParentsFixture.target]
   · simp [environment]
   · simp [environment]
   · simp [environment]

@@ -125,7 +125,7 @@ private theorem quantum_accepted (n : Nat) : (quantumCandidate n).isOk = true :=
 
 theorem accepted (n : Nat) : (candidate n).isOk = true := by
   unfold candidate
-  rw [ArtifactFileQuantum.certify_isOk source_read target_read]
+  refine (ArtifactFileQuantum.certify_isOk source_read target_read).trans ?_
   exact quantum_accepted n
 
 -- Avoid reducing the character reader again when extracting the quantum maps.
@@ -185,14 +185,14 @@ theorem alias_read : ArtifactRead.target reusedBandBytes = some reusedBand := by
 theorem wrong_delivery_refused (n : Fin 2) :
     (ArtifactFileQuantum.certify sourceBytes wrongDeliveryBytes (env n) rfl
       3 0 2 place inventory 32 8 32).isOk = false := by
-  rw [ArtifactFileQuantum.certify_isOk source_read delivery_read]
+  refine (ArtifactFileQuantum.certify_isOk source_read delivery_read).trans ?_
   revert n
   decide +kernel
 
 theorem reused_band_refused (n : Fin 2) :
     (ArtifactFileQuantum.certify sourceBytes reusedBandBytes (env n) rfl
       3 0 2 place inventory 32 8 32).isOk = false := by
-  rw [ArtifactFileQuantum.certify_isOk source_read alias_read]
+  refine (ArtifactFileQuantum.certify_isOk source_read alias_read).trans ?_
   revert n
   decide +kernel
 

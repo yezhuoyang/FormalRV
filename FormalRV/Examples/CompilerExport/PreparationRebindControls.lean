@@ -77,7 +77,7 @@ private theorem physicalReset_matrix (first : Bool) (ψ : Fin 2 → ℂ) (old : 
 noncomputable def first_diagram (ψ : Fin 2 → ℂ) :
     (obsFirst.compose (physicalReset true ψ)).Equivalent ((logicalReset ψ).compose obsFirst) where
   index := swapIndex
-  exact i := by
+  exact := fun (i : Fin 4) ↦ by
     have entry (old fresh : Fin 2) :
         obsFirst.operator old * (physicalReset true ψ).operator fresh =
           (logicalReset ψ).operator fresh * obsFirst.operator old := by
@@ -94,7 +94,7 @@ noncomputable def first_diagram (ψ : Fin 2 → ℂ) :
 noncomputable def second_diagram (ψ : Fin 2 → ℂ) :
     (obsSecond.compose (physicalReset false ψ)).Equivalent ((logicalReset ψ).compose obsFirst) where
   index := Equiv.refl _
-  exact i := by
+  exact := fun (i : Fin 4) ↦ by
     have entry (old fresh : Fin 2) :
         obsSecond.operator old * (physicalReset false ψ).operator fresh =
           (logicalReset ψ).operator old * obsFirst.operator fresh := by
@@ -166,7 +166,7 @@ theorem servicesT_kraus : carrierKraus (services .tState "LogicalAncilla" (0, 1)
   congr 1
   funext old
   change (resetKraus ((1 : Matrix (Fin 2) (Fin 2) ℂ).mulVec _) old).submatrix _ _ = _
-  rw [Matrix.one_mulVec]
+  erw [Matrix.one_mulVec]
   rfl
 
 theorem servicesY_kraus : carrierKraus (services .yState "LogicalAncilla" (1, 2)) =
@@ -175,7 +175,7 @@ theorem servicesY_kraus : carrierKraus (services .yState "LogicalAncilla" (1, 2)
   congr 1
   funext old
   change (resetKraus ((1 : Matrix (Fin 2) (Fin 2) ℂ).mulVec _) old).submatrix _ _ = _
-  rw [Matrix.one_mulVec]
+  erw [Matrix.one_mulVec]
   rfl
 
 def body : QParamPPMAST :=
@@ -266,7 +266,7 @@ theorem measurement_left (old : Fin 2) : obsSecond.operator old *
       (!![1, 0, 0, 0; 0, -1, 0, 0; 0, 0, 1, 0; 0, 0, 0, -1] :
         Matrix (Fin 4) (Fin 4) GaussianInt) := by decide +kernel
   have hm := congrArg (Matrix.map · GaussianInt.toComplex) he
-  dsimp only at hm
+  beta_reduce at hm
   rw [ExactCodeEncoder.exactSigned_correct] at hm
   have hp : SignedPauliMatrix.signedMatrix 2 ⟨.plus, [.Z, .I]⟩ =
       (!![1, 0, 0, 0; 0, -1, 0, 0; 0, 0, 1, 0; 0, 0, 0, -1] :
@@ -275,26 +275,33 @@ theorem measurement_left (old : Fin 2) : obsSecond.operator old *
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [Matrix.map_apply]
   rw [hp]
+  have ho : obsSecond.operator (0 : Fin 2) =
+      (!![1, 0, 0, 0; 0, 1, 0, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
+  have hi : obsSecond.operator (1 : Fin 2) =
+      (!![0, 0, 1, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> rfl
   fin_cases old
-  all_goals
-    have ho : obsSecond.operator (0 : Fin 2) = (!![1, 0, 0, 0; 0, 1, 0, 0] : Matrix (Fin 2) (Fin 4) ℂ) := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> rfl
-    have hi : obsSecond.operator (1 : Fin 2) = (!![0, 0, 1, 0; 0, 0, 0, 1] : Matrix (Fin 2) (Fin 4) ℂ) := by
-      ext i j
-      fin_cases i <;> fin_cases j <;> rfl
+  · change obsSecond.operator 0 * _ = _ * obsSecond.operator 0
+    rw [ho]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [obsSecond, kindMatrix, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_apply,
-        Fin.sum_univ_succ, finProdFinEquiv]
+      norm_num [kindMatrix, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
+  · change obsSecond.operator 1 * _ = _ * obsSecond.operator 1
+    rw [hi]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      norm_num [kindMatrix, FormalRV.BQCode.Pauli.toMatrix, Matrix.mul_apply, Fin.sum_univ_succ]
 
 theorem measurement_right (old : Fin 2) :
     SignedPauliMatrix.signedMatrix 2 ⟨.plus, [.Z, .I]⟩ * (obsSecond.operator old).conjTranspose =
       (obsSecond.operator old).conjTranspose * kindMatrix .z := by
   have h := congrArg Matrix.conjTranspose (measurement_left old)
-  simpa [Matrix.conjTranspose_mul,
-    SignedPauliMatrix.signedMatrix_hermitian 2 ⟨.plus, [.Z, .I]⟩ (Or.inl rfl),
-    kindMatrix, PPM.Semantics.PPMDenote.pauli_conjTranspose] using! h
+  rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul,
+    SignedPauliMatrix.signedMatrix_hermitian 2 ⟨.plus, [.Z, .I]⟩ (Or.inl rfl)] at h
+  simpa [kindMatrix, PPM.Semantics.PPMDenote.pauli_conjTranspose] using h
 
 theorem measurement_compatible : AtomCompatible logical (AddressedExecution.model 2 place) code services
     observations afterY.ports (.leaf (CheckedExecution.sourceContext {})
@@ -324,6 +331,9 @@ theorem services_valid : ∀ action ∈ receipt.instructions,
   cases action <;> try trivial
   simp [PreparationMatch.DeliveryLaws, AddressedExecution.checks,
     AddressedPauliMatrix.parentPaulis, receipt, code, RepeatPreparation.target]
+  -- the declared code has no stabilizer, so no check is left to respect
+  intro _ _ _ _ hc
+  exact (List.not_mem_nil hc).elim
 
 abbrev initialWitness : ExecutionEncoding.Witness 2 1 where
   orbitCount := 1
@@ -354,11 +364,16 @@ theorem initial_operator (old : Fin 2) :
     ext i j
     fin_cases i <;> fin_cases j <;> rfl
   fin_cases old
-  all_goals
+  · change obsFirst.operator 0 * (obsFirst.operator 0).conjTranspose = _
+    rw [h0]
     ext i j
     fin_cases i <;> fin_cases j <;>
-      norm_num [obsFirst, Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ,
-        Matrix.one_apply, finProdFinEquiv]
+      simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ]
+  · change obsFirst.operator 1 * (obsFirst.operator 0).conjTranspose = _
+    rw [h1, h0]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Matrix.conjTranspose_apply, Fin.sum_univ_succ]
 
 noncomputable def initialObservation : PreparationInitial.Certificate
     (observations (CheckedPreparationExecution.initialCursor {}).ports) initialEncoding.matrix := by

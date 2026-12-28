@@ -475,8 +475,7 @@ theorem flag_mem_of_guard_false
     ⟨0, by simpa using! hbits, ?_⟩
   show (1 : Nat) ∈ (if p.eval (("w", (GExpr.lit 0).eval env aenv + 0) :: env) aenv then _ else _)
   simp only [nexpr_eval, Nat.add_zero] at hp ⊢
-  rw [hp]
-  simp only [Bool.false_eq_true, ite_false]
+  simp only [hp, Bool.false_eq_true, ↓reduceIte]
   refine Circ.mem_wires_seq_right _ aenv A _
     (Circ.mem_wires_seq_right _ aenv B _
       (Circ.mem_wires_seq_right _ aenv C _

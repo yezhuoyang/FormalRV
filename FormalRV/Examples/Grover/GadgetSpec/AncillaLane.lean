@@ -182,7 +182,7 @@ theorem proj_comm_pad_ctrl_control (dim m n : Nat) (b : Bool) (M : Matrix (Fin 2
     · rfl
   unfold proj pad_ctrl
   rw [Matrix.mul_add, Matrix.add_mul]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · rw [pad_u_mul_pad_u, pad_u_mul_pad_u, hbc0]
   · rw [← Matrix.mul_assoc, pad_u_mul_pad_u, hbc1, Matrix.mul_assoc,
         pad_u_disjoint_comm' dim n m M (bool_to_matrix b) (Ne.symm hmn),
@@ -255,7 +255,7 @@ theorem proj_comm_uncompute_converse (d q : Nat) (A K : Square d) (hA' : A * A�
     (hcon : proj q d false * (Aᴴ * K * A) = (Aᴴ * K * A) * proj q d false) :
     (A * proj q d false * Aᴴ) * K = K * (A * proj q d false * Aᴴ) := by
   have h := congrArg (fun M => A * M * Aᴴ) hcon
-  simp only at h
+  beta_reduce at h
   have e1 : A * (proj q d false * (Aᴴ * K * A)) * Aᴴ = (A * proj q d false * Aᴴ) * K := by
     simp [Matrix.mul_assoc, hA']
   have e2 : A * ((Aᴴ * K * A) * proj q d false) * Aᴴ = K * (A * proj q d false * Aᴴ) := by

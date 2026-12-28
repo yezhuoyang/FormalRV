@@ -30,7 +30,7 @@ theorem resetAt_idempotent (dim w : Nat) (hw : w < dim) (ρ : DensityMat dim) :
   intro i hi
   apply Finset.sum_congr rfl
   intro j hj
-  congr 1
+  refine congrArg (_ • ·) ?_
   change c_eval (mzChan dim w) _ = c_eval (resetCell dim w) _
   rw [mzChan_pair dim w hw, resetCell_pair dim w hw]
 

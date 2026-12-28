@@ -1,3 +1,4 @@
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
 import FormalRV.Compile.NativePlan.NativePlanArtifact
 import FormalRV.QParamQEC.Syntax
 
@@ -46,19 +47,16 @@ theorem source_text_checked : FormalRV.Compile.ArtifactRead.source (sourceText.g
 #verify_clean source_text_checked
 
 open FormalRV.Compile in
-theorem target_text_checked : ArtifactSurface.checkTarget qecText target = true := by
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars qecText
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, ArtifactSurface.gadgetLines, String.join, String.intercalate,
-    List.foldl, String.toList_append, target]
-  all_goals decide +kernel
+artifact_checked_text qecLines of qecText
+
+open FormalRV.Compile in
+artifact_render_checked target_rows_checked :
+  (ArtifactSurface.targetLines target).map String.toList against qecLines.rows
+
+open FormalRV.Compile in
+theorem target_text_checked : ArtifactSurface.checkTarget qecText target = true :=
+  qecLines.source ▸ ArtifactRenderChunks.target_checked qecLines target qecLines.rows
+    qecLines.checked target_rows_checked
 
 #verify_clean target_text_checked
 

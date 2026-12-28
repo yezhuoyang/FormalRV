@@ -522,7 +522,6 @@ theorem lowerReady_soundFF (aenv : ArrEnv) (dim recBase : Nat) :
       show (match Circ.parBody b with | false => none | true => _).isSome = true
       rw [hp]
       refine ff_parity_fold_isSome _ (fun k => ?_) _ (some Com.cskip) rfl
-      dsimp only
       split
       · obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp (hb ((v, k) :: env) off)
         rw [hy]; rfl

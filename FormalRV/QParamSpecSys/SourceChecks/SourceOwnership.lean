@@ -124,16 +124,16 @@ def compile (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
     (fuel : Nat) → (locals : Bindings) → (active : List String) → (offset : Nat) →
       (program : SysProg) → Option (Block timing gadgets globals locals active offset program)
   | 0, _, _, _, _ => none
-  | fuel + 1, locals, active, offset, program => do
+  | fuel + 1, locals, active, offset, program =>
       let bindings := locals ++ globals
       match program with
-      | .skip => return ⟨ [], .skip, by simp [Safe]⟩
+      | .skip => some ⟨ [], .skip, by simp [Safe]⟩
       | .op op =>
           if opClosed bindings op then
-            return ⟨ [primitive timing globals locals offset op], .op, by simp [Safe]⟩
+            some ⟨ [primitive timing globals locals offset op], .op, by simp [Safe]⟩
           else none
       | .guard _ _ => none
-      | .seq a b =>
+      | .seq a b => do
           let left ← compile timing gadgets globals fuel locals active offset a
           let right ← compile timing gadgets globals fuel locals active offset b
           if safe : Safe (left.regions ++ right.regions) then

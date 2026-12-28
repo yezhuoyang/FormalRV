@@ -70,12 +70,12 @@ theorem latest_action (kind : PKind) (hk : kind = .x ∨ kind = .z) (old : Fin 2
     ExactCodeEncoder.exactSigned_correct 1 (ExactCodeEncoder.logicalWord 1 kind 0)
   constructor
   · have h := congrArg (Matrix.map · GaussianInt.toComplex) hl
-    dsimp only at h
+    beta_reduce at h
     rw [Matrix.map_mul, Matrix.map_mul] at h
     rw [lowSelector_correct old, hp, hc] at h
     exact h
   · have h := congrArg (Matrix.map · GaussianInt.toComplex) hr
-    dsimp only at h
+    beta_reduce at h
     rw [Matrix.map_mul, Matrix.map_mul, ExecutionEncoding.map_adjoint] at h
     rw [lowSelector_correct old, hp, hc] at h
     exact h

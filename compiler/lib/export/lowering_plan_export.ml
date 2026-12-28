@@ -251,8 +251,8 @@ let artifact ?files ?(compact=false) ~namespace ~source_text ~source ~target ~ro
   let document = artifact_with_text ~imports:([if scoped then "FormalRV.Compile.NativePlan.NativeScopedArtifact"
     else "FormalRV.Compile.NativePlan.NativePlanArtifact"] @
     (if scoped then ["FormalRV.Compile.Artifact.ArtifactData"] else []) @
-    if compact then ["FormalRV.Compile.Artifact.ArtifactSourceText";
-      "FormalRV.Compile.Artifact.ArtifactRenderChunks"] else []) ~text_as_chars:true
+    ["FormalRV.Compile.Artifact.ArtifactRenderChunks"] @
+    if compact then ["FormalRV.Compile.Artifact.ArtifactSourceText"] else []) ~text_as_chars:true
     ~large_data:compact ~share_programs:share_metadata
     ~source_text ~namespace
     ~source ~target ~qec_text () ^
@@ -271,21 +271,14 @@ let artifact ?files ?(compact=false) ~namespace ~source_text ~source ~target ~ro
   "    qecText.checked target_rows_checked\n\n#verify_clean target_text_checked\n\n"
   else
   "open FormalRV.Compile in\n" ^
-  "theorem target_text_checked : ArtifactSurface.checkTarget qecText target = true := by\n" ^
-  "  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars qecText\n" ^
-  "  simp only [String.toList_ofList, String.toList_append]\n" ^
-  (if compact then "  rw [ArtifactSurface.splitLines_eq_splitOn]\n" else "") ^
-  (if compact then "  simp (maxSteps := 1000000) [" else "  simp [") ^
-  "ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,\n" ^
-  "    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,\n" ^
-  "    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,\n" ^
-  "    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,\n" ^
-  "    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,\n" ^
-  "    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,\n" ^
-  "    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,\n" ^
-  "    ArtifactSurface.kind, ArtifactSurface.gadgetLines, String.join, String.intercalate,\n" ^
-  "    List.foldl, String.toList_append, target]\n" ^
-  "  all_goals decide +kernel\n\n#verify_clean target_text_checked\n\n") ^
+  "artifact_checked_text qecLines of qecText\n\n" ^
+  "open FormalRV.Compile in\n" ^
+  "artifact_render_checked target_rows_checked :\n" ^
+  "  (ArtifactSurface.targetLines target).map String.toList against qecLines.rows\n\n" ^
+  "open FormalRV.Compile in\n" ^
+  "theorem target_text_checked : ArtifactSurface.checkTarget qecText target = true :=\n" ^
+  "  qecLines.source ▸ ArtifactRenderChunks.target_checked qecLines target qecLines.rows\n" ^
+  "    qecLines.checked target_rows_checked\n\n#verify_clean target_text_checked\n\n") ^
   (let definitions,value = if share_metadata then
      shared_source_document ~prefix:"normalizedProgramData" normalized
    else "",serialize_source normalized in

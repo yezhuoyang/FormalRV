@@ -202,7 +202,10 @@ theorem demoPreComOLD_is_the_lowering :
 channel is the release cell after the prefix's.  No associativity lemma and no re-bracketing of the
 lowered term: `rfl`. -/
 theorem demoComOLD_splits (ρ : DensityMat 5) :
-    c_eval demoComOLD ρ = c_eval (mzChan 5 1) (c_eval demoPreComOLD ρ) := rfl
+    c_eval demoComOLD ρ = c_eval (mzChan 5 1) (c_eval demoPreComOLD ρ) := by
+  simp only [demoComOLD, demoPreComOLD, mzChan,
+    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell,
+    FormalRV.Framework.BaseCom.c_eval_useq]
 
 /-- **Bit-level injectivity of `pureOf`, below the width.**  The contrapositive of the shipped
 `RecordedRelease.pureOf_ne_of_bit`, which is why it is four lines and not a re-proof.  ⇒ a `c_eval`
@@ -496,7 +499,10 @@ theorem constPreComOLD_is_the_lowering :
     constPreOLD.toBaseCom (lookupAenv constTbl) 5 demoEnv 0 = some constPreComOLD := rfl
 
 theorem constComOLD_splits (ρ : DensityMat 5) :
-    c_eval constComOLD ρ = c_eval (mzChan 5 1) (c_eval constPreComOLD ρ) := rfl
+    c_eval constComOLD ρ = c_eval (mzChan 5 1) (c_eval constPreComOLD ρ) := by
+  simp only [constComOLD, constPreComOLD, mzChan,
+    FormalRV.Shor.ProgramAdapters.CircMeasuredRailBridge.resetCell,
+    FormalRV.Framework.BaseCom.c_eval_useq]
 
 /-- The constant-table prefix's channel, with its output label on the RHS — the `constTbl` twin of
 `demoPreOLD_channel`, and the only `dSem` occurrence on this arm. -/

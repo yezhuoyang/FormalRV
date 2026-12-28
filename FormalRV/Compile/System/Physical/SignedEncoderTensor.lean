@@ -36,7 +36,8 @@ theorem tensor_pair (n : Nat) (f : Nat → Pauli) :
   change opsMat ((n + 1) + 1) (fun i ↦ pauliBQ (f i))
     (finProdFinEquiv (finProdFinEquiv (a, t), c))
     (finProdFinEquiv (finProdFinEquiv (b, u), d)) = _
-  rw [opsMat_succ_apply, opsMat_succ_apply]
+  rw [opsMat_succ_apply (n + 1) _ (finProdFinEquiv (a, t)) (finProdFinEquiv (b, u)) c d,
+    opsMat_succ_apply]
   simp only [pair, Matrix.kroneckerMap_apply, pauli]
   ring
 

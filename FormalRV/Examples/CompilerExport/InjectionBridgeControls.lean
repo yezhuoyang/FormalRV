@@ -24,13 +24,14 @@ theorem one_reset_recovers (ψ : Fin 2 → ℂ) :
 theorem full_y_mass :
     Matrix.trace (∑ old : Fin 2,
       reset (ket .yState) old * proj1 * (reset (ket .yState) old).conjTranspose) = 1 := by
-  rw [Fin.sum_univ_two, zero_reset_rejects_one, one_reset_recovers, zero_add]
+  rw [Fin.sum_univ_two, zero_reset_rejects_one (ket .yState), one_reset_recovers (ket .yState),
+    zero_add]
   exact PreparationStates.ket_normalized .yState
 
 theorem dropped_y_mass :
     Matrix.trace (reset (ket .yState) 0 * proj1 *
       (reset (ket .yState) 0).conjTranspose) = 0 := by
-  rw [zero_reset_rejects_one, Matrix.trace_zero]
+  rw [zero_reset_rejects_one (ket .yState), Matrix.trace_zero]
 
 theorem unreversed_product_wrong :
     CanonicalSourceExecution.product 1 [(.x, 0), (.y, 0)] ≠

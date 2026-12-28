@@ -69,8 +69,8 @@ theorem single_conjugation (g : Single) (p : Pauli) :
   | h =>
     cases p with
     | I =>
-      change hMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * hMatrix = 1 • σi
-      simpa using! hMatrix_mul_hMatrix
+      have identity : pauli .I = 1 := FormalRV.BQCode.Pauli.toMatrix_I_eq_one
+      simpa [gate, inverse, single, phaseScalar, identity, σi_eq_one] using! hMatrix_mul_hMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
         FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! hMatrix_σx_hMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
@@ -80,8 +80,8 @@ theorem single_conjugation (g : Single) (p : Pauli) :
   | s =>
     cases p with
     | I =>
-      change sMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * sdagMatrix = 1 • σi
-      simpa using! sMatrix_mul_sdagMatrix
+      have identity : pauli .I = 1 := FormalRV.BQCode.Pauli.toMatrix_I_eq_one
+      simpa [gate, inverse, single, phaseScalar, identity, σi_eq_one] using! sMatrix_mul_sdagMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
         FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sMatrix_σx_sdagMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
@@ -91,8 +91,8 @@ theorem single_conjugation (g : Single) (p : Pauli) :
   | sdg =>
     cases p with
     | I =>
-      change sdagMatrix * (1 : Matrix (Fin 2) (Fin 2) ℂ) * sMatrix = 1 • σi
-      simpa using! sdagMatrix_mul_sMatrix
+      have identity : pauli .I = 1 := FormalRV.BQCode.Pauli.toMatrix_I_eq_one
+      simpa [gate, inverse, single, phaseScalar, identity, σi_eq_one] using! sdagMatrix_mul_sMatrix
     | X => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,
         FormalRV.BQCode.Pauli.toMatrix, σx, σy, σz] using! sdagMatrix_σx_sMatrix
     | Y => simpa [gate, inverse, single, pauli, pauliBQ, phaseScalar,

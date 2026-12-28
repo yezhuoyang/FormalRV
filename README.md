@@ -6,7 +6,7 @@
 
 **Machine-checked resource estimates for fault-tolerant quantum algorithms.**
 
-[![Lean 4](https://img.shields.io/badge/Lean-4.29.1-blue.svg)](lean-toolchain)
+[![Lean 4](https://img.shields.io/badge/Lean-4.37.1-blue.svg)](lean-toolchain)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 How many physical qubits, and how much time, does breaking RSA-2048 take? Published answers summarize an

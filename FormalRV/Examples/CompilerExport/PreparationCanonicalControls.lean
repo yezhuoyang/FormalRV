@@ -50,7 +50,6 @@ theorem canonical_z : (CanonicalPreparation.model 0 1).product (CheckedExecution
   have he : ExactCodeEncoder.exactSigned 1 (ExactCodeEncoder.logicalWord 1 .z 0) =
       (!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) GaussianInt) := by decide +kernel
   have hm := congrArg (Matrix.map · GaussianInt.toComplex) he
-  dsimp only at hm
   rw [ExactCodeEncoder.exactSigned_correct] at hm
   rw [hm]
   ext i j

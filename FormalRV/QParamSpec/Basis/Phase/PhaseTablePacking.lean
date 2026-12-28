@@ -28,7 +28,7 @@ theorem mem_bitIndices_iff_testBit (n j : Nat) :
   | zero => simp
   | bit b n ih =>
     cases b <;> cases j with
-    | zero => simp [Nat.bitIndices_bit_false, Nat.bitIndices_bit_true]
+    | zero => simp
     | succ j =>
       simpa only [Nat.bitIndices_bit_false, Nat.bitIndices_bit_true, List.mem_cons,
         List.mem_map, Nat.testBit_bit_succ, Nat.succ_ne_zero, false_or,
@@ -38,7 +38,7 @@ theorem bitIndices_subset_range_iff (n w : Nat) :
     equivBitIndices n ⊆ range w ↔ n < 2 ^ w := by
   constructor
   · intro h
-    rw [← twoPowSum_toFinset_bitIndices n]
+    rw [← sum_toFinset_bitIndices_two_pow n]
     exact Nat.geomSum_lt (by decide) (fun i hi ↦ mem_range.mp (h hi))
   · intro hn i hi
     have hi' : i ∈ n.bitIndices := List.mem_toFinset.mp hi

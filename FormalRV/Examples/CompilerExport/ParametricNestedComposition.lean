@@ -44,7 +44,8 @@ noncomputable def sourceDerivation (count columns exponent : Nat) :
         (.var "e") (.lit 5) (.lit 0) (.lit 2) (.lit 0) (.lit 4)
         (request exponent (i * columns + j)) := by
       simp [ExecutionMatch.RotationValid, BandRelocation.Relocated, context, request,
-        environment, CheckedExecution.sourceContext, Instrument.Context.index, code,
+        environment, CheckedExecution.sourceContext, Instrument.Context.index,
+        ParametricRotationCertificate.code,
         ParametricRotationLoop.target, factorsCommute,
         nexpr_eval]
     have resolved : ExecutionMatch.groundSource code
@@ -52,7 +53,7 @@ noncomputable def sourceDerivation (count columns exponent : Nat) :
         (context count columns exponent i j)
         [⟨.lit 0, .z, .q⟩] = some (request exponent (i * columns + j)).factors := by
       simp [ExecutionMatch.groundSource, ExecutionMatch.groundSourceFactor, request,
-        code, ParametricRotationLoop.target, cursor,
+        ParametricRotationCertificate.code, ParametricRotationLoop.target, cursor,
         GuardedPreparationCursor.Cursor.matching, GuardedPreparationCursor.Cursor.ports,
         CheckedExecution.addressing, CheckedExecution.sourceContext, environment, context,
         Instrument.Context.site, Instrument.Context.index,

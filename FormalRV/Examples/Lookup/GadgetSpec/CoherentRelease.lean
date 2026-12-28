@@ -208,7 +208,8 @@ theorem LookupW_constrains_the_record_band :
 
 /-- **Proved — the split is definitional**, and the prefix is the old one verbatim. -/
 theorem demoCom_splits (ρ : DensityMat 5) :
-    c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := rfl
+    c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := by
+  simp only [demoCom, demoRelease, demoPreComOLD, FormalRV.Framework.BaseCom.c_eval_useq]
 
 /-! #### The six branch labels the reversible prefix walks through -/
 
@@ -276,24 +277,11 @@ theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → 
       = demoVec (demoLab5 f) α :=
     demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 3 1 _ (by norm_num) (by norm_num)
       (by norm_num))
-  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-      (c_eval (Com.useq Com.cskip Com.cskip)
-        (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-          (c_eval (Com.useq Com.cskip (Com.embedU (BaseUCom.CNOT 1 2)))
-            (c_eval (Com.embedU (BaseUCom.CCX 3 0 1))
-              (c_eval (Com.embedU (BaseUCom.X 3))
-                (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)))))) = _
-  rw [demoStepU _ _ _ h1, demoStepU _ _ _ h2]
-  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-      (c_eval (Com.useq Com.cskip Com.cskip)
-        (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-          (c_eval (Com.embedU (BaseUCom.CNOT 1 2))
-            (demoVec (demoLab2 f) α * (demoVec (demoLab2 f) α)ᴴ)))) = _
-  rw [demoStepU _ _ _ h3]
-  show c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-      (c_eval (Com.embedU (BaseUCom.CNOT 3 1))
-        (demoVec (demoLab3 f) α * (demoVec (demoLab3 f) α)ᴴ)) = _
-  rw [demoStepU _ _ _ h4, demoStepU _ _ _ h5]
+  rw [demoPreComOLD]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
+  rw [demoStepU _ _ _ h1, demoStepU _ _ _ h2, demoStepU _ _ _ h3, demoStepU _ _ _ h4,
+    demoStepU _ _ _ h5]
 
 /-- **Proved — the release is legal: the ancilla holds `ctrl ∧ addr` on every branch.**  This is
 `measANDUncompute_perfect`'s hypothesis, and it is the reason a Z-basis reset is tempting and

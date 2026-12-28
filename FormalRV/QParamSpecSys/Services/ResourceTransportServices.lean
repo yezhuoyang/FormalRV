@@ -80,7 +80,11 @@ theorem service_load {sources targets : List SysOp}
   | cons h tail ih =>
     simp only [traceWindows, List.map_cons, Laws.loadAt, List.filter_cons]
     simp only [h.start, h.hold timing, Laws.covers]
-    split <;> simp_all [Laws.loadAt, traceWindows, h.weight timing factories axis]
+    split
+    · simp_all [Laws.loadAt, traceWindows, h.weight timing factories axis]
+    · rename_i hc
+      simp only [hc]
+      simp_all [Laws.loadAt, traceWindows]
 
 theorem service_peak {sources targets : List SysOp}
     (images : List.Forall₂ (OpImage ρ fromEnv toEnv) sources targets) (axis : Axis) :

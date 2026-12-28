@@ -8,7 +8,8 @@ import FormalRV.QParamSpec.Core.ProgramSource
 This module checks artifact text in bounded pieces: each leaf is checked separately, then the proved
 newline composition rule `join_checked` (with `normalize_join` and `normalize_text`) connects every leaf to
 the complete text. The commands `artifact_line_text_def` and `artifact_checked_text` produce the checked
-pieces. File embedding has the same I/O boundary as `ArtifactText`; these commands never certify a target
+pieces; `artifact_checked_text X of c` takes the text from a constant that a text literal defines.
+File embedding has the same I/O boundary as `ArtifactText`; these commands never certify a target
 syntax tree.
 -/
 
@@ -24,7 +25,7 @@ def normalize (chars : List Char) : List (List Char) :=
 theorem normalize_join (left right : List Char) :
     normalize (left ++ '\n' :: right) = normalize left ++ normalize right := by
   unfold normalize
-  rw [List.splitOn, List.splitOnP_append_cons _ left right '\n' (by decide)]
+  rw [List.splitOn_append_cons_self]
   exact List.filterMap_append
 
 theorem normalize_text (chars : List Char) :
@@ -62,14 +63,14 @@ private def addProof (name : Name) (type value : Expr) : CoreM Expr := do
 private def lineText (name : Name) (text : String) : TermElabM Unit := do
   let lines := (text.toList.splitOn '\n').toArray
   let charTy := mkConst ``Char
-  let charsTy := mkApp (mkConst ``List [levelZero]) charTy
+  let charsTy := mkApp (mkConst ``List [Level.zero]) charTy
   let rec build (fuel lo hi : Nat) : TermElabM Expr := do
     let value ← if _h : fuel = 0 ∨ hi ≤ lo + 1 then pure (toExpr lines[lo]!) else do
       let mid := lo + (hi - lo) / 2
       let a ← build (fuel - 1) lo mid
       let b ← build (fuel - 1) mid hi
-      pure (mkApp3 (mkConst ``List.append [levelZero]) charTy a
-        (mkApp3 (mkConst ``List.cons [levelZero]) charTy (toExpr '\n') b))
+      pure (mkApp3 (mkConst ``List.append [Level.zero]) charTy a
+        (mkApp3 (mkConst ``List.cons [Level.zero]) charTy (toExpr '\n') b))
     addData (name ++ Name.mkSimple s!"part_{lo}_{hi}" ++ `raw) charsTy value
   termination_by fuel
   let raw ← build lines.size 0 lines.size
@@ -96,9 +97,9 @@ private def checkedText (name : Name) (text : String) : TermElabM Unit := do
   unless String.ofList (List.intercalate ['\n'] lines.toList) == text do
     throwError "artifact_checked_text: line decomposition did not preserve the input"
   let charTy := mkConst ``Char
-  let charsTy := mkApp (mkConst ``List [levelZero]) charTy
-  let rowsTy := mkApp (mkConst ``List [levelZero]) charsTy
-  let append (ty a b : Expr) := mkApp3 (mkConst ``List.append [levelZero]) ty a b
+  let charsTy := mkApp (mkConst ``List [Level.zero]) charTy
+  let rowsTy := mkApp (mkConst ``List [Level.zero]) charsTy
+  let append (ty a b : Expr) := mkApp3 (mkConst ``List.append [Level.zero]) ty a b
   let rec build (fuel lo hi : Nat) : TermElabM (Expr × Expr × Expr) := do
     let stem := name ++ Name.mkSimple s!"part_{lo}_{hi}"
     let (raw, rows, proof) ← if _h : fuel = 0 ∨ hi ≤ lo + 1 then do
@@ -115,7 +116,7 @@ private def checkedText (name : Name) (text : String) : TermElabM Unit := do
       let (a, xs, ha) ← build (fuel - 1) lo mid
       let (b, ys, hb) ← build (fuel - 1) mid hi
       let raw ← addData (stem ++ `raw) charsTy
-        (append charTy a (mkApp3 (mkConst ``List.cons [levelZero]) charTy (toExpr '\n') b))
+        (append charTy a (mkApp3 (mkConst ``List.cons [Level.zero]) charTy (toExpr '\n') b))
       let rows ← addData (stem ++ `rows) rowsTy (append charsTy xs ys)
       pure (raw, rows, mkApp6 (mkConst ``join_checked) a b xs ys ha hb)
     let prop ← Meta.mkEq (mkApp (mkConst ``normalize) raw) rows
@@ -145,5 +146,55 @@ def elabArtifactCheckedText : CommandElab := fun stx => withEnableInfoTree false
     | `(artifact_checked_text $nm:ident := $value:str) => pure (nm, value.getString)
     | _ => throwUnsupportedSyntax
   liftTermElabM <| checkedText ((← getCurrNamespace) ++ nm.getId) text
+
+/-- The characters of a list literal of character literals. Lean elaborates a long list literal to
+nested `have x := tail; a :: b :: x`; `later` holds the tails still to read. -/
+private partial def literalChars? (list : Expr) (later : List Expr) (done : Array Char) :
+    Option (Array Char) :=
+  match list with
+  | .letE _ _ tail body _ => literalChars? body (tail :: later) done
+  | .mdata _ inner => literalChars? inner later done
+  | .bvar 0 =>
+    match later with
+    | tail :: rest => literalChars? tail rest done
+    | [] => none
+  | _ =>
+    if list.isAppOfArity ``List.nil 1 then (if later.isEmpty then some done else none)
+    else if list.isAppOfArity ``List.cons 3 then
+      let head := list.appFn!.appArg!
+      if head.isAppOfArity ``Char.ofNat 1 then
+        match head.appArg!.nat? with
+        | some code => literalChars? list.appArg! later (done.push (Char.ofNat code))
+        | none => none
+      else none
+    else none
+
+/-- The text of a closed term that is a string literal or `String.ofList` of a list literal of
+character literals. -/
+private def literalText? (value : Expr) : Option String :=
+  match value with
+  | .lit (.strVal text) => some text
+  | _ =>
+    if value.isAppOfArity ``String.ofList 1 then
+      (literalChars? value.appArg! [] #[]).map fun chars ↦ String.ofList chars.toList
+    else none
+
+syntax (name := artifactCheckedConstant) "artifact_checked_text " ident " of " ident : command
+
+/-- `artifact_checked_text X of c` checks the text of the constant `c`, which a string literal or a
+literal list of characters must define, and adds `X.source : X = c`. -/
+@[command_elab artifactCheckedConstant]
+def elabArtifactCheckedConstant : CommandElab := fun stx => withEnableInfoTree false do
+  match stx with
+  | `(artifact_checked_text $nm:ident of $source:ident) => do
+    let constant ← liftCoreM <| realizeGlobalConstNoOverloadWithInfo source
+    let some text := (((← getEnv).find? constant).bind (·.value?)).bind literalText?
+      | throwError "artifact_checked_text: {constant} is not defined by a text literal"
+    let name := (← getCurrNamespace) ++ nm.getId
+    liftTermElabM do
+      checkedText name text
+      let prop ← Meta.mkEq (mkConst name) (mkConst constant)
+      discard <| addProof (name ++ `source) prop (← Meta.mkEqRefl (mkConst constant))
+  | _ => throwUnsupportedSyntax
 
 end FormalRV.Compile.ArtifactTextChunks

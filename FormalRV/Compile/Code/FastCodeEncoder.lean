@@ -57,7 +57,8 @@ theorem stabilizer_matrix_of_action (address : S × L → Fin (2 ^ n))
   rw [← physicalOrbit_correct]
   funext p l
   rw [physicalOrbit_of_action address ha physical _ h]
-  simp only [exactOrbit, Matrix.sum_apply]
+  exact (Matrix.sum_apply p l Finset.univ
+    fun s ↦ Matrix.of fun p l ↦ if p = address (s, l) then (1 : GI) else 0).symm
 
 theorem logical_matrix_of_action
     (address : S × Fin (2 ^ k) → Fin (2 ^ n)) (ha : Function.Injective address)
@@ -67,8 +68,11 @@ theorem logical_matrix_of_action
   rw [← physicalOrbit_correct]
   funext p l
   rw [physicalOrbit_of_action address ha physical _ h]
+  have entry : ∀ p l, exactOrbit address p l = ∑ s, if p = address (s, l) then (1 : GI) else 0 :=
+    fun p l ↦ Matrix.sum_apply p l Finset.univ
+      fun s ↦ Matrix.of fun p l ↦ if p = address (s, l) then (1 : GI) else 0
   simp only [Matrix.mul_apply, ExactPauliAction.signed_entry, mul_ite, mul_zero,
-    Finset.sum_ite_eq', Finset.mem_univ, ite_true, exactOrbit, Matrix.sum_apply]
+    Finset.sum_ite_eq', Finset.mem_univ, ite_true, entry]
   rw [Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro s _

@@ -1,77 +1,45 @@
 import FormalRV.Examples.CompilerExport.ParametricRotationScope
-import FormalRV.Compile.Artifact.ArtifactSurface
-import FormalRV.QParamQEC.StringPrefix
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
 
 /-! Text association and deliberate reservation-overlap mutations of actual compiler output. -/
 namespace FormalRV.CompilerExportTests.ParametricRotationControls
 
 open FormalRV.Compile ParametricRotationCertificate
 
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
+set_option maxRecDepth 100000
+
+artifact_checked_text loopText of ParametricRotationLoop.qecText
+
+artifact_render_checked loop_rows :
+  (ArtifactSurface.targetLines ParametricRotationLoop.target).map String.toList
+    against loopText.rows
 
 theorem surface_loop : ArtifactSurface.checkTarget ParametricRotationLoop.qecText
-    ParametricRotationLoop.target = true := by
-  have bytes : ParametricRotationLoop.qecChars = ParametricRotationLoop.qecText := by rfl
-  rw [← bytes]
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta ParametricRotationLoop.qecChars
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, ArtifactSurface.gadgetLines, ArtifactSurface.callName,
-    FormalRV.QParamQEC.StringPrefix.startsWith,
-    ArtifactSurface.combineSum, ArtifactSurface.appendSum, ArtifactSurface.coefficient,
-    String.join, String.intercalate, List.foldl, String.toList_append,
-    ParametricRotationLoop.target]
-  all_goals rfl
+    ParametricRotationLoop.target = true :=
+  loopText.source ▸ ArtifactRenderChunks.target_checked loopText ParametricRotationLoop.target
+    loopText.rows loopText.checked loop_rows
+
+artifact_checked_text nestedText of ParametricRotationNested.qecText
+
+artifact_render_checked nested_rows :
+  (ArtifactSurface.targetLines ParametricRotationNested.target).map String.toList
+    against nestedText.rows
 
 theorem surface_nested : ArtifactSurface.checkTarget ParametricRotationNested.qecText
-    ParametricRotationNested.target = true := by
-  have bytes : ParametricRotationNested.qecChars = ParametricRotationNested.qecText := by rfl
-  rw [← bytes]
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta ParametricRotationNested.qecChars
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, ArtifactSurface.gadgetLines, ArtifactSurface.callName,
-    FormalRV.QParamQEC.StringPrefix.startsWith,
-    ArtifactSurface.combineSum, ArtifactSurface.appendSum, ArtifactSurface.coefficient,
-    String.join, String.intercalate, List.foldl, String.toList_append,
-    ParametricRotationNested.target]
-  all_goals rfl
+    ParametricRotationNested.target = true :=
+  nestedText.source ▸ ArtifactRenderChunks.target_checked nestedText ParametricRotationNested.target
+    nestedText.rows nestedText.checked nested_rows
+
+artifact_checked_text callText of ParametricRotationCall.qecText
+
+artifact_render_checked call_rows :
+  (ArtifactSurface.targetLines ParametricRotationCall.target).map String.toList
+    against callText.rows
 
 theorem surface_call : ArtifactSurface.checkTarget ParametricRotationCall.qecText
-    ParametricRotationCall.target = true := by
-  have bytes : ParametricRotationCall.qecChars = ParametricRotationCall.qecText := by rfl
-  rw [← bytes]
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta ParametricRotationCall.qecChars
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, ArtifactSurface.gadgetLines, ArtifactSurface.callName,
-    FormalRV.QParamQEC.StringPrefix.startsWith,
-    ArtifactSurface.combineSum, ArtifactSurface.appendSum, ArtifactSurface.coefficient,
-    String.join, String.intercalate, List.foldl, String.toList_append,
-    ParametricRotationCall.target]
-  all_goals rfl
+    ParametricRotationCall.target = true :=
+  callText.source ▸ ArtifactRenderChunks.target_checked callText ParametricRotationCall.target
+    callText.rows callText.checked call_rows
 
 def checkScope (target : FormalRV.QParamQEC.Syntax.File) (count exponent : Nat) :
     Except String Bool := do

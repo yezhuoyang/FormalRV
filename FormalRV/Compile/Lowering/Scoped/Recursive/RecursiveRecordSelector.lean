@@ -239,16 +239,16 @@ def resolve (scope : List Bound) (reg : CReg) (query : IdxExpr)
           else .error ()
   | .seq a b => do
       let ⟨result, second⟩ ← resolve scope reg query args b
-      match result with
-      | some band => return ⟨some band, .hit second⟩
-      | none =>
+      match result, second with
+      | some band, second => return ⟨some band, .hit second⟩
+      | none, second =>
           let ⟨result, first⟩ ← resolve scope reg query args a
           return ⟨result, .miss second first⟩
   | .optional body => do
       let ⟨result, checked⟩ ← resolve scope reg query args body
-      match result with
-      | some _ => .error ()
-      | none => return ⟨none, .optional checked⟩
+      match result, checked with
+      | some _, _ => .error ()
+      | none, checked => return ⟨none, .optional checked⟩
   | .shift base body => do
       let ⟨result, checked⟩ ← resolve scope reg query args body
       return ⟨result.map (shifted (index args base)), .shift checked⟩
@@ -259,9 +259,9 @@ def resolve (scope : List Bound) (reg : CReg) (query : IdxExpr)
           .ok ⟨none, .emptyRange empty⟩
         else if positive : nonempty scope (index args lo) (index args hi) = true then do
           let ⟨result, checked⟩ ← resolve scope reg query (lastArgs args binder hi) body
-          match result with
-          | none => .error ()
-          | some band => return ⟨some band, .last positive checked⟩
+          match result, checked with
+          | none, _ => .error ()
+          | some band, checked => return ⟨some band, .last positive checked⟩
         else .error ()
       if unbound : args = [] then
         if absent : RecursiveRecordDisjoint.check reg query (.range binder lo hi body) = true then

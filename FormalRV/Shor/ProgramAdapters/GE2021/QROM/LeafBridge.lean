@@ -439,7 +439,7 @@ theorem c_equiv_measure_comm (dim p : Nat) (hp : p < dim) (g : Gate)
         * (uc_eval (Gate.toUCom dim g) * ρ * (uc_eval (Gate.toUCom dim g)).conjTranspose)
         * (BaseUCom.proj p dim false).conjTranspose
   rw [Matrix.mul_add, Matrix.add_mul]
-  congr 1
+  refine congrArg₂ (· + ·) ?_ ?_
   · rw [show uc_eval (Gate.toUCom dim g)
           * (BaseUCom.proj p dim true * ρ * (BaseUCom.proj p dim true).conjTranspose)
           * (uc_eval (Gate.toUCom dim g)).conjTranspose

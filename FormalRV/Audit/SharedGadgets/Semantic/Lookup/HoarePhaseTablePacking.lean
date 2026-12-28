@@ -82,7 +82,7 @@ theorem phaseCoeffN_evaluation (w : Nat) (truth : Nat → Nat) (address : Nat)
     (∑ s ∈ range (2 ^ w), phaseCoeffN w truth s * ppProd address s w) % 2 =
       truth address := by
   have h := range_anf_evaluation w (fun a ↦ (truth a : ZMod 2)) address ha
-  dsimp only at h
+  beta_reduce at h
   have he : ((∑ s ∈ range (2 ^ w),
       phaseCoeffN w truth s * ppProd address s w : Nat) : ZMod 2) =
         (truth address : ZMod 2) := by

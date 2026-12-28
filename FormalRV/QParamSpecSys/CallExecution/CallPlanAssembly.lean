@@ -165,7 +165,7 @@ def build (timing : SysParams) (env : String → Nat) (limit : Nat) :
     (before : CallMemory.State) → (clock : Nat) →
       Option (Built timing env limit active before clock events)
   | [], active, before, clock => some ⟨active, before, clock, .nil⟩
-  | event :: events, active, before, clock => do
+  | event :: events, active, before, clock =>
     match event with
     | .caller op =>
       match accepted : CallMemory.step timing env before (.primitive op) with
@@ -190,7 +190,7 @@ def build (timing : SysParams) (env : String → Nat) (limit : Nat) :
               .enter id contract accepted later result.plan⟩
           else none
         else none
-    | .internal id _ _ op =>
+    | .internal id _ _ op => do
       let found ← select id active
       let cursor := found.cursor
       if next : cursor.todo = op :: cursor.todo.tail then
@@ -204,7 +204,7 @@ def build (timing : SysParams) (env : String → Nat) (limit : Nat) :
           else none
         else none
       else none
-    | .leave id _ _ =>
+    | .leave id _ _ => do
       let found ← select id active
       let cursor := found.cursor
       if finished : cursor.todo = [] then

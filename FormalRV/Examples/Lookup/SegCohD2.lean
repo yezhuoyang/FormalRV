@@ -125,7 +125,6 @@ not refuted by §2. -/
 theorem lkSeg_ybound : toN (SExpr.evalF lkDefs 64 ctx2 ((SExpr.lit 2).pow (SExpr.var "W"))) = 4 := by
   simp [ctx2, SExpr.evalF, Ctx.lookupVar, toN, toI]
   norm_num
-  rfl
 
 /-- the `u` binder's bound, in the context the `y` binder hands on. -/
 theorem lkSeg_ubound (jy : Nat) :
@@ -159,14 +158,17 @@ theorem lkSeg_row_at_d2_of_run_bounded (C : BaseCom 10)
 The `define` table, off the parse (`find_bit`, `find_xorLow` in `Lookup/Proof.lean`), so the
 `xorLow` recursion can be evaluated. -/
 
-theorem four : (⌊((2 : ℂ) ^ (2:ℤ)).re⌋).toNat = 4 := by norm_num; rfl
+theorem four : (⌊((2 : ℂ) ^ (2:ℤ)).re⌋).toNat = 4 := by norm_num
+
+/-- `four` with the natural-number exponent, the form `simp` leaves. -/
+theorem four_nat : (⌊((2 : ℂ) ^ (2:ℕ)).re⌋).toNat = 4 := by norm_num
 
 /-- entry `(0,0)` of the target at `u = 0`: the all-zero basis index carries `α(0)`. -/
 theorem outVec_u0_entry (g : ℕ → ℂ) : outVec 0 0 g 0 0 = g 0 := by
   unfold outVec Ket.toVec
   simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four,
+    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four, four_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
     Matrix.zero_apply, Nat.testBit]
 
@@ -175,7 +177,7 @@ theorem outVec_u2_entry (g : ℕ → ℂ) : outVec 0 2 g 0 0 = 0 := by
   unfold outVec Ket.toVec
   simp [lkSegKet, ctxAt, ctx2, Ctx.withVar, Ket.denote, Writer.denote, Band.wires,
     SExpr.evalF, Ctx.lookupVar, Ctx.lookupArr, Ctx.lookupAmp, toN, toI, writeBits, setAt,
-    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four,
+    find_bit, find_xorLow, cmpHolds, f_to_vec, basis_vector, funbool_to_nat, four, four_nat,
     List.range_succ, List.sum_cons, List.sum_nil, Matrix.add_apply, Matrix.smul_apply,
     Matrix.zero_apply, Nat.testBit]
   intro _ h2

@@ -1,6 +1,6 @@
 import FormalRV.Compile.Artifact.ArtifactRead
 import FormalRV.Compile.Artifact.ArtifactText
-import FormalRV.Compile.Artifact.ArtifactSurface
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
 import FormalRV.Compile.Validation.ValidationTraversal
 import FormalRV.Compile.Code.CodeRankCertificate
 import FormalRV.Examples.CompilerExport.ArtifactFixtures
@@ -56,23 +56,19 @@ theorem parsed_target_declares_exported_code :
 theorem source_associated : ArtifactSurface.checkSource sourceBytes GeneralCode.source = true := by
   unfold ArtifactSurface.checkSource ArtifactSurface.significantChars
   delta sourceBytes
-  simp only [String.toList_ofList, String.toList_append]
+  simp only [String.toList_ofList]
   rfl
 
+artifact_checked_text targetText of GeneralCode.qecText
+
+set_option maxRecDepth 100000 in
+artifact_render_checked target_rows :
+  (ArtifactSurface.targetLines GeneralCode.target).map String.toList against targetText.rows
+
 theorem target_associated : ArtifactSurface.checkTarget targetBytes GeneralCode.target = true := by
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta targetBytes
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, String.join, String.intercalate, List.foldl,
-    String.toList_append, GeneralCode.target]
-  all_goals rfl
+  rw [target_bytes_fresh, ← targetText.source]
+  exact ArtifactRenderChunks.target_checked targetText GeneralCode.target targetText.rows
+    targetText.checked target_rows
 
 /-- Both files carry exactly the declared five-qubit code, and it is a checked stabilizer code. -/
 theorem declared_code_is_five_qubit :
@@ -89,7 +85,7 @@ def fiveQubitWitness : Witness fiveQubit where
   rank := 4
   basisIndex := id
   dual i := unitVector 5 (![6, 4, 2, 5] i)
-  coefficients i j := if i = j then 1 else 0
+  coefficients i j := if i.val = j.val then 1 else 0
 
 theorem five_qubit_rank_accepts : check fiveQubit fiveQubitWitness = true := by decide +kernel
 
@@ -114,7 +110,7 @@ theorem flipped_sign_refused :
       GeneralCode.target = false := by
   unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars ArtifactSurface.replaceText
   delta targetBytes
-  simp only [String.toList_ofList, String.toList_append]
+  simp only [String.toList_ofList]
   rfl
 
 theorem changed_letter_refused :
@@ -123,7 +119,7 @@ theorem changed_letter_refused :
       GeneralCode.target = false := by
   unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars ArtifactSurface.replaceText
   delta targetBytes
-  simp only [String.toList_ofList, String.toList_append]
+  simp only [String.toList_ofList]
   rfl
 
 /-- A changed letter reads as a declaration whose rows anticommute: not a stabilizer code. -/

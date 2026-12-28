@@ -116,7 +116,7 @@ theorem windowCells_superOf {ι : Type} (dim : Nat) (q k D : Nat → Nat)
       have ebit0 : b.testBit n = false := Nat.testBit_eq_false_of_lt hb'
       have ebit1 : (2 ^ n + b).testBit n = true := by
         rw [e0, testBit_add_two_pow_top b n hb' 1 (by norm_num)]; rfl
-      congr 1
+      refine congrArg₂ (· + ·) ?_ ?_
       · -- outcome `0` at stage `n`
         unfold superOf
         refine Finset.sum_congr rfl (fun x _ ↦ Finset.sum_congr rfl (fun y _ ↦ ?_))

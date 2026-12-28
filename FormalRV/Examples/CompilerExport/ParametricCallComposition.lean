@@ -37,14 +37,14 @@ noncomputable def sourceDerivation (count exponent : Nat) :
         ParametricRotationCertificate.context, source, ParametricRotationCall.source,
         FormalRV.Shor.Program.GateLang.idxVar, request,
         environment, CheckedExecution.sourceContext, Instrument.Context.index,
-        Instrument.Context.called, Instrument.mapAt, code,
+        Instrument.Context.called, Instrument.mapAt, ParametricRotationCertificate.code,
         ParametricRotationLoop.target, factorsCommute,
         nexpr_eval]
     have resolved : ExecutionMatch.groundSource code
         (cursor count exponent).matching.ports.addressing (context count exponent i)
         [⟨.lit 0, .z, .q⟩] = some (request exponent i).factors := by
       simp [ExecutionMatch.groundSource, ExecutionMatch.groundSourceFactor, request,
-        code, ParametricRotationLoop.target, cursor,
+        ParametricRotationCertificate.code, ParametricRotationLoop.target, cursor,
         GuardedPreparationCursor.Cursor.matching, GuardedPreparationCursor.Cursor.ports,
         CheckedExecution.addressing, CheckedExecution.sourceContext, environment, context,
         ParametricRotationCertificate.context,

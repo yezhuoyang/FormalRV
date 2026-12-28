@@ -48,6 +48,7 @@ theorem leaf_frameX_ite (aenv : ArrEnv) (dim : Nat) (env : VarEnv) (k : Nat) :
   --   is the whole difference.  A `by_cases` does not help: `simp` has already normalised both
   --   sides to the same test.
   simp [Circ.toBaseCom, nexpr_eval, GPred.eval, apply_ite]
+  split <;> simp_all
 
 /-- The per-trip channel equality under the conditional — the `else` arm is already `cskip`, so
 only the `then` arm has a seed to drop.  Both arms are discharged: a proof of one asserted for

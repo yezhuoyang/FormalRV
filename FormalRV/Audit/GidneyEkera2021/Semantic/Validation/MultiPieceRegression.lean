@@ -100,7 +100,7 @@ theorem prime_dvd_order {p : Nat} (hp : p.Prime) (h : p ∣ 17139732091404) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (eq 1433 (by norm_num) h))))))
 
 theorem order_two : orderOf (2 : ZMod 3325108141359479) = 17139732091404 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+  apply orderOf_eq_of_pow_and_pow_div_prime
   · reduce_mod_char
   · intro p hp hd
     rcases prime_dvd_order hp hd with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>

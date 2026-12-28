@@ -36,7 +36,8 @@ theorem producer_accepts :
 
 /-- Normalization and codespace remain unchanged, but swapping canonical logical axes is refused. -/
 def swappedAxes : FormalRV.QParamQEC.Syntax.CodeBlock :=
-  { code with logX := code.logZ, logZ := code.logX }
+  { GeneralCodeEncoding.code with
+    logX := GeneralCodeEncoding.code.logZ, logZ := GeneralCodeEncoding.code.logX }
 
 theorem swapped_axes_still_valid : CodeInterpretation.checkCode swappedAxes = true := by decide
 

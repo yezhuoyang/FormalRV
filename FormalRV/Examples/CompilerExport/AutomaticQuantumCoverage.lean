@@ -18,9 +18,9 @@ theorem constructed :
 
 def receipt := (ConstructedTraversal.certify source target (environment 2) 8 128).get constructed
 
-theorem code_eq : receipt.code = code := by
+theorem code_eq : receipt.code = GuardComposition.Loop.code := by
   have declared := receipt.codeDeclared
-  change [code] = [receipt.code] at declared
+  change [GuardComposition.Loop.code] = [receipt.code] at declared
   exact (List.cons.inj declared).1.symm
 
 theorem program_eq : receipt.program = source.progBody.getD .nop := by

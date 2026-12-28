@@ -261,7 +261,8 @@ private theorem gN_k0_state :
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false true))ᴴ
             + ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))
               * ((1/2 : ℂ) • f_to_vec 6 (gF false false false false))ᴴ) := by
-  simp only [FormalRV.Framework.BaseCom.c_eval_useq, gCskip]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [gCskip]
   rw [gPure0, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure, gHband, gCellA,
     FormalRV.Framework.BaseCom.c_eval_add, gCell2, gCell2]
 
@@ -623,7 +624,10 @@ theorem gN_k1_prefix :
       = f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ := by
   rw [gk1_init]
   simp only [gN_k1_kloop, gN_k1_hband, gN_k1_xband, gN_k1_oracle, gN_k1_diff, gN_k1_mask,
-    gN_k1_cz, gk1_useq, gk1_cskip, FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
+    gN_k1_cz]
+  repeat rw [gk1_useq]
+  repeat rw [gk1_cskip]
+  simp only [FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_embedU_pure,
     gk1_v1, gk1_v2, gk1_v3, gk1_v4, gk1_v5, gk1_v6, gk1_v7, gk1_v8, gk1_v9, gk1_v10,
     gk1_v11, gk1_v12]
   exact gk1_final
@@ -675,11 +679,7 @@ theorem gN_k1_cell1 :
 theorem gN_k1_recband_pure :
     c_eval gN_k1_recband (f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ)
       = f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)ᴴ := by
-  show c_eval (gN_k1_reccell 1 5)
-      (c_eval (gN_k1_reccell 0 4)
-        (c_eval Com.cskip
-          (f_to_vec 6 (gk1_gb true true) * (f_to_vec 6 (gk1_gb true true))ᴴ))) = _
-  rw [gk1_cskip, gN_k1_cell0, gN_k1_cell1]
+  rw [gN_k1_recband, gk1_useq, gk1_useq, gk1_cskip, gN_k1_cell0, gN_k1_cell1]
 
 theorem gN_k1_read : readsProb 6 4 2 3 (f_to_vec 6 gk1_g2 * (f_to_vec 6 gk1_g2)ᴴ) = 1 := by
   have hrec : recProj 6 4 2 3 = proj 4 6 true * proj 5 6 true := by
@@ -703,10 +703,7 @@ theorem gN_k1_reads : ∀ C : BaseCom 6, groverLower 6 2 1 3 2 2 = some C →
   have hCT : C = Com.useq gN_k1_hband (Com.useq gN_k1_kloop gN_k1_recband) :=
     Option.some.inj (hC.symm.trans gN_k1_lower)
   subst hCT
-  show readsProb 6 4 2 3
-      (c_eval gN_k1_recband
-        (c_eval gN_k1_kloop (c_eval gN_k1_hband (pureOf 6 (fun _ => false))))) = 1
-  rw [gN_k1_prefix, gN_k1_recband_pure]
+  rw [gk1_useq, gk1_useq, gN_k1_prefix, gN_k1_recband_pure]
   exact gN_k1_read
 
 /-- **`grover_N` from `hk0` alone.**  §15's `grover_N_of_k0_and_k1` with its `hk1` hypothesis

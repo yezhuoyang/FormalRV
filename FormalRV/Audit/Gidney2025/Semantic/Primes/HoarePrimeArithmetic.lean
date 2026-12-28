@@ -105,7 +105,7 @@ theorem source_prime_unit_power (F : Nat) (c : Ctx) (i : Nat)
 theorem generator_order (i : Nat) :
     orderOf (gpAtN i : ZMod (pAtN i)) = pAtN i - 1 := by
   have h0 : orderOf (2 : ZMod 35597) = 35596 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 11 ∨ q = 809 := by
@@ -118,7 +118,7 @@ theorem generator_order (i : Nat) :
     rcases hf with rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h1 : orderOf (3 : ZMod 44071) = 44070 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 13 ∨ q = 113 := by
@@ -133,7 +133,7 @@ theorem generator_order (i : Nat) :
     rcases hf with rfl | rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h2 : orderOf (10 : ZMod 46103) = 46102 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 7 ∨ q = 37 ∨ q = 89 := by
@@ -147,7 +147,7 @@ theorem generator_order (i : Nat) :
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h3 : orderOf (6 : ZMod 53719) = 53718 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 1279 := by
@@ -161,7 +161,7 @@ theorem generator_order (i : Nat) :
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h4 : orderOf (2 : ZMod 55819) = 55818 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 3 ∨ q = 7 ∨ q = 443 := by
@@ -175,7 +175,7 @@ theorem generator_order (i : Nat) :
     rcases hf with rfl | rfl | rfl | rfl <;>
       reduce_mod_char <;> decide
   have h5 : orderOf (2 : ZMod 65171) = 65170 := by
-    apply orderOf_eq_of_pow_and_pow_div_prime (by norm_num)
+    apply orderOf_eq_of_pow_and_pow_div_prime
     · reduce_mod_char
     intro q hq hd
     have hf : q = 2 ∨ q = 5 ∨ q = 7 ∨ q = 19 := by

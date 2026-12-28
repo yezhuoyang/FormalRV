@@ -175,7 +175,7 @@ theorem checkBranch_eq_extractCheck (check : Check) (n : Nat) (layout : Layout)
   | some word =>
       have hword := Option.some.inj (by simpa only [hw, Option.map_some] using! accepted)
       simp only [checkBranch, hw, Option.map_some]
-      congr 1
+      refine congrArg some ?_
       exact wordBranch_eq_extractCheck _ _ word p
         (check_word_width check n layout withSurgery word hw) hword hreal ρ b
 

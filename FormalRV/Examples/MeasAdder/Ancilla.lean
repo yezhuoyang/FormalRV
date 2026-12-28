@@ -146,21 +146,15 @@ theorem zeroAt_meas_fix_X (dim q : Nat) (Pc : BaseCom dim)
     rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
   have hM : proj q dim true * c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ)
       = c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ) := hP _ hbr
-  show proj q dim false * (c_eval (Com.useq Pc (Com.embedU (BaseUCom.X q)))
-        (proj q dim true * ρ * (proj q dim true)ᴴ)
-      + c_eval Com.cskip (proj q dim false * ρ * (proj q dim false)ᴴ)) = _
-  rw [Matrix.mul_add]
-  congr 1
-  · show proj q dim false * (uc_eval (BaseUCom.X q : BaseUCom dim)
-        * c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ)
-        * (uc_eval (BaseUCom.X q : BaseUCom dim))ᴴ) = _
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPX,
+  unfold ZeroAt
+  rw [FormalRV.Framework.BaseCom.c_eval_meas, FormalRV.Framework.BaseCom.c_eval_useq,
+    FormalRV.Framework.BaseCom.c_eval_embedU, FormalRV.Framework.BaseCom.c_eval_skip,
+    Matrix.mul_add]
+  refine congrArg₂ (· + ·) ?_ ?_
+  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hPX,
       Matrix.mul_assoc (uc_eval (BaseUCom.X q : BaseUCom dim)) (proj q dim true)
         (c_eval Pc (proj q dim true * ρ * (proj q dim true)ᴴ)), hM]
-    rfl
-  · show proj q dim false * (proj q dim false * ρ * (proj q dim false)ᴴ) = _
-    rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
-    rfl
+  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, BaseUCom.proj_mul_proj]
 
 /-- **`X` turns a `|1⟩` support into a `|0⟩` support.**  The one-line fact every fixup ends in,
     factored out so the release rule below can be stated for an arbitrary fixup `F`. -/
@@ -269,11 +263,13 @@ theorem zeroAt_release_into (dim qc sl : Nat) (hqs : qc ≠ sl) (Pc : BaseCom di
     ZeroAt dim qc
       (c_eval (Com.useq (Com.embedU (BaseUCom.H qc))
         (Com.useq (Com.meas qc (Com.embedU (BaseUCom.X sl)) Com.cskip)
-          (Com.meas sl (Com.useq Pc (Com.embedU (BaseUCom.X qc))) Com.cskip))) ρ) :=
-  zeroAt_release_cell dim qc sl hqs _
-    (fun σ h => zeroAt_X_of_oneAt dim qc (c_eval Pc σ) (hP σ h))
+          (Com.meas sl (Com.useq Pc (Com.embedU (BaseUCom.X qc))) Com.cskip))) ρ) := by
+  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  refine zeroAt_release_cell dim qc sl hqs _ (fun σ h => ?_)
     (c_eval (Com.embedU (BaseUCom.H qc) : BaseCom dim) ρ)
     (zeroAt_embedU_fresh dim sl (BaseUCom.H qc) (Ne.symm hqs) ρ hρ)
+  rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  exact zeroAt_X_of_oneAt dim qc (c_eval Pc σ) (hP σ h)
 
 /-- **The readout cell of `Circ.mzInto` — the same rule, with no `H` and no fixup prefix.**
 

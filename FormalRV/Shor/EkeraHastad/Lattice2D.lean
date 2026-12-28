@@ -190,7 +190,7 @@ theorem sum_chords_le (R s : ℝ) (hR : 0 ≤ R) (hs : 0 < s) (H : Finset ℝ)
     (integral_biUnion_finset Hf hJmeas hJdisj (fun h hh ↦ hint.mono_set (hJsub h hh))).symm
   have hsub : ∫ x in ⋃ h ∈ Hf, J h, f x ≤ ∫ x in Set.Icc (-R) R, f x :=
     setIntegral_mono_set hint (Filter.Eventually.of_forall (fun x ↦ hf0 x))
-      (Set.iUnion₂_subset (fun h hh ↦ hJsub h hh)).eventuallyLE
+      (Filter.Eventually.of_forall (Set.iUnion₂_subset (fun h hh ↦ hJsub h hh)))
   have hdisk : ∫ x in Set.Icc (-R) R, f x = Real.pi * R ^ 2 / 2 := by
     rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le (by linarith)]
     exact integral_half_disk R hR
@@ -224,11 +224,12 @@ theorem exists_shortest (M : ℕ) (hM : 0 < M) (j : ℤ) :
   set box : Finset (ℤ × ℤ) := (Finset.Icc (-T) T ×ˢ Finset.Icc (-T) T).filter
     (fun w ↦ InL M j w ∧ w ≠ 0)
   have hmem0 : ((0 : ℤ), T) ∈ box := by
-    simp only [box, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, InL]
-    refine ⟨⟨⟨by omega, by omega⟩, ⟨by omega, le_refl _⟩⟩, by simp [T], ?_⟩
+    refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+      ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, Finset.mem_Icc.mpr ⟨by omega, le_refl _⟩⟩,
+      by simp [InL, T], ?_⟩
     intro h; have := congrArg Prod.snd h; simp [T] at this; omega
   obtain ⟨b, hb, hmin⟩ := box.exists_min_image nrm ⟨_, hmem0⟩
-  obtain ⟨hbox, hL, hne⟩ := by simpa only [box, Finset.mem_filter] using! hb
+  obtain ⟨hbox, hL, hne⟩ := Finset.mem_filter.mp hb
   refine ⟨b, hL, hne, fun w hw hw0 ↦ ?_⟩
   by_cases hin : w ∈ Finset.Icc (-T) T ×ˢ Finset.Icc (-T) T
   · exact hmin w (Finset.mem_filter.mpr ⟨hin, hw, hw0⟩)

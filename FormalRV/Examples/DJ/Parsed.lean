@@ -267,7 +267,6 @@ theorem dj_c_wires (dim : Nat) (env : VarEnv) :
       = FormalRV.QParamSpec.QParamSpec.Bridge.recWires (FormalRV.Examples.DJ.Spec.djRecBase env)
           (FormalRV.Examples.DJ.Spec.djN env) := by
   have hn := djCtx_lookup dim env "n" (by decide)
-  simp only [FormalRV.Examples.DJ.Spec.djN] at hn
   simp only [Band.wires, dj_rbase, FormalRV.QParamSpec.QParamSpec.Bridge.recWires, SExpr.evalF]
   rw [hn]
   simp [toN, toI, FormalRV.Examples.DJ.Spec.djN]

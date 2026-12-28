@@ -52,6 +52,7 @@ def certificate (timing : SysParams) (env : String → Nat) (width : Nat) (summa
         (initial_closed _ _ (Nat.le_refl _)) scope (Nat.zero_le _)
     · simp [CallEventOrder.check, CallEventOrder.after, unsorted,
         CallMemoryIterations.before, Event.time, Event.rank]
+      refine decide_eq_true ?_
       by_cases positive : summary.start < summary.finish
       · exact Or.inl positive
       · exact Or.inr ⟨by omega, by simp [positive]⟩

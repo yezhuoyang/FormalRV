@@ -86,7 +86,6 @@ theorem wire_injective_on (trips wrap width pitch origin rec dim i j : Nat)
     have he' : (i - wrap) / width * pitch + (i - wrap) % width =
         (j - wrap) / width * pitch + (j - wrap) % width := by omega
     have hq := congrArg (fun k ↦ k / pitch) he'
-    dsimp only at hq
     rw [hd, hd] at hq
     have hr : (i - wrap) % width = (j - wrap) % width := by rw [hq] at he'; omega
     have hd_i := Nat.div_add_mod' (i - wrap) width

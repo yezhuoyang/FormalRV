@@ -381,8 +381,7 @@ theorem ccx_ppm_tally :
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
-          magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
+          rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_ppm_tally
 
@@ -401,7 +400,7 @@ theorem ccx_merge_is_witness_independent :
         PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
         PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
         rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-        measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
+        rotToPPM, measOf_quarterRot, measOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_merge_is_witness_independent
 
@@ -419,7 +418,7 @@ theorem t_ppm_tally : measOf (tToPPM wireA) = 6 ∧ magicOf (tToPPM wireA) = 1 :
           RotMerge.mergeCliffords, RotMerge.mergeRotsAtDepth, RotMerge.mergeRotsAux,
           RotMerge.mergeableAt,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_inject, magicOf_rotToPPM_inject]
+          rotToPPM, measOf_injectTRot, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.t_ppm_tally
 
@@ -445,7 +444,7 @@ theorem crz1_ppm_tally :
           RotMerge.mergeCliffords, RotMerge.mergeRotsAtDepth, RotMerge.mergeRotsAux,
           RotMerge.mergeableAt,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_inject, magicOf_rotToPPM_inject]
+          rotToPPM, measOf_injectTRot, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.crz1_ppm_tally
 
@@ -478,8 +477,7 @@ theorem ctrlH_ppm_tally :
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
-          magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
+          rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ctrlH_ppm_tally
 
@@ -574,8 +572,7 @@ theorem ccx_tally_route_recomputes_and_refuses_the_wrong_numbers :
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject,
-          magicOf_rotToPPM_pauli, magicOf_rotToPPM_quarter, magicOf_rotToPPM_inject]
+          rotToPPM, measOf_quarterRot, measOf_injectTRot, magicOf_quarterRot, magicOf_injectTRot]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_tally_route_recomputes_and_refuses_the_wrong_numbers
 
@@ -786,8 +783,7 @@ theorem clifford_leaves_bracketed : cliffordLeafBrackets := by
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_synth,
-          ppmFloor6, LeafSeamTable.ops, seamsTight]
+          ppmFloor6, LeafSeamTable.ops, seamsTight, rotToPPM, measOf_quarterRot, ppmRotSynth]
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.clifford_leaves_bracketed
 
@@ -860,7 +856,7 @@ theorem ccx_leaf_local_rule_is_looser :
   have hleaf : measOf (gateToPPM (.CCX wireA wireB wireT)) = 46 := by
     simp [gateToPPM, rotsToPPMFrom, gateRotsSym, hRotsSym, cczRotsSym, rotAncSlots,
           closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
+          rotToPPM, measOf_quarterRot, measOf_injectTRot]
   exact ⟨hleaf, by rw [hleaf]; decide⟩
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.LeafPPM.ccx_leaf_local_rule_is_looser
@@ -932,7 +928,7 @@ theorem ppmFloor6_fails_at_two_toffolis :
           PauliAlgebra.commutesDExact, PauliAlgebra.commutesD?, PauliAlgebra.factorAntiD?,
           PauliAlgebra.sameWireD?, PauliAlgebra.knownDistinct,
           rotsToPPMFrom, rotAncSlots, closedE, nexpr_eval, QParamPPMAST.seqAll,
-          measOf_rotToPPM_pauli, measOf_rotToPPM_quarter, measOf_rotToPPM_inject]
+          rotToPPM, measOf_quarterRot, measOf_injectTRot]
   refine ⟨rfl, hmeas, ?_, ?_⟩
   · rw [hmeas]; decide
   · rw [hmeas]; decide

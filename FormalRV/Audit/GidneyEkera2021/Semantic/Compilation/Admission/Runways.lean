@@ -177,7 +177,10 @@ theorem ok_copyFolded : GadgetOK Q D ae "geCopyFoldedWindow" := by
   obtain ⟨rfl, hb, hg, hgL, hR, ha, hd⟩ := hpre
   simp [AdmitL, AdmitI, RunOK, check, nexpr_eval]
   have hP1 := pieces_pos hb hg
-  generalize (lk "bits" + lk "gSep" - 1) / lk "gSep" = P at *
+  -- the piece count is named by `simp`: `generalize … at *` reports an ill-typed result on it
+  obtain ⟨P, hP⟩ : ∃ P, (lk "bits" + lk "gSep" - 1) / lk "gSep" = P := ⟨_, rfl⟩
+  simp only [hP] at *
+  clear hP
   generalize lk "gSep" = g at *
   generalize lk "pieceLen" = L at *
   generalize lk "wMul" = w at *

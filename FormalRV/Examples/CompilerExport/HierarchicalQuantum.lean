@@ -73,8 +73,8 @@ theorem action_requirements :
     (PhysicalActionRequirements.Operands cfg.code inventory [("LogicalAncilla", 0, 0, .x)] ∧
     (((PhysicalActionRequirements.Leaf cfg.code inventory
       (.preparation .yState "LogicalAncilla" (1, 2)) ∧ True) ∧ True) ∧ True)))
-  unfold PhysicalActionRequirements.Leaf
-  decide +kernel
+  simp only [PhysicalActionRequirements.Leaf, and_true]
+  constructorm* _ ∧ _ <;> decide +kernel
 
 theorem quantum_constructed (fuel loopBudget : Nat) :
     (DynamicFileQuantum.certify source generated {} rfl 2 0 1 place inventory

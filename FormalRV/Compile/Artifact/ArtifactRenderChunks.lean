@@ -46,8 +46,8 @@ def elabArtifactRenderChecked : CommandElab := fun stx => withEnableInfoTree fal
   | `(artifact_render_checked $nm:ident : $rendered:term against $rows:term) =>
     let name := (← getCurrNamespace) ++ nm.getId
     liftTermElabM do
-      let charsTy := mkApp (mkConst ``List [levelZero]) (mkConst ``Char)
-      let rowsTy := mkApp (mkConst ``List [levelZero]) charsTy
+      let charsTy := mkApp (mkConst ``List [Level.zero]) (mkConst ``Char)
+      let rowsTy := mkApp (mkConst ``List [Level.zero]) charsTy
       let rendered ← Term.elabTermEnsuringType rendered rowsTy
       let rows ← Term.elabTermEnsuringType rows rowsTy
       Term.synthesizeSyntheticMVarsNoPostponing
@@ -91,7 +91,7 @@ def elabArtifactRenderChecked : CommandElab := fun stx => withEnableInfoTree fal
         heads := heads.push (lhs, rhs, mkConst leaf)
         left := aa[2]!
         right := bb[2]!
-      let mut lhs := mkApp (mkConst ``List.nil [levelZero]) charsTy
+      let mut lhs := mkApp (mkConst ``List.nil [Level.zero]) charsTy
       let mut rhs := lhs
       let mut proof ← Meta.mkEqRefl lhs
       for i in [:heads.size] do
@@ -99,9 +99,9 @@ def elabArtifactRenderChecked : CommandElab := fun stx => withEnableInfoTree fal
         let value := mkApp6 (mkConst ``cons_checked) a b lhs rhs head proof
         let tail := name ++ Name.mkSimple s!"tail_{heads.size - i}"
         lhs ← addData (tail ++ `left) rowsTy
-          (mkApp3 (mkConst ``List.cons [levelZero]) charsTy a lhs)
+          (mkApp3 (mkConst ``List.cons [Level.zero]) charsTy a lhs)
         rhs ← addData (tail ++ `right) rowsTy
-          (mkApp3 (mkConst ``List.cons [levelZero]) charsTy b rhs)
+          (mkApp3 (mkConst ``List.cons [Level.zero]) charsTy b rhs)
         let prop ← Meta.mkEq lhs rhs
         Lean.addDecl (.thmDecl { name := tail, levelParams := [], type := prop, value := value })
         proof := mkConst tail

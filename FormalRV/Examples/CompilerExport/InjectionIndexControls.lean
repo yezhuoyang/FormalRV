@@ -22,7 +22,7 @@ theorem unconverted_index_is_wrong :
     SignedPauliMatrix.signedMatrix 2 (ExactCodeEncoder.logicalWord 2 .z 0) ≠ pad_u 2 0 σz := by
   intro h
   have he := congrArg (fun M ↦ M 1 1) h
-  dsimp only at he
+  beta_reduce at he
   rw [canonical_zero_is_low, framework_zero_is_high] at he
   norm_num at he
 

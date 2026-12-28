@@ -277,12 +277,12 @@ def compile (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
     (program : SysProg) →
       Option (Block timing gadgets globals fields extra locals active offset program)
   | 0, _, _, _, _ => none
-  | fuel + 1, locals, active, offset, program => do
+  | fuel + 1, locals, active, offset, program =>
       let bindings := locals ++ globals
       match program with
-      | .skip => return ⟨[], [], .skip, .nil⟩
+      | .skip => some ⟨[], [], .skip, .nil⟩
       | .guard _ _ => none
-      | .op op =>
+      | .op op => do
           if closed : opClosed bindings op then
             let actual := instantiateOp bindings offset op
             let start := actual.startAt.toNs (envOf globals)
@@ -293,12 +293,12 @@ def compile (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
                 .cons (.primitive _ actual rfl) .nil⟩
             else none
           else none
-      | .seq a b =>
+      | .seq a b => do
           let left ← compile timing gadgets globals fields extra fuel locals active offset a
           let right ← compile timing gadgets globals fields extra fuel locals active offset b
           return ⟨left.groups ++ right.groups, left.actions ++ right.actions,
             .seq left.layout right.layout, left.registry.append right.registry⟩
-      | .forRange binder lo hi period body =>
+      | .forRange binder lo hi period body => do
           if closed : (exprClosed bindings lo && exprClosed bindings hi &&
               exprClosed bindings period.value) = true then
             let groups ← collectBlocks (fun j ↦ compile timing gadgets globals fields extra fuel
@@ -307,7 +307,7 @@ def compile (timing : SysParams) (gadgets : List SysGadget) (globals : Bindings)
               (List.range (hi.eval (envOf bindings) - lo.eval (envOf bindings)))
             return ⟨groups.groups, groups.actions, .loop closed groups.trips, groups.registry⟩
           else none
-      | .call name args time =>
+      | .call name args time => do
           if fresh : active.contains name = false then
             match found : gadgets.find? (fun g ↦ g.name == name) with
             | none => none
@@ -352,9 +352,9 @@ def compileUsing (timing : SysParams) (gadgets : List SysGadget) (globals : Bind
     (program : SysProg) →
       Option (Block timing gadgets globals fields extra locals active offset program)
   | 0, _, _, _, _ => none
-  | fuel + 1, locals, active, offset, program => do
+  | fuel + 1, locals, active, offset, program =>
       match proved locals active offset program with
-      | some block => return block
+      | some block => some block
       | none =>
         match program with
         | .call _ _ _ => none
@@ -363,14 +363,14 @@ def compileUsing (timing : SysParams) (gadgets : List SysGadget) (globals : Bind
             compile timing gadgets globals fields extra 1 locals active offset .skip
         | .op op =>
             compile timing gadgets globals fields extra 1 locals active offset (.op op)
-        | .seq a b =>
+        | .seq a b => do
             let left ← compileUsing timing gadgets globals fields extra proved fuel
               locals active offset a
             let right ← compileUsing timing gadgets globals fields extra proved fuel
               locals active offset b
             return ⟨left.groups ++ right.groups, left.actions ++ right.actions,
               .seq left.layout right.layout, left.registry.append right.registry⟩
-        | .forRange binder lo hi period body =>
+        | .forRange binder lo hi period body => do
             let bindings := locals ++ globals
             if closed : (exprClosed bindings lo && exprClosed bindings hi &&
                 exprClosed bindings period.value) then
@@ -392,7 +392,6 @@ theorem compileUsing_hit {timing : SysParams} {gadgets : List SysGadget} {global
     compileUsing timing gadgets globals fields extra proved (fuel + 1)
       locals active offset program = some block := by
   simp only [compileUsing, hit]
-  rfl
 
 structure Certificate (timing : SysParams) (extra : Axis → SysOp → Nat)
     (fields : List (String × Nat)) (supply : Supply) (file : SysFile) where

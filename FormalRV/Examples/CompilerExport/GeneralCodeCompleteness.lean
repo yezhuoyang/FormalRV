@@ -15,9 +15,11 @@ set_option maxHeartbeats 8000000
 /-- The displayed signed table is computed from the actual declared generators. -/
 theorem generated_from_declaration :
     ExactMatrixCompleteness.projected code 16 ![0, 31] = witness := by
-  change ExactMatrixEncoder.Witness.mk 16 _ = ExactMatrixEncoder.Witness.mk 16 _
-  congr 1
-  decide +kernel
+  -- `id` states the table at `Matrix (Fin 32) (Fin 2) GaussianInt`, where equality is decided
+  have h : @id (Matrix (Fin 32) (Fin 2) GaussianInt)
+      (ExactMatrixCompleteness.projected code 16 ![0, 31]).amplitudes = witness.amplitudes := by
+    decide +kernel
+  exact congrArg (ExactMatrixEncoder.Witness.mk 16) h
 
 theorem projector_checked : ExactMatrixCompleteness.check code witness = true := by
   decide +kernel

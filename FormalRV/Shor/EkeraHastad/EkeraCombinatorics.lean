@@ -301,7 +301,7 @@ theorem filter_range_mul_periodic (P : ℕ → Prop) [DecidablePred P] (n : ℕ)
   induction c with
   | zero => simp
   | succ c ih =>
-    rw [show (c + 1) * n = c * n + n by ring, Finset.range_add, Finset.filter_union,
+    rw [show (c + 1) * n = c * n + n by ring, Finset.range_add_eq_union, Finset.filter_union,
         Finset.card_union_of_disjoint, ih]
     · have hmap : (Finset.filter P ((Finset.range n).map (addLeftEmbedding (c * n)))).card
           = (Finset.filter P (Finset.range n)).card := by

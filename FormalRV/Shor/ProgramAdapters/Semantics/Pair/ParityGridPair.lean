@@ -55,7 +55,6 @@ theorem czCom_pair (dim x y : Nat) (hx : x < dim) (hy : y < dim) (hxy : x ≠ y)
     Matrix.conjTranspose_smul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ite_sign, ite_sign]
   congr 1
   simp [ind]
-  split_ifs <;> simp
 
 /-- one parity cell on a pair whose record agrees -/
 theorem parCell_pair (dim : Nat) (m : Bool) (r x y : Nat) (hr : r < dim) (hx : x < dim)

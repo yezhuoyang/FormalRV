@@ -892,7 +892,6 @@ theorem specTriple_of_mulConst
   · -- (A) The three `ensures` bands
     intro q hq
     simp only [writerCells, hRw, hAw, hDw, List.mem_append] at hq
-    dsimp only
     rw [hxj]
     rcases hq with (hq | hq) | hq
     · simp only [List.mem_map] at hq
@@ -922,7 +921,6 @@ theorem specTriple_of_mulConst
           (.ketConst false mcAddBand)) (fun _ => false)
         = mcEnc bits regBase accBase addBase j := by
       simp only [basisOf, hRw, hAw, hDw, hxj, mcEnc]
-    dsimp only
     rw [henc, hxj]
     exact mipCom_basis dim bits cst cstInv regBase accBase addBase T
       (fun i hi => by omega) (fun i hi => by omega) (fun i hi => by omega) hT

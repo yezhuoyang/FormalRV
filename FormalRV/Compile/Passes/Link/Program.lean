@@ -63,7 +63,6 @@ variable (L : Layout)
 /-- The logical register's data wires, read off the channel's. -/
 def dataIn : Wiring L.lw L.dim :=
   ⟨fun e ↦ if h : e.val < L.dc ∧ e.val < L.lw then some ⟨e.val, h.2⟩ else none, fun e f w h1 h2 ↦ by
-    simp only at h1 h2
     split at h1 <;> split at h2 <;> simp_all [Fin.ext_iff]⟩
 
 /-- **The instrument's input**: the channel's data in the logical register, every other logical wire

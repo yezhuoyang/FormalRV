@@ -63,7 +63,6 @@ theorem assertionHolds_defEnv_congr (de₁ de₂ : DefEnv) (names : List String)
   | some p =>
     have hp := ha p (by simp)
     unfold AssertionHolds postHolds
-    dsimp only
     cases hw : Assertion.asWriter p with
     | none => exact satisfiesKetStab_defEnv_congr de₁ de₂ names hag hcl fuel dim p.ket hp c ρ
     | some w =>

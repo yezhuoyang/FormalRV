@@ -230,7 +230,7 @@ theorem andChain_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
       (Circ.CCX ((GExpr.var "j").add (.lit 1))
         (((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j")).sub (.lit 1))
         ((GExpr.lit (ancE.eval env aenv)).add (GExpr.var "j"))))
-    (fun k => by simp only []; rw [FormalRV.QParam.elab_CCX]; rfl)
+    (fun k => by rw [FormalRV.QParam.elab_CCX]; rfl)
   show (match (Circ.CCX (.lit _) (.lit _) (.lit _)).costN? 0 env aenv,
           (FormalRV.QParam.unrollAsc _ _).costN? 0 env aenv with
         | some x, some y => some (x + y) | _, _ => none) = _
@@ -419,7 +419,6 @@ theorem xMask_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE : GExpr) (sv : N
         (("i", (GExpr.lit 0).eval env aenv + k) :: env)
         (Circ.ite (GPred.testBit (.lit sv) (.var "i")) Circ.skip (Circ.X (.var "i"))))
       (fun k => by
-        simp only []
         rw [FormalRV.QParam.elab_ite]
         by_cases hk : sv.testBit k = true
         · rw [ite_eq_left (show (GPred.testBit (GExpr.lit sv) (GExpr.var "i")).eval

@@ -3,6 +3,7 @@ import FormalRV.Compile.FileCertificate.CheckedArtifact
 import FormalRV.Compile.FileCertificate.ExecutionCertification
 import FormalRV.Compile.FileCertificate.ArtifactCertification
 import FormalRV.Compile.Artifact.ArtifactText
+import FormalRV.Compile.Artifact.ArtifactRenderChunks
 
 /-!
 Fresh file readbacks for real OCaml parser -> Rules1 -> printer products. The surface association
@@ -52,41 +53,34 @@ theorem measurement_source_associated :
   delta measurementSource
   simp only [String.toList_ofList, String.toList_append]
   rfl
+artifact_checked_text measurementText of Measurement.qecText
+
+set_option maxRecDepth 100000 in
+artifact_render_checked measurement_rows :
+  (ArtifactSurface.targetLines Measurement.target).map String.toList against measurementText.rows
+
 theorem measurement_target_associated :
     ArtifactSurface.checkTarget measurementTarget Measurement.target = true := by
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta measurementTarget
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, String.join, String.intercalate, List.foldl,
-    String.toList_append, Measurement.target]
-  all_goals rfl
+  rw [measurement_target_bytes_fresh, ← measurementText.source]
+  exact ArtifactRenderChunks.target_checked measurementText Measurement.target measurementText.rows
+    measurementText.checked measurement_rows
 theorem loop_source_associated : ArtifactSurface.checkSource loopSource Loop.source = true := by
   unfold ArtifactSurface.checkSource ArtifactSurface.significantChars
   delta loopSource
   simp only [String.toList_ofList, String.toList_append]
   rfl
 
-theorem loop_target_associated : ArtifactSurface.checkTarget loopTarget Loop.target = true := by
-  unfold ArtifactSurface.checkTarget ArtifactSurface.significantChars
-  delta loopTarget
-  simp only [String.toList_ofList, String.toList_append]
-  simp [ArtifactSurface.targetLines, ArtifactSurface.codeLines, ArtifactSurface.mergedLine,
-    ArtifactSurface.program, ArtifactSurface.statement, ArtifactSurface.codeOperator,
-    ArtifactSurface.band, ArtifactSurface.target, ArtifactSurface.factor, ArtifactSurface.indent,
-    ArtifactSurface.formal, ArtifactSurface.index, ArtifactSurface.foldIndex,
-    ArtifactSurface.resourceLine, ArtifactSurface.comma, ArtifactSurface.count,
-    ArtifactSurface.countStatement, ArtifactSurface.address, ArtifactSurface.proven,
-    ArtifactSurface.selectors, ArtifactSurface.selector, ArtifactSurface.creg,
-    ArtifactSurface.kind, String.join, String.intercalate, List.foldl,
-    String.toList_append, Loop.target]
-  all_goals rfl
+artifact_checked_text loopText of Loop.qecText
+
+set_option maxRecDepth 100000 in
+artifact_render_checked loop_rows :
+  (ArtifactSurface.targetLines Loop.target).map String.toList against loopText.rows
+
+theorem loop_target_associated :
+    ArtifactSurface.checkTarget loopTarget Loop.target = true := by
+  rw [loop_target_bytes_fresh, ← loopText.source]
+  exact ArtifactRenderChunks.target_checked loopText Loop.target loopText.rows
+    loopText.checked loop_rows
 theorem measurement_metadata_recovered : ArtifactMetadata.file Measurement.target = true := by
   rfl
 

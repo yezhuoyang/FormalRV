@@ -41,7 +41,6 @@ theorem family_channel_range {ι : Type} (dim cb R count : Nat)
     mix dim (recWires cb (k * R)) (superOf dim S α (G k))
   have hstep (k : Nat) (hk : k < count) : Triple (I k) (cell k) (I (k + 1)) := by
     apply Triple.exactState
-    dsimp only [I]
     rw [c_eval_smul]
     have hm := family_channel_mix dim (cell k) (P k) (act k) ((1 / 2 : ℂ) ^ R)
       (recWires (cb + k * R) R) (recWires cb (k * R)) S α (hcell k hk) (hflip k hk)
