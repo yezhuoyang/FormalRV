@@ -1,0 +1,8 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.IonQFixed",
+  "solution_module": "FormalRVChallenge.Proofs.IonQFixed",
+  "theorem_names": [
+    "FormalRV.Headline.IonQFixed.ionq_fixed_mean"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

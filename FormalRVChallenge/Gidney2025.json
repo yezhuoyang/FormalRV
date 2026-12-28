@@ -1,0 +1,9 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Gidney2025",
+  "solution_module": "FormalRVChallenge.Proofs.Gidney2025",
+  "theorem_names": [
+    "FormalRV.Headline.Gidney2025.artifact_meets_printed_spec",
+    "FormalRV.Headline.Gidney2025.paper_point_success_fault"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

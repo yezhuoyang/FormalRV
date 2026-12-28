@@ -1,0 +1,8 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.GidneyEkera2021Fixed",
+  "solution_module": "FormalRVChallenge.Proofs.GidneyEkera2021Fixed",
+  "theorem_names": [
+    "FormalRV.Headline.GidneyEkera2021Fixed.success_at_point"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

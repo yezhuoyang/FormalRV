@@ -1,0 +1,9 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Textbook",
+  "solution_module": "FormalRVChallenge.Proofs.Textbook",
+  "theorem_names": [
+    "FormalRV.Headline.Textbook.artifact_meets_printed_spec",
+    "FormalRV.Headline.Textbook.ideal_run_success"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

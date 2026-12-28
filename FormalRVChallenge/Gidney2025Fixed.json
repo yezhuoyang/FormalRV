@@ -1,0 +1,8 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Gidney2025Fixed",
+  "solution_module": "FormalRVChallenge.Proofs.Gidney2025Fixed",
+  "theorem_names": [
+    "FormalRV.Headline.Gidney2025Fixed.success_at_point"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

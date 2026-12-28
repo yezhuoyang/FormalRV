@@ -1,0 +1,8 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Beverland2022",
+  "solution_module": "FormalRVChallenge.Proofs.Beverland2022",
+  "theorem_names": [
+    "FormalRV.Headline.Beverland2022.bv_source_success_at_assumed"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -1,0 +1,10 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Jacinto2026",
+  "solution_module": "FormalRVChallenge.Proofs.Jacinto2026",
+  "theorem_names": [
+    "FormalRV.Headline.Jacinto2026.artifact_meets_printed_spec",
+    "FormalRV.Headline.Jacinto2026.success_at_point",
+    "FormalRV.Headline.Jacinto2026.jacinto_toffoli_monolithic"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

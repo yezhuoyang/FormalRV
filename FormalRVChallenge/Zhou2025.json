@@ -1,0 +1,10 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.Zhou2025",
+  "solution_module": "FormalRVChallenge.Proofs.Zhou2025",
+  "theorem_names": [
+    "FormalRV.Headline.Zhou2025.artifact_meets_row",
+    "FormalRV.Headline.Zhou2025.success_at_point",
+    "FormalRV.Headline.Zhou2025.zhou_toffoli_at_table_two"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

@@ -1,0 +1,8 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.CainXuFixedSmallerCode",
+  "solution_module": "FormalRVChallenge.Proofs.CainXuFixedSmallerCode",
+  "theorem_names": [
+    "FormalRV.Headline.CainXuFixedSmallerCode.success_at_windows"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

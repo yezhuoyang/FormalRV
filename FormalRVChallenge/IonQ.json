@@ -1,0 +1,9 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.IonQ",
+  "solution_module": "FormalRVChallenge.Proofs.IonQ",
+  "theorem_names": [
+    "FormalRV.Headline.IonQ.ionq_mean_success_runs",
+    "FormalRV.Headline.IonQ.ionq_mean_at_point_rec"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

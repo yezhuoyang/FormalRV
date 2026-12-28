@@ -1,0 +1,10 @@
+{
+  "challenge_module": "FormalRVChallenge.Statements.AliceBob",
+  "solution_module": "FormalRVChallenge.Proofs.AliceBob",
+  "theorem_names": [
+    "FormalRV.Headline.AliceBob.cat_artifact_meets_spec_e2e",
+    "FormalRV.Headline.AliceBob.success_at_point",
+    "FormalRV.Headline.AliceBob.alicebob_toffoli_at_paper_point"
+  ],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
