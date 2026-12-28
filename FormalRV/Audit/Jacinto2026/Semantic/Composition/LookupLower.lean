@@ -46,7 +46,9 @@ theorem jcAw_eval_pos (eB we sB d : Nat) (h : d ≠ 0) :
     (1 - (1 - we / d)) * (eB + d - 1) + (1 - we / d) * (sB + d - 1 - we) =
       jcAw eB we sB (d - 1) := by
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero h
-  convert jcAw_eval eB we sB k using 2 <;> omega
+  rw [show eB + (k + 1) - 1 = eB + k by omega, show sB + (k + 1) - 1 - we = sB + k - we by omega,
+    show k + 1 - 1 = k by omega]
+  exact jcAw_eval eB we sB k
 
 /-- the table's entries at offset `tOff` -/
 def jcEntry (aenv : ArrEnv) (tOff b : Nat) : Nat := FormalRV.Symbolic.tableOf aenv "T" (tOff + b)

@@ -62,11 +62,13 @@ theorem witness_requires : SProp'.holds gDefs 3 witness gVentReq.requires := by
     Ctx.lookupVar, Ctx.withVar, List.find?, String.reduceBEq, toI, toN]
 
 theorem lab_zero_vector : f_to_vec (values "dim") (lab values 0) = basis_vector 4 1 := by
+  change f_to_vec 2 (lab values 0) = basis_vector 4 1
   ext i j
   simp [lab, values, strideWires, List.range_succ, writeBits, setAt,
     f_to_vec_apply, funbool_to_nat, basis_vector, Nat.testBit]
 
 theorem lab_one_vector : f_to_vec (values "dim") (lab values 1) = basis_vector 4 3 := by
+  change f_to_vec 2 (lab values 1) = basis_vector 4 3
   ext i j
   simp [lab, values, strideWires, List.range_succ, writeBits, setAt,
     f_to_vec_apply, funbool_to_nat, basis_vector, Nat.testBit]
@@ -91,7 +93,7 @@ theorem output_vector : Ket.toVec gDefs 3 witness 2 (vcFamily true) =
     lab_zero_vector, lab_one_vector, cnt, show values "mr" = 1 from rfl,
     show values "width" = 1 from rfl, show values "tgtBase" = 0 from rfl,
     show values "tgtStride" = 1 from rfl, List.range_succ, sub_eq_add_neg, neg_smul]
-  rfl
+  exact congrArg _ (neg_smul _ _)
 
 theorem full_output_wires : restWires 2 (Ket.wires gDefs 3 witness (vcFamily true)) = [] :=
   wires_rest 3 witness values witness_values true

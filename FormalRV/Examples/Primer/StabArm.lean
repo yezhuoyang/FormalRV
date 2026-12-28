@@ -38,7 +38,6 @@ the density bookkeeping; §H the channel (`gp_runN`), on every `v` whose ancilla
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
-set_option maxHeartbeats 1000000
 
 namespace FormalRV.QParamSpec.StabArm
 
@@ -452,7 +451,7 @@ theorem resetAt_comm_X (dim u w : Nat) (h : u ≠ w) (ρ : DensityMat dim) :
       = pad_u dim w σx * c_eval (resetAt dim u) ρ * pad_u dim w σx := by
   rw [c_eval_resetAt, c_eval_resetAt]
   rw [Matrix.mul_add, Matrix.add_mul]
-  congr 1 <;>
+  refine congrArg₂ (· + ·) ?_ ?_ <;>
   · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, pad_u_disjoint_comm' dim u w _ _ h]
     simp only [Matrix.mul_assoc]
     rw [pad_u_disjoint_comm' dim w u σx _ (Ne.symm h)]
@@ -901,7 +900,7 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
     rwa [hQv] at h
   have hzero : v * vᴴ = 0 := by
     have h := congrArg (fun M : Square dim => BaseUCom.proj cb dim true * M) hflip
-    simp only at h
+    beta_reduce at h
     have hL : BaseUCom.proj cb dim true * (uc_eval (BaseUCom.X cb : BaseUCom dim) * (v * vᴴ)
         * uc_eval (BaseUCom.X cb : BaseUCom dim)) = v * vᴴ := by
       rw [← outer_of_mul dim _ (Xw_conjTranspose dim cb) v, ← Matrix.mul_assoc, hQ1u,

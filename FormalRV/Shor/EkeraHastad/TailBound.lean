@@ -995,7 +995,8 @@ theorem sin_sq_ge_small (x : ℝ) (hx : |x| ≤ 1) :
     x ^ 2 * (1 - x ^ 2 / 4) ^ 2 ≤ Real.sin x ^ 2 := by
   have key : ∀ y : ℝ, 0 < y → y ≤ 1 → y ^ 2 * (1 - y ^ 2 / 4) ^ 2 ≤ Real.sin y ^ 2 := by
     intro y hy hy1
-    have h := Real.sin_gt_sub_cube hy hy1
+    have h := Real.sin_gt_sub_cube hy
+    have h3 : 0 ≤ y ^ 3 := by positivity
     have h0 : 0 ≤ y * (1 - y ^ 2 / 4) := mul_nonneg hy.le (by nlinarith)
     have h1 : y * (1 - y ^ 2 / 4) ≤ Real.sin y := by nlinarith
     calc y ^ 2 * (1 - y ^ 2 / 4) ^ 2 = (y * (1 - y ^ 2 / 4)) ^ 2 := by ring

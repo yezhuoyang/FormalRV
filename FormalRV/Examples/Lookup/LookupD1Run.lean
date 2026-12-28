@@ -333,10 +333,7 @@ theorem block_run (n an ct ad t1 t2 r : Nat)
     have h := congrArg (fun M : Square n => M * (wD n ct ad t1 t2 * v))
       (SegCohGeneric.recC5g n an ct ad r han hct had hr hca hcn hdn hra hrc hrd)
     simpa only [Matrix.mul_assoc] using! h
-  show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
-        (Com.meas r (SegCohGeneric.bodyComg n an ct ad) Com.cskip))
-      (c_eval (Com.embedU (BaseUCom.H an))
-        ((vU2 n an ct ad t1 t2 * v) * (vU2 n an ct ad t1 t2 * v)ᴴ)) = _
+  rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 n an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
@@ -382,13 +379,10 @@ theorem lkup_run (v : Matrix (Fin (2 ^ 6)) (Fin 1) ℂ)
               * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * v)))))
       = vU2 6 1 4 0 3 2 * (uc_eval (BaseUCom.X 4 : BaseUCom 6) * v) := by
     simp only [vU2, Matrix.mul_assoc]
-  show c_eval (SegCohGeneric.blockComg 6 1 4 0 5)
-      (c_eval (Com.embedU (BaseUCom.CNOT 4 1 : BaseUCom 6))
-        (c_eval (Com.embedU (BaseUCom.CNOT 1 2 : BaseUCom 6))
-          (c_eval (Com.embedU (BaseUCom.CNOT 4 1 : BaseUCom 6))
-            (c_eval (Com.embedU (BaseUCom.CNOT 1 3 : BaseUCom 6))
-              (c_eval (Com.embedU (BaseUCom.CCX 4 0 1 : BaseUCom 6))
-                (c_eval (Com.embedU (BaseUCom.X 4 : BaseUCom 6)) (v * vᴴ))))))) = _
+  rw [lkupCom, show FormalRV.Arithmetic.Gate.toUCom 6 (Gate.CCX 4 0 1)
+    = (BaseUCom.CCX 4 0 1 : BaseUCom 6) from rfl]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
     c_eval_embedU_pure, c_eval_embedU_pure, hv]
   rw [block_run 6 1 4 0 3 2 5 (by norm_num) (by norm_num) (by norm_num) (by norm_num)

@@ -86,7 +86,6 @@ theorem source_cells (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (v : Stri
   have post := basis_vector de F c v h x y hx hy high low
     (fun z ↦ z >>> v "bits") (fun z ↦ z % 2 ^ v "bits")
     (fun z ↦ (operand_values de F ca v z).2) (fun z ↦ (operand_values de F ca v z).1)
-  dsimp only at pre post
   rw [hv.1, hv.2] at pre post
   have step : BlockAt b de F (context ca v) (v "dim") C := by
     unfold Block at row

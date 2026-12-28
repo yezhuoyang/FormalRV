@@ -43,7 +43,8 @@ artifact_string_def qecText from "FormalRV/Examples/DJ/DJ.qec"
 artifact_qec_def target := ArtifactRead.target qecText
 
 /-- `DJ.qec` declares the certified surface code. -/
-theorem djQec_code : target.codes = [code] := by decide +kernel
+theorem djQec_code : target.codes = [CompilerArtifactTests.SurfaceCodeReceipt.code] := by
+  decide +kernel
 
 /-- Three rounds of syndrome extraction per surgery. -/
 def π : Protocol :=

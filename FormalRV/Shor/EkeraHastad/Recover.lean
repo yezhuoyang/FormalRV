@@ -254,10 +254,10 @@ theorem eh_recover (ℓ m d A r₀ R : ℕ) (hℓm : 5 ≤ ℓ + m) (hA : 0 < A)
       rw [h4]; nlinarith [show (0 : ℤ) ≤ d by positivity]
     have hRz : (A : ℤ) ^ 2 + 4 ^ m ≤ (R : ℤ) ^ 2 := by exact_mod_cast hR
     refine ⟨?_, ?_⟩
-    · simp only [diskPts, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, nrm]
-      have hsum : (d : ℤ) ^ 2 + α ^ 2 ≤ (R : ℤ) ^ 2 := by linarith
+    · have hsum : (d : ℤ) ^ 2 + α ^ 2 ≤ (R : ℤ) ^ 2 := by linarith
       have hR0 : (0 : ℤ) ≤ R := by positivity
-      refine ⟨⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, ?_, hsum⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_product.mpr
+        ⟨Finset.mem_Icc.mpr ⟨?_, ?_⟩, Finset.mem_Icc.mpr ⟨?_, ?_⟩⟩, ?_, hsum⟩
       · nlinarith [show (0 : ℤ) ≤ d by positivity]
       · nlinarith [sq_nonneg α, show (0 : ℤ) ≤ d by positivity]
       · nlinarith [sq_nonneg (d : ℤ), abs_nonneg α, sq_abs α]
@@ -325,6 +325,7 @@ theorem eh_unrecoverable_le (ℓ m d A r₀ : ℕ) (hℓm : 5 ≤ ℓ + m) (hA :
     rw [← pow_mul, mul_comm (ℓ + m - 5) 2]
   rw [ht] at h
   convert h using 4
+  exact Iff.rfl
 
 /-- **A recoverable outcome is found by the enumeration**: `(d, α)` lies in the disk of radius
 `R`, which holds at most `enumBound (ℓ + m) R r₀` candidate points. -/

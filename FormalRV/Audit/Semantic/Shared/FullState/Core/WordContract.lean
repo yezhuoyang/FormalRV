@@ -813,7 +813,7 @@ theorem word_inner (dim : Nat) {x y : Nat} (hx : x < 2 ^ dim) (hy : y < 2 ^ dim)
       intro he
       apply hb
       have h2 := congrArg (fun n ↦ n.testBit (dim - 1 - q)) he
-      simp only at h2
+      beta_reduce at h2
       rw [FormalRV.Framework.funbool_to_nat_testBit dim _ _ (by omega),
         FormalRV.Framework.funbool_to_nat_testBit dim _ _ (by omega),
         show dim - 1 - (dim - 1 - q) = q by omega] at h2
@@ -1016,7 +1016,7 @@ theorem setSupport_of_forgetRest {dim : Nat} (adm : Nat → Prop) (rs : List Nat
   have hvec : ∀ x : Fin (2 ^ dim) → ℂ, (ρ * Q) *ᵥ x = 0 := by
     intro x
     rw [← Matrix.mulVec_mulVec]
-    apply (hρ.dotProduct_mulVec_zero_iff (Q *ᵥ x)).mp
+    apply hρ.dotProduct_mulVec_zero_iff.mp
     rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
       Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul, hQH, hS0, Matrix.vecMul_zero,
       zero_dotProduct]

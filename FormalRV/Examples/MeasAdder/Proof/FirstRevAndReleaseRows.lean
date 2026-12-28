@@ -285,7 +285,6 @@ holds is `satisfiesWriter`'s one-sided support on the band the `ensures` names, 
 
 /-! ### §15f The row -/
 
-set_option maxHeartbeats 1000000 in
 /-- **`gidneyMeasFirstRev` meets its `ensures`.**
 
 The `assumes` is a five-wire basis band; the channel measures wire `2` and feeds the outcome back
@@ -351,10 +350,10 @@ theorem gidneyMeasFirstRev_correct (F : Nat) (c : Ctx) (dim CB : Nat)
       = c_eval (Com.useq (Com.meas 2 (Com.embedU (BaseUCom.X CB)) Com.cskip)
                   (Com.meas CB (gmfrFix dim) Com.cskip))
           (c_eval (Com.embedU (BaseUCom.H 2)) (pureOf dim f2)) := by
-    show c_eval _ (c_eval (Com.embedU (BaseUCom.H 2))
-      (c_eval (Com.embedU (BaseUCom.CNOT 2 3))
-        (c_eval (Com.embedU (BaseUCom.CNOT 2 4)) (pureOf dim g)))) = _
-    rw [hc1, hc2]
+    conv_lhs =>
+      unfold gmfrCom
+      rw [FormalRV.Framework.BaseCom.c_eval_useq, FormalRV.Framework.BaseCom.c_eval_useq,
+        FormalRV.Framework.BaseCom.c_eval_useq, hc1, hc2]
   rw [hCeval]
   set ρH : DensityMat dim := c_eval (Com.embedU (BaseUCom.H 2)) (pureOf dim f2) with hρH
   -- the record slot is clean, which is what `5 ≤ cb` buys
@@ -636,7 +635,6 @@ theorem mar_cells (F : Nat) (cc : Ctx) (dim A jx : Nat)
 
 /-! ### §16h The row -/
 
-set_option maxHeartbeats 1000000 in
 theorem measANDNRelease_correct (F : Nat) (c : Ctx) (dim R T A S : Nat)
     (hancC : c.lookupVar "anc" = (A : ℂ))
     (hRA : R < A) (hTA : T < A) (hRT : R ≠ T)

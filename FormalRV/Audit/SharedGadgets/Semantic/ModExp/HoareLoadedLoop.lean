@@ -42,7 +42,6 @@ theorem loaded_decode_target (we wm n es ss rb tOff : Nat) (T : Nat → Nat)
     (loadedAddAction we wm n es ss rb tOff T f) (by
       intro i hi
       unfold loadedAddAction
-      dsimp only
       rw [ite_eq_left (by omega), Nat.add_sub_cancel_left])
   simpa only [Nat.mod_mod] using! h
 

@@ -180,8 +180,10 @@ theorem PairAction.foldList {dim : Nat} (cell : Nat → BaseCom dim) (step : Nat
   | [], _, _, h0, _, _, _ => h0
   | k :: ks, C0, w0, h0, hw0, hc, hs => by
     simp only [List.foldl_cons]
-    exact PairAction.foldList cell step ks _ (fun z ↦ step k (w0 z))
-      (PairAction.seq (inp₂ := id) w0 h0 (hc k (List.mem_cons_self ..)) hw0)
+    have h1 : PairAction (Com.useq C0 (cell k)) id (fun z ↦ word dim (step k (w0 z))) :=
+      PairAction.seq (inp₁ := id) (inp₂ := id) (out₂ := fun z ↦ word dim (step k z)) w0 h0
+        (hc k (List.mem_cons_self ..)) hw0
+    exact PairAction.foldList cell step ks _ (fun z ↦ step k (w0 z)) h1
       (fun z hz ↦ hs k (List.mem_cons_self ..) _ (hw0 z hz))
       (fun k' hk' ↦ hc k' (List.mem_cons_of_mem _ hk'))
       (fun k' hk' ↦ hs k' (List.mem_cons_of_mem _ hk'))

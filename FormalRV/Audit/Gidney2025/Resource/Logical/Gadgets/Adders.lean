@@ -1440,7 +1440,7 @@ theorem toffL2_evalF (dim D cl md : Nat) (hcl2 : 2 ≤ cl) (hcl : cl ≤ D) :
         [SExpr.var "D", SExpr.var "cl"]).withVar "u" ((i : ℕ) : ℂ)).lookupVar "DW"
           = ((D : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hDW]; simp [Ctx.lookupVar]
-    have hval : (fun k => (l2Trip D cl md k).toff) i = 2 * (D - 1 - i) - 1 := by
+    have hval : (l2Trip D cl md i).toff = 2 * (D - 1 - i) - 1 := by
       simp only [l2Trip, l2j, loop2StepCost]; omega
     rw [hval]
     exact evalF_sub_nat gDefs 63 _ _ _ (2 * (D - 1 - i)) 1 (by omega)
@@ -1523,7 +1523,7 @@ theorem toffU2_evalF (dim D cl md : Nat) (hcl2 : 2 ≤ cl) (hcl : cl ≤ D) :
         [SExpr.var "D", SExpr.var "cl"]).withVar "u" ((i : ℕ) : ℂ)).lookupVar "clW"
           = ((cl : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hclW]; simp [Ctx.lookupVar]
-    have hval : (fun k => (u2Trip cl md k).toff) i = 2 * (cl + i) - 1 := by
+    have hval : (u2Trip cl md i).toff = 2 * (cl + i) - 1 := by
       simp only [u2Trip, u2j, loop2StepCost]; omega
     rw [hval]
     exact evalF_sub_nat gDefs 63 _ _ _ (2 * (cl + i)) 1 (by omega)

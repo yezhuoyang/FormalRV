@@ -704,8 +704,9 @@ theorem s_QopS_term (d W addrB ancB posB posS sl ss ct wb dim : Nat) (tv : ℕ �
       show (if strideBit posB posS W (tv (wb + j)) i = true
               then !(sBasisAt d W addrB ancB posB posS ct j jy ju i)
               else sBasisAt d W addrB ancB posB posS ct j jy ju i) = _
-      rw [ite_eq_right (by rw [strideBit_off posB posS W (tv (wb + j)) i hin]
-                     exact Bool.false_ne_true)]
+      rw [ite_eq_right (by
+        rw [strideBit_off posB posS W (tv (wb + j)) i hin]
+        exact Bool.false_ne_true)]
     · have hu' : Nat.testBit ju 0 = false := by simpa using! hu
       rw [hu', cond_false]
 

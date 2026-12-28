@@ -53,7 +53,8 @@ theorem ccz_placed_accepted :
       true := by
   apply SignedPlacedDelivery.generate_complete _ _ _ _ codeReceipt.checked
     codeReceipt.rank.signed_consistent codeReceipt.rank.rank_correct (by decide +kernel)
-  decide +kernel
+  have h : Function.Injective (cczWires : Fin 3 → Fin 4) := by decide +kernel
+  exact h
 
 theorem ccz_alias_refused :
     (SignedPlacedDelivery.generate GuardedOverwriteModel.code .cczState 1

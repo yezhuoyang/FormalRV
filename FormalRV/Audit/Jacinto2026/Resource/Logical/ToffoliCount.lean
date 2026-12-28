@@ -980,7 +980,8 @@ theorem jcRecycled_toff (v : String → Nat) (F : Nat) (hF : multAddK v + 40 ≤
                 (Circ.seq (Circ.H _) (Circ.seq (Circ.measure _ _) (Circ.cif _ (Circ.X _))))))))))))
     lenv aenv _
   have hK := multAddK_ge v
-  simp only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange]
+  -- explicit proofs for the two definitional rules: the kernel does not unfold the body again
+  simp -implicitDefEqProofs only [FormalRV.QParam.elab_seq, FormalRV.QParam.elab_forRange]
   have hc := jcCosetInit_toff (aenv := aenv) (f + multAddK v + 37) (by omega) env lenv
     (.var "jL") (.var "cm") (.var "N")
   rw [hv "jL" (by decide), hv "cm" (by decide), hv "N" (by decide)] at hc

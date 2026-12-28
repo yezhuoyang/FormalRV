@@ -541,10 +541,7 @@ theorem demoCorr_on_basis (h : Nat → Bool) :
     refine c_eval_embedU_pureOf_unit _ h (if h 3 && h 0 then (-1 : ℂ) else 1)
       (f_to_vec_CZ 5 3 0 (by norm_num) (by norm_num) (by norm_num) h) ?_
     by_cases hb : h 3 && h 0 <;> simp [hb]
-  show c_eval (Com.embedU (BaseUCom.X 1 : BaseUCom 5))
-      (c_eval (Com.useq (Com.embedU (BaseUCom.H 0 : BaseUCom 5))
-        (Com.useq (Com.embedU (BaseUCom.CNOT 3 0)) (Com.embedU (BaseUCom.H 0)))) (pureOf 5 h)) = _
-  rw [hmerge, hcz]
+  rw [demoCorr, FormalRV.Framework.BaseCom.c_eval_useq, hmerge, hcz]
   exact FormalRV.Shor.ProgramAdapters.CircTwoRailBridge.c_eval_embedU_pureOf 5 _ _ _
     (f_to_vec_X_uc_eval 5 1 (by norm_num) h)
 
@@ -582,9 +579,8 @@ theorem demoRelease_on_basis (g : Nat → Bool) :
       FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 5 1 (by norm_num) g true,
       FormalRV.Shor.ProgramAdapters.RecordedRelease.h_branch_density 5 1 (by norm_num) g false,
       BaseCom.c_eval_skip, BaseCom.c_eval_smul, hX]
-  show c_eval (Com.meas 4 demoCorr Com.cskip)
-      (c_eval (Com.meas 1 (Com.embedU (BaseUCom.X 4 : BaseUCom 5)) Com.cskip)
-        (c_eval (Com.embedU (BaseUCom.H 1 : BaseUCom 5)) (pureOf 5 g))) = _
+  rw [demoRelease, FormalRV.Framework.BaseCom.c_eval_useq,
+    FormalRV.Framework.BaseCom.c_eval_useq, ← demoCorr]
   rw [hmid, BaseCom.c_eval_add, BaseCom.c_eval_smul, BaseCom.c_eval_smul,
     demoGuard_on_basis, demoGuard_on_basis]
 

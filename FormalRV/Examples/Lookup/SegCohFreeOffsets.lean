@@ -374,7 +374,8 @@ def shippedPoints : List Point :=
     (1, 2, 0, 2, 5, 2, 2, 0, 12, 3, 3, 14, 16) ]
 
 /-- the point is new as a point. -/
-theorem the_free_offset_point_is_new : freeOffsetPoint ∉ shippedPoints := by decide
+theorem the_free_offset_point_is_new : freeOffsetPoint ∉ shippedPoints := by
+  simp [freeOffsetPoint, shippedPoints]
 
 /-- ...and it is new in each of the two directions separately: the offsets are non-zero and
     unequal (so it is off `SegCohStride` §8/§10b's `0, 0` pin and off the `3, 3` gapped points),

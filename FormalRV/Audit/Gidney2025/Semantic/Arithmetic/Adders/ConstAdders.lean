@@ -33,7 +33,6 @@ arithmetic step (`(x + d) mod 2^W`) is in `AddConstIsAddition` and the rows in `
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 set_option maxRecDepth 400000
-set_option maxHeartbeats 40000000
 
 namespace FormalRV.Audit.Gidney2025.ConstAdders
 
@@ -198,15 +197,13 @@ theorem MxLC_addNoCarry (dim J CB : Nat) (hdim : 3 * J + 6 ≤ dim) (hcb : 3 * J
         ((List.range (J + 1)).foldl
           (fun acc k => Com.useq acc (ncCell dim 0 (J + 2) CB k)) Com.cskip))
       (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f))) :=
-    MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vCas (J + 2)) _ (le_refl CB)
-      (fun f => ncCas_chan dim J hdim f)
+    MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vCas (J + 2))
+      (fun f => vMFirst (vRevSeg J J f)) (le_refl CB) (fun f => ncCas_chan dim J hdim f)
       (MxLC_ncTail dim J CB hdim hcb hcbd)
       (Frames_vCas CB (J + 2) (by omega))
-  show MxLC dim CB (J + 1)
-      (Com.useq ((List.range (J + 2 - 1)).foldl
-          (fun acc k => Com.useq acc (fpCell dim 0 k)) Com.cskip) _) _
-  rw [show J + 2 - 1 = J + 1 from by omega]
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vFwd J) _ (le_refl CB)
+  rw [addNoCarryCom, show J + 2 - 1 = J + 1 from by omega]
+  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (vFwd J)
+    (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f))) (le_refl CB)
     (fun f => ncFwd_chan dim J hdim f) hinner (Frames_vFwd CB J (by omega))
 
 
@@ -395,10 +392,11 @@ theorem MxLC_addConstNoCarry (dim J D CB : Nat) (hdim : 3 * J + 6 ≤ dim)
                 (gateCom dim (prepareConstRead (J + 2) D)))
       (fun f => Gate.applyNat (prepareConstRead (J + 2) D)
         (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))))) :=
-    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
-      (MxLC_addNoCarry dim J CB hdim hcb hcbd) hprepCh hprepFr
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
-    (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr
+    -- `(e :)` elaborates `e` before the stated type is used: the two maps come from the hypotheses
+    (MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarry dim J CB hdim hcb hcbd) hprepCh hprepFr :)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (prepareConstRead (J + 2) D)) _ (le_refl CB) hprepCh hinner hprepFr :)
 
 
 /-! ## §12 `prepareMaskedConstRead` frames the record band too — but needs one more thing
@@ -467,10 +465,10 @@ theorem MxLC_condAddPNC (dim J P FL CB : Nat) (hdim : 3 * J + 6 ≤ dim)
                 (gateCom dim (prepareMaskedConstRead (J + 2) P FL)))
       (fun f => Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)
         (vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J f))))) :=
-    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
-      (MxLC_addNoCarry dim J CB hdim (by omega) hcbd) hprepCh hprepFr
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
-    (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) _ (le_refl CB) hprepCh hinner hprepFr
+    (MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarry dim J CB hdim (by omega) hcbd) hprepCh hprepFr :)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (Gate.applyNat (prepareMaskedConstRead (J + 2) P FL)) _ (le_refl CB) hprepCh hinner hprepFr :)
 
 /-! ## §14 The whole carry-free adder, at a base
 
@@ -543,21 +541,18 @@ theorem MxLC_addNoCarryAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim
           (fun acc k => Com.useq acc (ncCell dim off (J + 2) CB k)) Com.cskip))
       (shiftMap off (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f)))) := by
     rw [shiftMap_comp off (vCas (J + 2)) (fun f => vMFirst (vRevSeg J J f))]
-    exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
       (shiftMap off (vCas (J + 2))) _ (le_refl CB)
       (fun f => ncCas_chanAt dim off J hdim f)
       (MxLC_ncTailAt dim off J CB hdim hcb hcbd)
       (Frames_mono (Frames_shiftMap off (3 * (J + 2)) (vCas (J + 2))
-        (Frames_vCas (3 * (J + 2)) (J + 2) (by omega))) (by omega))
-  show MxLC dim CB (J + 1)
-      (Com.useq ((List.range (J + 2 - 1)).foldl
-          (fun acc k => Com.useq acc (fpCell dim off k)) Com.cskip) _) _
-  rw [show J + 2 - 1 = J + 1 from by omega,
+        (Frames_vCas (3 * (J + 2)) (J + 2) (by omega))) (by omega)) :)
+  rw [addNoCarryComAt, show J + 2 - 1 = J + 1 from by omega,
       shiftMap_comp off (vFwd J) (fun f => vMFirst (vRevSeg J J (vCas (J + 2) f)))]
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (shiftMap off (vFwd J)) _ (le_refl CB)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _ (shiftMap off (vFwd J)) _ (le_refl CB)
     (fun f => ncFwd_chanAt dim off J hdim f) hinner
     (Frames_mono (Frames_shiftMap off (3 * J + 5) (vFwd J)
-      (Frames_vFwd (3 * J + 5) J (by omega))) (by omega))
+      (Frames_vFwd (3 * J + 5) J (by omega))) (by omega)) :)
 
 /-! ## §15 The conjugation, at a base
 
@@ -604,11 +599,11 @@ theorem MxLC_addConstNoCarryAt (dim off J D CB : Nat) (hdim : off + (3 * J + 6) 
                 (gateCom dim (shiftGate off (prepareConstRead (J + 2) D))))
       (fun f => Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))
         (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g)))) f)) :=
-    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
-      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr :)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
     (Gate.applyNat (shiftGate off (prepareConstRead (J + 2) D))) _ (le_refl CB)
-    hprepCh hinner hprepFr
+    hprepCh hinner hprepFr :)
 
 /-! ## §16 The masked conjugation, at a base
 
@@ -643,11 +638,11 @@ theorem MxLC_condAddPNCAt (dim off J P FL B CB : Nat) (hdim : off + (3 * J + 6) 
                 (gateCom dim (shiftGate off (prepareMaskedConstRead (J + 2) P FL))))
       (fun f => Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))
         (shiftMap off (fun g => vMFirst (vRevSeg J J (vCas (J + 2) (vFwd J g)))) f)) :=
-    MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
-      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
+    (MxLC_seq_pure (dim := dim) CB CB (J + 1) _ _ _ _ (le_refl CB)
+      (MxLC_addNoCarryAt dim off J CB hdim hcb hcbd) hprepCh hprepFr :)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 1) _ _
     (Gate.applyNat (shiftGate off (prepareMaskedConstRead (J + 2) P FL))) _ (le_refl CB)
-    hprepCh hinner hprepFr
+    hprepCh hinner hprepFr :)
 
 /-- and `gLoop2Step`'s own flag placement satisfies the masked prep's disjointness: the flag is
 `3*n+1`, every read wire is `3*j`. -/

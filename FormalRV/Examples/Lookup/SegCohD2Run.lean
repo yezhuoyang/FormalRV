@@ -304,10 +304,7 @@ theorem block_run (an ct ad tg r : Nat)
     have h := congrArg (fun M : Square 10 => M * (uc_eval (BaseUCom.CNOT ct tg : BaseUCom 10) * v))
       (SegCohGeneric.recC5g 10 an ct ad r han hct had hr h1 h2 h3 hra hrc hrd)
     simpa only [Matrix.mul_assoc] using! h
-  show c_eval (Com.useq (Com.meas an (Com.embedU (BaseUCom.X r)) Com.cskip)
-        (Com.meas r (SegCohGeneric.bodyComg 10 an ct ad) Com.cskip))
-      (c_eval (Com.embedU (BaseUCom.H an))
-        ((vU an ct ad tg * v) * (vU an ct ad tg * v)ᴴ)) = _
+  rw [SegCohGeneric.blockComg, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure, FormalRV.Framework.BaseCom.c_eval_useq]
   rw [BaseCom.c_eval_meas_pure1 10 an, hP0, hP1, c_eval_embedU_pure,
     FormalRV.Framework.BaseCom.c_eval_skip, Matrix.mul_smul]
@@ -415,12 +412,10 @@ theorem innerCom_pure (r : Nat) (x : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ) :
             * (uc_eval (BaseUCom.CCX 3 0 2 : BaseUCom 10) * x))))
       = vU 2 3 0 4 * x := by
     simp only [vU, Matrix.mul_assoc]
-  show c_eval (SegCohGeneric.blockComg 10 2 3 0 r)
-      (c_eval (Com.embedU (BaseUCom.CNOT 3 2 : BaseUCom 10))
-        (c_eval (Com.embedU (BaseUCom.CNOT 2 4 : BaseUCom 10))
-          (c_eval (Com.embedU (BaseUCom.CNOT 3 2 : BaseUCom 10))
-            (c_eval (Com.embedU (BaseUCom.CNOT 2 4 : BaseUCom 10))
-              (c_eval (Com.embedU (BaseUCom.CCX 3 0 2 : BaseUCom 10)) (x * xᴴ)))))) = _
+  rw [innerCom, show FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 3 0 2)
+    = (BaseUCom.CCX 3 0 2 : BaseUCom 10) from rfl]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_skip]
   rw [c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure, c_eval_embedU_pure,
     c_eval_embedU_pure, hv]
 
@@ -490,12 +485,9 @@ theorem seg_run (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   have hT4 : uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 6 3 : BaseUCom 10) * (uc_eval (BaseUCom.CNOT 3 4 : BaseUCom 10) * (uc_eval (BaseUCom.CCX 6 1 3 : BaseUCom 10) * v)))))) = vU 3 6 1 4 * (uc_eval (BaseUCom.X 8 : BaseUCom 10) * (uc_eval (BaseUCom.X 7 : BaseUCom 10) * v)) := by
     rw [pushComm (X_CNOT 8 6 3 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).symm, hT3]
     exact pushComm (X_vU 8 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num))
-  show c_eval (SegCohGeneric.blockComg 10 3 6 1 9)
-      (c_eval (Com.embedU (BaseUCom.CNOT 6 3 : BaseUCom 10))
-        (c_eval (innerCom 8)
-          (c_eval (Com.embedU (BaseUCom.CNOT 6 3 : BaseUCom 10))
-            (c_eval (innerCom 7)
-              (c_eval (Com.embedU (BaseUCom.CCX 6 1 3 : BaseUCom 10)) (v * vᴴ)))))) = _
+  rw [segCom, show FormalRV.Arithmetic.Gate.toUCom 10 (Gate.CCX 6 1 3)
+    = (BaseUCom.CCX 6 1 3 : BaseUCom 10) from rfl]
+  repeat rw [FormalRV.Framework.BaseCom.c_eval_useq]
   rw [c_eval_embedU_pure]
   rw [inner_run 7 (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) _ S1 S2]
   simp only [FormalRV.Framework.BaseCom.c_eval_add, FormalRV.Framework.BaseCom.c_eval_smul,
@@ -565,7 +557,6 @@ theorem nK (jy ju : Nat) (g : ℕ → ℂ) :
     toN (SExpr.evalF lkDefs 64 (ctxAt jy ju g) ((SExpr.lit 2).pow (SExpr.var "d"))) = 4 := by
   simp [ctxAt, ctx2, Ctx.withVar, SExpr.evalF, Ctx.lookupVar, toN, toI]
   norm_num
-  rfl
 
 noncomputable def cK (jy ju : Nat) (g : ℕ → ℂ) (j : Nat) : Ctx :=
   (ctxAt jy ju g).withVar "k" ((j : Nat) : ℂ)

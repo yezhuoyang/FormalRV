@@ -883,7 +883,8 @@ theorem compareRelease_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     FormalRV.QParam.elab_H, FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif,
     FormalRV.QParam.elab_X, FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz,
     FormalRV.QParam.elab_CX, FormalRV.QParam.elab_skip, GPred.eval, nexpr_eval]
-  split <;> split <;>
+  by_cases hk : k.eval eenv aenv = 0 <;>
+    by_cases hn : n.eval eenv aenv - 1 - k.eval eenv aenv = 0 <;>
     simp_all [Circ.costN?, nexpr_eval, crzCost, xCtrlCost, hCtrlCost, cost_add_eq]
 
 theorem compareReverse_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f j cb : Nat) :

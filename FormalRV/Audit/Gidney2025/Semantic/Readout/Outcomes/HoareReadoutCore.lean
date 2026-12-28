@@ -273,8 +273,7 @@ theorem mx_support (F : Nat) (v : String → Nat) (c : Ctx) (hc : RowCtx v c)
       ("stride", v "stride"), ("cb", v "cb")]
     have hC : (elabAt gGadgets [] (0 + 5) env mxLoop).toBaseCom [] (v "dim") env 0 =
         some (mxChain (v "dim") (v "base") (v "stride") (v "cb") (v "W")) := by
-      have h := mx_lower (v "dim") (v "W") (v "base") (v "stride") (v "cb") 0 env
-      convert h using 1
+      exact mx_lower (v "dim") (v "W") (v "base") (v "stride") (v "cb") 0 env
     simpa only [Nat.zero_add] using!
       FormalRV.Examples.Grover.Readout.ez_recordBandAtWiresH (genv := gGadgets) (dim := v "dim")
         [] env env 0 0 "k" (.var "W")
