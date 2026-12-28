@@ -50,7 +50,11 @@ let () =
         Printf.sprintf "\nspec program:\n  resource { qubits: %d total, runtime: %d ns }"
           (code.Code.n+1) finish in
       let input=source code count in
-      let artifact=Rules2.compile ~m:machine ~mkvs:fs ~sline:(Some spec) code input in
+      (* The specification is attached after the lowering, so the scheduler gets the helper as it was
+         lowered. *)
+      let lowered=Rules2.compile ~m:machine ~mkvs:fs code input in
+      let artifact=Resource_schedule.optimize ~hold:(Rules2.hold_of machine) ~mkvs:fs ~factory:None
+        {lowered with sblock=[spec]} in
       let bits=Ssa_check.check_bits artifact [] in
       let anc=Ssa_check.check_ancillas artifact [] in
       let req=Ssa_check.check_requests artifact [] in
@@ -72,9 +76,9 @@ let () =
             ~at:(Lit time) ~reads:[{Sys_ast.rreg=Sys_ast.CSyn;rbase=Lit base;rlen=Lit 4}]) in
           let pair = {artifact with
             mblock=Rules2.machine_block fs;
-            sblock=Rules2.spec_block (Some (gadget_specs ^ Printf.sprintf
+            sblock=[gadget_specs ^ Printf.sprintf
               "\nspec program:\n  resource { qubits: %d total, runtime: %d ns }"
-              qubits deadline));
+              qubits deadline];
             ftotals={Sys_ast.t_data=Lit 12;t_anc=Lit 8;t_c=Lit 0;t_syn=Lit 8};
             body=Sys_ast.seq_all [call 0 0 0;call 6 4 duration;
               decode 0 duration;decode 4 (2*duration)]} in

@@ -155,11 +155,7 @@ let rgates2 (name : string) (a : int) (b : int) : rgate list =
 let h t a = apply_gates t (Array.of_list (rgates1 "H" a))
 let s t a = apply_gates t (Array.of_list (rgates1 "S" a))
 let cnot t a b = apply_gates t (Array.of_list (rgates2 "CNOT" a b))
-let pauli_x t a = apply_gates t (Array.of_list (rgates1 "X" a))
-let pauli_z t a = apply_gates t (Array.of_list (rgates1 "Z" a))
-let sdg t a = s t a; s t a; s t a
 let cz t a b = h t b; cnot t a b; h t b
-let cy t a b = sdg t b; cnot t a b; s t b
 
 let gate1 t name a = apply_gates t (Array.of_list (rgates1 name a))
 let gate2 t name a b = apply_gates t (Array.of_list (rgates2 name a b))

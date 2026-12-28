@@ -184,7 +184,7 @@ and parse_atom (s : string) : gexpr =
            emitted line that mentions one.  Refusing the prefix here buys the
            same guarantee with an ordinary identifier. *)
       fail
-        "identifier `%s` uses the reserved prefix `rv_`, which names the          compiler's own binders and base formals.  A source name that could          collide with one could CAPTURE a generated base and redirect a          gadget's ancilla or syndrome bands with no error anywhere.  Rename it."
+        "identifier `%s` uses the reserved prefix `rv_`, which names the compiler's own binders and base formals.  A source name that could collide with one could CAPTURE a generated base and redirect a gadget's ancilla or syndrome bands with no error anywhere.  Rename it."
         s
     else Var s
 
@@ -800,27 +800,6 @@ let parse_file (src : string) : qppm_file =
         else if starts_with "machine " t then (
           (match Machine_decl.parse_line t with
            | exception Machine_decl.Bad e -> fail "line %d: %s" l.ln e
-           | _ -> ());
-          in_hdr := true;
-          ls := tl)
-        (* `spec { runtime_ns_min: 135000, peak_qubits_max: 44 }` — the obligations
-           the source declares, carried down from the root `.prog` by
-           `Prog.header_preamble`, exactly like `machine ` above and for exactly
-           the same reason: a compiler that computes the bound it is then checked
-           against has proved nothing.
-
-           Validated here, consumed elsewhere.  A proof obligation is not a
-             term of the PPM language, so it travels beside the AST (read off the
-             text by `Spec_decl.of_text` in the driver) rather than inside it.
-             It is parsed here anyway for its errors — without this arm the
-             strict bottom arm would refuse the line outright, and a malformed
-             one must fail on the line that has it.
-
-           The brace is the discriminator, and this arm must precede the
-             `spec <name>:` arm below: `spec {` starts with `spec ` too. *)
-        else if Spec_decl.is_spec_block t then (
-          (match Spec_decl.parse_line t with
-           | exception Spec_decl.Bad e -> fail "line %d: %s" l.ln e
            | _ -> ());
           in_hdr := true;
           ls := tl)

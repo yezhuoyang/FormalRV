@@ -250,7 +250,7 @@ let facts (ctx : ctx) (o : op) : facts =
        | Some k ->
            d.(5) <- M.rate k m.M.reset_ns;
            if patch && d.(5) > m.M.ancilla_bw then
-             refuse "P3: a maintained patch of %d qubits cannot be prepared in one reset window of %d ns                      at ancilla_bandwidth %d qubits/us (needs %d); use --maintenance none or a machine                      that can prepare a whole block" k m.M.reset_ns m.M.ancilla_bw d.(5);
+             refuse "P3: a maintained patch of %d qubits cannot be prepared in one reset window of %d ns at ancilla_bandwidth %d qubits/us (needs %d); use --maintenance none or a machine that can prepare a whole block" k m.M.reset_ns m.M.ancilla_bw d.(5);
            { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d
            ; live = (match request_live n patch with Some v -> Lit v | None -> n) }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })
@@ -313,7 +313,7 @@ let facts (ctx : ctx) (o : op) : facts =
       (* An unlowered rotation has no circuit: its decoding and feed-forward cannot be derived
          from the machine, and a fixed "magic + decoder latency" would be a uniform reaction
          time.  The VM refuses the opcode too (IMPLEMENTATION_REQUIRED). *)
-      refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with               `prepare_qec --opt synth-rotations`" 
+      refuse "an unlowered ppm_rotate has no derivable duration; lower rotations with `prepare_qec --opt synth-rotations`" 
   | Premise (name, _, bs) ->
       (* priced by the machine file's `spec premise.NAME`, exactly as the VM charges it: the declared services, and
          the classical traffic of the records it writes over its latency, as for any operation *)

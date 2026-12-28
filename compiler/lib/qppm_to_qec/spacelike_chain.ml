@@ -153,10 +153,6 @@ let read template ~bits (f : lfactor) : prog list =
         Stmt (Decode (r, Some (CRec, { lo = fold (Add (b.lo, Lit bits)); hi = fold (Add (b.hi, Lit bits)) })))
     | s -> s) template
 
-let out_band = function
-  | Stmt (MergeOp (_, Some m)) :: _ -> m.mout
-  | _ -> unsupported "no merge outcome"
-
 let merge_out (group : prog list) =
   match List.find_map (function Stmt (MergeOp (_, Some m)) -> Some m.mout | _ -> None) group with
   | Some b -> b | None -> unsupported "no merge outcome"

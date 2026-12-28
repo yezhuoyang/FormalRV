@@ -34,6 +34,23 @@ exception Refuse1 of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refuse1 s)) fmt
 
+(* Why a call cannot be lowered, for the two passes that resolve calls. *)
+let undeclared_gadget (name : string) : string =
+  if Prog.is_reversed name then
+    Printf.sprintf
+      "`uncompute %s(..)`: no gadget is declared as the inverse of `%s`; only `.prog` derives one"
+      (Prog.callee_of name) (Prog.callee_of name)
+  else Printf.sprintf "call `%s`: no gadget of that name is declared" name
+
+let cyclic_gadget (name : string) : string =
+  Printf.sprintf
+    "call `%s`: the gadget calls itself, directly or through others; a `.qec` program has no \
+     recursion, so unroll the calls to a fixed depth"
+    name
+
+let refused_callee (name : string) (why : string) : string =
+  Printf.sprintf "call `%s`: the gadget itself is refused: %s" name why
+
 (* §1.  Bands — the flat-wire → family[block][logical] bridge.  [A5] *)
 
 (** A flat wire range belonging to one code family. At k=1, wire i is family[i][0].
@@ -601,10 +618,6 @@ let unprepared_total : int ref = ref 0
 
 
 
-(** The key a source ancilla slot is bound under: its folded printed form, so
-    `anc[0+6]` and `anc[6]` are one slot and a symbolic `anc[i]` is its own. *)
-let anc_key (e : idx) : string = pp (fold e)
-
 (* A loop's source ancilla bindings are local to its body. Retain a barrier
    against old ports when the loop may prepare that slot; a later unconditional
    preparation is newer than the barrier and supplies a valid replacement. *)
@@ -1102,7 +1115,7 @@ let slot_width ~(v : string) ~(lo : idx) ~(hi : idx) (what : string) (w : idx) :
       b
   | None ->
       refuse
-        "loop `for %s < %s`: per-trip %s width `%s` varies with the binder and no          endpoint of the range is known to bound the others; the loop rule lays          trips at `base + (%s - lo)*W` and will not guess a pitch"
+        "loop `for %s < %s`: per-trip %s width `%s` varies with the binder and no endpoint of the range is known to bound the others; the loop rule lays trips at `base + (%s - lo)*W` and will not guess a pitch"
         v (Gexpr.pp hi) what (Gexpr.pp w) v
 
 (* An imported binding may have been replaced by the previous iteration. Until
@@ -2828,22 +2841,11 @@ and lower_step ?capture ?frame (c : ctx) (declared : string list) (lg : lenv)
           if List.mem nm declared then
             (* Report the callee's own reason, not a guess about the graph. *)
             match failure_of nm with
-            | Some why -> refuse "call `%s`: THE CALLEE ITSELF DID NOT LOWER — %s" nm why
+            | Some why -> refuse "%s" (refused_callee nm why)
             | None ->
-                refuse
-                  "call `%s`: the gadget IS declared, has no refusal reason of its own, \
-                   and was still not lowered before this call site — so the call graph \
-                   is CYCLIC.  QECProg has no fixpoint, so a recursive gadget lowers \
-                   only by unrolling to a NUMERAL fuel, past which the QEC program is a \
-                   DIFFERENT program.  Refused rather than unrolled."
-                  nm
+                refuse "%s" (cyclic_gadget nm)
           else
-            refuse
-              "call `%s`: UNDECLARED gadget.  ⚠ At the PPM layer the miss arm is \
-               `none => lit 0` — a call to a name nobody defined expands to a program \
-               that costs NOTHING.  A .qec file has a declaration section, so it can \
-               know better."
-              nm)
+            refuse "%s" (undeclared_gadget nm))
   (* R1.8 — the one runtime-adaptive primitive.                          [A9] *)
   | (Cond (cs, body) | CondNot (cs, body)) as guard_node ->
       (* Resolved before the body is lowered.  A guard names a slot an earlier measurement
@@ -3036,8 +3038,6 @@ let recursive_check f =
   | exception Recursive_contract.Refused reason -> refuse "%s" reason
 
 let self_call_count g = recursive_check (fun () -> Recursive_contract.child_count g)
-let recursion_formal g = recursive_check (fun () ->
-  Option.map Recursive_contract.rank (Recursive_contract.analyze g))
 
 (* Export lists are newest first. Repeated leaf calls reuse literal scratch
    names, so carrying every overwritten binding makes nested call summaries
@@ -3208,10 +3208,6 @@ type result =
   ; pitched : string list                 (* loops laid out at a bound, not their width *)
   ; bounds : bound_obligation list
   ; unresolved : string list }            (* guards whose producer is in another unit *)
-
-(* Compatibility entry point for callers that only check reserved names. *)
-let check_source_names f =
-  try Qppm_admission.check_reserved_names f with Qppm_admission.Refused why -> refuse "%s" why
 
 let compile_analyzed ?(fam = "LogicData") ?plans ?layout (code : Code.block)
     (analysis : Qppm_admission.analyzed) : result =

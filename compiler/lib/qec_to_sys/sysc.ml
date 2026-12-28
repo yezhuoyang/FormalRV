@@ -950,7 +950,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
   let c2 = try timed "C2 templates" (fun () -> Sysc_templates.check ~code ex.Sysc_expand.units)
     with Sysc_templates.Mismatch m -> refuse "C2 (templates) refused: %s" m in
   (* C2's verdict as soon as it is known: a long compile may end before the report *)
-  Printf.eprintf "[sysc] C2: %d helper checks, %d merges, %d representative alternatives, %d dispatched merges                   (%d parametric), %d unverified, %d side conditions\n%!"
+  Printf.eprintf "[sysc] C2: %d helper checks, %d merges, %d representative alternatives, %d dispatched merges (%d parametric), %d unverified, %d side conditions\n%!"
     c2.Sysc_templates.helper_checks c2.Sysc_templates.merges c2.Sysc_templates.dispatch_alternatives
     c2.Sysc_templates.dispatched_merges c2.Sysc_templates.parametric_merges
     (List.length c2.Sysc_templates.unverified) (List.length c2.Sysc_templates.side_conditions);

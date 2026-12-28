@@ -1914,7 +1914,7 @@ let check ~(code : Code.block) (units : unit_ list) : report =
      .qec says commuting=proved, otherwise a condition on the source. *)
   List.iter (fun c ->
     if c.Sysc_expand.mc_parametric && not c.Sysc_expand.mc_commuting then
-      obligations := Printf.sprintf "%s: a merge with a symbolic logical index is defined only where its                                      factors commute; the .qec defers this (commuting=required) to its                                      source preconditions" c.Sysc_expand.mc_unit :: !obligations) certs;
+      obligations := Printf.sprintf "%s: a merge with a symbolic logical index is defined only where its factors commute; the .qec defers this (commuting=required) to its source preconditions" c.Sysc_expand.mc_unit :: !obligations) certs;
   { helper_checks; merges = List.length certs; merge_cases; family_cases; unverified = !Sysc_expand.unverified
   ; side_conditions = List.sort_uniq compare !obligations
   ; dispatch_alternatives

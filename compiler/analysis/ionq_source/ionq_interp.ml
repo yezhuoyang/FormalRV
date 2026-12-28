@@ -220,14 +220,4 @@ let run_gadget ?(base = 0) s name (args : Z.t list) =
   if List.length args <> List.length g.dparams then fail "%s: wrong number of arguments" name;
   run s (List.combine g.dparams args) (fun q -> base + q) g.dbody
 
-(** The amplitude of the single remaining term is real and positive with modulus 2^(-m/2)·[scale]
-    after [m] uniform measurements: no phase is left on the branch. The state is renormalised at
-    each measurement, so the modulus is 1 and only the sign and the imaginary part are checked. *)
-let phase_clean s =
-  let t = single s in
-  Float.abs (t.amp.Complex.re -. 1.) < 1e-9 && Float.abs t.amp.Complex.im < 1e-9
-
-let reset_counters s =
-  s.toffoli <- 0; s.measured <- 0; s.cliffords <- 0; s.rotations <- 0; s.guarded_toffoli <- 0
-
 let load_file path = parse_file (Progc.load_prog path)

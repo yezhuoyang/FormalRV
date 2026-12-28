@@ -753,9 +753,9 @@ let negative_control () : string =
   let fixed = mk (Seq (Call ("g", [ Lit 0; Lit 0 ]), Call ("g", [ Lit 0; Lit 24 ]))) in
   let rb = check broken [] and rf = check fixed [] in
   Printf.sprintf
-    "negative control: two calls at the SAME base -> %s ; advanced by the callee's      width -> %s"
-    (if rb.ok then "OK  ⚠⚠ THE CHECKER IS BLIND" else "VIOLATED (correct)")
-    (if rf.ok then "OK (correct)" else "VIOLATED  ⚠⚠ THE CHECKER REJECTS A GOOD PROGRAM")
+    "negative control: two calls at the SAME base -> %s ; advanced by the callee's width -> %s"
+    (if rb.ok then "OK (WRONG: the double write was missed)" else "VIOLATED (correct)")
+    (if rf.ok then "OK (correct)" else "VIOLATED (WRONG: the listing is sound)")
 
 (* §4.  Ancilla SSA — strict.  Every index is allocated exactly once.
 
@@ -993,8 +993,8 @@ let negative_control_anc () : string =
   let fixed = mk_f (Seq (Call ("g", [ Lit 0 ], Lit 0), Call ("g", [ Lit 1 ], Lit 0))) in
   Printf.sprintf
     "ancilla control: two calls at the SAME physical base -> %s ; distinct bases -> %s"
-    (if (check_ancillas broken []).a_ok then "OK  ⚠⚠ BLIND" else "VIOLATED (correct)")
-    (if (check_ancillas fixed []).a_ok then "OK (correct)" else "VIOLATED  ⚠⚠ REJECTS GOOD")
+    (if (check_ancillas broken []).a_ok then "OK (WRONG: the double allocation was missed)" else "VIOLATED (correct)")
+    (if (check_ancillas fixed []).a_ok then "OK (correct)" else "VIOLATED (WRONG: the listing is sound)")
 
 (* §5.  Schedule monotonicity — the evaluation-order class, guarded.
 
@@ -1563,7 +1563,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                  | None ->
                      notes :=
                        Printf.sprintf
-                         "REQUEST NAMES A DATA REGISTER at %s — `request_ancilla` hands out         VIRTUAL resource; a data qubit is the program's own and is not the VM's to give"
+                         "REQUEST NAMES A DATA REGISTER at %s — `request_ancilla` hands out VIRTUAL resource; a data qubit is the program's own and is not the VM's to give"
                          path
                        :: !notes)
                o.sites

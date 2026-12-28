@@ -2552,7 +2552,7 @@ let expand_extract (e : env) (rounds : idx) (site : Qec_ast.extract_site option)
   let width_ok (b : Qec_ast.band) =
     lit_eq (width_of b) required
     || (lit_eq (fold (bound_all_presence (fold (width_of b)))) required
-        && (family_conditions := Printf.sprintf "%s: an extraction band counts its blocks assuming they are               distinct (the canonical product's `blocks=distinct`)" e.unit_name :: !family_conditions; true)) in
+        && (family_conditions := Printf.sprintf "%s: an extraction band counts its blocks assuming they are distinct (the canonical product's `blocks=distinct`)" e.unit_name :: !family_conditions; true)) in
   if not (width_ok st.edst) then require_width "extraction syndrome band" st.edst required;
   let work = fresh e "w" in
   let wdef = match st.eanc with
@@ -4092,16 +4092,6 @@ let fan_members = 3
 
 let lattice_factor_ok (f : Qec_ast.lfactor) =
   (f.Qec_ast.lkind = Qppm_ast.X || f.Qec_ast.lkind = Qppm_ast.Z) && fold f.Qec_ast.logical = Lit 0 && f.Qec_ast.lsel = None
-
-(* A member absent from a family merge: the complement of member_present. *)
-let member_absent (e : env) (fn : Qec_ast.fan) (at : idx) (body : prog) : prog =
-  if fn.Qec_ast.finput then
-    match fn.Qec_ast.fsrc with
-    | None -> refuse "%s: a `mask=input` family names no source cell" e.unit_name
-    | Some base ->
-        if body = Skip then Skip
-        else GuardNot ([ BS (Qppm_ast.C, fold (Add (base, Sub (at, fn.Qec_ast.flo)))) ], body)
-  else when_present e (fold (Sub (Lit 1, subst_idx [ (fn.Qec_ast.fbinder, at) ] fn.Qec_ast.fmask))) body
 
 (* The construction of a merge, when lattice surgery measures it: the construction (a family's with its
    representative members), the same with no member read (a family's near edges), and which fixed factors

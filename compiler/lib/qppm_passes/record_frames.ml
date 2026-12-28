@@ -111,8 +111,6 @@ let rec quarters (p : ast) : Pbc_frame.quarter list option =
 (* the frames of a guarded body, when it is frames only *)
 let frames_only (p : ast) = List.for_all (function FrameP _ | FrameC _ -> true | _ -> false) (items p)
 
-let support (frame : element list) = List.concat_map (fun e -> e.q.Pbc_frame.rotation.raxis) frame
-
 (* may the statement touch the frame's qubits: only a preparation or a measurement of an ancilla is known not to *)
 let apart (frame : element list) = function
   | PrepMagic _ -> true

@@ -684,15 +684,7 @@ let use_map (maps : mapdef list) (t : string) : mapx =
 
 (* §5d.  Blocks. *)
 
-(* `spec {` is *not* a unit head.  It is the authored obligation block
-   (`Spec_decl`), a single-line header declaration like `machine `; only the
-   multi-line semantic `spec <name>:` opens a unit.  One character separates
-   them, and `spec {` starts with `spec ` too, so the brace must be tested
-   first — otherwise `join_header_line` would swallow the lines below it
-   looking for a `:` that never comes. *)
-let opens_unit t =
-  starts_with "gadget " t || starts_with "program" t
-  || (starts_with "spec " t && not (Spec_decl.is_spec_block t))
+let opens_unit t = starts_with "gadget " t || starts_with "program" t || starts_with "spec " t
 
 let rec join_open_brackets (t : string) (rest : string list) : string * string list =
   if net_open t <= 0 then (t, rest)
@@ -964,12 +956,12 @@ let header_preamble (lines : string list) : string list =
       if not !stop then begin
         let t = trim l in
         if starts_with "program[" t || starts_with "program " t || starts_with "gadget " t
-           || (starts_with "spec " t && not (Spec_decl.is_spec_block t))
+           || starts_with "spec " t
         then stop := true
         else if starts_with "#" t then pending := !pending @ [ t ]
         else if t = "" then pending := []
-        else if starts_with "code " t || starts_with "witness " t
-                || starts_with "machine " t || Spec_decl.is_spec_block t then begin
+        else if starts_with "code " t || starts_with "witness " t || starts_with "machine " t
+        then begin
           (* The machine is authored data, like `code` and `witness`.  The
              rule for this layer is that the user fills in the machine and the spec; the
              compiler does not know them - so the latencies a `.sysprog` header
@@ -989,15 +981,6 @@ let parse_file (src : string) : prog_file =
   let lines = List.map (fun l -> replace "\r" "" l) (split_on "\n" src) in
   let amps, defs = header_tables lines in
   let preamble = header_preamble lines in
-  (* The obligation block is validated at the first layer that sees it.
-     `Spec_decl.of_lines` refuses a malformed `spec { … }` line and a second one;
-     without this the line would be carried into the `.qppm` unread and only
-     refused two layers down, so the diagnostic would name the derived file
-     rather than the file the author is editing.  A claim that cannot be read
-     must fail where it was written. *)
-  (match Spec_decl.of_lines lines with
-   | exception Spec_decl.Bad e -> err "%s" e
-   | _ -> ());
   let f = ref { empty_prog_file with fpreamble = preamble; famps = amps; fdefines = defs } in
   (* header *)
   let n_hdr = ref 0 and stop = ref false in
@@ -1016,7 +999,7 @@ let parse_file (src : string) : prog_file =
                   @ List.filter (fun x -> not (List.mem x !f.fparams)) (split_commas (drp 7 t)) }
           else if starts_with "map " t then f := { !f with fmaps = !f.fmaps @ [ parse_map_def t ] }
           else if starts_with "code " t || starts_with "witness " t
-                  || starts_with "machine " t || Spec_decl.is_spec_block t then ()
+                  || starts_with "machine " t then ()
           else if starts_with "arrays " t || starts_with "define " t || starts_with "amps " t then ()
           else if t <> "" && indent_of l = 0 then err "unknown header line: %s" t;
           incr n_hdr
@@ -1068,14 +1051,11 @@ let parse_file (src : string) : prog_file =
                 @ [ { dname = nm; dparams = ps; dwidth = w; dcwidth = cw; dbody = body } ] };
           ls := rem
         end
-        else if Spec_decl.is_spec_block t then
-          (* Not a unit.  The authored obligation block belongs to the header;
-             reaching it here means it was written below the first `gadget`, where
-             `header_preamble` has already stopped looking and would silently drop
-             it.  Refuse rather than lose the author's claim. *)
-          err "a `spec { … }` obligation block must sit in the header, above the first `gadget`/`program`: %s" t
         else if starts_with "spec " t then begin
-          (* Skipped — re-read as text by `spec_blocks`.  See the docstring. *)
+          (* Read again as text by `spec_blocks`, which knows a specification by the colon at the
+             end of its line. *)
+          if not (ends_with ":" (trim l)) then
+            err "a specification starts with `spec <unit>:` on a line of its own, got: %s" (trim l);
           let _, rem = take_indented 1 rest in
           ls := rem
         end

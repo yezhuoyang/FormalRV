@@ -904,13 +904,6 @@ let drops_report (d : drops) : string =
      assignment is not a style rule here — two trips' syndromes landing in one
      band is a decoder reading one trip's data as another's. *)
 
-(** Apply [f] to the last element of [xs].  The call argument convention is
-    positional and it is stated here once: every emitted call ends with
-    `..., #ab, #cb` — ancilla base second-to-last, syndrome base last, matching
-    the formals `params @ [anc_base_formal; syn_base_formal]`. *)
-let shift_last (xs : idx list) (f : idx -> idx) : idx list =
-  match List.rev xs with [] -> [] | h :: t -> List.rev (f h :: t)
-
 (** Apply [f] to the element [k] places from the end (0 = last). *)
 let shift_nth_from_end (k : int) (xs : idx list) (f : idx -> idx) : idx list =
   List.rev (List.mapi (fun i e -> if i = k then f e else e) (List.rev xs))

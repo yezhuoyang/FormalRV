@@ -70,8 +70,7 @@ let address families s =
     bad ("undeclared data family `" ^ fam ^ "` (merged parents need explicit reconstruction)");
   {fam;blk=expr blk;log=expr log}
 
-(* Keep each half-open parity band separate: commas inside a band are not
-   conjunctions, and overlapping/empty groups must not be deduplicated. *)
+(* One cell of a source record register: `source c[i]` or `source m[i]`. *)
 let source_cell s =
   let s=trim s in
   if not (prefix "source " s) then bad "expected source c[i] or source m[i]";
@@ -84,7 +83,6 @@ let source_cell s =
 
 (* Keep each half-open parity band separate: commas inside a band are not
    conjunctions, and overlapping/empty groups must not be deduplicated. *)
-
 let selectors s =
   if trim s = "" then [] else
   let rec one item =

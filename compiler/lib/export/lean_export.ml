@@ -184,7 +184,6 @@ let rec source_prog p = source_prog_layer source_prog p
 
 let source_gadget_with body (g : Qppm_ast.gadget) =
   record ["name",string g.gname;"params",list string g.gparams;"body",body g.gbody]
-let source_gadget = source_gadget_with source_prog
 let code_kind = function Code.PX -> text ".x" | PY -> text ".y" | PZ -> text ".z"
 (* A positive uniform row prints through `CodeOper.uniform`; any other row — mixed
    letters or a negative sign — prints its actual sites, so the Lean side reads

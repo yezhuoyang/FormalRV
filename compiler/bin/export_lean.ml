@@ -2,11 +2,6 @@
    no assertion that the source parser, exporter, or compiler has been proved. *)
 open Formalrv_compile
 
-let read path =
-  let ch = open_in_bin path in
-  Fun.protect ~finally:(fun () -> close_in ch)
-    (fun () -> really_input_string ch (in_channel_length ch))
-
 let write path data =
   let ch = open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out ch) (fun () -> output_string ch data)

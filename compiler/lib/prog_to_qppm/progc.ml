@@ -188,9 +188,6 @@ let corpus_units =
    and there is no silent fallback to "no record base" when a gadget's record
    indices disagree. *)
 
-let base_var_of = Prog_check.base_var_of
-let rec_writes = Prog_check.rec_writes
-let rec_reads = Prog_check.rec_reads
 let call_arg_sites = Prog_check.call_arg_sites
 
 (** P2a's table is P1's sort `rec` (`Prog_check.rec_sorts`). *)
@@ -411,12 +408,6 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
   List.filter_map (fun (n, cs) -> if List.mem n cs then Some n else None) closed
 
 (* §6.  The artifact. *)
-
-(** Parenthesise a compound error budget: `·` binds tighter than `+`, so
-    `7+(n-2-1)·7·epsT` reads as `7 + ((n-3)·7·epsT)` — not the budget. *)
-let paren_e (e : gexpr) : string =
-  let f = fold_e e in
-  match f with Lit _ | Var _ -> pretty f | _ -> "(" ^ pretty f ^ ")"
 
 let within_suffix = "  within ||.|| <= "
 let probability_suffix = "  within probability <= "

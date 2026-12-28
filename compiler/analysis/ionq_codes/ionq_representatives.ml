@@ -30,7 +30,6 @@ let union_weight a b = weight (union a b)
 
 let word_of_sites (qs : int list) : word =
   List.fold_left (fun w q -> if q < 62 then { w with lo = w.lo lxor (1 lsl q) } else { w with hi = w.hi lxor (1 lsl (q - 62)) }) zero qs
-let sites_of_word n (w : word) : int list = List.filter (bit w) (List.init n Fun.id)
 
 (** The subsets of [0, k) of at most [size] elements, the empty one first, in increasing size. *)
 let subsets ~k ~size : int list list =

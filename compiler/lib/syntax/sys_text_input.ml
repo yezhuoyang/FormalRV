@@ -699,5 +699,3 @@ let parse (text : string) : t =
     ; machine = !machine; tables = !tables; directives = !directives })
 
 let read (path : string) : t = parse (Artifact_io.read_file path)
-
-let register_tables (t : t) = List.iter (fun (n, a) -> register_table n a) t.tables

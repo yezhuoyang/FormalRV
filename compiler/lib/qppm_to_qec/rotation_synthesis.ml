@@ -40,18 +40,6 @@ let rec mentions v = function
   | RecBand (a, b, c) -> mentions v a || mentions v b || mentions v c
   | Sum (w, bd, b) -> mentions v bd || ((not (String.equal w v)) && mentions v b)
 
-let rec free_vars acc = function
-  | Var x -> if List.mem x acc then acc else x :: acc
-  | Lit _ -> acc
-  | Add (a, b) | Sub (a, b) | Mul (a, b) | Pow (a, b) | Div (a, b) | Mod (a, b) ->
-      free_vars (free_vars acc a) b
-  | Arr (_, a) | TableMax (_, a) -> free_vars acc a
-  | IfLt (a, b, c, d) -> free_vars (free_vars (free_vars (free_vars acc a) b) c) d
-  | RecBand (a, b, c) -> free_vars (free_vars (free_vars acc a) b) c
-  | Sum (w, bd, b) ->
-      let inner = List.filter (fun x -> not (String.equal x w)) (free_vars [] b) in
-      List.fold_left (fun acc x -> if List.mem x acc then acc else x :: acc) (free_vars acc bd) inner
-
 (* §1.  The certified blocks. *)
 
 let next_kind = function Z -> X | X -> Y | Y -> Z
@@ -109,10 +97,6 @@ let codes (neg : bool) : int list =
 
 let kind_letter = function X -> "X" | Y -> "Y" | Z -> "Z"
 let shape (kinds : pkind list) : string = String.concat "" (List.map kind_letter kinds)
-
-let kind_of_letter = function
-  | 'X' -> X | 'Y' -> Y | 'Z' -> Z
-  | c -> unsupported "axis shape letter `%c`" c
 
 (** The item gadget of one code about an axis of this shape; its formals w0.. are the wires. *)
 let item_name (shape : string) (code : int) : string = Printf.sprintf "synthItem%s%d" shape code

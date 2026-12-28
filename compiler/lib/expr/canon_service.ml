@@ -121,9 +121,6 @@ let rec enc : expr -> string = function
   | Sum _ -> raise (Refused "a bounded sum is abstracted before encoding")
   | RecBand _ -> raise (Refused "a record band has no index image")
 
-let enc_idx = enc
-let enc_gexpr = enc
-
 (* tokens: parentheses and runs of anything else *)
 let tokenize (s : string) : string list =
   let toks = ref [] and cur = Buffer.create 16 in
@@ -289,9 +286,6 @@ let canon_gexpr = canon
 
 (** The conservative order `Poly.le?`. *)
 let le_idx (a : expr) (b : expr) : bool = ok (ask ("le " ^ enc a ^ " " ^ enc b)) = "true"
-
-(** `norm a = norm b`. *)
-let eq_idx (a : expr) (b : expr) : bool = ok (ask ("eq " ^ enc a ^ " " ^ enc b)) = "true"
 
 (** Is the service reachable?  Starts it if it is not running. *)
 let available () : bool = try ok (ask "ping") = "pong" with _ -> false

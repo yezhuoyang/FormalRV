@@ -762,10 +762,6 @@ let map_ordered (f : 'a -> 'b) (xs : 'a list) : 'b list =
 let seq_ordered (fs : (unit -> prog) list) : prog =
   Sys_ast.seq_all (map_ordered (fun f -> f ()) fs)
 
-(** Left-to-right `List.init`. *)
-let init_ordered (n : int) (f : int -> 'a) : 'a list =
-  map_ordered f (List.init n (fun i -> i))
-
 (* A zero `dur` would hide a conflict, because an occupancy without duration overlaps nothing;
    `VM.Occ.OK` in Lean therefore requires `0 < dur`.
    `opHoldNs` charges each `PauliFrameUpdate` site `frameUpdateNs`, so ticking those
@@ -1644,11 +1640,6 @@ let idle_block c rounds excluded =
 
 (* §4.  The walk. *)
 
-(** A `.qec` logical factor's physical data base: patch `p` of a `k=1` family
-    starts at physical data qubit `p * n`.  The naive map again,
-    one level down: logical patch → physical block. *)
-let data_base (c : ctx2) (patch : idx) : idx = Mul (patch, Lit c.code.Code.n)
-
 (* A logical patch, as the data qubits it is.
 
     All data qubits share the same name `data`.  A `patch[a]`
@@ -1666,38 +1657,6 @@ let data_base (c : ctx2) (patch : idx) : idx = Mul (patch, Lit c.code.Code.n)
    and mapping its index through `data_base` puts VM-provided qubits into the
    program's data register.  The test is centralised
    here for every such site. *)
-(** The physical qubits of one logical factor's patch.
-
-    [ax] is the factor's Pauli and it is not optional decoration.  A `route` over a merge's
-      operands is axis-free — a corridor has no operator — but a frame update is a Pauli product
-      and its axis lives per factor (`Z[LogicData[0][0]] X[LogicData[1][0]]`).  Passing `~ax:true`
-      is what makes the product readable in the listing; see `paxis`. *)
-let patch_sites ?(ax : (Code.pauli -> Code.pauli) option) (c : ctx2)
-    (f : Qec_ast.lfactor) : site list =
-  (* [ax] is a transform, not a flag.  A frame statement
-     carries the Pauli it applies (`fun k -> k`), and there is no split fixup
-     carrying the conjugate (see the `Split` arm: this gadget's
-     split needs no data-side correction).  It is a transform although the one
-     caller shape is `fun k -> k`, because a boolean would
-     introduce the assumption that a printed axis equals the factor's. *)
-  let p =
-    Option.map
-      (fun (g : Code.pauli -> Code.pauli) ->
-        let k =
-          match f.Qec_ast.lkind with
-          | Qppm_ast.X -> Code.PX | Qppm_ast.Y -> Code.PY | Qppm_ast.Z -> Code.PZ
-        in
-        match g k with Code.PX -> PaX | Code.PY -> PaY | Code.PZ -> PaZ)
-      ax
-  in
-  if String.equal f.Qec_ast.lfam "LogicalAncilla" then
-    let base = logical_patch c f.Qec_ast.patch in
-    List.init (code_for c f.Qec_ast.lfam).Code.n (fun q ->
-        { sreg = RSurg; sidx = fold (Add (base, Lit q)); shi = None; spauli = p })
-  else
-    List.init (code_for c f.Qec_ast.lfam).Code.n (fun q ->
-        { sreg = RData; sidx = fold (Add (factor_base c f, Lit q))
-        ; shi = None; spauli = p })
 
 (** The .qec Pauli kind as the code layer names it. *)
 let kind_of : Qppm_ast.pkind -> Code.pauli = function
@@ -1810,22 +1769,6 @@ let ctrl_gate_of : Code.pauli -> string = function
   | Code.PX -> "CNOT"
   | Code.PZ -> "CZ"
   | Code.PY -> "CY"
-
-(** A6c on the operator the seam actually measures.  A logical representative
-    must commute with every declared check of its block, or the merge disturbs
-    the code space.  `Code.check_wf` asserts this of the declared logicals; this
-    asserts it of the representative this merge picked, which is the one the
-    emitted circuit implements. *)
-let check_representative (code : Code.block) (o : Code.oper) : unit =
-  if o.Code.sites <> [] then
-    match List.find_opt (fun (st : Code.oper) -> not (Code.commutes o st)) code.Code.stabs with
-    | None -> ()
-    | Some st ->
-        refuse
-          "the merge's representative %s does NOT commute with the declared check %s of \
-           code `%s`: the seam would measure an operator that leaves the code space.  The \
-           representative is the CODE's to fix, not the compiler's to adjust."
-          (Code.oper_pretty o) (Code.oper_pretty st) code.Code.name
 
 (** **The physical sites one logical factor acts on, with their axes.**
 
@@ -2091,7 +2034,7 @@ let sel_bands (c : ctx2) (sel : Qec_ast.csel list) : rec_band list =
           | Some ob -> ob
           | None ->
               refuse
-                "a guard names a merge's parity (`seam`) and no merge has been emitted in                  this unit: the outcome it reads was never measured")
+                "a guard names a merge's parity (`seam`) and no merge has been emitted in this unit: the outcome it reads was never measured")
       (* The listing has no negated guard.  A negated selector is lowered only
          on Pauli frames (expanded into positive ones before lowering) and as the
          else-branch of a complementary readout pair. *)
@@ -3783,7 +3726,7 @@ width %s
         | Some b -> b
         | None ->
             refuse
-              "loop `for %s < %s`: per-trip %s width `%s` varies with the binder and                no endpoint of the range is known to bound the others; the loop rule                lays trips at `base + (%s - lo)*W` and will not guess a pitch"
+              "loop `for %s < %s`: per-trip %s width `%s` varies with the binder and no endpoint of the range is known to bound the others; the loop rule lays trips at `base + (%s - lo)*W` and will not guess a pitch"
               v (pp hi) what (pp width) v
       in
       let w = bound "physical-ancilla" (restore sub.pa_next) in
@@ -4038,7 +3981,8 @@ width %s
         | Some sp -> fold (subst_idx cenv sp)
         | None ->
             refuse
-              "call to `%s`: its span is not known at this point, so the caller's clock                cannot be advanced by it.  Either `%s` is declared AFTER this call site,                or it is SELF-RECURSIVE - a recursive span is a recurrence, not a number,                and this pass does not solve one.  Refusing rather than charging the call                zero, which would schedule the callee's whole body at one instant."
+              "call to `%s`: its duration is not known here, so the caller's clock cannot advance.  Either `%s` \
+               is declared after this call, or it calls itself, and this pass does not solve recurrences."
               nm nm
       in
       if call_prefix_enabled nm then begin
@@ -4588,7 +4532,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
             | Lit a, Lit b -> Lit (max a b)
             | _ ->
                 refuse
-                  "extraction gadget span `%s` is not a literal, so the two register                    variants cannot be compared and the extraction's duration is unknown"
+                  "extraction gadget span `%s` is not a literal, so the two register variants cannot be compared and the extraction's duration is unknown"
                   (pp x))
           (Lit 0) cand
       in
@@ -4786,7 +4730,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         match f.Qec_ast.lkind, Code.logical_row c.code (kind_of f.Qec_ast.lkind) 0 with
         | Qppm_ast.Y, _ ->
             refuse
-              "a Y logical has no transversal single-basis measurement on a CSS                code (Y = X*Z up to phase).  Measuring it in Z would return a                different operator's outcome with no error anywhere."
+              "a Y logical has no transversal single-basis measurement on a CSS code (Y = X*Z up to phase).  Measuring it in Z would return a different operator's outcome with no error anywhere."
         | _, Some r -> r
         | _, None -> refuse "code `%s` declares no representative for logical 0" c.code.Code.name
       in
@@ -5023,7 +4967,8 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
             declared_allocation_base c Qec_ast.ALogical b
         | None ->
             refuse
-              "a `magic` statement names no destination band, so there is no       logical patch to inject onto.  R1 emits `magic <k> -> ancilla[lo,hi)`       for every preparation; a `magic` without one is an artifact from       before the destination was threaded through, and injecting onto a       guessed patch is exactly the defect that change removed."
+              "a `magic` statement names no destination band, so there is no logical patch to prepare the state \
+               on; write `magic |T> -> LogicalAncilla[lo,hi)`"
       in
       let one (base : idx) : prog =
         seq_ordered
@@ -6742,7 +6687,7 @@ let rec bound_arr ~(who : string) (e : idx) : idx =
   | TableMax (nm, bound) -> TableMax (nm, bound)
   | Arr (nm, _) ->
       refuse
-        "gadget `%s`: its cost depends on the table entry `%s[...]` outside any          `%% m`, so it has no known maximum and its span cannot be bounded."
+        "gadget `%s`: its cost depends on the table entry `%s[...]` outside any `%% m`, so it has no known maximum and its span cannot be bounded."
         who nm
   | Lit _ | Var _ -> e
   | Add (a, b) -> Add (bound_arr ~who a, bound_arr ~who b)
@@ -7061,7 +7006,7 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
   in
   if not lin_ok then
     refuse
-      "gadget `%s` is self-recursive and its span is not LINEAR in the recursive        call's cost, so `S(%s) = A + K*S(%s-1)` is not the recurrence it satisfies.        Refusing rather than emitting a span that is wrong at every depth."
+      "gadget `%s` is self-recursive and its span is not LINEAR in the recursive call's cost, so `S(%s) = A + K*S(%s-1)` is not the recurrence it satisfies. Refusing rather than emitting a span that is wrong at every depth."
       gname dv dv;
   let a1 = subst_d 1 t0 and a2 = subst_d 2 t0 in
   let k1 = fold (Sub (subst_d 1 t1, subst_d 1 t0))
@@ -7089,12 +7034,12 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
   let b0 = bound_arr ~who:gname (subst_d 0 t0) in
   if pp a1 <> pp a2 then
     refuse
-      "gadget `%s`: the cost of ONE level depends on the depth `%s` (`%s` at 1,        `%s` at 2).  The closed form assumes a level costs the same at every depth."
+      "gadget `%s`: the cost of ONE level depends on the depth `%s` (`%s` at 1, `%s` at 2).  The closed form assumes a level costs the same at every depth."
       gname dv (pp a1) (pp a2);
   ignore b0;
   if pp k1 <> pp k2 then
     refuse
-      "gadget `%s`: the number of recursive calls per level depends on the depth        `%s` (`%s` at 1, `%s` at 2)."
+      "gadget `%s`: the number of recursive calls per level depends on the depth `%s` (`%s` at 1, `%s` at 2)."
       gname dv (pp k1) (pp k2);
   (* `S(dv) = A*(K^dv - 1)/(K - 1)  +  K^dv * B`.
      The first term is the internal nodes of the recursion tree, the second its
@@ -7111,7 +7056,7 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
            , Mul (Pow (Lit kk, Var dv), b0) ))
   | _ ->
       refuse
-        "gadget `%s`: the branching factor of its recursion is `%s`, not a literal,          so the closed form of `S(%s)` cannot be written."
+        "gadget `%s`: the branching factor of its recursion is `%s`, not a literal, so the closed form of `S(%s)` cannot be written."
         gname (pp k1) dv
 
 (** The authored machine, rendered as the `machine { … }` block the language already
@@ -7156,34 +7101,9 @@ let machine_block (kvs : (string * int) list) : string list =
       ; "# declaration), with explicit units normalized to ns; demand is checked against it."
       ; "machine { " ^ String.concat ", " fields ^ " }" ]
 
-(** The authored obligation block, carried and not computed.
-
-    There is no rendering here and there must not be.  `machine_block` above
-      maps the source's `key=value` spelling onto the artifact's `key: value` one
-      through a rename table; that is shipped, and a table is a thing that can
-      drift.  This carries the author's own line, so the source text and the
-      artifact text are the same text and there is nothing to drift.
-
-    And nothing is derived.  `Spec.lean`'s `renderSpecOf` can print the bounds a
-      listing computes, and printing those into the artifact would make
-      `#sys_resource` compare the schedule against itself — `x = x` wearing a
-      proof's clothes.  The obligations must come from a human, which is why the
-      only input here is the line the human wrote.
-
-    No block unless the source declares one.  `#sys_resource` then refuses the
-      listing for stating no obligation, which is the correct outcome for a
-      listing nobody has made a claim about. *)
-let spec_block (sline : string option) : string list =
-  match sline with
-  | None -> []
-  | Some l ->
-      [ "# THE OBLIGATIONS THIS LISTING CLAIMS.  Declared by the SOURCE (its `spec { … }`"
-      ; "# line) and carried here VERBATIM — never computed, or the check would be circular."
-      ; String.trim l ]
-
 let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_preparations=false)
     ?on_unproved_family_extent
-    ?(mkvs = []) ?(sline = None) ?(contracts = []) (code : Code.block)
+    ?(mkvs = []) ?(contracts = []) (code : Code.block)
     (f : Qec_ast.qec_file) : sys_file =
   (* Frames conditioned on a negated selector are XORs of positive ones. *)
   let f = Qec_ast.expand_negated_frames_file f in
@@ -7381,7 +7301,7 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
                match depth_formal g with
                | None ->
                    refuse
-                     "gadget `%s` is self-recursive but no single formal is                       decremented by one at every self-call, so there is no depth to                       solve the recurrence in."
+                     "gadget `%s` is self-recursive but no single formal is decremented by one at every self-call, so there is no depth to solve the recurrence in."
                      g.Qec_ast.gname
                | Some dv ->
                    (* FORMALRV_CALL_PREFIX: the self-call's prefix, from one lowering
@@ -7582,7 +7502,7 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
        whatever machine it had been compiled for, and the two numbers a resource
        reviewer looks at first would be the two the compiler had made up. *)
     mblock = machine_block mkvs
-  ; sblock = spec_block sline @ contracts @ (match factory with
+  ; sblock = contracts @ (match factory with
       | Some f -> [Factory_decl.declaration f]
       | None -> []) @ (match !factory_ccz with
       | Some f -> [Factory_decl.declaration_named "factory_ccz" f]
@@ -7723,7 +7643,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
     ok := false;
     notes :=
       Printf.sprintf
-        "ANCILLA NOT REQUESTED: %d alloc_ancilla, only %d request_ancilla — the          program resets qubits it never asked the OS for."
+        "ANCILLA NOT REQUESTED: %d alloc_ancilla, only %d request_ancilla — the program resets qubits it never asked the OS for."
         cnt.allocs cnt.requests
       :: !notes);
   (* No silent caps.  A library declares no `program[q: ...]` header, so the
@@ -7736,7 +7656,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
     | Ok capacity -> Qec_data_capacity.blocks capacity = None | Error _ -> true in
   if file_has_extract src && data_width_missing then
     notes :=
-      "IDLE COVERAGE INCOMPLETE: this library has no declared data-register width.        A library declares no `program[q: ...]`, so the data-register width its        gadgets operate on is unstated and the idle pass can only see ancilla        patches.  The decoder load below is a LOWER BOUND."
+      "IDLE COVERAGE INCOMPLETE: this library has no declared data-register width. A library declares no `program[q: ...]`, so the data-register width its gadgets operate on is unstated and the idle pass can only see ancilla patches.  The decoder load below is a LOWER BOUND."
       :: !notes;
   (* Counted from the source, not from the emitted measurements: an
      extraction's X-checks are also `Measure 1` on an ancilla that writes a band,

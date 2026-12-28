@@ -246,10 +246,6 @@ let rounds (b : block) : int =
       this count becomes an index literal; it can otherwise wrap to zero. *)
 let syndrome_width (b : block) : int = Gexpr.checked_mul (rounds b) (check_count b)
 
-(** Ancilla tiles a k-patch chain merge needs.                     [A7d]
-    `chainAncTiles d k = k*d - 1` — the seam between k patches at distance d. *)
-let chain_anc_tiles (d : int) (k : int) : int = (k * d) - 1
-
 (* §2.  The rotated surface code — the default the corpus uses. *)
 
 (** Rotated surface patch of odd distance [d]: d^2 data qubits, one logical,
@@ -427,11 +423,6 @@ let symplectic_analysis (n : int) (ops : oper list) : int * bool =
 
 let symplectic_rank (n : int) (ops : oper list) : int =
   fst (symplectic_analysis n ops)
-
-(** Kind-blind rank of the supports — kept for callers that reason about a CSS
-    half on its own. *)
-let support_rank (n : int) (ops : oper list) : int =
-  symplectic_rank n (List.map (fun o -> uniform PX (support o)) ops)
 
 (** Symplectic commutation of two rows: they commute iff the number of sites on
     which both act with different letters is even.  This is the general test;

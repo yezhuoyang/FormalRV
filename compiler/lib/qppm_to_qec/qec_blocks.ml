@@ -51,40 +51,6 @@ let block_formals ?(lookup : string -> (formal list * prog) option = fun _ -> No
           Some (fs, bs) in
   blocks_of formals body
 
-(* Whether every patch address a call reaches depends on [v]: the body of
-   [callee], with its formals bound to [args] (expressions in the caller's
-   scope), and every callee it calls in turn.  A recursive call, an unknown
-   callee or an argument-count mismatch answers false. *)
-let addresses_depend ?(lookup : string -> (formal list * prog) option = fun _ -> None)
-    (v : string) (callee : string) (args : idx list) : bool =
-  let rec call stack nm args =
-    if List.mem nm stack then false else
-    match lookup nm with
-    | None -> false
-    | Some (formals, body) ->
-        if List.length formals <> List.length args then false else
-        let env = List.map2 (fun f a -> (formal_name f, a)) formals args in
-        let sub e = fold (subst_idx env e) in
-        (* Logical-ancilla blocks are frame-local: the per-trip logical-ancilla
-           base, checked by the caller, places them. *)
-        let ok (f : lfactor) = is_lanc f.lfam || depends v (sub f.patch) in
-        let rec go = function
-          | Skip -> true
-          | Call (n, a) -> call (nm :: stack) n (List.map sub a)
-          | Seq (x, y) -> go x && go y
-          | ForRange (_, _, _, b) | Guard (_, b) -> go b
-          | Stmt s -> (match s with
-              | MergeOp (t, Some { mfan = Some fn; _ }) -> List.for_all ok (t @ [ fn.ffactor ])
-              | MergeOp (t, _) | Frame t | CondFrame (_, t) -> List.for_all ok t
-              | Extract (_, Some si) -> (match si.eparents with Some ps -> List.for_all ok ps | None -> true)
-              | Split (Some s) -> List.for_all ok s.yields
-              | MeasLogical (f, _) | PrepState (_, PLogical f) -> ok f
-              | Transversal x -> List.for_all ok x.tblocks
-              | TransversalFan x -> ok x.ucover
-              | _ -> true) in
-        go body in
-  call [] callee args
-
 (* The literal coefficient of [v] in [e] when [e] is exactly [e(v:=0) + c·v]
    (c may be negative), or None. *)
 let coefficient v e =

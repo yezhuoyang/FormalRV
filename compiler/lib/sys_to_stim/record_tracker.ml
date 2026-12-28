@@ -151,7 +151,6 @@ let flow t (records : int list) : S.aff =
     | Some v -> S.axor acc (Hashtbl.find t.free_expr v)
     | None -> invalid_arg "Record_tracker: an unknown record") (S.aconst false) records
 
-let is_prep t v = Hashtbl.mem t.prep v
 let prep_time t v = Hashtbl.find_opt t.prep v
 let own_prep t m = Hashtbl.find_opt t.own_prep m
 

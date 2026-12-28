@@ -525,13 +525,6 @@ let add_counts a b =
   ; synth_eps = Add (a.synth_eps, b.synth_eps)
   ; ceil = a.ceil || b.ceil }
 
-let scale_counts k a =
-  { meas = Mul (k, a.meas)
-  ; frame = Mul (k, a.frame)
-  ; magic_t = Mul (k, a.magic_t)
-  ; synth_eps = Mul (k, a.synth_eps)
-  ; ceil = a.ceil }
-
 let fold_counts a =
   { meas = fold_e a.meas
   ; frame = fold_e a.frame

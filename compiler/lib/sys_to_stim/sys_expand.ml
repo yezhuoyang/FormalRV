@@ -299,12 +299,6 @@ let finish ctx =
     slot_names = Hashtbl.fold (fun k l acc -> Hashtbl.replace acc k (List.rev l); acc) slot_names (Hashtbl.create 1024);
     cells = ctx.cells }
 
-(* The program body under [bindings]. *)
-let expand file ~machine ~tables ~bindings : result =
-  let ctx = make_ctx file ~machine ~tables ~bindings in
-  body ctx [] 0 ~path:"program:" file.body;
-  finish ctx
-
 (* A harness around the program body: [prelude], the body under [bindings] from [offset] ns,
    [epilogue]. *)
 let expand_program file ~machine ~tables ~bindings ~(offset : int) ~(prelude : ctx -> unit) ~(epilogue : ctx -> unit) : result =

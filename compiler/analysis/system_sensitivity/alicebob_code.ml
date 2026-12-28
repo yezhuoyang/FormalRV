@@ -44,9 +44,6 @@ let h8 = { height = 8; stated_distance = 22; l_star = 17; shapes = [
     [(0, -1); (0, 0); (0, 1)]; [(0, -1); (0, 0); (0, 1)]; [(1, 1); (0, -1); (0, 1)];
     [(1, 1); (0, -1); (0, 1)]; [(1, -1); (1, 1); (0, -1)]; [(1, -1); (1, 1); (0, 1)] ] }
 
-let of_distance = function 12 -> h6 | 16 -> h7 | 22 -> h8
-  | d -> invalid_arg (Printf.sprintf "Alicebob_code.of_distance: %d" d)
-
 (** The checks of the code of width [l] with periodic lateral boundary, each as the list of its
     qubits; qubit (y, x) has index y * l + x. *)
 let periodic_checks f l =

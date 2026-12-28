@@ -1130,9 +1130,6 @@ let wire_of env (f : lfactor) : idx option =
     | Lit p, Lit l -> Some (Lit (p * k + l))
     | _ -> None
 
-(* the outcome band of a merge: its last two record bits *)
-let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mout.hi }
-
 (* Phase 1: the plan of a loop *)
 
 (* A windowed merge's records move: its outcome band `P v + [out, out + 2)` over the trips of window w becomes the

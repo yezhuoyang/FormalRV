@@ -69,7 +69,7 @@ let () =
       Printf.sprintf "\nspec program:\n  resource { qubits: %d total, runtime: %d ns }"
         (code.n+1) total in
     let input=source code rounds in
-    let output=Rules2.compile ~m:machine ~mkvs:fs ~sline:(Some specifications) code input in
+    let output=Rules2.compile ~m:machine ~mkvs:fs ~contracts:[specifications] code input in
     let rec decoders = function
       | Sys_ast.Case(_,arms) -> List.concat_map (fun (_,b) -> decoders b) arms
       | Sys_ast.Op op -> (match op.kind with

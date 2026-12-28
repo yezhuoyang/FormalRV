@@ -119,10 +119,6 @@ type layout = Machine
 
 let machine_suffix = ".machine"
 
-let layout_of_string = function
-  | "machine" -> Machine
-  | other -> raise (Bad_stage ("unknown layout '" ^ other ^ "'"))
-
 (** Layout [Machine]: how many leading blocks form the member `NAME.machine`, namely the machine block and
     the `spec` blocks directly after it.  [Bad_stage] for a text that does not start with a complete machine
     block, and for a spec there that names a gadget or the program (that spec belongs beside its gadget). *)

@@ -500,16 +500,6 @@ let after_op (b : bound) ~state ~tau k gate =
   | Some r -> discrete_of b ~state ~tau r
   | None -> ([], [])
 
-(* Bursts as events per ns. *)
-let bursts (b : bound) : float list =
-  List.concat_map (fun r -> match r.trigger with
-    | Program -> List.filter_map (function
-        | Burst (rate, d) ->
-            let ev = eval b ~state:(fun _ -> 0.) ~tau:0. r.line in
-            Some (ev rate /. ev d)
-        | _ -> None) r.channels
-    | _ -> []) b.profile.rules
-
 let bind (p : t) ~(machine : (string * string) list) : bound =
   let latencies = List.filter_map (fun (k, v) -> Option.map (fun x -> (k, x)) (latency_ns v)) machine in
   let b0 = { profile = p; const_values = []; latencies } in

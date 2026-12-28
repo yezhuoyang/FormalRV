@@ -338,20 +338,6 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
         with Machine_decl.Bad e | Sys_error e -> Error e) with
       | Error e -> Refused ("SYSTEM SPEC: " ^ e)
       | Ok contracts ->
-      (* The obligations are the source's too, and so is their absence.  Same
-         path as the machine, one line up: a `spec { … }` line in the root
-         `.prog` is carried into the `.qppm` by `Prog.header_preamble` and read
-         back off the text here.  A proof obligation is not a term of the PPM
-         language, so it travels beside the AST rather than inside it.
-         It is never synthesised.  `#sys_resource` checks the listing
-           against these numbers; a compiler that computed them would be
-           checking the schedule against itself.  No declaration, no block.
-         A malformed declaration is a refusal, not a silent drop -- an
-           obligation that vanishes is a claim nobody notices going missing. *)
-      match (try Ok (Spec_decl.of_text (read_file path)) with Spec_decl.Bad e -> Error e) with
-      | Error e -> Refused ("SPEC: " ^ e)
-      | Ok sdecl ->
-      let sline = match sdecl with Some (l, _) -> Some l | None -> None in
       (* A bad code name is a refusal, not a crash.  Every other malformed input in
          this compiler comes back as a named refusal the driver can print beside the
          file; an uncaught `Failure` loses the filename and the rest of the run. *)
@@ -404,7 +390,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
              `Rules2.Refuse2` is caught here, so that an R2 refusal is not an
                uncaught exception with no artifact name attached. *)
           match Rules2.compile ~m ?factory ~mkvs:(match mkvs with Some kvs -> kvs | None -> [])
-              ~sline ~contracts code r.Rules1.file with
+              ~contracts code r.Rules1.file with
           | exception Rules2.Refuse2 e -> Refused ("R2: " ^ e)
           | exception Machine_decl.Bad e -> Refused ("R2 SYSTEM SPEC: " ^ e)
           | sys ->
@@ -429,19 +415,6 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
                   Rules2.g_notes =
                     guards.Rules2.g_notes
                     @ [ "MACHINE declared by the source: " ^ Machine_decl.pretty kvs ] }
-          in
-          (* Say which obligations this listing carries.  Same reason as the
-             machine note above: a claim nobody prints is a claim nobody
-             checks, and the point of carrying the declaration is that a
-             reviewer can watch the source's numbers land in the artifact. *)
-          let guards =
-            match sdecl with
-            | None -> guards
-            | Some (_, kvs) ->
-                { guards with
-                  Rules2.g_notes =
-                    guards.Rules2.g_notes
-                    @ [ "SPEC declared by the source: " ^ Spec_decl.pretty kvs ] }
           in
           (* The file's own `params` line travels with the witness.  A gadget
              formal may be grounded at a witness value only when the file declares

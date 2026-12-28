@@ -35,13 +35,6 @@ let pnorm l (es : int list) : poly =
   let c = Array.make l false in
   List.iter (fun e -> let e = ((e mod l) + l) mod l in c.(e) <- not c.(e)) es;
   List.filter (fun e -> c.(e)) (List.init l Fun.id)
-let padd l (a : poly) (b : poly) : poly = pnorm l (a @ b)
-let pmul l (a : poly) (b : poly) : poly = pnorm l (List.concat_map (fun x -> List.map (fun y -> x + y) b) a)
-let pstar l (a : poly) : poly = pnorm l (List.map (fun e -> - e) a)
-let pshift l t (a : poly) : poly = pnorm l (List.map (fun e -> e + t) a)
-let poly_pretty (a : poly) = match a with
-  | [] -> "0"
-  | _ -> String.concat "+" (List.map (function 0 -> "1" | 1 -> "x" | e -> Printf.sprintf "x^%d" e) a)
 
 type seed = { sname : string; l : int; a : poly array array }
 
@@ -93,7 +86,6 @@ let find_named (nm : string) : seed =
 (* The code's index space *)
 let left_qubits (s : seed) = let n = cols_ s in n * n * s.l
 let qubits (s : seed) = let m = rows_ s and n = cols_ s in (n * n + m * m) * s.l
-let x_checks (s : seed) = rows_ s * cols_ s * s.l
 let ql (s : seed) a b t = (a * cols_ s + b) * s.l + ((t mod s.l) + s.l) mod s.l
 let qr (s : seed) c e t = left_qubits s + (c * rows_ s + e) * s.l + ((t mod s.l) + s.l) mod s.l
 

@@ -1424,7 +1424,7 @@ let render_with_current_cache ?entrypoint ?(relative_gadgets=[]) ?layout (f : sy
   if tbl <> [] then
     Printf.eprintf "System artifact contains unbindable table reads: %s\n" (String.concat ", " tbl);
   if escaped <> [] then
-    add ("# [rv] ⚠⚠ LOOP BINDERS THAT ESCAPED THEIR LOOP (free at a use site, bound at           another): " ^ String.concat ", " escaped);
+    Printf.eprintf "System artifact contains loop binders outside their loop: %s\n" (String.concat ", " escaped);
   if sentinels <> [] then
     Printf.eprintf "System artifact contains unresolved compiler quantities: %s\n" (String.concat ", " sentinels);
   if f.witness <> [] then
@@ -1603,10 +1603,6 @@ let shift_pa (base : idx) (p : prog) : prog =
      ancillas, and leaving it unshifted would put every call site's patch at the
      same place. *)
   shift_pa_regs [ RAnc; RSurg; RAncPatch ] base p
-
-(** Syndrome ancillas only — a merge's own round loop, where the surgery ancilla
-    must stay put because it spans every round. *)
-let shift_pa_anc (base : idx) (p : prog) : prog = shift_pa_regs [ RAnc ] base p
 
 (** The classical twin of `shift_pa`.
 

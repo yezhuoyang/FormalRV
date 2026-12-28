@@ -388,22 +388,11 @@ let call (st : state) ~(find : string -> callee option) ~(declared : string list
       let refuse fmt = Printf.ksprintf (fun s -> L.Stop (R.Refuse1 s)) fmt in
       if List.mem name declared then
         match R.failure_of name with
-        | Some why -> refuse "call `%s`: THE CALLEE ITSELF DID NOT LOWER — %s" name why
+        | Some why -> refuse "%s" (R.refused_callee name why)
         | None ->
-            refuse
-              "call `%s`: the gadget IS declared, has no refusal reason of its own, \
-               and was still not lowered before this call site — so the call graph \
-               is CYCLIC.  QECProg has no fixpoint, so a recursive gadget lowers \
-               only by unrolling to a NUMERAL fuel, past which the QEC program is a \
-               DIFFERENT program.  Refused rather than unrolled."
-              name
+            refuse "%s" (R.cyclic_gadget name)
       else
-        refuse
-          "call `%s`: UNDECLARED gadget.  ⚠ At the PPM layer the miss arm is \
-           `none => lit 0` — a call to a name nobody defined expands to a program \
-           that costs NOTHING.  A .qec file has a declaration section, so it can \
-           know better."
-          name
+        refuse "%s" (R.undeclared_gadget name)
 
 (* Complementary arms *)
 

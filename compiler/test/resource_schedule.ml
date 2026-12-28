@@ -292,7 +292,7 @@ let () =
       body=Qec_ast.Seq(Stmt (Alloc (APhys,band)),Stmt (PrepPlus band));
       ftotals={t_bits=Lit 0;t_anc=Lit width;t_qubits=Lit 0}} in
     let output = Rules2.compile ~m:(Rules2.machine_of_kvs fields) ~mkvs:fields ?factory
-      ~sline:(Some (program_spec width expected)) code q in
+      ~contracts:[program_spec width expected] code q in
     if finish (Rules2.machine_of_kvs fields) output <> expected then
       failwith (name ^ ": compiler integration failed\n" ^ Sys_ast.render output);
     write (name ^ ".sysprog") (Sys_ast.render output);
