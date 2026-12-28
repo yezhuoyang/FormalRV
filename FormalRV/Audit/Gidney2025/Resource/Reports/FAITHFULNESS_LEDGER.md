@@ -597,7 +597,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 [`../Inputs/Counterfactual_q1051k_stream/`](../Inputs/Counterfactual_q1051k_stream/README.md).
 - **Model.** A machine may declare `decoder_latency_model: F ns`, the latency of a decoding job of `n` bits as
   a nondecreasing expression in `n` (naturals, `+`, `*`, division by a constant, powers, `log2`;
-  `MachineSpectable.md` §7h). The staged option `stream-decodes` decodes each syndrome band in jobs of the
+  [machine specification](../../../../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)). The staged option `stream-decodes` decodes each syndrome band in jobs of the
   machine's `decoder_window_rounds` rounds while the rounds run, so a decode ends `F(last job)` after its last
   round instead of after its whole input (`docs/design/STREAMED_DECODE.md`). Compiler and VM `bdc535d0`, the
   review fixes `b8f0bd1c`.

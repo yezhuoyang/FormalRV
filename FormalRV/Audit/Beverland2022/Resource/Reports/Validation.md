@@ -1247,7 +1247,7 @@ QEC above stops at one obligation per run, each after about 20 minutes and
 `when ¬m[2]:`, the outcome-0 branch of a measurement. The System language had
 positive guards only (and negation for frames-only bodies and readout pairs). By
 user decision the language now has a negated guard `when ¬c[..]:` (`bce51196`;
-[MachineSpectable.md](../../../../../MachineSpectable.md#negated-record-guard-2026-10-19)),
+[MachineSpectable.md](../../../../../MachineSpectable.md#guards-on-measurement-records)),
 lowered by the staged compiler and read by the resource VM, with tests; its Lean
 semantics is not yet written. Run 4 passes this point.
 

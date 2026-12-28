@@ -36,7 +36,7 @@ Every machine value requires an explicit unit, including keys ending in `_ns`, f
 rates use `bits/us` or `qubits/us`. Missing units, unknown units and wrong dimensions are
 distinct errors. Time is normalized exactly to integer nanoseconds: `1 us` becomes `1000 ns`.
 There is no division or rounding; fractional input is refused, and OCaml checks multiplication
-overflow. `1500 us` is exactly `1500000 ns` (the table's contrary example is a typo).
+overflow. `1500 us` is exactly `1500000 ns`.
 Factory workspace belongs to a separate `spec factory` block, measured in physical qubits.
 QEC cycle duration is derived from the schedule and primitive resource constraints.
 The older `machine key=value unit ...` input spelling remains supported with mandatory units;

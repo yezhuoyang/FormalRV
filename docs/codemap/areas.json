@@ -1254,9 +1254,9 @@
     "name": "Root entry points",
     "paths": "README.md, AGENTS.md, MachineSpectable.md",
     "status": "active",
-    "purpose": "README.md is the front page: what FormalRV does, the audited results, one gadget through the four layers, quick start, and a map of the components' READMEs. AGENTS.md holds the working rules. MachineSpectable.md is the reference of .sysprog instructions and machine specifications.",
+    "purpose": "README.md is the front page: what FormalRV does, the audited results, one gadget through the four layers, quick start, and a map of the components' READMEs. AGENTS.md holds the working rules. MachineSpectable.md is the reference of the machine block, the factory contracts and the budgets of a .sysprog listing.",
     "add_here": "",
-    "entry_points": "AGENTS.md is the only rule file every agent reads. MachineSpectable.md is the only .sysprog reference, but it is a changelog, not a table.",
+    "entry_points": "AGENTS.md holds the rules that every contributor reads. MachineSpectable.md is the machine reference; the instruction reference is in ftq_vm/README.md.",
     "level": "component"
   },
   {

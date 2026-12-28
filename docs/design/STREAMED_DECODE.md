@@ -49,7 +49,7 @@ Status (2026-09-29, 20:43): INSTALLED in `compiler/lib` and `ftq_vm/ocaml`. Foun
   the VM's measure. That listing is now VM-validated with `--require-specs` at 12.396 days (the paper
   point's recipe: 14.235 days).
 - **The latency as a function of the input (2026-10-10).** With the machine's `decoder_latency_model`
-  (`MachineSpectable.md` §7h) a batch decode lasts F(its bits), and a streamed one F of its last job of
+  ([machine specification](../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)) a batch decode lasts F(its bits), and a streamed one F of its last job of
   `decoder_window_rounds` rounds, holding enough decoders for the jobs to keep pace. This answers point 1
   below (a uniform reaction time) for any model the machine states; without the field the rule is the
   one below, unchanged.

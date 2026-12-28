@@ -6,19 +6,13 @@ on:
   workflow_dispatch:
 
 jobs:
-  # ONE SYNTAX, ONE SEMANTICS, ONE HOARE LOGIC, ONE RESOURCE EVALUATOR, ONE SPEC LANGUAGE AND ONE
-  # LEMMA PER CONCEPT.  A duplicate compiles, so no Lean build can refuse it: these guards read the
-  # source text.  Each is a ratchet over a recorded baseline of the copies that exist: it fails on a
-  # NEW copy and on a baseline entry that no longer exists, so a baseline may only SHRINK.  The
-  # runner prints one line per category (syntaxes per layer, readers and printers, semantics per
-  # IR, consolidated concepts, Hoare triples, cost functions per IR, listing evaluators, spec
-  # languages, duplicate lemmas, modules outside every build target) and the output of any guard
-  # that fails.  Rule and lists: FormalRV/QParam/NORM.md, docs/codemap/areas.json ("Repository
-  # guards and layout checks").
+  # One syntax, one semantics, one Hoare logic, one resource evaluator, one specification language
+  # and one lemma per concept. A duplicate compiles, so no Lean build refuses it; these guards read
+  # the source text. Each compares the tree with a recorded list of the copies that exist and fails
+  # on a new copy and on a list entry that is gone, so the lists only shrink. The runner prints one
+  # line per category and the output of every guard that fails. The rule: FormalRV/QParam/NORM.md.
   #
-  # It is a job of its own because it needs Python and a checkout only: no Lean toolchain, no
-  # build, under a minute.  It replaces the two steps the `build` job had for two of these guards
-  # (check_semantics_rails.py, check_one_grammar.py); every other step of `build` is unchanged.
+  # A separate job: it needs Python and a checkout, no Lean toolchain, and ends in under a minute.
   duplication-guards:
     runs-on: ubuntu-latest
 
@@ -26,67 +20,53 @@ jobs:
       - uses: actions/checkout@v5
       - name: Duplication guards (a new copy fails; a baseline only shrinks)
         run: python3 scripts/check_duplication.py
-      # Owner rule 2026-10-11: Python is leaving the repository (docs/design/PYTHON_TO_OCAML_MIGRATION.md).
-      # The number of tracked .py files may only shrink; a change that deletes some lowers the budget file with it.
+      # Checkers and tools are moving from Python to OCaml
+      # (docs/design/PYTHON_TO_OCAML_MIGRATION.md). The number of tracked .py files may only shrink;
+      # a change that deletes some lowers the budget file too.
       - name: Python budget (may only shrink)
         run: |
           n=$(git ls-files '*.py' | wc -l); b=$(cat docs/design/python_budget.txt)
           echo "tracked Python files: $n (budget $b)"
           test "$n" -le "$b"
 
-  # TEXT GUARDS THAT NEED NO LEAN BUILD.  Until 2026-10-11 these were the first steps of `build`, so a
-  # guard that failed kept every Lean step below it from running, and no Lean build ran in CI from
-  # 2026-06-06 (finding S4 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md).  They are a job of their
-  # own (owner decision 2026-10-11): each step runs whatever the ones before it did.  Three of the
-  # seven were deleted on 2026-10-12 (owner decision: stale code is deleted): the specification
-  # coverage check, the closure check and the record-slot check each failed on a list that the tree
-  # had moved away from, and none of the three showed a defect of a program or a proof.
+  # Text guards that need no Lean build. They are a job of their own, and each step runs whatever
+  # the steps before it did, so a failing guard hides neither the other guards nor the Lean build.
   text-guards:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v5
-      # R1-R3: QEC demand layer never imports System/Shor/Audit.
-      # R10-R11: the Contract L0-L6 hierarchy -- no upward import, L0-L2 outward
-      # purity. Self-tests its own rules first, so a pass means teeth, not silence.
+      # The QEC demand layer imports nothing from System, Shor or Audit; the Contract levels L0 to
+      # L6 have no upward import, and L0 to L2 import nothing outside Contract. The script first
+      # tests its rules on inputs that must fail.
       - name: Layering check (QEC boundary + Contract hierarchy levels)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_layering.py
-      # Every module under FormalRV/System/ is in the AUDITED CLOSURE or on the ledger.
-      # 45 of the 61 outside it re-model a quantity the shipped VM computes AND contradict
-      # it — rival device totals (22,071,129 vs 19,248,768), rival factory counts (1093 vs
-      # 28), rival syndrome loads (1404 vs 728). A reader landing on one gets a number the
-      # engine disagrees with; this check stops the set growing unnoticed.
+      # Every module under FormalRV/System/ is in the audited closure or on the ledger of superseded
+      # models. Many modules on the ledger model a quantity the resource VM computes and give
+      # another value; this check stops the set from growing unnoticed.
       - name: System ledger (audited closure vs superseded models)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_system_ledger.py
-      # THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
-      # `FormalRV/QParamSpec/Programs.lean` declares each with `prog_def`; this refuses a hand-written Lean
-      # term creeping back in. It cannot be a Lean theorem — "no Lean definition of `dj` exists" is
-      # a statement about the SOURCE TEXT, and a second definition is just a second constant that
-      # nothing inside the logic objects to. Self-tests its detector first, so a pass means teeth.
+      # The five parametric programs are defined by their `.prog` files only:
+      # FormalRV/QParamSpec/Programs.lean declares each with `prog_def`, and this check refuses a
+      # hand-written Lean term beside it. That no second definition exists is a fact about the
+      # source text, so it cannot be a Lean theorem. The script first tests its detector on inputs
+      # that must fail.
       - name: .prog is the sole source of the programs (no Lean-side definition)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/check_prog_sole_source.py
-      # ★★ THE ANTI-VACUITY WITNESS FOR `spec gidney2025` IS A POINT THE BLOCK MUST PERMIT.
-      # `specCostOK` is NOT conditioned on `requires`, so `gidney2025_column_is_satisfiable` is
-      # proved unconditionally and its whole value is that its witness is admissible. FIVE
-      # `*_column_is_satisfiable` witnesses in this tree sat at points where their own block is
-      # provably FALSE, and every one built EXIT 0 throughout -- the cost arithmetic was never the
-      # thing that was wrong, so a green build cannot see it.
-      #
-      # !! THIS PROBER EXISTED AND NOTHING RAN IT. `--top` exits 1 on any
-      # false conjunct; `--controls` runs four PERTURBED transcriptions of the gOnePrime chain.
+      # The witness of `gidney2025_column_is_satisfiable` is a point that the block's `requires`
+      # clause permits. The cost check does not use `requires`, so the theorem alone does not show
+      # this. `--top` exits with 1 if a conjunct is false at the witness; `--controls` runs four
+      # altered transcriptions.
       - name: gidney2025 anti-vacuity witness is admissible (47 rows, all TRUE)
         if: ${{ !cancelled() }}
         run: python3 scripts/checks/ProbeG25OnePrimeAdmissible.py --top
-  # THE LEAN BUILD RUNS ON A PULL REQUEST AND WHEN STARTED BY HAND (Actions > Lean Action CI > Run
-  # workflow), NOT ON EVERY PUSH.  The repository is private and takes a push every few minutes; this
-  # job builds the default target and then FormalRV.Targets.All (about 12,000 jobs at two workers),
-  # which a hosted runner may not finish in its six hours, so a run per push would hold a runner
-  # around the clock.  Until 2026-10-11 the job ran on every push and stopped at its first step.  To
-  # run it nightly, add a `schedule:` under `on:`; the condition below lets every event but a push
-  # through.
+  # The Lean build runs on a pull request and when started by hand (Actions > Lean Action CI > Run
+  # workflow), not on every push. It builds the default target and then FormalRV.Targets.All, about
+  # 8,700 jobs at two workers, which a hosted runner may not finish in its six hours. To run it
+  # nightly, add a `schedule:` under `on:`; the condition below lets every event but a push through.
   build:
     if: github.event_name != 'push'
     runs-on: ubuntu-latest
@@ -95,16 +75,13 @@ jobs:
       - uses: actions/checkout@v5
       - uses: leanprover/lean-action@v1
         env:
-          # Memory arithmetic: lakefile.toml caps each lean worker at 8 GB (-M 8000).
-          # Lake 5.0 has no -j flag; its job concurrency = the lake process's task
-          # threads, capped by LEAN_NUM_THREADS. ubuntu-latest has ~16 GB RAM, so cap
-          # at 2 workers (2 x 8 GB) — default (~4 on a 4-vCPU runner) can exceed RAM
-          # when several monolith modules build simultaneously.
+          # lakefile.toml stops a Lean worker at 8 GB, and the runner has 16 GB, so two workers fit.
+          # Lake has no -j flag; LEAN_NUM_THREADS sets its number of concurrent jobs.
           LEAN_NUM_THREADS: 2
-      # The default target is the core only (target split of 2026-10-03): the language stack, the
-      # compiler proofs, Shor, Arithmetic and QEC. Examples and the paper audits are the aggregators
-      # under FormalRV/Targets/; `FormalRV.Targets.All` is what `lake build` built before the split.
-      # The steps below re-elaborate example and audit modules, so they need this full build first.
+      # The default target is the core: the languages, the compiler proofs, Shor, Arithmetic and
+      # QEC. The examples and the paper audits are the aggregators under FormalRV/Targets/, and
+      # `FormalRV.Targets.All` builds everything. The steps below elaborate example and audit
+      # modules again, so they need this full build first.
       - name: Examples and paper audits (FormalRV.Targets.All)
         env:
           LEAN_NUM_THREADS: 2
@@ -116,71 +93,39 @@ jobs:
           lake build FormalRV.QParamSpecSys.Tests.MachineUnitsTests FormalRV.QParamSpecSys.Certificate.AuthoredResourceSpec
           lake build FormalRV.QParamSpecSys.Tests.NamedResourceSpecTests
           lake env lean --run scripts/lean_checks/CheckExampleSysSpecs.lean
-      # THE `.prog` FILES ARE THE AUTHORITATIVE TEXT OF THE FIVE PARAMETRIC PROGRAMS, and this
-      # is the step that makes that true rather than aspirational: it re-checks that each file
-      # still parses to its canonical Lean term AND that every gadget block in it still equals
-      # the canonical `GadgetEnv` entry.
+      # The `.prog` files are the authoritative text of the five parametric programs. This step
+      # checks that each file parses to its Lean term and that every gadget block in it equals the
+      # library's entry.
       #
-      # ⚠⚠ IT MUST BE `lake env lean`, NOT `lake build`, AND THAT IS MEASURED, NOT STYLISTIC.
-      # Lake's dependency tracking follows IMPORTS; a `.prog` edit does NOT invalidate
-      # `FormalRV.QParamSpec.ParserCheck`'s olean, so `lake build` REPLAYS a stale green. Tested: edit
-      # DJLegacy.prog so its oracle gadget genuinely differs, `lake build FormalRV.QParamSpec.ParserCheck` stays
-      # green at 11 jobs. `include_str` does NOT fix this. Direct elaboration has no olean to
-      # replay, so it cannot go stale — verified red (exit 1, "GADGET definitions differ") on the
-      # drifted file and green on the restored one.
-      # ⇒ This step runs AFTER lean-action on purpose: the build populates the deps, this
-      #   re-elaborates the one module whose input lake cannot see.
+      # `lake env lean`, not `lake build`: Lake follows imports, and a `.prog` file is not an
+      # import, so an edited file would leave the compiled module valid and `lake build` would
+      # report the old result. Elaborating the module directly reads the files every time. The steps
+      # below marked "cache-proof" use `lake env lean` for the same reason.
       - name: .prog acceptance (the five programs match their Lean terms; cache-proof)
         run: lake env lean FormalRV/QParamSpec/ParserCheck.lean
-      # The `.prog` files are the SOURCE: `FormalRV.QParamSpec.ProgramsQ.<p>` is DEFINED by parsing them, and
-      # its five `rfl`s re-check the hand-written `FormalRV.QParamSpec.Programs.<p>` against that parse.
-      # ⚠ Same reason as above for `lake env lean`: lake's module trace is the source hash plus the
-      # imports' traces, so a `.prog` edit does not invalidate this module's olean and `lake build`
-      # replays it — which for a DEFINITION means a stale definition. Direct elaboration re-reads
-      # the files every time. (Permanent fix: lakefile.lean with the .prog as `inputFile` targets.)
+      # The gadget blocks of the same five files, stated as theorems over the parsed text.
       - name: .prog IS the source (programs defined by parsing; cache-proof)
         run: lake env lean FormalRV/QParamSpec/ProgramsQ.lean
       - name: Hoare contracts against freshly read program specifications
         run: python3 scripts/build/build_hoare.py
-      # ★★ …AND THE SAME CLAIM AS A KERNEL-CHECKED THEOREM, RE-READ FROM THE `.prog`.
-      # The prober above carries its OWN hand transcription of the 44 conjuncts, so a `.prog` edit
-      # leaves it reporting the old answer. `ResourceWitnessAdmissible.lean` states
-      # `SProp'.holds gAdmDefs 64 gAdmCtx gAdmTopReq.requires` -- the subject is the SProp' the
-      # module reads off `Gidney2025.prog` through its own `qparmspec_def`, so a conjunct that
-      # changes value at the witness makes the theorem fail to elaborate.
-      #
-      # !! `lake env lean`, NOT `lake build`, FOR THE SAME MEASURED REASON AS THE TWO STEPS ABOVE:
-      # lake's module trace is the source hash plus the imports' traces, and a `.prog` is neither,
-      # so `lake build` would REPLAY a stale green over an edited artifact. Direct elaboration has
-      # no olean to replay. `FormalRV/Audit.lean` imports the module as well, so `lake build`
-      # still reaches it -- that import is for coverage, this step is for freshness.
+      # The claim of the probe above as a theorem about the parsed `.prog`: the probe carries its
+      # own copy of the conjuncts, while this module reads `requires` from Gidney2025.prog, so an
+      # edited conjunct that is false at the witness fails to elaborate.
       - name: gidney2025 `requires` holds at its witness (the PARSE, not a transcription)
         run: lake env lean FormalRV/Audit/Gidney2025/Resource/Logical/Witnesses/ResourceWitnessAdmissible.lean
-      # The steps "One-semantics guard" (check_semantics_rails.py, before the Lean build) and "one
-      # grammar" (check_one_grammar.py, here) moved to the job `duplication-guards` on 2026-10-10:
-      # scripts/check_duplication.py runs both with the other duplication guards.
-      # Two `.sysprog` steps were removed here on 2026-10-03: they ran
-      # FormalRV/QParamSys/ExampleCorpus.lean and FormalRV/QParamSpecSys/Pins.lean, which no longer
-      # exist. The `.sysprog` corpus is re-checked by the steps below and by the VM checkers; a
-      # cache-proof round-trip and resource-pin step for the current corpus is an open item.
-      # ⚠⚠ Laws: the ONLY place `tightAt` is ever evaluated — the parallelism obligation, its
-      # satisfiability control, and the `delayBy` negative control.  It was outside the build graph
-      # AND outside CI while its own header claimed both spellings were here.  A `.sysprog` edit
-      # does not invalidate an olean, so `lake build` reported it green against a corpus its guards
-      # had never been re-run on.
+      # The parallelism obligation `tightAt` with a control that satisfies it and a control that
+      # must fail (`delayBy`), evaluated on the `.sysprog` corpus. This module is the only place
+      # that evaluates it.
       - name: .sysprog schedule/tightness laws (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Core/Laws.lean
-      # ★ The LOWER-BOUND meta-theorems: EVERY feasible schedule satisfies the critical-path and
-      # area bounds, so `isProvablyOptimal` is a claim about schedules that DO NOT EXIST rather than
-      # a coincidence between two computations.  41 `#verify_clean` acceptances, 0 rejections.
+      # The lower-bound theorems: every feasible schedule satisfies the critical-path and the area
+      # bound, so `isProvablyOptimal` is a claim about all schedules.
       - name: .sysprog lower-bound meta-theorems (cache-proof)
         run: lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
       # The Fixed constructions price every machine time that grows with the code distance at their
-      # distance (owner rule 2026-10-26, FormalRV/QParamSpecSys/Machine/DistanceScaling.lean): each
-      # study's DistanceLaw module reads its paper's machine of record and every machine the study
-      # compiles on, and proves the rule of each by `decide`. `lake env lean`, NOT `lake build`, for
-      # the measured reason above: the machine files are not imports, so an edited machine would not
-      # invalidate the olean and `lake build` would replay a stale green.
+      # distance (FormalRV/QParamSpecSys/Machine/DistanceScaling.lean). Each study's DistanceLaw
+      # module reads its paper's machine of record and every machine the study compiles on, and
+      # proves the rule of each.
       - name: Fixed constructions' distance-scaled machine times (cache-proof)
         run: |
           lake env lean FormalRV/Audit/GidneyEkera2021Fixed/Resource/Runtime/DistanceLaw.lean
