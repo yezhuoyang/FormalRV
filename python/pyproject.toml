@@ -22,7 +22,7 @@ Repository = "https://github.com/yezhuoyang/FormalRV"
 where = ["src"]
 
 [tool.setuptools.package-data]
-formalrv = ["py.typed", "diagram/*.js", "diagram/*.css"]
+formalrv = ["py.typed", "diagram/*.js", "diagram/*.css", "bin/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -63,12 +63,19 @@ The methods only record statements.  The compiler, not Python, decides whether t
 
 ## Install
 
-The package needs Python 3.10 or later and no other package.  The programs of the compiler and the VM are
-looked for beside the package, then in the FormalRV checkout named by `FORMALRV_HOME`, then on `PATH`.
+The package needs Python 3.10 or later and no other package.
 
 ```sh
 pip install ./python
-export FORMALRV_HOME=$PWD        # a checkout where the compiler, the VM and nexpr_canon are built
+```
+
+The programs of the compiler and the VM are looked for in the package's `bin/` directory, then in the FormalRV
+checkout named by `FORMALRV_HOME`, then on `PATH`.  A wheel for one platform carries them in `bin/`
+(`formalrv-qppm`, `formalrv-qec`, `formalrv-sys`, `formalrv-vm`, `nexpr_canon`, and on Windows
+`libgmp-10.dll`), so nothing else has to be installed:
+
+```sh
+pip wheel ./python --no-deps --config-settings=--build-option=--plat-name=win_amd64
 ```
 
 Tests: `pip install "./python[dev]"`, then `pytest python`.

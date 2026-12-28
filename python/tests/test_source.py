@@ -20,6 +20,7 @@ def words(text):
     return "".join(text.split())
 
 
+@pytest.mark.skipif(not EXAMPLES.is_dir(), reason="needs the FormalRV repository")
 def test_reset_is_the_stored_example():
     stored = (EXAMPLES / "MeasureReset" / "reset.prog").read_text(encoding="utf-8")
     assert words(str(reset())) == words(stored)
