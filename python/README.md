@@ -61,6 +61,29 @@ gadget's formals.  Names, registers and codes are Python objects, so a program c
 
 The methods only record statements.  The compiler, not Python, decides whether the result is a program.
 
+## What Lean proves
+
+With a FormalRV checkout whose Lean library is built (`lake build`), named by `FORMALRV_HOME`, Lean reads the same
+program and proves what it costs at the sizes you give:
+
+```python
+lean = frv.Lean()
+found = lean.check(prog, point={n: 4, a: 5})
+found.resource_row     # theorem: the `resource` line states the gates and the depth, at these sizes
+found.gate_count       # theorem: the gates, counted
+found.specification    # the statement that the program meets its specification, at all sizes
+```
+
+A `resource` line that is wrong raises `LeanError`, with the counts Lean found. `found.specification` is a statement
+to prove in Lean; the package does not prove it.
+
+Any theorem of the library can be shown with its proof and the axioms it rests on. Its name is spelled with
+attributes:
+
+```python
+lean.FormalRV.Examples.MeasureReset.reset_lands_in_zero()
+```
+
 ## Install
 
 The package needs Python 3.10 or later and no other package.

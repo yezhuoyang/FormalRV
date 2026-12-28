@@ -36,6 +36,7 @@ from .expr import (
     syndrome,
     total,
 )
+from .lean import Lean, LeanError
 from .machine import Factory, Machine
 from .pauli import X, Y, Z, angle, logic, logic_ancilla
 from .prog import Prog
@@ -60,6 +61,8 @@ __all__ = [
     "CompileError",
     "Document",
     "Factory",
+    "Lean",
+    "LeanError",
     "Machine",
     "Prog",
     "Qec",
