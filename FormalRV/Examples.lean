@@ -82,6 +82,7 @@ import FormalRV.Examples.MeasAdder.Structure
 
 -- MeasureReset
 import FormalRV.Examples.MeasureReset.Proof
+import FormalRV.Examples.MeasureReset.Row
 
 -- Pauli
 import FormalRV.Examples.Pauli.PPMSpecSat

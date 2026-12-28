@@ -15,6 +15,7 @@ surgery on one Surface `[[9,1,3]]` block, and to a timed listing on the test mac
 | [`reset.machine`](reset.machine) | The test machine: capacities, latencies and the factory contract |
 | [`empty.inputs`](empty.inputs) | The parameter point (the program has no parameters) |
 | [`Proof.lean`](Proof.lean) | The triple of the command in the density semantics, in the Hoare notation |
+| [`Row.lean`](Row.lean) | The `resource` line of `reset.prog` is what the program costs |
 
 The generated stages are not stored here: the commands below write them to `compiler/_scratch/reset/`.
 The root README shows each stage beside a circuit of it
@@ -41,7 +42,7 @@ The peak is 9 data qubits, 1 seam ancilla and the 8 check ancillas of a surface 
 | Layer | Evidence | Scope |
 |---|---|---|
 | density semantics | `reset_lands_in_zero`, `set_lands_in_one` ([`Proof.lean`](Proof.lean)) | The command `if measure q then X q else skip end` ends with wire `q` in `\|0⟩` from every state, and followed by `X q` in `\|1⟩`. A statement about the command of the density semantics, not about a compiled stage. |
-| `.prog` | `mz_correct` ([Primer proof](../Primer/Proof/LadderAndReleaseRows.lean)), `mz_specCostOK` ([Primer resource](../Primer/Resource.lean)) | The `mz` gadget with symbolic `q0`, `cb`: its `ensures` and its cost row. Its `outcomes` clause is not proved (the proof file records why). This file's own specification has no separate Lean binding. |
+| `.prog` | `reset_row`, `reset_layers` ([`Row.lean`](Row.lean)); `mz_correct` ([Primer proof](../Primer/Proof/LadderAndReleaseRows.lean)), `mz_specCostOK` ([Primer resource](../Primer/Resource.lean)) | The `mz` gadget with symbolic `q0`, `cb`: its `ensures` and its cost row. Its `outcomes` clause is not proved (the proof file records why). This file's own specification has no separate Lean binding. |
 | `.prog` → `.qppm` | `artifact_is_compilation`, `mz_transport`, `mz_ppmSpecSat_at_cb_succ` ([Primer](../Primer/README.md)) | The stored `mz.qppm` is the verified compiler's output and meets its `ensures`. |
 | `.qppm` → `.qec` | `surgeryBlock_measures` ([`SurgeryTemplate.lean`](../../Compile/Passes/SurgeryTemplate.lean)); the compiler's surgery certificate (`commuting=proved`) | The eight-statement surgery block is the projective measurement of `Z̄`, ideally and in the codespace. The merged code's distance is not claimed. |
 | `.sysprog` | The OCaml resource VM: `RESOURCE_VALIDATED` | Qubits, time and service capacities of the printed schedule; not quantum meaning. |
