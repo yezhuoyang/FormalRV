@@ -710,8 +710,8 @@ theorem specTriple_of_hband
 
 `specTriple_of_hband` is the contiguous case. `Gidney2025.prog` lays every register out at stride
 three (`q[accBase+1, accBase + 3*maskBits + 1 : 3)`), so its `scatterBand` is a band of Hadamards on
-`accBase + 3*b + 1`. `QParam.Ex1_HBandWires` has the linear algebra of a band for an arbitrary
-family of distinct wires, and `Ex1_ParallelH` §4a derives the contiguous case from it. These three
+`accBase + 3*b + 1`. `QParam.Ex1HBandWires` has the linear algebra of a band for an arbitrary
+family of distinct wires, and `Ex1ParallelH` §4a derives the contiguous case from it. These three
 lemmas state it for parsed bands. -/
 
 /-- the strided twin of `writeBits_range_base`.  `0 < st` is what makes the family injective —

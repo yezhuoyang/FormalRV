@@ -1,4 +1,4 @@
-import FormalRV.Framework.L4_QECCode
+import FormalRV.Framework.QECCodeLayer
 import FormalRV.QEC.LDPCMatrix
 import FormalRV.QEC.GF2Linear
 

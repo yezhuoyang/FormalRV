@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.Meaning FormalRV.Core.BaseCom Matrix FormalRV.Arithmeti
 /-! ## §13 `rzLadder` — a relative phase on a superposition input
 
 **The `assumes` is a superposition on purpose, and that is what gives the row content.**
-`ExB_HPhase.lean`'s defect list records it as **D6**: on a basis input an `Rz` ladder's phase is
+`ExBHPhase.lean`'s defect list records it as **D6**: on a basis input an `Rz` ladder's phase is
 global, the density does not see it, and a verification stated that way is content-free.  (That is
 `BasisRail.toVec_outer_phase_blind`, found independently on this rail.)  `|0⟩ + |1⟩` is exactly
 the case where the phase survives, and `ExB.rzChainU_relative_phase` is the theorem for it.

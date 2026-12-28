@@ -945,7 +945,7 @@ theorem circCostSym?_call_eq_none (n : String) (args : List GExpr) (env : VarEnv
 /-! ## §7. Scope
 
 * `c_eval_of_comUnitary` and `c_eval_pure_of_comUnitary` give, for every measurement-free command,
-  the conjugation that `c_eval_hBandCom` derives for one gadget (`Ex1_ParallelH`, D6). `comUnitary`
+  the conjugation that `c_eval_hBandCom` derives for one gadget (`Ex1ParallelH`, D6). `comUnitary`
   and `flattenU` are one function on the measurement-free fragment (§1.2).
 
 * Depth is not covered: §5 gives counts only. The ASAP depth is `circDepth?` in

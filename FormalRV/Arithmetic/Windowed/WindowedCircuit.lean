@@ -1,7 +1,7 @@
 import FormalRV.Arithmetic.Windowed.WindowedLookupAdd
 import FormalRV.Arithmetic.UnaryLookup.UnaryLookupGateDerivations
 import FormalRV.Arithmetic.Adder.Cuccaro
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 
 /-!
 # Windowed product-addition circuit over the Gate IR

@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Readout.QftPhases
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.QPE.ControlledGates
 
 /-!

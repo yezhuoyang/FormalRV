@@ -270,7 +270,7 @@ def groverRcount (ce : CostExpr) : Prop :=
 the Toffoli depth equals the Toffoli count and no layer ever holds two gates, because every CCX of
 the AND chain shares the previous ancilla.  Model: `Layering.toffoliDepth` / `maxLayerWidth`
 (Cliffords propagate ready-times but occupy no layer) — the same pair as
-`ExG_NestedShape.nested_R_depth`. -/
+`ExGNestedShape.nested_R_depth`. -/
 def groverRdepth : Prop :=
   ∀ n k s anc rec : Nat, 2 ≤ n →
     toffoliDepth (groverEnv n k s anc rec) [] (groverElab n k s anc rec) = 4 * k * (n - 2)

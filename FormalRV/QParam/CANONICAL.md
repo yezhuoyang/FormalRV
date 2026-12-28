@@ -123,7 +123,7 @@ For a program with measurements, or with a specification in the program file, th
 
 ## How to prove a gadget
 
-The example is a layer of Hadamard gates, [Ex1_ParallelH.lean](Ex1_ParallelH.lean):
+The example is a layer of Hadamard gates, [Ex1ParallelH.lean](Ex1ParallelH.lean):
 
 ```lean
 def hLayer (bv nv iv : String) : Circ :=

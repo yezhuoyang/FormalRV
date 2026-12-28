@@ -1,7 +1,7 @@
 import FormalRV.QEC.GF2Linear
 import FormalRV.PPM.Semantics.PPMOperational
 import FormalRV.PPM.Rules.PPMUpdateInvariants
-import FormalRV.Framework.L4_QECCode
+import FormalRV.Framework.QECCodeLayer
 
 /-!
 # CSS codes as check-matrix pairs and the syndrome-circuit correctness theorem

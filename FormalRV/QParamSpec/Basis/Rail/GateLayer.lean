@@ -52,7 +52,7 @@ row over a superposition needs — `specTriple_of_conjugation` wants a matrix, n
 `Gate.I` is where `0 < dim` enters (it is `Gate.WellTyped`'s whole content there): `gateCom` maps
 it to `Com.cskip` whose `c_eval` is the identity, while `Gate.toUCom` maps it to `BaseUCom.ID 0`
 whose matrix is `pad_u dim 0 σi` — the identity only when the register is non-empty.  That is
-`Ex1_ParallelH`'s recorded defect D5, met again from the other side. -/
+`Ex1ParallelH`'s recorded defect D5, met again from the other side. -/
 theorem c_eval_gateCom_conj {dim : Nat} : ∀ (g : Gate), Gate.WellTyped dim g →
     ∀ (ρ : DensityMat dim),
       c_eval (gateCom dim g) ρ

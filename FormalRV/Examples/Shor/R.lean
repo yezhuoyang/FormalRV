@@ -1,7 +1,7 @@
 import FormalRV.Examples.Shor.Structure
 import FormalRV.Examples.Shor.NF4
 import FormalRV.Examples.DJ.GadgetSpec
-import FormalRV.QParam.ExJK_ModExp
+import FormalRV.QParam.ExJKModExp
 
 /-!
 # Resource column of vanilla Shor: costing a controlled Toffoli, and the depth line
@@ -316,7 +316,7 @@ The multiplier is a bound variable `B`, pinned by `hB`: an equation whose left-h
 body of `FormalRV.QParamSpec.Programs.shor` (`shorModexp_is_the_body`). `pevalAt_modexp_peels`
 proves that such a `B` exists.
 
-`FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire` (`FormalRV/QParam/ExJK_ModExp.lean`) is the
+`FormalRV.QParam.ExJK.modExpStage_trips_share_a_wire` (`FormalRV/QParam/ExJKModExp.lean`) is the
 same statement on `elabAt`. The `R` column does not elaborate (`FormalRV/QParamSpec/Norm.lean`), so
 `shor_R_depth` is stated on `Circ.pevalAt` and the peeling is done there. -/
 

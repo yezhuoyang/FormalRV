@@ -1,8 +1,8 @@
 import FormalRV.Core.FoldMax
-import FormalRV.QParam.ExA_Reversible
-import FormalRV.QParam.ExB_HPhase
-import FormalRV.QParam.ExE_Loops
-import FormalRV.QParam.ExH_QFT
+import FormalRV.QParam.ExAReversible
+import FormalRV.QParam.ExBHPhase
+import FormalRV.QParam.ExELoops
+import FormalRV.QParam.ExHQFT
 
 /-!
 # One all-gate depth for `Circ`, and the ripple rule
@@ -176,7 +176,7 @@ theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 
 The fourth all-gate depth is not a re-implementation of the same analysis; it is a different one,
 and on a program with a `cif` it returns a different number.  Two arms of `ExE.cellsOf`
-(`cellsOf` in `FormalRV/QParam/ExE_Loops.lean`) diverge from `Layering.opSupports` (§1):
+(`cellsOf` in `FormalRV/QParam/ExELoops.lean`) diverge from `Layering.opSupports` (§1):
 
   1. **`.cif` emits a spurious operation.**  `cellsOf` returns `[c] :: cs.map (c :: ·)` — an extra
      cell `[c]` for the classical read, on top of adding `c` to every body cell.  `opSupports` adds

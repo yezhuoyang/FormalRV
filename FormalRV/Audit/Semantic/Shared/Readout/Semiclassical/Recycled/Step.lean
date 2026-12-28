@@ -1,6 +1,6 @@
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Branch
 import FormalRV.QParamSpec.Hoare.MarginalComposition
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.Audit.Semantic.Shared.FullState.Top.Generic
 
 /-!

@@ -1,6 +1,6 @@
 import FormalRV.Arithmetic.ModMult
 import FormalRV.Shor.VerifiedShor.ShorSettingCircuitSizing
-import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
+import FormalRV.Shor.VerifiedShor.RelaxedQPEModMulImpl
 
 /-!
 # Projection lemmas of `ShorSetting`

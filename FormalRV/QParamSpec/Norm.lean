@@ -97,7 +97,7 @@ structure GadgetSpec where
   R_holds : ∃ ce : CostExpr,
     Circ.costSym (Circ.pevalAt genv aenv rknown rfuel prog) = some ce ∧ R_count ce
   /-- The depth claim. Where the depth is below the gate count, the obligation is that the
-  operations act on disjoint wires; `nested_R_depth` in `FormalRV/QParam/ExG_NestedShape.lean` is an
+  operations act on disjoint wires; `nested_R_depth` in `FormalRV/QParam/ExGNestedShape.lean` is an
   example. `True` claims nothing. -/
   R_depth : Prop
   R_depth_holds : R_depth

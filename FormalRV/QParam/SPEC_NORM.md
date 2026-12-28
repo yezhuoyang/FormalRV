@@ -61,7 +61,7 @@ one that a wrong circuit would break.
 ```
 
 Every line is present. `none` is a legitimate value; a missing line is a defect. Example, for the gadget
-`hLayer` of [Ex1_ParallelH.lean](Ex1_ParallelH.lean):
+`hLayer` of [Ex1ParallelH.lean](Ex1ParallelH.lean):
 
 ```
 ### hLayer base n: a layer of Hadamard gates

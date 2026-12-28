@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.CZBasis
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircMeasuredRailBridge
 
 /-!

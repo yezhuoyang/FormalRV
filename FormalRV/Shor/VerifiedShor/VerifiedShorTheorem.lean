@@ -2,7 +2,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroSQIRDirtyFlag
 import FormalRV.Arithmetic.ModularAdder
 import FormalRV.Arithmetic.MCPBridge
 import FormalRV.Arithmetic.ModMult
-import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
+import FormalRV.Shor.VerifiedShor.RelaxedQPEModMulImpl
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 
 /-!

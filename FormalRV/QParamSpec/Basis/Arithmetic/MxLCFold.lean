@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.MeasChainBasis
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 
 /-!
 # The n-fold mixture ledger for measuring loops
@@ -119,7 +119,7 @@ theorem MxLC_foldl {dim : Nat} (Bw base : Nat) (cell : Nat → BaseCom dim)
 
 /-! ## §2b The shape a lowered `for` loop actually lands on
 
-§2 states the ledger over `(List.range n).foldl …`.  But `ExE_Loops.toBaseCom_unrollAsc` — the
+§2 states the ledger over `(List.range n).foldl …`.  But `ExELoops.toBaseCom_unrollAsc` — the
 lemma that lowers a `.prog` `for` loop cell by cell — emits `comAsc`, a recursive definition.  The
 two are equal, and the bridge belongs here rather than in one gadget's file: every measuring loop
 row needs it. -/

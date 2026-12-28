@@ -7,7 +7,7 @@ ideal inverse Fourier matrix at every width, and compiles its phase ladder to Cl
 truncation error. The circuit is a `BaseUCom` from [Core](../Core/README.md) (`QFTinv`, defined in
 [QPE/QPE.lean](../QPE/QPE.lean)); the consumers are [QPE](../QPE/README.md) (`QPECorrectness`),
 [Shor/PostQFT](../Shor/PostQFT/PostQFTCompletion.lean), the [Descent](../Descent/README.md) passes
-(`AQFTCompile`, `ControlledRzCommute`) and the QParam example [ExH_QFT.lean](../QParam/ExH_QFT.lean).
+(`AQFTCompile`, `ControlledRzCommute`) and the QParam example [ExHQFT.lean](../QParam/ExHQFT.lean).
 Most modules are in namespace `FormalRV.SQIRPort`.
 
 ## Example

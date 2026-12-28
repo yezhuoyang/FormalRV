@@ -1,5 +1,5 @@
 import FormalRV.QParam.Elab
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 import FormalRV.Verifier.ProofGate
 
 /-!

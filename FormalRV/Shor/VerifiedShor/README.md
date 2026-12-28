@@ -16,7 +16,7 @@ Theorem hypotheses are stated in each file.
 - [RelaxedSetting.lean](RelaxedSetting.lean): the relaxed Shor setting and the verified-circuit sizing predicates.
 - [ShorSettingCircuitSizing.lean](ShorSettingCircuitSizing.lean), [ShorSettingLemmas.lean](ShorSettingLemmas.lean),
   [CanonicalBitWidth.lean](CanonicalBitWidth.lean): the public setting, its projections and the canonical width.
-- [RelaxedBasicSetting.lean](RelaxedBasicSetting.lean), [RelaxedQPE_MMI.lean](RelaxedQPE_MMI.lean),
+- [RelaxedBasicSetting.lean](RelaxedBasicSetting.lean), [RelaxedQPEModMulImpl.lean](RelaxedQPEModMulImpl.lean),
   [RelaxedQPEInvFact.lean](RelaxedQPEInvFact.lean): QPE success and Shor correctness at the relaxed setting.
 - [VerifiedShorTheorem.lean](VerifiedShorTheorem.lean): the verified SQIR Shor theorem.
 - [ModExpWelded.lean](ModExpWelded.lean): success bound and resource count on one modular-exponentiation term.

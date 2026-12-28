@@ -1,5 +1,5 @@
 import FormalRV.Arithmetic.Corpus.CorpusArithResource
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 
 /-!
 # Parametric resource columns of `cuccaro.prog`, first five rows

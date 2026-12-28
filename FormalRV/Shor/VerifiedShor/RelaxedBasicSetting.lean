@@ -160,7 +160,7 @@ The final theorem separates:
 
 Combined with `VerifiedCircuitSizing` (`2 * N ≤ 2 ^ bits`), the residual
 hypothesis forces `2^bits = 2*N`.  `Shor_correct_var_relaxed`
-(`RelaxedQPE_MMI.lean`) has no such hypothesis. -/
+(`RelaxedQPEModMulImpl.lean`) has no such hypothesis. -/
 theorem Shor_correct_with_sqir_verified_modmult_relaxed
     (a r N m bits ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m bits)
@@ -232,6 +232,6 @@ theorem r_found_1_relaxed (a r N m bits k : Nat)
 `qpe_semantics_measurement_eq_from_lsb`, `QPE_MMI_correct_modulo_qpe_semantics` and
 `QPE_MMI_correct_assuming_orbit_factorization` use only `N ≤ 2^n` from `BasicSetting`, never the
 upper bound `2^n ≤ 2*N`.  Their relaxed forms, and `Shor_correct_var_relaxed`, are in
-`RelaxedQPE_MMI.lean`. -/
+`RelaxedQPEModMulImpl.lean`. -/
 
 end FormalRV.Arithmetic

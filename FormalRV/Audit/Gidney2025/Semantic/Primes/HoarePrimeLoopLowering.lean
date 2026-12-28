@@ -1,5 +1,5 @@
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Approx
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 import FormalRV.QParamSpec.Hoare.MarginalComposition
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoarePrimeStepAdmission
 import FormalRV.QParamSpec.Basis.Arithmetic.MxLCFold

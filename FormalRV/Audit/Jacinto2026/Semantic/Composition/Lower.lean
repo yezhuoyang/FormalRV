@@ -1,6 +1,6 @@
 import FormalRV.Audit.Jacinto2026.Semantic.Composition.Contracts
 import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Lower
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 
 /-!
 # The recycled-window driver, as parsed and as lowered

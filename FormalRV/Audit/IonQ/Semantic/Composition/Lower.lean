@@ -1,5 +1,5 @@
 import FormalRV.Audit.IonQ.Semantic.Composition.Contracts
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 
 /-!
 # `ionq`, as parsed and as lowered

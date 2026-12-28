@@ -1,7 +1,7 @@
 import FormalRV.Core.FoldMax
 import FormalRV.QParam.Elab
 import FormalRV.QParam.Unitary
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.Shor.Program.WiresFootprint
 import FormalRV.Shor.Program.Layering
 import FormalRV.Core.GateDecompositions

@@ -28,7 +28,7 @@ open Matrix
 
 /-! ## §1. The band update
 
-`bandUpd` (`QParam/Ex1_ParallelH.lean`) overwrites a band of a wire assignment with the bits of a
+`bandUpd` (`QParam/Ex1ParallelH.lean`) overwrites a band of a wire assignment with the bits of a
 value; `bandUpd_bandAssign` shows the band-update of a `bandAssign` is a `bandAssign`. -/
 
 theorem bandUpd_zero (base : Nat) (g : Nat → Bool) (y : Nat) :

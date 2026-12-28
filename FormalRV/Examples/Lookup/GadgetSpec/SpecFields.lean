@@ -558,7 +558,7 @@ def lookupRcount (d : Nat) (tbl : List Nat) (ce : CostExpr) : Prop :=
 the Toffoli depth equals the Toffoli count and no layer ever holds two gates, because every `CCX` of
 the unary tree is controlled by the ancilla its parent just wrote, and the ancilla at level `j` is
 shared by every subtree at that level.  Model: `Layering.toffoliDepth` / `maxLayerWidth` (Cliffords
-propagate ready-times but occupy no layer) — the same pair as `ExG_NestedShape.nested_R_depth`.
+propagate ready-times but occupy no layer) — the same pair as `ExGNestedShape.nested_R_depth`.
 
 This field goes through `elabAt`.  `lookupElab` is `elabAt`, i.e. `Circ.instantiate`, which
 unrolls the leaf `forRange "j" 0 W` at each concrete `W`.  So the depth line is a ∀-quantified

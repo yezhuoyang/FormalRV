@@ -9,13 +9,13 @@ import FormalRV.QParam.Unitary
 import FormalRV.QParam.EmbedIsAMap
 
 -- The worked exercises (16)
-import FormalRV.QParam.Ex1_ParallelH
-import FormalRV.QParam.ExA_Reversible
-import FormalRV.QParam.ExB_HPhase
-import FormalRV.QParam.ExE_Loops
-import FormalRV.QParam.ExG_NestedShape
-import FormalRV.QParam.ExH_QFT
-import FormalRV.QParam.ExJK_ModExp
+import FormalRV.QParam.Ex1ParallelH
+import FormalRV.QParam.ExAReversible
+import FormalRV.QParam.ExBHPhase
+import FormalRV.QParam.ExELoops
+import FormalRV.QParam.ExGNestedShape
+import FormalRV.QParam.ExHQFT
+import FormalRV.QParam.ExJKModExp
 -- The depth merge: `ExA.circDepth?`, `ExB.gateDepth` and `ExH.circDepth` are one function,
 -- proved equal to `Layering.circDepth?`.  Must be in the build, or the merge is a claim.
 import FormalRV.QParam.DepthOne
@@ -25,7 +25,7 @@ import FormalRV.QParam.DepthOne
 
 This module imports the circuit-language suite under `FormalRV/QParam/` so that it is in the build
 closure of `FormalRV.lean`: the elaborator `Elab`, the unitary extractor `Unitary`, `EmbedIsAMap`,
-`DepthOne` and the worked exercises (`Ex1_ParallelH`, `ExA_Reversible`, `ExB_HPhase`, `ExE_Loops`,
-`ExG_NestedShape`, `ExH_QFT`, `ExJK_ModExp`). The canonical path they cover is described in
+`DepthOne` and the worked exercises (`Ex1ParallelH`, `ExAReversible`, `ExBHPhase`, `ExELoops`,
+`ExGNestedShape`, `ExHQFT`, `ExJKModExp`). The canonical path they cover is described in
 `FormalRV/QParam/CANONICAL.md`.
 -/

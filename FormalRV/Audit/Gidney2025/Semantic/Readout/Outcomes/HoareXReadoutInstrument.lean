@@ -1,6 +1,6 @@
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutCore
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
-import FormalRV.QParam.Ex1_HBandWires
+import FormalRV.QParam.Ex1HBandWires
 import FormalRV.QParamSpec.Basis.Readout.ExpMeasureReadout
 
 /-!

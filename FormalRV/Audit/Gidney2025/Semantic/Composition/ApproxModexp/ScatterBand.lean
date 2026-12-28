@@ -22,8 +22,8 @@ shares this band and lowering.
 ## The strided band
 
 `Gidney2025.prog` lays every register out at stride three, so no band in this lane is contiguous.
-`QParam.Ex1_HBandWires` proves the band's linear algebra over an arbitrary distinct-wire family,
-`Ex1_ParallelH` derives the contiguous case from it, and `BasisRail` §14d′ is the strided driver;
+`QParam.Ex1HBandWires` proves the band's linear algebra over an arbitrary distinct-wire family,
+`Ex1ParallelH` derives the contiguous case from it, and `BasisRail` §14d′ is the strided driver;
 this module instantiates it with a lowering.
 
 ## Free names

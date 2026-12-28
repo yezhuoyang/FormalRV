@@ -1,9 +1,9 @@
 import FormalRV.QParamSpec.Norm
 import FormalRV.QParamSpec.Programs
 -- Reuse, not rebuild: `circDepth` is the repo's own ASAP depth model, whose docstring
--- (`FormalRV/QParam/ExH_QFT.lean`) says in as many words that it is "the merge the depth clause of
+-- (`FormalRV/QParam/ExHQFT.lean`) says in as many words that it is "the merge the depth clause of
 -- `R` requires".  Verified green at head before importing.
-import FormalRV.QParam.ExH_QFT
+import FormalRV.QParam.ExHQFT
 -- Reuse: `outcomeProb` is the repo's Born read-off over `c_eval` output, and `pureOf` is its
 -- basis state.  §3 generalises `outcomeProb` from one wire to a band and proves the two agree.
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail

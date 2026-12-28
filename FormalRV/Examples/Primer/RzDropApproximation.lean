@@ -1,5 +1,5 @@
 import FormalRV.QParamSpecPPM.Semantics.Approximation
-import FormalRV.QParam.ExB_HPhase
+import FormalRV.QParam.ExBHPhase
 import FormalRV.Descent.LadderProd
 import FormalRV.QParamSpecPPM.GateDictionary.RzDictionary
 

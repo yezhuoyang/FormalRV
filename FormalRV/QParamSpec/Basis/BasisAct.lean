@@ -1,6 +1,6 @@
 import FormalRV.Shor.ProgramAdapters.Semantics.Pair.CircPairRail
 import FormalRV.QPE.ControlledGates
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.Core.UComUnitary
 import FormalRV.Verifier.ProofGate
 

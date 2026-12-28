@@ -14,7 +14,7 @@ import FormalRV.QParam.Elab
 import FormalRV.QParam.Unitary
 -- for `uniformBand` / `bandAssign` / `bandMat_on_zeros_norm` — §14d's Σ arm.  Its whole import
 -- list (`QParam.Elab`, `GateLangLower`, `Core.DensitySem`) is already in this file's closure.
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 -- for `underBinders_mp1`, the only existing way to reason under a block's `∀` prefix.
 import FormalRV.QParamSpec.QParam.QParamCompose
 -- §8b′ only: `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits`, which is Draper's `wn-eqn`

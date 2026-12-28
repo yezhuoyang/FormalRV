@@ -1,6 +1,6 @@
 -- §4's band development, over an arbitrary wire family.  This file's §4 is that
 --   development at `wire i = base + i`, and says so below rather than repeating it.
-import FormalRV.QParam.Ex1_HBandWires
+import FormalRV.QParam.Ex1HBandWires
 import FormalRV.QParam.Elab
 import FormalRV.Shor.Program.GateLangLower
 import FormalRV.Core.DensitySem
@@ -14,7 +14,7 @@ This module carries one parametric gadget, the Hadamard band `hLayer` written as
 syntax to a state claim along the canonical path. Elaboration gives the `n`-fold sequence of `H`
 gates (`elab_hLayer`), the shipped lowering `Circ.toBaseCom` sends it to `hBandCom`
 (`hLayer_lowers`), and the state layer proves that the band takes `|0…0⟩` to the uniform
-superposition (`hBandCom_makes_uniform`), using the contiguous case of `Ex1_HBandWires`. The gadget
+superposition (`hBandCom_makes_uniform`), using the contiguous case of `Ex1HBandWires`. The gadget
 theorem `hLayer_uniform_superposition` composes the three at abstract `base`, `n` and `dim`.
 
 ## Structure
@@ -358,7 +358,7 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 
 /-! ### §4a The contiguous band is the family at `wire i = base + i`
 
-**The inductions are proved once, for an arbitrary wire family.**  `Ex1_HBandWires` proves them
+**The inductions are proved once, for an arbitrary wire family.**  `Ex1HBandWires` proves them
 for an arbitrary distinct-wire family; the three bridges identify this file's contiguous objects
 with that family's, and the two headline theorems are quotations.  `Gidney2025.prog` lays its
 registers out at stride three, so a `base + i` rail could not reach its `scatterBand`. -/

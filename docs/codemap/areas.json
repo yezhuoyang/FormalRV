@@ -30,7 +30,7 @@
     "name": "QParam: the .prog language",
     "paths": "FormalRV/QParam/**",
     "status": "core",
-    "purpose": "Syntax, elaboration and gate semantics of the QParam source language (.prog). The Ex* files are exercises, but Ex1_ParallelH, ExE_Loops, Ex1_HBandWires, ExH_QFT and ExA_Reversible are imported by the general rail.",
+    "purpose": "Syntax, elaboration and gate semantics of the QParam source language (.prog). The Ex* files are exercises, but Ex1ParallelH, ExELoops, Ex1HBandWires, ExHQFT and ExAReversible are imported by the general rail.",
     "add_here": "Language features and their semantics. Not examples: those go to FormalRV/Examples.",
     "entry_points": "GateLang, Elab",
     "level": "layer"
@@ -318,9 +318,9 @@
     "name": "QParam worked exercises",
     "paths": "FormalRV/QParam/Ex*_*.lean (17 files), FormalRV/QParam/DepthOne.lean",
     "status": "example",
-    "purpose": "Worked exercises covering the Circ constructors on the canonical path, aggregated by FormalRV/QParam.lean. Several contain general lemmas that the rail imports (Ex1_ParallelH, ExE_Loops, Ex1_HBandWires, ExH_QFT, ExA_Reversible). New library code does not go here.",
+    "purpose": "Worked exercises covering the Circ constructors on the canonical path, aggregated by FormalRV/QParam.lean. Several contain general lemmas that the rail imports (Ex1ParallelH, ExELoops, Ex1HBandWires, ExHQFT, ExAReversible). New library code does not go here.",
     "add_here": "",
-    "entry_points": "Ex1_ParallelH (hLayer), ExE_Loops (loop unrolling, toBaseCom_unrollAsc), DepthOne (the single circDepth?)",
+    "entry_points": "Ex1ParallelH (hLayer), ExELoops (loop unrolling, toBaseCom_unrollAsc), DepthOne (the single circDepth?)",
     "level": "component"
   },
   {
@@ -453,9 +453,9 @@
     "name": "Framework + Qualtran (paper-claim constants and early cost model)",
     "paths": "FormalRV/Framework/*.lean, FormalRV/Qualtran/Bridge.lean",
     "status": "legacy",
-    "purpose": "Paper constants (PaperClaims.lean), the code record used by QEC (L4_QECCode.lean), and an early cost-model chain Qualtran/Bridge -> ResourceEstimate -> CostModel.",
+    "purpose": "Paper constants (PaperClaims.lean), the code record used by QEC (QECCodeLayer.lean), and an early cost-model chain Qualtran/Bridge -> ResourceEstimate -> CostModel.",
     "add_here": "",
-    "entry_points": "Framework/PaperClaims.lean, Framework/L4_QECCode.lean",
+    "entry_points": "Framework/PaperClaims.lean, Framework/QECCodeLayer.lean",
     "level": "component"
   },
   {
@@ -563,7 +563,7 @@
     "status": "active",
     "purpose": "Instantiates the order-finding chain with the verified SQIR/Cuccaro multiplier family and states the final theorem, with the relaxed settings and the windowed multiplier's state equalities in subfolders.",
     "add_here": "",
-    "entry_points": "VerifiedShor/VerifiedShorTheorem, RelaxedSetting, RelaxedQPE_MMI, ShorFromVerifiedModMulFamily, CanonicalBitWidth",
+    "entry_points": "VerifiedShor/VerifiedShorTheorem, RelaxedSetting, RelaxedQPEModMulImpl, ShorFromVerifiedModMulFamily, CanonicalBitWidth",
     "level": "component"
   },
   {

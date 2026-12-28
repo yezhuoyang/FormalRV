@@ -1,7 +1,7 @@
 import FormalRV.Shor.VerifiedShor.RelaxedSetting
 import FormalRV.Shor.VerifiedShor.ModMul.CircuitImpl
 import FormalRV.Shor.VerifiedShor.RelaxedBasicSetting
-import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
+import FormalRV.Shor.VerifiedShor.RelaxedQPEModMulImpl
 import FormalRV.Shor.VerifiedShor.VerifiedShorTheorem
 import FormalRV.Shor.VerifiedShor.ModExpWelded
 import FormalRV.Shor.VerifiedShor.ShorSettingCircuitSizing
@@ -30,7 +30,7 @@ This module imports the parts of the verified Shor development, so importing it 
 layer:
 
 - the relaxed setting and its QPE results (`RelaxedSetting`, `RelaxedBasicSetting`,
-  `RelaxedQPE_MMI`), with the sizing and bit-width lemmas (`ShorSettingCircuitSizing`,
+  `RelaxedQPEModMulImpl`), with the sizing and bit-width lemmas (`ShorSettingCircuitSizing`,
   `ShorSettingLemmas`, `CanonicalBitWidth`, `ModMul.BitWidth`);
 - verified modular-multiplier families and the Shor bound for them (`ModMul.CircuitImpl`,
   `ModMul.VerifiedFamily`, `ModMul.FamilyShorCorrect`, `ModMul.SqirCuccaroFamily`), the main theorem

@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Basis.CostAlgebra
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 import FormalRV.Arithmetic.Corpus.CorpusArithGidney
 
 /-!

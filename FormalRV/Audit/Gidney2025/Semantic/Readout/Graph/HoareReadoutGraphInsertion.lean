@@ -1,4 +1,4 @@
-import FormalRV.QParam.Ex1_HBandWires
+import FormalRV.QParam.Ex1HBandWires
 
 /-!
 # The `mxPut` insertion agrees with the band writer

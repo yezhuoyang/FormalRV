@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.QParam.QParamMeaning
-import FormalRV.QParam.ExH_QFT
+import FormalRV.QParam.ExHQFT
 import FormalRV.Shor.Program.Layering
 
 /-!
@@ -32,7 +32,7 @@ Three keys stay unchecked, so the coverage is 7 of 10:
 * `qubits:` is a count of the distinct wires touched (`QParamAst.lean`), which is neither
   `Circ.wireBound` nor a band width, and no function computes it.
 
-`circDepth` and `toffoliDepth` live in `FormalRV/QParam/ExH_QFT.lean` and
+`circDepth` and `toffoliDepth` live in `FormalRV/QParam/ExHQFT.lean` and
 `FormalRV/Shor/Program/Layering.lean`, outside the import closure of `QParamMeaning.lean`, so this
 module sits above the core meaning and below its consumers.
 -/

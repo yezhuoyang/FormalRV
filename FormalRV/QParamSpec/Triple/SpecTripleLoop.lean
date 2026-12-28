@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParam.ExA_Reversible
+import FormalRV.QParam.ExAReversible
 
 /-!
 # Semantic loop rule for spec triples

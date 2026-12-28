@@ -1,4 +1,4 @@
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.QParam.Unitary
 import FormalRV.Shor.Program.Layering
 import FormalRV.Verifier.ProofGate
@@ -919,7 +919,7 @@ a state appear in the same statement. -/
 
 /-! ## §5.1 §B1's `S` — cited, not restated
 
-`Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1_ParallelH.lean`) already proves, at
+`Ex1.hLayer_uniform_superposition` (`FormalRV/QParam/Ex1ParallelH.lean`) already proves, at
 abstract `dim`, abstract `base`, abstract `n` with `base + n ≤ dim`, that the gadget lowers to the
 Hadamard band and takes |0…0⟩ to the uniform superposition over that band.  `SPEC_NORM.md` rule 4
 forbids restating it here.  This file adds the `R` of §B1 (§3). The theorem below joins the two for

@@ -1,5 +1,5 @@
 import FormalRV.QParamSpec.Basis.Rail
-import FormalRV.QParam.Ex1_HBandWires
+import FormalRV.QParam.Ex1HBandWires
 
 /-!
 # A diagonal `Rz` layer over a wire family

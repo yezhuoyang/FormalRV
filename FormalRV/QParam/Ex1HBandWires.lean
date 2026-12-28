@@ -9,7 +9,7 @@ are contiguous, so that strided layouts are covered. It defines the basis assign
 by recursion over the family, the band's unitary `bandMatW` and the lowered command `hBandComW`, and
 proves that the band takes `|0…0⟩` to the uniform superposition over its `2^n` basis states
 (`bandMatW_on_zeros`, `bandMatW_on_zeros_norm`, `c_eval_hBandComW`), whose summands are distinct
-(`bandAssignW_inj`). `Ex1_ParallelH` derives its contiguous band from this family.
+(`bandAssignW_inj`). `Ex1ParallelH` derives its contiguous band from this family.
 -/
 
 set_option autoImplicit false
@@ -98,7 +98,7 @@ theorem bandAssignW_snoc_true (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) 
 /-! ## §2 The band's unitary, and what it does to |0…0⟩ -/
 
 /-- `bandMatW … 0 = 1` unconditionally, matching `Com.cskip` — the same reason
-`Ex1_ParallelH.bandMat` is defined recursively rather than as `uc_eval (npar …)` (its defect D5). -/
+`Ex1ParallelH.bandMat` is defined recursively rather than as `uc_eval (npar …)` (its defect D5). -/
 noncomputable def bandMatW (dim : Nat) (wire : Nat → Nat) : Nat → Square dim
   | 0     => 1
   | k + 1 => pad_u dim (wire k) hMatrix * bandMatW dim wire k
@@ -287,7 +287,7 @@ theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
 
 /-! ## §4 Normalisation
 
-These three lemmas live here so the wire-family band can use them; `Ex1_ParallelH` `export`s
+These three lemmas live here so the wire-family band can use them; `Ex1ParallelH` `export`s
 them into `Ex1`, so `FormalRV.QParam.Ex1.sqrt2_half_pow` resolves for callers that cite it fully
 qualified.  Pure real analysis — nothing about bands. -/
 
@@ -327,7 +327,7 @@ theorem bandMatW_on_zeros_norm (dim : Nat) (wire : Nat → Nat) (n : Nat)
 /-! ## §5 The lowered object
 
 `hBandComW … 0 = Com.cskip`, matching what a zero-trip loop actually lowers to — the same
-choice, and the same reason, as `Ex1_ParallelH`'s `hBandCom`. -/
+choice, and the same reason, as `Ex1ParallelH`'s `hBandCom`. -/
 
 noncomputable def hBandComW (dim : Nat) (wire : Nat → Nat) : Nat → BaseCom dim
   | 0     => Com.cskip

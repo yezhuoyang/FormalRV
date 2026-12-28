@@ -4,7 +4,7 @@ import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Hoare.Record.RecordRelativePlacement
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrameCells
 import FormalRV.QParamSpec.Basis.ForgetBasis
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.Core.PadAction.PadActionGateEntry.FToVecBridge
 
 /-!

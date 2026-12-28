@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Hoare.Measure.MeasuredUncompute
 import FormalRV.QParamSpec.Basis.CZBasis
-import FormalRV.QParam.ExE_Loops
+import FormalRV.QParam.ExELoops
 import FormalRV.QParamSpec.Hoare.Frame.ResetFrame
 import FormalRV.QParamSpec.Basis.FlipCovariance
 

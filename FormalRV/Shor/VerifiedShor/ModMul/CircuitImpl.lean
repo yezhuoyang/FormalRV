@@ -200,7 +200,7 @@ at dimension `bits + sqir_modmult_rev_anc bits`.
 
 Both hypotheses hold together only when `2 * N = 2^bits` (i.e., `N` is a
 power of 2), so for general `N` this theorem is vacuous;
-`Shor_correct_var_relaxed` (`RelaxedQPE_MMI.lean`) has no such
+`Shor_correct_var_relaxed` (`RelaxedQPEModMulImpl.lean`) has no such
 restriction. -/
 theorem Shor_correct_with_sqir_verified_modmult_bits
     (a r N m bits ainv : Nat) (hbits : 1 ≤ bits)

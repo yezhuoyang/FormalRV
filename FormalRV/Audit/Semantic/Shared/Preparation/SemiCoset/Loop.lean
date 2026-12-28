@@ -34,7 +34,7 @@ open Matrix
 
 /-! ## Labels with a register value
 
-`bandUpd zB nL F v` (`QParam/Ex1_ParallelH.lean`) is the label `F` with the register
+`bandUpd zB nL F v` (`QParam/Ex1ParallelH.lean`) is the label `F` with the register
 `[zB, zB + nL)` holding `v`. -/
 
 theorem cosetLab_eq (zB nL K : Nat) (F : Nat → Bool) (a : Bool) :

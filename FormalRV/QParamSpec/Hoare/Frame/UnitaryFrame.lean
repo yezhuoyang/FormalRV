@@ -1,6 +1,6 @@
 import FormalRV.QParamSpec.Hoare.Cells
 import FormalRV.QPE.ControlledGates
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 
 /-!
 # Unitary frames from existing matrix freshness

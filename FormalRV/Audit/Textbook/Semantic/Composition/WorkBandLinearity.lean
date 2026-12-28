@@ -3,7 +3,7 @@ import FormalRV.QParamSpec.Basis.Rail
 import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Shor.CEvalSupportLift
 import FormalRV.Shor.MeasuredStageCoherence
-import FormalRV.QParam.Ex1_ParallelH
+import FormalRV.QParam.Ex1ParallelH
 import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Audit.Textbook.Semantic.Composition.ProgramRow
 import FormalRV.QParamPPM.Quarter.QuarterRotPin
@@ -381,7 +381,7 @@ theorem shorWorkClean_at_wire_of_R1_R2
 
 /-! # §9 (R1) discharged — the `nparH` prefix produces the Σ
 
-`Ex1_ParallelH.lean` proves `bandMat dim base n * zeroKet dim = uniformBand dim base n`
+`Ex1ParallelH.lean` proves `bandMat dim base n * zeroKet dim = uniformBand dim base n`
 (`bandMat_on_zeros`), i.e. `H^{⊗n}|0…0⟩ = 2^{-n/2} Σ_x |x⟩`.  That is not `shor`'s input.
 `shor`'s `assumes` puts `|rev(bits,1)⟩` on `q[m, m+bits)`, so the state the `nparH` band sees is a
 basis state that is `|0⟩` on the band and arbitrary above it.  §9a generalises the existing
@@ -644,7 +644,7 @@ theorem elab_hLayer_lit (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarE
 
 /-- **The corpus's `nparH` call lowers to `hBandCom`.**  ∀ `dim`, ∀ fuel `≥ 3`,
     ∀ argument expressions, ∀ environments.  So `hBandCom dim 0 m`
-    (`FormalRV/QParam/Ex1_ParallelH.lean`) is the `shor` program's first statement. -/
+    (`FormalRV/QParam/Ex1ParallelH.lean`) is the `shor` program's first statement. -/
 theorem nparH_call_lowers (dim fu : Nat) (env venv : VarEnv) (nE bE : GExpr) :
     Circ.toBaseCom [] dim
         (elabAt shGadgets [] (fu + 3) env

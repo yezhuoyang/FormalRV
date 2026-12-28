@@ -1040,7 +1040,7 @@ theorem cost_is_total_on_lowerable :
 theorem controlled_H_now_costs :
     Circ.cost? [] [] (Circ.ctrl (.lit 0) (Circ.H (.lit 1))) = some { cliff := 2, rot := 4 } := rfl
 
-/-- And a controlled Toffoli — the `FormalRV/QParam/ExJK_ModExp.lean` §5 witness — is 6 Toffolis
+/-- And a controlled Toffoli — the `FormalRV/QParam/ExJKModExp.lean` §5 witness — is 6 Toffolis
     and 9 controlled rotations, with no borrowed ancilla. -/
 theorem controlled_toffoli_now_costs :
     Circ.cost? [] [] (Circ.ctrl (.lit 0) (Circ.CCX (.lit 1) (.lit 2) (.lit 3)))

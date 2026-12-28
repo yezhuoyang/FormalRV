@@ -15,7 +15,7 @@ file imports only Mathlib, so it sits below its consumers in `Arithmetic/`, `QPa
 `QParamSpecSys/`.
 
 Mathlib has no such lemma. The membership-bounded hypothesis is implied by a global bound, so this
-form covers the global-bound callers too. `foldl_max_mono_offset` in `QParam/ExA_Reversible.lean` is
+form covers the global-bound callers too. `foldl_max_mono_offset` in `QParam/ExAReversible.lean` is
 a different statement, monotonicity with an offset
 (`(∀ w, st₁ w ≤ st₂ w + c) → foldl max st₁ m₁ ≤ foldl max st₂ m₂ + c`), and is not a copy of this
 one.

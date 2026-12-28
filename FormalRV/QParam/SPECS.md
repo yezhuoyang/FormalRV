@@ -12,16 +12,16 @@ internal.
 
 | Labels | Subject | Lean file |
 |---|---|---|
-| A1–A3 | `skip`, `seq`, `X`, `CX`, `CCX` | [ExA_Reversible.lean](ExA_Reversible.lean) |
-| B1, B2 | Hadamard layer, phase ladder | [Ex1_ParallelH.lean](Ex1_ParallelH.lean), [ExB_HPhase.lean](ExB_HPhase.lean) |
+| A1–A3 | `skip`, `seq`, `X`, `CX`, `CCX` | [ExAReversible.lean](ExAReversible.lean) |
+| B1, B2 | Hadamard layer, phase ladder | [Ex1ParallelH.lean](Ex1ParallelH.lean), [ExBHPhase.lean](ExBHPhase.lean) |
 | C1 | measurement and classical control | [Examples/MeasAdder](../Examples/MeasAdder/GadgetSpec.lean) |
 | D1, D2 | `ctrl`, `embed`, `ite` | [Elab.lean](Elab.lean), [EmbedIsAMap.lean](EmbedIsAMap.lean) |
-| E1 | loops | [ExE_Loops.lean](ExE_Loops.lean) |
+| E1 | loops | [ExELoops.lean](ExELoops.lean) |
 | F1–F3 | `call`, inversion, `prim` | [Elab.lean](Elab.lean) |
-| G1 | nested loops around a borrowing call | [ExG_NestedShape.lean](ExG_NestedShape.lean) |
-| H1 | quantum Fourier transform | [ExH_QFT.lean](ExH_QFT.lean) |
+| G1 | nested loops around a borrowing call | [ExGNestedShape.lean](ExGNestedShape.lean) |
+| H1 | quantum Fourier transform | [ExHQFT.lean](ExHQFT.lean) |
 | I1 | ripple-carry adder | [CorpusArithCuccaro.lean](../Arithmetic/Corpus/CorpusArithCuccaro.lean) |
-| J1, K1 | modular multiplication and exponentiation | [ExJK_ModExp.lean](ExJK_ModExp.lean) |
+| J1, K1 | modular multiplication and exponentiation | [ExJKModExp.lean](ExJKModExp.lean) |
 | §1–§5 | complete programs | [Examples](../Examples/README.md) |
 
 ## Constructors

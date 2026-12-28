@@ -7,7 +7,7 @@ import FormalRV.QParamSpec.Programs
 import FormalRV.Shor.Program.Elaborate
 import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderSpec
 import FormalRV.Shor.ProgramAdapters.Semantics.Measured.CircBornRail
-import FormalRV.QParam.ExH_QFT
+import FormalRV.QParam.ExHQFT
 
 /-!
 # Gadget spec of the measured Gidney adder
@@ -539,7 +539,7 @@ def measAdder_R_count (ce : CostExpr) : Prop :=
 
 At `14n−6` operations, "depth `O(n)`" is not a parallelism claim — it is implied by the count and
 cannot fail.  So the line states the exact ASAP depth of the shipped scheduler
-(`FormalRV.QParam.ExH.circDepth`, the object `qft_R_depth` in `ExH_QFT.lean` is stated on), and
+(`FormalRV.QParam.ExH.circDepth`, the object `qft_R_depth` in `ExHQFT.lean` is stated on), and
 carries the operation count alongside so that `depth < count` is visible and falsifiable.
 Measured on the elaborate at `elabFuel = 24`:
 

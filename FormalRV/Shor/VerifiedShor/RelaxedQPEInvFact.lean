@@ -1,16 +1,16 @@
-import FormalRV.Shor.VerifiedShor.RelaxedQPE_MMI
+import FormalRV.Shor.VerifiedShor.RelaxedQPEModMulImpl
 import FormalRV.Shor.OrderFinding.TotientFactorialBound
 
 /-!
 # Order finding succeeds with probability at least `4/(π² · invFact N)`
 
-`RelaxedQPE_MMI.shor_bound_of_peak` bounds the success of order finding by `κ/(log₂ N)⁴`; this
+`RelaxedQPEModMulImpl.shor_bound_of_peak` bounds the success of order finding by `κ/(log₂ N)⁴`; this
 module bounds the same weighted sum with the sharper totient bound `φ(r)/r ≥ 1/invFact N` of
 `OrderFinding/TotientFactorialBound`. `shor_sum_ge_totient` shows the sum is at least
 `(4/(π² r))·φ(r)`, `shor_bound_of_peak_invFact` that it is therefore at least `4/(π² · invFact N)`,
 and `Shor_correct_var_relaxed_invFact` is the instance for `probability_of_success`. The steps of
 `shor_sum_ge_totient` repeat the first three steps of the proof of `shor_bound_of_peak`, which
-belongs in `RelaxedQPE_MMI`.
+belongs in `RelaxedQPEModMulImpl`.
 -/
 
 namespace FormalRV.Arithmetic

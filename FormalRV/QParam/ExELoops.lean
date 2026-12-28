@@ -235,9 +235,9 @@ proved here — where it belongs — not down in the resource section. -/
 /-- The `B1` band, elaborated: `for iv in 0 ..< nv do H (bv + iv)` becomes the `n`-fold ascending
 composition of `H (base + k)`, for every environment and fuel and for all identifiers with
 `iv ≠ bv`. A binder with the name of the base parameter would shadow it
-(`Ex1_ParallelH.elab_hLayer_capture`).
+(`Ex1ParallelH.elab_hLayer_capture`).
 
-This is `Ex1_ParallelH.elab_hLayer`, restated because this file does not import that module. -/
+This is `Ex1ParallelH.elab_hLayer`, restated because this file does not import that module. -/
 theorem elab_hBandLoop (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv iv : String) (hne : (iv == bv) = false) :
     elabAt genv aenv (f + 2) env
@@ -1444,7 +1444,7 @@ Each entry names the theorem of this file that shows it, or says that it is a re
   (`Elab.unrollAsc_ne_unrollHead`), so a parametric lemma needs two inductions: `unrollHead_succ`
   peels the front and `unrollAsc_succ` the back. `comHead_preserves` shows the alternative, which
   transports the ascending lemma by `c_eval_comAsc_eq_comHead`. See also defect D4 in
-  `Ex1_ParallelH.lean`.
+  `Ex1ParallelH.lean`.
 
 * **E-3. `forRangeDown` is a re-indexing.** `unrollDown_eq_unrollAsc_rev` states
   `unrollDown g n = unrollAsc (fun k => g (n-1-k)) n` for every cell function. So a theorem about
@@ -1467,7 +1467,7 @@ Each entry names the theorem of this file that shows it, or says that it is a re
         evaluated in the outer environment).
   All three elaborate to `Circ.skip`, which `isGround` accepts. The `W` obligation of the E1 spec
   cannot be stated inside `Circ` and is an external hypothesis, like the wire range in defect D3 of
-  `Ex1_ParallelH.lean`.
+  `Ex1ParallelH.lean`.
 
 * **E-7. The resource path identifies the two ascending loops and the correctness path does not.**
   `Circ.costSymN`, `Circ.costN?` and `Circ.wires` give `forRange` and `forRangeH` a shared match

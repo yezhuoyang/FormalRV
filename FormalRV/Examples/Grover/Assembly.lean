@@ -10,7 +10,7 @@ the program's own sub-blocks: it splits `groverProg` by `rfl` into the opening H
 the iteration loop `gK` and the readout band `gR` (`groverProg_split`), states `HBandUniform` and
 `LoopIsIterate`, and proves `grover_S_of_pieces` from them using `L2`, `L3.groverProb_eq_sq` and
 `Read.grover_readsProb_of_premeasurement`. `hBandUniform_holds` discharges the first piece from
-`Ex1_ParallelH`, so `grover_S_of_loop` leaves `LoopIsIterate` as the one hypothesis.
+`Ex1ParallelH`, so `grover_S_of_loop` leaves `LoopIsIterate` as the one hypothesis.
 `loopIsIterate_interface_is_inhabited` and `loop_lowers_at_every_W` show that the remaining piece is
 not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction of the same obligation.
 -/
@@ -106,14 +106,14 @@ def HBandUniform : Prop :=
       c_eval CH (pureOf dim (fun _ => false))
         = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n)
 
-/-! ### Piece 1, from `Ex1_ParallelH`
+/-! ### Piece 1, from `Ex1ParallelH`
 
-`FormalRV/QParam/Ex1_ParallelH.lean` proves the lowering of the H-band (`toBaseCom_unrollAsc_H`) and
+`FormalRV/QParam/Ex1ParallelH.lean` proves the lowering of the H-band (`toBaseCom_unrollAsc_H`) and
 its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`) at every width. The lemmas below match
 Grover's band, written `H(i)` instead of `H(base + i)`, and the two forms of the output state,
 `uniformBand * uniformBandᴴ` and `superOf`. -/
 
-/-- Grover's H-band elaborates to `Ex1_ParallelH`'s `unrollAsc` shape at base `0`. -/
+/-- Grover's H-band elaborates to `Ex1ParallelH`'s `unrollAsc` shape at base `0`. -/
 theorem elab_gH (aenv : ArrEnv) (f : Nat) (env : VarEnv) (n : Nat)
     (hn : (v "n").eval env aenv = n) :
     elabAt groverGenv aenv (f + 2) env gH
@@ -121,14 +121,14 @@ theorem elab_gH (aenv : ArrEnv) (f : Nat) (env : VarEnv) (n : Nat)
   rw [gH, FormalRV.QParam.elab_forRange, show (v "n").eval env aenv = n from hn]
   rfl
 
-/-- …and therefore lowers to `Ex1_ParallelH`'s `hBandCom dim 0 n`. -/
+/-- …and therefore lowers to `Ex1ParallelH`'s `hBandCom dim 0 n`. -/
 theorem gH_lowers (aenv : ArrEnv) (f dim : Nat) (env envL : VarEnv) (n : Nat)
     (hn : (v "n").eval env aenv = n) :
     (elabAt groverGenv aenv (f + 2) env gH).toBaseCom aenv dim envL 0
       = some (hBandCom dim 0 n) := by
   rw [elab_gH aenv f env n hn, toBaseCom_unrollAsc_H aenv dim 0 envL 0 n]
 
-/-- `pureOf` and `Ex1_ParallelH`'s `zeroKet` outer product are the same term. -/
+/-- `pureOf` and `Ex1ParallelH`'s `zeroKet` outer product are the same term. -/
 theorem pureOf_false (dim : Nat) :
     pureOf dim (fun _ => false) = zeroKet dim * (zeroKet dim)ᴴ := rfl
 
