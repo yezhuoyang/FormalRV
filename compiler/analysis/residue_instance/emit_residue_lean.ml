@@ -195,7 +195,7 @@ let () =
     Each chunk increases strictly above the last prime of the chunk before it (`segB`, one kernel walk\n\
     per chunk) and the segments concatenate (`Seg.append`), so the primes increase strictly and an\n\
     index is determined by its prime (`primes_getD_inj`). -/\n\n\
-    set_option maxHeartbeats 0\nset_option maxRecDepth 200000\n\nnamespace %s\n\nopen FormalRV.Shor.Witness\n\n" name np ns;
+    namespace %s\n\nopen FormalRV.Shor.Witness\n\n" name np ns;
   List.iter (fun i ->
     Printf.bprintf b "private theorem seg%03d : segB %d (%s.certs.map (·.1)) %d = true := by\n  decide +kernel\n"
       i (if i = 0 then 0 else last_prime (i - 1)) (cname i) (last_prime i)) idx;
@@ -210,7 +210,8 @@ let () =
     theorem primes_getD_inj : ∀ i < %d, ∀ k < %d,\n    primes.getD i 0 = primes.getD k 0 → i = k := by\n  \
     intro i hi k hk h\n  have hn : primes.Nodup := primes_strict.imp (fun h => ne_of_lt h)\n  \
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,\n    \
-    List.getElem?_eq_getElem (primes_length ▸ hi), List.getElem?_eq_getElem (primes_length ▸ hk)] at h\n  \
+    List.getElem?_eq_getElem (primes_length ▸ hi),\n    \
+    List.getElem?_eq_getElem (primes_length ▸ hk)] at h\n  \
     exact (hn.getElem_inj_iff).mp h\n\n#verify_clean primes_seg\n#verify_clean primes_getD_inj\n\nend %s\n" np np ns;
   write (Filename.concat dir "Distinct.lean") (Buffer.contents b);
   (* Multipliers *)
@@ -218,12 +219,12 @@ let () =
   let b = Buffer.create 16384 in
   Printf.bprintf b "import %s.Primes\nimport FormalRV.Shor.Witness.RSA2048BaseH\nimport FormalRV.Shor.Witness.WindowProducts\nimport FormalRV.Verifier.ProofGate\n\n" ns;
   Printf.bprintf b "/-! # RSA-2048 residue system `%s`: the window products and the prime condition\n\n\
-    The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = %d` bits, `y` of `my = %d` bits\n\
-    and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = %d` windows\n\
-    of `w1 = %d` bits; no window straddles `mx` (`%d ∣ %d`), so row `j` is the powers of one base\n\
-    `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one kernel\n\
-    gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/\n\n\
-    set_option maxHeartbeats 0\nset_option maxRecDepth 200000\n\nnamespace %s\n\n\
+    The exponentiation is `g^x * h^y mod N` with `g = 5`, `x` of `mx = %d` bits, `y` of `my = %d`\n\
+    bits and `h = RSA2048Residue.baseH = g^(-d) mod N`. Loop 1 reads the exponent word in `W1 = %d`\n\
+    windows of `w1 = %d` bits; no window straddles `mx` (`%d ∣ %d`), so row `j` is the powers of one\n\
+    base `winBase j`, computed by square-and-multiply (`pmAux`). The windowed prime condition is one\n\
+    kernel gcd per row: `Nat.Coprime (∏ primes) (winRow j)`. -/\n\n\
+    namespace %s\n\n\
     open FormalRV.Shor.Witness\nopen FormalRV.Shor.Witness.RSA2048Residue (baseH)\n\n"
     name mx (m - mx) big_w1 w1 w1 mx ns;
   Printf.bprintf b "/-- The base of window row `j`: `5^(2^(%dj)) mod N` below `mx` (`j < %d`), and\n\
@@ -304,6 +305,11 @@ let () =
   Printf.bprintf b "/-- The window discrete-log table, entry `(i * %d + j) * %d + a` for prime `i`, window `j`,\n\
     address `a` (the program's `DLW[(i*W1 + j)*2^w1 + a]`). -/\n\
     noncomputable def dwT (n : ℕ) : ℕ := Classical.choose (dw_exists n)\n\n" big_w1 q;
+  (* the same law at the long index of `dwT_law`, one term a line *)
+  let law_at ix e =
+    Printf.sprintf "%s <\n        primes.getD (%s) 0 - 1 ∧\n      gens.getD (%s) 0 ^ %s %%\n          \
+      primes.getD (%s) 0 =\n        %s (%s)\n            (%s) %%\n          primes.getD (%s) 0"
+      e (pi_ ix) (pi_ ix) e (pi_ ix) wp (wj ix) (wa ix) (pi_ ix) in
   let ix = Printf.sprintf "((i * %d + j) * %d + a)" big_w1 q in
   let d = Printf.sprintf "dwT %s" ix in
   add (Printf.sprintf "/-- The window table law. -/\n\
@@ -313,7 +319,7 @@ let () =
   add (Printf.sprintf "  have hdiv : %s = i := by omega\n  have hwin : %s = j := by omega\n  have hmod : %s = a := by omega\n"
     (pi_ ix) (wj ix) (wa ix));
   add (Printf.sprintf "  have hspec : %s :=\n    Classical.choose_spec (dw_exists %s) (by rw [hdiv]; exact hi)\n"
-    (lawn ix d) ix);
+    (law_at ix d) ix);
   add (Printf.sprintf "  generalize %s = e at hspec ⊢\n  rw [hdiv, hwin, hmod] at hspec\n  exact hspec\n\n\
     #verify_clean dwT_law\n\nend %s\n" d ns);
   write (Filename.concat dir "Logs.lean") (Buffer.contents b);

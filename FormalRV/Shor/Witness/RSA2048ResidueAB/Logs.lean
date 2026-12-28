@@ -39,12 +39,13 @@ theorem dwT_law : ∀ i < 22658, ∀ j < 214, ∀ a < 64,
   have hdiv : ((i * 214 + j) * 64 + a) / 64 / 214 = i := by omega
   have hwin : ((i * 214 + j) * 64 + a) / 64 % 214 = j := by omega
   have hmod : ((i * 214 + j) * 64 + a) % 64 = a := by omega
-  have hspec : dwT ((i * 214 + j) * 64 + a) < primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 -
-    1 ∧
+  have hspec : dwT ((i * 214 + j) * 64 + a) <
+        primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 - 1 ∧
       gens.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 ^ dwT ((i * 214 + j) * 64 + a) %
-      primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 =
+          primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 =
         winProd 5 baseH RSA2048.N 6 1152 1280 (((i * 214 + j) * 64 + a) / 64 % 214)
-        (((i * 214 + j) * 64 + a) % 64) % primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 :=
+            (((i * 214 + j) * 64 + a) % 64) %
+          primes.getD (((i * 214 + j) * 64 + a) / 64 / 214) 0 :=
     Classical.choose_spec (dw_exists ((i * 214 + j) * 64 + a)) (by rw [hdiv]; exact hi)
   generalize dwT ((i * 214 + j) * 64 + a) = e at hspec ⊢
   rw [hdiv, hwin, hmod] at hspec
