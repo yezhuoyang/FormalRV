@@ -23,7 +23,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
-open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_fault readBound
+open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_with_faults readBound
   row_clauses)
 
 /-- **The success probability at the GidneyEkera2021Fixed point.**  At GE2021's Ekerå–Håstad numbers

@@ -199,8 +199,8 @@ theorem tp_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At cc)
     (hS : ∀ w', RdGeo w' → SwapRow w')
-    (hr : SProp'.holds l3Defs (tpFuel F w) cc draftTop.requires) :
-    BlockAt draftTop l3Defs (tpFuel F w) cc (w "dim")
+    (hr : SProp'.holds l3Defs (tpFuel F w) cc topRow.requires) :
+    BlockAt topRow l3Defs (tpFuel F w) cc (w "dim")
       (HoareUnloop3TopLowering.command w aenv tb) := by
   have N := top_num (F + 2 * w "W3a" + 2 * w "W3b" + 31) cc w (arrAt aenv "Tanf") tb hv ht hb
     T hTa hr
@@ -253,7 +253,7 @@ theorem tp_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    Block draftTop l3Defs (tpFuel F v) c (v "dim")
+    Block topRow l3Defs (tpFuel F v) c (v "dim")
       (HoareUnloop3TopLowering.command v aenv tb) := by
   unfold Block
   rw [tp_binders]
@@ -268,7 +268,7 @@ theorem tp_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    SourceRow draftTop l3Defs (tpFuel F v) c (v "dim")
+    SourceRow topRow l3Defs (tpFuel F v) c (v "dim")
       (HoareUnloop3TopLowering.command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ tp_given).mpr (tp_block F c v aenv tb hv ht hb T hTa hS)
 
@@ -277,7 +277,7 @@ theorem tp_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : Ar
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c) :
-    SourceRow draftTop l3Defs (tpFuel F v) c (v "dim")
+    SourceRow topRow l3Defs (tpFuel F v) c (v "dim")
       (HoareUnloop3TopLowering.command v aenv tb) :=
   tp_source_row F c v aenv tb hv ht hb T hTa (fun w g ↦ swapRow_of c w g)
 

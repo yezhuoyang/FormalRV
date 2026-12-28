@@ -109,7 +109,7 @@ decoder response and the extra storage still count.
 |---|---|---|
 | The pass chain | By default | Verified, except for the cases below |
 | The pass chain with `reset-read`, `record-fanout`, `when !` or `prepare \|AutoCCZ>` | The pass is selected or the source uses the construct | No Lean pass covers them. The run prints "not verified end to end". |
-| The pass chain with a layout of several code families | `--layout FILE` | The theorem is `compile_soundMP`. The run prints that it does not check the hypotheses. |
+| The pass chain with a layout of several code families | `--layout FILE` | The theorem is `compile_sound_frontPasses`. The run prints that it does not check the hypotheses. |
 | The older rule table R1 | With `ccz-twist`, `autoccz`, `batch`, `parallel-toffoli`, `uniform-fixups`, `pipeline-carry` or a `transversal-*` pass other than `transversal-cx` (`r1_only` in [`qec_lowering.ml`](lib/qppm_to_qec/qec_lowering.ml)), or with `--r1` | Not verified |
 
 See [pass coverage](../FormalRV/Compile/Passes/README.md).

@@ -6,8 +6,8 @@ import FormalRV.Compile.Passes.SingleFamily.SingleFamilyFull
 /-!
 # `.qppm` → `.qec`, end to end
 
-`compile_sound` is the one-family instance of the family-table theorem `LayoutM.compile_soundMP`,
-which composes the three proved passes:
+`compile_sound` is the one-family instance of the family-table theorem
+`LayoutM.compile_sound_frontPasses`, which composes the three proved passes:
 
 * L3 desugar (`Desugar.eval_sound`);
 * L4 select (`Select.soundL`), composed with L3 and the optional passes in `Select.front_soundPL`;
@@ -101,7 +101,8 @@ theorem compile_sound (hM : M.Laws) (E : Encoding M fam dc lw k) (hfam : fam ≠
       (QecSemantics.FCallOK M (LayoutM.wireOf (singlePoint fam k dc) dc lw k) qgs fuel)
       (qenv { env := env, aenv := aenv, base := 0 }) q :=
     LayoutM.lays_single_fanOK hlays M _ _ (LayoutM.fcallOK_single hlaid M _ fuel) _
-  obtain ⟨S, T, h1, h2, h3⟩ := LayoutM.compile_soundMP (fams := [fam]) (ck := fun _ ↦ nchecks)
+  obtain ⟨S, T, h1, h2, h3⟩ := LayoutM.compile_sound_frontPasses (fams := [fam]) (ck :=
+      fun _ ↦ nchecks)
     (πm := LayoutM.ProtocolM.single π) (L := singleLayout fam k dc) (sel := fun _ _ ↦ some fam)
     (μ := singleModes fam) (N := singlePoint fam k dc) hM (LayoutM.Encoding.ofSingle E)
     (fun F hF ↦ by rw [List.mem_singleton.mp hF]; exact hfam) hchecks hR hk hg'

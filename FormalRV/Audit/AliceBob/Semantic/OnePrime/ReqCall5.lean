@@ -30,7 +30,7 @@ open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bind_values)
-open HoareUnloop3Coherent (draftTop)
+open HoareUnloop3Coherent (topRow)
 open Subst
 
 /-- the reverse third loop's `requires` at its call context, at every reading -/
@@ -38,8 +38,8 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT : TB.At c) (N : ABNum v)
     (hr : SProp'.holds gDefs FL c abrow.requires) (m : Nat) (α : ℕ → ℂ) :
     SProp'.holds HoareUnloop3Coherent.l3Defs FL
-      (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) draftTop.requires := by
-  show SProp'.holds gDefs FL _ draftTop.requires
+      (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) topRow.requires := by
+  show SProp'.holds gDefs FL _ topRow.requires
   set c5 := ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α with hc5
   have hw : ∀ s, c5.lookupVar s = (Symbolic.Env.update (w5v TB v) "rec" m s : ℂ) :=
     bind_values _ _ (ctx5_values TB c v hv) "rec" m
@@ -54,13 +54,13 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
   have hpA : SExpr.evalF gDefs FL c5 (.app "pAt" [.var "i"]) = ((TB.pr (v "i") : Nat) : ℂ) :=
     pAt_at c TB v hv FL hFL c5 (hvv "i" (by decide)) hT
   have hlaw (n k : Nat) (hm : sbP [("tOff", offE "offL3b"), ("ventC", offE "offL3c"),
-      ("modulus", .app "pAt" [.var "i"])] (conj n draftTop.requires) = conj k abrow.requires)
+      ("modulus", .app "pAt" [.var "i"])] (conj n topRow.requires) = conj k abrow.requires)
       (hok : okP gDefs ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"]
         ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec", "i", "primeStride",
           "offL3b", "offL3c"]
         [("tOff", offE "offL3b"), ("ventC", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])]
-        (conj n draftTop.requires) = true) :
-      SProp'.holds gDefs FL c5 (conj n draftTop.requires) := by
+        (conj n topRow.requires) = true) :
+      SProp'.holds gDefs FL c5 (conj n topRow.requires) := by
     refine transportA gDefs ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec"]
       ["modulus", "tOff", "ventC", "ventA", "recBase", "cb", "rec", "i", "primeStride",
         "offL3b", "offL3c"]
@@ -112,7 +112,7 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
       HoareLoop3Coherent.spanN v + HoareUnloop3RecordSource.fourthWidth v := by
     unfold cb5 cb4 cb3 cb2; omega
   -- the clause read over `ℤ`
-  have hZ : SProp'.holds gDefs FL c5 (conj 17 draftTop.requires) := by
+  have hZ : SProp'.holds gDefs FL c5 (conj 17 topRow.requires) := by
     have hN : v "top" + (v "W3a" - 2) * (v "W3b" * (2 ^ (2 * v "w3") - 2 * v "w3" +
         3 * v "ell") + v "ell" + 1) + 2 * v "ell" + 2 + HoareUnloop3RecordSource.fourthWidth v ≤
         cb5 v + (v "W3b" * (2 ^ (2 * v "w3") - 2 * v "w3" + 3 * v "ell") + v "ell" + 1) := by
@@ -124,13 +124,13 @@ theorem req5 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     have s4 : v "w4" ≤ 2 * (2 ^ v "w4" - v "w4") + 5 * v "f" + 2 ^ (v "w4" / 2) +
         2 ^ (v "w4" - v "w4" / 2) := by omega
     zify [s1, s2, s3, s4] at hN
-    unfold HoareUnloop3Coherent.draftTop
+    unfold HoareUnloop3Coherent.topRow
     simp only [conj]
     apply holds_leZ <;> valz hvv, hw
     all_goals first
       | (simp only [e1]; push_cast at hN ⊢; linarith only [hN])
       | omega
-  unfold HoareUnloop3Coherent.draftTop at hZ hl22 hl23 hl24 hl25 ⊢
+  unfold HoareUnloop3Coherent.topRow at hZ hl22 hl23 hl24 hl25 ⊢
   simp only [conj] at hZ hl22 hl23 hl24 hl25
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hZ, ?_, ?_, ?_,

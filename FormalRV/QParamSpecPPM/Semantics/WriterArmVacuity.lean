@@ -33,7 +33,7 @@ target: §2b when the ket names every wire, §2c by trace when it does not.
 `DJ.prog` declares `program dj[q: n + 1, c: n]`, so its record band is `[n+1, 2n+1)`. A `requires`
 that bounds only the qubit band admits points such as `n = 2, dim = 3` at which the record wires lie
 outside the register; DJ's `requires` now bounds the record band too, and
-`dj_old_bad_point_is_now_excluded` checks that this point fails it. The repair belongs in the
+`dj_requires_excludes_n2_dim3` checks that this point fails it. The repair belongs in the
 `.prog`'s `requires`, not in the `.qppm`, which is compiler output. This file's result is unchanged
 by it: the writer arm still cannot see a zero channel.
 -/

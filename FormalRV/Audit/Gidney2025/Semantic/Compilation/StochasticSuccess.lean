@@ -13,7 +13,7 @@ whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
     Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  exp(−Λ) · (1/8 − E)
 
-(`success_probability_printed`, `success_probability_fault`).  The approximation error `E` is
+(`success_probability_printed`, `success_probability_with_faults`).  The approximation error `E` is
 subtracted and the logical error multiplies.  The artifact states these obligations itself, in its
 `noise` block (`faults`, `success`, `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`):
 `fault_clauses` shows the printed lines are the row's, `success_probability_printed` proves the
@@ -151,7 +151,7 @@ theorem success_probability_printed
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the useful-pair event
 with probability at least `exp(−Λ) · (1/8 − E)`, `E` the printed synthesis budget, from every
 admitted input. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hrb : c.recBase = u "top")
@@ -269,7 +269,7 @@ theorem g25_value (s : ℝ) (hs : 1249999 / 10000000 ≤ s) :
 #verify_clean fault_clauses
 #verify_clean success_probability_printed
 #verify_clean expected_runs_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean g25_caps_mem
 #verify_clean g25_budget
 #verify_clean exp_397_le

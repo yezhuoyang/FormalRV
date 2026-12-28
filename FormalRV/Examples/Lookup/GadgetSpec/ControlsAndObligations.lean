@@ -394,8 +394,9 @@ every point.
 It targets `lookupS_recorded` (§4-bis), not `lookupS`.  `lookupS` is refuted at `(1, demoTbl)` for
 this program, because its release records the outcomes (`lookupS_fails_at_the_shipped_lowering`),
 and for the Z-basis program, because its release collapses the address
-(`lookupOLD_S_false_at_demo`). `lookupS_recorded` is also false for the Z-basis program at `d = 1`
-(`lookupS_recorded_fails_at_the_old_lowering`, §10a-bis), at a point that satisfies `W`
+(`lookupZRelease_S_false_at_demo`). `lookupS_recorded` is also false for the Z-basis program at
+`d = 1`
+(`lookupS_recorded_fails_with_z_release`, §10a-bis), at a point that satisfies `W`
 (`lookupW_is_inhabited`), so this statement is not trivially true. -/
 def lookup_S (d : Nat) (tbl : List Nat) : Prop :=
   ∀ (dim : Nat) (env : VarEnv), lookupW d tbl dim env → ∀ C : BaseCom dim,

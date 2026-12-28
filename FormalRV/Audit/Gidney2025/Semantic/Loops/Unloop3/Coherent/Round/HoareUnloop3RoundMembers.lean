@@ -51,7 +51,7 @@ variable (F : Nat) (c : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : Nat → 
   (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c)
   (hS : RdGeo w → SwapRow w)
-  (hr : ∀ g, SProp'.holds l3Defs (rdFuel F w) (ampCtxA c g) draftRound.requires)
+  (hr : ∀ g, SProp'.holds l3Defs (rdFuel F w) (ampCtxA c g) roundRow.requires)
 include hv ht hb hT hS hr
 
 /-- The round row on its whole family at one amplitude table. -/
@@ -82,7 +82,7 @@ theorem rdR_family (g : Nat → ℂ) :
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampCtxA_amp]; rfl
   rw [hG] at hBA
-  have hA : AssertionHolds l3Defs (G + 1) cc (w "dim") draftRound.assumes
+  have hA : AssertionHolds l3Defs (G + 1) cc (w "dim") roundRow.assumes
       (vInR T w g * (vInR T w g)ᴴ) := by
     rw [rd_assumes]
     apply satisfiesKetStab_of_eq

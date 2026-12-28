@@ -6,7 +6,7 @@ import FormalRV.QParamSpec.FromProg
 
 This module parses the coherent readout row of `mxDescending` from `Gidney2025.prog` as `row`, and
 the basis row it strengthens, from `FormalRV/Examples/GidneyReadoutHistory/before_graph.prog`, as
-`oldRow`. It pins the row's binders (`binders`), its guard as the old guard plus `top ≤ cb`
+`basisRow`. It pins the row's binders (`binders`), its guard as the old guard plus `top ≤ cb`
 (`guard`), its `assumes`, `ensures`, `given` and `outcomes` clauses (`input`, `output`, `condition`,
 `outcome`), its resource line (`resources`), and the gadget's parsed body (`actual_body`).
 -/
@@ -26,7 +26,7 @@ qparmspec_def row from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "mxDescending"
 
-qparmspec_def oldRow from
+qparmspec_def basisRow from
   "FormalRV/Examples/GidneyReadoutHistory/before_graph.prog"
   for "mxDescending"
 
@@ -55,16 +55,16 @@ def separatedGuard : SProp' := .allLt "i" (.var "W") (.allLt "j" (.var "W")
     (.add (.var "cb") (.var "j"))))
 def originGuard : SProp' := .cmp .le (.var "top") (.var "cb")
 
-theorem old_guard : oldRow.requires =
+theorem basisRow_guard : basisRow.requires =
     .and strideGuard (.and dataGuard (.and recordGuard separatedGuard)) := rfl
 
 theorem new_guard : row.requires =
     .and strideGuard (.and dataGuard (.and recordGuard (.and separatedGuard originGuard))) := rfl
 
 theorem guard (de : DefEnv) (fuel : Nat) (c : Ctx) :
-    SProp'.holds de fuel c row.requires ↔ SProp'.holds de fuel c oldRow.requires ∧
+    SProp'.holds de fuel c row.requires ↔ SProp'.holds de fuel c basisRow.requires ∧
       SProp'.holds de fuel c (.cmp .le (.var "top") (.var "cb")) := by
-  rw [new_guard, old_guard]
+  rw [new_guard, basisRow_guard]
   simp only [SProp'.holds, originGuard, and_assoc]
 
 def inputKet : Ket := .sum "z" (.pow (.lit 2) (.var "dim"))

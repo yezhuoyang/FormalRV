@@ -87,9 +87,10 @@ open FormalRV.Core.BaseCom (c_equiv)
 open FormalRV.Shor.MeasuredANDUncompute (conj_outer_product)
 open FormalRV.Shor.ProgramAdapters.GE2021UnlookupMeasuredRelease (czBody)
 
-/-- **The shipped lowering at the demo point.**  Compare `demoComOLD`: the last three nodes are
+/-- **The shipped lowering at the demo point.**  Compare `demoComZRelease`: the last three nodes are
 `H 1 ; meas 1 (X 4) cskip ; meas 4 (H 0 ; CNOT 3 0 ; H 0 ; X 1) cskip` where the old one had two
-`resetCell`s on wire `1`.  Everything before the release is identical — literally `demoPreComOLD`.
+`resetCell`s on wire `1`.  Everything before the release is identical — literally
+`demoPreComZRelease`.
 
 The record base is the program's own qubit width `ctrl + 1 = 4`, so
 
@@ -203,8 +204,8 @@ theorem LookupW_constrains_the_record_band :
 
 /-- **Proved — the split is definitional**, and the prefix is the old one verbatim. -/
 theorem demoCom_splits (ρ : DensityMat 5) :
-    c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComOLD ρ) := by
-  simp only [demoCom, demoRelease, demoPreComOLD, FormalRV.Core.BaseCom.c_eval_useq]
+    c_eval demoCom ρ = c_eval demoRelease (c_eval demoPreComZRelease ρ) := by
+  simp only [demoCom, demoRelease, demoPreComZRelease, FormalRV.Core.BaseCom.c_eval_useq]
 
 /-! #### The six branch labels the reversible prefix walks through -/
 
@@ -251,7 +252,7 @@ without a phase.**  Not `dRev_superposition`: that gives an existential per-bran
 `ω (F x)`, and a phase differing between the two address branches would falsify the capstone.  Every
 factor here is `embedU` of a permutation, so the coefficient is `1` by construction. -/
 theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → Bool) :
-    c_eval demoPreComOLD (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)
+    c_eval demoPreComZRelease (demoVec (demoLab0 f) α * (demoVec (demoLab0 f) α)ᴴ)
       = demoVec (demoLab5 f) α * (demoVec (demoLab5 f) α)ᴴ := by
   have h1 : uc_eval (BaseUCom.X 3 : BaseUCom 5) * demoVec (demoLab0 f) α
       = demoVec (demoLab1 f) α :=
@@ -272,7 +273,7 @@ theorem demoPrefix_transports_the_superposition (α : Nat → ℂ) (f : Nat → 
       = demoVec (demoLab5 f) α :=
     demoPush _ _ _ _ (fun k => f_to_vec_CNOT_proved 5 3 1 _ (by norm_num) (by norm_num)
       (by norm_num))
-  rw [demoPreComOLD]
+  rw [demoPreComZRelease]
   repeat rw [FormalRV.Core.BaseCom.c_eval_useq]
   repeat rw [FormalRV.Core.BaseCom.c_eval_skip]
   rw [demoStepU _ _ _ h1, demoStepU _ _ _ h2, demoStepU _ _ _ h3, demoStepU _ _ _ h4,
@@ -318,9 +319,9 @@ demands the rank-one `pureVec (outVec …)` in which that wire reads `f`'s value
 `measANDUncompute_perfect` gives no route either.  `lookupS_recorded` (§4-bis) is the record-sliced
 reading that a recording release can satisfy.
 
-At the demo point `lookupS` is refuted for the Z-basis program `lookupProgOLD` (§10a-bis) and for
-`lookupProg`, the latter by `lookupS_fails_at_the_shipped_lowering`; there is no positive result.
-`lookup_S_stands_open` below states the refutations for the Z-basis program.
+At the demo point `lookupS` is refuted for the Z-basis program `lookupProgZRelease` (§10a-bis) and
+for `lookupProg`, the latter by `lookupS_fails_at_the_shipped_lowering`; there is no positive
+result. `lookup_S_stands_open` below states the refutations for the Z-basis program.
 
 Toward `lookupS_recorded`:
 
@@ -342,17 +343,17 @@ coherences, and even the `d = 1` demo instance needs it, because the two address
 the ancilla wire the release measures.  A unitary-conjugation result for a release that writes no
 private record wire would be a statement about a different circuit. -/
 
-/-- Refutations at the demo point. The Z-basis lowering `demoComOLD` fails `lookupS`; it is
+/-- Refutations at the demo point. The Z-basis lowering `demoComZRelease` fails `lookupS`; it is
 different from `demoCom`, the lowering of `lookupProg`; and it also fails `lookupS_recorded`, so the
 `S` field of the record is not trivially true.
 
 For `lookupProg`, `lookupS` is refuted by `lookupS_fails_at_the_shipped_lowering`
 (`Examples/Lookup/Structure.lean`), and `lookupS_recorded` is not proved at any point. -/
 theorem lookup_S_stands_open :
-    ¬ lookupS 1 demoTbl 5 demoEnv demoComOLD ∧ demoCom ≠ demoComOLD
-      ∧ ¬ lookupS_recorded 1 demoTbl 5 demoEnv demoComOLD :=
-  ⟨lookupS_fails_at_the_old_lowering, by simp [demoCom, demoComOLD],
-    lookupS_recorded_fails_at_the_old_lowering⟩
+    ¬ lookupS 1 demoTbl 5 demoEnv demoComZRelease ∧ demoCom ≠ demoComZRelease
+      ∧ ¬ lookupS_recorded 1 demoTbl 5 demoEnv demoComZRelease :=
+  ⟨lookupS_fails_with_z_release, by simp [demoCom, demoComZRelease],
+    lookupS_recorded_fails_with_z_release⟩
 
 end CoherentRelease
 

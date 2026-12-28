@@ -7,7 +7,7 @@ import FormalRV.QParamSpec.Basis.Readout.QftPhases
 
 This module evaluates the aligned exponent-window factor (`geExpWord` and `geFactor`, with a window
 that never crosses the register split) through QParamSpec in any define table that carries those
-bodies (`OldFactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the
+bodies (`FactorDefs`, `exp_word_value`, `factor_value`). Natural subtraction is justified by the
 window alignment assumptions (`aligned_window_end`) and is not substituted for complex subtraction.
 It proves that the summed table entries implement either multiplication pass
 (`table_window_sum_correct`) and that the second pass clears the old value (`second_pass_clears`).
@@ -48,7 +48,7 @@ def wordParams : List String := ["wExp", "nA", "numMults", "m", "e"]
 def factorParams : List String := ["N", "g", "gInv", "wExp", "nA", "numMults", "m", "e"]
 
 /-- the lookups a define table must answer to evaluate the aligned factor -/
-structure OldFactorDefs (de : DefEnv) : Prop where
+structure FactorDefs (de : DefEnv) : Prop where
   bit : de.find? (fun p => p.1 == "bit") = some ("bit", { params := ["e", "k"], body := bitBodyA })
   rev : de.find? (fun p => p.1 == "rev") = some ("rev", { params := ["x", "n"], body := geRevBody })
   word : de.find? (fun p ↦ p.1 == "geExpWord") =
@@ -57,7 +57,7 @@ structure OldFactorDefs (de : DefEnv) : Prop where
     some ("geFactor", { params := factorParams, body := factorBody })
 
 /-- `rev`, evaluated in any table carrying it -/
-theorem rev_valueD (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx) (Z W : SExpr)
+theorem rev_valueD (de : DefEnv) (hd : FactorDefs de) (F : Nat) (c : Ctx) (Z W : SExpr)
     (z w : Nat) (hZ : SExpr.evalF de (F+1) c Z = (z : ℂ))
     (hW : SExpr.evalF de (F+1) c W = (w : ℂ)) :
     SExpr.evalF de (F+2) c (SExpr.app "rev" [Z, W]) = ((revN w z : Nat) : ℂ) := by
@@ -103,7 +103,7 @@ theorem aligned_window_end (w nA m : Nat) (hw : 0 < w) (halign : nA % w = 0)
     (m + 1) * w ≤ (nA / w) * w := Nat.mul_le_mul_right w (by omega)
     _ = nA := he
 
-theorem exp_word_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
+theorem exp_word_value (de : DefEnv) (hd : FactorDefs de) (F : Nat) (c : Ctx)
     (args : List SExpr)
     (w nA count m e : Nat) (hw : 0 < w) (halign : nA % w = 0) (hm : m < count)
     (hargs : args.map (SExpr.evalF de (F + 2) c) =
@@ -134,7 +134,7 @@ theorem exp_word_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
         (evalF_mul_nat _ _ _ _ _ _ _ (hv "numMults" count rfl) (hv "wExp" w rfl)) hend
         (Nat.mul_le_mul_right w (by omega))
 
-theorem factor_value (de : DefEnv) (hd : OldFactorDefs de) (F : Nat) (c : Ctx)
+theorem factor_value (de : DefEnv) (hd : FactorDefs de) (F : Nat) (c : Ctx)
     (args : List SExpr)
     (N g gInv w nA count m e : Nat) (hN : 0 < N) (hw : 0 < w)
     (halign : nA % w = 0) (hm : m < count)

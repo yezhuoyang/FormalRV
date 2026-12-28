@@ -46,7 +46,7 @@ theorem bounds : v "helpBase" + 3 * (v "ell" + 2) ≤ v "cb" ∧
   have hs := h.arithmetic.scratch_before_slot
   have hf := h.arithmetic.slot_fit
   have hx := Nat.lt_two_pow_self (n := 2 * v "w3")
-  rw [HoareLoop3A2Parameters.old_back_base] at hs
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at hs
   dsimp [backBase] at *
   omega
 

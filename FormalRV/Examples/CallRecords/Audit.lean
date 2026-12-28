@@ -9,7 +9,7 @@ This module checks the call-records example against its actual artifacts: `qec_t
 the QEC text `Incoming.qec` to the exported `target`, and `declared_window` reads the callee
 `reader`'s declared record window. On `Incoming.sysprog`, `actual_split_destination` and
 `actual_callee_read` give the record written by the direct operations (`directOps`) and the record
-read by the callee `futureRead`; `old_scratch_collides` and `corrected_scratch_separated` show that
+read by the callee `futureRead`; `shared_scratch_collides` and `offset_scratch_separated` show that
 the old scratch band `(2, 3)` overlaps the band `(2, 3)` while the corrected band `(3, 4)` is
 disjoint from it.
 -/
@@ -51,9 +51,9 @@ theorem actual_callee_read :
       (fun g ↦ (directOps g.body).flatMap (·.reads))) =
         some [⟨.lit 2, .lit 2, .c⟩] := by decide +kernel
 
-theorem old_scratch_collides : ¬ TranslationValidation.disjoint (2, 3) (2, 3) := by decide
+theorem shared_scratch_collides : ¬ TranslationValidation.disjoint (2, 3) (2, 3) := by decide
 
-theorem corrected_scratch_separated : TranslationValidation.disjoint (2, 3) (3, 4) := by
+theorem offset_scratch_separated : TranslationValidation.disjoint (2, 3) (3, 4) := by
   decide
 
 -- Parameterized statement: the actuals are interpreted simultaneously in the caller.
@@ -69,7 +69,7 @@ theorem symbolic_call_end (env : TranslationValidation.Environment) (offset coun
 #verify_clean declared_window
 #verify_clean actual_split_destination
 #verify_clean actual_callee_read
-#verify_clean old_scratch_collides
-#verify_clean corrected_scratch_separated
+#verify_clean shared_scratch_collides
+#verify_clean offset_scratch_separated
 #verify_clean symbolic_call_end
 end FormalRV.Examples.CallRecords

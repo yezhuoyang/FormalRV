@@ -14,8 +14,8 @@ theorem artifact_meets_printed_spec :
     type_of% @Audit.Gidney2025.Compilation.artifact_meets_printed_spec :=
   @Audit.Gidney2025.Compilation.artifact_meets_printed_spec
 
-theorem paper_point_success_fault :
-    type_of% @Audit.Gidney2025.PaperPointMultiRun.paper_point_success_fault :=
-  @Audit.Gidney2025.PaperPointMultiRun.paper_point_success_fault
+theorem success_at_paper_point_with_faults :
+    type_of% @Audit.Gidney2025.PaperPointMultiRun.success_at_paper_point_with_faults :=
+  @Audit.Gidney2025.PaperPointMultiRun.success_at_paper_point_with_faults
 
 end FormalRV.Headline.Gidney2025

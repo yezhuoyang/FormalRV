@@ -6,9 +6,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Unloop3.Coherent.Round.HoareUnlo
 # Input of the coherent gLoop3 row
 
 This module reads the coherent `gLoop3` row's input. Its parsed `requires` gives the production
-layout and `top ≤ cb` (`layout_draft`); its parsed `assumes` is the finite family over `(z, dlog)`
-of the closed-form labels `lab0`, which name every wire (`in_vector`, `in_rest`); and the input
-state satisfies the branch invariant with no record written yet (`brInv_input`).
+layout and `top ≤ cb` (`layout_of_coherentRow`); its parsed `assumes` is the finite family over
+`(z, dlog)` of the closed-form labels `lab0`, which name every wire (`in_vector`, `in_rest`); and
+the input state satisfies the branch invariant with no record written yet (`brInv_input`).
 -/
 
 set_option autoImplicit false
@@ -29,22 +29,22 @@ open ResourceProof (gDefs)
 /-! ### The layout from the coherent `requires` -/
 
 /-- The coherent `requires` is the production outer `requires` followed by `top ≤ cb`. -/
-theorem layout_draft (F : Nat) (c : Ctx) (v : String → Nat)
+theorem layout_of_coherentRow (F : Nat) (c : Ctx) (v : String → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (hr : SProp'.holds l3Defs F c draft.requires) :
+    (hr : SProp'.holds l3Defs F c coherentRow.requires) :
     HoareLoop3Layout.Layout v ∧ v "top" ≤ v "cb" := by
-  have hr' := (holds_l3 F draft.requires (by
+  have hr' := (holds_l3 F coherentRow.requires (by
     intro n hn
-    simp [draft, SProp'.appsOf, SExpr.appsOf, gNames] at hn ⊢
+    simp [coherentRow, SProp'.appsOf, SExpr.appsOf, gNames] at hn ⊢
     tauto) c).mp hr
   have hold : SProp'.holds gDefs F c HoareLoop3RecordGuard.loopRow.requires := by
-    rw [← draft_eq]; exact hr'
+    rw [← coherentRow_eq]; exact hr'
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, h24⟩ := hr'
   refine ⟨HoareLoop3Layout.layout_of_requires F c v hv hold, ?_⟩
   exact le_of_holds _ _ _ _ _ _ _ (valN_var _ _ _ _ _ (hv "top")) (valN_var _ _ _ _ _ (hv "cb"))
     h24
 
-#verify_clean layout_draft
+#verify_clean layout_of_coherentRow
 
 /-! ### The input label -/
 

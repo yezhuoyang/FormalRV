@@ -6,9 +6,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareAnfMiddl
 
 This module gives the parameter and command identities joining the actual candidate body to the
 coherent middle theorem. The record and helper bases agree with the parent layout (`sub_base`,
-`read_base`, `release_base`, `back_base`, `old_back_base`, `back_layout`, `persistent`), the cleanup
-is the existing one (`cleanup_eq`), and `command_eval` evaluates the candidate's command as the
-copies around the `middle` command. Physical allocation follows the parent layout.
+`read_base`, `release_base`, `back_base`, `handoff_backBase_eq`, `back_layout`, `persistent`), the
+cleanup is the existing one (`cleanup_eq`), and `command_eval` evaluates the candidate's command as
+the copies around the `middle` command. Physical allocation follows the parent layout.
 -/
 
 set_option autoImplicit false
@@ -46,7 +46,7 @@ theorem back_base (v : String → Nat) :
   unfold backBase
   omega
 
-theorem old_back_base (v : String → Nat) : HoareLoop3AddBackHandoff.backBase v = backBase v :=
+theorem handoff_backBase_eq (v : String → Nat) : HoareLoop3AddBackHandoff.backBase v = backBase v :=
   HoareLoop3AddBackHandoff.back_base_value v
 
 theorem back_layout (v : String → Nat) (h : StepLayout v) :
@@ -59,14 +59,14 @@ theorem back_layout (v : String → Nat) (h : StepLayout v) :
   have ha := h.address_product
   have hp := h.product_records
   have hh := Nat.lt_two_pow_self (n := 2 * v "w3")
-  rw [old_back_base] at hs
+  rw [handoff_backBase_eq] at hs
   have hb : v "cb" ≤ backBase v := by unfold backBase; omega
   exact ⟨by omega, by omega, by omega, by omega⟩
 
 theorem persistent (v : String → Nat) (h : StepLayout v) :
     backBase v + (v "rslot" - backBase v) = v "rslot" := by
   have hs := h.arithmetic.scratch_before_slot
-  rw [old_back_base] at hs
+  rw [handoff_backBase_eq] at hs
   omega
 
 theorem cleanup_eq (v : String → Nat) (aenv : ArrEnv) :
@@ -94,7 +94,7 @@ theorem command_eval (v : String → Nat) (aenv : ArrEnv) (rho : DensityMat (v "
 #verify_clean read_base
 #verify_clean release_base
 #verify_clean back_base
-#verify_clean old_back_base
+#verify_clean handoff_backBase_eq
 #verify_clean back_layout
 #verify_clean persistent
 #verify_clean cleanup_eq

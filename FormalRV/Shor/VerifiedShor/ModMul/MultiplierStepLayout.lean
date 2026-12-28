@@ -187,7 +187,7 @@ theorem sqirCuccaro_step_targetDecode_via_interface
 SQIR-form target decode used by `modmult_step_target_decode`.
 Both terms reduce to the same SQIR-level expression via definitional
 unfolding through the layout projections, so this is `rfl`. -/
-theorem sqirCuccaro_step_targetDecode_matches_old
+theorem sqirCuccaro_step_targetDecode_eq_modmult_step
     (bits N a j m acc : Nat) :
     ControlledModAdd.sqirCuccaroLayout.targetDecode bits
         (Gate.applyNat
@@ -285,7 +285,7 @@ theorem sqirCuccaro_step_workspace_via_interface
 the SQIR-form workspace conjunction used by `modmult_step_workspace`.
 Both terms reduce to the same SQIR-level expression via definitional
 unfolding through the layout projections, so this is `rfl`. -/
-theorem sqirCuccaro_step_workspace_matches_old
+theorem sqirCuccaro_step_workspace_eq_modmult_step
     (bits N a j m acc : Nat) :
     (ControlledModAdd.sqirCuccaroLayout.readDecode bits
         (Gate.applyNat
@@ -344,7 +344,7 @@ theorem sqirCuccaro_step_gate_wellTyped_via_interface
 SQIR-form well-typedness used by `modmult_step_gate_wellTyped`.
 Both terms reduce to the same SQIR-level expression via definitional
 unfolding through the layout projections, so this is `rfl`. -/
-theorem sqirCuccaro_step_gate_wellTyped_matches_old
+theorem sqirCuccaro_step_wellTyped_iff_modmult_step
     (bits N a j : Nat) :
     Gate.WellTyped
         (ControlledModAdd.sqirCuccaroLayout.ancillaWidth bits)
@@ -390,7 +390,7 @@ theorem sqirCuccaro_step_preserves_all_control_bits_via_interface
 
 /-- Comparison theorem: rfl-equivalence of the interface-form and
 SQIR-form preserves-all-control-bits conclusion. -/
-theorem sqirCuccaro_step_preserves_all_control_bits_matches_old
+theorem sqirCuccaro_step_controls_eq_modmult_step
     (bits N a m acc j k : Nat) :
     (Gate.applyNat
         (ControlledModAdd.sqirCuccaroImpl.gate bits N ((a * 2^j) % N)
@@ -422,7 +422,7 @@ theorem sqirCuccaro_step_state_eq_via_interface
 
 /-- Comparison theorem: the interface-form state equality equals the
 SQIR-form state equality by `rfl`. -/
-theorem sqirCuccaro_step_state_eq_matches_old
+theorem sqirCuccaro_step_state_eq_modmult_step
     (bits N a j m acc : Nat) :
     (Gate.applyNat
         (ControlledModAdd.sqirCuccaroImpl.gate bits N ((a * 2^j) % N)

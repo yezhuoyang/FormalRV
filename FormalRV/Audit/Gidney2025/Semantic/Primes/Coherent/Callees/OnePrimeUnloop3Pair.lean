@@ -22,7 +22,7 @@ open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareOnePrimeCoherent (famCol famCol_single)
 open HoareUnloop3Coherent
-  (draftTop tpInKet tpOutKet tpOutW tpIn tpOut S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts
+  (topRow tpInKet tpOutKet tpOutW tpIn tpOut S0R ctxR valsR valsR_ne sgnS tpFuel rs_vals_facts
   rs_bands tp_bands RWn topW allW slotA recWires0_vals rd_fam_mem CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)
 open HoareUnloop3StepLowering (flag)
@@ -103,7 +103,7 @@ theorem u3_pair (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : 
     (hv : ∀ s, cc.lookupVar s = (w s : ℂ))
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At cc)
-    (hr : ∀ α, SProp'.holds l3Defs (tpFuel F w) (ampC cc α) draftTop.requires)
+    (hr : ∀ α, SProp'.holds l3Defs (tpFuel F w) (ampC cc α) topRow.requires)
     (p q : Nat × Nat) (hp : p ∈ S0R w) (hq : q ∈ S0R w) :
     forgetRest (w "dim") (restWires (w "dim") (Ket.wires l3Defs (tpFuel F w) cc tpOutKet))
         (c_eval (HoareUnloop3TopLowering.command w aenv tb)
@@ -139,7 +139,7 @@ theorem u3_pair (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb : 
     exact rd_fam_mem (G + 1) ck w hck _ tpOutW x _ (fun p' _ ↦ by
       rw [tpOutW_wires_eq G w a3 htop0 T hp1 hcap hGF ck cc hck hv hcT hT p' (0, 0)])
   rw [hG]
-  refine family_pairK draftTop l3Defs (G + 1) (w "dim") (ampC cc)
+  refine family_pairK topRow l3Defs (G + 1) (w "dim") (ampC cc)
     (HoareUnloop3TopLowering.command w aenv tb) _ _ _ HoareUnloop3Coherent.tp_assumes
     HoareUnloop3Coherent.tp_ensures rfl rfl (S0R w) (enc3 (w "dim")) (enc_S0R (w "dim") w rfl)
     (fun p ↦ tpIn T w p.1 p.2) (fun p ↦ tpOut T w p.1 p.2) (fun p ↦ sgnS T w p.2)

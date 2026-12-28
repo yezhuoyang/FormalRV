@@ -12,8 +12,8 @@ one. It lowers each parse to a `Gate` term: the three-CNOT swap `mmSwapG` acts a
 (`mmSwapAccMultG_applyNat`), and `mmStep_lower`, `mmConstGate_lower` and `mmInPlace_lower` lower the
 multiply-accumulate chain, the last through the fuel lifts `mmConstGate_lower_ge` and
 `mmSwapAccMult_lower_ge`. The lowered gates are not term-equal to the library `Arithmetic/`
-definitions: `mmInPlaceG_ne_legacy` and its companions refute the equality at a non-degenerate
-witness and trace it to one re-association in `ccCompareConstG`, so
+definitions: `mmInPlaceG_ne_library_multiplier` and its companions refute the equality at a
+non-degenerate witness and trace it to one re-association in `ccCompareConstG`, so
 `modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom` equality and the spec half
 needs an `applyNat`-level bridge.
 -/
@@ -383,20 +383,20 @@ cascades. -/
 theorem mmSwapG_eq (x y : Nat) : mmSwapG x y = qubit_swap x y := rfl
 
 /-- The two comparators differ as terms, at `bits = 1`. -/
-theorem ccCompareConstG_ne_legacy :
+theorem ccCompareConstG_ne_library_comparator :
     ccCompareConstG 1 0 1 5 ≠ sqir_style_compareConst_candidate 1 0 1 5 := by decide
 
-theorem mmStepG_ne_legacy : mmStepG 2 3 1 0 ≠ modmult_step_gate 2 3 1 0 := by decide
+theorem mmStepG_ne_library_step : mmStepG 2 3 1 0 ≠ modmult_step_gate 2 3 1 0 := by decide
 
-theorem mmConstGateG_ne_legacy : mmConstGateG 2 3 1 ≠ modmult_const_gate 2 3 1 := by decide
+theorem mmConstGateG_ne_library_gate : mmConstGateG 2 3 1 ≠ modmult_const_gate 2 3 1 := by decide
 
 /-- The in-place multiplier of this file differs from the library one as a term. -/
-theorem mmInPlaceG_ne_legacy :
+theorem mmInPlaceG_ne_library_multiplier :
     mmInPlaceG 2 3 1 1 ≠ modmult_inplace_candidate 2 3 1 1 := by decide
 
 /-- Anti-vacuity for the witness itself: at these parameters every constant the chain branches on
     is nonzero, so none of the four disequalities above is about a pair of `Gate.I`s. -/
-theorem mmInPlaceG_ne_legacy_witness_is_not_degenerate :
+theorem mmInPlaceG_witness_is_not_degenerate :
     ((1 * 2^0) % 3, (1 * 2^1) % 3, ((3 - 1) % 3 * 2^0) % 3, ((3 - 1) % 3 * 2^1) % 3)
       = (1, 2, 2, 1) := rfl
 

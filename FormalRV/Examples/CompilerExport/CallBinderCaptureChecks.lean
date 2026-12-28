@@ -45,7 +45,7 @@ theorem concrete_wrong_writer :
     (returnedSelector CallBinderCaptureBefore.target).at { vars := [("i", 1)] } = (22, 24) ∧
     (returnedSelector target).at { vars := [("i", 1)] } = (28, 30) := by decide +kernel
 
-theorem old_freshness_obligation_fails :
+theorem unrenamed_binder_is_captured :
     CallBinderSubstitution.free "i" [("b", .var "i")] = false := by decide +kernel
 
 theorem renamed_freshness_obligation_passes :
@@ -62,7 +62,7 @@ theorem target_fresh : targetText = CallBinderCaptureFixture.qecText := rfl
 #verify_clean after_constructed
 #verify_clean both_allocations_pass
 #verify_clean concrete_wrong_writer
-#verify_clean old_freshness_obligation_fails
+#verify_clean unrenamed_binder_is_captured
 #verify_clean renamed_freshness_obligation_passes
 #verify_clean source_fresh
 #verify_clean target_fresh

@@ -12,9 +12,9 @@ adder of `CorpusArithResourceCuccaroChain` at an arbitrary constant expression, 
 `mmStep_cost` is that row at the file's wire layout with constant `(a·2^j) % N`. `mmConstGate_cost`
 sums the windows with `CostCallLoop.cost_call_forRange_sum_env`, and its spec side evaluates the
 `nz` define through `BasisRail.valN_iteCmp_eq`. §5 proves the `mmInPlace` column, two sums
-at the constants `a` and `(N − ainv) % N` (`mmInPlace_specCostOK`), while `old_clifford_is_blind`
-and `old_clifford_is_wrong_everywhere` refute a single combined sum for `clifford`; `ops` and
-`qubits` are not checked.
+at the constants `a` and `(N − ainv) % N` (`mmInPlace_specCostOK`), while
+`singleSumCliff_misses_a_difference` and `singleSumCliff_ne_columnCliff` refute a single combined
+sum for `clifford`; `ops` and `qubits` are not checked.
 
 ## `mmStep` and the constant argument
 
@@ -823,31 +823,31 @@ The single-sum expression is constant across two parameter points where the circ
 choice of numerals makes it correct. -/
 
 /-- The single-sum `clifford` expression, as a function: one sum, a combined `nz`, no popcounts. -/
-def oldCliff (B A NN AI : Nat) : Nat :=
+def singleSumCliff (B A NN AI : Nat) : Nat :=
   3*B + ∑ j ∈ Finset.range B,
     (((if (A * 2^j) % NN = 0 then 0 else 1) + (if ((NN-AI) % NN * 2^j) % NN = 0 then 0 else 1))
       * (16*B + 3))
 
 /-- The `clifford` column, as a function. -/
-def newCliff (B A NN AI : Nat) : Nat :=
+def columnCliff (B A NN AI : Nat) : Nat :=
   3*B + (∑ j ∈ Finset.range B, mmCliff B A NN j)
       + (∑ j ∈ Finset.range B, mmCliff B ((NN - AI) % NN) NN j)
 
 /-- **The single-sum expression is constant where the circuit is not.**  At
     `(bits,N,a,ainv) = (4,5,2,3)` and `(4,7,3,5)` it returns `548` both times, while the column,
     which is what `Circ.cost?` measures, returns `712` and `682`. -/
-theorem old_clifford_is_blind :
-    oldCliff 4 2 5 3 = oldCliff 4 3 7 5
-      ∧ newCliff 4 2 5 3 = 712 ∧ newCliff 4 3 7 5 = 682
-      ∧ newCliff 4 2 5 3 ≠ newCliff 4 3 7 5 := by decide
+theorem singleSumCliff_misses_a_difference :
+    singleSumCliff 4 2 5 3 = singleSumCliff 4 3 7 5
+      ∧ columnCliff 4 2 5 3 = 712 ∧ columnCliff 4 3 7 5 = 682
+      ∧ columnCliff 4 2 5 3 ≠ columnCliff 4 3 7 5 := by decide
 
 /-- The single-sum expression is wrong at every measured point: at `(3,3,2,2)`, `(4,5,2,3)`,
 `(4,7,3,5)` and `(5,13,2,7)` it gives `315/548/548/845`, the circuit `405/712/682/1065`. -/
-theorem old_clifford_is_wrong_everywhere :
-    (oldCliff 3 2 3 2, newCliff 3 2 3 2) = (315, 405)
-      ∧ (oldCliff 4 2 5 3, newCliff 4 2 5 3) = (548, 712)
-      ∧ (oldCliff 4 3 7 5, newCliff 4 3 7 5) = (548, 682)
-      ∧ (oldCliff 5 2 13 7, newCliff 5 2 13 7) = (845, 1065) := by decide
+theorem singleSumCliff_ne_columnCliff :
+    (singleSumCliff 3 2 3 2, columnCliff 3 2 3 2) = (315, 405)
+      ∧ (singleSumCliff 4 2 5 3, columnCliff 4 2 5 3) = (548, 712)
+      ∧ (singleSumCliff 4 3 7 5, columnCliff 4 3 7 5) = (548, 682)
+      ∧ (singleSumCliff 5 2 13 7, columnCliff 5 2 13 7) = (845, 1065) := by decide
 
 /-- The parsed block rejects a `Cost` that carries the single-sum value. -/
 theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)

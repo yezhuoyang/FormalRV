@@ -3,9 +3,9 @@
   "solution_module": "FormalRVChallenge.Proofs.Shor",
   "theorem_names": [
     "FormalRV.Headline.Shor.Shor_correct_var",
-    "FormalRV.Headline.Shor.Shor_correct_verified_no_modmult_axioms",
+    "FormalRV.Headline.Shor.Shor_correct_verified",
     "FormalRV.Headline.Shor.recoverable_mass_ge",
-    "FormalRV.Headline.Shor.dlog_good_prob"
+    "FormalRV.Headline.Shor.dlog_good_outcome_prob_ge"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

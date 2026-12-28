@@ -18,7 +18,7 @@ layout has: every data operand the run reaches lies in the family the compiler c
 (`InFamilies`, decided by `Select.famsB`).
 
 Not covered here: the optional VQEC passes (`frontBodyL` is L3 then L4); `EndToEndPassesM`
-adds them (`compile_soundMP`).
+adds them (`compile_sound_frontPasses`).
 -/
 
 set_option autoImplicit false

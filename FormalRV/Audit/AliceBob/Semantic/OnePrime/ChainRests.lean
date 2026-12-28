@@ -32,7 +32,7 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3Coherent (givenW outWires endN spanN)
-open HoareUnloop3Coherent (draftTop tpOutKet tpFuel CWFN l3Defs)
+open HoareUnloop3Coherent (topRow tpOutKet tpFuel CWFN l3Defs)
 open HoareLoop4LawNumeric (bind_values)
 open FormalRV.QParamSpec.BasisForget (mem_restWires)
 
@@ -58,7 +58,7 @@ theorem rest5 (F : Nat) (cc5 : Ctx) (TB : Tables) (v : String → Nat) (N : ABNu
     (ht5 : ∀ n, cc5.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)) (hT5 : TB.At cc5)
     (hr5 : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (Symbolic.Env.update (w5v TB v) "rec" m))
-      (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires) (x : Nat)
+      (ampC (cc5.withVar "rec" (m : ℂ)) α) topRow.requires) (x : Nat)
     (hx : x ∈ restWires (w5v TB v "dim") (Ket.wires l3Defs (tpFuel F (w5v TB v)) cc5 tpOutKet)) :
     (cb5 v ≤ x ∧ x < cb6 v) ∧ x ∉ givenW (w3v TB v) := by
   have hv0 := bind_values cc5 (w5v TB v) hv5 "rec" 0

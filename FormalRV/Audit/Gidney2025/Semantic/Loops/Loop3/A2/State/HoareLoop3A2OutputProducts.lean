@@ -52,7 +52,7 @@ theorem output_products (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   have hr := h.product_records
   have hback := HoareLoop3A2Parameters.back_layout v h
   have hs := h.arithmetic.scratch_before_slot
-  rw [HoareLoop3A2Parameters.old_back_base] at hs
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at hs
   have hf := h.arithmetic.slot_fit
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have hcb : v "cb" ≤ backBase v := by unfold backBase; omega

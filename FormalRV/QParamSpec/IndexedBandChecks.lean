@@ -8,7 +8,7 @@ import FormalRV.Verifier.ProofGate
 
 This module proves how a mapped band `c[map k < n . position]` lays out its wires: `mapped_wires`
 unfolds `Band.wires` for `Band.mapped`, with `mapped_length`, `mapped_zero` and `mapped_binder` as
-consequences, and `old_range` restates the wires of an ordinary range band. Its `#eval` checks run
+consequences, and `range_wires` restates the wires of an ordinary range band. Its `#eval` checks run
 the parser on mapped bands, require refusals for a quantum band in `given`, a classical band in a
 quantum writer and a non-identifier binder, and parse the audited paper sources and the
 parameter-dependent third-loop record selection with the mapped-band extension.
@@ -42,7 +42,7 @@ theorem mapped_binder (de : DefEnv) (F : Nat) (c : Ctx) (index : String) (count 
       List.range (toN (SExpr.evalF de F c count)) := by
   simp [Band.wires, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toN, toI]
 
-theorem old_range (de : DefEnv) (F : Nat) (c : Ctx) (sp : Space) (lo hi : SExpr) :
+theorem range_wires (de : DefEnv) (F : Nat) (c : Ctx) (sp : Space) (lo hi : SExpr) :
     (Band.range sp lo hi).wires de F c =
       (List.range (toN (SExpr.evalF de F c hi) - toN (SExpr.evalF de F c lo))).map
         (fun j ↦ (if sp == .c then c.recBase else 0) + toN (SExpr.evalF de F c lo) + j) := rfl
@@ -51,7 +51,7 @@ theorem old_range (de : DefEnv) (F : Nat) (c : Ctx) (sp : Space) (lo hi : SExpr)
 #verify_clean mapped_length
 #verify_clean mapped_zero
 #verify_clean mapped_binder
-#verify_clean old_range
+#verify_clean range_wires
 #verify_clean CtxCongr.band_wires_congr
 #verify_clean DefCongr.band_wires_defEnv_congr
 #verify_clean RenameCongr.band_wires_rename

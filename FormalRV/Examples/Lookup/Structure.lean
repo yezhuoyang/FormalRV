@@ -363,7 +363,7 @@ theorem lookupElab_OKb (tbl : List Nat) (d W ab nb pb ps c : Nat) :
     OKb (lookupElab tbl d W ab nb pb ps c) = true := by
   show OKb (elabAt lookupGenv (lookupAenv tbl) (6 * d + 10) (lookupEnv d W ab nb pb ps c)
     lookupProg) = true
-  rw [lookupProg_is_lookupProgOLD_with_the_coherent_release.1,
+  rw [lookupProg_is_lookupProgZRelease_with_the_coherent_release.1,
       eseq (f := 6 * d + 10) (g := 6 * d + 9) (by omega)]
   refine OKb_seq (OKb_e_X (g := 6 * d + 8) (by omega) _) ?_
   rw [ecallCoh (f := 6 * d + 9) (g := 6 * d + 8) (by omega)]
@@ -406,7 +406,7 @@ theorem lookupElab_head (tbl : List Nat) (d W ab nb pb ps c : Nat) :
                 .add (.var "ctrl") (.lit 1)] MapExpr.idM)) := by
   show elabAt lookupGenv (lookupAenv tbl) (6 * d + 10) (lookupEnv d W ab nb pb ps c)
       lookupProg = _
-  rw [lookupProg_is_lookupProgOLD_with_the_coherent_release.1,
+  rw [lookupProg_is_lookupProgZRelease_with_the_coherent_release.1,
       eseq (f := 6 * d + 10) (g := 6 * d + 9) (by omega)]
   rfl
 
@@ -586,7 +586,7 @@ theorem demoRelease_on_basis (g : Nat → Bool) :
 /-- **Proved — the reversible prefix on one address branch.**
 `demoPrefix_transports_the_superposition` at the indicator of `k`. -/
 theorem demoPre_on_branch (k : Nat) (hk : k < 2) :
-    c_eval demoPreComOLD (pureOf 5 (demoIn k)) = pureOf 5 (demoLab5 (fun _ => false) k) := by
+    c_eval demoPreComZRelease (pureOf 5 (demoIn k)) = pureOf 5 (demoLab5 (fun _ => false) k) := by
   have hind : ∀ h : Nat → (Nat → Bool),
       demoVec h (fun j => if j = k then (1 : ℂ) else 0) = f_to_vec 5 (h k) := by
     intro h
@@ -1070,7 +1070,7 @@ The three fields that this file does not prove are the hypotheses `hS`, `hR` and
 definition.
 
 `hS` is stated with `lookupS_recorded`, which is not proved at any point. It is not trivially true:
-`lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`) refutes it for the
+`lookupS_recorded_fails_with_z_release` (`Examples/Lookup/GadgetSpec.lean`) refutes it for the
 Z-basis release at `d = 1`, at a configuration that `lookupW_is_inhabited` admits. With `lookupS` in
 its place the hypothesis would be false at `demoTbl`, and everything derived from it there would
 hold vacuously. -/

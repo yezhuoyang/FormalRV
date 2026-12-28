@@ -65,7 +65,7 @@ def underdeclared : CodeBlock :=
     logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [0])], logZ :=
     [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [0])] }
 
-theorem underdeclared_old_checker_accepts : checkCode underdeclared = true := by decide
+theorem checkCode_accepts_underdeclared : checkCode underdeclared = true := by decide
 
 theorem underdeclared_no_certificate (c : Certificate underdeclared) : False := by
   have h := c.rank_correct
@@ -85,7 +85,7 @@ def inconsistent : CodeBlock :=
     logX := [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .x [2])], logZ :=
       [(FormalRV.QParamQEC.Syntax.CodeOper.uniform .z [2])] }
 
-theorem inconsistent_old_checker_accepts : checkCode inconsistent = true := by decide
+theorem checkCode_accepts_inconsistent : checkCode inconsistent = true := by decide
 theorem inconsistent_signed_refusal : ¬ SignedConsistent inconsistent := by decide
 theorem inconsistent_no_certificate (c : Certificate inconsistent) : False :=
   inconsistent_signed_refusal c.signed_consistent
@@ -183,9 +183,9 @@ theorem redundant_stabilizer_preserves_logical_count :
 #verify_clean steane_actual_rank
 #verify_clean lp2_actual_rank
 #verify_clean steane_logical_count
-#verify_clean underdeclared_old_checker_accepts
+#verify_clean checkCode_accepts_underdeclared
 #verify_clean underdeclared_no_certificate
-#verify_clean inconsistent_old_checker_accepts
+#verify_clean checkCode_accepts_inconsistent
 #verify_clean inconsistent_signed_refusal
 #verify_clean inconsistent_no_certificate
 #verify_clean inconsistent_binary_witness_valid

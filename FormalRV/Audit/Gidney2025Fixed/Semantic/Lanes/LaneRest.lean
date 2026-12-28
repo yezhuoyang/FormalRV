@@ -29,8 +29,8 @@ open HoareDlogTables (Tables)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req gL4Req)
-open HoareLoop3Coherent (BrInv givenW draft l3Defs rowFuel)
-open HoareUnloop3Coherent (draftTop tpFuel)
+open HoareLoop3Coherent (BrInv givenW coherentRow l3Defs rowFuel)
+open HoareUnloop3Coherent (topRow tpFuel)
 open HoareLoop3Coherent (BrInv)
 
 /-- forgetting a superset of a stage's records keeps the branch invariant -/
@@ -73,7 +73,7 @@ structure RestCtx (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat �
   ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)
   hT3 : TB.At cc3
   hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (Symbolic.Env.update (w3v TB v) "rec" k))
-    (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires
+    (ampC (cc3.withVar "rec" (k : ℂ)) α) coherentRow.requires
   hrb3 : cc3.recBase = w3v TB v "top"
   cc4 : Ctx
   hv4 : ∀ s, cc4.lookupVar s = (w4v v s : ℂ)
@@ -89,7 +89,7 @@ structure RestCtx (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat �
   hT5 : TB.At cc5
   hr5 : ∀ (m : Nat) α, SProp'.holds HoareUnloop3Coherent.l3Defs
     (tpFuel F5 (Symbolic.Env.update (w5v TB v) "rec" m))
-    (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires
+    (ampC (cc5.withVar "rec" (m : ℂ)) α) topRow.requires
   c6 : Ctx
   hv6 : HoareUnloop2Coherent.Values c6 (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1)
     (v "dlogBase") (cb6 v)

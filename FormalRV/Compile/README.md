@@ -97,7 +97,7 @@ The documents in this folder:
 ## Entry points
 
 - `compile_sound` ([Passes/EndToEnd/EndToEnd.lean](Passes/EndToEnd/EndToEnd.lean)); over several code
-  families `compile_soundM`, `compile_soundMP` (with the optional passes) and `compile_soundM_multi`.
+  families `compile_soundM`, `compile_sound_frontPasses` (with the optional passes) and `compile_soundM_multi`.
 - `compile_sound_certified` ([Passes/Certify/Certify.lean](Passes/Certify/Certify.lean)) and
   `compile_sound_certifiedM` ([Passes/Certify/CertifyM.lean](Passes/Certify/CertifyM.lean)).
 - `resource_sound` and `unit_resource_sound` ([SysPasses/Chain.lean](SysPasses/Chain.lean)); `check_runs`

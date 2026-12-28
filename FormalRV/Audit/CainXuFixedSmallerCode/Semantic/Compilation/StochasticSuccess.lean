@@ -7,9 +7,9 @@ import FormalRV.Audit.CainXu2026.Semantic.Compilation.StochasticSuccess
 The logical stage of the study is CainXu2026's (`artifact_eq`), so the baseline's bound holds for
 it: every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` recovers
 with probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`
-(`FormalRV.Audit.CainXu2026.Compilation.success_probability_fault`). What differs is the budget: the
-code is the `[[468, 36, 20]]` canonical lifted-product code, and a run is the windowed listing of
-`Resource/Surgery/README.md`, `50,528,818,244,291,000 ns` = 584.8 days.
+(`FormalRV.Audit.CainXu2026.Compilation.success_probability_with_faults`). What differs is the
+budget: the code is the `[[468, 36, 20]]` canonical lifted-product code, and a run is the windowed
+listing of `Resource/Surgery/README.md`, `50,528,818,244,291,000 ns` = 584.8 days.
 
 No block error rate of that code is published or simulated. Its rate here is **extrapolated**: Cain
 et al. fit the block error per cycle of their own lifted-product code of distance 20
@@ -40,7 +40,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.CainXu2026.Compilation (cxRow cxRow_defs zeroCtx readBound
-  success_probability_fault cxRateCCZ cxRateT)
+  success_probability_with_faults cxRateCCZ cxRateT)
 
 /-! ## The rates -/
 
@@ -99,8 +99,9 @@ theorem states_budget_ge :
   rw [capsOf_budget]; norm_num [cxRateCCZ, cxRateT]
 
 /-- **`CainXuFixedSmallerCode.qppm` under independent stochastic faults of the windowed run's
-budget.**  Under the hypotheses of the baseline's `success_probability_fault`, every realisation `N`
-of the artifact with stochastic faults at rates `qs` below one and budget at most `754.71`
+budget.**  Under the hypotheses of the baseline's `success_probability_with_faults`, every
+realisation `N` of the artifact with stochastic faults at rates `qs` below one and budget at most
+`754.71`
 (`sc_budget`: the windowed run at the rates above) recovers with probability at least
 `exp(−754.71) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget, from every admitted
 input.  The row is the artifact's printed `program` row, CainXu2026's. -/
@@ -140,7 +141,7 @@ theorem success_at_windows
       (eventProb cxRow_defs (F + 6) (zeroCtx F c) (v "dim") (N ρ)
         SharedGadgets.HoareReadoutEvent.eventRec).re := by
   rw [artifact_eq] at hfuel hfit hN
-  exact success_probability_fault F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+  exact success_probability_with_faults F env venv aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
     hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs
     hN hlt _ hΛ ρ hvρ ha hcl h5
 

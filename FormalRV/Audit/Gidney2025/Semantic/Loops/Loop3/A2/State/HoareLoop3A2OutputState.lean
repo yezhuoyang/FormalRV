@@ -41,7 +41,7 @@ theorem state_cells (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   have hpr := h.product_records
   have hpc : v "ppBase" ≤ v "cb" := Nat.le_trans (Nat.le_add_right _ _) hpr
   have hs := h.arithmetic.scratch_before_slot
-  rw [HoareLoop3A2Parameters.old_back_base] at hs
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at hs
   have hf := h.arithmetic.slot_fit
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have hcb : v "cb" ≤ backBase v := by unfold backBase; omega

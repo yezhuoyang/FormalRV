@@ -529,7 +529,7 @@ theorem cohenSymp_ledger : (1 : Nat) + cohenSymp.targets.length = 2 :=
 
 /-- The two examples differ: the lift of the second row of `d422` is in the row space of the merged
 code for `goodX` and not for `cohenSymp`. -/
-theorem old_controls_were_all_undeformed :
+theorem goodX_undeformed_cohenSymp_deformed :
     inRowspace goodX.mergedS (goodX.lift (d422.getD 1 []))= true
     ∧ inRowspace cohenSymp.mergedS (cohenSymp.lift (d422.getD 1 [])) = false := by
   refine ⟨by decide, by decide⟩
@@ -562,7 +562,7 @@ theorem old_controls_were_all_undeformed :
 #verify_clean cohenSymp_verifies
 #verify_clean cohenSymp_is_deformed
 #verify_clean cohenSymp_ledger
-#verify_clean old_controls_were_all_undeformed
+#verify_clean goodX_undeformed_cohenSymp_deformed
 
 /-! ## §9. The real code — the paper-faithful gadget on `lp15`.
 

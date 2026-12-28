@@ -1152,7 +1152,7 @@ theorem the_two_readings_disagree_off_zero (de : DefEnv) (fuel : Nat) (c : Ctx) 
 
 /-- A band whose base is at least the largest band width names no slot in a window of that width.
 Compare `eventWidth_covers_every_slot_a_nonempty_band_names`. -/
-theorem the_old_window_missed_the_slots_an_offset_band_names (de : DefEnv) (fuel : Nat) (c : Ctx)
+theorem maxBandWidth_window_misses_offset_band (de : DefEnv) (fuel : Nat) (c : Ctx)
     (pr : SProp') (b : SExpr × SExpr)
     (hoff : eventWidthByMaxBandWidth de fuel c pr ≤ toN (SExpr.evalF de fuel c b.1)) :
     ∀ j : Nat, ¬ (toN (SExpr.evalF de fuel c b.1) + j

@@ -37,7 +37,8 @@ open Matrix
 -- the elaborate is `cb`-blind.  The hazard is silence: `GExpr.eval`'s var arm returns `0` for an
 -- unbound name, so a stale `("cb", v)` binding and a missing one are indistinguishable to the
 -- evaluator, and nothing fails loudly except
--- `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s `rfl`.  The first guard below is the
+-- `lookupProg_is_lookupProgZRelease_with_the_coherent_release`'s `rfl`.  The first guard below is
+the
 -- compiled statement of that blindness; the second is its attributability control.
 --
 -- Also checked here:
@@ -238,22 +239,22 @@ private def lookupFootprint (tbl : List Nat) (d W ab nb pb ps c : Nat) : List Na
 
 /-! ### §10c. Verifier gate — every theorem this file states as proved -/
 
-#verify_clean FormalRV.Examples.Lookup.Spec.lookupProg_is_lookupProgOLD_with_the_coherent_release
-#verify_clean FormalRV.Examples.Lookup.Spec.demoComOLD_is_the_lowering
-#verify_clean FormalRV.Examples.Lookup.Spec.demoPreComOLD_is_the_lowering
-#verify_clean FormalRV.Examples.Lookup.Spec.demoComOLD_splits
+#verify_clean FormalRV.Examples.Lookup.Spec.lookupProg_is_lookupProgZRelease_with_the_coherent_release
+#verify_clean FormalRV.Examples.Lookup.Spec.demoComZRelease_is_the_lowering
+#verify_clean FormalRV.Examples.Lookup.Spec.demoPreComZRelease_is_the_lowering
+#verify_clean FormalRV.Examples.Lookup.Spec.demoComZRelease_splits
 #verify_clean FormalRV.Examples.Lookup.Spec.pureOf_bit_eq
-#verify_clean FormalRV.Examples.Lookup.Spec.demoPreOLD_channel
-#verify_clean FormalRV.Examples.Lookup.Spec.constPreOLD_channel
+#verify_clean FormalRV.Examples.Lookup.Spec.demoPreZRelease_channel
+#verify_clean FormalRV.Examples.Lookup.Spec.constPreZRelease_channel
 #verify_clean FormalRV.Examples.Lookup.Spec.oldRelease_reads_the_address
-#verify_clean FormalRV.Examples.Lookup.Spec.oldChannel_is_the_mixture
-#verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_demo
-#verify_clean FormalRV.Examples.Lookup.Spec.lookupOLD_S_false_at_a_constant_table
+#verify_clean FormalRV.Examples.Lookup.Spec.zRelease_channel_is_the_mixture
+#verify_clean FormalRV.Examples.Lookup.Spec.lookupZRelease_S_false_at_demo
+#verify_clean FormalRV.Examples.Lookup.Spec.lookupZRelease_S_false_at_a_constant_table
 -- The negative control for the `S` field: the Z-basis release fails `lookupS_recorded` at a point
 -- `d = 1` that satisfies `W`.
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_zero_is_demoLoad
 #verify_clean FormalRV.Examples.Lookup.Spec.demoRec_indices
-#verify_clean FormalRV.Examples.Lookup.Spec.lookupS_recorded_fails_at_the_old_lowering
+#verify_clean FormalRV.Examples.Lookup.Spec.lookupS_recorded_fails_with_z_release
 #verify_clean FormalRV.Examples.Lookup.Spec.oldConstChannel_is_the_mixture
 #verify_clean FormalRV.Examples.Lookup.Spec.demoCom_is_the_lowering
 #verify_clean FormalRV.Examples.Lookup.Spec.demo_release_is_measStep
@@ -329,6 +330,6 @@ Proved elsewhere: `lowers`, `loopsLive`, `N_moves_holds` (so `lookup_N_holds : l
    on the statements (fuel, cost census, traps, degeneracies, refusals).
 8. `GExpr.eval`'s var arm returns `0` for an unbound name, so a stale binding and a missing one are
    indistinguishable to the evaluator; if `LookupLegacy.prog` and this file disagree about the
-   record base, the only loud failure is `lookupProg_is_lookupProgOLD_with_the_coherent_release`'s
-   `rfl`.
+   record base, the only loud failure is
+   `lookupProg_is_lookupProgZRelease_with_the_coherent_release`'s `rfl`.
 -/

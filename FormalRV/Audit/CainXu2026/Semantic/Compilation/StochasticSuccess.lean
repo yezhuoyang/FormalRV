@@ -12,8 +12,8 @@ realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most 
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
-(`success_probability_printed`, `success_probability_fault`).  The approximation error `E`, the
-printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states
+(`success_probability_printed`, `success_probability_with_faults`).  The approximation error `E`,
+the printed synthesis budget, is subtracted, and the logical error multiplies.  The artifact states
 these obligations itself, in its `noise` block (`faults`, `success`, `shots`;
 `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed lines are the row's,
 `success_probability_printed` proves the `success` line, and `expected_runs_printed` the `shots`
@@ -155,7 +155,7 @@ theorem success_probability_printed
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` recovers with probability
 at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget, from every
 admitted input. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -264,7 +264,7 @@ theorem cx_budget : (cxCaps.map (fun q ↦ q / (1 - q))).sum ≤ 14561 / 10 := b
 #verify_clean fault_clauses
 #verify_clean success_probability_printed
 #verify_clean expected_runs_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean cx_caps_mem
 #verify_clean cx_budget
 

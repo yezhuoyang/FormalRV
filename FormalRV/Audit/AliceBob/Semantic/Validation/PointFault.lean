@@ -38,7 +38,7 @@ values of the Clifford+T policy (`ctDepthEps`, `ctDepthL`, `ctDepthT`), as Gidne
   `E = Σ rv_i < gradBits . synthEps[gradBits − (rv_i + 1) + 1]` is at most `25·10⁻⁹`
   (`ctDepthEps_le_word`: a certified word of depth at most 32 costs at most `10⁻⁹`).
 * `point_success_printed`: the printed `success` line at the point
-  (`PrintedSuccess.success_probability_fault`), with its synthesis hypotheses discharged by
+  (`PrintedSuccess.success_probability_with_faults`), with its synthesis hypotheses discharged by
   `pctxS`: the same event, read in the printed row's zero-rate context at any fuel covering the
   footprint's instantiation fuel, has probability at least `exp(−Λ)·(1/8 − 25·10⁻⁹)`.
 * `printed_success_at_point`: at least `0.1038` when the budget is at most `0.1851`.
@@ -330,7 +330,7 @@ theorem point_success_printed (hA2 : Assumption2 uS)
     Real.exp (-Λ) * (1 / 8 - 25 / 10 ^ 9) ≤
       (eventProb abRow_defs (topFuel F uS) (zeroCtx F uS pctxS) (uS "dim") (N ρ) tPred).re := by
   obtain ⟨Gp, -, -, -, -, -, -, -, hi, -⟩ := groundFit_some hfit
-  have h := success_probability_fault F pctxS TR uS aenvS params tbarR pctxS_values pctxS_recBase
+  have h := success_probability_with_faults F pctxS TR uS aenvS params tbarR pctxS_values pctxS_recBase
     (fun n ↦ by rw [pctxS_arr "Tanf" (by decide)]; exact pctx_Tanf n)
     (fun n ↦ by rw [pctxS_arr "Tbar" (by decide)]; exact pctx_Tbar n) pctxS_tables
     (fun n ↦ by rw [pctxS_arr "Pmod" (by decide)]; exact pctx_Pmod n)

@@ -13,7 +13,7 @@ under `BasicSettingRelaxed` and `VerifiedCircuitSizing`, with `a · ainv ≡ 1 (
 algorithm with the verified SQIR multiplier family `f_modmult_circuit_verified_bits` succeeds with
 probability at least `κ/(log₂ N)⁴`, with no residual sizing hypothesis.
 `Shor_correct_with_sqir_verified_modmult_canonical_bits` is the corollary at
-`bits = Nat.log2 (2*N) + 1`, and `Shor_correct_verified_no_modmult_axioms` is the headline alias.
+`bits = Nat.log2 (2*N) + 1`, and `Shor_correct_verified` is the headline alias.
 -/
 
 namespace FormalRV.Arithmetic
@@ -87,7 +87,7 @@ These theorems use the verified SQIR modular multiplier
 /-- **Verified Shor's algorithm correctness theorem (the oracle
 discharged).**  Alias for `Shor_correct_with_sqir_verified_modmult_canonical_bits`
 under a name that signals its axiom-free status. -/
-theorem Shor_correct_verified_no_modmult_axioms
+theorem Shor_correct_verified
     (a r N m ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m (Nat.log2 (2*N) + 1))
     (h_inv : a * ainv % N = 1) :

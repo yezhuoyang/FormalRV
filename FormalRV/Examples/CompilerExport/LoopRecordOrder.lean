@@ -36,7 +36,7 @@ theorem separation_fails : ¬ SeparatedRows [1, 0] [1, 0] crossed := by
     ⟨.c, 1, 2, 4⟩ (by simp [crossed])
   exact collision ⟨rfl, rfl⟩
 
-theorem old_output_rejected :
+theorem reordered_output_rejected :
     (ConstructedTraversal.certify LoopRecordOrderSnapshot.source LoopRecordOrderSnapshot.target
       {} 8 128).isSome = false := by decide +kernel
 
@@ -142,7 +142,7 @@ theorem untouched_register (count base index : Nat) (caller : ExecutionSimulatio
 #verify_clean grouped_latest
 #verify_clean order_matters
 #verify_clean separation_fails
-#verify_clean old_output_rejected
+#verify_clean reordered_output_rejected
 #verify_clean corrected_output_accepted
 #verify_clean actual_same_trip_accepted
 #verify_clean same_trip_summary

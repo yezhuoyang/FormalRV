@@ -82,8 +82,8 @@ setting (`Semantic/Success/ApproximateOracle`).  The ideal double-scalar oracle 
 two widths has the outcome distribution of Shor's algorithm for discrete logarithms, a mixture of
 two phase estimations over the group's characters (`Semantic/Success/IdealOracle.prob_dlogOracle`),
 and reads a good pair with probability at least Mosca's `((r − 1)/r)·(8/π²)²`
-(`Shor/DiscreteLog/TwoRegister.dlog_good_prob`, from the bound `8/π²` for the two nearest estimates
-of a phase, `QPE/QPETwoNearest`).  At the paper's point, registers of 257 and 209 bits on
+(`Shor/DiscreteLog/TwoRegister.dlog_good_outcome_prob_ge`, from the bound `8/π²` for the two nearest
+estimates of a phase, `QPE/QPETwoNearest`).  At the paper's point, registers of 257 and 209 bits on
 secp256k1 with every input failing with probability at most `0.03346` over the masks, a good pair
 is read with probability at least `0.553` (`Semantic/Success/PaperPoint.paper_oracle_success`); the
 first outcome of a good pair determines the character and the second leaves at most `2^48`
@@ -112,7 +112,7 @@ infrastructure, and conditional on named premises.
   `within ||Tr_anc(.)||_1 <= E + 2·L` and `Pr[…] ≥ pGoodNum/pGoodDen − E − L`, for every located
   realisation (`PrintedSpec.artifact_meets_printed_spec`); under independent stochastic faults
   `Pr[…] ≥ exp(−Λ)·(pGoodNum/pGoodDen − E)`, the printed `success` line
-  (`StochasticSuccess.success_probability_fault`).
+  (`StochasticSuccess.success_probability_with_faults`).
 * **The mean and the runs** (`Compilation/MeanSuccess.ionq_mean_success`).  Over the masks, the
   artifact's records hold a good pair with mean probability at least
   `exp(−Λ)·((max 0 (√… − 2p))² − 1/pGoodDen − E)`; at the paper's figures `0.4066`, so at most
@@ -174,7 +174,7 @@ of their input pairs (`Failure/WindowCount.QD`, `QM`), the paper's Monte Carlo e
 GCD's replays are proved too (`Failure/GcdBad`, `Failure/GcdCount.card_QD_le`, `card_QM_le`):
 with only the binary GCD's record of `u` left to that fraction (`Failure/GcdCount.RB`), the bound
 is `0.03353` and the mean `0.4065` (`Failure/Secp.pf_rec_secp`,
-`MeanSuccess.ionq_mean_at_point_rec`).  The record's fraction is not zero at the paper's point;
+`MeanSuccess.ionq_mean_success_at_point`).  The record's fraction is not zero at the paper's point;
 it is at a point that compares whole registers, keeps them as wide as the record's worst case,
 runs `2n` steps and swaps zero and `p` in the replays' first `n` steps
 (`Failure/GcdWorst.rb_worst`; the point of `FormalRV.Targets.IonQFixed`).  Nothing of the paper's

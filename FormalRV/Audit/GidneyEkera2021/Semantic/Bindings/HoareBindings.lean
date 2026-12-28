@@ -6,8 +6,8 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 This module binds the draft source
 `FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog` independently of the
 semantic proof modules: its gadget table `draftGadgets`, its `gIdealIQFTRead` block `draftRead`, its
-program `draftProgram` and its top block `draftTop`. `draft_gadgets` shows that the draft's gadget
-table is the production `geGadgets`. The namespaces `HoareIQFTRead`, `HoareProgram` and
+program `draftProgram` and its top block `readoutTopRow`. `draft_gadgets` shows that the draft's
+gadget table is the production `geGadgets`. The namespaces `HoareIQFTRead`, `HoareProgram` and
 `HoareGeometry` keep the downstream theorem statements' names.
 -/
 
@@ -41,7 +41,8 @@ namespace FormalRV.Audit.GidneyEkera2021.HoareGeometry
 
 open FormalRV.QParamSpec
 
-qparmspec_def draftTop from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
+qparmspec_def readoutTopRow
+    from "FormalRV/Audit/GidneyEkera2021/Semantic/Inputs/GE2021.readout_resource.prog"
   for "ge2021Ideal"
 
 

@@ -15,15 +15,15 @@ ancilla cleanliness `lookup_A`, the resource count and depth `lookup_R_count` an
 and non-vacuity `lookup_N`. `lookupSpec` assembles the record from `LookupObligations`; the
 obligations are stated here, not discharged. The proofs in the file are the compiled controls on the
 cost closed form, the fuel and the truncation traps, and the comparison with the program
-`lookupProgOLD`, whose Z-basis release fails the coherent load
-(`lookupS_fails_at_the_old_lowering`).
+`lookupProgZRelease`, whose Z-basis release fails the coherent load
+(`lookupS_fails_with_z_release`).
 
 The parts, in order:
 
 - `SpecFields` defines the program and the record's fields, including the ideal load `loadAt`.
 - `ControlsAndObligations` holds the compiled controls, names the obligations and assembles
   `lookupSpec`.
-- `ReleaseControl` refutes the coherent load on the Z-basis release of `lookupProgOLD`.
+- `ReleaseControl` refutes the coherent load on the Z-basis release of `lookupProgZRelease`.
 - `CoherentRelease` proves the parts of the coherent-load argument that hold of the X-basis release
   of `lookupProg` at the demo point.
 - `ChecksAndGate` holds the `#guard` checks, the verifier gate and the list of open items.

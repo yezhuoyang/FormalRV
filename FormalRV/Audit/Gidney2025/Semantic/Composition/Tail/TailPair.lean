@@ -63,7 +63,7 @@ theorem hr_ampT (α : ℕ → ℂ) : SProp'.holds gDefs (rowFuel F v) (ampC c α
   (OnePrimeFramed.holds_ampC _ c α _ trow_amp_free).mpr hr
 
 theorem layout_of_row : Layout v :=
-  HoareTailRow.layout_of_requires _ c v hv (req_old _ c hr)
+  HoareTailRow.layout_of_requires _ c v hv (tailReq_requires_of_row _ c hr)
 
 /-- the `ensures` leaves exactly the tail's records unnamed -/
 theorem t_rest (α : ℕ → ℂ) :
@@ -119,7 +119,7 @@ theorem t_out_col (α : ℕ → ℂ) :
     Ket.toVec gDefs (rowFuel F v) (ampC c α) (v "dim") (tfam tOut) =
       famCol (v "dim") (TS v) (tEnc v) (tl TT v (arrAt aenv "Tanf") (v "W1")) α := by
   have h := layout_of_row F c v hv hr
-  have hr0 := req_old _ c hr
+  have hr0 := tailReq_requires_of_row _ c hr
   have htab : TableLaw TT v (arrAt aenv "Tanf") := fun j addr hj ha ↦
     HoareTailRow.tail_table _ c v hv hr0 _ ht TT hT j addr hj ha
   have hva : ∀ s, (ampC c α).lookupVar s = (v s : ℂ) := fun s ↦ hv s

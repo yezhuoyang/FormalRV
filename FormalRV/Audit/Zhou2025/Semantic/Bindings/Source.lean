@@ -59,7 +59,7 @@ theorem zhou_arithmetic_present :
       (fun name => (zhGadgets.find? (fun d => d.name == name)).isSome) = true := rfl
 
 /-- The driver is present and is not one of GE2021's gadgets. -/
-theorem zhou_driver_is_new :
+theorem zhou_driver_is_not_a_ge_gadget :
     (zhGadgets.find? (fun d => d.name == "zhRecycled")).isSome = true
       ∧ (geGadgets.find? (fun d => d.name == "zhRecycled")).isSome = false := ⟨rfl, rfl⟩
 
@@ -96,7 +96,7 @@ theorem zhou_arithmetic_elab (aenv : ArrEnv) (fuel : Nat) (env : VarEnv) (body :
 #verify_clean zhou_arithmetic_definitions
 #verify_clean zhou_resource_definitions
 #verify_clean zhou_arithmetic_present
-#verify_clean zhou_driver_is_new
+#verify_clean zhou_driver_is_not_a_ge_gadget
 #verify_clean zhou_arithmetic_environment
 #verify_clean zhou_arithmetic_elab
 

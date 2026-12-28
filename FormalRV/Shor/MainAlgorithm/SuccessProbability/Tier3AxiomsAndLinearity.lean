@@ -112,7 +112,7 @@ theorem Order_modinv_correct (a N r : Nat) (h_ord : Order a r N) (h_lt : a < N) 
 -- The modular-multiplication facts for the constructive circuit are
 -- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits_MMI` and
 -- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits_uc_well_typed`; end-to-end Shor
--- correctness is `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
+-- correctness is `FormalRV.Arithmetic.Shor_correct_verified`.
 
 /-! ## §10.5. `uc_eval` linearity over state-vector superpositions (Phase 4.D)
 

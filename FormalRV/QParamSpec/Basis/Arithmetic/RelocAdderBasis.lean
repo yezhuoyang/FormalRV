@@ -317,7 +317,7 @@ theorem relocAdder_applyNat (accBase addBase n : Nat) (hv : accBase + n ≤ addB
 /-- Anti-vacuity for §12d: the two `Gate`s really are different terms, so the bridge is not a
 restatement of `rfl`.  At `n = 2, accBase = 0, addBase = 4` — the smallest width where the MAJ
 chain has two cells and its nesting can differ — they are checked unequal. -/
-theorem relocAdder_gate_ne_legacy_as_terms :
+theorem relocAdder_gate_ne_relocatedAdderCircuit :
     FormalRV.Core.Gate.seq (ascGate (relocMajGt 2 0 4) 2) (ascGate (relocUmaGt 2 0 4) 2)
       ≠ FormalRV.Arithmetic.relocatedAdderCircuit 0 4 2 := by decide
 

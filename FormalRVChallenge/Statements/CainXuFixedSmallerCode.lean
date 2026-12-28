@@ -24,11 +24,12 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 open FormalRV.Audit.CainXu2026.Compilation (cxRow cxRow_defs zeroCtx readBound
-  success_probability_fault cxRateCCZ cxRateT)
+  success_probability_with_faults cxRateCCZ cxRateT)
 
 /-- **`CainXuFixedSmallerCode.qppm` under independent stochastic faults of the windowed run's
-budget.**  Under the hypotheses of the baseline's `success_probability_fault`, every realisation `N`
-of the artifact with stochastic faults at rates `qs` below one and budget at most `754.71`
+budget.**  Under the hypotheses of the baseline's `success_probability_with_faults`, every
+realisation `N` of the artifact with stochastic faults at rates `qs` below one and budget at most
+`754.71`
 (`sc_budget`: the windowed run at the rates above) recovers with probability at least
 `exp(−754.71) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget, from every admitted
 input.  The row is the artifact's printed `program` row, CainXu2026's. -/

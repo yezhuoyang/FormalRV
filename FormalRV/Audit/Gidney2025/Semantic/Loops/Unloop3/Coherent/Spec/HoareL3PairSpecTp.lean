@@ -16,7 +16,7 @@ namespace FormalRV.Audit.Gidney2025.HoareUnloop3Coherent
 open FormalRV.QParamSpec
 open HoareUnloop3StepCells (widthE relE addrBand carryBand flagBand rail0Band rail1Band)
 
-qparmspec_def draftTop from
+qparmspec_def topRow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gUnloop3"
 
 /-- The top's whole record region end: the rounds' region, the two readout words, the two
@@ -49,11 +49,11 @@ def tpOutW : Writer :=
 def tpInKet : Ket := rdFam (.amp "α" rdIdx) tpInW
 def tpOutKet : Ket := rdFam ((SExpr.amp "α" rdIdx).mul rsSignE) tpOutW
 
-theorem tp_binders : draftTop.binders =
+theorem tp_binders : topRow.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow recNE)), ("α", none)] := rfl
-theorem tp_given : draftTop.given = none := rfl
-theorem tp_assumes : draftTop.assumes = some { ket := tpInKet } := rfl
-theorem tp_ensures : draftTop.ensures = some { ket := tpOutKet } := rfl
+theorem tp_given : topRow.given = none := rfl
+theorem tp_assumes : topRow.assumes = some { ket := tpInKet } := rfl
+theorem tp_ensures : topRow.ensures = some { ket := tpOutKet } := rfl
 
 theorem pyLoop3_body : l3Defs.find? (fun p ↦ p.1 == "pyLoop3") =
     some ("pyLoop3", ⟨["wW", "WA", "WB", "i", "dlog"], [],

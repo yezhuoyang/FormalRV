@@ -88,7 +88,7 @@ theorem family_preserves_m (n : Nat) :
   · rfl
   · split <;> rfl
 
-theorem old_scalar (n : Nat) :
+theorem scalar_record_resolves (n : Nat) :
     RecordFamilies.resolve (environment n) .m (.lit 0) loopState.records =
       .ok (some (0, 2)) := by
   change (do
@@ -102,7 +102,7 @@ theorem old_scalar (n : Nat) :
   rfl
 
 #verify_clean family_preserves_m
-#verify_clean old_scalar
+#verify_clean scalar_record_resolves
 def uncertain := { family with
   body := family.body.map (fun (e : SymbolicRecordLookup.Entry) ↦ { e with certain := false }) }
 

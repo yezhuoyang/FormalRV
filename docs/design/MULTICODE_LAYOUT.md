@@ -121,7 +121,7 @@ The pass `stream-z` inserts these sequences by itself, and has Lean theorems; se
 
 ## Why the compiled program is right
 
-The chain of Lean passes covers a program with several families. `LayoutM.compile_soundMP`
+The chain of Lean passes covers a program with several families. `LayoutM.compile_sound_frontPasses`
 (`FormalRV/Compile/Passes/EndToEnd/EndToEndPassesM.lean`) states that the `.qec` program, run on an encoded
 state, implements the `.qppm` source, over a table that gives each data family its own code. The table is
 `FamTable` in `FormalRV/Compile/Passes/FamilyTable.lean`. The theorem assumes that every operand lies in the

@@ -27,7 +27,7 @@ theorem decoded_exact : ∀ n, decoded n = .ok (tree n) := by
 theorem accepted : ∀ n, (checked n).isSome = true := by decide +kernel
 def certificate (n : Fin 2) := (checked n).get (accepted n)
 
-theorem old_matcher_refused : ∀ n,
+theorem certifyAll_refuses_parameter_gap : ∀ n,
     (DynamicReplayProducer.certifyAll code target.mergedDecls
       [initialCursor n] (expanded n) (tree n)).isSome = false := by decide +kernel
 
@@ -158,7 +158,7 @@ theorem actual_quantum_fuel (n : Fin 2) (budget fuel : Nat) (hb : 32 ≤ budget)
 
 #verify_clean decoded_exact
 #verify_clean accepted
-#verify_clean old_matcher_refused
+#verify_clean certifyAll_refuses_parameter_gap
 #verify_clean layout
 #verify_clean block_accepted
 #verify_clean header

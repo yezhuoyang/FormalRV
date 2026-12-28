@@ -49,7 +49,7 @@ structure Geo (v : String → Nat) : Prop where
 
 theorem geo (v : String → Nat) (h : StepLayout v) : Geo v := by
   have hs := h.arithmetic.scratch_before_slot
-  rw [HoareLoop3A2Parameters.old_back_base] at hs
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at hs
   exact ⟨h.arithmetic.pair.width, h.window_pos, Nat.lt_two_pow_self, h.helper_address,
     h.address_product, h.product_records, rfl, hs, h.arithmetic.slot_fit, h.dlog_residue,
     h.residue_helper⟩

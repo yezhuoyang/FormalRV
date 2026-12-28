@@ -10,7 +10,7 @@ import FormalRV.Arithmetic.ModExp
 # Success bound and resource count of Shor on one modular-exponentiation term
 
 This module puts the Shor semantics, well-typedness and resource count on one term, the verified
-family `f_modmult_circuit_verified_bits` that the headline `Shor_correct_verified_no_modmult_axioms`
+family `f_modmult_circuit_verified_bits` that the headline `Shor_correct_verified`
 consumes. Iterate `i` of that family is, by `rfl`, the `Gate.toUCom` of the gate whose count is
 taken (`family_iterate_gate`), so the per-iterate T-count is `112·bits²`
 (`tcount_verified_family_iterate`) and the chain over `m` iterates totals `m · 112·bits²`
@@ -100,7 +100,7 @@ theorem shor_resource_welded (a r N m ainv : Nat)
           ((a ^ (2 ^ i)) % N) ((ainv ^ (2 ^ i)) % N)))
         = m * (112 * (Nat.log2 (2 * N) + 1) ^ 2) := by
   refine ⟨?_, ?_⟩
-  · exact Shor_correct_verified_no_modmult_axioms a r N m ainv h_basic_r h_inv
+  · exact Shor_correct_verified a r N m ainv h_basic_r h_inv
   · exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1
 
@@ -140,7 +140,7 @@ theorem shor_resource_welded_one_object (a r N m ainv : Nat)
         = m * (112 * (Nat.log2 (2 * N) + 1) ^ 2) := by
   refine ⟨?_, ?_⟩
   · rw [family_eq_toUCom_shorModExpGate]
-    exact Shor_correct_verified_no_modmult_axioms a r N m ainv h_basic_r h_inv
+    exact Shor_correct_verified a r N m ainv h_basic_r h_inv
   · simp only [shorModExpGate]
     exact tcount_verified_modexp_chain a ainv N (Nat.log2 (2 * N) + 1) m
       hcop_a hcop_ainv hodd h1

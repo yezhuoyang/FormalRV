@@ -890,7 +890,7 @@ theorem gam_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (M : Nat)
 theorem gam_priced_is_forward_plus_cascade_plus_reversal (n : Nat) (hn : 2 ≤ n) :
     (3*n - 3) + n + (10*n - 3) = 14*n - 6 := by omega
 
-theorem gam_declared_is_forward_plus_cascade_plus_the_OLD_reversal (n : Nat) (hn : 2 ≤ n) :
+theorem gam_declared_is_forward_plus_cascade_plus_8n_reversal (n : Nat) (hn : 2 ≤ n) :
     (3*n - 3) + n + (8*n - 3) = 12*n - 6 := by omega
 
 /-! ## §7 Every negative control, inhabited at a concrete `Ctx`.

@@ -121,8 +121,8 @@ the run finishes inside the time budget.
 
 The test charges one factory through `Resource.progFactoryTiles` and does not read the factory
 count, so a bank of any size passes. `FactoryModel.FeasibleWithBank` also charges the bank, and
-`FactoryModel.old_test_is_strictly_weaker` exhibits a machine and a program that pass here and fail
-there. -/
+`FactoryModel.feasible_ignores_the_factory_bank` exhibits a machine and a program that pass here and
+fail there. -/
 def Feasible (M : Device) (H : Hardware) (S : SyscallSpec) (env : String → Nat)
     (d : Nat) (checksPerCycle : Nat) (budgetNs : Nat) (p : QECProg) : Prop :=
   let r := audit S env d p

@@ -16,9 +16,9 @@ theorem endpoint_spec : type_of% @Descent.Passes.endpoint_spec := @Descent.Passe
 
 theorem compile_sound : type_of% @Compile.Passes.compile_sound := @Compile.Passes.compile_sound
 
-theorem compile_soundMP :
-    type_of% @Compile.Passes.LayoutM.compile_soundMP :=
-  @Compile.Passes.LayoutM.compile_soundMP
+theorem compile_sound_frontPasses :
+    type_of% @Compile.Passes.LayoutM.compile_sound_frontPasses :=
+  @Compile.Passes.LayoutM.compile_sound_frontPasses
 
 theorem compiled_contract :
     type_of% @Compile.Passes.Link.compiled_contract :=

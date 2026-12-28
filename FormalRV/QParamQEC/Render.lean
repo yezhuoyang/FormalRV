@@ -556,11 +556,6 @@ def familyCode (f : BlockFamily) : String :=
     "rotatedSurface[[" ++ toString n ++ ",1," ++ toString d ++ "]]"
   else "?unregistered[[" ++ toString n ++ "," ++ toString f.k ++ ",?]]"
 
-/-- `P : 2 x rotatedSurface[[9,1,3]]` — the split is on `" x "`, so the count stays a numeral.
-Legacy: kept for the pins that still exercise the pre-typed-register grammar. -/
-def familyLine (f : BlockFamily) : String :=
-  f.name ++ " : " ++ toString f.count ++ " x " ++ familyCode f
-
 /-! ## §8b. Typed registers (`File.lean` §0b) — `codes:` lists types, the program declares blocks.
 
 `BlockFamily` is (name, count, code, k), which is exactly a register.  So the split is purely in

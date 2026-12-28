@@ -10,8 +10,8 @@ import FormalRV.Compile.Passes.Layout.LayoutCallS
 fusions `fusePass` (`fuse-cx`, `fuse-cz`, `fuse-hcxh`, `fuse-h`, `fuse-pair`, `fuse-ccz`,
 `fuse-toffoli`) and then the readout pass `readoutPass` (`dead-port-read`), both on the body and on
 every gadget.  `front_soundPL`: the passes keep the successful runs at the layout semantics
-(`FuseL.veval_fusePass`, `vevalL_readoutPass`); `compile_soundMP`: `compile_soundM` for the
-program the passes produce, with the fused leaves laid out by the fused rules.
+(`FuseL.veval_fusePass`, `vevalL_readoutPass`); `compile_sound_frontPasses`: `compile_soundM` for
+the program the passes produce, with the fused leaves laid out by the fused rules.
 -/
 
 set_option autoImplicit false
@@ -91,7 +91,7 @@ variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : P
 /-- **The compiled `.qec` program implements the source `.qppm` program, over a family table,
 with the optional front passes.**  The operand obligation of calls is on the summarised gadgets
 (`CallOKs`). -/
-theorem compile_soundMP (hM : M.Laws) (E : Encoding M N dc lw k)
+theorem compile_sound_frontPasses (hM : M.Laws) (E : Encoding M N dc lw k)
     (hfams : ∀ F ∈ fams, F ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < πm.floor) (hk : 0 < k)
     {el : Layout.FrontOpts}
@@ -135,4 +135,4 @@ end FormalRV.Compile.Passes.LayoutM
 open FormalRV.Compile.Passes.Select in
 #verify_clean front_soundPL
 open FormalRV.Compile.Passes.LayoutM in
-#verify_clean compile_soundMP
+#verify_clean compile_sound_frontPasses

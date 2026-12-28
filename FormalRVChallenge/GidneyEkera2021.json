@@ -3,7 +3,7 @@
   "solution_module": "FormalRVChallenge.Proofs.GidneyEkera2021",
   "theorem_names": [
     "FormalRV.Headline.GidneyEkera2021.artifact_meets_printed_spec",
-    "FormalRV.Headline.GidneyEkera2021.success_probability_fault"
+    "FormalRV.Headline.GidneyEkera2021.success_probability_with_faults"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

@@ -75,7 +75,7 @@ let ge2021 = {
    multi-run recovery (Ekerå, DCC 2020: s + 1 = 9 samples whose argument is
    below 2^1034; at the installed 20,980-prime instance,
    Gidney2025/Semantic/Validation/PaperPointMultiRun.lean,
-   paper_point_success_fault, under the paper's Assumption 2 for that event),
+   success_at_paper_point_with_faults, under the paper's Assumption 2 for that event),
    less the gradient preparation's synthesis error E <= 32 * 2*10^-9. *)
 let gidney2025 = {
   paper="gidney2025";
@@ -87,7 +87,7 @@ let gidney2025 = {
   source_success=q "9252/10000"; synthesis_error=q "64/1000000000";
   bound=q "925199936/1000000000";
   event="one useful sample: the two measured frequency words compatible with the logarithm, argument below 2^1034 (the paper recovers from s + 1 = 9)";
-  source="FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointMultiRun.lean (paper_point_success_fault, g25_value_useful); rates: FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Rate*)";
+  source="FormalRV/Audit/Gidney2025/Semantic/Validation/PaperPointMultiRun.lean (success_at_paper_point_with_faults, g25_value_useful); rates: FormalRV/Audit/Gidney2025/Semantic/Compilation/StochasticSuccess.lean (g25Rate*)";
   assumed_source=None;per_request_error=None}
 
 (* CainXu2026/Semantic/Compilation/StochasticSuccess.lean, the cxRate

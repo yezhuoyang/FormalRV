@@ -24,8 +24,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open ResourceProof (gDefs gL1Req gL4Req)
-open HoareLoop3Coherent (BrInv givenW outWires draft l3Defs rowFuel)
-open HoareUnloop3Coherent (draftTop tpOutKet tpFuel)
+open HoareLoop3Coherent (BrInv givenW outWires coherentRow l3Defs rowFuel)
+open HoareUnloop3Coherent (topRow tpOutKet tpFuel)
 open HoareLoop4Admission (stepSize)
 
 /-! ### Two-member families -/
@@ -68,7 +68,7 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
   (cc3 : Ctx) (hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ))
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT3 : TB.At cc3)
   (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F3 (Symbolic.Env.update (w3v TB v) "rec" k))
-    (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
+    (ampC (cc3.withVar "rec" (k : ℂ)) α) coherentRow.requires)
   (hrb3 : cc3.recBase = w3v TB v "top")
   (cc4 : Ctx) (hv4 : ∀ s, cc4.lookupVar s = (w4v v s : ℂ))
   (ht4 : ∀ n, cc4.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
@@ -80,7 +80,7 @@ variable (TB : Tables) (v : String → Nat) (N : OPNum v) (Vv : OPVal TB v) (hp 
   (hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)) (hT5 : TB.At cc5)
   (hr5 : ∀ (m : Nat) α, SProp'.holds HoareUnloop3Coherent.l3Defs
     (tpFuel F5 (Symbolic.Env.update (w5v TB v) "rec" m))
-    (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires)
+    (ampC (cc5.withVar "rec" (m : ℂ)) α) topRow.requires)
   (c6 : Ctx) (hv6 : HoareUnloop2Coherent.Values c6 (v "dim") (v "D") (v "cl") (TB.pr (v "i") - 1)
     (v "dlogBase") (cb6 v))
   (hr6 : ∀ α, SProp'.holds gDefs (HoareUnloop2Coherent.fuel F6 (v "D") (v "cl")) (ampC c6 α)

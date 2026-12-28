@@ -81,7 +81,8 @@ theorem approx_runL :
   have hvt := ct_values c u hu
   have hlay := TailFramed.layout_of_row _ (ct c u) (tv u) hvt htr
   have htab : TailFramed.TableLaw TB (tv u) (arrAt aenv "Tanf") := fun j addr hj ha ↦
-    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.req_old _ _ htr) _ ht TB hT j
+    HoareTailRow.tail_table _ (ct c u) (tv u) hvt (TailFramed.tailReq_requires_of_row _ _ htr) _ ht
+      TB hT j
       addr hj ha
   have := LF.exp_dlog; have := LF.dlog_acc; have := LF.dstride; have := LF.acc_buf
   have := LF.buf_res; have := LF.res_help; have := LF.top_cb; have := LF.blocks_top

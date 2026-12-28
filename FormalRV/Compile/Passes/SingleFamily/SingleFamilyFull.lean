@@ -5,9 +5,9 @@ import FormalRV.Compile.Passes.Select.SelectLayoutGlobal
 /-!
 # The single family as a one-family table, fusions included
 
-`Passes.compile_sound` (`EndToEnd.lean`) is proved from `LayoutM.compile_soundMP` at the one-family
-table: `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`, `ck = fun _ ↦ n`.
-This module proves what that instance needs beyond `SingleFamily.lean`:
+`Passes.compile_sound` (`EndToEnd.lean`) is proved from `LayoutM.compile_sound_frontPasses` at the
+one-family table: `fams = [fam]`, `N = Select.singlePoint fam k dc`, `ProtocolM.single π`,
+`ck = fun _ ↦ n`. This module proves what that instance needs beyond `SingleFamily.lean`:
 
 * every data factor of the program and of the called gadgets is in the family: a derivation of the
   layout rules says so (`lays_inFamF`; the fused rules carry `c.lfam = fam`, the leaf rules

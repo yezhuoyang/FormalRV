@@ -363,7 +363,7 @@ def SupportedAt (dim q : Nat) (b : Bool) (ρ : DensityMat dim) : Prop :=
 
 Read §4-bis first: the record's `S` field is `lookupS_recorded`, not the `lookupS` of this
 section.  `lookupS` is kept, unweakened, as a refuted statement: it is the target of four
-refutations (`lookupS_fails_at_the_old_lowering`, `lookupS_fails_at_the_old_lowering_const`,
+refutations (`lookupS_fails_with_z_release`, `lookupS_fails_with_z_release_const`,
 `lookupS_fails_at_the_shipped_lowering`,
 `lookupS_holds_is_refuted_at_demoTbl`).  It is not a field of `lookupSpec`, not a
 hypothesis of any slot-pin, and not an alternative `S`. -/
@@ -406,8 +406,8 @@ over the `2^(2^d−1)` record patterns of the coherent load carrying that patter
 
 Every summand is a rank-one `pureVec (outVec …)` with the same `α`, so amplitudes, phases and
 cross-address coherences are those of `lookupS`; the summands differ only on the record band. A
-decoherent loader fails this statement: the two summands of `oldChannel_is_the_mixture` differ on
-the address and target wires.
+decoherent loader fails this statement: the two summands of `zRelease_channel_is_the_mixture` differ
+on the address and target wires.
 
 The uniform weight is part of the statement. At `d = 1` there is one measurement, and
 `RecordedRelease.h_branch_density` gives each branch weight `½`. For `d ≥ 2` no `#guard` checks it.
@@ -417,7 +417,7 @@ disjoint from the qubit bands. `LookupW.hdim` puts it inside `dim`, and the thir
 `cleanInput` puts it in `|0⟩`.
 
 This `def` is the record's `S` field (`lookupSpec.S`, `LookupObligations.S_holds`, `lookup_S`). It
-is not proved. It is not trivially true at `d = 1`: `lookupS_recorded_fails_at_the_old_lowering`
+is not proved. It is not trivially true at `d = 1`: `lookupS_recorded_fails_with_z_release`
 (§10a-bis) refutes it for the Z-basis release at `demoTbl`, where `lookupW` holds
 (`lookupW_is_inhabited`). At `d = 0` `lookupW` is empty (`lookupW_at_d_zero_is_empty`). -/
 def lookupS_recorded (d : Nat) (tbl : List Nat) : ∀ dim : Nat, VarEnv → BaseCom dim → Prop :=

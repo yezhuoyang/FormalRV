@@ -56,7 +56,7 @@ theorem resource_totals (env : Environment) :
   rw [width]
   decide
 
-theorem old_leaf_undercounts (env : Environment) :
+theorem erased_leaf_undercounts (env : Environment) :
     env.eval (LocalLowering.next cfg
       (ScopedRecursiveContext.entry (prepared.bindings 1) prepared.after)
       (ScopedLeafLowering.eraseOp measured.op)).syndrome = 18 := by
@@ -132,7 +132,7 @@ def whole_decoding (env : Environment) (gadgets : List Gadget) (fuel : Nat) :
 #verify_clean measured_allocated
 #verify_clean origins
 #verify_clean resource_totals
-#verify_clean old_leaf_undercounts
+#verify_clean erased_leaf_undercounts
 #verify_clean actual_protocol
 #verify_clean checked
 #verify_clean decoding

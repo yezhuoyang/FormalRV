@@ -107,7 +107,7 @@ variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : P
 /-- **The compiled `.qec` program implements the source `.qppm` program, over a family table,
 with the optional front passes.**  The operand obligation of calls is on the summarised gadgets
 (`CallOKs`). -/
-theorem compile_soundMP (hM : M.Laws) (E : Encoding M N dc lw k)
+theorem compile_sound_frontPasses (hM : M.Laws) (E : Encoding M N dc lw k)
     (hfams : ∀ F ∈ fams, F ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < πm.floor) (hk : 0 < k)
     {el : Layout.FrontOpts}

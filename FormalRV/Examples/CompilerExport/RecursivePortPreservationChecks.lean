@@ -33,7 +33,7 @@ theorem return_lookup : SymbolicPorts.resolve (.lit 7)
       (SourceEffects.body (EffectInference.lookup (EffectInference.infer source.gadgets)) callSite)
       imports) = .ok (.lit 0) := by decide +kernel
 
-theorem old_barrier_rejects :
+theorem barrier_blocks_imports :
     SymbolicPorts.resolve (.lit 7) (.barrier none :: imports) = .error () := rfl
 
 theorem emitted_operand : measured.target = [⟨"LogicalAncilla", .lit 0, .lit 0, .x, 0⟩] := rfl
@@ -65,7 +65,7 @@ theorem source_fresh : sourceText = RecursivePortPreservationFixture.sourceText 
 
 #verify_clean call_effect
 #verify_clean return_lookup
-#verify_clean old_barrier_rejects
+#verify_clean barrier_blocks_imports
 #verify_clean emitted_operand
 #verify_clean initial_tracked
 #verify_clean preserved_after_call

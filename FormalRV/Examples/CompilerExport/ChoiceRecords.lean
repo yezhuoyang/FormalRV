@@ -130,7 +130,7 @@ theorem constructed (n fuel : Nat) : ∃ after,
     SourceExecution.expandBody] using
       SparseReplay.Derivation.seq prepReplay (.seq measureReplay choiceReplay)
 
-theorem preserved_old_bindings :
+theorem joined_keeps_earlier_bindings :
     SymbolicPorts.resolve (.lit 0) joined.bindings.ports =
       SymbolicPorts.resolve (.lit 0) measured.after.bindings.ports ∧
     SymbolicRecordLookup.resolve .c (.lit 0) joined.bindings.records =
@@ -160,7 +160,7 @@ theorem capacities (n : Nat) :
 #verify_clean entry
 #verify_clean conditions
 #verify_clean constructed
-#verify_clean preserved_old_bindings
+#verify_clean joined_keeps_earlier_bindings
 #verify_clean conditional_bindings_unavailable
 #verify_clean capacities
 

@@ -496,13 +496,14 @@ theorem given_wires (G : Nat) (cc : Ctx) (v : String → Nat) (hw : ∀ s, cc.lo
   rw [valN_toN (valN_sub _ _ _ _ _ _ _ hp' (vt "top" (by decide) _) (by omega))]
   omega
 
-theorem hold_draft (F : Nat) (c : Ctx) (hr : SProp'.holds l3Defs F c draft.requires) :
+theorem loopRow_requires_of_coherentRow (F : Nat) (c : Ctx) (hr : SProp'.holds l3Defs F c
+    coherentRow.requires) :
     SProp'.holds gDefs F c HoareLoop3RecordGuard.loopRow.requires := by
-  have hr' := (holds_l3 F draft.requires (by
+  have hr' := (holds_l3 F coherentRow.requires (by
     intro n hn
-    simp [draft, SProp'.appsOf, SExpr.appsOf, gNames] at hn ⊢
+    simp [coherentRow, SProp'.appsOf, SExpr.appsOf, gNames] at hn ⊢
     tauto) c).mp hr
-  rw [← draft_eq]; exact hr'
+  rw [← coherentRow_eq]; exact hr'
 
 theorem sqrt_half_pow (n : Nat) :
     ((Real.sqrt (1 / 2) : ℝ) : ℂ) ^ n = 1 / ((Real.sqrt ((2 : ℝ) ^ n) : ℝ) : ℂ) := by
@@ -520,7 +521,7 @@ def rowFuel (F : Nat) (v : String → Nat) : Nat :=
 
 #verify_clean recPos_ge_cb
 #verify_clean given_wires
-#verify_clean hold_draft
+#verify_clean loopRow_requires_of_coherentRow
 #verify_clean sqrt_half_pow
 
 /-! ### The conditional row -/
@@ -580,13 +581,13 @@ theorem l3_at (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (T : Tables) (hT : T.At cc)
     (hrb : cc.recBase = w "top")
-    (hr : SProp'.holds l3Defs (rowFuel F w) cc draft.requires) :
-    RecordRows.At draft.given draft l3Defs (rowFuel F w) cc (w "dim")
+    (hr : SProp'.holds l3Defs (rowFuel F w) cc coherentRow.requires) :
+    RecordRows.At coherentRow.given coherentRow l3Defs (rowFuel F w) cc (w "dim")
       (HoareLoop3A2ParentContract.command w aenv) := by
   have hold : SProp'.holds gDefs
       (HoareLoop3TableAgreement.fuel (F + 2 * w "W3a" + 2 * w "W3b" + 40) w) cc
-      HoareLoop3RecordGuard.loopRow.requires := hold_draft _ cc hr
-  obtain ⟨h, htop⟩ := layout_draft _ cc w hw hr
+      HoareLoop3RecordGuard.loopRow.requires := loopRow_requires_of_coherentRow _ cc hr
+  obtain ⟨h, htop⟩ := layout_of_coherentRow _ cc w hw hr
   obtain ⟨hmod, hmle⟩ := modulus_eq (F + 2 * w "W3a" + 2 * w "W3b" + 40) cc w hw h aenv ht T hT hold
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") := by
     rw [← hmod]; exact hmle.trans (Nat.pow_le_pow_right (by norm_num) h.covers_residue)
@@ -714,7 +715,7 @@ theorem l3_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv)
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (T : Tables) (hT : T.At c)
     (hrb : c.recBase = v "top") :
-    SourceRow draft l3Defs (rowFuel F v) c (v "dim")
+    SourceRow coherentRow l3Defs (rowFuel F v) c (v "dim")
       (HoareLoop3A2ParentContract.command v aenv) := by
   unfold SourceRow RecordRows.Row
   rw [binders_shape]

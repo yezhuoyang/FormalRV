@@ -24,7 +24,7 @@ bound.
 * `ideal_unique_at_point`: on the ideal distribution, `9` useful samples leave a second candidate
   with probability at most `2^{-10}` (`MultiRun.wrong_candidate_mass_le`), so `9` samples are
   enough.
-* `paper_point_success_fault`: every realisation of the compiled artifact under independent
+* `success_at_paper_point_with_faults`: every realisation of the compiled artifact under independent
   stochastic faults of budget `Λ` gives a useful sample with probability at least
   `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)` (`Compilation.rec_success_fault_of_mass`); a useful sample is
   compatible with the true logarithm (`MultiRun.compatible_of_recoverable`), which is what
@@ -177,7 +177,7 @@ useful sample.** Every realisation `N` of the artifact with stochastic faults at
 one and budget `Σ q/(1 − q) ≤ Λ` meets the useful event (argument below `2^1034`) with probability
 at least `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)`, from every admitted input, under the paper's Assumption 2
 for the event. -/
-theorem paper_point_success_fault (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
+theorem success_at_paper_point_with_faults (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
     (D Bmax Rmax ab mb ma n : Nat) (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim")
     (hadm : (dict g25SourceProgram).map (fun R ↦ admitLB D aenvP
@@ -250,7 +250,7 @@ theorem linear_count_not_implied_at_point :
 #verify_clean paper_point_useful_mass
 #verify_clean paper_point_expected_runs
 #verify_clean recoverAny_at_point
-#verify_clean paper_point_success_fault
+#verify_clean success_at_paper_point_with_faults
 #verify_clean g25_value_useful
 #verify_clean paper_point_expected_runs_fault
 #verify_clean linear_count_not_implied_at_point

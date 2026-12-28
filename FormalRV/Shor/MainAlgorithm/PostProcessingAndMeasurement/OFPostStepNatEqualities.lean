@@ -142,7 +142,7 @@ theorem mathlib_OF_post_step_nat_eq_OF_post_step_zero (o m : Nat) :
 
 /-- **Arithmetic Lemma A**:
 from `s_closest m k r * r = k * 2^m` and `gcd k r = 1`, deduce `r ∣ 2^m`.
-Used in the r > 1 subcase of `TODO_r_found_1_core_exact_rational`. -/
+Used in the r > 1 subcase of `OF_post_eq_order_of_exact_fraction`. -/
 lemma r_dvd_two_pow_of_exact
     (m k r : Nat) (h_coprime : Nat.gcd k r = 1)
     (h_eq : s_closest m k r * r = k * 2^m) :

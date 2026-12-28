@@ -6,11 +6,11 @@ import FormalRV.QParamSpec.Basis.RecordStateValidity
 
 This module shows that the adder's AND-not release is not the inverse of the comparator's AND
 computation: the measured-release pair rule exposes a residual record-dependent phase (`andnPhase`,
-`andn_phase_pair`, `andn_on_and`). `legacyBody` is a comparator that releases its carries with the
-adder's `gidneyMeasReverse`; it is not the body of `gidneyCompare` in `Gidney2025.prog`. At `n = 2`
-it lowers to `legacyCommand` (`legacy_lower`). After the records are forgotten it loses the
-coherence of a pair (`legacy_loses_pair`), and `output_differs` gives an input state whose output
-differs. -/
+`andn_phase_pair`, `andn_on_and`). `adderReleaseBody` is a comparator that releases its carries with
+the adder's `gidneyMeasReverse`; it is not the body of `gidneyCompare` in `Gidney2025.prog`. At
+`n = 2` it lowers to `adderReleaseCommand` (`adderRelease_lower`). After the records are forgotten
+it loses the coherence of a pair (`adderRelease_loses_pair`), and `output_differs` gives an input
+state whose output differs. -/
 
 set_option autoImplicit false
 
@@ -131,7 +131,7 @@ theorem last_release_pair (a b : Bool) :
   simp only [witness_clear _ _ _ 5 (by decide), witness_update]
   norm_num [witness]
 
-noncomputable def legacyCommand : BaseCom 11 :=
+noncomputable def adderReleaseCommand : BaseCom 11 :=
   .useq (.useq (.useq .cskip (fpCell 11 0 0)) (glCell 11 0 1))
     (.useq (.embedU (BaseUCom.CNOT 5 8))
       (.useq (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
@@ -139,7 +139,7 @@ noncomputable def legacyCommand : BaseCom 11 :=
 
 /-- A comparator body that releases its carries with the adder's `gidneyMeasReverse`. It is a
 counterexample and not the body of `gidneyCompare` in `Gidney2025.prog`. -/
-def legacyBody : Circ :=
+def adderReleaseBody : Circ :=
   Circ.seq
             (Circ.call "gidneyForward" [.var "n"] MapExpr.idM)
             (Circ.seq
@@ -153,11 +153,11 @@ def legacyBody : Circ :=
                            (GExpr.add (GExpr.mul (.lit 3) (.var "n")) (.lit 2)))
                   (Circ.call "gidneyMeasReverse" [.var "n", .var "cb"] MapExpr.idM))))
 
-theorem legacy_lower :
+theorem adderRelease_lower :
     (FormalRV.QParam.elabAt ResourceProof.gGadgets [] 40 [("n", 2), ("cb", 9)]
-      legacyBody).toBaseCom
-        [] 11 [("n", 2), ("cb", 9)] 0 = some legacyCommand := by
-  simp only [legacyCommand, fpCell, glCell, maRevCom, maLastRevComAt, maFirstRevComAt]
+      adderReleaseBody).toBaseCom
+        [] 11 [("n", 2), ("cb", 9)] 0 = some adderReleaseCommand := by
+  simp only [adderReleaseCommand, fpCell, glCell, maRevCom, maLastRevComAt, maFirstRevComAt]
   rfl
 
 theorem witness_forward (a r s : Bool) :
@@ -170,8 +170,8 @@ theorem witness_forward (a r s : Bool) :
       HoareForwardSource.lastGate, FormalRV.QParamSpec.BasisRail.ascGate,
       FormalRV.Arithmetic.Gate.applyNat, witness, update]
 
-theorem legacy_pair (a b : Bool) :
-    c_eval legacyCommand (outerOf 11 (witness a false false) (witness b false false)) =
+theorem adderRelease_pair (a b : Bool) :
+    c_eval adderReleaseCommand (outerOf 11 (witness a false false) (witness b false false)) =
       (1 / 4 : ℂ) •
         (outerOf 11 (witness a false false) (witness b false false) +
           outerOf 11 (witness a false true) (witness b false true)) +
@@ -184,7 +184,7 @@ theorem legacy_pair (a b : Bool) :
   rw [HoareForwardSource.forward_command, witness_forward, witness_forward, one_smul] at hforward
   norm_num only [List.range_succ, List.range_zero, List.foldl_append, List.foldl_cons,
     List.foldl_nil, Nat.zero_add] at hforward
-  rw [legacyCommand, c_eval_useq,
+  rw [adderReleaseCommand, c_eval_useq,
     c_eval_useq, c_eval_useq,
     c_eval_useq]
   rw [hforward, cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
@@ -218,21 +218,21 @@ theorem forget_pair (a b r s : Bool) :
     ite_true, one_smul]
   rw [(witness_update a false s).2.2.1, (witness_update b false s).2.2.1]
 
-/-- `legacyCommand` (`n = 2`) destroys the off-diagonal between (a,b)=(0,0) and (2,0).
+/-- `adderReleaseCommand` (`n = 2`) destroys the off-diagonal between (a,b)=(0,0) and (2,0).
 Both intended carry phases are positive, and all data/record layout conditions hold. -/
-theorem legacy_loses_pair :
-    c_eval forgetRecords (c_eval legacyCommand
+theorem adderRelease_loses_pair :
+    c_eval forgetRecords (c_eval adderReleaseCommand
       (outerOf 11 (witness false false false) (witness true false false))) = 0 := by
-  rw [legacy_pair]
+  rw [adderRelease_pair]
   simp only [Bool.false_eq_true, ite_false, neg_mul, one_mul,
     c_eval_add, c_eval_smul, forget_pair]
   module
 
-theorem legacy_data_pair (a b : Bool) :
-    c_eval forgetRecords (c_eval legacyCommand
+theorem adderRelease_data_pair (a b : Bool) :
+    c_eval forgetRecords (c_eval adderReleaseCommand
       (outerOf 11 (witness a false false) (witness b false false))) =
       if a = b then outerOf 11 (witness a false false) (witness b false false) else 0 := by
-  rw [legacy_pair]
+  rw [adderRelease_pair]
   simp only [c_eval_add, c_eval_smul, forget_pair]
   split <;> module
 
@@ -275,14 +275,15 @@ theorem input_expand : input =
   norm_num [outerOf]
   module
 
-theorem output_after_forget : c_eval forgetRecords (c_eval legacyCommand input) =
+theorem output_after_forget : c_eval forgetRecords (c_eval adderReleaseCommand input) =
     (9 / 25 : ℂ) • outerOf 11 (witness false false false) (witness false false false) +
     (16 / 25 : ℂ) • outerOf 11 (witness true false false) (witness true false false) := by
   rw [input_expand]
-  simp only [c_eval_add, c_eval_smul, legacy_data_pair, Bool.false_eq_true, Bool.true_eq_false,
+  simp only [c_eval_add, c_eval_smul, adderRelease_data_pair, Bool.false_eq_true,
+      Bool.true_eq_false,
     ite_true, ite_false, smul_zero, add_zero]
 
-theorem output_differs : c_eval forgetRecords (c_eval legacyCommand input) ≠ input := by
+theorem output_differs : c_eval forgetRecords (c_eval adderReleaseCommand input) ≠ input := by
   intro he
   have hentry := congrArg (fun ρ : DensityMat 11 ↦ ρ 0 128) he
   rw [output_after_forget, input, inputKet] at hentry
@@ -290,17 +291,17 @@ theorem output_differs : c_eval forgetRecords (c_eval legacyCommand input) ≠ i
   norm_num [Matrix.add_apply, Matrix.smul_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
     Fin.sum_univ_one, basis_vector] at hentry
 
-/-- A normalized input at n=2, cb=9, dim=11 loses coherence under `legacyBody`, a comparator body
-that is not the one in `Gidney2025.prog`. The two supported operand pairs both have zero carry and
-satisfy fresh separated allocation. -/
-theorem legacy_counterexample :
+/-- A normalized input at n=2, cb=9, dim=11 loses coherence under `adderReleaseBody`, a comparator
+body that is not the one in `Gidney2025.prog`. The two supported operand pairs both have zero carry
+and satisfy fresh separated allocation. -/
+theorem adderRelease_counterexample :
     (2 ≤ (2 : Nat) ∧ 3 * 2 + 3 ≤ (9 : Nat) ∧ 9 + 2 ≤ (11 : Nat)) ∧
       ValidState input ∧ ∃ C : BaseCom 11,
         (FormalRV.QParam.elabAt ResourceProof.gGadgets [] 40 [("n", 2), ("cb", 9)]
-          legacyBody).toBaseCom
+          adderReleaseBody).toBaseCom
             [] 11 [("n", 2), ("cb", 9)] 0 = some C ∧
         c_eval forgetRecords (c_eval C input) ≠ input :=
-  ⟨by decide, input_physical, legacyCommand, legacy_lower, output_differs⟩
+  ⟨by decide, input_physical, adderReleaseCommand, adderRelease_lower, output_differs⟩
 
 noncomputable def correctedCommand : BaseCom 11 :=
   .useq (.useq (.useq .cskip (fpCell 11 0 0)) (glCell 11 0 1))
@@ -386,7 +387,7 @@ theorem corrected_preserves_input :
   rw [input_expand]
   simp only [c_eval_add, c_eval_smul, corrected_data_pair]
 
-/-- The comparator of `Gidney2025.prog` preserves the input on which `legacyBody` fails. -/
+/-- The comparator of `Gidney2025.prog` preserves the input on which `adderReleaseBody` fails. -/
 theorem corrected_source_regression : ValidState input ∧ ∃ C : BaseCom 11,
     (FormalRV.QParam.elabAt ResourceProof.gGadgets [] 40 [("n", 2), ("cb", 9)]
       (.call "gidneyCompare" [.var "n", .var "cb"] .idM)).toBaseCom
@@ -401,16 +402,16 @@ theorem corrected_source_regression : ValidState input ∧ ∃ C : BaseCom 11,
 #verify_clean cx_inert
 #verify_clean first_release_pair
 #verify_clean last_release_pair
-#verify_clean legacy_lower
+#verify_clean adderRelease_lower
 #verify_clean witness_forward
-#verify_clean legacy_pair
+#verify_clean adderRelease_pair
 #verify_clean forget_pair
-#verify_clean legacy_loses_pair
+#verify_clean adderRelease_loses_pair
 #verify_clean input_physical
 #verify_clean input_expand
 #verify_clean output_after_forget
 #verify_clean output_differs
-#verify_clean legacy_counterexample
+#verify_clean adderRelease_counterexample
 #verify_clean corrected_source_lower
 #verify_clean corrected_first_pair
 #verify_clean corrected_last_pair

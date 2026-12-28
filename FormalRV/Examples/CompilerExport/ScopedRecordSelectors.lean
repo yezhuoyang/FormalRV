@@ -134,10 +134,10 @@ def consumer_decoding (offset : ProgramRelocation.Offsets) (env : Environment)
   rw [← consumer.instruction_move offset 0]
   exact (consumer.move offset 0).decoding env gadgets fuel 1 [] .skip .nil
 
-def oldConsumer := (ScopedLeafEmission.lower MixedLoopRecords.cfg (finalLeaf.bindings 1)
+def unscopedConsumer := (ScopedLeafEmission.lower MixedLoopRecords.cfg (finalLeaf.bindings 1)
   finalLeaf.after finalGuard).toOption.get (by rfl)
 
-theorem old_selector_origin : oldConsumer.instructions =
+theorem unscopedConsumer_origin : unscopedConsumer.instructions =
     [.stmt (.condFrame [.bits .cRec consumer.pair.1 0] consumer.target)] := rfl
 
 theorem misplaced_pair (n : Nat) :
@@ -168,7 +168,7 @@ theorem misplaced_pair (n : Nat) :
 #verify_clean consumer_saved
 #verify_clean consumer_relocated
 #verify_clean consumer_decoding
-#verify_clean old_selector_origin
+#verify_clean unscopedConsumer_origin
 #verify_clean misplaced_pair
 
 end FormalRV.CompilerExportTests.ScopedRecordSelectors

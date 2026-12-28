@@ -30,7 +30,7 @@ theorem Shor_correct_var
 
 `BasicSetting` fixes $`0 < a < N`$, $`r`$ the order of $`a`$, $`N^2 < 2^m \le 2N^2`$ and $`N < 2^n \le 2N`$;
 `ModMulImpl` asks that `u i` map $`|x\rangle|0\rangle`$ to $`|a^{2^i}x \bmod N\rangle|0\rangle`$ for every
-$`x < N`$. `Shor_correct_verified_no_modmult_axioms` ([VerifiedShor/VerifiedShorTheorem.lean](VerifiedShor/VerifiedShorTheorem.lean))
+$`x < N`$. `Shor_correct_verified` ([VerifiedShor/VerifiedShorTheorem.lean](VerifiedShor/VerifiedShorTheorem.lean))
 supplies that oracle with the verified multiplier; what remains is the setting and an inverse of $`a`$ modulo $`N`$.
 
 ## Layout
@@ -46,7 +46,7 @@ supplies that oracle with the verified multiplier; what remains is the setting a
 | [JonesToffoli.lean](JonesToffoli.lean) | Jones's four-T measured Toffoli as an exact coherent channel |
 | [EkeraHastad/](EkeraHastad/README.md) | Ekerå–Håstad: the outcome distribution and its normalisation, good pairs, tail bound, lattice recovery, offset and factoring reductions |
 | [CFS/](CFS/README.md) | Ekerå–Håstad Lemma 7, fibre overlap counts, coherent control of a `Gate` by a flag |
-| [DiscreteLog/](DiscreteLog/README.md) | Shor's two-register algorithm for discrete logarithms and Mosca's bound (`dlog_good_prob`) |
+| [DiscreteLog/](DiscreteLog/README.md) | Shor's two-register algorithm for discrete logarithms and Mosca's bound (`dlog_good_outcome_prob_ge`) |
 | [Witness/](Witness/README.md) | witnesses for `requires` blocks: Lucas certificates, tables, window products, and the generated RSA-2048 residue systems (`RSA2048Residue/`, `RSA2048ResidueAB/`, `RSA2048ResidueL16/`) |
 | [Program/](Program/) | `Circ` infrastructure (`GateLangLower`, `WiresFootprint`, `Layering`, `Elaborate`, `CostSym`); the Lean-embedded vanilla program `shorProgram` with `shorGadgets`, pinned by `AuditManifest`; `GidneyPrograms`; the Gidney 2025 layout, cost model and residue arithmetic (`Gidney2025*`) |
 | [ProgramAdapters/](ProgramAdapters/) | `Circ` semantics (`Semantics/`: `BaseCom` bridge, measured fragment, Born and pair rails), vanilla-program adapters, `BaseCom` CPTP and fold rules, the signed basis-action rail, GE2021 QROM and unlookup release channels |
@@ -59,10 +59,10 @@ Lean-embedded programs whose generators are no longer in the repository.
 ## Entry points
 
 - `Shor_correct_var`, `QPE_MMI_correct` ([PostQFT/PostQFTCompletion.lean](PostQFT/PostQFTCompletion.lean)).
-- `Shor_correct_verified_no_modmult_axioms`, `Shor_correct_with_sqir_verified_modmult_usable` ([VerifiedShor/VerifiedShorTheorem.lean](VerifiedShor/VerifiedShorTheorem.lean)).
-- `windowed_shor_verified_both_axes` ([WindowedEndToEnd.lean](WindowedEndToEnd.lean)): the success bound and the structural Toffoli count of the windowed construction in one statement.
+- `Shor_correct_verified`, `Shor_correct_with_sqir_verified_modmult_usable` ([VerifiedShor/VerifiedShorTheorem.lean](VerifiedShor/VerifiedShorTheorem.lean)).
+- `windowed_shor_correct_and_cost` ([WindowedEndToEnd.lean](WindowedEndToEnd.lean)): the success bound and the structural Toffoli count of the windowed construction in one statement.
 - `expected_shots_le` ([OrderFinding/RepeatedRuns.lean](OrderFinding/RepeatedRuns.lean)): from the success probability of one run to the number of runs.
-- `sum_ehProb_eq_one`, `recoverable_mass_ge` ([EkeraHastad/Normalization.lean](EkeraHastad/Normalization.lean)); `dlog_good_prob` ([DiscreteLog/TwoRegister.lean](DiscreteLog/TwoRegister.lean)).
+- `sum_ehProb_eq_one`, `recoverable_mass_ge` ([EkeraHastad/Normalization.lean](EkeraHastad/Normalization.lean)); `dlog_good_outcome_prob_ge` ([DiscreteLog/TwoRegister.lean](DiscreteLog/TwoRegister.lean)).
 - `Circ.toBaseCom` ([Program/GateLangLower.lean](Program/GateLangLower.lean)) and `measANDUncompute` ([MeasuredANDUncompute.lean](MeasuredANDUncompute.lean)).
 - `lucasOK_spec` ([Witness/Certificates.lean](Witness/Certificates.lean)).
 

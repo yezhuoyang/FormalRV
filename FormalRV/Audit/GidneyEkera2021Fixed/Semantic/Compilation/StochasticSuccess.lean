@@ -7,8 +7,8 @@ import FormalRV.Descent.Passes.Noise.StochasticValue
 # GidneyEkera2021Fixed under independent stochastic faults: the success bound at the point
 
 `GE2021Fixed.qppm` is GE2021's artifact (`ArtifactIsGE`), so GE2021's
-`Compilation.success_probability_fault` holds for it: under independent stochastic faults every
-realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` recovers with
+`Compilation.success_probability_with_faults` holds for it: under independent stochastic faults
+every realisation of the artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` recovers with
 probability at least `exp(−Λ)·(1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget.
 This file evaluates that bound at the GidneyEkera2021Fixed point, with no numeric premise:
 
@@ -59,7 +59,7 @@ open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
-open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_fault readBound
+open FormalRV.Audit.GidneyEkera2021.Compilation (zeroCtx success_probability_with_faults readBound
   row_clauses)
 
 /-! ## The rates -/
@@ -217,7 +217,8 @@ theorem success_at_point
   have hnA : v "nA" = 2026 := by rw [Rq.nAeq, hL, hM']
   have h5 : 5 ≤ v "ehL" + v "ehM" := by rw [hL, hM']; norm_num
   have hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re := fun k ↦ (hsynEq k).ge
-  have h := success_probability_fault F env [] aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+  have h := success_probability_with_faults F env [] aenv c v T tb hv hargs hrecord hTT hTB hT hB
+      hreq
     hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs
     hN hlt _ hΛ ρ hvρ ha hcl h5
   -- the printed synthesis budget, read in the row's zero-rate context

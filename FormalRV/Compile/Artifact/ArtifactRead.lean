@@ -7,7 +7,7 @@ import FormalRV.Compile.Artifact.SourceFileEquality
 This module is a total reader for a restricted, information-bearing QPPM/QEC surface: `source` reads
 a source file and `target` a QEC file. It preserves parameter expressions and ascending loops, and
 refuses unsupported forms. It constructs ASTs directly from the artifact's lines; no OCaml-exported
-AST is an input, and resource-only legacy projections and partial string parsers are not used. The
+AST is an input, and resource-only projections and partial string parsers are not used. The
 accepted QEC measurement protocol spells out its allocation, `|+>` preparation, named merge, parent
 extraction, decoded records and split. The reader also parses the `noise` block (`readNoise`), and
 `toSource_correct` shows that converting an index expression to source syntax preserves its value.

@@ -11,9 +11,9 @@ import FormalRV.QParamSpec.Basis.BandProjBasis
 # Zero-table regression: the measurement suffix and the success event
 
 This module defines `event`, the success predicate of the parsed top `outcomes`
-(`draftTop.outcomes`), for the zero-table regression at the `ZeroTableWitness` point. The claim it
-is set up for is that the actual GE2021 measurement suffix excludes this event when the exponent and
-its fresh measurement records are zero, with work data, copy targets, readout slots and older
+(`readoutTopRow.outcomes`), for the zero-table regression at the `ZeroTableWitness` point. The claim
+it is set up for is that the actual GE2021 measurement suffix excludes this event when the exponent
+and its fresh measurement records are zero, with work data, copy targets, readout slots and older
 records holding arbitrary supported matrices; the earlier program must still establish this suffix
 input condition. This module states only the event.
 -/
@@ -37,13 +37,13 @@ open FormalRV.QParam.GateLang
 open FormalRV.QParam (elabAt)
 open FormalRV.Shor.EkeraHastad.SourceEvent
 open FormalRV.Audit.GidneyEkera2021.ResourceProof (geDefs geTopReq)
-open FormalRV.Audit.GidneyEkera2021.HoareGeometry (draftTop)
+open FormalRV.Audit.GidneyEkera2021.HoareGeometry (readoutTopRow)
 open FormalRV.Audit.GidneyEkera2021.HoareIQFTRead (draftGadgets)
 open FormalRV.Audit.GidneyEkera2021.HoareProgram
 open FormalRV.Audit.GidneyEkera2021.ZeroTableWitness
 open Matrix
 
 def event : SProp' :=
-  match draftTop.outcomes with | .prPred pr _ _ => pr | _ => .ff
+  match readoutTopRow.outcomes with | .prPred pr _ _ => pr | _ => .ff
 
 end FormalRV.Audit.GidneyEkera2021.ZeroTableOutcome

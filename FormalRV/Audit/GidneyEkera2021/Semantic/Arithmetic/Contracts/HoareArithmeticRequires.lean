@@ -15,10 +15,10 @@ import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeti
 
 This module states the numeric obligations that remain at the preparation/arithmetic boundary of
 GE2021, as the structure `Conditions` (the preparation conditions, widths, the table size and the
-disjoint layout of the work, zone, exponent and record bands). `draft_requires_eq` shows that the
-canonical source and the requested draft share the authored top requirement, and `block_index_lt`
-bounds the block indices every multiplication pass uses. The derivation of `Conditions` from the
-parsed source requirement is not in this module.
+disjoint layout of the work, zone, exponent and record bands). `readoutTopRow_requires_eq` shows
+that the canonical source and the requested draft share the authored top requirement, and
+`block_index_lt` bounds the block indices every multiplication pass uses. The derivation of
+`Conditions` from the parsed source requirement is not in this module.
 
 Its declarations that read no program are in
 `FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareArithmeticRequires`.
@@ -44,7 +44,8 @@ open FormalRV.Audit.SharedGadgets.HoareLoadedPass FormalRV.Audit.SharedGadgets.H
 open FormalRV.Audit.SharedGadgets.HoareLoadedNormalization
 
 /-- The canonical source and requested draft share exactly this authored top requirement. -/
-theorem draft_requires_eq : HoareGeometry.draftTop.requires = ResourceProof.geTopReq.requires := rfl
+theorem readoutTopRow_requires_eq : HoareGeometry.readoutTopRow.requires =
+    ResourceProof.geTopReq.requires := rfl
 
 /-- Numeric obligations remaining after preparation, all derived below from source. -/
 structure Conditions (v : String → Nat) : Prop where
@@ -65,7 +66,7 @@ structure Conditions (v : String → Nat) : Prop where
   records_fit : v "ctrl" + 1 + v "numMults" *
     (2 * (v "numWinMul" * recordSpan (v "wExp") (v "wMul") (v "W"))) ≤ v "dim"
 
-#verify_clean draft_requires_eq
+#verify_clean readoutTopRow_requires_eq
 #verify_clean SharedGadgets.HoareArithmeticRequires.block_index_lt
 
 end FormalRV.Audit.GidneyEkera2021.HoareArithmeticRequires

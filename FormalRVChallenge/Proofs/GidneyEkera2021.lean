@@ -14,8 +14,8 @@ theorem artifact_meets_printed_spec :
     type_of% @Audit.GidneyEkera2021.Compilation.artifact_meets_printed_spec :=
   @Audit.GidneyEkera2021.Compilation.artifact_meets_printed_spec
 
-theorem success_probability_fault :
-    type_of% @Audit.GidneyEkera2021.Compilation.success_probability_fault :=
-  @Audit.GidneyEkera2021.Compilation.success_probability_fault
+theorem success_probability_with_faults :
+    type_of% @Audit.GidneyEkera2021.Compilation.success_probability_with_faults :=
+  @Audit.GidneyEkera2021.Compilation.success_probability_with_faults
 
 end FormalRV.Headline.GidneyEkera2021

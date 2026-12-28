@@ -109,7 +109,7 @@ useful sample.** Every realisation `N` of the artifact with stochastic faults at
 one and budget `Σ q/(1 − q) ≤ Λ` meets the useful event (argument below `2^1034`) with probability
 at least `exp(−Λ)·(0.9252 − 2·10⁻⁹·32)`, from every admitted input, under the paper's Assumption 2
 for the event. -/
-theorem paper_point_success_fault (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
+theorem success_at_paper_point_with_faults (hA2 : Assumption2On (recEv usefulA 1 uP) uP)
     (D Bmax Rmax ab mb ma n : Nat) (hdata : uP "recTop" ≤ D)
     (hD : D ≤ ab) (hA' : ab + Bmax ≤ mb) (hR : mb + Rmax ≤ ma) (hM : ma < uP "dim")
     (hadm : (dict g25SourceProgram).map (fun R ↦ admitLB D aenvP

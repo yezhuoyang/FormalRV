@@ -77,11 +77,11 @@ theorem gadget_declared_bounds (count base : Nat) :
       (expanded CorpusGadgetLoop.source count base) = true := by
   simpa [CorpusGadgetLoop.source, environment, nexpr_eval] using gadget_bounds count base
 
-theorem old_loop_width_refused :
+theorem loop_width_2_refused :
     DynamicFileScope.sourceBounds 2 (expanded CorpusLoopMerge.source 1 1) = false := by
   decide +kernel
 
-theorem old_gadget_width_refused :
+theorem gadget_width_2_refused :
     DynamicFileScope.sourceBounds 2 (expanded CorpusGadgetLoop.source 1 1) = false := by
   decide +kernel
 
@@ -91,7 +91,7 @@ theorem old_gadget_width_refused :
 #verify_clean gadget_bounds
 #verify_clean loop_declared_bounds
 #verify_clean gadget_declared_bounds
-#verify_clean old_loop_width_refused
-#verify_clean old_gadget_width_refused
+#verify_clean loop_width_2_refused
+#verify_clean gadget_width_2_refused
 
 end FormalRV.CompilerExportTests.CorpusParametricBounds

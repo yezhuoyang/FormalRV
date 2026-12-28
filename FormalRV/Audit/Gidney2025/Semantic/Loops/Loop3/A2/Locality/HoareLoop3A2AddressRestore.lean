@@ -43,7 +43,7 @@ theorem address (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   have hcb : v "cb" ≤ backBase v := by unfold backBase; omega
   have hslot : backBase v ≤ v "rslot" := by
     have := h.arithmetic.scratch_before_slot
-    rw [HoareLoop3A2Parameters.old_back_base] at this
+    rw [HoareLoop3A2Parameters.handoff_backBase_eq] at this
     omega
   have ht (high : Bool) (i : Nat) (hi : i < v "w3") :
       v "addrBase" ≤ values v high "tBase" + i ∧

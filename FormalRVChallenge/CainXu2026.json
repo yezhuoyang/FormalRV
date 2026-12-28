@@ -3,7 +3,7 @@
   "solution_module": "FormalRVChallenge.Proofs.CainXu2026",
   "theorem_names": [
     "FormalRV.Headline.CainXu2026.artifact_meets_printed_spec",
-    "FormalRV.Headline.CainXu2026.success_probability_fault"
+    "FormalRV.Headline.CainXu2026.success_probability_with_faults"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

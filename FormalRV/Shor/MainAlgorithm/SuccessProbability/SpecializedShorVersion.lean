@@ -210,7 +210,7 @@ theorem Shor_correct_var_from_QPE_and_totient
 
 This section defines the ancilla count, modular inverse and order function
 of the specialised statement. Its instantiation at a verified modular
-multiplier is `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
+multiplier is `FormalRV.Arithmetic.Shor_correct_verified`.
 -/
 
 /-- Ancilla qubit count used by the reversible modular-multiplication
@@ -222,7 +222,7 @@ def modmult_rev_anc (n : Nat) : Nat := 2 * n + 1
 
 -- The constructive modular-multiplication circuit is
 -- `FormalRV.Arithmetic.f_modmult_circuit_verified_bits`; end-to-end Shor correctness is
--- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms`.
+-- `FormalRV.Arithmetic.Shor_correct_verified`.
 
 /-- The modular inverse of `a` mod `N`
 (Coq: `NumTheory.v` `modinv`).

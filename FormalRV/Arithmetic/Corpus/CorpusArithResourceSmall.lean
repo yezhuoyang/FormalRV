@@ -1091,7 +1091,7 @@ so it reproduces all six points above.  The fix changes four keys, and the `clif
 cannot be made by editing a numeral.
 
 The column and its regression controls are in `Corpus/CorpusArithResourceModAddChain.lean` §9:
-`cma_specCostOK` / `mr_specCostOK`, and `cma_refutes_the_old_clifford_at_six_A` / `_B`, which refuse
+`cma_specCostOK` / `mr_specCostOK`, and `cma_refuses_cliff_283_at_N63` / `_B`, which refuse
 the old `283` at `N=63, cst=31` (truth `293`, an undercount) and at `N=32, cst=1` (truth `275`, an
 overcount).  This section keeps the two measurements, which the spec edit did not change, and a pin
 that the repaired cell is a popcount-sensitive `define` call. -/

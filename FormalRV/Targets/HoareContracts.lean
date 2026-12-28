@@ -39,7 +39,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4FirstRea
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ConditionalGraphRows
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop4.Readout.HoareLoop4ReadoutGraphBindings
 import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphOutcomeConsume
-import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphLegacy
+import FormalRV.Audit.Gidney2025.Semantic.Readout.Graph.HoareReadoutGraphReset
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Lowering.HoareLoop3A2Channel
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Composition.HoareLoop3A2WorkAdmission
 import FormalRV.Audit.Gidney2025.Semantic.Loops.Loop3.A2.Locality.HoareLoop3A2Footprint

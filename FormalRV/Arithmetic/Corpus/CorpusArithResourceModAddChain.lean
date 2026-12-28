@@ -13,8 +13,8 @@ because `use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree 
 two envs; the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the
 column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend`
 (`modaddreg.prog`), which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes a `clifford`
-line in `bits` alone (`cma_refutes_the_old_clifford_at_six_A`,
-`mr_refutes_the_old_clifford_at_six_A`). The `ops` key is not proved, and `maModMultConst` and
+line in `bits` alone (`cma_refuses_cliff_283_at_N63`,
+`mr_refuses_cliff_283_at_N63`). The `ops` key is not proved, and `maModMultConst` and
 `maModMultInPlace` are closed in `CorpusArithResourceModMultFold` (§11).
 
 ## Conventions
@@ -950,7 +950,7 @@ theorem maModAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : 
 
 /-- Inhabited: `bits = 2, N = 3, cst = 1` measures `111`; `{cliff := 99}` — the number the old,
     lossy `(32*(bits+1)) + 3` closed form gave — is refused. -/
-theorem maModAddConst_refutes_the_old_ninetynine (F : Nat) (c : Ctx)
+theorem maModAddConst_refuses_cliff_99 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
     ¬ specCostOK maModAddConstR maGD (F + 3) c { cliff := 99 } :=
@@ -1060,7 +1060,7 @@ theorem maCtrlModAddConst_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cst
 
 /-- Inhabited: `bits = 2, N = 3, cst = 1` measures `109`; `{cliff := 123}` — the number the old
     `(40*(bits+1)) + 3` closed form gave — is refused. -/
-theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
+theorem maCtrlModAddConst_refuses_cliff_123 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
     ¬ specCostOK maCtrlModAddConstR maGD (F + 4) c { cliff := 123 } :=
@@ -1199,7 +1199,7 @@ theorem cma_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : Nat)
 /-- **The regression guard — the old number is still refused, at both points that killed
     it.**  `(40 * (bits + 1)) + 3` is `283` at `bits = 6`, and the corrected block refuses `283`
     at `N=63, cst=31` (where the truth is `293`) — this is the `toffoli`-style undercount half. -/
-theorem cma_refutes_the_old_clifford_at_six_A (F : Nat) (c : Ctx)
+theorem cma_refuses_cliff_283_at_N63 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((63 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((31 : ℕ) : ℂ)) :
     ¬ specCostOK cmaR cmaGD (F + 4) c { cliff := 283 } :=
@@ -1210,7 +1210,7 @@ theorem cma_refutes_the_old_clifford_at_six_A (F : Nat) (c : Ctx)
     OVERcount half.  The pair is the point: one declared expression, one width, two moduli,
     two different true answers and two different signs of error.  That is what makes
     "no expression in `bits` alone" a machine-checked claim rather than a remark. -/
-theorem cma_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
+theorem cma_refuses_cliff_283_at_N32 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((32 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
     ¬ specCostOK cmaR cmaGD (F + 4) c { cliff := 283 } :=
@@ -1310,14 +1310,14 @@ theorem mr_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv cstv : Nat)
         (ctrlCliff_at_bits_succ F c m Nv cstv hb hN hc hN2 hc2)] at h2
   exact hk (by exact_mod_cast h2)
 
-theorem mr_refutes_the_old_clifford_at_six_A (F : Nat) (c : Ctx)
+theorem mr_refuses_cliff_283_at_N63 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((63 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((31 : ℕ) : ℂ)) :
     ¬ specCostOK mrR mrGD (F + 4) c { cliff := 283 } :=
   mr_refutes_a_wrong_clifford F c 5 63 31 hb hN hc (by decide) (by decide)
     { cliff := 283 } (by decide)
 
-theorem mr_refutes_the_old_clifford_at_six_B (F : Nat) (c : Ctx)
+theorem mr_refuses_cliff_283_at_N32 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((6 : ℕ) : ℂ)) (hN : c.lookupVar "N" = ((32 : ℕ) : ℂ))
     (hc : c.lookupVar "cst" = ((1 : ℕ) : ℂ)) :
     ¬ specCostOK mrR mrGD (F + 4) c { cliff := 283 } :=

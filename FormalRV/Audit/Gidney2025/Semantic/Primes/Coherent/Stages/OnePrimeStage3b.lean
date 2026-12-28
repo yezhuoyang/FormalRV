@@ -20,8 +20,8 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
-open HoareLoop3Coherent (lab0 outLab givenW keyBranch keyL S0 endN mzB outWires draft
-  l3Defs rowFuel BrInv hold_draft layout_draft modulus_eq named_iff)
+open HoareLoop3Coherent (lab0 outLab givenW keyBranch keyL S0 endN mzB outWires coherentRow
+  l3Defs rowFuel BrInv loopRow_requires_of_coherentRow layout_of_coherentRow modulus_eq named_iff)
 open HoareLoop4LawNumeric (bind_values)
 open HoareDlogTables (Tables)
 
@@ -55,7 +55,7 @@ variable (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
   (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (TB : Tables) (hT : TB.At cc)
   (hr : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update w "rec" k))
-    (ampC (cc.withVar "rec" (k : ℂ)) α) draft.requires)
+    (ampC (cc.withVar "rec" (k : ℂ)) α) coherentRow.requires)
 include hw ht hT hr
 
 /-- the row bound at any reading forgets the same wires: those its `ensures` leaves unnamed -/
@@ -68,8 +68,8 @@ theorem l3Rest_rec (k : Nat) :
     fun n ↦ by simpa [Ctx.withVar, Ctx.lookupArr] using ht n
   have hwa : ∀ s, (ampC (cc.withVar "rec" (k : ℂ)) 0).lookupVar s =
       (Symbolic.Env.update w "rec" k s : ℂ) := fun s ↦ hw' s
-  have hold := hold_draft _ _ (hr k 0)
-  obtain ⟨h, htop⟩ := layout_draft _ _ (Symbolic.Env.update w "rec" k) hwa (hr k 0)
+  have hold := loopRow_requires_of_coherentRow _ _ (hr k 0)
+  obtain ⟨h, htop⟩ := layout_of_coherentRow _ _ (Symbolic.Env.update w "rec" k) hwa (hr k 0)
   obtain ⟨hmod, hmle⟩ := modulus_eq (F + 2 * Symbolic.Env.update w "rec" k "W3a" +
     2 * Symbolic.Env.update w "rec" k "W3b" + 40) _ (Symbolic.Env.update w "rec" k) hwa h aenv
     (fun n ↦ ht' n) TB hT hold

@@ -48,7 +48,7 @@ theorem evalF_l3n (fl : Nat) (c : Ctx) (e : SExpr) (he : ∀ x ∈ SExpr.appsOf 
 
 /-! ### `l3Old` -/
 
-theorem old_body : l3Defs.find? (fun p ↦ p.1 == "l3Old") =
+theorem l3Old_definition : l3Defs.find? (fun p ↦ p.1 == "l3Old") =
     some ("l3Old", ⟨["u", "wW", "WB", "i", "dlog"], [],
       .app "l3Outer" [.var "u", .var "wW", .var "WB", .var "i", .var "dlog",
         .app "lookup3cVal" [.var "i", (SExpr.var "dlog").mod
@@ -68,7 +68,7 @@ theorem l3Old_app_value (u F : Nat) (c : Ctx) (U W B I D : SExpr) (w wb i d : Na
     SExpr.evalF l3Defs (F + 2 * u + wb + 10) c (.app "l3Old" [U, W, B, I, D]) =
       ((oldN T w i d u : Nat) : ℂ) := by
   rw [show F + 2 * u + wb + 10 = (F + 2 * u + wb + 9) + 1 by omega,
-    evalF_app_any l3Defs (F + 2 * u + wb + 9) c "l3Old" "l3Old" _ _ old_body]
+    evalF_app_any l3Defs (F + 2 * u + wb + 9) c "l3Old" "l3Old" _ _ l3Old_definition]
   simp only [List.map_cons, List.map_nil, hU, hW, hB, hI, hD]
   let cc : Ctx := { c with vars := [("u", (u : ℂ)), ("wW", (w : ℂ)), ("WB", (wb : ℂ)),
     ("i", (i : ℂ)), ("dlog", (d : ℂ))] ++ c.vars }

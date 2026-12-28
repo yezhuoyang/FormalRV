@@ -199,13 +199,6 @@ private def parsePreparedWith {Resource : Type}
     throw s!"expected exactly one `spec {unit}:` block"
   bindPrepared readResource path src (← SpecParse.prepareFile f) programs selected
 
-/-- Legacy resource-reader customization, with the same explicit body selection and checks. -/
-def parseWith {Resource : Type}
-    (readResource : QppmFile → String → DefEnv → Except String Resource)
-    (path src : String) (selection : Selection) : Except String (Contract Resource) :=
-  parsePreparedWith (fun prepared unit => readResource prepared.file unit prepared.defs)
-    path src selection
-
 def parse (path src : String) (selection : Selection) : Except String Contract :=
   parsePreparedWith (fun prepared unit => do
     ResourceColumn.parseFields prepared.context (← resourceFieldsOf prepared.file unit))

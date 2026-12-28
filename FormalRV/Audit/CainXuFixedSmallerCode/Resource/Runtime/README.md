@@ -98,7 +98,7 @@ What the conclusion does and does not depend on:
 
 | Statement | Evidence |
 |---|---|
-| `Pr[a run recovers] ≥ exp(−Λ) · 0.9897` for every realisation of the artifact with budget at most `Λ` | Lean: the baseline's `success_probability_fault` through `artifact_eq` (`success_at_windows`) |
+| `Pr[a run recovers] ≥ exp(−Λ) · 0.9897` for every realisation of the artifact with budget at most `Λ` | Lean: the baseline's `success_probability_with_faults` through `artifact_eq` (`success_at_windows`) |
 | The budget of the listed counts at the listed rates is in `[754.70, 754.71]` | Lean: `sc_budget`, `sc_budget_ge` |
 | The counts are the `.qppm`'s, and the register has 1,608 blocks | OCaml: `compiler/analysis/system_sensitivity/shot_count.ml` (tests `shot_count_cases`) |
 | A run takes 50,528,818,244,291,000 ns | the compiler's schedule; VM verdicts on seven of eight statements, none on the exponentiation |

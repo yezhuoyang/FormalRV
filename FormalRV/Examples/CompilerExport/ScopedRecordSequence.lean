@@ -65,8 +65,8 @@ theorem actual_selector_lookup (offset : ProgramRelocation.Offsets) (env : Envir
 
 theorem imported_family_survives : compiled.1.after.records.exports.drop 1 = older.exports := rfl
 
-theorem old_conditional_excluded :
-    ¬ ScopedSequenceRecords.Plain ScopedRecordSelectors.oldConsumer.op := by
+theorem unscopedConsumer_excluded :
+    ¬ ScopedSequenceRecords.Plain ScopedRecordSelectors.unscopedConsumer.op := by
   exact id
 
 def parentsBefore : ScopedSequenceRecords.State :=
@@ -94,7 +94,7 @@ theorem parents_decoding (offset : ProgramRelocation.Offsets) (env : Environment
 #verify_clean generated_history
 #verify_clean actual_selector_lookup
 #verify_clean imported_family_survives
-#verify_clean old_conditional_excluded
+#verify_clean unscopedConsumer_excluded
 #verify_clean parents_instructions
 #verify_clean parents_decoding
 

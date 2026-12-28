@@ -286,7 +286,7 @@ theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     (fun _ => evalF_lit_any _ _ _ _)
 
 /-- The value is the library's carry. -/
-theorem carryAtN_matches_gidney_legacy_at_3 :
+theorem carryAtN_eq_adder_carry_at_3 :
     carryAtN 3 5 3 0 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
   carryAtN_eq_adder_carry 5 3 3
 

@@ -13,7 +13,7 @@ This module charges the whole CCZ factory bank rather than one factory: GE2021's
 (`omitted_factory_qubits`, `corrected_total_2048`), and that its own syndrome raises the per-round
 load from 7 454 720 to 9 309 664 checks (`load_includes_the_bank`). `FactorySpec` makes the factory
 a charged system parameter and `FeasibleWithBank` is the feasibility test with the bank included;
-`old_test_is_strictly_weaker` exhibits a machine and program that `DeviceContract.Feasible`
+`feasible_ignores_the_factory_bank` exhibits a machine and program that `DeviceContract.Feasible`
 accepts and the bank test refuses.
 
 The under-count arises because `Resource.progFactoryTiles` is a maximum over
@@ -270,7 +270,7 @@ With the same machine, program and budget, `Feasible` charges one factory throug
 
 So `Feasible` does not check that the factory bank fits. `Sensitivity` and `ShorFeasible` are stated
 with `Feasible`. -/
-theorem old_test_is_strictly_weaker :
+theorem feasible_ignores_the_factory_bank :
     Feasible ⟨"host", 100, 4096, 8, 100000⟩ ⟨"hw", 1000, 10000, 100000, 100000, 1⟩
         ge2021Syscalls ShorFeasible.tinyEnv 27 100 4000000 ShorFeasible.tinyShorB
       ∧ ¬ (Residency.progBoardPatches ShorFeasible.tinyEnv ShorFeasible.tinyShorB
@@ -288,7 +288,7 @@ theorem old_test_is_strictly_weaker :
 
 /-! ## §5. The gate. -/
 
-#verify_clean old_test_is_strictly_weaker
+#verify_clean feasible_ignores_the_factory_bank
 #verify_clean bank_syndrome_matches_geometry
 #verify_clean phys_with_bank_2048
 #verify_clean factory_count_flips

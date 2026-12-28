@@ -53,7 +53,7 @@ theorem rd_source_row_closed (F : Nat) (c : Ctx) (v : String → Nat) (aenv : Ar
     (tb : Nat → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c) :
-    SourceRow draftRound l3Defs (rdFuel F v) c (v "dim")
+    SourceRow roundRow l3Defs (rdFuel F v) c (v "dim")
       (HoareUnloop3RoundLowering.command v aenv tb) :=
   rd_source_row F c v aenv tb hv ht hb T hT (fun w g ↦ swapRow_of c w g)
 

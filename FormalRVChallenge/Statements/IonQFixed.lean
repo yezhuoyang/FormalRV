@@ -30,11 +30,11 @@ open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ
 open scoped Classical
 
-/-- **The point of IonQFixed over the paper's masks**: as `ionq_mean_at_point_rec`, at the point
+/-- **The point of IonQFixed over the paper's masks**: as `ionq_mean_success_at_point`, at the point
 where the binary GCD's record is exact on every input (`Failure/Point.IqFixed`), so with no premise
 on the GCD; the failure bound is `1.08·10⁻⁴` (`Failure/Point.pf_fixed`).  With a fault budget `Λ`
 and `exp Λ ≤ e`: at least any `val` with `val·e ≤ 0.65665`. -/
-theorem ionq_fixed_mean
+theorem ionq_fixed_mean_success_at_point
     (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
     (num : IonQ.Failure.Omega v0 (v0 "ordR") → Nat)
     (aenv : IonQ.Failure.Omega v0 (v0 "ordR") → ArrEnv)

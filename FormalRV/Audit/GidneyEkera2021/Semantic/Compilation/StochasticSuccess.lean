@@ -13,7 +13,7 @@ run keeps its fault-free branch, and every realisation of the artifact whose loc
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
-(`success_probability_printed`, `success_probability_fault`).  Both errors are charged: the
+(`success_probability_printed`, `success_probability_with_faults`).  Both errors are charged: the
 approximation error `E`, the printed synthesis budget, is subtracted, and the logical error
 multiplies.  The artifact states these obligations itself, in its `noise` block (`faults`,
 `success`, `shots`; `QParamSpecPPM/Surface/NoiseSurface.lean`): `fault_clauses` shows the printed
@@ -156,7 +156,7 @@ theorem success_probability_printed
 /-- **`GE2021.qppm` under independent stochastic faults, evaluated.**  The printed
 `success` line with its source bound read: the run recovers with probability at least
 `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -277,7 +277,7 @@ theorem ge_value (s : ℝ) (hs : 9897 / 10000 ≤ s) :
 #verify_clean fault_clauses
 #verify_clean success_probability_printed
 #verify_clean expected_runs_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean ge_caps_mem
 #verify_clean ge_budget
 #verify_clean exp_326_le

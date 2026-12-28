@@ -35,8 +35,9 @@ open HoareUnloop3HalfCells (StepReq withK2 k2_values blockBody)
 open HoareUnloop3RoundCells (Geometry geometry_of_pieces railsS resHelpS cbB bandE)
 
 /-- The old conjuncts, transported to the production table. -/
-theorem round_old (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
-    (hr : SProp'.holds l3Defs F c draftRound.requires) : Geometry v := by
+theorem geometry_of_roundRow (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
+    (v s : ℂ))
+    (hr : SProp'.holds l3Defs F c roundRow.requires) : Geometry v := by
   obtain ⟨h1, hA, -, -, h5, -, hB, h8, h9, -⟩ := hr
   have tr (p : SProp') (hp : ∀ name ∈ SProp'.appsOf p, name ∈ tabNames)
       (h : SProp'.holds l3Defs F c p) : SProp'.holds gDefs F c p :=
@@ -55,7 +56,7 @@ theorem round_old (F : Nat) (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookup
     (tr _ (by simp [SProp'.appsOf, SExpr.appsOf, bandE, HoareUnloop3StepCells.widthE,
       HoareUnloop3StepCells.lkE, HoareUnloop3StepCells.ellE, HoareUnloop3StepCells.relE]) h9)
 
-#verify_clean round_old
+#verify_clean geometry_of_roundRow
 
 /-! ### The round's table values, one window at a time -/
 
@@ -252,8 +253,8 @@ theorem round_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Na
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftRound.requires) : RoundNum T v tanf tb := by
-  have geo := round_old _ c v hv hr
+    (hr : SProp'.holds l3Defs (roundFuel F v) c roundRow.requires) : RoundNum T v tanf tb := by
+  have geo := geometry_of_roundRow _ c v hv hr
   have hj : 2 ≤ v "W3a" - 1 - v "u2" := by
     have := (geo.reqA 0 geo.pos).j2
     simpa [HoareUnloop3HalfLowering.trip_j] using this

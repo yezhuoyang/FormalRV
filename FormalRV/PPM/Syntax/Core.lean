@@ -1340,32 +1340,29 @@ example :
     `Code4Code4_CNOT_image_X_L1` equals `mul X_L1_left X_L1_right`'s
     string component.  The operational statement (quantum-state
     equivalence after the surgery) is not stated. -/
-theorem TODO_emergent_CNOT_image_X_L1 :
-    -- Placeholder shape: `apply_surgery (X_L1_left) ≅ X_L1·X_R1`
-    -- needs LogicalState + apply_surgery_with_corrections.
-    -- The Pauli-algebra shadow holds (decide-checked above).
+theorem cnot_image_X_L1_eq :
     Code4Code4_CNOT_image_X_L1
       = (PauliString.mul Code4Code4_X_L1_left Code4Code4_X_L1_right).2 := by
   rfl
 
 /-- **CNOT conjugation image of `X_R1`**: unchanged. Pauli-algebra shadow: `Code4Code4_CNOT_image_X_R1 = X_R1`
     by definition (no transformation needed for the target's X). -/
-theorem TODO_emergent_CNOT_image_X_R1 :
+theorem cnot_image_X_R1_eq :
     Code4Code4_CNOT_image_X_R1 = Code4Code4_X_L1_right := rfl
 
 /-- **CNOT conjugation image of `Z_L1`**: unchanged. Pauli-algebra shadow: trivial by def. -/
-theorem TODO_emergent_CNOT_image_Z_L1 :
+theorem cnot_image_Z_L1_eq :
     Code4Code4_CNOT_image_Z_L1 = Code4Code4_Z_L1_left := rfl
 
 /-- **CNOT conjugation image of `Z_R1`**: copied back to
     `Z_L1 · Z_R1`. Pauli-algebra shadow: by def. -/
-theorem TODO_emergent_CNOT_image_Z_R1 :
+theorem cnot_image_Z_R1_eq :
     Code4Code4_CNOT_image_Z_R1
       = (PauliString.mul Code4Code4_Z_L1_left Code4Code4_Z_L1_right).2 := rfl
 
 /-! ### Not proved: the operational statement
 
-    The four `TODO_emergent_CNOT_image_*` theorems above hold by `rfl`
+    The four `cnot_image_*_eq` theorems above hold by `rfl`
     at the Pauli-algebra level (X_L1 → X_L1·X_R1, X_R1 unchanged,
     Z_L1 unchanged, Z_R1 → Z_L1·Z_R1).  The operational claim — that
     applying a schedule to a quantum state in the joint codespace

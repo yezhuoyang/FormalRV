@@ -316,7 +316,7 @@ theorem ideal_good (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) :
     ((r : ℝ) - 1) / r * (8 / Real.pi ^ 2) ^ 2 ≤
       prob (dlogKernel n1 n2) (goodOutcomes r d n1 n2) (dlogOracle r d n1 n2 hr) := by
   rw [prob_dlogOracle]
-  refine (dlog_good_prob r d n1 n2 hr hn1 hn2).trans (le_of_eq ?_)
+  refine (dlog_good_outcome_prob_ge r d n1 n2 hr hn1 hn2).trans (le_of_eq ?_)
   unfold goodSet goodOutcomes
   rw [Finset.sum_filter, Finset.sum_filter, Finset.sum_product, Fintype.sum_prod_type,
     ← Fin.sum_univ_eq_sum_range

@@ -19,7 +19,7 @@ Describe a lookup output as a graph of its retained address, then sum the readou
 - [HoareReadoutGraphFamily](HoareReadoutGraphFamily.lean)
 - [HoareReadoutGraphInsertion](HoareReadoutGraphInsertion.lean)
 - [HoareReadoutGraphLabels](HoareReadoutGraphLabels.lean)
-- [HoareReadoutGraphLegacy](HoareReadoutGraphLegacy.lean)
+- [HoareReadoutGraphReset](HoareReadoutGraphReset.lean)
 - [HoareReadoutGraphMask](HoareReadoutGraphMask.lean)
 - [HoareReadoutGraphOutcomeConsume](HoareReadoutGraphOutcomeConsume.lean)
 - [HoareReadoutGraphPhase](HoareReadoutGraphPhase.lean)

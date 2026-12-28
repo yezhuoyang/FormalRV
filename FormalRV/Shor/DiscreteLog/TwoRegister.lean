@@ -18,8 +18,8 @@ state.
   being `0`; together they have probability at least `8/π²` (`nearest_sum`).
 * `Good r d n1 n2 (y1, y2)`: for some `k ≠ 0`, `y1` is one of the two nearest estimates of `k/r`
   and `y2` one of the two nearest of `(d·k mod r)/r`.
-* `dlog_good_prob`: a good pair is read with probability at least `((r − 1)/r)·(8/π²)²`, for
-  registers of any width (Mosca's bound; the widths enter the post-processing, not the bound).
+* `dlog_good_outcome_prob_ge`: a good pair is read with probability at least `((r − 1)/r)·(8/π²)²`,
+  for registers of any width (Mosca's bound; the widths enter the post-processing, not the bound).
 * `good_first`: when `2r < 2^n1` the first outcome of a good pair determines `k`, as the rounding of
   `y1·r/2^n1`.
 * `good_second`: the second outcome confines `d·k mod r` to an interval of at most `2r/2^n2 + 1`
@@ -89,7 +89,7 @@ theorem mem_goodSet {r d n1 n2 : ℕ} {y : ℕ × ℕ} :
   rw [Finset.mem_filter, Finset.mem_product, Finset.mem_range, Finset.mem_range]
 
 /-- **Mosca's bound.**  A good pair is read with probability at least `((r − 1)/r)·(8/π²)²`. -/
-theorem dlog_good_prob (r d n1 n2 : ℕ) (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) :
+theorem dlog_good_outcome_prob_ge (r d n1 n2 : ℕ) (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) :
     ((r : ℝ) - 1) / r * (8 / Real.pi ^ 2) ^ 2 ≤
       ∑ y ∈ goodSet r d n1 n2, dlogProb r d n1 n2 y.1 y.2 := by
   obtain ⟨c, hc⟩ : ∃ c, c = 8 / Real.pi ^ 2 := ⟨_, rfl⟩
@@ -253,7 +253,7 @@ theorem good_second (r n2 t y2 : ℕ) (ht : t < r)
       nlinarith
 
 #verify_clean nearest_sum
-#verify_clean dlog_good_prob
+#verify_clean dlog_good_outcome_prob_ge
 #verify_clean good_first
 #verify_clean good_second
 

@@ -166,44 +166,6 @@ theorem andchains_were_already_right :
       = some { t := 28, toff := 4, cliff := 0, rot := 0, meas := 0 } :=
   ⟨rfl, rfl⟩
 
-/-! ## §3 Negative controls
-
-Each of these evaluates a wrong
-cost form for the block at the same point §2 measured, and shows it is not the cost. -/
-
-/-- `mcz` declared `1`; the circuit costs `3` at both arms. -/
-theorem mcz_refutes_the_old_one : (1 : Nat) ≠ 3 := by decide
-
-/-- `groverDiffusion` declared `4n + 1`; at `n = 5` that is `21` and the circuit costs `23`. -/
-theorem diffusion_refutes_the_old_form :
-    4 * 5 + 1 ≠ 23 ∧ 4 * 5 + 3 = 23 ∧ 4 * 7 + 1 ≠ 31 ∧ 4 * 7 + 3 = 31 := by
-  refine ⟨by decide, by decide, by decide, by decide⟩
-
-/-- `groverOracle` declared `2·zeroBits + 1`; at `(4, 0)` `zeroBits = 4`, so `9` — and it is `11`.
-    At `(4, 15)` `zeroBits = 0` and the old form gave `1` against a measured `3`, so the defect
-    is in the constant term and not in the `zeroBits` coefficient. -/
-theorem oracle_refutes_the_old_form :
-    2 * 4 + 1 ≠ 11 ∧ 2 * 4 + 3 = 11 ∧ 2 * 0 + 1 ≠ 3 ∧ 2 * 0 + 3 = 3 := by
-  refine ⟨by decide, by decide, by decide, by decide⟩
-
-/-- `groverStep`/`groverIterate` declared `4n + 2·zeroBits + 2`; at `(4, 0)` that is `26` against a
-    measured `30`.  The gap is `4`, not `2` — two `mcz`s, so a `+2 → +4` repair would have been
-    wrong at exactly the same points a `+2 → +6` repair is right. -/
-theorem step_refutes_the_old_form :
-    4 * 4 + 2 * 4 + 2 ≠ 30 ∧ 4 * 4 + 2 * 4 + 4 ≠ 30 ∧ 4 * 4 + 2 * 4 + 6 = 30 := by
-  refine ⟨by decide, by decide, by decide⟩
-
-/-- `groverProgram` declared `2n + k·(4n + 2·zeroBits + 2)`; measured `26 / 46 / 38 / 98 / 70` at
-    `(n,s,k) = (3,5,1), (3,5,2), (4,0,1), (4,0,3), (5,21,2)`.  `k` is varied — the defect is
-    per-iteration, so a single-`k` fit could not tell `2n + k·(…+6)` from `2n + 4k + k·(…+2)`. -/
-theorem program_refutes_the_old_form :
-    2*3 + 1*(4*3 + 2*1 + 2) ≠ 26 ∧ 2*3 + 1*(4*3 + 2*1 + 6) = 26
-  ∧ 2*3 + 2*(4*3 + 2*1 + 6) = 46
-  ∧ 2*4 + 1*(4*4 + 2*4 + 6) = 38
-  ∧ 2*4 + 3*(4*4 + 2*4 + 6) = 98
-  ∧ 2*5 + 2*(4*5 + 2*2 + 6) = 70 := by
-  refine ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
-
 /-! ## §4 The columns
 
 These are the spec side: the block is satisfied by the stated `Cost`.  The link to the circuit
@@ -279,7 +241,7 @@ theorem mcz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
 
 /-- **The column rejects `clifford: 1`.**  The `mcz` block's Clifford count is `3`, so the value `1`
     is refused. -/
-theorem mcz_refutes_the_old_one_as_a_column (F : Nat) (c : Ctx) (m : Nat)
+theorem mcz_refuses_cliff_1 (F : Nat) (c : Ctx) (m : Nat)
     (hn : c.lookupVar "n" = (((m + 2) : ℕ) : ℂ)) :
     ¬ specCostOK czMczR grDefs F c { cliff := 1 } :=
   mcz_refutes_a_wrong_clifford F c m hn { cliff := 1 } (by decide)
@@ -297,7 +259,7 @@ theorem diffusion_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m : Nat)
   exact hk (by exact_mod_cast h2)
 
 /-- Inhabited at `n = 5`: the old `4n + 1` gave `21`, and `21` is refused. -/
-theorem diffusion_refutes_the_old_twentyone (F : Nat) (c : Ctx)
+theorem diffusion_refuses_cliff_21 (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK czDifR grDefs F c { cliff := 21 } :=
   diffusion_refutes_a_wrong_clifford F c 3 hn { cliff := 21 } (by decide)

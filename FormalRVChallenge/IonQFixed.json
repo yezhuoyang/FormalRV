@@ -2,7 +2,7 @@
   "challenge_module": "FormalRVChallenge.Statements.IonQFixed",
   "solution_module": "FormalRVChallenge.Proofs.IonQFixed",
   "theorem_names": [
-    "FormalRV.Headline.IonQFixed.ionq_fixed_mean"
+    "FormalRV.Headline.IonQFixed.ionq_fixed_mean_success_at_point"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

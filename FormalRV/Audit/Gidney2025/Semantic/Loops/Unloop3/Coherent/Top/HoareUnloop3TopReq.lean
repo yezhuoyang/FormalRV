@@ -45,7 +45,7 @@ theorem top_num (F : Nat) (c : Ctx) (v : String → Nat) (tanf tb : Nat → Nat)
     (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (ht : ∀ n, c.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hTa : T.At c)
-    (hr : SProp'.holds l3Defs (roundFuel F v) c draftTop.requires) : TopNum T v tanf tb := by
+    (hr : SProp'.holds l3Defs (roundFuel F v) c topRow.requires) : TopNum T v tanf tb := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, -,
     e1, e2, e3, e4, e5, ev1, ev2, hT, htop⟩ := hr
   set fl := roundFuel F v with hfl

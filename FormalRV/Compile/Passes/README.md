@@ -19,7 +19,7 @@ theorems into checks of a printed program, which the compiler fixtures in `Examp
 consume.
 
 - `compile_sound` (`EndToEnd/EndToEnd`): L3, L4 and L5 composed, for one data family, as the
-  instance of `compile_soundMP` at the one-family table. The emitted `.qec` program, run statement by
+  instance of `compile_sound_frontPasses` at the one-family table. The emitted `.qec` program, run statement by
   statement on an encoded state of the extended logical register, simulates the source program on its
   view, at every call budget above the program's rank ceiling.
 - `compile_sound_program` (`Validate/Validate`): a source and printed pair that `validateProgram`
@@ -38,7 +38,7 @@ consume.
   negated guards and `|AutoCCZ⟩`. `Examples/DJ/CompiledMeansSource` is the instance on three files.
 - `EncodingInstance.multiBlock`: the encoding interface holds for every certified code block at
   every count of data and logical-ancilla blocks.
-- Over a family table: `compile_soundM`, `compile_soundMP` (with the optional passes),
+- Over a family table: `compile_soundM`, `compile_sound_frontPasses` (with the optional passes),
   `compile_soundM_multi`, `compile_soundM_multiPad` and `compile_sound_certifiedM`; the layout theorem
   `LayoutM.run_sound` (`Layout/LayoutCallM`), from the per-rule simulation `LayoutM.lays_simK`
   (`Layout/LayoutMainM`).
@@ -62,7 +62,7 @@ the code, operand and delivery hypotheses hold at the parameter point (`Certify/
 | [Allocation/](Allocation/) | S6 resolution and S7 allocation as inference rules (S6's rules over a family table in `ResolvedM`), and the allocation ledger of a printed program with `ledger_sound`. | [Resolved](Allocation/Resolved.lean), [Allocated](Allocation/Allocated.lean), [Allocation](Allocation/Allocation.lean), [AllocationSound](Allocation/AllocationSound.lean) |
 | [Register/](Register/) | Registers of blocks of different codes: concatenation, segments of one certified code each, and segments with unused logical qubits. | [RegisterCat](Register/RegisterCat.lean), [RegisterSegs](Register/RegisterSegs.lean), [RegisterSegsPad](Register/RegisterSegsPad.lean) |
 | [Encoding/](Encoding/) | The encoding interface is satisfiable: `singleBlock` and `multiBlock` for certified code blocks, and one certified code per family, padded or not. | [EncodingInstance](Encoding/EncodingInstance.lean), [EncodingInstanceM](Encoding/EncodingInstanceM.lean), [EncodingInstancePadM](Encoding/EncodingInstancePadM.lean) |
-| [EndToEnd/](EndToEnd/) | The end-to-end theorems: `compile_sound`, its family-table forms `compile_soundM` and `compile_soundMP`, and their instances at `multiFamily` and `multiFamilyPad`. | [EndToEnd](EndToEnd/EndToEnd.lean), [EndToEndM](EndToEnd/EndToEndM.lean), [EndToEndPassesM](EndToEnd/EndToEndPassesM.lean), [EndToEndMulti](EndToEnd/EndToEndMulti.lean) |
+| [EndToEnd/](EndToEnd/) | The end-to-end theorems: `compile_sound`, its family-table forms `compile_soundM` and `compile_sound_frontPasses`, and their instances at `multiFamily` and `multiFamilyPad`. | [EndToEnd](EndToEnd/EndToEnd.lean), [EndToEndM](EndToEnd/EndToEndM.lean), [EndToEndPassesM](EndToEnd/EndToEndPassesM.lean), [EndToEndMulti](EndToEnd/EndToEndMulti.lean) |
 | [Validate/](Validate/) | Translation validation of whole programs and gadget libraries (`validateProgram`, `compile_sound_program`), through hygiene and through a renamed program given as data. | [Validate](Validate/Validate.lean), [ValidateRenamed](Validate/ValidateRenamed.lean), [ValidateM](Validate/ValidateM.lean) |
 | [Certify/](Certify/) | Whole programs on certified code blocks certified by computation, and syntactic tests that the declared codes represent every compatible target (for one code and over a family table). | [Certify](Certify/Certify.lean), [CertifyDistinctOne](Certify/CertifyDistinctOne.lean), [CertifyM](Certify/CertifyM.lean), [CertifyDistinctM](Certify/CertifyDistinctM.lean), [CertifyDistinctMulti](Certify/CertifyDistinctMulti.lean) |
 | [SingleFamily/](SingleFamily/) | The one-family table: the transfer lemmas that make `compile_sound` and `run_sound_single` instances of the family-table theorems, fusions included, and `callsOK_fuel_single` for the library theorems. | [SingleFamily](SingleFamily/SingleFamily.lean), [SingleFamilyFull](SingleFamily/SingleFamilyFull.lean), [SingleFamilyLibrary](SingleFamily/SingleFamilyLibrary.lean) |

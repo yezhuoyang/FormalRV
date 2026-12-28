@@ -6,7 +6,7 @@ import FormalRV.Shor.WindowedComposedCost
 # Windowed Shor: success bound and Toffoli count in one statement
 
 This module bundles the two results of the windowed Shor pipeline in
-`windowed_shor_verified_both_axes`: the success bound `probability_of_success ≥ κ/(log₂ N)⁴` for the
+`windowed_shor_correct_and_cost`: the success bound `probability_of_success ≥ κ/(log₂ N)⁴` for the
 windowed modular-multiplier QPE family (`WindowedShorConnection.windowed_shor_correct`) and the
 structural Toffoli count `numMults · 2 · numWin · ((2^w − 1) + 2·bits)` of the composed
 exponentiation (`WindowedComposed.toffoli_modExp`), which `WindowedComposedCost` relates to the
@@ -54,7 +54,7 @@ open FormalRV.Shor.MeasUncompute
 
     Each conjunct cites its own kernel-clean proof; this theorem simply records that the windowed
     construction is verified on *both* axes at once. -/
-theorem windowed_shor_verified_both_axes
+theorem windowed_shor_correct_and_cost
     (a r N m bits anc ainv0 : Nat)
     (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N) (hN1 : 1 < N)
     (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_anc : 2 * bits + 11 ≤ anc)

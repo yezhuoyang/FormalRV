@@ -1148,7 +1148,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
   ([2, 3, 4].all (fun n => circDepth (E n) [] (elabProg (E n)) == 12 * n - 5
     && (opWires (E n) [] (elabProg (E n))).length == 14 * n - 6))
 -- Negative control: `7n−4` and `10n−6` are not the depth and the operation count of this program.
-#guard rep "measAdder R_depth: the OLD 7n-4 / 10n-6 figures are FALSE on this program"
+#guard rep "measAdder R_depth: the 7n-4 / 10n-6 figures are FALSE on this program"
   ([2, 3, 4].all (fun n => circDepth (E n) [] (elabProg (E n)) != 7 * n - 4
     && (opWires (E n) [] (elabProg (E n))).length != 10 * n - 6))
 -- No layer holds three gates, and exactly `2n−1` hold two.  So `finalCxCascade` does not collapse
@@ -1198,7 +1198,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
 --   (a) on the program, at every admitted width — the records sit at [3n, 4n), adjacent to the
 --       band, and the merged form fails at all seven sizes;
 --   (b) on the gadget at cb = 37, a base far outside the register.
-#guard rep "measAdder R_space: the OLD Circ.wires form is FALSE at EVERY width (records escape [0,3n))"
+#guard rep "measAdder R_space: the Circ.wires form is FALSE at EVERY width (records escape [0,3n))"
   (sizes.all (fun n => !((Circ.wires (E n) [] (elabProg (E n))).all (fun w => w < 3 * n))))
 #guard rep "measAdder R_space: …and on the gadget at the original far base cb = 37, n = 2"
   (!((Circ.wires [] [] (gadgetAt 2 37)).all (fun w => w < 6)))

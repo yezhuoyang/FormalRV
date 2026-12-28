@@ -13,8 +13,8 @@ wires (`exponent_index_reaches_the_wire` and its siblings), that the bands are d
 parameter (`exponent_product_disjoint`, `product_work_disjoint`, `magic_above_data`), that the
 rotation weight dominates the reference column (`rotWeight_dominates`), and that the cost shape
 matches the earlier `ShorD25` object (`indexed_toffoli_merges`), whose wires ignore `j` and whose
-magic patches alias data (`old_toffoli_wires_ignore_j`, `old_magic_aliases_data`). It does not prove
-that the program computes a period; `ShorResource` and `ShorGrounded` build on it.
+magic patches alias data (`shorD25_toffoli_wires_ignore_j`, `shorD25_magic_aliases_data`). It does
+not prove that the program computes a period; `ShorResource` and `ShorGrounded` build on it.
 
 ## Difference from `ShorD25.vanillaShor`
 
@@ -243,7 +243,7 @@ program. -/
 `t`, `t+1`, `a` and its magic patches are `M, M+1, M+2`; none mentions the modexp index, so
 substituting two different values for `j` leaves every evaluated wire identical.  All `R` controlled
 multiplications really are the same operation on the same qubits. -/
-theorem old_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
+theorem shorD25_toffoli_wires_ignore_j (env : String → Nat) (j₁ j₂ : Nat) :
     ((IdxExpr.var "t").eval (Symbolic.Env.update env "j" j₁),
     (IdxExpr.var "a").eval (Symbolic.Env.update env "j" j₁),
       (IdxExpr.var "M").eval (Symbolic.Env.update env "j" j₁))
@@ -263,7 +263,7 @@ theorem indexed_toffoli_wires_read_j (env : String → Nat) (j₁ j₂ : Nat) (h
 /-- **And its magic patches alias data patches.**  Under `ShorD25.shorEnv`, which binds only
 `R`, `A`, `T`, the free name `M` evaluates to `0`, so the three magic patches are `0, 1, 2` — the
 same indices the adder's data wires take. -/
-theorem old_magic_aliases_data (R A T : Nat) :
+theorem shorD25_magic_aliases_data (R A T : Nat) :
     (IdxExpr.var "M").eval (ShorD25.shorEnv R A T) = 0
       ∧ (IdxExpr.add (.var "M") (.lit 1)).eval (ShorD25.shorEnv R A T) = 1
       ∧ (IdxExpr.add (.var "M") (.lit 2)).eval (ShorD25.shorEnv R A T) = 2 := by
@@ -316,9 +316,9 @@ theorem indexed_is_printable (L : Compile.Layout) :
 #verify_clean rotWeight_dominates
 #verify_clean rotWeight_slack
 #verify_clean rotation_reads_its_depth
-#verify_clean old_toffoli_wires_ignore_j
+#verify_clean shorD25_toffoli_wires_ignore_j
 #verify_clean indexed_toffoli_wires_read_j
-#verify_clean old_magic_aliases_data
+#verify_clean shorD25_magic_aliases_data
 #verify_clean indexed_magic_is_not_zero
 #verify_clean indexed_toffoli_merges
 #verify_clean indexed_toffoli_magic

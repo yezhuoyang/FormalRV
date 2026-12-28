@@ -158,7 +158,7 @@ private theorem cxCountC_zBlocksFrom (rows : BoolMat) :
     rfl
 
 /-- **CNOT count theorem.**  The independent counter, on the compiled
-    extraction round of a surgery gadget, returns exactly the legacy
+    extraction round of a surgery gadget, returns exactly the
     `surgeryCNOTs` formula (Σ merged-check row weights). -/
 theorem cxCountC_extractionRound (g : SurgeryGadget) :
     cxCountC (Round.ops (SurgeryGadget.extractionRound g)) = surgeryCNOTs g := by

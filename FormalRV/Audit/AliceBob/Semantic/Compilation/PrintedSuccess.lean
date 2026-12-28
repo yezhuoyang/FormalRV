@@ -5,7 +5,7 @@ import FormalRV.Descent.Passes.Noise.LocatedStochastic
 # `AliceBob.qppm` under independent stochastic faults: the printed `success` and `shots` lines
 
 This module follows the artifact theorems of Gidney2025's `Compilation/StochasticSuccess`
-(`fault_clauses`, `success_line`, `success_probability_printed`, `success_probability_fault`,
+(`fault_clauses`, `success_line`, `success_probability_printed`, `success_probability_with_faults`,
 `expected_runs_printed`). The arithmetic of the budget at the paper's rates is in
 `Compilation/StochasticSuccess` of this audit (`ab_budget`, `ab_value`, `ab_runs`), and the two
 meet at the paper's point in `Validation/PointFault`.
@@ -19,7 +19,7 @@ artifact whose locations' budget `Σ q/(1 − q)` is at most `Λ` satisfies
 
     Pr[ ehGoodPair(…) ∧ c[cb, cb + mx) ≠ 0 ]  ≥  exp(−Λ) · (1/8 − E)
 
-(`success_probability_printed`, `success_probability_fault`). The approximation error `E` is
+(`success_probability_printed`, `success_probability_with_faults`). The approximation error `E` is
 subtracted and the logical error multiplies. The artifact states these obligations itself, in its
 `noise` block (`faults`, `success`, `shots`): `fault_clauses` shows the printed lines are the
 row's, `success_probability_printed` proves the `success` line, and `expected_runs_printed` the
@@ -162,7 +162,7 @@ theorem success_probability_printed
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the useful-pair event
 with probability at least `exp(−Λ) · (1/8 − E)`, `E` the printed synthesis budget, from every
 admitted input. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (c : Ctx) (T : Tables) (u : String → Nat) (aenv : ArrEnv) (env : VarEnv)
     (tb : Nat → Nat)
     (hu : ∀ s, c.lookupVar s = (u s : ℂ)) (hrb : c.recBase = u "top")
@@ -281,7 +281,7 @@ theorem success_probability_requests
 #verify_clean success_line
 #verify_clean success_probability_printed
 #verify_clean expected_runs_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean success_probability_requests
 
 end FormalRV.Audit.AliceBob.Compilation

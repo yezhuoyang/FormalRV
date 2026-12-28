@@ -101,7 +101,7 @@ internal.
 - **N.** moves: a dirty ancilla to `|0⟩` | false at: `Circ.mz` as the release of an entangled ancilla.
 - **Paper.** `main.tex:595`.
 - **Lean.** Proved where the construct is used: the releases of the measured adder (§3) and of the table
-  lookup (§4), whose older Z-basis form is refuted by `lookupS_fails_at_the_old_lowering`.
+  lookup (§4), whose older Z-basis form is refuted by `lookupS_fails_with_z_release`.
 
 ### D1. `ctrl`
 

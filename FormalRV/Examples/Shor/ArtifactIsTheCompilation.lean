@@ -209,7 +209,7 @@ theorem artifact_gadget_count :
 theorem chain_alone_refuses : compileK sourceProgram = none := by
   qppm_kernel_rfl
 
-/-- The same witness point (the legacy file declares none; its parameters are the same six). -/
+/-- The same witness point (the file declares none; its parameters are the same six). -/
 def witness : VarEnv := [("m", 4), ("bits", 3), ("N", 3), ("a", 2), ("ainv", 2), ("rec", 19)]
 
 theorem slots_ok_at_witness :

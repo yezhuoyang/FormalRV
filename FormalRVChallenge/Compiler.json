@@ -4,7 +4,7 @@
   "theorem_names": [
     "FormalRV.Headline.Compiler.endpoint_spec",
     "FormalRV.Headline.Compiler.compile_sound",
-    "FormalRV.Headline.Compiler.compile_soundMP",
+    "FormalRV.Headline.Compiler.compile_sound_frontPasses",
     "FormalRV.Headline.Compiler.compiled_contract"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]

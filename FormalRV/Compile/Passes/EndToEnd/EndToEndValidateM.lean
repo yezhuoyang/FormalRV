@@ -99,7 +99,8 @@ theorem compile_sound_validateM (hM : M.Laws) (E : Encoding M N dc lw k)
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   obtain ⟨v, q, Γ', n', hv, hd, hfresh, hfree, hconv⟩ := validateBodyM_spec hvalid
   obtain ⟨hbind, hok⟩ := hsel v hv
-  obtain ⟨S, T, hS, hT, hsim⟩ := compile_soundMP hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel
+  obtain ⟨S, T, hS, hT, hsim⟩ := compile_sound_frontPasses hM E hfams hchecks hR hk hg hlaid hclosed
+      hRg fuel
     p v q hv hfresh hfree zeroCursors (derive_sound fams πm ck sums C v [] _ 0 q Γ' n' hd) hbind
     env aenv hinfam hok (qok_conv (qcallOK_respects M qgs fuel) hconv hq)
     (fanOK_conv M _ (fcallOK_respects M _ qgs fuel) hconv hfan) hC R src r y

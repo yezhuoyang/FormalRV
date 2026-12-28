@@ -23,7 +23,7 @@ open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open FormalRV.QParamSpec.BasisForget (restWires_lt mem_restWires)
 open HoareUnloop3Coherent
-  (draftTop tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel
+  (topRow tpInKet tpOutKet tpOutW tpIn tpOut tpInIn tpOutIn S0R ctxR valsR valsR_ne sgnS tpFuel
   rs_vals_facts rs_bands tp_bands RWn topW allW slotA recWires recWires0_vals rd_fam_mem
   CWFN l3Defs)
 open HoareUnloop3StepCells (bandWidth relW)

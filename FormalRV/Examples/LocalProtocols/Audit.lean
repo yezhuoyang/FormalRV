@@ -9,8 +9,10 @@ import FormalRV.Examples.EmittedExtraction.Nested
 This module checks D2 local protocol contracts on actual native artifacts: `collision_contract`,
 `lp2_contract` and `steane_contract`. Mutations are deliberate negative tests (changed signs and
 supports, wrong merged bases, wrong preparation species, basis and width), except the merged-type
-collision: `old_selection_missed_collision` shows that declarations without the merged type
-(`oldDeclarations`) miss it, and `collision_refused` and `ambiguous_merged_type_refused` refuse it.
+collision: `undisambiguated_selection_misses_collision` shows that declarations without the merged
+type
+(`undisambiguatedDeclarations`) miss it, and `collision_refused` and `ambiguous_merged_type_refused`
+refuse it.
 -/
 
 namespace FormalRV.Examples.LocalProtocols.Audit
@@ -28,14 +30,16 @@ theorem steane_contract : NativeLocalContracts.Contract EmittedExtraction.Nested
     EmittedExtraction.Nested.source EmittedExtraction.Nested.target
     EmittedExtraction.Nested.plans := EmittedExtraction.Nested.data_files_checked.local_contracts
 
-def oldDeclarations : File :=
+def undisambiguatedDeclarations : File :=
   { Collision.target with mergedDecls := [("merged1", "merged1", 1)] }
 
-theorem old_selection_missed_collision :
-    (CodeSelection.resolve Collision.source).any (fun code ↦ oldDeclarations.codes == [code]) =
+theorem undisambiguated_selection_misses_collision :
+    (CodeSelection.resolve Collision.source).any (fun code ↦ undisambiguatedDeclarations.codes ==
+      [code]) =
       true := by decide +kernel
 
-theorem collision_refused : CodeSelection.check Collision.source oldDeclarations = false := by
+theorem collision_refused : CodeSelection.check Collision.source undisambiguatedDeclarations =
+    false := by
   decide +kernel
 
 theorem ambiguous_merged_type_refused : CodeSelection.check Collision.source
@@ -99,7 +103,7 @@ theorem wrong_width_refused : NativePlanReservations.check wrongWidth = false :=
 #verify_clean collision_contract
 #verify_clean lp2_contract
 #verify_clean steane_contract
-#verify_clean old_selection_missed_collision
+#verify_clean undisambiguated_selection_misses_collision
 #verify_clean collision_refused
 #verify_clean ambiguous_merged_type_refused
 #verify_clean wrong_merged_base_refused

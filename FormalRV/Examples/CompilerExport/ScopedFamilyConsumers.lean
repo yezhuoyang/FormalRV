@@ -94,7 +94,7 @@ theorem replay_accepted (env : Environment) (offset : ProgramRelocation.Offsets)
   · decide +kernel
   · exact conditions env offset within
 
-theorem old_scalar_path_refused :
+theorem scalar_path_refused :
     (ScopedSequenceRecords.lower cfg 1 before source).toOption.isSome = false := by decide +kernel
 
 theorem missing_scope_refused :
@@ -177,7 +177,7 @@ theorem recursive_iteration_certified (env : Environment) (i : Nat)
 #verify_clean emitted
 #verify_clean actual_band
 #verify_clean replay_accepted
-#verify_clean old_scalar_path_refused
+#verify_clean scalar_path_refused
 #verify_clean missing_scope_refused
 #verify_clean guarded_family_refused
 #verify_clean recursive_accepted

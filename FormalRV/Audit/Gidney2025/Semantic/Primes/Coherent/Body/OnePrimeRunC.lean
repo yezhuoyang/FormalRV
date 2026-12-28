@@ -23,7 +23,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3Coherent (BrInv givenW keyL)
-open HoareUnloop3Coherent (draftTop tpOutKet tpIn tpOut S0R sgnS tpFuel recWires oldN l3Defs)
+open HoareUnloop3Coherent (topRow tpOutKet tpIn tpOut S0R sgnS tpFuel recWires oldN l3Defs)
 open HoareUnloop3RoundsCells (withU2)
 
 /-- the reverse third loop's call values -/
@@ -53,7 +53,7 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (ht5 : ∀ n, cc5.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (hb5 : ∀ n, cc5.lookupArr "Tbar" n = (tb n : ℂ)) (hT5 : TB.At cc5)
   (hr5 : ∀ (m : Nat) α, SProp'.holds l3Defs (tpFuel F (Symbolic.Env.update (w5v TB v) "rec" m))
-    (ampC (cc5.withVar "rec" (m : ℂ)) α) draftTop.requires)
+    (ampC (cc5.withVar "rec" (m : ℂ)) α) topRow.requires)
   (U3 : U3Rel v (w5v TB v) (givenW (w3v TB v)))
   (hcb : w5v TB v "cb" ≤ w5v TB v "dim")
   (hdd : w5v TB v "dlogBase" + 1 + 3 * (w5v TB v "W3a" * w5v TB v "w3") ≤ w5v TB v "dim")

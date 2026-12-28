@@ -13,7 +13,7 @@ satisfies, under the run's masks,
 
     Pr[ iqGood(…) ]  ≥  exp(−Λ) · (pGoodNum/pGoodDen − E)
 
-(`success_probability_printed`, `success_probability_fault`): the approximation error `E`, the
+(`success_probability_printed`, `success_probability_with_faults`): the approximation error `E`, the
 printed synthesis budget of the readout, is subtracted, and the logical error multiplies.  The
 artifact states these obligations in its `noise` block (`faults`, `success`, `shots`);
 `fault_clauses` shows the printed lines are the row's.
@@ -155,7 +155,7 @@ theorem success_probability_printed
 /-- **`IonQ.qppm` under independent stochastic faults, evaluated.**  The printed `success` line
 with its bound read: under the run's masks the records hold a good pair with probability at least
 `exp(−Λ) · (pGoodNum/pGoodDen − E)`, `E` the printed synthesis budget. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
     (hargs : ∀ name, name ≠ "dim" → (GExpr.var name).eval env aenv = v name)
@@ -223,7 +223,7 @@ theorem expected_runs_printed (F : Nat) (c : Ctx) (Λ : ℝ) (b : SExpr)
 `g ω` be the probability of a good pair before errors and `P ω` the probability that the
 artifact's records hold one.  If each run's row carries as its bound `num ω / D`, within `1/D` of
 `g ω` from below (`D·g ω < num ω + 1`), so that `exp(−Λ)·(num ω/D − E) ≤ P ω`
-(`success_probability_fault`), and the mean of `g` is at least `B`
+(`success_probability_with_faults`), and the mean of `g` is at least `B`
 (`Row.iq_top_success_prob`), the mean of `P` is at least `exp(−Λ)·(B − 1/D − E)`. -/
 theorem mean_success {Ω : Type*} [Fintype Ω] (w : Ω → ℝ) (hw0 : ∀ ω, 0 ≤ w ω)
     (hw1 : ∑ ω, w ω = 1) (Λ E B : ℝ) (D : ℕ) (hD : 0 < D) (g P : Ω → ℝ) (num : Ω → ℕ)
@@ -319,7 +319,7 @@ theorem runs_at_point (fail : ℕ → ℝ) (h0 : ∀ i, 0 ≤ fail i)
 
 #verify_clean fault_clauses
 #verify_clean success_probability_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean expected_runs_printed
 #verify_clean mean_success
 #verify_clean printed_budget_le

@@ -34,7 +34,7 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3Coherent (BrInv givenW endN draft l3Defs rowFuel outWires)
+open HoareLoop3Coherent (BrInv givenW endN coherentRow l3Defs rowFuel outWires)
 open HoareUnloop3Coherent (oldN)
 
 section run3
@@ -42,7 +42,7 @@ variable (TB : Tables) (v : String → Nat) (h : OPGeo v) (F : Nat) (aenv : ArrE
   (cc3 : Ctx) (hv3 : ∀ s, cc3.lookupVar s = (w3v TB v s : ℂ))
   (ht3 : ∀ n, cc3.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT3 : TB.At cc3)
   (hr3 : ∀ (k : Nat) α, SProp'.holds l3Defs (rowFuel F (Symbolic.Env.update (w3v TB v) "rec" k))
-    (ampC (cc3.withVar "rec" (k : ℂ)) α) draft.requires)
+    (ampC (cc3.withVar "rec" (k : ℂ)) α) coherentRow.requires)
   (hrb3 : cc3.recBase = w3v TB v "top") (G3 : L3Geo (w3v TB v))
   (hend3 : endN (w3v TB v) ≤ w3v TB v "recBase") (R3 : L3Rel v (w3v TB v))
   (S : Finset (Nat × Nat × Nat)) (a : Nat × Nat × Nat → ℂ) (dw : Nat × Nat × Nat → Nat)

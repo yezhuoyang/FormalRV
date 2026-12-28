@@ -30,10 +30,10 @@ def dlogRegE : SExpr :=
 
 /-- The round's two new geometry conjuncts. -/
 theorem rd_extra (F : Nat) (c : Ctx) (w : String → Nat) (hv : ∀ s, c.lookupVar s = (w s : ℂ))
-    (hr : SProp'.holds l3Defs F c draftRound.requires) :
+    (hr : SProp'.holds l3Defs F c roundRow.requires) :
     w "top" + w "u2" * (2 * w "W3b" * bandWidth w) + CWFN w + HoareUnloop3RecordSource.fourthWidth
     w ≤ w "cb" ∧ w "dlogBase" + 3 * (w "W3a" * w "w3") ≤ w "resBase" := by
-  have geo := round_old F c w hv hr
+  have geo := geometry_of_roundRow F c w hv hr
   have hj := (geo.reqA 0 geo.pos).j2
   simp only [HoareUnloop3HalfLowering.trip_j] at hj
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, etop, edl⟩ := hr
@@ -73,9 +73,9 @@ theorem hlayB_of_round {T : Tables} (w : String → Nat) (ms : Nat) (tanf tb : N
 
 /-- The round's geometry. -/
 theorem rdGeo_of {T : Tables} (F : Nat) (c : Ctx) (w : String → Nat) (tanf tb : Nat → Nat)
-    (hv : ∀ s, c.lookupVar s = (w s : ℂ)) (hr : SProp'.holds l3Defs F c draftRound.requires)
+    (hv : ∀ s, c.lookupVar s = (w s : ℂ)) (hr : SProp'.holds l3Defs F c roundRow.requires)
     (hN : RoundNum T w tanf tb) : RdGeo w := by
-  have geo := round_old F c w hv hr
+  have geo := geometry_of_roundRow F c w hv hr
   obtain ⟨ht, hd⟩ := rd_extra F c w hv hr
   exact ⟨hlay_of_round w tanf tb geo hN, geo.res_help, ht, geo.band_rec, hd⟩
 

@@ -75,7 +75,7 @@ theorem reentered (n : Nat) : RecordComposition.Tracks (environment n) [oldM] af
   exact EffectLoopEntry.reenter_records (environment n) effects [oldM] before after
     preserved (before_tracked n)
 
-theorem old_value_selected (n : Nat) : after.records.lookup .m 0 = some (0, 2) :=
+theorem value_before_the_loop_selected (n : Nat) : after.records.lookup .m 0 = some (0, 2) :=
   RecordComposition.selector (environment n) [oldM] after (reentered n) .m (.lit 0)
     oldM.band rfl
 
@@ -91,7 +91,7 @@ theorem written_namespace_refused : SymbolicRecordLookup.resolve .m (.lit 0)
 #verify_clean effects_checked
 #verify_clean preserved
 #verify_clean reentered
-#verify_clean old_value_selected
+#verify_clean value_before_the_loop_selected
 #verify_clean allocation_log_preserved
 #verify_clean allocation_ceiling
 #verify_clean written_namespace_refused

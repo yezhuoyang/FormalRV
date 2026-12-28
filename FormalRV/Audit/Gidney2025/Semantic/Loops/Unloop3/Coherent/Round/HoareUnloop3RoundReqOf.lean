@@ -281,7 +281,7 @@ theorem roundReq_of (F : Nat) (ck : Ctx) (w : String → Nat) (tanf tb : Nat →
     (ht : ∀ n, ck.lookupArr "Tanf" n = (tanf n : ℂ))
     (hb : ∀ n, ck.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At ck)
     (hN : RoundNum T w tanf tb) (g : RdGeo w) :
-    SProp'.holds l3Defs (roundFuel F w) ck draftRound.requires := by
+    SProp'.holds l3Defs (roundFuel F w) ck roundRow.requires := by
   have geo := hN.geo
   have hh := g.hl.all
   have L := rlink_of w g

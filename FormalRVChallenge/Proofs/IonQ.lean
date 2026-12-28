@@ -13,8 +13,8 @@ theorem ionq_mean_success_runs :
     type_of% @Audit.IonQ.Compilation.ionq_mean_success_runs :=
   @Audit.IonQ.Compilation.ionq_mean_success_runs
 
-theorem ionq_mean_at_point_rec :
-    type_of% @Audit.IonQ.Compilation.ionq_mean_at_point_rec :=
-  @Audit.IonQ.Compilation.ionq_mean_at_point_rec
+theorem ionq_mean_success_at_point :
+    type_of% @Audit.IonQ.Compilation.ionq_mean_success_at_point :=
+  @Audit.IonQ.Compilation.ionq_mean_success_at_point
 
 end FormalRV.Headline.IonQ

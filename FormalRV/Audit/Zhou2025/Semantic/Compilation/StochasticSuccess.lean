@@ -15,7 +15,7 @@ satisfies
 
     Pr[ ehRecoverable(…) ]  ≥  exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)
 
-(`success_probability_printed`, `success_probability_fault`): the approximation error `E`, the
+(`success_probability_printed`, `success_probability_with_faults`): the approximation error `E`, the
 printed synthesis budget of the recycled-window readout, is subtracted, and the logical error
 multiplies.  The artifact states these obligations in its `noise` block (`faults`, `success`,
 `shots`); `fault_clauses` shows the printed lines are the row's.  The source contract is proved
@@ -232,7 +232,7 @@ theorem success_probability_printed
 /-- **`Zhou2025.qppm` under independent stochastic faults, evaluated
 contract.**  The printed `success` line with its source bound read: the run recovers with
 probability at least `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
@@ -417,7 +417,7 @@ theorem success_at_point
   have Rq := zh_req_of_requires F c v hv hreq'
   have h5 : 5 ≤ v "ehL" + v "ehM" := by rw [Rq.ehL, Rq.ehM]; norm_num
   have hsyn : ∀ k, ctDepthEps k ≤ (c.lookupArr "synthEps" k).re := fun k ↦ (hsynEq k).ge
-  have h := success_probability_fault F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
+  have h := success_probability_with_faults F env aenv c v T tb hv hargs hrecord hTT hTB hT hB hreq
     hsyn hwL hwT hfuel D Bmax Rmax ab mb ma hdata hD hA hR hM f F' sites r hfit hsites hrec N qs
     hN hlt _ hΛ ρ hvρ ha hcl h5
   -- the noiseless part at the point
@@ -440,7 +440,7 @@ theorem success_at_point
 #verify_clean source_holds
 #verify_clean artifact_meets_row
 #verify_clean success_probability_printed
-#verify_clean success_probability_fault
+#verify_clean success_probability_with_faults
 #verify_clean expected_runs_printed
 #verify_clean guard_at_point
 #verify_clean guard_fails_at_witness

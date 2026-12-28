@@ -49,13 +49,13 @@ structure UnitReq (F : Nat) (c : Ctx) (TB : Tables) (v : String → Nat) : Prop 
     (ampC (ctx2 TB c v (cb2 v)) α) HoareLoop2Coherent.loopRow.requires
   loop3 : ∀ (k : Nat) α, SProp'.holds HoareLoop3Coherent.l3Defs
     (HoareLoop3Coherent.rowFuel (unitFuel F v - o3 v) (Core.Symbolic.Env.update (w3v TB v) "rec" k))
-    (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) HoareLoop3Coherent.draft.requires
+    (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) HoareLoop3Coherent.coherentRow.requires
   loop4 : ∀ α, SProp'.holds gDefs (HoareLoop4StepCells.fuel (unitFuel F v - o4 v) (w4v' v))
     (ampC (ctx4Low c v) α) gL4Req.requires
   unloop3 : ∀ (m : Nat) α, SProp'.holds HoareUnloop3Coherent.l3Defs
     (HoareUnloop3Coherent.tpFuel (unitFuel F v - o5 v) (Core.Symbolic.Env.update (w5v TB v) "rec"
       m))
-    (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) HoareUnloop3Coherent.draftTop.requires
+    (ampC ((ctx5 TB c v).withVar "rec" (m : ℂ)) α) HoareUnloop3Coherent.topRow.requires
   unreduce : ∀ α, SProp'.holds gDefs
     (HoareUnloop2Coherent.fuel (unitFuel F v - o2 v) (v "D") (v "cl"))
     (ampC (ctx2 TB c v (cb6 v)) α) HoareUnloop2Coherent.loopRow.requires

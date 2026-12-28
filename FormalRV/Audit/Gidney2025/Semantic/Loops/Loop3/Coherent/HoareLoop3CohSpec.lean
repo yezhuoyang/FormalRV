@@ -10,8 +10,8 @@ This module binds the approved coherent `gLoop3` block from the source: its bind
 `assumes`, `ensures` and `given` fields, pinned by `rfl` to named writers and expressions
 (`binders_shape`, `assumes_shape`, `ensures_shape`, `given_shape`); its define table `l3Defs`, which
 agrees with `gDefs` on every define the block reaches; and the density of a two-index spectator
-family (`fam2_vector`, `fam2_density`). `draft_eq` identifies the parsed block with the production
-row `HoareLoop3RecordGuard.loopRow`.
+family (`fam2_vector`, `fam2_density`). `coherentRow_eq` identifies the parsed block with the
+production row `HoareLoop3RecordGuard.loopRow`.
 -/
 
 set_option autoImplicit false
@@ -28,7 +28,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf)
 open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (sum_toVec)
 open ResourceProof (gDefs)
 
-qparmspec_def draft from
+qparmspec_def coherentRow from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   for "gLoop3"
 
@@ -36,7 +36,7 @@ qparmspec_defs l3Defs from
   "FormalRV/Audit/Gidney2025/Gidney2025.prog"
 
 /-- The parsed block is the production `gLoop3` row. -/
-theorem draft_eq : draft = HoareLoop3RecordGuard.loopRow := rfl
+theorem coherentRow_eq : coherentRow = HoareLoop3RecordGuard.loopRow := rfl
 
 /-! ### The production defines the block reaches -/
 
@@ -130,15 +130,16 @@ def outW : Writer :=
 
 /-! ### The parsed fields -/
 
-theorem binders_shape : draft.binders =
+theorem binders_shape : coherentRow.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow NE)), ("α", none)] := rfl
 
-theorem assumes_shape : draft.assumes =
+theorem assumes_shape : coherentRow.assumes =
     some { ket := HoareUnloop3Coherent.rdFam (.amp "α" idxE) inW } := rfl
 
-theorem ensures_shape : draft.ensures = some { ket := HoareUnloop3Coherent.rdFam coefE outW } := rfl
+theorem ensures_shape : coherentRow.ensures = some { ket := HoareUnloop3Coherent.rdFam coefE outW
+    } := rfl
 
-theorem given_shape : draft.given =
+theorem given_shape : coherentRow.given =
     some (.mapped .c "t" NE (recPosE.sub (.var "top")), .var "rec") := rfl
 
 theorem inW_basis : isBasisWriter inW = true := rfl
@@ -239,7 +240,7 @@ theorem ctx2_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = 
     (ctx2 c p).lookupVar s = (v s : ℂ) := by
   simpa [ctx2, Ctx.withVar, Ctx.lookupVar, Ne.symm hz, Ne.symm hd] using hv s
 
-#verify_clean draft_eq
+#verify_clean coherentRow_eq
 #verify_clean agree
 #verify_clean closed
 #verify_clean evalF_l3

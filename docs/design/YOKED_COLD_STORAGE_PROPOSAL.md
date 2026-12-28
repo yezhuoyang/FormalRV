@@ -150,7 +150,7 @@ a whole span `move_span_consumed` and `move_span_back`.
 `FormalRV/Compile/Passes/PadK.lean` treats the unused logical qubits as `|0>`: the padding is an isometry
 (`PK_isometry`) that commutes with every Pauli operator on a used wire (`PK_axis`).
 
-**The compilation theorem.** `LayoutM.compile_soundMP` covers the lowering from `.qppm` to `.qec` over a table
+**The compilation theorem.** `LayoutM.compile_sound_frontPasses` covers the lowering from `.qppm` to `.qec` over a table
 of families; see [Why the compiled program is right](MULTICODE_LAYOUT.md#why-the-compiled-program-is-right).
 
 **What Lean does not cover:**

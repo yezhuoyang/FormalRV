@@ -31,9 +31,9 @@ program or the device: every input is a figure the paper prints.
 
 The bound `(max 0 (√P − 2 p_f))²` itself is proved in
 `Semantic/Success/ApproximateOracle.expected_prob`, Mosca's bound for registers of any two widths
-in `Shor/DiscreteLog/TwoRegister.dlog_good_prob`, and the two together at the paper's point in
-`Semantic/Success/PaperPoint.paper_oracle_success`: `0.553` is a theorem about approximate oracles,
-and this module's `mosca_bound` and `oracle_bound` are its numbers.
+in `Shor/DiscreteLog/TwoRegister.dlog_good_outcome_prob_ge`, and the two together at the paper's
+point in `Semantic/Success/PaperPoint.paper_oracle_success`: `0.553` is a theorem about approximate
+oracles, and this module's `mosca_bound` and `oracle_bound` are its numbers.
 -/
 
 set_option autoImplicit false

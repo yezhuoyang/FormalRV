@@ -4,8 +4,9 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Outcomes.HoareReadoutContracts
 # Why the physical record initialization belongs in the readout precondition
 
 This module gives a concrete reason the physical record initialization belongs in the source
-precondition: `dirty_record_defeats_old_row` exhibits an input with a dirty record that a data-only
-precondition admits but on which the parsed `mzDescending` call fails to reset the measured wire.
+precondition: `dirty_record_defeats_data_only_row` exhibits an input with a dirty record that a
+data-only precondition admits but on which the parsed `mzDescending` call fails to reset the
+measured wire.
 -/
 
 set_option autoImplicit false
@@ -18,7 +19,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail
 open MzOutcomes HoareOutcomes
 
 /-- The former data-only precondition admits this input; the real parsed call fails reset. -/
-theorem dirty_record_defeats_old_row :
+theorem dirty_record_defeats_data_only_row :
     let f : Nat → Bool := fun q ↦ q == 1
     ∃ C : BaseCom 2,
       (FormalRV.QParam.elabAt SemanticProof.gGadgets [] 6 []
@@ -41,6 +42,6 @@ theorem dirty_record_defeats_old_row :
   have h := meets_of_satCells_pure 2 [(0, false)] (by simp) _ hs (0, false) (by simp)
   simp [FormalRV.Core.update] at h
 
-#verify_clean dirty_record_defeats_old_row
+#verify_clean dirty_record_defeats_data_only_row
 
 end FormalRV.Audit.Gidney2025.ReadoutContractRegression

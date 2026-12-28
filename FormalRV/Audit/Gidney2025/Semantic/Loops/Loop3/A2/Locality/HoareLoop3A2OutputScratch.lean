@@ -32,7 +32,7 @@ theorem scratch_zero (v : String → Nat) (aenv : ArrEnv) (h : StepLayout v)
   have hpc : v "ppBase" ≤ v "cb" := Nat.le_trans (Nat.le_add_right _ _) hp
   have hs := h.arithmetic.scratch_before_slot
   have he := HoareLoop3State.record_end v
-  rw [HoareLoop3A2Parameters.old_back_base] at hs he
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at hs he
   have hfit := h.arithmetic.slot_fit
   have hqfit : q < v "dim" := by omega
   have hr : q ≠ v "rslot" := by omega

@@ -7,8 +7,8 @@ import Mathlib.Data.Nat.ModEq
 This module states the nonnegative multiplication guard used by the OCaml Gexpr.checked_mul as the
 predicate `admitted`; the three local measurement products must pass it before machine
 multiplication. `exact_bound` proves that an admitted product stays within the limit, and `no_wrap`
-that its machine-word residue is the natural product. `old_parent_width_zero` and
-`old_reservation_zero` give products that wrap to zero on the host's 63-bit OCaml payload, and
+that its machine-word residue is the natural product. `parent_width_wraps_to_zero` and
+`reservation_wraps_to_zero` give products that wrap to zero on the host's 63-bit OCaml payload, and
 `guard_rejects_both` shows the guard rejects them. The module proves the arithmetic obligation, not
 the execution of OCaml or its parser.
 -/
@@ -28,12 +28,12 @@ theorem no_wrap (accepted : admitted limit x y) (word : limit < modulus) :
   Nat.mod_eq_of_lt ((exact_bound accepted).trans_lt word)
 
 /-- On the host's 63-bit OCaml payload, eight checks times these rounds wrap to zero. -/
-theorem old_parent_width_zero :
+theorem parent_width_wraps_to_zero :
     (8 * (1152921504606846976 : Nat)) % 9223372036854775808 = 0 ∧
       0 < 8 * (1152921504606846976 : Nat) := by decide +kernel
 
 /-- Four symbolic parents also overflow even when one parent's width fits. -/
-theorem old_reservation_zero :
+theorem reservation_wraps_to_zero :
     (4 * (2305843009213693952 : Nat)) % 9223372036854775808 = 0 ∧
       2305843009213693952 ≤ (4611686018427387903 : Nat) := by decide +kernel
 
@@ -45,8 +45,8 @@ theorem guard_rejects_both :
 
 #verify_clean exact_bound
 #verify_clean no_wrap
-#verify_clean old_parent_width_zero
-#verify_clean old_reservation_zero
+#verify_clean parent_width_wraps_to_zero
+#verify_clean reservation_wraps_to_zero
 #verify_clean guard_rejects_both
 
 end FormalRV.Compile.MachineResourceProduct

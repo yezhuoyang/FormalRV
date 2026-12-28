@@ -156,7 +156,7 @@ theorem newest (n : Nat) : RecordFamilies.resolve (environment n) .c (.lit 3)
 
 theorem unrelated (n : Nat) : RecordFamilies.resolve (environment n) .m (.lit 0)
     (compiled.state 0).records = .ok (some (0, 2)) :=
-  MixedLoopRecords.old_scalar n
+  MixedLoopRecords.scalar_record_resolves n
 
 #verify_clean accepted
 #verify_clean actual_source

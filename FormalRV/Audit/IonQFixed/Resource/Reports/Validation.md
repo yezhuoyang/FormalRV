@@ -56,4 +56,4 @@ lake build FormalRV.Targets.IonQFixed
 ```
 
 builds with no `sorry` and standard axioms only. The verifier accepts `rb_worst`, `rb_fixed`, `pf_fixed`,
-`fixed_value`, `fixed_at_paper_budget` and `ionq_fixed_mean`.
+`fixed_value`, `fixed_at_paper_budget` and `ionq_fixed_mean_success_at_point`.

@@ -10,7 +10,7 @@ has no feedback, so the chain does not compute modular exponentiation. `shorModE
 the in-place verified oracle `modmult_MCP_gate`, the term the verified Shor theorem uses, and has
 T-count `224·bits³` (`tcount_shorModExpVerified`), twice the first. Neither chain is proved here to
 compute `a^x mod N`: the verified modular-exponentiation semantics lives in
-`Shor_correct_verified_no_modmult_axioms`, a different `BaseUCom`-level term with no bridge to
+`Shor_correct_verified`, a different `BaseUCom`-level term with no bridge to
 these chains, so both are count-only and the `2·bits` multiplicity is structural.
 -/
 

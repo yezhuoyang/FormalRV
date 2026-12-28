@@ -22,7 +22,8 @@ open FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
-open HoareLoop3Coherent (draft l3Defs Idx S0 lab0 outLab givenW nRec keyBranch rowFuel coefE outW)
+open HoareLoop3Coherent (coherentRow l3Defs Idx S0 lab0 outLab givenW nRec keyBranch rowFuel coefE
+    outW)
 open HoareOnePrimeCoherent (famCol famCol_single)
 open HoareDlogTables (Tables)
 
@@ -62,7 +63,7 @@ variable (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv)
   (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
   (T : Tables) (hT : T.At cc)
   (hrb : cc.recBase = w "top")
-  (hr : ∀ α, SProp'.holds l3Defs (rowFuel F w) (ampC cc α) draft.requires)
+  (hr : ∀ α, SProp'.holds l3Defs (rowFuel F w) (ampC cc α) coherentRow.requires)
 include hw ht hT hrb hr
 
 /-- the row's forgotten records: the wires its `ensures` leaves unnamed -/
@@ -91,8 +92,8 @@ theorem l3_post (α : ℕ → ℂ) :
           (famColK (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ l3κ T w p.2) (l3Out T w) α *
             (famColK (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ l3κ T w p.2) (l3Out T w) α)ᴴ) := by
   have hwa : ∀ s, (ampC cc α).lookupVar s = (w s : ℂ) := fun s ↦ hw s
-  have hold := HoareLoop3Coherent.hold_draft _ (ampC cc α) (hr α)
-  obtain ⟨h, htop⟩ := HoareLoop3Coherent.layout_draft _ (ampC cc α) w hwa (hr α)
+  have hold := HoareLoop3Coherent.loopRow_requires_of_coherentRow _ (ampC cc α) (hr α)
+  obtain ⟨h, htop⟩ := HoareLoop3Coherent.layout_of_coherentRow _ (ampC cc α) w hwa (hr α)
   obtain ⟨hmod, hmle⟩ := HoareLoop3Coherent.modulus_eq (F + 2 * w "W3a" + 2 * w "W3b" + 40)
     (ampC cc α) w hwa h aenv (fun n ↦ ht n) T hT hold
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") := by
@@ -114,7 +115,7 @@ theorem l3_post (α : ℕ → ℂ) :
     refine Finset.sum_congr rfl (fun p _ ↦ ?_)
     rw [ampC_lookup]
     rfl
-  have hpre : StateAssertionHolds l3Defs (rowFuel F w) (ampC cc α) (w "dim") draft.assumes
+  have hpre : StateAssertionHolds l3Defs (rowFuel F w) (ampC cc α) (w "dim") coherentRow.assumes
       (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α *
         (famCol (w "dim") (S0 w) (enc3 (w "dim")) (fun p ↦ lab0 w p.1 p.2) α)ᴴ) := by
     rw [HoareLoop3Coherent.assumes_shape]

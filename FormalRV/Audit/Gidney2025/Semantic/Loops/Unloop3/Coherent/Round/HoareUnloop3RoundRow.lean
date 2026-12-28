@@ -72,12 +72,12 @@ theorem rd_blockAt (F : Nat) (cc : Ctx) (w : String → Nat) (aenv : ArrEnv) (tb
     (ht : ∀ n, cc.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, cc.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At cc)
     (hS : RdGeo w → SwapRow w)
-    (hr : SProp'.holds l3Defs (rdFuel F w) cc draftRound.requires) :
-    BlockAt draftRound l3Defs (rdFuel F w) cc (w "dim")
+    (hr : SProp'.holds l3Defs (rdFuel F w) cc roundRow.requires) :
+    BlockAt roundRow l3Defs (rdFuel F w) cc (w "dim")
       (HoareUnloop3RoundLowering.command w aenv tb) := by
   set tanf := arrAt aenv "Tanf"
   have hN := round_num (F + 2 * w "W3a" + 2 * w "W3b" + 31) cc w tanf tb hv ht hb T hT hr
-  have geo := round_old _ cc w hv hr
+  have geo := geometry_of_roundRow _ cc w hv hr
   have g := rdGeo_of _ cc w tanf tb hv hr hN
   have hh := g.hl.all
   have hcap : T.pr (w "i") ≤ 2 ^ (w "W3b" * w "w3") :=
@@ -202,7 +202,7 @@ theorem rd_block (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (tb : 
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    Block draftRound l3Defs (rdFuel F v) c (v "dim")
+    Block roundRow l3Defs (rdFuel F v) c (v "dim")
       (HoareUnloop3RoundLowering.command v aenv tb) := by
   unfold Block
   rw [rd_binders]
@@ -218,7 +218,7 @@ theorem rd_source_row (F : Nat) (c : Ctx) (v : String → Nat) (aenv : ArrEnv) (
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ))
     (hb : ∀ n, c.lookupArr "Tbar" n = (tb n : ℂ)) (T : Tables) (hT : T.At c)
     (hS : ∀ w : String → Nat, RdGeo w → SwapRow w) :
-    SourceRow draftRound l3Defs (rdFuel F v) c (v "dim")
+    SourceRow roundRow l3Defs (rdFuel F v) c (v "dim")
       (HoareUnloop3RoundLowering.command v aenv tb) :=
   (sourceRow_none _ _ _ _ _ _ rd_given).mpr (rd_block F c v aenv tb hv ht hb T hT hS)
 

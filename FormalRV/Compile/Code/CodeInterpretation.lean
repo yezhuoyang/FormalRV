@@ -234,7 +234,7 @@ theorem out_of_range_refused : signedCodeOper 3 (.uniform .z [3]) = none := by d
 theorem missing_logical_refused : selectedLogical lp2 .z 2 = none := by decide
 
 /-- The previous even-overlap LP2 logical pairs would make `i X̄Z̄` imaginary, and are rejected. -/
-theorem old_lp2_pairs_refused : checkCode { lp2 with
+theorem lp2_even_overlap_pairs_refused : checkCode { lp2 with
     logX := [(.uniform .x [0, 1]), (.uniform .x [4, 5])]
     logZ := [(.uniform .z [0, 1]), (.uniform .z [4, 5])] } = false := by decide
 

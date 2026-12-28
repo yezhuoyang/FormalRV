@@ -614,7 +614,7 @@ No refutation of `lookupS_recorded` exists at the shipped lowering.  The `d = 0`
 concerns the premise: `lookupW_at_d_zero_is_empty` is blind to which postcondition sits under it,
 so an inhabited Lookup `GadgetSpec` obtained at `d = 0` is worth nothing, whichever `S` it carries.
 That `lookupS_recorded` has content at `d ≥ 1` is a separate fact, proved separately by the
-negative control `lookupS_recorded_fails_at_the_old_lowering` (`Examples/Lookup/GadgetSpec.lean`)
+negative control `lookupS_recorded_fails_with_z_release` (`Examples/Lookup/GadgetSpec.lean`)
 at `(d, tbl) = (1, demoTbl)`, an index `lookupW_is_inhabited` admits.
 
 It is proved here rather than left implicit because `lookupSpec_fiveSlotsFilled 0 tbl` needs only

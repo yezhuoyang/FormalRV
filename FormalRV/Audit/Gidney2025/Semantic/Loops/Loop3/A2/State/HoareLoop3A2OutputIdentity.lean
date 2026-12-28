@@ -76,7 +76,7 @@ theorem retained (F : Nat) (c : Ctx) (v : String → Nat)
     (HoareLoop3A2Contexts.values v p) (HoareLoop3A2Contexts.context_values c v p hv)
     resultExpr q hq
   have he := HoareLoop3State.record_end v
-  rw [HoareLoop3A2Parameters.old_back_base] at he
+  rw [HoareLoop3A2Parameters.handoff_backBase_eq] at he
   have hb : v "cb" ≤ HoareLoop3A2Lowering.backBase v := by
     have := Nat.lt_two_pow_self (n := 2 * v "w3")
     unfold HoareLoop3A2Lowering.backBase

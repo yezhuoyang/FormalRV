@@ -32,7 +32,7 @@ at least
 with `r = ordR` and `E = (w0 + nWin·wWin)·(29·10⁻⁹ + 2⁻²⁸)` the certified synthesis budget of the
 readout.  The first term is the source bound (`Top.iq_windows_success`), the second the rounding
 of the rows' bounds, the third the approximation error, and `exp(−Λ)` the logical error
-(`StochasticSuccess.success_probability_fault`, `mean_success`).
+(`StochasticSuccess.success_probability_with_faults`, `mean_success`).
 
 That the callees lower, to windows that preserve trace, avoid the readout's records and read the
 exponent wires as controls, is not asked: it follows from the row's `requires`
@@ -213,7 +213,7 @@ theorem ionq_mean_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ]
       intro Cs' h'
       rw [GAt.unique h' (hCs ω), div_le_iff₀ hDr]
       linarith [(hnum ω).1]
-    have h := success_probability_fault F (env ω) (aenv ω) (c ω) (withNum v0 (num ω))
+    have h := success_probability_with_faults F (env ω) (aenv ω) (c ω) (withNum v0 (num ω))
       (hv ω) (hargs ω) (hrecord ω) (harr ω) (hreq ω)
       hgood (fun k ↦ (hsynEq ω k).ge) (hwL ω)
       (hwT ω) (hfuel ω) D Bmax Rmax ab mb ma hdata hD hA hR hM (f ω) (F' ω)
@@ -326,7 +326,8 @@ mean over the masks of the probability that the artifact's records hold a good p
 `val` with `val·e ≤ s₀ ≤ (0.810569 − 2·p_f)² − 10⁻⁶ − 466·(29·10⁻⁹ + 2⁻²⁸)`, `exp Λ ≤ e`; with the
 paper's budget `0.30731`, `e = 1.35977`.
 At the paper's `p_f = 0.03346`, `0.4066` (`ionq_mean_at_point_masks`; so at most `2.46` runs,
-`StochasticSuccess.runs_at_point`); at the proved `0.03353`, `0.4065` (`ionq_mean_at_point_rec`).
+`StochasticSuccess.runs_at_point`); at the proved `0.03353`, `0.4065`
+(`ionq_mean_success_at_point`).
 -/
 theorem ionq_mean_at_point {Ω : Type*} [Fintype Ω]
     (F : Nat) (v0 : String → Nat) (num : Ω → Nat)
@@ -672,7 +673,7 @@ GCD's record of `u` is inexact or not generic (`Failure/GcdCount.RecGen`) on at 
 fraction `0.000149304` of the inputs `u ≠ 0` (`Failure/GcdCount.RB`, a statement about the GCD of
 `p` and `u` alone), and the failure bound is `0.03353` (`Failure/Secp.pf_rec_secp`).  At
 secp256k1's values and with the budget `0.30731`: at least `0.4065`. -/
-theorem ionq_mean_at_point_rec
+theorem ionq_mean_success_at_point
     (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
     (num : Failure.Omega v0 (v0 "ordR") → Nat)
     (aenv : Failure.Omega v0 (v0 "ordR") → ArrEnv) (env : Failure.Omega v0 (v0 "ordR") → VarEnv)
@@ -745,6 +746,6 @@ theorem ionq_mean_at_point_rec
     hΛ ρ hvρ ha hcl hW0 hnW hwW hordR hden
 
 #verify_clean ionq_mean_at_point_masks
-#verify_clean ionq_mean_at_point_rec
+#verify_clean ionq_mean_success_at_point
 
 end FormalRV.Audit.IonQ.Compilation

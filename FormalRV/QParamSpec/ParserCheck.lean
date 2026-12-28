@@ -10,7 +10,7 @@ import FormalRV.QParamSpec.Core.ProgramStr
 Build-time checks over the sources of the five exercise programs (`djSrc`, `groverSrc`,
 `measAdderSrc`, `lookupSrc`, `shorSrc`): the round trip `parse (print (parse t)) = parse t`, the
 agreement of each `gadget` block with the library entry (`sameDef`), the declaration checks, and the
-count of legacy constructors (`census`). The rest are small accepting and refusing fixtures. Every
+count of the constructors without a production (`census`). The rest are small accepting and refusing fixtures. Every
 `#eval` throws on a mismatch, so a failure is an elaboration error.
 
 The record clauses are refusals in `checkFile`. They have limits: `recWrites` has no `.call` arm, so
@@ -37,22 +37,22 @@ def measAdderSrc : String := program_str "../../FormalRV/Examples/MeasAdder/Meas
 def lookupSrc    : String := program_str "../../FormalRV/Examples/Lookup/LookupLegacy.prog"
 def shorSrc      : String := program_str "../../FormalRV/Examples/Shor/ShorLegacy.prog"
 
-/-! ## §4's census: legacy constructors counted in each file -/
+/-! ## §4's census: the constructors without a production, counted in each file -/
 
 /-- Counts of the constructors the grammar has no production for, or gives only for older
 programs. -/
-structure LegacyCensus where
+structure ConstructorCensus where
   prim         : Nat := 0
   embed        : Nat := 0
   forRangeH    : Nat := 0
   forRangeDown : Nat := 0
   deriving Repr, DecidableEq, Inhabited
 
-private def add (a b : LegacyCensus) : LegacyCensus :=
+private def add (a b : ConstructorCensus) : ConstructorCensus :=
   { prim := a.prim + b.prim, embed := a.embed + b.embed
   , forRangeH := a.forRangeH + b.forRangeH, forRangeDown := a.forRangeDown + b.forRangeDown }
 
-partial def census : Circ → LegacyCensus
+partial def census : Circ → ConstructorCensus
   | .prim _ _            => { prim := 1 }
   | .embed _ b           => add { embed := 1 } (census b)
   | .forRangeH _ _ _ b   => add { forRangeH := 1 } (census b)
@@ -63,7 +63,7 @@ partial def census : Circ → LegacyCensus
   | _                    => {}
 
 /-- The census of a whole file: the program plus every gadget body it defines. -/
-def fileCensus (f : ProgFile) : LegacyCensus :=
+def fileCensus (f : ProgFile) : ConstructorCensus :=
   (f.gadgets.map (fun d => census d.body)).foldl add (census f.prog)
 
 /-! ## §5 — the record discipline
@@ -84,7 +84,7 @@ private def sameDef (a b : GadgetDef) : Bool :=
 may be the identity. `atIdentity` counts the calls whose local wires stay where they lie, where the
 placement, if any, is a wire-valued parameter (`andChain(n, anc)`). `placed` counts the calls whose
 map moves wires. -/
-private def checkSrc (file src : String) (expected : LegacyCensus)
+private def checkSrc (file src : String) (expected : ConstructorCensus)
     (expPlaced expId expBlocks : Nat) : Except String String :=
   -- Resolve before checking.  `parseChecked` resolves surface record-base arguments to
   --   physical ones (§9.6); a raw `parseFile` has not, and `checkFile` then refuses three
@@ -110,7 +110,7 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
           ++ (if okRT then "" else " text round-trip FAILED;")
           ++ (if bad.isEmpty then "" else s!" GADGET definitions differ: {bad};")
           ++ (if okCensus then "" else
-                s!" LEGACY CENSUS MOVED — expected {repr expected}, got {repr cen};")
+                s!" CENSUS MOVED — expected {repr expected}, got {repr cen};")
           ++ (if okPlace then "" else
                 s!" PLACEMENT LEDGER MOVED — expected {expPlaced}/{expBlocks}/{expId}, got                    {rep.placed}/{rep.blocks}/{rep.atIdentity};")
 
@@ -122,7 +122,7 @@ turns the build red.  `prim` is zero everywhere and has no production at all. -/
 #eval show IO Unit from do
   IO.println "═══ .prog acceptance — one grammar, and the deletions hold ═══"
   -- (file, source, expected census, calls-by-map, at-identity, blocks-by-map)
-  let cases : List (String × String × LegacyCensus × Nat × Nat × Nat) :=
+  let cases : List (String × String × ConstructorCensus × Nat × Nat × Nat) :=
     [ ("DJLegacy.prog",        djSrc,        {}, 0, 1, 0)
     , ("GroverLegacy.prog",    groverSrc,    {}, 0, 5, 0)
     , ("MeasAdderLegacy.prog", measAdderSrc, {}, 0, 11, 0)

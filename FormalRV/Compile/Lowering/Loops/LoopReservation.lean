@@ -9,7 +9,7 @@ slot only after `atMostOne` checks that the actual natural trip count (`actual`)
 (`singleton`); a guard-looking binder is a hint, not evidence. `atMostOne_sound`, `singleton_bound`,
 `covers`, `iteration_room` and `later_allocation_separated` prove that the reserved extent covers
 every iteration and keeps later allocations separate; the same admitted extent is consumed by
-totals, R2 allocation and SSA probing. `old_name_only_collision`, `three_trips_preserved` and
+totals, R2 allocation and SSA probing. `name_only_reservation_collides`, `three_trips_preserved` and
 `zero_modulus_not_boolean` are concrete checks of the rule.
 -/
 
@@ -90,7 +90,7 @@ theorem later_allocation_separated (hint : Bool) (lo hi : IdxExpr)
         base + (reserved hint lo hi).eval env arrays * pitch + width) :=
   Or.inl (iteration_room hint lo hi env arrays base pitch i inside room)
 
-theorem old_name_only_collision :
+theorem name_only_reservation_collides :
     ¬ disjoint (ResourcePitch.band 0 1 1 (0, 1)) (1, 2) := by decide +kernel
 
 theorem three_trips_preserved : reserved true (.lit 0) (.lit 3) = .lit 3 := by
@@ -105,7 +105,7 @@ theorem zero_modulus_not_boolean : atMostOne (.mod (.var "n") (.lit 0)) = false 
 #verify_clean covers
 #verify_clean iteration_room
 #verify_clean later_allocation_separated
-#verify_clean old_name_only_collision
+#verify_clean name_only_reservation_collides
 #verify_clean three_trips_preserved
 #verify_clean zero_modulus_not_boolean
 end FormalRV.Compile.LoopReservation

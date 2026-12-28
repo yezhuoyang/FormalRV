@@ -28,7 +28,7 @@ open FormalRV.Audit.Gidney2025.OnePrimeFramed
 open HoareDlogTables (Tables)
 open ResourceProof (gDefs)
 open HoareLoop4LawNumeric (bind_values)
-open HoareLoop3Coherent (draft)
+open HoareLoop3Coherent (coherentRow)
 open Subst
 
 /-- the third loop's `requires` at its call context, at every reading -/
@@ -36,8 +36,8 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
     (hv : ∀ s, c.lookupVar s = (v s : ℂ)) (hT : TB.At c) (N : ABNum v)
     (hr : SProp'.holds gDefs FL c abrow.requires) (k : Nat) (α : ℕ → ℂ) :
     SProp'.holds HoareLoop3Coherent.l3Defs FL
-      (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) draft.requires := by
-  show SProp'.holds gDefs FL _ draft.requires
+      (ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α) coherentRow.requires := by
+  show SProp'.holds gDefs FL _ coherentRow.requires
   set c3 := ampC ((ctx3 TB c v).withVar "rec" (k : ℂ)) α with hc3
   have hw : ∀ s, c3.lookupVar s = (Symbolic.Env.update (w3v TB v) "rec" k s : ℂ) :=
     bind_values _ _ (ctx3_values TB c v hv) "rec" k
@@ -51,12 +51,12 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
   have hpA : SExpr.evalF gDefs FL c3 (.app "pAt" [.var "i"]) = ((TB.pr (v "i") : Nat) : ℂ) :=
     pAt_at c TB v hv FL hFL c3 (hvv "i" (by decide)) hT
   have hlaw (n m : Nat) (hm : sbP [("tOff", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])]
-      (conj n draft.requires) = conj m abrow.requires)
+      (conj n coherentRow.requires) = conj m abrow.requires)
       (hok : okP gDefs ["modulus", "tOff", "recBase", "cb", "rec"]
         ["modulus", "tOff", "recBase", "cb", "rec", "i", "primeStride", "offL3c"]
         [("tOff", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])]
-        (conj n draft.requires) = true) :
-      SProp'.holds gDefs FL c3 (conj n draft.requires) := by
+        (conj n coherentRow.requires) = true) :
+      SProp'.holds gDefs FL c3 (conj n coherentRow.requires) := by
     refine transportA gDefs ["modulus", "tOff", "recBase", "cb", "rec"]
       ["modulus", "tOff", "recBase", "cb", "rec", "i", "primeStride", "offL3c"]
       [("tOff", offE "offL3c"), ("modulus", .app "pAt" [.var "i"])] FL v
@@ -97,7 +97,7 @@ theorem req3 (FL : Nat) (hFL : 2 ≤ FL) (c : Ctx) (TB : Tables) (v : String →
   have e3 : Symbolic.Env.update (w3v TB v) "rec" k "modulus" = TB.pr (v "i") := rfl
   have e4 : Symbolic.Env.update (w3v TB v) "rec" k "tOff" = v "i" * v "primeStride" + v "offL3c" :=
     rfl
-  unfold HoareLoop3Coherent.draft
+  unfold HoareLoop3Coherent.coherentRow
   simp only [SProp'.holds]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     hl1, hl2, ?_⟩

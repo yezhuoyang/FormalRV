@@ -5,9 +5,9 @@ import FormalRV.Compile.Artifact.ArtifactSurface
 
 This module resolves one data-register capacity before maintenance and physical totals are derived.
 `admit` returns the `Resolved` family and block count: the typed family is authoritative, and a
-redundant header must agree with it for every valuation (`equal`, `equal_eval`); an untyped legacy
-library retains an explicitly unknown capacity (`legacy`). `typed`, `missing_typed`, `checked` and
-`physical_exact` state what `admit`, `checkFile` and `physical` return.
+redundant header must agree with it for every valuation (`equal`, `equal_eval`); an untyped
+library retains an explicitly unknown capacity (`admit_untyped`). `typed`, `missing_typed`,
+`checked` and `physical_exact` state what `admit`, `checkFile` and `physical` return.
 -/
 
 namespace FormalRV.Compile.QecDataCapacity
@@ -59,7 +59,7 @@ theorem missing_typed {file : File} {name : String} {count : IdxExpr}
     (declaration : declared file.progFormals = [(name, count)]) (missing : file.progQ = none) :
     admit file = some ⟨name, some count⟩ := by simp [admit, declaration, missing]
 
-theorem legacy {file : File} (untyped : declared file.progFormals = []) :
+theorem admit_untyped {file : File} (untyped : declared file.progFormals = []) :
     admit file = some ⟨"LogicData", file.progQ⟩ := by simp [admit, untyped]
 
 def physical (resolved : Resolved) (codeSize : Nat) : Option IdxExpr :=
@@ -87,7 +87,7 @@ theorem physical_exact {file : File} {resolved : Resolved} {name : String} {coun
 #verify_clean equal_eval
 #verify_clean typed
 #verify_clean missing_typed
-#verify_clean legacy
+#verify_clean admit_untyped
 #verify_clean physical_exact
 #verify_clean checked
 end FormalRV.Compile.QecDataCapacity

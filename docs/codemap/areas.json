@@ -140,7 +140,7 @@
     "status": "core",
     "purpose": "Shor's algorithm: order finding, success probability, Ekera-Hastad, witnesses, and the two-register algorithm for discrete logarithms (DiscreteLog/TwoRegister). Shor/Program and Shor/ProgramAdapters/Semantics also hold language-general Circ lowering and semantics that QParam, Descent and the audits import.",
     "add_here": "Algorithm-level number theory and success probability. Language-general semantics should not be added under Shor/ProgramAdapters.",
-    "entry_points": "MainAlgorithm, VerifiedShor, Witness, DiscreteLog/TwoRegister (dlog_good_prob), DiscreteLog/GoodEvent (goodTest, holds_goodTest_iff: the good pair as a source `define` expanded by the parser)",
+    "entry_points": "MainAlgorithm, VerifiedShor, Witness, DiscreteLog/TwoRegister (dlog_good_outcome_prob_ge), DiscreteLog/GoodEvent (goodTest, holds_goodTest_iff: the good pair as a source `define` expanded by the parser)",
     "level": "layer"
   },
   {
@@ -239,7 +239,7 @@
     "status": "core",
     "purpose": "Rulebook and soundness proofs (StreamZ stream_sound* (StreamZ.lean, the index of StreamZ/{PairAlgebra,OnePair,SeveralPairs,WindowsAndLoops}), MoveSound, ClonePass eval_rename) for the staged chain L2 hygiene, L3 desugar, L4 select, optional readout/fuse passes, L5 layout (split into S6 resolve and S7 allocate), translation validation and the allocation ledger.",
     "add_here": "",
-    "entry_points": "EndToEnd.compile_sound; EndToEndPassesM.compile_soundMP; LayoutMainM.lays_simK; Certify.compile_sound_certified(_hygienic); CertifyM.compile_sound_certifiedM; Validate.validateProgram / validateLibrary / validateHygienic; LayoutDerive.derive + derive_sound; AllocationSound.ledger_sound; LayoutSplitValidateM.compile_sound_program_split; QecSemantics (per-statement .qec semantics); WireView; KernelEq",
+    "entry_points": "EndToEnd.compile_sound; EndToEndPassesM.compile_sound_frontPasses; LayoutMainM.lays_simK; Certify.compile_sound_certified(_hygienic); CertifyM.compile_sound_certifiedM; Validate.validateProgram / validateLibrary / validateHygienic; LayoutDerive.derive + derive_sound; AllocationSound.ledger_sound; LayoutSplitValidateM.compile_sound_program_split; QecSemantics (per-statement .qec semantics); WireView; KernelEq",
     "level": "component"
   },
   {
@@ -2049,7 +2049,7 @@
     "level": "component",
     "purpose": "IonQ's program at a parameter point where the recorded binary GCD is exact on every input, so the success bound needs no premise on the record. No copy of the program: the point is IonQ.prog at wider comparisons and more steps. Semantic/Failure/Point and Semantic/Compilation/MeanSuccess instantiate the IonQ audit's theorems; IonQ/Semantic/Failure/GcdWorst proves the worst case.",
     "add_here": "Lean at this point goes in Semantic/<subject> and instantiates the IonQ audit's theorems (stated on IqField with IqPoint); a general fact about the record goes in IonQ/Semantic/Failure/GcdWorst. Counts and samples come from compiler/analysis/ionq_source (gcd_fixed, --fixed, --fixed-fraction); a device stage at this point follows the IonQ audit's.",
-    "entry_points": "FormalRV/Audit/IonQFixed/README.md; FormalRV.Targets.IonQFixed; IonQ/Semantic/Failure/GcdWorst.rb_worst; Semantic/Failure/Point (rb_fixed, pf_fixed); Semantic/Compilation/MeanSuccess.ionq_fixed_mean; ionq_source_cases.exe --fixed"
+    "entry_points": "FormalRV/Audit/IonQFixed/README.md; FormalRV.Targets.IonQFixed; IonQ/Semantic/Failure/GcdWorst.rb_worst; Semantic/Failure/Point (rb_fixed, pf_fixed); Semantic/Compilation/MeanSuccess.ionq_fixed_mean_success_at_point; ionq_source_cases.exe --fixed"
   },
   {
     "name": "Compact measured power-product lookup",

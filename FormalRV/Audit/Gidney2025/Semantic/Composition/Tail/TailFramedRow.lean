@@ -64,7 +64,7 @@ theorem trow_assumes : trow.assumes = some { ket := tfam tIn } := rfl
 theorem trow_ensures : trow.ensures = some { ket := tfam tOut } := rfl
 
 /-- the row's `requires` is the source's `requires` (both parse the installed `.prog`) -/
-theorem req_old (f : Nat) (c : Ctx) (hr : SProp'.holds gDefs f c trow.requires) :
+theorem tailReq_requires_of_row (f : Nat) (c : Ctx) (hr : SProp'.holds gDefs f c trow.requires) :
     SProp'.holds gDefs f c HoareTailWindow.tailReq.requires := hr
 
 /-- the row's fuel: the first loop's contract fuel, room for `dlogAfter(P, ·)` -/
@@ -421,7 +421,7 @@ theorem tail_blockAt (F : Nat) (c : Ctx) (v : String → Nat) (TT : Tables) (aen
     (ht : ∀ n, c.lookupArr "Tanf" n = (arrAt aenv "Tanf" n : ℂ)) (hT : TT.At c)
     (hr : SProp'.holds gDefs (rowFuel F v) c trow.requires) :
     BlockAt trow gDefs (rowFuel F v) c (v "dim") (HoareTailRow.command v aenv tb) := by
-  have hr0 := req_old _ c hr
+  have hr0 := tailReq_requires_of_row _ c hr
   have h := HoareTailRow.layout_of_requires _ c v hv hr0
   have htab : TableLaw TT v (arrAt aenv "Tanf") := fun j addr hj ha ↦
     HoareTailRow.tail_table _ c v hv hr0 _ ht TT hT j addr hj ha

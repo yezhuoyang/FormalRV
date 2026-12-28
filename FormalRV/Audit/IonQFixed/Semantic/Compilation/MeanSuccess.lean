@@ -8,15 +8,15 @@ import FormalRV.Audit.IonQFixed.Semantic.Failure.Point
 is exact on every input (`Failure/Point.IqFixed`): the failure bound is proved with nothing
 assumed of the GCD (`Failure/Point.pf_fixed`, at most `1.08·10⁻⁴`), so
 
-* **`ionq_fixed_mean`**: over the paper's masks the mean probability that the artifact's records
-  hold a good pair is at least any `val` with `val·e ≤ 0.65665`, `exp Λ ≤ e`, for runs whose
-  faults have budget `Λ`;
+* **`ionq_fixed_mean_success_at_point`**: over the paper's masks the mean probability that the
+  artifact's records hold a good pair is at least any `val` with `val·e ≤ 0.65665`, `exp Λ ≤ e`, for
+  runs whose faults have budget `Λ`;
 * `fixed_value`: the value before faults, `(0.810569 − 2·1.08·10⁻⁴)² − 10⁻⁶ − 466·(29·10⁻⁹ +
   2⁻²⁸)`, is at least `0.65665`; `fixed_at_paper_budget`: at the paper's own budget `0.30731`
   (`e = 1.35977`) the mean would be at least `0.4829`, a comparison only: the budget of the longer
   program at this point is the machine stage's, not the paper's.
 
-The premises left are those of `ionq_mean_at_point_rec` without the GCD's: the budget `Λ`, the
+The premises left are those of `ionq_mean_success_at_point` without the GCD's: the budget `Λ`, the
 curve's facts, the masks' arrays, the point's `requires` and fuel.
 -/
 
@@ -51,11 +51,11 @@ theorem fixed_at_paper_budget : (4829 : ℝ) / 10 ^ 4 * (135977 / 100000) ≤ 65
   norm_num
 
 open scoped Classical in
-/-- **The point of IonQFixed over the paper's masks**: as `ionq_mean_at_point_rec`, at the point
+/-- **The point of IonQFixed over the paper's masks**: as `ionq_mean_success_at_point`, at the point
 where the binary GCD's record is exact on every input (`Failure/Point.IqFixed`), so with no premise
 on the GCD; the failure bound is `1.08·10⁻⁴` (`Failure/Point.pf_fixed`).  With a fault budget `Λ`
 and `exp Λ ≤ e`: at least any `val` with `val·e ≤ 0.65665`. -/
-theorem ionq_fixed_mean
+theorem ionq_fixed_mean_success_at_point
     (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
     (num : IonQ.Failure.Omega v0 (v0 "ordR") → Nat)
     (aenv : IonQ.Failure.Omega v0 (v0 "ordR") → ArrEnv)
@@ -129,6 +129,6 @@ theorem ionq_fixed_mean
 
 #verify_clean fixed_value
 #verify_clean fixed_at_paper_budget
-#verify_clean ionq_fixed_mean
+#verify_clean ionq_fixed_mean_success_at_point
 
 end FormalRV.Audit.IonQFixed.Compilation

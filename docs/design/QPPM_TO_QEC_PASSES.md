@@ -72,7 +72,7 @@ The printed output is parsed again before the command succeeds.
 S5 runs after S4 because a call in the dead arm of an `if` with a constant condition is never lowered, and
 VQEC marks those arms. S6 and S7 together are the layout pass L5 of the Lean rules.
 
-The composition is `compile_sound` (`EndToEnd/EndToEnd`) for one data family and `compile_soundMP`
+The composition is `compile_sound` (`EndToEnd/EndToEnd`) for one data family and `compile_sound_frontPasses`
 (`EndToEnd/EndToEndPassesM`) for a family table with the optional VQEC passes: the emitted program, run
 statement by statement on an encoded state, simulates the source program on the source's view of that state.
 

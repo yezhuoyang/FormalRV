@@ -240,7 +240,7 @@ theorem Shor_correct_var
     (fun r' N' h_pos h_le => phi_n_over_n_lowerbound_proved r' N' h_pos h_le)
 
 -- The verified, axiom-free headline is
--- `FormalRV.Arithmetic.Shor_correct_verified_no_modmult_axioms` (SQIR-faithful
+-- `FormalRV.Arithmetic.Shor_correct_verified` (SQIR-faithful
 -- modular multiplier); the oracle-parametric statement is `Shor_correct_var`.
 
 end FormalRV.SQIRPort

@@ -117,7 +117,7 @@ GCD's record of `u` is inexact or not generic (`Failure/GcdCount.RecGen`) on at 
 fraction `0.000149304` of the inputs `u ≠ 0` (`Failure/GcdCount.RB`, a statement about the GCD of
 `p` and `u` alone), and the failure bound is `0.03353` (`Failure/Secp.pf_rec_secp`).  At
 secp256k1's values and with the budget `0.30731`: at least `0.4065`. -/
-theorem ionq_mean_at_point_rec
+theorem ionq_mean_success_at_point
     (F : Nat) (v0 : String → Nat) [Fact (Exact.iqP v0).Prime]
     (num : Failure.Omega v0 (v0 "ordR") → Nat)
     (aenv : Failure.Omega v0 (v0 "ordR") → ArrEnv) (env : Failure.Omega v0 (v0 "ordR") → VarEnv)

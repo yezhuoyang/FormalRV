@@ -1076,28 +1076,16 @@ theorem rungCell_refutes_a_wrong_t_at_zero (F : Nat) (c : Ctx)
 
 /-- Inhabited, and `3` is the interesting wrong number — it is what `rzCtrlCost`'s
     three-rotation census charges, and the row refuses it. -/
-theorem rungCell_refutes_the_old_three_rotation_row (F : Nat) (c : Ctx) (K : Nat)
+theorem rungCell_refuses_three_rotations (F : Nat) (c : Ctx) (K : Nat)
     (hk : c.lookupVar "k" = (((K + 1) : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 0, toff := 0, cliff := 2, rot := 3, meas := 0 } :=
   rungCell_refutes_a_wrong_rot F c K hk _ (by decide)
 
 /-- Inhabited at `k = 0` — `t: 3` is refused too. -/
-theorem rungCell_refutes_the_old_three_t_row (F : Nat) (c : Ctx)
+theorem rungCell_refuses_three_t (F : Nat) (c : Ctx)
     (hk : c.lookupVar "k" = ((0 : ℕ) : ℂ)) :
     ¬ specCostOK rungCellR pGD F c { t := 3, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   rungCell_refutes_a_wrong_t_at_zero F c hk _ (by decide)
-
-/-! ### §9b Why `t: 3, rot: 3` is wrong under its own defence -/
-
-/-- **The double count, as arithmetic.**  The three ABC `app1`s carry the halved angle, index
-    `(k+1)+1 = k+2`; at `k = 0` that is index `2`, which `rzCost` classifies as `T`.  So even the
-    three-rotation emission model puts `t = 3` and `rot = 0` at `k = 0`.  A row declaring `t: 3` and
-    `rot: 3` there charges `3 + 3 = 6` rotation-class leaves for a term whose census is `3`.  **No
-    model in this tree produces `6`.** -/
-theorem the_old_line_double_counted_at_k_zero :
-    3 * (rzCost 2).t = 3 ∧ 3 * (rzCost 2).rot = 0
-      ∧ 3 * (rzCost 5).rot = 3 ∧ 3 * (rzCost 5).t = 0
-      ∧ 3 + 3 ≠ 3 := by decide
 
 /-! ### §9c `crzCost` and `rzCtrlCost` price the same gate differently
 

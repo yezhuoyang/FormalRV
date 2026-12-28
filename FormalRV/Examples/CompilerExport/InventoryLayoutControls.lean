@@ -32,7 +32,7 @@ abbrev code := GuardedOverwriteModel.code
 def ports (block : Nat) : PreparationExecution.Ports :=
   { addressing.ancilla := fun i ↦ if i = 0 then some ("LogicalAncilla", block, 0) else none }
 
-theorem old_binding : InventoryLogicalLayout.resolve code 0 inventory (ports 7) 0 =
+theorem inventory_binding : InventoryLogicalLayout.resolve code 0 inventory (ports 7) 0 =
     some ⟨0, by decide +kernel⟩ := by
   decide +kernel
 
@@ -81,7 +81,7 @@ theorem placed_initial_recovers (ρ : Matrix (Fin 2) (Fin 2) ℂ) :
 #verify_clean second_logical_slot
 #verify_clean missing_block_refused
 #verify_clean bad_slot_refused
-#verify_clean old_binding
+#verify_clean inventory_binding
 #verify_clean newest_binding
 #verify_clean unresolved_port_refused
 #verify_clean active_port_accepted

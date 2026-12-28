@@ -9,8 +9,8 @@ library's theorem.
 
 namespace FormalRV.Headline.IonQFixed
 
-theorem ionq_fixed_mean :
-    type_of% @Audit.IonQFixed.Compilation.ionq_fixed_mean :=
-  @Audit.IonQFixed.Compilation.ionq_fixed_mean
+theorem ionq_fixed_mean_success_at_point :
+    type_of% @Audit.IonQFixed.Compilation.ionq_fixed_mean_success_at_point :=
+  @Audit.IonQFixed.Compilation.ionq_fixed_mean_success_at_point
 
 end FormalRV.Headline.IonQFixed

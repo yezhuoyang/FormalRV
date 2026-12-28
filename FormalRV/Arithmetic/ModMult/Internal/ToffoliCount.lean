@@ -188,7 +188,7 @@ theorem tcount_sqir_modmult_const_gate_shor
 /-! ## §8. Exact count of the actual verified oracle term `modmult_MCP_gate`.
 
     This is the in-place modular multiplier that the verified Shor theorem
-    `Shor_correct_verified_no_modmult_axioms` actually uses as its oracle
+    `Shor_correct_verified` actually uses as its oracle
     (`f_modmult_circuit_verified_bits → modmult_MCP_gate`).  In-place = forward
     `const_gate a` + register swap + uncompute `const_gate ((N-ainv)%N)`, wrapped in
     layout adapters; the swaps/adapters are SWAP networks (Toffoli-free).  So the verified

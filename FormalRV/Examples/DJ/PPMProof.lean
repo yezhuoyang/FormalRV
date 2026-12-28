@@ -131,7 +131,7 @@ theorem dj_fit_from_requires (de : DefEnv) (F : Nat) (dim : Nat) (env : VarEnv)
 
 /-- The point `n = 2, dim = 3`, which satisfies a precondition on the qubit band alone, fails the
 conjunct `n + 1 + n ≤ dim` of `DJ.prog`'s `requires`. -/
-theorem dj_old_bad_point_is_now_excluded : ¬ (2 + 1 + 2 ≤ 3) := by omega
+theorem dj_requires_excludes_n2_dim3 : ¬ (2 + 1 + 2 ≤ 3) := by omega
 
 /-! ## §4 The reduction — `ppmSpecSat` from two leaf-local hypotheses
 

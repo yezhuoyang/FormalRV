@@ -40,7 +40,7 @@ private def unguardedWidth (row : Row) : IdxExpr :=
 
 def unguarded : Layout := { trailing with finish := trailing.report.rows.map unguardedWidth }
 
-theorem old_rule_rejected : (checkLayout unguarded).isSome = false := by decide +kernel
+theorem unguarded_layout_rejected : (checkLayout unguarded).isSome = false := by decide +kernel
 
 theorem missing_coordinate_rejected :
     (checkLayout { trailing with finish := trailing.finish.drop 1 }).isSome = false := by
@@ -53,7 +53,7 @@ theorem shifted_cursor_rejected : (checkLayout { trailing with
 #verify_clean accepted
 #verify_clean final_cursors
 #verify_clean trailing_fresh
-#verify_clean old_rule_rejected
+#verify_clean unguarded_layout_rejected
 #verify_clean missing_coordinate_rejected
 #verify_clean shifted_cursor_rejected
 

@@ -6,9 +6,9 @@ import FormalRV.Compile.NativePlan.NativePlanAllocation
 This module is a regression for Lookup's repeated recursive resource summaries. The summary variable
 `summary` is left arbitrary, so acceptance covers all parameter values and table interpretations:
 `repeated_summary_checked` and `repeated_summary_bound` accept `lower ≤ upper` although
-`old_residual_incomplete` shows that the plain residual does not vanish, and missing constants or
-coefficients, distinct terms and repeated consumption are refused while reordered terms are
-accepted.
+`residual_of_unequal_coefficients_nonzero` shows that the plain residual does not vanish, and
+missing constants or coefficients, distinct terms and repeated consumption are refused while
+reordered terms are accepted.
 -/
 
 namespace FormalRV.Examples.ResourceComposition.Coefficients
@@ -19,7 +19,8 @@ def summary : IdxExpr := .var "summary"
 def lower : IdxExpr := .add summary (.lit 24)
 def upper : IdxExpr := .add (.mul summary (.lit 2)) (.lit 39)
 
-theorem old_residual_incomplete : NativePlanAllocation.residual lower upper ≠ .lit 0 := by
+theorem residual_of_unequal_coefficients_nonzero : NativePlanAllocation.residual lower upper ≠ .lit
+    0 := by
   decide +kernel
 
 theorem repeated_summary_checked : NativePlanAllocation.leCheck lower upper = true := by
@@ -51,7 +52,7 @@ theorem repeated_consumption_refused :
     (IndexSumBounds.consumeAll [(summary, 1), (summary, 1)] [(summary, 1)]).isSome = false := by
   decide +kernel
 
-#verify_clean old_residual_incomplete
+#verify_clean residual_of_unequal_coefficients_nonzero
 #verify_clean repeated_summary_checked
 #verify_clean repeated_summary_bound
 #verify_clean missing_constant_refused

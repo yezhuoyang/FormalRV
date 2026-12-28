@@ -497,7 +497,7 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
           | _, _ => none)
         (some {})
 
-/-- Legacy name: cost of a body under one extra control. -/
+/-- Cost of a body under one extra control. -/
 def Circ.ctrlCost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.costN? 1 env aenv
 
 /-- **Cost of a program, or `none`.**  Zero accumulated controls.
@@ -542,7 +542,7 @@ theorem xCtrlCost_two : xCtrlCost 2 = some { t := 7, toff := 1 } := rfl
 theorem hCtrlCost_zero : hCtrlCost 0 = some { cliff := 1 } := rfl
 
 /-- The values of `xCtrlCost` at `0`, `1` and `2` controls (`X`, `CX`, `CCX`), in one statement. -/
-theorem xCtrlCost_agrees_on_old_domain :
+theorem xCtrlCost_up_to_two :
     ∀ n, n ≤ 2 → xCtrlCost n = (match n with
       | 0 => some ({ cliff := 1 } : Cost)
       | 1 => some { cliff := 1 }

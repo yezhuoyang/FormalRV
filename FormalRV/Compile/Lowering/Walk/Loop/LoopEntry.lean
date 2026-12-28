@@ -6,9 +6,9 @@ import FormalRV.Compile.Lowering.Records.RecordComposition
 
 A repeated loop cannot inherit a pre-loop writer when a preceding iteration may replace it. `port`
 and `record` invalidate an export; invalidated exports describe no known writes, so they are sound
-for every incoming branch state (`empty_represents`, `ports`, `records`), and `old_port_refused`
-shows that lookup refuses them. A new unconditional preparation or write can subsequently establish
-a usable binding (`prepare`).
+for every incoming branch state (`empty_represents`, `ports`, `records`), and
+`exported_port_refused` shows that lookup refuses them. A new unconditional preparation or write can
+subsequently establish a usable binding (`prepare`).
 -/
 
 namespace FormalRV.Compile.LoopEntry
@@ -39,7 +39,7 @@ theorem ports (env : Environment) (family : String) (exports : List Export)
       induction exports <;> simp_all
     simp [SymbolicPorts.history, List.flatMap_map, empty, PortHistory.apply]
 
-theorem old_port_refused (index : IdxExpr) (exports : List Export) :
+theorem exported_port_refused (index : IdxExpr) (exports : List Export) :
     SymbolicPorts.resolve index (exports.map port) = .error () := by
   induction exports with
   | nil => rfl
@@ -83,7 +83,7 @@ theorem prepare (env : Environment) (cursor : Cursor) (exports : List Export)
 
 #verify_clean empty_represents
 #verify_clean ports
-#verify_clean old_port_refused
+#verify_clean exported_port_refused
 #verify_clean records
 #verify_clean prepare
 

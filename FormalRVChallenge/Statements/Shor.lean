@@ -41,7 +41,7 @@ open FormalRV.Core.Gate
 /-- **Verified Shor's algorithm correctness theorem (the oracle
 discharged).**  Alias for `Shor_correct_with_sqir_verified_modmult_canonical_bits`
 under a name that signals its axiom-free status. -/
-theorem Shor_correct_verified_no_modmult_axioms
+theorem Shor_correct_verified
     (a r N m ainv : Nat)
     (h_basic_r : BasicSettingRelaxed a r N m (Nat.log2 (2*N) + 1))
     (h_inv : a * ainv % N = 1) :
@@ -81,7 +81,7 @@ open FormalRV.Core
 open scoped BigOperators
 
 /-- **Mosca's bound.**  A good pair is read with probability at least `((r − 1)/r)·(8/π²)²`. -/
-theorem dlog_good_prob (r d n1 n2 : ℕ) (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) :
+theorem dlog_good_outcome_prob_ge (r d n1 n2 : ℕ) (hr : 0 < r) (hn1 : 1 ≤ n1) (hn2 : 1 ≤ n2) :
     ((r : ℝ) - 1) / r * (8 / Real.pi ^ 2) ^ 2 ≤
       ∑ y ∈ goodSet r d n1 n2, dlogProb r d n1 n2 y.1 y.2 := sorry
 

@@ -24,7 +24,7 @@ open FormalRV.Shor.ProgramAdapters.CircPairRail (superOf outerOf)
 open FormalRV.QParam.GateLang (ArrEnv)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)
 open HoareLoop3Coherent (lab0 lab0_ite outLab givenW keyBranch keyL S0 savedN spanN endN mzB
-  outWires draft l3Defs rowFuel BrInv)
+  outWires coherentRow l3Defs rowFuel BrInv)
 open HoareLoop4LawNumeric (bind_values)
 
 /-- the third loop's spectator wires: below `dim`, off its record span, saved band, workspace

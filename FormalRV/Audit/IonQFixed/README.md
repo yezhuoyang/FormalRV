@@ -62,7 +62,7 @@ meets the widths' bound at `n = 256`.
 | At such parameters the record of every input `u ≠ 0` is exact and generic, `RB = 0` | `IonQ/Semantic/Failure/GcdWorst.rb_worst` |
 | The point meets those parameters; its facts the arithmetic reads hold | [`Semantic/Failure/Point`](Semantic/Failure/Point.lean) `worstPar_fixed`, `rb_fixed`, `iqPoint_fixed` (decided) |
 | The windows' failure rate over the paper's masks is at most `1.08·10⁻⁴` | `Point.pf_fixed` (evaluated `1.0757·10⁻⁴`: the replays' 512 steps at `2^−30` each, two GCDs a point addition, 28 point additions, and `7.6·10⁻⁷` from every other operation) |
-| The artifact's mean success over the masks is at least `val` with `val·e ≤ 0.65665`, `exp Λ ≤ e` | [`Semantic/Compilation/MeanSuccess`](Semantic/Compilation/MeanSuccess.lean) `ionq_fixed_mean` |
+| The artifact's mean success over the masks is at least `val` with `val·e ≤ 0.65665`, `exp Λ ≤ e` | [`Semantic/Compilation/MeanSuccess`](Semantic/Compilation/MeanSuccess.lean) `ionq_fixed_mean_success_at_point` |
 | The point addition at this point is the sum on `secp256k1`, the record and the replays exact on sampled inputs, the top `requires` holds (48 clauses) | `ionq_source_cases.exe --fixed` (finite regression, [Validation](Resource/Reports/Validation.md)) |
 | The Toffoli and qubit counts | the same run's counters |
 

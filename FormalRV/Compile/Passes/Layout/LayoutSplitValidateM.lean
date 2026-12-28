@@ -46,8 +46,8 @@ variable {width : Nat} {M : Model (Fin (2 ^ width))} {fams : List String} {N : P
   {πm : ProtocolM} {ck : String → Nat} {sums : String → Option GSum} {rd : String → List String}
   {L : FamLayout} {sel : Chooser} {μ : String → Mode}
 
-/-- **A layout followed by the conversion to the printed body**: `compile_soundMP` for a printed
-body `q'` convertible from the laid-out `q`. -/
+/-- **A layout followed by the conversion to the printed body**: `compile_sound_frontPasses` for a
+printed body `q'` convertible from the laid-out `q`. -/
 theorem compile_sound_convM (hM : M.Laws) (E : Encoding M N dc lw k)
     (hfams : ∀ F ∈ fams, F ≠ "LogicalAncilla")
     (hchecks : ∀ b, (M.checks b).length = ck b.1) (hR : 0 < πm.floor) (hk : 0 < k)
@@ -80,7 +80,7 @@ theorem compile_sound_convM (hM : M.Laws) (E : Encoding M N dc lw k)
           ⟨encoded E R, r, y, .idle, src⟩ = .ok T ∧
       Sim E (qenv { env := env, aenv := aenv, base := 0 }) Γ' S T := by
   obtain ⟨S, T, hS, hT, hsim⟩ :=
-    compile_soundMP hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel p
+    compile_sound_frontPasses hM E hfams hchecks hR hk hg hlaid hclosed hRg fuel p
     v q hv hfresh hfree cur hlays hbind env aenv hinfam hok
     (qok_conv (qcallOK_respects M qgs fuel) hconv hq)
     (fanOK_conv M _ (fcallOK_respects M _ qgs fuel) hconv hfan) hC R src r y

@@ -13,7 +13,7 @@ with `k`, and it also discharges the `maMultTargetSwap` column (`mmts_specCostOK
 closed by `rfl` through the call at symbolic parameters. The spec side uses one bridge,
 `ctrlCliff_fold_eval`, for all three sums, with the callee's clifford count named `ctrlCliffN` and
 `finset_sum_eq_list_sum` joining the `Finset.range` and `List.range` sums. Each row has a
-`_refutes_a_wrong_clifford` control, and `mmc_refutes_the_old_two_four_six` and
+`_refutes_a_wrong_clifford` control, and `mmc_refuses_cliff_246` and
 `mmc_the_two_trips_differ` show the old closed form `multBits * (40*(bits+1) + 3)` is wrong.
 
 ## What is proved
@@ -442,7 +442,7 @@ theorem mmc_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (m Nv av mbv : Nat)
 
 /-- The specification refuses the count 246. At `bits = 2, N = 3, a = 2, multBits = 2` the circuit
 costs 216 Cliffords, while the closed form `multBits * ((40*(bits+1)) + 3)` gives 246. -/
-theorem mmc_refutes_the_old_two_four_six (F : Nat) (c : Ctx)
+theorem mmc_refuses_cliff_246 (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((2 : ℕ) : ℂ))
     (hN : c.lookupVar "N" = ((3 : ℕ) : ℂ))
     (ha : c.lookupVar "a" = ((2 : ℕ) : ℂ))

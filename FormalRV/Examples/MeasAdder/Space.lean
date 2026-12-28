@@ -31,7 +31,7 @@ recovers it where it holds. That merged ledger is the true statement about `Circ
 route to `measAdder_R_space_holds`, which is stated on `Circ.qubitWires` (which drops the record
 index) and `Circ.measSlots`, and pins the record band two-sidedly and write-once.
 `gidneyMeasReverse` allocates slots in time order, so slot `cb + k` is written by cell `n − 1 − k`
-and `Circ.measSlots` is ascending (`sAll_is_not_the_old_descending_order`); the per-gadget slot
+and `Circ.measSlots` is ascending (`sAll_ne_descending`); the per-gadget slot
 entries take the slot itself, and the qubit column does not depend on it. The ledgers rewrite
 through the elaborate instead of reducing it, so they hold at every `n`.
 
@@ -1240,7 +1240,7 @@ theorem sAll_succ (cb t : Nat) : sAll cb (t+1) = sAll cb t ++ [cb + t + 2] := by
 /-- **The record is `[cb, cb+n)` in program order, ascending.**  This is strictly stronger than
 `sAll_length` + `sAll_band` + `mem_sAll` together: those three fix the set and the count, and are
 invariant under every permutation of the record.  This one fixes the position, so it refutes the
-descending allocation (`sAll_is_not_the_old_descending_order`), which no set-valued statement can
+descending allocation (`sAll_ne_descending`), which no set-valued statement can
 do. -/
 theorem sAll_eq_map_range (cb j : Nat) :
     sAll cb j = (List.range (j+2)).map (fun k => cb + k) := by
@@ -1632,7 +1632,7 @@ or length-valued guard on this column is blind to it.  No `decide`: the positive
 the ledger and the disequality is `simp`. -/
 theorem sAll_at_the_program_base_n_three : sAll 9 1 = [9, 10, 11] := rfl
 
-theorem sAll_is_not_the_old_descending_order : sAll 9 1 ≠ [11, 10, 9] := by
+theorem sAll_ne_descending : sAll 9 1 ≠ [11, 10, 9] := by
   rw [sAll_at_the_program_base_n_three]
   simp
 
@@ -1746,7 +1746,7 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
 #verify_clean FormalRV.Examples.MeasAdder.Spec.sRevSeg_eq_map
 #verify_clean FormalRV.Examples.MeasAdder.Spec.sAll_eq_map_range
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_measSlots_ascending
-#verify_clean FormalRV.Examples.MeasAdder.Spec.sAll_is_not_the_old_descending_order
+#verify_clean FormalRV.Examples.MeasAdder.Spec.sAll_ne_descending
 #verify_clean FormalRV.Examples.MeasAdder.Spec.cb_mem_wAll
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_wires_escape_the_qubit_band
 #verify_clean FormalRV.Examples.MeasAdder.Spec.wAll_bnd_of_cb_small_excludes_the_program

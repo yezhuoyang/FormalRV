@@ -27,12 +27,12 @@ theorem insufficient_search :
 theorem forged_no_writes_rejected : check RecursiveEffectSnapshot.source.gadgets
     [("recurse", {})] = false := by decide +kernel
 
-theorem old_target_decodes :
+theorem target_decodes :
     (GuardedTargetExecution.expand RecursiveEffectSnapshot.target.gadgets 192 8
       (CheckedExecution.targetContext {}) RecursiveEffectSnapshot.target.body.spine).isOk =
       true := by decide +kernel
 
-theorem old_context_rejected :
+theorem empty_context_rejected :
     (ConstructedTraversal.certify RecursiveEffectSnapshot.source RecursiveEffectSnapshot.target
       {} 8 192).isSome = false := by decide +kernel
 
@@ -91,12 +91,12 @@ theorem arbitrary_loop_ports (count : FormalRV.QParam.GateLang.GExpr)
   simpa only [body, positive_effect, EffectLoopEntry.ports, Bool.false_eq_true, ite_false] using
     EffectLoopEntry.inferred_ports d env exports tracked
 
-theorem old_return_decodes :
+theorem return_target_decodes :
     (GuardedTargetExecution.expand RecursiveReturnEffectSnapshot.target.gadgets 192 8
       (CheckedExecution.targetContext {}) RecursiveReturnEffectSnapshot.target.body.spine).isOk =
       true := by decide +kernel
 
-theorem old_return_rejected :
+theorem return_empty_context_rejected :
     (ConstructedTraversal.certify RecursiveReturnEffectSnapshot.source
       RecursiveReturnEffectSnapshot.target {} 8 192).isSome = false := by decide +kernel
 
@@ -121,8 +121,8 @@ theorem rebase_cannot_remove_barrier (args : List (String × IdxExpr)) (base ind
 #verify_clean positive_effect
 #verify_clean insufficient_search
 #verify_clean forged_no_writes_rejected
-#verify_clean old_target_decodes
-#verify_clean old_context_rejected
+#verify_clean target_decodes
+#verify_clean empty_context_rejected
 #verify_clean current_context_accepted
 #verify_clean actual_effect_sound
 #verify_clean recursive_import_blocked
@@ -130,8 +130,8 @@ theorem rebase_cannot_remove_barrier (args : List (String × IdxExpr)) (base ind
 #verify_clean affected_namespace_blocked
 #verify_clean arbitrary_loop_selector
 #verify_clean arbitrary_loop_ports
-#verify_clean old_return_decodes
-#verify_clean old_return_rejected
+#verify_clean return_target_decodes
+#verify_clean return_empty_context_rejected
 #verify_clean opaque_distant_slot
 #verify_clean opaque_other_register
 #verify_clean definite_write_restores

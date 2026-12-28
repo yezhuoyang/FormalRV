@@ -96,10 +96,10 @@ def rdFam (coef : SExpr) (W : Writer) : Ket :=
 def rdInKet : Ket := rdFam (.amp "α" rdIdx) rdInW
 def rdOutKet : Ket := rdFam ((SExpr.amp "α" rdIdx).mul rdSignE) rdOutW
 
-theorem rd_binders : draftRound.binders =
+theorem rd_binders : roundRow.binders =
     [("i", some (.var "P")), ("rec", some ((SExpr.lit 2).pow recNE)), ("α", none)] := rfl
-theorem rd_given : draftRound.given = none := rfl
-theorem rd_assumes : draftRound.assumes = some { ket := rdInKet } := rfl
-theorem rd_ensures : draftRound.ensures = some { ket := rdOutKet } := rfl
+theorem rd_given : roundRow.given = none := rfl
+theorem rd_assumes : roundRow.assumes = some { ket := rdInKet } := rfl
+theorem rd_ensures : roundRow.ensures = some { ket := rdOutKet } := rfl
 
 end FormalRV.Audit.Gidney2025.HoareUnloop3Coherent

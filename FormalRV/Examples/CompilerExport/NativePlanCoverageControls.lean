@@ -21,7 +21,7 @@ def brokenSequenceState : Plan := .node root.step (root.children.map fun child �
 def mutations : List Plan :=
   [noChildren, duplicateChildren, wrongChildEmission, brokenSequenceState]
 
-theorem old_check_misses_mutations : ∀ p ∈ mutations,
+theorem checkRoots_misses_mutations : ∀ p ∈ mutations,
     checkRoots normalizedSource target [(plans[0].1, p), plans[1]] = true := by
   decide +kernel
 
@@ -36,7 +36,7 @@ noncomputable def missingDelivery : Plan := .node
 
 theorem original_preparation_checked : check preparation = true := by decide +kernel
 
-theorem coherent_leaf_deletion_old_check :
+theorem checkRoots_misses_leaf_deletion :
     checkRoots { normalizedSource with gadgets := [], progBody := some preparation.step.source }
       { target with gadgets := [], body := .skip } [(none, missingDelivery)] = true := by
   decide +kernel
@@ -50,10 +50,10 @@ theorem wrong_rotation_rounds_refused : codeRounds 3 RotationWrongRounds.target.
   decide +kernel
 
 #verify_clean actual_coverage
-#verify_clean old_check_misses_mutations
+#verify_clean checkRoots_misses_mutations
 #verify_clean structural_mutations_refused
 #verify_clean original_preparation_checked
-#verify_clean coherent_leaf_deletion_old_check
+#verify_clean checkRoots_misses_leaf_deletion
 #verify_clean coherent_leaf_deletion_refused
 #verify_clean actual_rotation_rounds
 #verify_clean wrong_rotation_rounds_refused

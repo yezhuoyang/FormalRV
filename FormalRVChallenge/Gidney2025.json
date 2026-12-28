@@ -3,7 +3,7 @@
   "solution_module": "FormalRVChallenge.Proofs.Gidney2025",
   "theorem_names": [
     "FormalRV.Headline.Gidney2025.artifact_meets_printed_spec",
-    "FormalRV.Headline.Gidney2025.paper_point_success_fault"
+    "FormalRV.Headline.Gidney2025.success_at_paper_point_with_faults"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

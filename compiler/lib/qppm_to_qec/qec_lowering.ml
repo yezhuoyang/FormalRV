@@ -3,7 +3,7 @@
    The pass chain (`Lower_passes`) compiles every program that selects only optional passes the
    chain implements. Its passes are proved in Lean, and the Lean validator can check its output.
    A multi-code layout (`--layout`, symbolic ranges and placed gadgets of one family each) runs in
-   the chain too; its soundness theorem is `compile_soundMP`
+   the chain too; its soundness theorem is `compile_sound_frontPasses`
    (FormalRV/Compile/Passes/EndToEnd/EndToEndPassesM.lean), whose hypotheses a run does not check.
    R1 (`Rules1`) compiles the rest; [lowering_of] says which one runs and why. On every input the
    chain covers the two produce the same bytes (`tools/r1_corpus_oracle.exe --chain`). *)
@@ -29,7 +29,7 @@ let lowering_of ~(layout : 'a option) : lowering =
 
 (** The status of a multi-family layout compiled by the chain. *)
 let layout_status =
-  "multi-family layout: Lean theorem `compile_soundMP`, its hypotheses not checked by this run"
+  "multi-family layout: Lean theorem `compile_sound_frontPasses`, its hypotheses not checked by this run"
 
 (** `reset-read` in the chain (`Lower_fuse.match_reset`, the readout leaf's `reset`):
     R1's rule and bytes, but no Lean pass covers it yet, so a program lowered with it is not

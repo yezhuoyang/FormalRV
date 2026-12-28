@@ -57,7 +57,7 @@ measurements on the paper's memory blocks reach a VM verdict.
 | Toffoli count | 1,207,292 for a point addition without its lookups, against the paper's "approximately 1.196 × 10⁶" (+0.9 %); 40,488,735 for the whole program against the paper's compiled 40,420,330 (+0.2 %) | the regression's counters; [how the count splits](Resource/README.md) |
 | Logical qubits | 1,506 wires, against the paper's 1,457 (+3.4 %) | the program's declared width at the paper's parameters |
 | Failure rate of the in-place multiplication | In 10⁶ uniform inputs each, the modelled division fails 17 times and the multiplication 10 times, every time because the record does not end within its 402 steps and registers; the paper's simulation of its own circuit counts 21 for each | `ionq_source_cases.exe --failure-rate 1000000` (integer models, the ones the circuit is checked against) |
-| The Lean failure predicates, sampled | In 10⁶ uniform inputs the binary GCD's record (`RecExact ∧ RecGen`, the premise of `ionq_mean_at_point_rec`) fails 17 times, a Clopper–Pearson bound `0.000140` at `1 − 2^−129`, below the paper's `0.000149304`; the division and multiplication replays never fail (proved: at most `2^−30` per step). On structured inputs the record fails often: 1,989 of `u = 1 … 2000`, all 2,000 of `p − u`, 219 of 256 powers of two | `ionq_source_cases.exe --gcd-fraction 1000000`, `--gcd-structured` (OCaml transcription of the Lean predicates, checked against Lean's evaluation of the definitions) |
+| The Lean failure predicates, sampled | In 10⁶ uniform inputs the binary GCD's record (`RecExact ∧ RecGen`, the premise of `ionq_mean_success_at_point`) fails 17 times, a Clopper–Pearson bound `0.000140` at `1 − 2^−129`, below the paper's `0.000149304`; the division and multiplication replays never fail (proved: at most `2^−30` per step). On structured inputs the record fails often: 1,989 of `u = 1 … 2000`, all 2,000 of `p − u`, 219 of 256 powers of two | `ionq_source_cases.exe --gcd-fraction 1000000`, `--gcd-structured` (OCaml transcription of the Lean predicates, checked against Lean's evaluation of the definitions) |
 | Logical measurements | `prepare_mapped_qppm --ccx-open` compiles the program to the stage [IonQ.qppm](IonQ.qppm/sources) (1.9 MB, 80 gadgets with the measured adder's nine cells), each Toffoli through one plain `CCZ` state as in the paper | [Validation](Resource/Reports/Validation.md) |
 | Lean reader | The parsed program and its top specification are bound | `Semantic/Bindings/Source.lean` |
 | Top `requires` | Every conjunct holds at the paper's parameters (secp256k1, windows of 16 bits after a first lookup of 18, 28 point additions: 1,506 logical qubits) | the regression's last part (OCaml, big integers) |
@@ -119,7 +119,7 @@ Noted while reading, not yet checked by a listing or a proof:
 - The lower bound on the success probability starts from Mosca's bound for two registers of `nb + 1` bits.
   The algorithm drops three windows (48 bits of the second register). The bound's event (each estimate one
   of the two nearest of its phase) keeps its probability when the second register is shorter: the bound is
-  proved for registers of any two widths (`dlog_good_prob`). What changes is the recovery: the first outcome
+  proved for registers of any two widths (`dlog_good_outcome_prob_ge`). What changes is the recovery: the first outcome
   still determines the character (`first_register`), and the second leaves at most `2^48` candidates for the
   logarithm (`second_register`), a search the paper takes from other work and this audit does not formalize
   ([Semantic](Semantic/README.md)).
@@ -134,7 +134,7 @@ Noted while reading, not yet checked by a listing or a proof:
   as well (`Semantic/Failure/GcdCount`): on a record that is exact, a step of either replay fails on at most
   `2^−30` of its inputs, so with the paper's fraction as the premise on the binary GCD's records alone the
   bound is `0.03352851 ≤ 0.03353` and the mean success `0.4065` instead of `0.4066`
-  (`MeanSuccess.ionq_mean_at_point_rec`). The records' fraction is the premise the audit cannot discharge
+  (`MeanSuccess.ionq_mean_success_at_point`). The records' fraction is the premise the audit cannot discharge
   at the paper's point (finding 4): the truncated binary GCD's register widths (`n + pad + 2 − i/1.413`)
   are an average-case design, and no known argument bounds how often it exceeds them on uniform inputs.
   Its failures are real and not rare among structured inputs (of `u = 1 … 2000` all but the eleven powers

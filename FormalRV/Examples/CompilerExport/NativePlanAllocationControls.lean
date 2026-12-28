@@ -12,7 +12,7 @@ open NativePlanAllocation
 open AllocationBoundsPlanFixture (source target plans)
 set_option Elab.async false
 
-theorem old_gate_accepted_reversed_workspace :
+theorem record_check_accepts_reversed_workspace :
     NativePlanRecords.checkFile RotationSymbolicReversedBefore.source
       RotationSymbolicReversedBefore.target RotationSymbolicReversedBefore.plans = true :=
   RotationSymbolicReversedBefore.source_records_checked
@@ -65,7 +65,7 @@ theorem ordered_and_empty_symbolic_bands :
       ⟨.var "n", .add (.var "n") (.lit 1)⟩ = true ∧
     interval (.var "n") (.var "n") ⟨.var "n", .var "n"⟩ = true := by decide +kernel
 
-#verify_clean old_gate_accepted_reversed_workspace
+#verify_clean record_check_accepts_reversed_workspace
 #verify_clean reversed_workspace_refused
 #verify_clean actual_allocation
 #verify_clean emitted_factor_in_declared_family

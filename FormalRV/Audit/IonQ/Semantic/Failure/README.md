@@ -19,7 +19,7 @@ Monte Carlo estimate, `0.000149304` of the pairs. With that fraction as the prem
 GCD (`QD`, `QM`) the bound is `0.03344486 ≤ 0.03346` (`Secp.pf_secp`;
 `Compilation/MeanSuccess.ionq_mean_at_point_masks`: the paper's `0.4066`); with it as the premise on
 the records alone (`RB`) and the replays proved, `0.03352851 ≤ 0.03353` (`Secp.pf_rec_secp`;
-`Compilation/MeanSuccess.ionq_mean_at_point_rec`: `0.4065`).
+`Compilation/MeanSuccess.ionq_mean_success_at_point`: `0.4065`).
 
 `RB` is zero at another parameter point of the same circuit (`GcdWorst.rb_worst`): when the record
 compares whole registers, keeps them at least `min(n + 2, 2n + 2 − k)` bits wide at step `k`,

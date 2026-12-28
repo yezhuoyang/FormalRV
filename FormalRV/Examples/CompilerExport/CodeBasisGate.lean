@@ -53,7 +53,7 @@ def crossOnly (code : CodeBlock) : Bool :=
     | some x, some z => x.commutes z == decide (i ≠ j)
     | _, _ => false
 
-theorem old_cross_check_accepts : crossOnly basisCode = true := by decide +kernel
+theorem cross_check_alone_accepts : crossOnly basisCode = true := by decide +kernel
 
 theorem logical_x_anticommutes :
     ((selectedLogical basisCode .x 0).get (by decide)).commutes
@@ -80,7 +80,7 @@ theorem no_signed_certificate (c : Certificate signedCode) : False :=
 #verify_clean signed_read
 #verify_clean basis_source_code
 #verify_clean signed_source_code
-#verify_clean old_cross_check_accepts
+#verify_clean cross_check_alone_accepts
 #verify_clean logical_x_anticommutes
 #verify_clean basis_rejected
 #verify_clean no_basis_certificate

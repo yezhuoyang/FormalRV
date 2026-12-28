@@ -3,20 +3,20 @@ import FormalRV.Shor.MainAlgorithm.PostProcessingAndMeasurement.RFoundExactRatio
 /-!
 # Order recovery `r_found_1` and the closing lemmas of the post-processing
 
-This module proves the generic branch `TODO_r_found_1_core_generic`
+This module proves the generic branch `OF_post_eq_order_of_inexact_fraction`
 (`s_closest m k r · r ≠ k · 2^m`) of the claim that the continued-fraction post-processor `OF_post`
 returns `r` on the outcome `s_closest m k r` when `gcd(k, r) = 1`, and combines it with the
-exact-rational branch in `TODO_r_found_1_core`. `r_found_1` follows by unfolding the indicator
-`r_found`. The module also proves `prob_partial_meas_nonneg`.
+exact-rational branch in `OF_post_eq_order_at_s_closest`. `r_found_1` follows by unfolding the
+indicator `r_found`. The module also proves `prob_partial_meas_nonneg`.
 -/
 
 namespace FormalRV.SQIRPort
 
-/-- **Generic branch of `TODO_r_found_1_core`**: `s_closest m k r * r ≠ k * 2^m`, that is, the
-measured fraction is not exactly `k/r`. The proof takes the smallest step `N_step` whose convergent
-is `k/r`, shows that the continued fraction has not terminated there, and concludes that `OF_post'`
-returns `r` at that step and keeps it. -/
-theorem TODO_r_found_1_core_generic
+/-- **Generic branch of `OF_post_eq_order_at_s_closest`**: `s_closest m k r * r ≠ k * 2^m`, that is,
+the measured fraction is not exactly `k/r`. The proof takes the smallest step `N_step` whose
+convergent is `k/r`, shows that the continued fraction has not terminated there, and concludes that
+`OF_post'` returns `r` at that step and keeps it. -/
+theorem OF_post_eq_order_of_inexact_fraction
     (a r N m n k : Nat)
     (h_basic : BasicSetting a r N m n)
     (h_k_lt : k < r)
@@ -186,15 +186,15 @@ indicator.
 
 The proof is a case split on `s_closest m k r * r = k * 2^m`, dispatching
 to the exact-rational or generic helper. -/
-theorem TODO_r_found_1_core
+theorem OF_post_eq_order_at_s_closest
     (a r N m n k : Nat)
     (h_basic : BasicSetting a r N m n)
     (h_k_lt : k < r)
     (h_coprime : Nat.gcd k r = 1) :
     OF_post a N (s_closest m k r) m = r := by
   by_cases h_eq : s_closest m k r * r = k * 2^m
-  · exact TODO_r_found_1_core_exact_rational a r N m n k h_basic h_k_lt h_coprime h_eq
-  · exact TODO_r_found_1_core_generic a r N m n k h_basic h_k_lt h_coprime h_eq
+  · exact OF_post_eq_order_of_exact_fraction a r N m n k h_basic h_k_lt h_coprime h_eq
+  · exact OF_post_eq_order_of_inexact_fraction a r N m n k h_basic h_k_lt h_coprime h_eq
 
 /-- **`r_found_1`**: the post-processor `r_found`
 returns 1 (i.e., recovers the order `r`) when the measurement outcome
@@ -202,7 +202,7 @@ is `s_closest m k r` — the integer nearest `k · 2^m / r`.
 
 This is the headline operational claim: classical post-processing on a
 "good" QPE outcome reliably extracts the order. Built from
-`TODO_r_found_1_core` (which proves `OF_post = r`) by unfolding the
+`OF_post_eq_order_at_s_closest` (which proves `OF_post = r`) by unfolding the
 indicator `r_found`. Axiom-clean (propext, Classical.choice, Quot.sound). -/
 theorem r_found_1
     (a r N m n k : Nat)
@@ -210,7 +210,7 @@ theorem r_found_1
     (h_k_lt : k < r)
     (h_coprime : Nat.gcd k r = 1) :
     r_found (s_closest m k r) m r a N = 1 := by
-  have h_core := TODO_r_found_1_core a r N m n k h_basic h_k_lt h_coprime
+  have h_core := OF_post_eq_order_at_s_closest a r N m n k h_basic h_k_lt h_coprime
   unfold r_found
   rw [ite_eq_left h_core]
 

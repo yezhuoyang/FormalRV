@@ -175,7 +175,7 @@ theorem trip_rows (u : Nat) (hu : u < v "W3a" - 2) (f f₂ : Nat → Bool) (hf :
     fun n ↦ by
     rw [ctxT_arr]; exact hb n
   have hr : ∀ g₁, SProp'.holds l3Defs (rdFuel F (trip v u))
-    (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) draftRound.requires := fun g₁ ↦
+    (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) roundRow.requires := fun g₁ ↦
     roundReq_of (F + 2 * v "W3a" + 2 * v "W3b" + 31)
       (ampCtxA (HoareUnloop3RoundsCells.tripCtx c v u) g₁) (trip v u)
       (arrAt aenv "Tanf") tb (ampCtxA_values _ _ hvT g₁) (fun n ↦ by rw [ampCtxA_arr]; exact htT n)

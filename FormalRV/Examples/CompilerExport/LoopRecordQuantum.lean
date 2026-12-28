@@ -13,12 +13,12 @@ open LoopRecordOrder
 def inventory : List GroundFactor := [("LogicData", 0, 0, .z), ("LogicData", 1, 0, .z)]
 def place : Placement := fun address offset ↦ address.2 + offset
 
-theorem old_syntax_decodes :
+theorem reordered_target_decodes :
     (GuardedTargetExecution.expand LoopRecordOrderSnapshot.target.gadgets 128 8
       (CheckedExecution.targetContext {}) LoopRecordOrderSnapshot.target.body.spine).isOk =
       true := by decide +kernel
 
-theorem old_quantum_refused :
+theorem reordered_quantum_refused :
     (DynamicFileQuantum.certify LoopRecordOrderSnapshot.source LoopRecordOrderSnapshot.target
       {} rfl 2 2 2 place inventory 128 8 128).isOk = false := by decide +kernel
 
@@ -52,8 +52,8 @@ theorem correct (budget fuel : Nat) (hb : 128 ≤ budget) (hf : 8 ≤ fuel)
           (sourceWidth := 2) certificate.structural initial)) :=
   CertifiedFuel.correct certificate budget fuel hb hf initial outcomes ρ
 
-#verify_clean old_syntax_decodes
-#verify_clean old_quantum_refused
+#verify_clean reordered_target_decodes
+#verify_clean reordered_quantum_refused
 #verify_clean repaired_quantum_accepted
 #verify_clean current_compiler_quantum_accepted
 #verify_clean certificate

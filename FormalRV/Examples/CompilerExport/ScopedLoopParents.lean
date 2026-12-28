@@ -47,7 +47,8 @@ def undersized : Protocol :=
         eanc := some ⟨.lit 7, .lit 25⟩ }
     parentDecodeBand := ⟨.lit 0, .lit 18⟩ }
 
-theorem old_allocation_refused : undersized.check code target.mergedDecls environment = false :=
+theorem undersized_allocation_refused : undersized.check code target.mergedDecls environment = false
+    :=
   by decide +kernel
 
 theorem helper_prepared : protocol.preparedData = protocol.allocatedData := rfl
@@ -59,7 +60,7 @@ theorem helper_prepared : protocol.preparedData = protocol.allocatedData := rfl
 #verify_clean syndrome_width
 #verify_clean workspace
 #verify_clean actual_checked
-#verify_clean old_allocation_refused
+#verify_clean undersized_allocation_refused
 #verify_clean helper_prepared
 
 end FormalRV.CompilerExportTests.ScopedLoopParents

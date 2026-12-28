@@ -9,7 +9,7 @@ strings are checked independently against total renderers, and all erased target
 satisfy the conservative reconstruction check.
 
 This establishes a checked rendered-artifact relation, not correctness of the OCaml executable or an
-arbitrary legacy parser. File-system I/O supplies the strings; the kernel checks the relationship
+arbitrary parser. File-system I/O supplies the strings; the kernel checks the relationship
 and quantum proof after the strings have been embedded in a Lean declaration.
 -/
 

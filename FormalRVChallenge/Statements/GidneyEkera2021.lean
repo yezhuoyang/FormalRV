@@ -96,7 +96,7 @@ open FormalRV.Descent.Passes.CliffordT (ctPolicy ctDepthEps ctDepthL ctDepthT)
 /-- **`GE2021.qppm` under independent stochastic faults, evaluated.**  The printed
 `success` line with its source bound read: the run recovers with probability at least
 `exp(−Λ) · (1 − ehTail − 2^{−ehB} − E)`, `E` the printed synthesis budget. -/
-theorem success_probability_fault
+theorem success_probability_with_faults
     (F : Nat) (env venv : VarEnv) (aenv : ArrEnv) (c : Ctx) (v : String → Nat)
     (T tb : Nat → Nat)
     (hv : ∀ name, c.lookupVar name = (v name : ℂ))
