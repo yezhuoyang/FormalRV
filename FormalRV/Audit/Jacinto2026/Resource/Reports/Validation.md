@@ -65,7 +65,7 @@ the fusion returns, but R1's output then also changes for GE2021, Gidney2025, Zh
 Beverland2022 (their `.qppm` under the same options, 2026-10-20), so the change is not made here.
 
 Without `reset-read` the verified pass chain lowers the program, but the staged system compiler
-then refuses at K6 ("P6 keeps the operations") on the lookup's `|CCZ⟩` request. The refusal is not
+then refuses at K6 ("the scheduler keeps the operations") on the lookup's `|CCZ⟩` request. The refusal is not
 specific to this program: GE2021's own `unaryQROMSegCoh`, called twice under a two-line wrapper at
 `d = 5`, is refused the same way with that recipe, and passes K6 with `reset-read` and
 `pipeline-carry`. With `reset-read` but without `pipeline-carry`, the verified chain asks for
@@ -80,7 +80,7 @@ options, including derive-contracts>,exact-quotients,table-slots`, then `resourc
 
 | Stage | Outcome |
 |---|---|
-| K6 (P6 keeps the operations) | Passes with `reset-read` (previous section); refused without it, also for GE2021's own `unaryQROMSegCoh` under a two-line wrapper. |
+| K6 (the scheduler keeps the operations) | Passes with `reset-read` (previous section); refused without it, also for GE2021's own `unaryQROMSegCoh` under a two-line wrapper. |
 | C6 (declared spans) | Passes after the source restructuring described in the [Semantic guide](../../Semantic/README.md) (`SYSC_SPAN_TRACE='*'`: no unproved trip end). |
 | L2 (listing demand) | Passes with the opt-in `exact-quotients` rule and `jcAdder`'s `requires` (the register order Y < C < T, stated pairwise because the linear judge combines at most two facts). Without the rule it is refused in `jcAdder`: the adder's wires are the non-affine map `jcTri`, `(1 − i%3)·(tB + i/3) + …`, and both judges kept `(3y + 1)/3` as an atom, so no wire-coincidence presence could be decided. |
 | `table-slots` | 25 loops on a bit of `KC` or `KCbar` put in presence form; in the listing the two tables appear only in `case` selectors ([below](#the-coset-constants-as-tables)). |

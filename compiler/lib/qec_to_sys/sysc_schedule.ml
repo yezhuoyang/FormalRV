@@ -250,7 +250,7 @@ let facts (ctx : ctx) (o : op) : facts =
        | Some k ->
            d.(5) <- M.rate k m.M.reset_ns;
            if patch && d.(5) > m.M.ancilla_bw then
-             refuse "P3: a maintained patch of %d qubits cannot be prepared in one reset window of %d ns at ancilla_bandwidth %d qubits/us (needs %d); use --maintenance none or a machine that can prepare a whole block" k m.M.reset_ns m.M.ancilla_bw d.(5);
+             refuse "maintenance (P3): a maintained patch of %d qubits cannot be prepared in one reset window of %d ns at ancilla_bandwidth %d qubits/us (needs %d); use --maintenance none or a machine that can prepare a whole block" k m.M.reset_ns m.M.ancilla_bw d.(5);
            { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = Some d
            ; live = (match request_live n patch with Some v -> Lit v | None -> n) }
        | None -> { kind = S.RequestAncilla n; dur = Lit m.M.reset_ns; demand = None; live = n })

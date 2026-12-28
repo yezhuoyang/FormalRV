@@ -6,6 +6,8 @@ let write path data =
   let ch = open_out_bin path in
   Fun.protect ~finally:(fun () -> close_out ch) (fun () -> output_string ch data)
 
+let () = Refusal.report_uncaught "export_lean"
+
 let () =
   let arguments = List.tl (Array.to_list Sys.argv) in
   let certificate = List.mem "--certificate" arguments in

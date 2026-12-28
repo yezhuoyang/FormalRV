@@ -3,6 +3,8 @@
    exits 1 if the listing names a gate outside it or a Hadamard on a data qubit. *)
 open Formalrv_compile
 
+let () = Refusal.report_uncaught "gate_alphabet"
+
 let () =
   let path, cat = match Array.to_list Sys.argv with
     | [ _; path ] -> path, false

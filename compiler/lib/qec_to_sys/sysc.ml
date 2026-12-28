@@ -155,7 +155,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
       else Option.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gbody)
           (List.find_opt (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname = u.uname) file.Sys_ast.gadgets) in
     match body with
-    | None -> refuse "K6 refused: the listing has no unit `%s`" u.uname
+    | None -> refuse "K6 (the listing keeps the operations) refused: the listing has no unit `%s`" u.uname
     | Some b ->
         let t0 = Unix.gettimeofday () in
         (try Sysc_keep.k6 ~recursive:(fun n -> List.mem n i.lrecursive) u.uname u.ubody b
@@ -1167,7 +1167,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       if Sys.getenv_opt "SYSC_KEEP_REPORT" = Some "1" then Printf.eprintf "[keep] %s: %s\n%!" stage m
       else refuse "%s refused: %s" stage m in
   timed "K4 syscalls keep" (fun () -> List.iter2 (fun (a : unit_) (b : unit_) ->
-    keep "K4 (P4 keeps the operations)" (fun () -> Sysc_keep.k4 a.uname a.ubody b.ubody)) units vsc);
+    keep "K4 (the system-call pass keeps the operations)" (fun () -> Sysc_keep.k4 a.uname a.ubody b.ubody)) units vsc);
   let d4 = if keep_ir then [ dump_units "P4 syscalls (VSC)" vsc ] else [] in
   (* optional: the covering blocks of each unit and the operations on them, read here, where a group has
      its name and its request; their lifetimes are compared on the schedule, after P6 (Sysc_cover_overlap) *)
@@ -1269,12 +1269,12 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Some a ->
         let accepted = ref false in
         let t0 = Unix.gettimeofday () in
-        keep "K5 (P5 keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
+        keep "K5 (the allocator keeps the operations)" (fun () -> Sysc_keep.k5 a b; accepted := true);
         if Sysc_alloc.p5_stats then
           Printf.eprintf "[k5 unit] %s: %.1f s, heap %d MB\n%!" b.uname (Unix.gettimeofday () -. t0)
             ((Gc.quick_stat ()).Gc.heap_words * 8 / 1048576);
         if !accepted then ck_write b.uname ".k5" true
-    | None -> refuse "K5 refused: P5 produced a unit `%s` that P4 did not" b.uname) al.Sysc_alloc.aunits);
+    | None -> refuse "K5 (the allocator keeps the operations) refused: the allocator returned a unit `%s` that it was not given" b.uname) al.Sysc_alloc.aunits);
   (* `frame-order`, C4c after allocation: every callee's invented frames at or above its caller's,
      and above the callee's own `.qec` frame where the caller hosts that in an invented group;
      then the rule is in force for P6, K6, C6 and the listing checks (`Sysc_lin.frame_apart`) *)
@@ -1309,7 +1309,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     | Cases (_, alts) -> List.iter (fun (_, b) -> walk caller ranges b) alts
     | Call (name, args) when Sysc_expand.is_window_unit name ->
         let callee = match List.find_opt (fun (c : unit_) -> c.uname = name) al.Sysc_alloc.aunits with
-          | Some c -> c | None -> refuse "a call of the window unit `%s`, which P5 did not place" name in
+          | Some c -> c | None -> refuse "a call of the window unit `%s`, which the allocator (P5) did not place" name in
         let bound = try List.combine callee.uformals args with Invalid_argument _ ->
           refuse "the call of `%s` in `%s` has %d arguments for %d formals" name caller (List.length args) (List.length callee.uformals) in
         Hashtbl.replace unit_calls name ((caller, bound, ranges) :: Option.value ~default:[] (Hashtbl.find_opt unit_calls name))
@@ -1330,7 +1330,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 @ wu.Sysc_expand.wu_facts in
     let optional = List.filter holds wu.Sysc_expand.wu_optional in
     List.iter (fun ((a, b, k) as fact) -> if not (holds fact) then
-        refuse "P5: a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
+        refuse "allocator (P5): a call of `%s` does not establish its fact %s >= %s + %s" name a b (pp k)) facts;
     let order = if not wu.Sysc_expand.wu_port then [] else
       let above = [ ("dbase", "wtop", Lit 0) ]
       and below = ("pbase", "dbase", Lit wu.Sysc_expand.wu_n)
@@ -1741,7 +1741,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
           let r = match (ck_read u.uname ".p6" : Sysc_schedule.unit_checkpoint option) with
             | Some c when c.Sysc_schedule.ck_name = u.uname && tables_back c ->
                 incr ck_restored;
-                Printf.eprintf "[sysc] P6 %s restored from its checkpoint\n%!" u.uname;
+                Printf.eprintf "[sysc] scheduler (P6): %s restored from its checkpoint\n%!" u.uname;
                 Sysc_schedule.restore_checkpoint ctx u c
             | _ ->
                 let known = Hashtbl.copy Sys_ast.listing_tables in
@@ -1750,7 +1750,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                 ck_write u.uname ".tables" (Hashtbl.fold (fun n e acc ->
                     if Hashtbl.mem known n then acc else (n, e) :: acc) Sys_ast.listing_tables []);
                 r in
-          keep "K6 (P6 keeps the operations)" (fun () ->
+          keep "K6 (the scheduler keeps the operations)" (fun () ->
             Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody (fst r));
           (match p6_only with
            | Some (target, _) when target = u.uname ->
@@ -2020,7 +2020,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
               maintenance_checks := !maintenance_checks + checks;
               (match !helper_last with
                | Some (u, body) when u.uname = name ->
-                   keep "K6 (P6 keeps the operations)" (fun () ->
+                   keep "K6 (the scheduler keeps the operations)" (fun () ->
                      Sysc_keep.k6 ~recursive:(Hashtbl.mem Sysc_alloc.recursions) u.uname u.ubody body);
                    maintenance_units := !maintenance_units @ [ ({ u with ubody = Skip }, (body, sp)) ]
                | _ -> refuse "`derive-contracts`: the round `%s` of a maintenance contract was not scheduled" name);
@@ -2573,7 +2573,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
                      (pp (fold data_width)) dw bm q
                | None -> Printf.sprintf "C6 qubits: NOT DECIDED: the data register %s does not evaluate at the given point (a name without a value)"
                            (pp (fold data_width)))
-    ; Printf.sprintf "K4, K5, K6: P4, P5 and P6 keep the operations of every unit (%d unit comparisons)" !kept ]
+    ; Printf.sprintf "K4, K5, K6: the system-call pass (P4), the allocator (P5) and the scheduler (P6) keep the operations of every unit (%d unit comparisons)" !kept ]
     (* with --point: the program's end at the given values, for comparison with a VM's runtime
        bound in measured mode; said so when the span does not evaluate there (a source table
        read, a name without a value) *)

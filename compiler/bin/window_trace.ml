@@ -6,6 +6,8 @@
    (`surgery-windows`, `lp-windows`, `window-runs`). Exit 0 when every gadget is the same, 1 otherwise. *)
 open Formalrv_compile
 
+let () = Refusal.report_uncaught "window_trace"
+
 let () =
   let files = ref [] and json = ref false in
   Arg.parse [ ("--json", Arg.Set json, " a JSON report") ] (fun f -> files := !files @ [ f ])

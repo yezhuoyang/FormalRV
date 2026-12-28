@@ -24,6 +24,8 @@
    refuses or an obligation fails. *)
 open Formalrv_compile
 
+let () = Refusal.report_uncaught "lp_surgery"
+
 let () =
   let args = Array.to_list Sys.argv in
   let get k = let rec go = function a :: v :: _ when a = k -> Some v | _ :: r -> go r | [] -> None in go args in

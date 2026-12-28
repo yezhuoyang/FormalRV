@@ -2,6 +2,8 @@
    The machine is the one with the factories' true latencies, not a buffered one.  Exit 0 on PASS, 1 otherwise. *)
 open Formalrv_compile
 
+let () = Refusal.report_uncaught "factory_rate"
+
 let () =
   let args = Array.to_list Sys.argv in
   let get flag = let rec go = function

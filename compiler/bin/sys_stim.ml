@@ -67,6 +67,8 @@ let json_string s =
   Buffer.add_char b '"';
   Buffer.contents b
 
+let () = Refusal.report_uncaught "sys_stim"
+
 let () =
   let args = Array.to_list Sys.argv in
   let mode, listing, rest = match args with
@@ -205,7 +207,7 @@ let () =
     match find rest with
     | Some path ->
         (try (Qec_text_input.parse (Artifact_io.read_file path)).codes
-         with e -> Printf.eprintf "sys_stim: %s: %s\n" path (Printexc.to_string e); exit 1)
+         with e -> Printf.eprintf "sys_stim: %s: %s\n" path (Refusal.message e); exit 1)
     | None -> [] in
   let code_of c d = try Code.resolve ~declared c d with Failure m -> Printf.eprintf "sys_stim: %s\n" m; exit 2 in
   let rec parse = function

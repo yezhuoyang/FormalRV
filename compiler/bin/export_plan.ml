@@ -17,6 +17,8 @@ let proof_path path =
      String.lowercase_ascii (String.sub absolute 0 n) = String.lowercase_ascii prefix
   then String.sub absolute n (String.length absolute-n) else absolute
 
+let () = Refusal.report_uncaught "export_plan"
+
 let () =
   try
     let input,output,namespace,compact = match Array.to_list Sys.argv with

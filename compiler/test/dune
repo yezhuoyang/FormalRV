@@ -1337,6 +1337,11 @@
  (libraries formalrv_compile))
 
 (test
+ (name refusal_messages)
+ (modules refusal_messages)
+ (libraries unix formalrv_compile))
+
+(test
  (name magic_in_admission)
  (modules magic_in_admission)
  (libraries formalrv_compile))

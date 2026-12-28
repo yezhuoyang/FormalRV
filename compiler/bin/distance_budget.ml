@@ -69,6 +69,8 @@ let scale args =
       Out_channel.with_open_bin o (fun oc -> output_string oc text)
   | _ -> usage ()
 
+let () = Refusal.report_uncaught "distance_budget"
+
 let () =
   match Array.to_list Sys.argv with
   | _ :: "pick" :: rest -> pick rest

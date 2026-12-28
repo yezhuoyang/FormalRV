@@ -129,6 +129,8 @@ let run_batch (machine : Sysc_machine.t) top =
     r.Factory_batch.batches r.Factory_batch.pauses r.Factory_batch.bound_ns (str_list refusals);
   refusals = []
 
+let () = Refusal.report_uncaught "service_check"
+
 let () =
   let usage () = failwith "usage: service_check factory|tables|batch --machine M MODEL" in
   match Array.to_list Sys.argv with

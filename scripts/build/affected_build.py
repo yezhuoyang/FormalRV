@@ -1,41 +1,19 @@
 #!/usr/bin/env python3
-"""affected_build.py — reverse-dependency-closure build helper (Phase 0 tooling).
+"""The import graph of the library, read from the sources without a build.
 
-Parses the project's own `import FormalRV.*` edges directly from source (NO build
-required — keeps this usable in a zero-rebuild phase), inverts the graph, and:
-
-  * `--affected  M [M ...]`  — print the transitive *dependents* of the changed
-                               modules (what a full check must rebuild), always
-                               including the headline/audit sentinels, and emit the
-                               `lake build` command line. Warns if the affected
-                               closure is effectively the whole project.
-  * `--fanin     [M ...]`    — for each module, print |reverse-closure| and its % of
-                               the library (defaults to the high-fan-in allowlist).
-  * `--baseline`             — dump the fan-in of the R9 allowlist + library size.
-
-Module name from path: FormalRV/Shor/CFS.lean -> FormalRV.Shor.CFS
-Rationale + the R9 allowlist live in REFACTOR_PLAN_SPEC_DRIVEN.md (C1, C4).
+`--affected MODULE [MODULE ...]` prints how many modules depend on the given ones, directly or not,
+and the `lake build` command that builds exactly those.  Module names are paths:
+FormalRV/Shor/CFS.lean is FormalRV.Shor.CFS.  `build_hoare.py` uses `load_forward` and `closure`.
 """
 from __future__ import annotations
-import re, sys, argparse
+import argparse
+import re
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent.parent
 SRC = REPO / "FormalRV"
 IMPORT_RE = re.compile(r"^import\s+(FormalRV\.[A-Za-z0-9_.]+)", re.M)
-
-# The headline/audit sentinels an affected build must always include (plan C4).
-SENTINELS = ["FormalRV.Audit.HEADLINES", "FormalRV.Verifier"]
-
-# The R9 high-fan-in freeze allowlist (plan C1) — modules whose reverse-closure is
-# a large fraction of the repo; micro-contract/adapter work must NOT edit these.
-R9_ALLOWLIST = [
-    "FormalRV.Core.QuantumGate", "FormalRV.Core.Gate",
-    "FormalRV.Arithmetic.Cuccaro.Cuccaro", "FormalRV.Arithmetic.Adder",
-    "FormalRV.Shor.VerifiedShor.VerifiedShorTheorem",
-    "FormalRV.Shor.VerifiedShor.ModMul.SqirCuccaroFamily",
-    "FormalRV.Shor.MainAlgorithm.ContinuedFractionBridge",
-]
 
 
 def module_of(path: Path) -> str:
@@ -75,43 +53,19 @@ def closure(rev: dict[str, set[str]], seeds: list[str]) -> set[str]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--affected", nargs="+", metavar="MODULE")
-    ap.add_argument("--fanin", nargs="*", metavar="MODULE")
-    ap.add_argument("--baseline", action="store_true")
-    args = ap.parse_args()
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--affected", nargs="+", metavar="MODULE", required=True)
+    seeds = ap.parse_args().affected
 
     fwd = load_forward()
-    rev = invert(fwd)
-    total = len(fwd)
-
-    if args.affected is not None:
-        seeds = args.affected
-        unknown = [m for m in seeds if m not in fwd]
-        if unknown:
-            print(f"# WARNING: unknown modules (typo?): {unknown}", file=sys.stderr)
-        dependents = closure(rev, seeds)
-        build_set = sorted(set(seeds) | dependents | set(SENTINELS))
-        pct = 100.0 * len(dependents) / total if total else 0.0
-        print(f"# affected: {len(dependents)}/{total} dependents ({pct:.1f}%) of {seeds}")
-        if pct >= 60.0:
-            print("# NOTE: affected closure is most of the repo — prefer a sharded/full checkpoint on a branch.")
-        print("lake build " + " ".join(build_set))
-        return 0
-
-    if args.baseline or args.fanin is not None:
-        mods = (args.fanin if args.fanin else R9_ALLOWLIST)
-        print(f"# library size: {total} modules")
-        for m in mods:
-            if m not in fwd:
-                print(f"  {m:55s}  MISSING")
-                continue
-            n = len(closure(rev, [m]))
-            print(f"  {m:55s}  {n:5d}  {100.0*n/total:5.1f}%")
-        return 0
-
-    ap.print_help()
-    return 1
+    unknown = [m for m in seeds if m not in fwd]
+    if unknown:
+        print(f"no such module: {', '.join(unknown)}", file=sys.stderr)
+        return 1
+    dependents = closure(invert(fwd), seeds)
+    print(f"# {len(dependents)} of {len(fwd)} modules depend on {', '.join(seeds)}")
+    print("lake build " + " ".join(sorted(set(seeds) | dependents)))
+    return 0
 
 
 if __name__ == "__main__":

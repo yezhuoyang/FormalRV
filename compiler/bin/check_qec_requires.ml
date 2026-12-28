@@ -131,6 +131,8 @@ let rec vars_of (e : idx) : string list = match e with
   | RecBand (a, b, c) -> vars_of a @ vars_of b @ vars_of c
   | Sum (w, n, b) -> vars_of n @ List.filter (fun v -> v <> w) (vars_of b)
 
+let () = Refusal.report_uncaught "check_qec_requires"
+
 let () =
   let qec, inputs, limit =
     let rec go qec inputs limit = function
@@ -144,7 +146,7 @@ let () =
     | _ -> prerr_endline "usage: check_qec_requires FILE.qec --inputs FILE [--limit N]"; exit 2 in
   let text = Artifact_io.read_file qec in
   let file = try Qec_text_input.parse text
-    with e -> fail_input "%s does not parse as a .qec: %s" qec (Printexc.to_string e) in
+    with e -> fail_input "%s does not parse as a .qec: %s" qec (Refusal.message e) in
   let bound = read_inputs inputs in
   List.iter (fun (name, v) ->
     if Hashtbl.mem bound name then fail_input "the input `%s` rebinds a witness scalar of the .qec" name;

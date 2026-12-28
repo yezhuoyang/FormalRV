@@ -189,6 +189,8 @@ let dump (nm : string) (dir : string) : unit =
   Progc.write_file dst (String.concat "\n" text ^ "\n");
   Printf.printf "  wrote %s (%d lines)\n" dst (List.length text)
 
+let () = Refusal.report_uncaught "prog_passes"
+
 let () =
   let args = List.tl (Array.to_list Sys.argv) in
   let units l = if l = [] then Progc.corpus_units else l in

@@ -21,6 +21,8 @@ let layout (r, (finish : Recursive_contract.resources)) =
   record ["report", report r; "finish", list idx
     [finish.syndrome; finish.physical; finish.logical; finish.records]]
 
+let () = Refusal.report_uncaught "export_recursion"
+
 let () =
   try
     let input, output, namespace = match Array.to_list Sys.argv with

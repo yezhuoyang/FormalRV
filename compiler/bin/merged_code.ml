@@ -6,6 +6,8 @@
                       [--trials T] [--seed S] *)
 open Formalrv_compile
 
+let () = Refusal.report_uncaught "merged_code"
+
 let () =
   let args = Array.to_list Sys.argv in
   let get k = let rec go = function a :: v :: _ when a = k -> Some v | _ :: r -> go r | [] -> None in go args in
