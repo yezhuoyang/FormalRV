@@ -597,6 +597,6 @@ let () = try
   Printf.printf "Prepared %s (%d bytes); system compilation and proof remain separate.\n%!"
     target (String.length contents)
 with error ->
-  Printf.eprintf "QEC input preparation refused: %s\n%!" (Printexc.to_string error);
+  Printf.eprintf "QEC input preparation refused: %s\n%!" (Refusal.message error);
   if Printexc.backtrace_status () then Printexc.print_backtrace stderr;
   exit 1

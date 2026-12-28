@@ -225,6 +225,6 @@ let () =
   | e ->
       (* SYSC_BACKTRACE=1: where an unexpected exception (a stack overflow) came from *)
       let trace = Printexc.get_backtrace () in
-      Printf.eprintf "staged compilation refused: %s\n" (Printexc.to_string e);
+      Printf.eprintf "staged compilation refused: %s\n" (Refusal.message e);
       if Sys.getenv_opt "SYSC_BACKTRACE" = Some "1" then prerr_string trace;
       exit 1

@@ -53,5 +53,12 @@ let () =
   let status, _, err = run command [ "qppm"; "one-argument" ] in
   check "qppm runs its program and returns its status"
     (status = 1 && contains err "QPPM compilation refused");
+  (* A refusal is the message alone, not the exception that carried it. *)
+  let source = Filename.temp_file "formalrv" ".prog" in
+  Out_channel.with_open_bin source (fun file -> output_string file "program p[q: 2]:\n  X(k)\n");
+  let status, _, err = run command [ "qppm"; "--source"; source; "-o"; source ^ ".qppm" ] in
+  Sys.remove source;
+  check "a refusal reads as text"
+    (status = 1 && contains err "refused: error [p] unbound variable `k`");
   if !failures > 0 then exit 1;
-  print_endline "formalrv command: 8 checks pass"
+  print_endline "formalrv command: 9 checks pass"

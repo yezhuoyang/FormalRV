@@ -83,4 +83,4 @@ let () = try
     code.n code.k code.d (String.concat "," (List.map (Printf.sprintf "%S") (List.rev !trace)))
     (pp expression) index required capacity;
   if required>capacity then exit 2
-with error -> Printf.eprintf "resource preflight refused: %s\n" (Printexc.to_string error);exit 1
+with error -> Printf.eprintf "resource preflight refused: %s\n" (Refusal.message error);exit 1
