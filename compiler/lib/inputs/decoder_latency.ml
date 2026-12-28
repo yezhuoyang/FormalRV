@@ -1,4 +1,4 @@
-(* The decoder's latency as a function of a decode job's input (owner decision 2026-10-10).
+(* The decoder's latency as a function of a decode job's input.
 
    The machine may declare `decoder_latency_model: F ns`, F an expression in `n`, the number of
    syndrome and record bits one decoding job reads.  A job then takes F(n) after its input has

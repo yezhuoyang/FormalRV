@@ -1,3 +1,7 @@
+; The work pool: a map over a list, on several domains (OCaml 5) or in sequence (4.14).
+(library
+ (name formalrv_parallel))
+
 ; Work_pool_impl: domains under OCaml 5, a sequential map under 4.14
 (rule
  (targets work_pool_impl.ml)

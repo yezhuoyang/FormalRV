@@ -1,7 +1,7 @@
 (* GF(2) bit rows and Pauli strings with a Z4 phase, shared by the high-rate surgery certificate
    (Qec_surgery_certificate) and its generator (Surgery_generator). The generator is not trusted: the
    certificate re-derives everything it checks from the declared code and the printed rows. *)
-(* ---- Pauli strings over nq qubits: i^e X^x Z^z ---- *)
+(* Pauli strings over nq qubits: i^e X^x Z^z *)
 type ps = { x : Bytes.t; z : Bytes.t; mutable e : int }
 let mk nq = { x = Bytes.make ((nq + 7) / 8) '\000'; z = Bytes.make ((nq + 7) / 8) '\000'; e = 0 }
 let get b i = (Char.code (Bytes.get b (i / 8)) lsr (i mod 8)) land 1 = 1
@@ -62,7 +62,7 @@ let oper_of_ps nq p =
   | 2 -> {Code.negative = true; sites}
   | _ -> invalid_arg "non-Hermitian Pauli cannot be an explicit check"
 
-(* ---- GF(2) rank of bit rows (x then z), optionally eliminating chosen columns first ---- *)
+(* GF(2) rank of bit rows (x then z), optionally eliminating chosen columns first *)
 let row_bits nq p =
   let b = Bytes.make ((2 * nq + 7) / 8) '\000' in
   for i = 0 to nq - 1 do if get p.x i then flip b i; if get p.z i then flip b (nq + i) done; b
@@ -104,8 +104,8 @@ let product_of_rows nq code ops =
       | l -> mul_into p (of_oper nq (logical_row code l i)))
     ops; p
 
-(* ---- bit vectors over m positions, row reduction, null spaces and a factored solver (shared by the generator
-   and the certificate) ---- *)
+(* Bit vectors over m positions, row reduction, null spaces and a factored solver (shared by the generator
+   and the certificate) *)
 let bv m = Bytes.make ((m + 7) / 8) '\000'
 let bits_of m l = let b = bv m in List.iter (fun i -> flip b i) l; b
 let ones m b = List.filter (fun i -> get b i) (List.init m (fun i -> i))
@@ -218,7 +218,7 @@ type graph_frame = {
 
 (* Lift the complete logical centralizer through the graph's incidence. The
    caller checks these witnesses against its actual merged rows and decoder
-   contract; this is the construction previously used by Pinnacle.split_frame. *)
+   contract; this is the construction `Pinnacle_code.split_frame` uses. *)
 let graph_frame ~(code : Code.block) ~target ~vertex_data ~edges =
   let n = code.n and edge_count = List.length edges in
   let logical = List.map (of_oper n) (code.log_x @ code.log_z) in

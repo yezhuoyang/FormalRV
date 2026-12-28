@@ -63,7 +63,7 @@ let set_cursors (st : state) (r : Resource_frame.t) =
   st.syn_next <- r.syndrome; st.anc_next <- r.physical;
   st.lanc_next <- r.logical; st.c_next <- r.records
 
-(* ── Definitions ─────────────────────────────────────────────────────────────────────────── *)
+(* Definitions *)
 
 (** The band a definition names, and the loop depth of its tag: R1's operations, in order. *)
 let rec band_of (t : tables) (d : L.def) : band * int =
@@ -119,7 +119,7 @@ let store (dst : Qppm_ast.csite) (store : bool) (slot : idx) (sel : csel) (p : p
 
 let slot_or_raise : L.slot -> idx = function Ok i -> i | Error e -> raise e
 
-(* ── The codes of the blocks ───────────────────────────────────────────────────────────── *)
+(* The codes of the blocks *)
 
 (** The covering codes this lowering declared (`cover-gates`), by name: the file's `codes:` holds
     them beside the layout's. *)
@@ -139,7 +139,7 @@ let code_of (st : state) (fam : string) : Code.block =
   | None, None -> st.code
   | None, Some fs -> Code_layout.code_for fs ~ancilla:st.code fam
 
-(* ── The fused templates ───────────────────────────────────────────────────────────────── *)
+(* The fused templates *)
 
 (** A surgery measurement of [tgt] whose outcome no source slot receives (R1 [rv_surgery]). *)
 let surgery_block (st : state) (tgt : lfactor list) : prog * csel =
@@ -250,7 +250,7 @@ let fan_block ?(select : idx option) (st : state) (cf : lfactor) (v : string) (l
              let bit = fold (Add (sel, Sub (Var v, lo))) in
              Guard ([ SelBits (CRec, { lo = bit; hi = fold (Add (bit, Lit 1)) }, st.depth) ], frames))) ]
 
-(* ── Covering blocks (`cover-gates`, docs/design/COVER_ACCESS_PROPOSAL.md) ─────────────────── *)
+(* Covering blocks (`cover-gates`, docs/design/COVER_ACCESS_PROPOSAL.md) *)
 
 let cover_gates () = !(Optional_passes.cover_gates.cell)
 
@@ -463,7 +463,7 @@ let cover_fan (st : state) (data : Code.block) (chain : Code.block) (first : lfa
                 ForRange (guard, Lit 0, fam.fmask, Stmt (CondFrame ([ m1 ], [ fam.ffactor ]))))
     ; Stmt (CondFrame ([ m2 ], [ cf ])) ]
 
-(* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
+(* The walk *)
 
 (* A loop's body is lowered with the loop's binder and range in `Local_plan.loops_around`. *)
 let inside_loop loop run =

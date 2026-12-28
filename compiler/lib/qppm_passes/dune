@@ -1,0 +1,7 @@
+; The optional .qppm to .qppm rewrites, selected by name.
+(library
+ (name formalrv_qppm_passes)
+ (libraries formalrv_expr formalrv_syntax formalrv_algebra formalrv_qec_admission formalrv_prog_to_qppm
+  formalrv_qppm_to_qec)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_algebra
+  -open Formalrv_qec_admission -open Formalrv_prog_to_qppm -open Formalrv_qppm_to_qec)))

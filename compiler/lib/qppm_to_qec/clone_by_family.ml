@@ -1,4 +1,4 @@
-(* Cloning by family (owner decision 2026-10-04; docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5).
+(* Cloning by family (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5).
 
    A gadget placed in a family is family-monomorphic (`Data_footprint`): its operands name that
    family.  A gadget that two families need (a shared adder called on a register in Hot1 and on one
@@ -11,14 +11,14 @@
    Copies of copies follow: a clone placed in F calls its callees in F, so a callee needed in two
    families is cloned in turn (a fixed point, each round placing the gadgets by `Data_footprint.assign`).
 
-   WHEN.  Only a gadget `assign` refuses, or leaves Global although its operands cannot place themselves,
-   AND whose call sites lie in two or more families, is cloned.
+   When.  Only a gadget `assign` refuses, or leaves Global although its operands cannot place themselves,
+   and whose call sites lie in two or more families, is cloned.
    A gadget with one family, or whose operands each place themselves (a Global gadget), is untouched,
    and a program without such a gadget comes back physically unchanged: the output is byte-identical
    to what it was.  A call site whose footprint straddles two families has no family; it keeps the
    source gadget, which the layout still refuses.
 
-   WHAT A COPY IS.  The same parameters and the same body under a new name `NAME__FAMILY` (letters,
+   What a copy is.  The same parameters and the same body under a new name `NAME__FAMILY` (letters,
    digits and `_`, a legal `.qec` identifier; a clash with an existing name gets a numeric suffix).
    The gadget's spec is its source's: `Code_layout.clone_origin` maps a copy to its source, and the
    `requires` facts and the carried `requires` of a copy are the source's.  A source no call refers to
@@ -78,9 +78,9 @@ let rewrite_body pick (body : ast) : ast =
     | _ -> p in
   walk (Lit 0) [] body
 
-(* -- Synthesized rotations under a layout (2026-10-04) ----------------------------------------
+(* Synthesized rotations under a layout
 
-   `--opt synth-rotations` adds one ITEM gadget per (axis shape, item code) (`Rotation_synthesis`),
+   `--opt synth-rotations` adds one item gadget per (axis shape, item code) (`Rotation_synthesis`),
    whose wire formals w0.. are the axis' wires.  Nothing in the program calls an item: the staged
    compiler calls them from the word walk it builds for each rotation (`Sysc_expand`).  Under a
    layout an item has no call site to place it, so its wire `w0` belongs to no family and the item
@@ -90,7 +90,7 @@ let rewrite_body pick (body : ast) : ast =
      synthItemS<c>(w0..)  ==>  synthItemS<c>__F(w0..)   for each family F of an axis of shape S
 
    The copy has its source's parameters and body (a renaming of the library: ClonePass.eval_rename),
-   and is LOWERED FAMILY-LOCALLY (`family_local`, read by `Lower_passes.select_gadget`): its wire w
+   and is lowered family-locally (`family_local`, read by `Lower_passes.select_gadget`): its wire w
    is block w / k, logical w mod k, of F, with no data base.  The staged compiler calls the copy of
    the axis' family with each factor's family-local flat wire (`Sysc_expand.expand_synth_rotation`).
    The source items are never called and are dropped.  A rotation whose axis lies in two families

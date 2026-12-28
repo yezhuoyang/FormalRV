@@ -62,7 +62,7 @@ let site_qubits what (ss : S.site list) : qubit list =
         | Some d when d >= 0 -> List.init (d + 1) (fun i -> qubit_of what s.S.sreg (fold (Add (s.S.sidx, Lit i))))
         | _ -> refusal "%s: an operand range of symbolic width" what)) ss
 
-(* ---- straight-line bodies ---- *)
+(* Straight-line bodies *)
 
 type event = { at : int; ord : int; op : S.op }
 
@@ -204,7 +204,7 @@ let walk_line ?(local = fun (_ : qubit) (_ : int option) -> false) ?(on_exempt =
   if Hashtbl.length live <> 0 then
     refusal "%s: %d requested ancilla(s) are never released" what (Hashtbl.length live)
 
-(* ---- L1a: round helpers ---- *)
+(* L1a: round helpers *)
 
 (* The listing operation as the template simulator reads it. *)
 let ir_qubit (q : qubit) : Sysc_ir.qubit = if q.reg = "data" then Sysc_ir.QD q.index else Sysc_ir.QA q.index
@@ -360,7 +360,7 @@ let check_round ?(local_rounds = false) (m : M.t) (code : Code.block) (g : S.gad
      | Invalid_argument msg -> refusal "%s: %s" label msg)) chunks;
   n
 
-(* ---- L1b: representative helpers ---- *)
+(* L1b: representative helpers *)
 
 (* an index's literal offset from a formal, read as written where it is `f` or `f + c` (a helper
    has millions of operands), else by the linear forms *)
@@ -389,7 +389,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
   let ladder = Sysc_expand.has_prefix Sysc_expand.ladder_prefix name in
   let fan = Sysc_expand.has_prefix Sysc_expand.fan_prefix name in
   let cover = Sysc_expand.has_prefix Sysc_expand.cover_prefix name in
-  (* the check qubit's key, once (it was computed for every gate of every arm) *)
+  (* the check qubit's key, once (not for every gate of every arm) *)
   let cq_key = "ancilla:" ^ Sysc_lin.canon_key (Var "cq") in
   let arms = match body with
     | S.Case (Var "sel", arms) -> arms
@@ -514,7 +514,7 @@ let check_dispatch (m : M.t) (code : Code.block) (g : S.gadget) (body : S.prog) 
     end) arms;
   List.length arms
 
-(* ---- L1d: the callers of the fan helpers ----
+(* L1d: the callers of the fan helpers
 
    The callers' rule of `Sysc_templates.check_fan_callers`, on the listing: in a body that
    calls a fan helper, its `cw` argument is the first cell of a `request_ancilla` of literal
@@ -556,7 +556,7 @@ let check_fan_callers (what : string) (body : S.prog) : int =
   if !bases = [] then 0 else begin
     (* one representative per workspace base: two writings of one address (the same linear
        form) are one base.  A request written `a + (b + c)` where the call passes `(a + b) + c`
-       was read as another operation naming the workspace (F54). *)
+       is otherwise read as another operation naming the workspace (F54). *)
     (* the printer's value-preserving normal form (Sys_ast.fold_pr) as a last test: two
        spellings of one large base that the prover cannot decide (F61) *)
     let same a b = a = b || lit_diff a b = Some 0 || (try Sysc_prove.equal a b with _ -> false)
@@ -660,7 +660,7 @@ let prof (what : string) (name : string) (f : unit -> 'a) : 'a =
     r
   end
 
-(* ---- L1 ---- *)
+(* L1 *)
 
 type templates = { round_checks : int; alternatives : int; fan_calls : int }
 
@@ -684,7 +684,7 @@ let templates ?only ?(local_rounds = false) ~(machine : M.t) ~(code : Code.block
   let calls = if selected only "program" then calls + check_fan_callers "program" f.S.body else calls in
   { acc with fan_calls = calls }
 
-(* ---- L1r: a route before every two-qubit gate of the other units ----
+(* L1r: a route before every two-qubit gate of the other units
 
    In every unit that is not a compiler helper (the helpers' bodies are walked above), every
    two-qubit gate has, in its own scope (a unit's body, a loop body, a guard body or a dispatch
@@ -732,18 +732,18 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
   unit_ "program" f.S.body;
   !checked
 
-(* ---- L2b: `local-rounds`: every call of a round helper that uses the exemption names one block ----
+(* L2b: `local-rounds`: every call of a round helper that uses the exemption names one block
 
    With `local-rounds`, a round helper's gates on `dbase + i` (i < n) may go unrouted, which is
    sound only when the window [b, b + n) its call names, b the block argument and n the size
    of the helper's code (never a frame width), is exactly one block of that code.
 
-   WHICH HELPERS.  A round helper whose every check is a face of one planar patch of its block
+   Which helpers.  A round helper whose every check is a face of one planar patch of its block
    (Sysc_expand.local_round, read here from the declaration and the helper's phase) and whose listing body has a two-qubit gate that L1 passes
    by the exemption and not by a route (`walk_line`'s `on_exempt`: read from the listing).  A
    helper whose every gate has its route is not exempt, and its calls are not read here.
 
-   WHAT IS PROVED, for every call of such a helper, under the facts of the loops and dispatch
+   What is proved, for every call of such a helper, under the facts of the loops and dispatch
    arms around it and the unit's carried `requires` (its unquantified comparisons; for a data
    call they do not prove, also its quantified conjuncts `∀ v < h . x REL y`, each at the binders
    of the loops around the call whose trips are proved below h, and then the cases of the
@@ -757,7 +757,7 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
        proved: a window proved to end past the register (b + n > n * the sum of the counts)
        is refused; otherwise the first two are still required and the call is counted apart
        ("aligned only": b = k * n at a block boundary of the single-code data register;
-       that k is below the register's block count is NOT proved here).  For that verdict
+       that k is below the register's block count is not proved here).  For that verdict
        two more facts are required and proved: the listing's program header prints a data
        width equal to n * the sum of the counts, and the calling gadget's header prints a
        data frame not above it (the VM bounds data operands by those printed widths);
@@ -769,7 +769,7 @@ let routes_present ~(machine : M.t) (f : S.sys_file) : int =
              the call, of a range [r, r + c)
              with c = n * Q, b - r = n * P, r <= b, b + n <= r + c, complete (its reset) by
              the call's start; or the batches of such a request, each tagged;
-         (b) EVERY operation that may give ancillas back is apart from the window in space,
+         (b) every operation that may give ancillas back is apart from the window in space,
              or starts after the call's last end, or ends before that request starts: every
              `release_ancilla` of the unit (whatever its site tag; one that prints no
              ancilla site may give back anything), every operation with a `consumes` list
@@ -1116,7 +1116,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
        | Sub (Lit 1, Sub (Lit 1, x)), 1 -> [ (x, Lit 1) ]
        | Sub (Lit 1, Sub (Lit 1, x)), 0 -> [ (Lit 0, x) ]
        | _ -> []) in
-  (* ---- what a call may give back: per unit, ranges [lo, hi) over its formals ----
+  (* What a call may give back: per unit, ranges [lo, hi) over its formals.
      Every range the unit's body gives back (its releases and `consumes`, and its callees'
      ranges at their arguments) is either `f + k .. f + k'` for a formal f and literals, kept
      per formal, or is proved inside the unit's own ancilla frame [rv_anc, its header's
@@ -1221,8 +1221,8 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
      another statement's binder renamed apart `rv_l2br<node>_<binder>`, a loop's two trips
      `rv_l2bw<node>` and `rv_l2bd<node>`, the binder of the sum of a loop's steps
      `rv_l2bstep<node>`.  A node is a unit's own count, so the names made in a unit do not depend
-     on the units read before it (they were numbered by a counter over the whole listing: an
-     atom's number, and with it its place in the prover's order of atoms, moved with the order of
+     on the units read before it (numbered by a counter over the whole listing, an atom's
+     number, and with it its place in the prover's order of atoms, would move with the order of
      reading), and the same two statements get the same facts every time they are compared.
      In one attempt a loop is renamed at most once (the call's own copy keeps the listing's
      binder) and has one pair of trips, and the listing has no name of these forms (B1), so the
@@ -1557,7 +1557,7 @@ let round_blocks ?(only : string list option) ~(machine : M.t) ~(code : Code.blo
             (* In a layout of several codes only (there is no aligned-only verdict there, so these
                attempts can only turn a refusal into a proof): the unit's quantified conjuncts at
                the loops around the call, then the cases of those loops' bounds.  A layout of the
-               helper's code alone goes on to the aligned-only verdict exactly as before. *)
+               helper's code alone goes on to the aligned-only verdict unchanged. *)
             else if not uniform
                  && (let more = instances cframes in
                      let inside ctx = List.exists (fun (_, base, count) -> aligned ctx base (Mul (count, Lit n))) mine in
@@ -1894,7 +1894,7 @@ let round_blocks_or_kept ?(kept : (Digest.t * round_block_counts) option) ~(mach
       (b, `Kept)
   | _ -> (round_blocks ~machine ~code q f, `Judged)
 
-(* ---- L2: the work the .qec demands ----
+(* L2: the work the .qec demands
 
    A census per unit, read twice: from the `.qec` unit, by the definition of the templates
    (design 4.2, 4.5), and from the listing unit, by counting what it executes.  Each entry is
@@ -2059,7 +2059,7 @@ let listing_census ~(invented : S.creg -> idx -> bool) (p : S.prog) : census =
         go (Option.get (ranges a b))
     | S.Seq (a, b) ->
         (* two adjacent loops that are one loop cut by `distance-loops`; any other sequence, and
-           a pair not proved to be one, is the sum of its two parts as before *)
+           a pair not proved to be one, is the sum of its two parts *)
         let cut = match a, b with
           | S.ForRange (v1, lo1, hi1, _, b1), S.ForRange (v2, lo2, hi2, _, b2) ->
               cut_loops_census v1 lo1 hi1 (fun () -> go b1) v2 lo2 hi2 (fun () -> go b2)
@@ -2353,7 +2353,7 @@ type demand_report =
   ; at_point : int }                    (* entries of `exact` and `more` proved at the
                                            parameter point only (`point-checks`) *)
 
-(* `point-checks` (user decision 2026-10-27, Pinnacle): an L2 entry the symbolic proof leaves open
+(* `point-checks` (Pinnacle): an L2 entry the symbolic proof leaves open
    within [l2_split_fuel] case splits is decided at the parameter point.  [l2_point_envs] gives each
    unit's environments there (Sysc_box.envs_of: one per instance the program calls, or their hull;
    Sysc sets it with C5's); the entry holds when, under every one of them, the lower end of the
@@ -2367,7 +2367,7 @@ let l2_split_fuel = 64
    literals and like terms of every sum collected (`Gexpr.norm`), both exact over the naturals.
    Pinnacle's pnLoop1: the listing's `1 - ((p - 1) + (1 - (1 - (1 - y))))` is the demand's
    presence p = `1 - (1 - y)`, and its `121 + (33 + (29 + x))` the demand's `183 + x`, inside sums
-   the prover keys by their bodies; without the option it split on them for hours. *)
+   the prover keys by their bodies; without the option it splits on them for hours. *)
 let census_forms = ref false
 let census_form (e : idx) : idx = Gexpr.norm (Sysc_prove.simp_presence_deep (fold e))
 
@@ -2376,7 +2376,7 @@ let census_form (e : idx) : idx = Gexpr.norm (Sysc_prove.simp_presence_deep (fol
    of names and literals with a sum is distributed first (exact), so that W1*(a + b) meets
    W1*a + W1*b.  The summands are compared as shared DAGs (`Gexpr.equal_shared`).  pnLoop1's
    `decoded:c`: a common summand of 517 KB over 127 bit-count presences, which the prover
-   normalized for every case it split. *)
+   would normalize for every case it splits. *)
 let census_terms (e : idx) : idx list =
   let rec small = function Lit _ | Var _ -> true | Mul (a, b) -> small a && small b | _ -> false in
   let is_sum = function Add _ -> true | _ -> false in
@@ -2402,7 +2402,7 @@ let cancel_common (listing : idx) (demand : idx) : idx * idx =
 (* A demand of 0 (work the compiler introduces, which the .qec does not name: Pinnacle's surgery
    rounds) is met by every listing, at every valuation: an index expression denotes a natural.  The
    entry is equal when the listing folds to 0, more otherwise (no normal form is computed: one of
-   pnLoop1's took 100 s).  Before this rule the prover was asked listing >= 0 like any entry: on
+   pnLoop1's takes 100 s).  Asked listing >= 0 like any entry, the prover takes, on
    pnLoop1's census of surgery rounds (sums over 127 bit-count presences times table bits),
    minutes per entry and hours per unit. *)
 let zero_demand (listing : idx) (demand : idx) : [ `Equal | `More ] option =
@@ -2628,7 +2628,7 @@ demand %s
   { units = List.length q.Qec_ast.gadgets + 1; cadence = !cadence; exact = !exact; more = List.rev !more
   ; unproved = List.rev !unproved; unchecked = List.rev !unchecked; at_point = !at_point }
 
-(* ---- L3: the record discipline ----
+(* L3: the record discipline
 
    Every band a decode reads is written, bit for bit, by measurements (or record parities)
    that finish before the decode starts; and every syndrome bit written is read by a decode.

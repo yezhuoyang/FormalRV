@@ -12,8 +12,8 @@
    verdict of the run without the limit, apart from `work_limits_recovered`.  Every run is given
    FORMALRV_VM_CACHE_STATS=1, and a case names the settings in which some process of the run (the
    main pass or the reactive second pass) must read entries back from the spill file: the test fails
-   when the spill stops being exercised.  The listings were
-   written by the reviews of the design: memo entries evicted and walked again, speculative and
+   when the spill stops being exercised.  The listings cover:
+   memo entries evicted and walked again, speculative and
    exact walks of one key, the sum term budget, the structure limit, the reactive second pass, the
    round body's walk, local work limits that the caller recovers from or that end the run.
 

@@ -17,8 +17,9 @@
    other than one, is left as it is.
 
    Cain–Xu's Toffoli (CX26 F18): "the fix-ups use up to 3P ancilla logical qubits, taken from factory blocks
-   freed after the CCZ teleport".  Each of its three CNOT fix-ups took a fresh LP24 block; with the pass they
-   take the three blocks of the consumed |CCZ>.  Not proved in Lean.  Test: compiler/test/factory_ancillas.ml. *)
+   freed after the CCZ teleport".  Without the pass each of its three CNOT fix-ups takes a fresh LP24
+   block; with it they take the three blocks of the consumed |CCZ>.  Not proved in Lean.
+   Test: compiler/test/factory_ancillas.ml. *)
 open Qec_ast
 open Gexpr
 

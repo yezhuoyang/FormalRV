@@ -9,7 +9,7 @@
               also compile with Rules1 and require the same refusal message;
    --against  compare with DIR3/<path-key>.qec instead of the sibling .qec;
    --census   instead, classify every program body R1 accepts against the Lean L5 rules
-              (FormalRV/Compile/Passes/Layout/LayoutRules.lean): IN, or the first VQEC construct
+              (FormalRV/Compile/Passes/Layout/LayoutRules.lean): in, or the first VQEC construct
               no rule covers yet;
    --opt      select an optional pass (Optional_passes) before compiling. *)
 

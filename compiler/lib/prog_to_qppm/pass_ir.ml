@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   pass_ir.ml — THE CONTROL SKELETON SHARED BY EVERY FRONT-END INTERMEDIATE IR.
+(* pass_ir.ml — the control skeleton shared by every front-end intermediate IR.
 
    The `.prog` -> `.qppm` front end is a chain of passes
    (docs/design/PROG_TO_QPPM_PASSES.md):
@@ -9,21 +8,20 @@
        P5 selection   : run prog               -> block prog     (Pass_select)
        P6 allocation  : block prog             -> Qppm_ast.ast   (Pass_alloc)
 
-   Between P3 and P6 the CONTROL STRUCTURE never changes; only the straight-line
-   leaves do.  So every intermediate IR is ONE skeleton, parameterised by its leaf
+   Between P3 and P6 the control structure never changes; only the straight-line
+   leaves do.  So every intermediate IR is one skeleton, parameterised by its leaf
    type, and a pass that rewrites leaves is `map_leaves`.  That is the whole reason
    P4 and P5 have no structural rules of their own: their structural rules are the
    congruence of this skeleton, stated once.
 
-   A `prog` is a LIST of items, and in a well-formed IR no two `Leaf`s are adjacent
+   A `prog` is a list of items, and in a well-formed IR no two `Leaf`s are adjacent
    (`run_maximal`).  The retired fused compiler (`Ppmc.to_ppm_pending`) merged across
    arbitrary `seq`/`skip` nesting; the list form makes that maximality a property
    of the data rather than of a traversal.
 
    `Cond` carries a `Qppm_ast.csite` and `Call` a `Qppm_ast.map_expr`: the
    source-to-target translation of classical sites and placement maps happens in P3,
-   which is the pass that owns the source syntax.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   which is the pass that owns the source syntax. *)
 
 open Gexpr
 
@@ -76,7 +74,7 @@ let rec run_maximal (p : 'a prog) : bool =
          | Leaf _ | Meas _ | Call _ -> true)
        p
 
-(* ── Printing, for `prog_passes dump`.  Human-readable; not a proof input. ── *)
+(* Printing, for `prog_passes dump`.  Human-readable; not a proof input. *)
 
 let ind n = String.make n ' '
 

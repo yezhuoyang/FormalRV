@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   RULE TABLE R2 :  .qec  →  .sysprog
+(* rule table R2 :  .qec  →  .sysprog
 
    The exhaustive lower_reserved/lower_stmt_reserved matches define the supported
    cases. Missing cases are build errors; unsupported descriptors fail explicitly.
@@ -18,23 +17,21 @@
    Descriptor-free MergeOp, CondMerge and MergeBatch are refused, as are legacy
    Request/Release forms. Routing alone cannot implement a requested measurement.
 
-   ## OWNER'S DECISION (D-b), AND WHY IT MAKES R2.6 AND R2.* DIFFERENT THINGS
+   ## Decision (D-b), and why it makes R2.6 and R2.* different things
 
-     .qec      extraction appears ONLY at a lattice-surgery seam
-     .sysprog  PLUS parallel extraction + decoding for EVERY IDLE logical qubit
+     .qec      extraction appears only at a lattice-surgery seam
+     .sysprog  plus parallel extraction + decoding for every idle logical qubit
 
-   R2.6 lowers an extraction the SOURCE asked for.  R2.* inserts the ones the
+   R2.6 lowers an extraction the source asked for.  R2.* inserts the ones the
    source could not express: at the `.qec` layer there is no parallelism, so an
    idle extraction there would be an unschedulable claim about everything
    happening at once.  Here it is one instruction with a start time.
 
-   ## (D-a): NO FAULT-TOLERANCE CLAIM IS MADE HERE
+   ## (D-a): no fault-tolerance claim is made here
 
-   The CNOT order within a check is the USER'S — read off the declared code's
-   stabiliser support, in declaration order.  Hook-error avoidance is NOT proved
-   and is NOT claimed; owner's decision, recorded so its absence is a decision
-   rather than an oversight.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   The CNOT order within a check is the user's — read off the declared code's
+   stabiliser support, in declaration order.  Hook-error avoidance is not proved
+   and is not claimed.  This is a design decision, not an oversight. *)
 
 open Gexpr
 open Sys_ast
@@ -46,7 +43,7 @@ exception Refuse2 of string
 
 let refuse fmt = Printf.ksprintf (fun s -> raise (Refuse2 s)) fmt
 
-(* ── §1.  The machine — latencies are the USER'S, supplied with the code. ─── *)
+(* §1.  The machine — latencies are the user's, supplied with the code. *)
 
 type machine =
   { gate1q_ns : int
@@ -57,10 +54,10 @@ type machine =
   ; decoder_latency_ns : int
   ; magic_state_latency_ns : int
   ; factories : int
-  (* [!!] `pauli_frame_update` HAS NO DECLARED FIELD ANYWHERE - not in the four
-     languages, not in `FormalRV/System/Machine.lean`.  `mhdr` filled the slot
-     with `gate1q_ns`, i.e. it ALIASED it, and every shipped listing carries that
-     alias.  `None` KEEPS the alias, so the corpus is unchanged; a source that
+  (* `pauli_frame_update` has no declared field anywhere - not in the four
+     languages, not in `FormalRV/System/Machine.lean`.  `mhdr` fills the slot
+     with `gate1q_ns`, i.e. it aliases it, and every shipped listing carries that
+     alias.  `None` keeps the alias; a source that
      declares the field gets its own number.  An alias said out loud is a
      modelling choice; an alias said nowhere is a measurement that never
      happened. *)
@@ -96,12 +93,12 @@ let idle_hold_idx (m : machine) (rounds : idx) : idx =
   let cycle = checked_add (checked_add (checked_mul 4 m.gate2q_ns) m.measure_ns) m.reset_ns in
   fold (Mul (Add (Lit 1, Sub (rounds, Lit 1)), Lit cycle))
 
-(** THE AUTHORED MACHINE, FIELD BY FIELD. The production driver first calls
+(** The authored machine, field by field. The production driver first calls
     [Machine_decl.require_complete], so every machine input is explicit. This
     helper also permits partial overrides of [default_machine] for internal tests;
     those overrides are not accepted as standalone production machine inputs.
 
-    [!] `d` IS NOT A FIELD.  It comes from the `code` declaration and always has
+    `d` is not a field.  It comes from the `code` declaration
       (`mhdr` reads `code.Code.d`); declaring it twice is exactly the drift
       `FormalRV/System/Machine.lean` `ge2021_distance_matches_code` exists to
       forbid. *)
@@ -117,10 +114,10 @@ let machine_of_kvs (kvs : (string * int) list) : machine =
       | "transit" -> { m with route_latency_ns = v }
       | "request_ancilla" -> { m with reset_ns = v }
       | "request_magic" -> { m with magic_state_latency_ns = v }
-      (* [!] ONE DECODER CONSTANT, TWO HEADER SLOTS.  `# schedule react=` and
-         `# holds decode_syndrome=` are BOTH printed from `decoder_latency_ns`,
-         and always have been.  So declaring both is allowed only when they
-         AGREE: otherwise the listing would print one of the two numbers in both
+      (* One decoder constant, two header slots.  `# schedule react=` and
+         `# holds decode_syndrome=` are both printed from `decoder_latency_ns`.
+         So declaring both is allowed only when they
+         agree: otherwise the listing would print one of the two numbers in both
          slots and silently lose the other, which is a source saying one thing
          and an artifact saying another. *)
       | "decode_syndrome" ->
@@ -132,7 +129,7 @@ let machine_of_kvs (kvs : (string * int) list) : machine =
            | _ -> ());
           { m with decoder_latency_ns = v }
       | "pauli_frame_update" -> { m with pauli_frame_ns = Some v }
-      (* THE SUPPLY KEYS ARE NOT TIMING.  They reach the `machine { … }` block
+      (* The supply keys are not timing.  They reach the `machine { … }` block
          verbatim (see [machine_block]); nothing in the R2 clock reads them, so they are
          skipped here rather than refused. *)
       | "qubits" | "decoders" | "bandwidth" | "routes" | "max_parallel_gates"
@@ -178,18 +175,16 @@ type ctx2 =
   ; maintenance_contract : Extraction_contract.contract option
   ; addressed_contract : Extraction_contract.contract option
   ; mutable pending_addressed : (idx * Qec_ast.band * rec_band list) option
-  (* [!!!] THE CLOCK IS AN `idx`, NOT AN `int`, AND THAT IS WHAT MAKES THE SERIAL
-     SCHEDULE TRUE OF A PARAMETRIC PROGRAM.  `pa_next` and `mr_next` have been
-     symbolic all along and are advanced by `trips * width`; `t` was the one cursor
-     left as a machine integer, and it is therefore the one that was wrong.  An
+  (* The clock is an `idx`, not an `int`, and that is what makes the serial
+     schedule true of a parametric program.  Like `pa_next` and `mr_next`, `t` is
+     symbolic and is advanced by `trips * width`.  An
      `int` cannot hold `(hi - lo) * period`, so a loop could only advance the clock
-     by ONE trip, and it cannot hold a callee's symbolic span, so a CALL advanced it
-     by NOTHING AT ALL.  MEASURED before this change: 0 of 146 / 165 / 642 call sites
-     in primer / DJ / Gidney2025 advanced the clock, and the top of
-     Gidney2025.sysprog scheduled `gApproxModexp` (the whole modular
-     exponentiation), `mzDescending`, `gGradientPrep` and BOTH `gQftMeasure` calls at
-     one instant, @141225 ns.  `fresh_pa`'s own docstring says what that broke: "a
-     CONFORMING serial time - every instruction starts after its predecessor
+     by one trip, and it cannot hold a callee's symbolic span, so a call would advance
+     it by nothing at all: the top of
+     Gidney2025.sysprog would schedule `gApproxModexp` (the whole modular
+     exponentiation), `mzDescending`, `gGradientPrep` and both `gQftMeasure` calls at
+     one instant.  `fresh_pa`'s own docstring says what that breaks: "a
+     conforming serial time - every instruction starts after its predecessor
      finishes". *)
   ; mutable t : idx              (* the serial clock, ns — see §2 *)
   ; scalar_scope : string list   (* source names visible at generated loop boundaries *)
@@ -198,36 +193,36 @@ type ctx2 =
   ; mutable maintained_blocks : (idx * idx) list (* physical base, 0/1 live predicate *)
   ; mutable maintained_ranges : (idx * idx * idx list) list (* base, count, retired blocks *)
   ; inherited_blocks : bool
-  (* THE PHYSICAL ANCILLA CURSOR — SSA, NO REUSE.
-     Owner: ancillas follow SSA style.  So every ancilla the listing touches gets
-     a FRESH index and none is ever reallocated: this layer emits UNLIMITED
-     VIRTUAL ANCILLAS, exactly as `QEC/Parametric/Lower.lean` does for magic
+  (* The physical ancilla cursor — SSA, no reuse.
+     Ancillas follow SSA style.  So every ancilla the listing touches gets
+     a fresh index and none is ever reallocated: this layer emits unlimited
+     virtual ancillas, exactly as `QEC/Parametric/Lower.lean` does for magic
      patches ("unlimited virtual ancillas, so no reuse and no scheduling
      constraint"), and mapping them onto a finite pool is a later allocation
      pass with its own liveness analysis.
-     I had this wrong: I argued a measured ancilla may be reused because the
-       measurement destroys its state.  That is true of the HARDWARE and false of
+     That a measured ancilla may be reused because the
+       measurement destroys its state is true of the hardware and false of
        this IR — reuse here bakes an allocation decision into the program text
        and makes "the ancillas are disjoint" unstatable. *)
   ; mutable pa_next : idx
   ; mutable patch_bases : (string * idx) list
   (* Allocation extent is a capability, not merely a live physical base. *)
   ; mutable allocation_extents : (string * (idx * idx)) list
-  (* THE PROGRAM'S OWN DATA PATCHES — the `q:` width from the `.qec` header.
-     WITHOUT THIS THE IDLE PASS COVERED NOTHING THAT MATTERS.  `live` counts
-       `.qec` `alloc`/`free`, which are ANCILLA patches; a program's DATA qubits
+  (* The program's own data patches — the `q:` width from the `.qec` header.
+     Without this the idle pass covers nothing that matters.  `live` counts
+       `.qec` `alloc`/`free`, which are ancilla patches; a program's data qubits
        are never `alloc`ed — they are declared in `program[q: n + 2, ...]` and
-       are live for the whole program.  So "extraction and decoding for every
-       IDLE logical qubit" (owner, D-b) was being applied to the one set of
-       qubits it was NOT about.  This is symbolic (`n + 2`), so the idle count
+       are live for the whole program.  They are the qubits "extraction and
+       decoding for every idle logical qubit" (D-b) is about.
+       This is symbolic (`n + 2`), so the idle count
        stays parametric. *)
   ; mutable data_patches : idx
-  (* THE MERGE READOUT CURSOR.
-     THE JOINT MEASUREMENT RECORDED NO OUTCOME AT ALL.  merge_circuit measured k
-     ancillas and wrote no band, so the eigenvalue of the operator the whole seam
-     exists to measure went nowhere - the program performed the measurement and
-     discarded the answer.  Every count stayed right.
-     These bits are COMPILER-INVENTED: QECStmt.mergeOp declares no destination
+  (* The merge readout cursor.
+     The joint measurement records its outcome here.  merge_circuit measures k
+     ancillas; with no band written, the eigenvalue of the operator the whole seam
+     exists to measure would go nowhere - the program would perform the measurement
+     and discard the answer, with every count still right.
+     These bits are compiler-invented: QECStmt.mergeOp declares no destination
      band, so unlike a syndrome (whose band R1 allocates and the SSA checker
      verifies) there is nothing in the .qec to derive them from.  Reported by
      check_guards, not hidden. *)
@@ -238,79 +233,79 @@ type ctx2 =
   (* Scratch (FORMALRV_TRIP_RECORDS=1): a loop body's context, whose explicit records the caller's floor
      already clears for every trip; its own explicit ends never raise its floor. *)
   ; mutable trip_local_records : bool
-  (* THE LAST MERGE'S OUTCOME BIT — what the split's frame fixup is
-     CONDITIONED ON.  `None` between merges: a split with no open merge has no
+  (* The last merge's outcome bit — what the split's frame fixup is
+     conditioned on.  `None` between merges: a split with no open merge has no
      parity to correct for, and emitting an unconditional frame update there
      applies a Pauli nobody measured. *)
   ; mutable last_out : rec_band option
-  (* THE SURGERY ANCILLA OF THE OPEN MERGE — the new DATA qubit the merged code
-     gained.  The split must MEASURE IT OUT to return to the operand codes; it is
+  (* The surgery ancilla of the open merge — the new data qubit the merged code
+     gained.  The split must measure it out to return to the operand codes; it is
      not freed like a scratch qubit, it is measured, and its result joins the
      frame fixup. *)
-  (** THE LAST MERGE'S PARITY, WHICH OUTLIVES THE SPLIT.       [owner, 2026-09-04]
+  (** The last merge's parity, which outlives the split.
 
-      `last_out` IS CONSUMED BY THE SPLIT — it has to be, so a second split with no merge emits
-        nothing.  But the parity is CLASSICAL DATA that was measured during the rounds, and it does
+      `last_out` is consumed by the split — it has to be, so a second split with no merge emits
+        nothing.  But the parity is classical data that was measured during the rounds, and it does
         not stop existing when the seam is cut: the `.qppm` writes `measure Z .. X .. -> m[0]`, then
-        the split, then `when m[0]: frame ...`.  Clearing the only record of those bits made every
-        such guard unresolvable, which is why `frame on seam` refused on the first artifact.
-      SET WHERE `last_out` IS SET, CLEARED BY NOTHING — the next merge overwrites it, which is
+        the split, then `when m[0]: frame ...`.  Clearing the only record of those bits would make
+        every such guard unresolvable.
+      Set where `last_out` is set, cleared by nothing — the next merge overwrites it, which is
         the same last-writer rule R1 uses for the source slots. *)
   ; mutable last_seam : rec_band option
   ; mutable last_sa : site option
-  (* THE OPEN MERGE'S FACTORS.  `extract <merged>[0][0]` names the merged block and
-     R2 used to expand it into `eblocks` CONSECUTIVE DATA patches - which is right
+  (* The open merge's factors.  `extract <merged>[0][0]` names the merged block.
+     Expanding it into `eblocks` consecutive data patches is right
      only when every operand is a data block.  A T-teleport merges a data patch with
-     a PORT, and the port lives in the `ancilla` register at an unrelated base, so it
-     was silently skipped and never extracted. *)
+     a port, and the port lives in the `ancilla` register at an unrelated base, so that
+     expansion would silently skip it and never extract it. *)
   ; mutable last_tgt : Qec_ast.ltarget option
   ; mutable last_name : string option }
 
-(** THE DECLARED BOUND IS THE CURSOR, NOT A WALK OF THE BODY.
+(** The declared bound is the cursor, not a walk of the body.
 
-    The first version computed each bound by walking the body and taking a symbolic
-    max.  `max_idx` has no order to appeal to on two symbolic expressions, so its
-    fallback is their SUM — fine over three bands, and over the fifty data sites of
-    one extraction round it produced
+    Walking the body and taking a symbolic max does not give a usable bound.
+    `max_idx` has no order to appeal to on two symbolic expressions, so its
+    fallback is their sum — fine over three bands, and over the fifty data sites of
+    one extraction round it produces
 
         gadget surfaceRound[data: dbase + 2 + (dbase + 3) + (dbase + 2) + ... ]
 
     a 900-character bound that is arithmetically valid, useless to a reader, and —
-    because loop binders were accumulated with everything else — not even
+    because loop binders are accumulated with everything else — not even
     well-scoped.
 
-    THE COMPILER ALREADY KNOWS THE ANSWER.  Every virtual resource comes from a
-      MONOTONE CURSOR, so the cursor's final value IS the bound, exactly and
+    The compiler already knows the answer.  Every virtual resource comes from a
+      monotone cursor, so the cursor's final value is the bound, exactly and
       parametrically: `pa_next` is one past the last ancilla index handed out,
       `mr_next` one past the last syndrome bit.  Data is not a cursor because data is
       not handed out — it is the program's own register, and its bound is the width
       the header declares times the code's block size.
 
-    THIS IS WHAT MAKES THE CHECK MEAN SOMETHING.  A bound derived from the same
+    This is what makes the check mean something.  A bound derived from the same
       walk that produced the accesses cannot be violated by them.  A bound taken from
       the allocator is a claim the emitter commits to for structural reasons, and
       `check_declared` then tests every access against it. *)
-(* THE AMBIENT DATA WIDTH A LIBRARY DOES NOT STATE, AS A RESERVED NAME.
+(* The ambient data width a library does not state, as a reserved name.
 
-   IT WAS SPELLED `dim`, WHICH SOURCE MAY WRITE — AND TWO ARTIFACTS DO.
+   It is not spelled `dim`, which source may write — and two artifacts do.
      `CainXu2026.qppm:2798` and `GE2021.qppm:1326` both open with
-     `program[q: dim, c: dim+recSlots]`, so their data-patch count IS the symbol
+     `program[q: dim, c: dim+recSlots]`, so their data-patch count is the symbol
      `dim`, and every `idle_extract patches=dim` and `data: dim*9` header in their
-     listings is the ARTIFACT's parameter.  The compiler was writing the SAME
-     symbol to mean "a width this file never stated", and no reader of a `.sysprog`
+     listings is the artifact's parameter.  Were the compiler to write the same
+     symbol to mean "a width this file never stated", no reader of a `.sysprog`
      — or of a `WALK ABORTED ... parameter `dim` has no witness value` — could tell
-     the two apart.  Worse, an artifact that DID witness `dim` would have grounded
-     the compiler's sentinel at its own number and turned "unstated" into a claim.
-   The compiler already owns a namespace for exactly this: `Qec_ast.reserved_prefix`
+     the two apart.  Worse, an artifact that did witness `dim` would ground
+     the compiler's sentinel at its own number and turn "unstated" into a claim.
+   The compiler owns a namespace for exactly this: `Qec_ast.reserved_prefix`
      is refused in source by `Qppm_parse` (:174-187), so `rv_datawidth` cannot
-     collide with any parameter of any artifact, now or later. *)
+     collide with any parameter of any artifact. *)
 let ambient_data_width : idx = Var (Qec_ast.reserved_prefix ^ "datawidth")
 
 let bounds_of (c : ctx2) (cbits : idx) : Sys_ast.totals =
-  { (* NO SILENT CAPS.  A LIBRARY declares no `program[q: ...]`, so the width of the
+  { (* No silent caps.  A library declares no `program[q: ...]`, so the width of the
        data register its gadgets run on is not in the file and this bound cannot be
-       computed.  Emitting `data: 0` for a body that addresses `data[18]` is a FALSE
-       claim, and `check_declared` rightly refused it; the symbolic `rv_datawidth` says "the
+       computed.  Emitting `data: 0` for a body that addresses `data[18]` is a false
+       claim, and `check_declared` rightly refuses it; the symbolic `rv_datawidth` says "the
        ambient data width, which this file does not state" - true, and the bound check
        skips it rather than pretending to verify it. *)
     Sys_ast.t_data =
@@ -361,15 +356,15 @@ let maintenance_name c code reg =
     so no index is ever handed out twice. *)
 (** Physical-ancilla width per gadget, filled in as gadgets are lowered.
 
-    `idx`, NOT `int`, AND THAT WAS THE BUG.  A gadget containing a loop with
-      parametric bounds has a SYMBOLIC width — `(hi - lo) * W` — and storing it
-      as an int meant `match fold w with Lit k -> k | _ -> 0`: every such gadget
-      was recorded as width ZERO, so the caller's cursor never advanced past it
-      and the next call started at the same base.  A silent 0 for "I could not
+    `idx`, not `int`.  A gadget containing a loop with
+      parametric bounds has a symbolic width — `(hi - lo) * W` — and storing it
+      as an int would mean `match fold w with Lit k -> k | _ -> 0`: every such gadget
+      would be recorded as width zero, so the caller's cursor would never advance past
+      it and the next call would start at the same base.  A silent 0 for "I could not
       compute this" is the failure mode this whole project keeps paying for. *)
 let pa_width : (string, idx) Hashtbl.t = Hashtbl.create 32
 
-(** Which self-recursive gadgets got a SOLVED closed form for each width, so the
+(** Which self-recursive gadgets got a solved closed form for each width, so the
     post-lowering write does not clobber it — and so a gadget whose recurrence did
     not fit is measured the ordinary way instead of refused. *)
 let solved_widths : (string * (bool * bool)) list ref = ref []
@@ -377,24 +372,21 @@ let solved_widths : (string * (bool * bool)) list ref = ref []
 let solved_of (nm : string) : bool * bool =
   match List.assoc_opt nm !solved_widths with Some x -> x | None -> (false, false)
 
-(** **THE CALLEE'S SPAN — how long a `call` OCCUPIES THE CALLER'S CLOCK.**
+(** **The callee's span — how long a `call` occupies the caller's clock.**
 
-    ITS ABSENCE IS WHY A CALL COST NOTHING.  `Qec_ast.Call` lowered to
-    `tick c 0`, and the comment above `tick` said so in as many words: "the
-    remaining `tick c 0` sites are a CALL (whose duration is the callee's span, a
-    separate gap)".  The gap is this table.  Without it the caller's next statement
-    was stamped at the instant the call STARTED, so a listing whose work lives in
-    gadgets was scheduled as if every gadget were instantaneous: the top of
-    Gidney2025.sysprog placed `gApproxModexp`, `mzDescending`, `gGradientPrep`
-    and both `gQftMeasure` calls at @141225 ns - the whole of Shor at one instant.
+    Without it a call costs nothing: the caller's next statement
+    is stamped at the instant the call starts, so a listing whose work lives in
+    gadgets is scheduled as if every gadget were instantaneous: the top of
+    Gidney2025.sysprog would place `gApproxModexp`, `mzDescending`, `gGradientPrep`
+    and both `gQftMeasure` calls at one instant.
 
-    FILLED IN DECLARATION ORDER, WHICH IS SOUND ONLY FOR A DAG.  A `.qec` gadget
-    may name a callee declared LATER (`formals_of` is pre-filled for exactly that),
-    and a SELF-recursive gadget can never be filled before its own body is lowered.
-    Both cases are REFUSED at the call site rather than defaulted to zero - see the
+    Filled in declaration order, which is sound only for a DAG.  A `.qec` gadget
+    may name a callee declared later (`formals_of` is pre-filled for exactly that),
+    and a self-recursive gadget can never be filled before its own body is lowered.
+    Both cases are refused at the call site rather than defaulted to zero - see the
     `Qec_ast.Call` arm.  `pa_width`'s own docstring is the reason: "A silent 0 for
     'I could not compute this' is the failure mode this whole project keeps paying
-    for", and a silent 0 HERE does not merely mis-size a register, it deletes the
+    for", and a silent 0 here does not merely mis-size a register, it deletes the
     callee's entire duration from the schedule. *)
 let g_span : (string, idx) Hashtbl.t = Hashtbl.create 32
 (* Keyed by the code's identity, not its name: two codes may share a name (`rotated_surface 3` and `5`). *)
@@ -403,59 +395,59 @@ let y_plus_cache : (string * int * int * int * Code.oper list,
   Hashtbl.create 4
 let y_plus_key (code : Code.block) = (code.Code.name, code.Code.n, code.Code.k, code.Code.d, code.Code.stabs)
 
-(** THE CLASSICAL TWIN OF `pa_width`, AND ITS ABSENCE WAS A COLLISION.
+(** The classical twin of `pa_width`.
 
     A gadget's classical bits are gadget-local, exactly like its ancillas, and
     the call site supplies the base — that is what the `rv_synbase` formal is
-    for.  But R2 INVENTS bits of its own (a seam's syndrome, an idle pass's
-    syndrome) from `mr_next`, which started at gadget-local ZERO and therefore
-    landed ON TOP of the band R1 had already allocated for the same gadget:
-    `jointZZ` decoded `syndrome[0:6]` for its seam and `syndrome[0:48]` for its
-    extraction, six bits inside forty-eight.  Worse, the call site advanced
-    `rv_synbase` by R1's total alone, so the second call site's invented bits
-    landed on the first's.
+    for.  But R2 invents bits of its own (a seam's syndrome, an idle pass's
+    syndrome) from `mr_next`.  Started at gadget-local zero, `mr_next` would
+    land on top of the band R1 has already allocated for the same gadget:
+    `jointZZ` would decode `syndrome[0:6]` for its seam and `syndrome[0:48]` for its
+    extraction, six bits inside forty-eight.  And a call site that advances
+    `rv_synbase` by R1's total alone lets the second call site's invented bits
+    land on the first's.
 
-    TWO THINGS HAD TO CHANGE TOGETHER — seeding `mr_next` above R1's total
-      fixes the overlap WITHIN a gadget and does nothing about the overlap
-      BETWEEN call sites, and vice versa.  Fixing either alone still ships a
+    The two remedies go together — seeding `mr_next` above R1's total
+      fixes the overlap within a gadget and does nothing about the overlap
+      between call sites, and vice versa.  Either alone still ships a
       listing whose decoder reads bits two measurements wrote. *)
 let lowered_gadgets : (string, gadget) Hashtbl.t = Hashtbl.create 32
 
-(** THE CLASSICAL TWIN OF `pa_width`, AND ITS ABSENCE WAS A COLLISION.
+(** The classical twin of `pa_width`.
 
     A gadget's classical bits are gadget-local, exactly like its ancillas, and
     the call site supplies the base — that is what the `rv_synbase` formal is
-    for.  But R2 INVENTS bits of its own (a seam's syndrome, an idle pass's
-    syndrome) from `mr_next`, which started at gadget-local ZERO and therefore
-    landed ON TOP of the band R1 had already allocated for the same gadget:
-    `jointZZ` decoded `syndrome[0:6]` for its seam and `syndrome[0:48]` for its
-    extraction, six bits inside forty-eight.  Worse, the call site advanced
-    `rv_synbase` by R1's total alone, so the second call site's invented bits
-    landed on the first's.
+    for.  But R2 invents bits of its own (a seam's syndrome, an idle pass's
+    syndrome) from `mr_next`.  Started at gadget-local zero, `mr_next` would
+    land on top of the band R1 has already allocated for the same gadget:
+    `jointZZ` would decode `syndrome[0:6]` for its seam and `syndrome[0:48]` for its
+    extraction, six bits inside forty-eight.  And a call site that advances
+    `rv_synbase` by R1's total alone lets the second call site's invented bits
+    land on the first's.
 
-    TWO THINGS HAD TO CHANGE TOGETHER — seeding `mr_next` above R1's total
-      fixes the overlap WITHIN a gadget and does nothing about the overlap
-      BETWEEN call sites, and vice versa.  Fixing either alone still ships a
+    The two remedies go together — seeding `mr_next` above R1's total
+      fixes the overlap within a gadget and does nothing about the overlap
+      between call sites, and vice versa.  Either alone still ships a
       listing whose decoder reads bits two measurements wrote. *)
 let syn_width : (string, idx) Hashtbl.t = Hashtbl.create 32
 
-(** Which formal of a gadget carries its classical base, BY NAME.  Looked up
-    rather than assumed positional: `surfaceRound` predates the convention. *)
+(** Which formal of a gadget carries its classical base, by name.  Looked up
+    rather than assumed positional: `surfaceRound` does not follow the convention. *)
 let syn_pos : (string, int) Hashtbl.t = Hashtbl.create 32
 
-(** Where a `.qec` ancilla band actually landed in the ONE `ancilla` register.
+(** Where a `.qec` ancilla band lands in the one `ancilla` register.
 
-    The `.qec` names a patch by its band base in TILE units (`alloc ancilla[6,7)`);
-    the listing names qubits.  Since both are now the same register, R2 allocates the
+    The `.qec` names a patch by its band base in tile units (`alloc ancilla[6,7)`);
+    the listing names qubits.  Since both are the same register, R2 allocates the
     patch from its own cursor and remembers the correspondence, so a later
     `magic |T> -> ancilla[6,7)` injects onto the patch that `alloc` actually created
     rather than onto qubit 6. *)
 let find_patch (c : ctx2) key = List.assoc_opt key c.patch_bases
 let bind_patch (c : ctx2) key base = c.patch_bases <- (key, base) :: c.patch_bases
 
-(** THE KEY CARRIES THE REGISTER.  Two ancilla registers both index from zero, so
-    `alloc LogicalAncilla[0,1)` and `alloc ancilla[0,5)` had the SAME key `"0"` and
-    the later overwrote the earlier.  The port block was then extracted at the
+(** The key carries the register.  Two ancilla registers both index from zero, so
+    without it `alloc LogicalAncilla[0,1)` and `alloc ancilla[0,5)` have the same key
+    `"0"` and the later overwrites the earlier.  The port block is then extracted at the
     corridor's base: `call surfaceRoundLogicalAncilla(9, …)` for a block living at
     `ancilla[0..8]`. *)
 let pkey (r : Qec_ast.areg) (lo : idx) : string =
@@ -597,7 +589,7 @@ let borrow_maintenance c binder source =
 let logical_patch (c : ctx2) (patch : idx) : idx =
   declared_allocation_base c Qec_ast.ALogical {lo=patch;hi=Add(patch,Lit 1)}
 
-(** Each gadget's INDEX formals, in order — needed to instantiate its stored widths
+(** Each gadget's index formals, in order — needed to instantiate its stored widths
     at a call site. *)
 let formals_of : (string, string list) Hashtbl.t = Hashtbl.create 32
 
@@ -621,24 +613,22 @@ let source_call_env name actuals =
       | Ok bindings -> bindings
       | Error message -> refuse "call to `%s`: %s" name message
 
-(** A STORED WIDTH IS WRITTEN IN THE CALLEE'S NAMESPACE, AND USING IT VERBATIM
-    LEAKS THAT NAMESPACE INTO THE CALLER.
+(** A stored width is written in the callee's namespace, and using it verbatim
+    leaks that namespace into the caller.
 
     `syn_width` and `pa_width` hold `fold c'.mr_next` / `fold c'.pa_next` for a body
-    lowered with its FORMALS FREE.  A gadget whose width is `159*i + 3` (because its
-    own loop runs `i` times) then advanced the CALLER's cursor by an expression
+    lowered with its formals free.  A gadget whose width is `159*i + 3` (because its
+    own loop runs `i` times) would then advance the caller's cursor by an expression
     naming `i` — a variable bound nowhere at the call site, or, worse, bound to
     something else entirely.
 
-    Measured on MeasAdder: the program header came out as `c: i*159 + …` and the
-    grounded checkers aborted with "parameter `i` has no witness value", collecting
-    nothing and reporting `0 bits written` as a pass.
+    On MeasAdder the program header would come out as `c: i*159 + …` and the
+    grounded checkers would abort with "parameter `i` has no witness value".
 
-    So the width is INSTANTIATED: formals substituted by the call's actual
+    So the width is instantiated: formals substituted by the call's actual
       arguments, exactly as the body's own indices are.
-    The substitution itself is `Gexpr.subst_idx` — the ONE copy.  R1's call
-      arm and `Sys_ast.totals_env` need the same nine lines, and while this file
-      owned a private copy R1 had none (see `Gexpr` §8). *)
+    The substitution itself is `Gexpr.subst_idx` — the one copy.  R1's call
+      arm and `Sys_ast.totals_env` use the same one (see `Gexpr` §8). *)
 
 (** Emitted-system scalar binding; its final private-frame argument is administrative.
     Source QEC calls use source_call_env before any family positions are erased. *)
@@ -651,7 +641,7 @@ let call_env (nm : string) (args : idx list) : (string * idx) list =
       let n = min (List.length fs) (List.length args) in
       List.init n (fun i -> (List.nth fs i, List.nth args i))
 
-(** `surfaceRound` PREDATES THE `rv_` CONVENTION and carries its classical base
+(** `surfaceRound` does not follow the `rv_` convention: it carries its classical base
     third, as `cbase`.  It is registered by hand rather than discovered, exactly
     as `shift_pa_regs` special-cases its ancilla base. *)
 let () = Hashtbl.replace syn_pos "surfaceRound" 2
@@ -659,9 +649,9 @@ let () = Hashtbl.replace syn_pos "surfaceRound" 2
 let seam_argpos (nm : string) : int option =
   Hashtbl.find_opt syn_pos nm
 
-(** R2-CREATED CLASSICAL BITS.  The seam's own syndrome, the idle pass's
+(** R2-created classical bits.  The seam's own syndrome, the idle pass's
     syndrome, and the merge outcome are bits the `.qec` does not declare, so this
-    compiler allocates them — from ONE monotone cursor, so they are SSA against
+    compiler allocates them — from one monotone cursor, so they are SSA against
     each other, and `check_guards` reports that they are compiler-invented. *)
 (* Once applied, mr_next >= record_floor. Every subsequent cursor update adds
    a natural width, so only a newly reserved endpoint can invalidate this fact.
@@ -735,7 +725,7 @@ let fresh_pa (c : ctx2) (w : idx) : idx =
   b
 
 (* Scratch (FORMALRV_EXACT_CLOCK_MAX=1): the maximum of two clock values.  `Qec_ast.max_idx` falls back to
-   the SUM of two symbolic values, which is sound but charges both operands; under natural-number
+   the sum of two symbolic values, which is sound but charges both operands; under natural-number
    subtraction max(a, b) = a + (b - a) exactly, for every valuation.  The exact form repeats `a`, so a
    chain of maxima doubles in tree size at every step; beyond `exact_max_tree` nodes the sum is kept. *)
 let exact_max_tree = 200_000
@@ -752,24 +742,24 @@ let clock_max (a : idx) (b : idx) : idx =
 (* Lowering first constructs a serial dependency baseline. At the end of compile,
    Resource_schedule searches for parallel schedules under the declared machine's capacities.
    Its result still requires canonical resource admission and quantum correctness evidence. *)
-(** EVALUATION ORDER IS UNSPECIFIED IN OCaml, AND `tick` MUTATES A CLOCK.
+(** Evaluation order is unspecified in OCaml, and `tick` mutates a clock.
 
-    `List.map` / `List.init` / `a :: f x` / `xs @ ys` give NO left-to-right
-    guarantee, so building ops with `~at:(tick c dur)` inside them stamped times
-    in whatever order the compiler chose.  Measured on the emitted merge: a
+    `List.map` / `List.init` / `a :: f x` / `xs @ ys` give no left-to-right
+    guarantee, so building ops with `~at:(tick c dur)` inside them stamps times
+    in whatever order the compiler chooses.  On the emitted merge this gives a
     `route` at @2225 licensing CZ gates stamped @2075..@2175 — the corridor
-    granted AFTER the gates it authorises.  That breaks B4a ("the route PRECEDES
+    granted after the gates it authorises.  That breaks B4a ("the route precedes
     the joint operation it licenses") in the artifact while every count stays
-    right, so nothing else would have caught it.
+    right, so nothing else would catch it.
 
     `map_ordered` forces left-to-right by threading through an explicit
-      accumulator.  Use it for ANY list whose elements call `tick`. *)
+      accumulator.  Use it for any list whose elements call `tick`. *)
 let map_ordered (f : 'a -> 'b) (xs : 'a list) : 'b list =
   List.rev (List.fold_left (fun acc x -> f x :: acc) [] xs)
 
-(** Sequence THUNKS left-to-right.  Use this for any block whose statements
+(** Sequence thunks left-to-right.  Use this for any block whose statements
     stamp times: a list literal `[ a; b; c ]`, a cons `a :: b` and `a @ b` are
-    ALL right-to-left in OCaml, so the only reliable way to order side effects is
+    all right-to-left in OCaml, so the only reliable way to order side effects is
     to make them explicit. *)
 let seq_ordered (fs : (unit -> prog) list) : prog =
   Sys_ast.seq_all (map_ordered (fun f -> f ()) fs)
@@ -778,23 +768,21 @@ let seq_ordered (fs : (unit -> prog) list) : prog =
 let init_ordered (n : int) (f : int -> 'a) : 'a list =
   map_ordered f (List.init n (fun i -> i))
 
-(* [!!!] A ZERO `dur` IS THE CHEAT THE LAYER BELOW FORBIDS.  `System/Compile.lean`s
+(* A zero `dur` is the cheat the layer below forbids.  `System/Compile.lean`s
    `opHold` records it: a zero-duration occupancy "overlaps nothing, so a prover could
    hide every conflict by declaring it", which is why `VM.Occ.OK` requires `0 < dur`.
-   R2 ticked THREE `PauliFrameUpdate` sites at 0 while `opHoldNs` charges each
-   `frameUpdateNs`, so every gadget span came out SHORT by its trailing frame updates.
-   Measured, and only visible once a listing declared a machine to check against:
-   `primer.sysprog UNDER-DECLARES a gadget span - probe: declares 131150, body needs
-   131175` - exactly one `gate1q_ns`.  [!] The remaining `tick c 0` sites are a CALL
-   (whose duration is the callee's span, a separate gap) and `InjectState` (whose
+   `opHoldNs` charges each `PauliFrameUpdate` site `frameUpdateNs`, so ticking those
+   sites at 0 would make every gadget span short by its trailing frame updates.
+   The remaining `tick c 0` sites are a call
+   (whose duration is the callee's span) and `InjectState` (whose
    latency is charged on the `request_magic` before it). *)
 let tick (c : ctx2) (dur : int) : idx =
   let at = c.t in
   c.t <- fold (Add (c.t, Lit dur));
   at
 
-(** ADVANCE THE CLOCK BY A SYMBOLIC DURATION and return the start instant.
-    ITS ONLY TWO CALLERS ARE A LOOP AND A CALL, which are exactly the two
+(** Advance the clock by a symbolic duration and return the start instant.
+    Its only two callers are a loop and a call, which are exactly the two
       constructs whose duration is not a machine integer. *)
 let tick_idx (c : ctx2) (dur : idx) : idx =
   let at = c.t in
@@ -815,7 +803,7 @@ let routed_ladder (c : ctx2) (gates : (string * site list) list) : prog list =
       Op (mk (Gate2q gate) ~at:(tick c c.m.gate2q_ns) ~sites)) gates in
     route :: body) groups)
 
-(* ── §2.  R2.6 — SYNDROME EXTRACTION AS A CLIFFORD CIRCUIT.        [B1] ──
+(* §2.  R2.6 — syndrome extraction as a Clifford circuit.        [B1]
 
    One round, one check `h`:
 
@@ -825,29 +813,25 @@ let routed_ladder (c : ctx2) (gates : (string * site list) list) : prog list =
      CNOT [a, d_i]  or  CNOT [d_i, a]         -- the ladder
      measure basis=1/0 [a] -> s[...]  consumes [a]
 
-   B1a: THE LADDER'S SUPPORT IS THE CHECK'S SUPPORT, read off the declared
+   B1a: the ladder's support is the check's support, read off the declared
      code — `h.support` — not from a constant.  A user-supplied qLDPC block with
      weight-6 checks emits six CNOTs here with no change to this function.
 
-   THE CONTROL DIRECTION IS THE CHECK'S TYPE, and it is not a convention:
-     - X-check: ancilla in |+> (the H), ancilla is the CONTROL, measure in X.
-     - Z-check: ancilla in |0>,        data    is the CONTROL, measure in Z.
+   The control direction is the check's type, and it is not a convention:
+     - X-check: ancilla in |+> (the H), ancilla is the control, measure in X.
+     - Z-check: ancilla in |0>,        data    is the control, measure in Z.
      Reversing either makes the round measure the wrong operator, silently. *)
 
-(* THE EXTRACTION CIRCUIT IS PARAMETRIC IN THE REGISTER IT MAINTAINS.  [owner] ──
+(* The extraction circuit is parametric in the register it maintains.
 
-   Owner: *"the new problem you should face is lower `LogicalAncilla[0,1)` to actual
-   ancilla!!"*
+   Lowering `LogicalAncilla[0,1)` to actual ancillas is not only a request for
+     its qubits.  A logical ancilla is a code
+     block: while it is live it must be error-corrected like any other, or it is an
+     encoded qubit maintained by nothing.  `surfaceRound`
+     addresses `data[dbase + i]`, so it cannot maintain a block
+     living in the `ancilla` register.
 
-   AND THE ANSWER IS NOT ONLY "REQUEST ITS QUBITS".  A logical ancilla is a CODE
-     BLOCK: while it is live it must be error-corrected like any other, or it is an
-     encoded qubit maintained by nothing.  The listing requested the port's nine
-     physical qubits and injected a |T> onto them, and then ran syndrome extraction
-     on `data[0..8]` and `data[9..17]` ONLY - the two data patches.  `surfaceRound`
-     addresses `data[dbase + i]`, so there was no circuit that could maintain a block
-     living in the `ancilla` register at all.
-
-   So the round takes the register as a parameter and TWO extraction gadgets are
+   So the round takes the register as a parameter and two extraction gadgets are
      emitted: `surfaceRound` over `data`, `surfaceRoundLogicalAncilla` over `ancilla`.
      They are the same circuit over the same declared checks; only the register the
      CNOT ladder reaches differs. *)
@@ -857,15 +841,15 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
     (j : int) (h : Code.oper) : prog =
   let a = { sreg = RAnc; sidx = Add (abase, Lit j); shi = None; spauli = None } in
   let d i = { sreg = dreg; sidx = Add (dbase, Lit i); shi = None; spauli = None } in
-  (* THREE SCHEDULES, ONE PER ROW SHAPE.  A uniform X row: |+>, ancilla-controlled
+  (* Three schedules, one per row shape.  A uniform X row: |+>, ancilla-controlled
      CNOT ladder, read X.  A uniform Z row: |0>, data-controlled CNOT ladder, read Z
      — the two CSS circuits the corpus was emitted with, byte for byte.  Any other
      row — mixed letters, or a Y — is the general stabiliser measurement: |+>, an
-     ancilla-controlled ladder of CNOT/CY/CZ chosen PER SITE by the row's letter,
+     ancilla-controlled ladder of CNOT/CY/CZ chosen per site by the row's letter,
      read X.
-     A NEGATIVE ROW is the same circuit with the ancilla prepared in the OPPOSITE
+     A negative row is the same circuit with the ancilla prepared in the opposite
      eigenstate (`Z` after the `H`, using the general ladder for signed Z rows). Then the Heisenberg
-       pullback of the readout IS the signed row, so a syndrome bit of 0 means "in
+       pullback of the readout is the signed row, so a syndrome bit of 0 means "in
        the codespace" for every row alike; `test/stabilizer_extraction.ml` checks
        exactly that equation, sign included. *)
   let kind = Code.uniform_kind h in
@@ -875,7 +859,7 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
      inside the common independently verified check-instrument grammar. *)
   let general = h.Code.negative || not (kind = Some Code.PX || kind = Some Code.PZ) in
   let read_x = is_x || general in
-  (* REQUEST, THEN RESET.  The request is the claim on the OS's pool; the
+  (* Request, then reset.  The request is the claim on the OS's pool; the
      alloc is the reset that makes the qubit usable; the `measure ... consumes`
      below returns it.  All three, every check, every round. *)
   let req = Op (mk (RequestAncilla (Lit 1)) ~at:(tick c c.m.reset_ns) ~sites:[ a ]) in
@@ -887,7 +871,7 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
       [ Op (mk (Gate1q "Z") ~at:(tick c c.m.gate1q_ns) ~sites:[ a ]) ]
     else []
   in
-  (* B4a: the route PRECEDES the joint operation it licenses. *)
+  (* B4a: the route precedes the joint operation it licenses. *)
   let gates =
     if general then
       List.map
@@ -903,11 +887,11 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
         (Code.support h)
   in
   let sites = a :: List.map d (Code.support h) in
-  (* OPT-IN LOCAL CHECKS (`--local-checks`): the caller asserts that every
+  (* Opt-in local checks (`--local-checks`): the caller asserts that every
      declared check is nearest-neighbour on the patch layout (a planar surface
      code), so its ladder needs no routed connection.  Routing remains charged
      where qubits connect non-adjacently: surgery ladders and routed encoders.
-     OFF BY DEFAULT. *)
+     Off by default. *)
   let ladder = if !local_checks then
     map_ordered (fun (gate,sites) ->
       Op (mk (Gate2q gate) ~at:(tick c c.m.gate2q_ns) ~sites)) gates
@@ -923,20 +907,20 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
          (Measure (if read_x then BX else BZ))
          ~at:(tick c c.m.measure_ns) ~sites:[ a ]
          ~writes:[ { rreg = creg; rbase = Add (cbase, Lit j); rlen = Lit 1 } ]
-         (* B1c: the ancilla is CONSUMED — measured, so it must be reset before
+         (* B1c: the ancilla is consumed — measured, so it must be reset before
             the next round rather than read across rounds. *)
          ~consumes:[ a ])
   in
-  (* THE CHECK'S OWN CORRIDOR IS RELEASED WHEN ITS ANCILLA IS MEASURED.
-     Omitting this leaked exactly `checkCount` routes per extraction — 8 on the
-       d=3 patch — and the syscall guard caught it as `73 taken, 65 released`.
+  (* The check's own corridor is released when its ancilla is measured.
+     Omitting this leaks exactly `checkCount` routes per extraction — 8 on the
+       d=3 patch — and the syscall guard reports it as `73 taken, 65 released`.
        A corridor inside a gadget is as real as one around a merge. *)
   seq_all ((req :: hgate) @ sign @ ladder @ [ meas ])
 
 (** One full round of the declared code's checks.  `check_count` comes from
-    the DECLARATION, so this is `d^2 - 1` for the rotated surface patch and
+    the declaration, so this is `d^2 - 1` for the rotated surface patch and
     whatever the user declared for anything else. *)
-(* OPT-IN COLOURED ROUNDS.  Emitting a round in declaration order chains each
+(* Opt-in coloured rounds.  Emitting a round in declaration order chains each
    check to the earlier checks that share one of its data qubits, because a route
    bundle stays authorised until its gates finish.  On a distance-d surface patch
    that chain is about d checks long, so the round becomes about d sequential waves.
@@ -945,7 +929,7 @@ let check_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase :
    routed together.  Each check keeps its declared index, ancilla and syndrome slot.
    Every check is a complete measurement of a commuting stabiliser, so the order of
    whole checks does not change the measured syndrome.
-   OFF BY DEFAULT: existing listings and the certificates written about them keep
+   Off by default: existing listings and the certificates written about them keep
      their declared-order rounds byte for byte. *)
 let colored_rounds = ref false
 
@@ -1056,7 +1040,7 @@ let surface_round ?(dreg = RData) ?(creg = CSyn) (c : ctx2) (dbase : idx) (abase
 (** The gadget that maintains a block of the `data` register. *)
 let extraction_gadget_name = "surfaceRound"
 
-(** ...and of the `ancilla` register — a LOGICAL ancilla, an encoded block. *)
+(** ...and of the `ancilla` register — a logical ancilla, an encoded block. *)
 let lanc_extraction_gadget_name = "surfaceRoundLogicalAncilla"
 
 let y_plus_encoder_name = "prepareYPlusEncoder"
@@ -1077,41 +1061,35 @@ let y_plus_layers_of (code : Code.block) = match Hashtbl.find_opt y_plus_cache (
       Hashtbl.replace y_plus_cache (y_plus_key code) (gates, layers);
       Lazy.force layers
 
-(** The extraction gadget, emitted ONCE and CALLED at every site.        [B5a]
+(** The extraction gadget, emitted once and called at every site.        [B5a]
     Flat, `primer` is of order 10^5 lines.  This is what keeps it readable
-      AND what makes the listing's size independent of the parameters. *)
+      and what makes the listing's size independent of the parameters. *)
 let extraction_gadget ?(dreg = RData) ?(name = "surfaceRound") ?(m = default_machine) ?routing_bandwidth
     (code : Code.block) : gadget =
   let c = ctx2_of ~m ?routing_bandwidth code in
-  (* LOCAL ANCILLA AND SYNDROME INDICES: `ancilla[0..7]`, `syndrome[0..7]`.
-     `dbase` STAYS a formal because a data index genuinely depends on WHICH
+  (* Local ancilla and syndrome indices: `ancilla[0..7]`, `syndrome[0..7]`.
+     `dbase` stays a formal because a data index genuinely depends on which
      patch — it is a global physical address, not a gadget-local slot. *)
-  (* `Lit 0`, NOT `Var "abase"` — A GADGET'S ANCILLAS START AT 0.  [owner, 2026-09-04]
+  (* `Lit 0`, not `Var "abase"` — a gadget's ancillas start at 0.
 
-     Owner: *"The ancilla index doesn't follow our convention: Always start from 0!!
-     … the ancilla should start from 0."*
-
-     This is the same rule the gadget's SYNDROME bits and CLASSICAL bits already
+     This is the same rule the gadget's syndrome bits and classical bits
      follow (`cbase` is a formal here and the body passes `Lit 0` for it): a unit
-     addresses its own virtual resource from zero and the CALL SITE supplies the
-     base.  Ancillas were the one register that did not, so `surfaceRound` opened
-     with `request_ancilla count=1 ancilla[abase]` while every other gadget in every
-     listing opened at `ancilla[0]`.
+     addresses its own virtual resource from zero and the call site supplies the
+     base.
 
-     THE OBJECTION THIS REPLACES WAS REAL AND IS ANSWERED, NOT DROPPED.  Naming
-       the formal made every site absolute so that no consumer had to tell a
-       FRAME-LOCAL ancilla from a CALLER-OWNED one — which mattered because the
-       LogicalAncilla variant maintains a code block that ITSELF lives in `ancilla`,
-       at the caller's base `dbase`.  Those two kinds of site are now distinguished
-       by the thing that was already in the type and was being thrown away: the
+     A consumer must still tell a
+       frame-local ancilla from a caller-owned one, because the
+       LogicalAncilla variant maintains a code block that itself lives in `ancilla`,
+       at the caller's base `dbase`.  Those two kinds of site are distinguished
+       by the register tag: the
        maintained block is tagged `RAncPatch` (a logical patch, which is what it is)
-       and the round's own ancillas `RAnc`.  Both still print `ancilla`, so the
+       and the round's own ancillas `RAnc`.  Both print `ancilla`, so the
        internal checker asks the tag, not a position. The executable SysProg
-       printer now makes these bases explicit before erasing the tags:
+       printer makes these bases explicit before erasing the tags:
        RAnc uses abase, CSyn uses cbase, and the maintained RAncPatch retains
        its existing dbase. Local-zero is the builder convention, not an
        additional implicit calling convention imposed on the emitted text.
-     `Ssa_check.call_anc_offsets` is the ONE place that reads the split, and the
+     `Ssa_check.call_anc_offsets` is the one place that reads the split, and the
        three walks share it rather than repeating a name test. *)
   let body = surface_round ~dreg c (Var "dbase") (Lit 0) (Lit 0) in
   (* One patch's worth of data, `checkCount` ancillas, `checkCount` syndrome bits. *)
@@ -1121,20 +1099,20 @@ let extraction_gadget ?(dreg = RData) ?(name = "surfaceRound") ?(m = default_mac
   ; gspan = c.t
   ; gbody = body
   ; gtotals =
-      (* THE BOUNDS DEPEND ON WHICH REGISTER THE BLOCK LIVES IN.  For the ancilla
-         variant the maintained block is ITSELF in `ancilla`, at the symbolic base
+      (* The bounds depend on which register the block lives in.  For the ancilla
+         variant the maintained block is itself in `ancilla`, at the symbolic base
          `dbase`, so the ancilla bound covers both the block and this round's
-         syndrome ancillas - and `dbase` is a FORMAL, so the honest bound is the
+         syndrome ancillas - and `dbase` is a formal, so the honest bound is the
          ambient width `rv_datawidth`, which the bound check skips rather than pretends to
-         verify.  Declaring `ancilla: 8` there was a false claim: the body reaches
+         verify.  Declaring `ancilla: 8` there would be a false claim: the body reaches
          `ancilla[dbase + 8]`. *)
-      (* THE DATA VARIANT CAN STATE ITS ANCILLA BOUND AGAIN, AND IT IS A NUMBER.
+      (* The data variant states its ancilla bound, and it is a number.
          The body is gadget-local from zero, so it reaches `ancilla[checkCount - 1]`
-         and nothing further; `rv_datawidth` there was the sentinel for "a width this
-         file does not state", which `check_declared` SKIPS rather than verifies.  A
+         and nothing further; `rv_datawidth` is the sentinel for "a width this
+         file does not state", which `check_declared` skips rather than verifies.  A
          literal is a bound the checker actually tests.
-         THE ANCILLA VARIANT STILL CANNOT.  Its maintained block lives in `ancilla`
-           too, at the symbolic caller base `dbase`, so the honest bound is still the
+         The ancilla variant cannot.  Its maintained block lives in `ancilla`
+           too, at the symbolic caller base `dbase`, so the honest bound is the
            ambient width - the round's own eight ancillas are only half of what it
            touches. *)
       (match dreg with
@@ -1172,17 +1150,15 @@ let y_plus_encoder_gadget ?(m = default_machine) (code : Code.block) : gadget =
   ; gtotals = { Sys_ast.t_data = Lit 0; t_anc = Add (Var "dbase", Lit code.Code.n);
                 t_c = Lit 0; t_syn = Var "cbase" } }
 
-(* ── §3.  R2.* — THE IDLE-EXTRACTION INSERTION PASS.              [B0*] ──
+(* §3.  R2.* — the idle-extraction insertion pass.              [B0*]
 
-   Owner (D-b): at the system level we ALSO add parallel syndrome extraction and
+   (D-b): at the system level we also add parallel syndrome extraction and
    decoding for every idle logical qubit.
 
    B0a  liveness = allocs minus frees, tracked through loops and calls
-   B0b  every live patch, every round, is extracted AND decoded
-   B0c  a patch inside a surgery is extracted by the SURGERY, not additionally
-   B0d  decoder load = surgery extraction + idle extraction
-
-   EXACTLY WHAT Grover GOT WRONG: ~76 live patches, `peak_decoders: 1`. ── *)
+   B0b  every live patch, every round, is extracted and decoded
+   B0c  a patch inside a surgery is extracted by the surgery, not additionally
+   B0d  decoder load = surgery extraction + idle extraction *)
 
 (* Emit the actual declared checks. Fresh quantum and record identities are
    reserved for every round; zero rounds perform no allocation or decode. The
@@ -1464,7 +1440,7 @@ let maintain_block (c : ctx2) dreg base rounds : prog =
       let rv = local_binder c "rv_maint_round" [base;rounds;abase;bits.rbase;at] in
       let offset = Mul (Var rv, checks) in
       (* Compiler-owned maintenance records must use the same relocatable namespace on
-         both writes and decoder reads. CSyn writes with CSeam reads diverged in loops. *)
+         both writes and decoder reads. CSyn writes with CSeam reads diverge in loops. *)
       let body, period = relative_clock c (fun () -> round offset) in
       c.t <- fold (Add (at, Mul (rounds, period)));
       let decoder_binder = local_binder c "rv_maint_decode" [rounds;bits.rbase;c.t] in
@@ -1524,7 +1500,7 @@ let idle_segments count (excl : idx list) : (idx * idx) list =
     (lo, add lo (mul first (sub next lo))) in
   (Lit 0, List.fold_left lower count excl) :: List.map segment indexed
 
-(* Scratch: inside a concurrent `rv_pgroup` the idle maintenance is the GROUP's.  Each member would otherwise
+(* Scratch: inside a concurrent `rv_pgroup` the idle maintenance is the group's.  Each member would otherwise
    maintain the same idle blocks (its non-parents) at the same time as the others.  A member's
    `idle_addressed` records its parents and rounds here and emits nothing; the group then maintains the blocks
    that no member's merge used, once, after its members (the same after-the-merge model as a single merge). *)
@@ -1669,44 +1645,44 @@ let idle_block c rounds excluded =
     refuse "idle maintenance exclusions must name addressed blocks, not a count";
   idle_addressed c rounds []
 
-(* ── §4.  THE WALK. ───────────────────────────────────────────────────── *)
+(* §4.  The walk. *)
 
 (** A `.qec` logical factor's physical data base: patch `p` of a `k=1` family
-    starts at physical data qubit `p * n`.  THE NAIVE MAP AGAIN (owner's rule
-    2), one level down: logical patch → physical block. *)
+    starts at physical data qubit `p * n`.  The naive map again,
+    one level down: logical patch → physical block. *)
 let data_base (c : ctx2) (patch : idx) : idx = Mul (patch, Lit c.code.Code.n)
 
-(** A LOGICAL PATCH, AS THE DATA QUBITS IT IS.                    [owner, names]
+(** A logical patch, as the data qubits it is.
 
-    Owner: *"all data qubits share the same name `data`"* - and `patch[a]` was a
+    All data qubits share the same name `data`.  A `patch[a]`
     register of its own, spelled differently, indexed differently (patch `a` versus
-    qubit `a`), and naming the same physical objects.  Exactly the `ancilla_patch`
-    defect one register over: two names for one thing, and two index spaces that a
+    qubit `a`), would name the same physical objects:
+    two names for one thing, and two index spaces that a
     reader has to keep apart by hand.
 
-    THE RESOLUTION IS THE SAME ONE.  A patch is a RANGE of `data`: patch `a` is
-      `data[a*n .. a*n + n - 1]`.  `data_base` was already computing exactly that
-      mapping for every merge and every readout; the frame updates and routes were
-      the only sites that kept the patch index raw. *)
-(* FAMILY-AWARE, LIKE `merge_circuit` AND THE LOGICAL READOUT.  A `frame` or a
-   `split` can name an ANCILLA-family factor - the port patch of a T-teleport is one -
+    A patch is a range of `data`: patch `a` is
+      `data[a*n .. a*n + n - 1]`.  `data_base` computes exactly that
+      mapping for every merge and every readout; the frame updates and routes
+      use it too. *)
+(* Family-aware, like `merge_circuit` and the logical readout.  A `frame` or a
+   `split` can name an ancilla-family factor - the port patch of a T-teleport is one -
    and mapping its index through `data_base` puts VM-provided qubits into the
-   program's data register.  Third site with the same cause; the test is centralised
-   here so there is not a fourth. *)
+   program's data register.  The test is centralised
+   here for every such site. *)
 (** The physical qubits of one logical factor's patch.
 
-    [ax] IS THE FACTOR'S PAULI AND IT IS NOT OPTIONAL DECORATION.  A `route` over a merge's
-      operands is axis-free — a corridor has no operator — but a FRAME UPDATE is a Pauli product
+    [ax] is the factor's Pauli and it is not optional decoration.  A `route` over a merge's
+      operands is axis-free — a corridor has no operator — but a frame update is a Pauli product
       and its axis lives per factor (`Z[LogicData[0][0]] X[LogicData[1][0]]`).  Passing `~ax:true`
       is what makes the product readable in the listing; see `paxis`. *)
 let patch_sites ?(ax : (Code.pauli -> Code.pauli) option) (c : ctx2)
     (f : Qec_ast.lfactor) : site list =
-  (* [ax] IS A TRANSFORM, NOT A FLAG.  It was introduced because a FRAME statement
-     carries the Pauli it applies (`fun k -> k`) while the SPLIT FIXUP carried the
-     CONJUGATE — and the split fixup is gone (see the `Split` arm: this gadget's
-     split needs no data-side correction).  The transform stays because the one
-     surviving caller shape is still `fun k -> k` and a boolean would only
-     re-introduce the assumption that a printed axis equals the factor's. *)
+  (* [ax] is a transform, not a flag.  A frame statement
+     carries the Pauli it applies (`fun k -> k`), and there is no split fixup
+     carrying the conjugate (see the `Split` arm: this gadget's
+     split needs no data-side correction).  It is a transform although the one
+     caller shape is `fun k -> k`, because a boolean would
+     introduce the assumption that a printed axis equals the factor's. *)
   let p =
     Option.map
       (fun (g : Code.pauli -> Code.pauli) ->
@@ -1735,7 +1711,7 @@ let kind_of : Qppm_ast.pkind -> Code.pauli = function
 (** The product of two rows as Pauli operators, with its phase `i^k`: letters
     multiply site by site (`X·Z = -iY`, `Z·X = iY`, `X·Y = iZ`, `Y·X = -iZ`,
     `Y·Z = iX`, `Z·Y = -iX`, equal letters cancel), and the rows' signs add.
-    The returned row is UNSIGNED; the caller folds `k` into a sign or refuses. *)
+    The returned row is unsigned; the caller folds `k` into a sign or refuses. *)
 let row_product (a : Code.oper) (b : Code.oper) : Code.oper * int =
   let phase = ref ((if a.Code.negative then 2 else 0) + (if b.Code.negative then 2 else 0)) in
   let mul p q =
@@ -1759,10 +1735,10 @@ let row_product (a : Code.oper) (b : Code.oper) : Code.oper * int =
   let rest = List.filter (fun (q, _) -> Code.letter_at a q = None) b.Code.sites in
   ({ Code.negative = false; sites = first @ rest }, !phase mod 4)
 
-(** THE SIGNED ROW a logical factor names on its block: the declared X or Z
+(** The signed row a logical factor names on its block: the declared X or Z
     representative as written — sign and per-site letters — or, for Y, the
     Hermitian product `Ȳ = i X̄ Z̄` folded into one signed row.  This is the
-    ONE place the seam ladder, the transversal readout and the parametric
+    one place the seam ladder, the transversal readout and the parametric
     rotation read a factor's physical operator from, so they cannot disagree.
     `i X̄ Z̄` with an imaginary phase is not an observable; it is refused, not
       emitted with a dropped phase (an even X̄/Z̄ overlap on uniform rows). *)
@@ -1831,19 +1807,18 @@ let paxis_of : Code.pauli -> paxis = function
   | Code.PY -> PaY
   | Code.PZ -> PaZ
 
-(** The two-qubit gate that applies `P` to the target CONTROLLED on the syndrome
-    ancilla.  THIS IS THE HALF THAT DECIDES WHICH OBSERVABLE IS MEASURED. *)
+(** The two-qubit gate that applies `P` to the target controlled on the syndrome
+    ancilla.  This is the half that decides which observable is measured. *)
 let ctrl_gate_of : Code.pauli -> string = function
   | Code.PX -> "CNOT"
   | Code.PZ -> "CZ"
   | Code.PY -> "CY"
 
-(** A6c ON THE OPERATOR THE SEAM ACTUALLY MEASURES.  A logical representative
+(** A6c on the operator the seam actually measures.  A logical representative
     must commute with every declared check of its block, or the merge disturbs
-    the code space.  `Code.check_wf` asserts this of the DECLARED logicals; this
+    the code space.  `Code.check_wf` asserts this of the declared logicals; this
     asserts it of the representative this merge picked, which is the one the
-    emitted circuit implements — the distinction the X-for-everything defect
-    lived in. *)
+    emitted circuit implements. *)
 let check_representative (code : Code.block) (o : Code.oper) : unit =
   if o.Code.sites <> [] then
     match List.find_opt (fun (st : Code.oper) -> not (Code.commutes o st)) code.Code.stabs with
@@ -1855,27 +1830,27 @@ let check_representative (code : Code.block) (o : Code.oper) : unit =
            representative is the CODE's to fix, not the compiler's to adjust."
           (Code.oper_pretty o) (Code.oper_pretty st) code.Code.name
 
-(** **THE PHYSICAL SITES ONE LOGICAL FACTOR ACTS ON, WITH THEIR AXES.**
+(** **The physical sites one logical factor acts on, with their axes.**
 
-    ONE RULE, ONE PLACE: the seam ladder and the parametric rotation must agree
+    One rule, one place: the seam ladder and the parametric rotation must agree
     about what `Z[LogicData[a][0]]` means physically, or the two instructions
     describe different operators on the same declared factor.  Each factor
-    contributes its OWN declared representative and its OWN Pauli kind (a `Y`
+    contributes its own declared representative and its own Pauli kind (a `Y`
     contributes both halves), and every site carries its axis in `spauli`.
-    NOT `patch_sites`, which spreads one Pauli over ALL `code.n` qubits of the
-      patch — that is the very thing the merge stopped doing. *)
+    Not `patch_sites`, which spreads one Pauli over all `code.n` qubits of the
+      patch — the merge does not do that. *)
 let factor_logical_sites (c : ctx2) (f : Qec_ast.lfactor) : (site * Code.pauli) list =
   let is_anc = String.equal f.Qec_ast.lfam "LogicalAncilla" in
-  (* Each site carries ITS OWN letter from the signed row (`factor_row`); the
+  (* Each site carries its own letter from the signed row (`factor_row`); the
      row's sign is read separately by `factor_negative`. *)
   let sites = (factor_row (code_for c f.Qec_ast.lfam) f).Code.sites in
   if is_anc then
-    (* THE BARE KEY NEVER HIT.  `patch_base` is keyed by `pkey` — register
-       AND base — since the two ancilla registers were told apart; a bare
-       `pp (fold patch)` MISSES ON EVERY LOOKUP and falls back to the raw
+    (* A bare key never hits.  `patch_base` is keyed by `pkey` — register
+       and base — because the two ancilla registers are told apart; a bare
+       `pp (fold patch)` misses on every lookup and falls back to the raw
        patch index as a physical address. *)
     let base = logical_patch c f.Qec_ast.patch in
-    (* `RSurg`, NOT `RAnc`: a PORT PATCH holds its state across the whole
+    (* `RSurg`, not `RAnc`: a port patch holds its state across the whole
        seam, so it must not move with `shift_pa_anc`'s rounds. *)
     List.map
       (fun (q, kd) ->
@@ -1956,7 +1931,7 @@ let plus_fold_applies (b : Qec_ast.band) (items : Qec_ast.prog array) (from : in
     | _ -> false in
   scan from
 
-(* Statement-pair rules need the statement that FOLLOWS a leaf, but `seq_all` nests sequences to the
+(* Statement-pair rules need the statement that follows a leaf, but `seq_all` nests sequences to the
    left, so no single `Seq` node holds a statement and its successor.  A pre-pass flattens each sequence
    once and records the qualifying leaves by physical identity; the leaf arms of `lower_reserved_inner`
    consult these tables.  The program tree is not rewritten. *)
@@ -2025,7 +2000,7 @@ let captured_round : round_parts option ref = ref None
 let batch_sas : site list ref = ref []
 (* Sites per cat member (see `merge_circuit`). *)
 let cat_chunk_width = 4
-(* In a batch every product's per-round cat helpers come from ONE block: trip `rv` of product i uses
+(* In a batch every product's per-round cat helpers come from one block: trip `rv` of product i uses
    helper j at `base + rv*stride + off_i + j` (and the record at the same offset from `bits`), so a
    trip's private names of every product lie in one window of width `stride`.  (base, bits, stride, off_i). *)
 let batch_helpers : (idx * idx * idx * idx) option ref = ref None
@@ -2090,13 +2065,13 @@ let representative_target (c : ctx2) (tgt : Qec_ast.ltarget) : Qec_ast.ltarget =
         else let reps = disjoint_reps code in
           { f with Qec_ast.logical = Lit reps.(i mod Array.length reps) }) tgt
 
-(** THE RECORD BANDS A `.qec` SELECTOR LIST NAMES.  Shared by the conditional
+(** The record bands a `.qec` selector list names.  Shared by the conditional
     frame and the guarded block, because they mean the same thing: `SelBits`
-    names a band R1 declared, whose XOR-parity IS the outcome; `SelSeam` names
-    the OPEN MERGE's parity, and only this layer knows those bits (`last_seam`
-    is the final round's PAIR, the same two bits the decoder sees).
-    A `SelSeam` with no open merge is a source defect and is REFUSED rather
-      than pointed at `c[0]`, which is what the whole register mix-up was. *)
+    names a band R1 declared, whose XOR-parity is the outcome; `SelSeam` names
+    the open merge's parity, and only this layer knows those bits (`last_seam`
+    is the final round's pair, the same two bits the decoder sees).
+    A `SelSeam` with no open merge is a source defect and is refused rather
+      than pointed at `c[0]`. *)
 
 
 (* Combine constant selector bands only when their physical record identities are
@@ -2197,7 +2172,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
   let cat_chunk = cat_chunk_width in
   let cat_lead = ref None in
   let combined_negative = ref false in
-  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a RECORD-SELECTED
+  (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected
      factor's controlled Paulis run under a guard on its selector's bands.  Its sites must be disjoint from
      every other factor's, so presence never changes another site's letter. *)
   let selected = List.filter (fun f -> f.Qec_ast.lsel <> None) tgt in
@@ -2206,7 +2181,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
     | None -> []
     | Some s -> let bands = sel_bands c [ s ] in
         List.map (fun (st, _) -> (site_key st, bands)) (factor_logical_sites c f)) tgt in
-  (* A selected factor may share its logical with ONE unselected factor of another letter (the X/Y readout of
+  (* A selected factor may share its logical with one unselected factor of another letter (the X/Y readout of
      an auto-corrected pi/8 injection): the ladder applies the earlier factor's controlled Paulis first, so on
      the all-ones branch it implements (-1)^m a_L b_L, m = the overlap sites where the unselected letter `a`
      acts first; the measured letter c_L = eps^-1 a_L b_L (a_L b_L = eps c_L, eps = +-i) needs the phase
@@ -2438,7 +2413,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
             [ ForRange (fresh, lo, hi, period, ForRange (sel, Lit 0, mask, period, body)) ],
             (fun _ -> [])
           end else begin
-            (* Scratch FORMALRV_FAN_PRODUCT=1: the selected members' logicals multiply to ONE Pauli supported
+            (* Scratch FORMALRV_FAN_PRODUCT=1: the selected members' logicals multiply to one Pauli supported
                inside the data of the blocks the family spans (patch(lo) .. patch(hi-1)), so the joint check is
                one cat over every data qubit of those blocks -- an upper bound on the product's support, charged
                like the representative logical -- with one helper per `cat_chunk` data qubits, instead of one
@@ -2608,7 +2583,7 @@ let merge_circuit ?resources ?fan ?round_cells ?(pipeline = true) (c : ctx2) (tg
         ~at:(tick c c.m.decoder_latency_ns) ~reads:[ seam_band ] ?stream) ] in
   seq_all (sel_service @ prep @ [ loop ] @ dec)
 
-(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): a `mergebatch` as ONE loop of
+(* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): a `mergebatch` as one loop of
    rounds.  Each product's round (its cat check and its helper check, as `merge_circuit` builds them) is shifted
    so that its data-touching ladder starts when the previous product's ladder ends: the products never use a
    physical qubit at the same time, and everything else in their rounds (cat spreads, readouts, helper checks)
@@ -2965,7 +2940,7 @@ let maintenance_declaration (code : Code.block) (m : machine) (round : idx) : st
     code.Code.n checks checks (checks * rate m.measure_ns) (checks * rate m.reset_ns) (pp (fold round))
 
 (* Scratch (FORMALRV_MERGE_IDLE=1, with FORMALRV_MERGED_ROUND=1): one round of
-   EVERY live block, parents included, for the merge's round binder [rv] and a
+   every live block, parents included, for the merge's round binder [rv] and a
    start time [at] inside the round.  Every patch then runs its round in every
    round of the merge, as in the paper's model, instead of idle blocks running
    27 rounds of their own after it.
@@ -2996,7 +2971,7 @@ let all_block_cells (c:ctx2) rounds =
     (* The rounds write R2-owned records (`fresh_bits` below), so the calls use the maintenance aliases:
        a loop around the merge relocates an alias's record base with the trip (`syn_pos`), and export
        restores the helper's name.  A canonical helper name is R1's convention, whose record band R1
-       has already placed per trip; under it these rounds stayed at the first trip's records. *)
+       has already placed per trip; under it these rounds would stay at the first trip's records. *)
     let groups =
       List.map (fun (count, code, base) ->
         let name = extraction_name c code RData in
@@ -3317,11 +3292,11 @@ let readout_pair (a : Qec_ast.prog) (b : Qec_ast.prog) =
     when s = s2 && not (Qec_ast.is_negated s) -> pair s x y
   | _ -> None
 
-(* A RUNTIME IF/ELSE OF TWO DESTRUCTIVE READOUTS OF ONE LOGICAL-ANCILLA BLOCK
-   (owner-approved negated selectors, 2026-09-27): `when s: measure P[k] -> ba`
+(* A runtime if/else of two destructive readouts of one logical-ancilla block
+   (negated selectors): `when s: measure P[k] -> ba`
    and `when ¬s: measure Q[k] -> bb`.  The listing has no else, and the VM
    refuses consuming qubits inside a guard (its all-taken envelope), so the pair
-   is ONE unconditional readout: every qubit of either representative's support
+   is one unconditional readout: every qubit of either representative's support
    is measured in Q's basis, after an H guarded by s when P <> Q (for P, Q in
    {X, Z}, H turns a Q-basis measurement into a P-basis one).  Each band gets
    its own support's outcomes; a qubit in both supports is read once for each.
@@ -3390,14 +3365,14 @@ let lower_complementary_readout (c : ctx2) (s : Qec_ast.csel) (fa : Qec_ast.lfac
     if live = Lit 0 then None else Some (other, live)) c.maintained_blocks;
   seq_all [ turn; ms ]
 
-(* ── SYNTHESIZED ROTATIONS (FORMALRV_SYNTH_ROTATIONS=1; docs/design/DECLARED_TRIP_CLOCKS.md §3).
+(* Synthesized rotations (FORMALRV_SYNTH_ROTATIONS=1; docs/design/DECLARED_TRIP_CLOCKS.md §3).
    A request of depth e calls the word walk for its sign and axis shape: a declared-step loop over
    the positions of `Rotation_synthesis.word e neg` whose body dispatches on each position's item
    code to the item gadget the .qppm pass added, in the word's exact order.  Listing tables carry
    the words (codes, starts, lengths), each position's item span and each depth's total span; a
    depth table covers depths below [synth_depths] (zero past the certified words, as the source's
    own per-depth inputs are), and a deeper request is refused by the table bounds.
-   EVERY CALL RESERVES THE FRAMES OF THE LONGEST WORD, so position j's item frames are constant
+   Every call reserves the frames of the longest word, so position j's item frames are constant
      strides of its call's frames and the depth occurs only in table reads (a table-only argument
      the VM lifts to one symbol). *)
 let synth_depths = 65536
@@ -3521,7 +3496,7 @@ let rec lower (c : ctx2) (p : Qec_ast.prog) : prog =
    held-back merge is refused: its extraction is outside the block. *)
 and lower_reserved (c : ctx2) (p : Qec_ast.prog) : prog =
   (* Not inside a self-recursive gadget: grouped merges there defeat the VM's
-     summary reuse over the recursion (measured on the GE2021 lookup).  Scratch
+     summary reuse over the recursion (for example on the GE2021 lookup).  Scratch
      FORMALRV_MERGE_GROUP_RECURSIVE=1 lifts this; groups still open only on a
      literal clock, so no symbolic maximum enters the recursion. *)
   let grouped = flag "FORMALRV_MERGE_GROUP" && Sys_ast.background_maintenance ()
@@ -3589,7 +3564,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
   (* Scratch (FORMALRV_EXCLUSIVE_BRANCHES=1): the two guard loops R1.6 writes for
      `if p then x else y` run exactly one trip between them when their brackets
      are complementary, hi_g = 1 - hi_e with hi_e = 1 - (...) in {0, 1}.  They are
-     placed as before (the else branch starts after [p]*P_g, which is 0 whenever
+     placed sequentially (the else branch starts after [p]*P_g, which is 0 whenever
      it runs), but the clock advances by the binder-free max(P_g, P_e), which
      covers either branch, instead of [p]*P_g + [not p]*P_e, whose term-by-term
      bound in an enclosing loop charges both branches to every trip. *)
@@ -3676,7 +3651,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
   | Qec_ast.ForRange (v, _, _, b) when v = "rv_pgroup" ->
       let rec flat = function Qec_ast.Seq (x, y) -> flat x @ flat y | Qec_ast.Skip -> [] | x -> [ x ] in
       (* Members run concurrently: each is lowered on its own relative clock from t0, and the group
-         lasts the EXACT maximum of their durations, max(a, b) = a + (b - a) under monus (max_idx's
+         lasts the exact maximum of their durations, max(a, b) = a + (b - a) under monus (max_idx's
          symbolic fallback is the sum, which compounds through nested groups). *)
       let t0 = c.t in
       let dmax = ref (Lit 0) in
@@ -3707,16 +3682,16 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
         let last = lower_reserved c (Qec_ast.ForRange (v, split, hi, b)) in
         mk_seq first last) in
       halves
-  (* R2.10 — STRUCTURE SURVIVES A SECOND TIME.  Loops stay loops and calls
+  (* R2.10 — structure survives a second time.  Loops stay loops and calls
      stay calls at this layer too, so the listing's printed size is still
      independent of every parameter. *)
-  (* EACH TRIP GETS ITS OWN PHYSICAL ANCILLAS — R1's loop rule, one layer down.
-     The body is lowered in a FRESH sub-context at cursor ZERO, giving its
+  (* Each trip gets its own physical ancillas — R1's loop rule, one layer down.
+     The body is lowered in a fresh sub-context at cursor zero, giving its
      per-trip width W; it is then shifted by `base + (v - lo)*W`, and the
      caller's cursor advances by `(hi - lo)*W`.
 
-     WITHOUT THIS EVERY TRIP NAMED THE SAME QUBITS: `finalCxCascade/i=0` and
-       `i=1` both reached a[4776].  A loop is where an SSA violation is cheapest
+     Without this every trip names the same qubits: `finalCxCascade/i=0` and
+       `i=1` both reach a[4776].  A loop is where an SSA violation is cheapest
        to introduce and hardest to see, because the text is identical either
        way — only the trip index distinguishes them. *)
   | Qec_ast.ForRange (v, lo, hi, b) ->
@@ -3746,7 +3721,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
       (* Scratch (FORMALRV_TRIP_RECORDS=1): the caller's record floor already clears every explicit record
          of every trip (`explicit_record_ends` bounds them over the binder), and the body's invented bits
          are placed from that cleared base.  Re-flooring the sub-context at the body's own explicit ends,
-         which move with the binder, would put each trip's invented bits above ITS explicit records and
+         which move with the binder, would put each trip's invented bits above its explicit records and
          make the per-trip pitch the widest trip's, a function of the trip count.  So the body's explicit
          ends never raise the sub-context's floor (`trip_local_records`, set with the sub-context above). *)
       let is_par = String.length v > 5 && String.sub v (String.length v - 5) 5 = "__par" in
@@ -3757,18 +3732,18 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
           (fun () -> with_floor (Lit 0) (fun () -> relative_clock sub (fun () -> lower sub b))) in
       if fixed sub.pa_next || fixed sub.mr_next then
         refuse "borrowed maintenance address escaped into a loop-local allocation width";
-      (* THE RULE IS SOUND ONLY FOR A WIDTH THAT DOES NOT MENTION THE BINDER.
-         `base + (v - lo)*W` lays out DISJOINT slots iff no trip is wider than
+      (* The rule is sound only for a width that does not mention the binder.
+         `base + (v - lo)*W` lays out disjoint slots iff no trip is wider than
          the pitch; and `(hi - lo)*W` with `v` inside `W` puts a name into the
-         caller's cursor that nothing binds there.  Both happened at once in
+         caller's cursor that nothing binds there.  Both occur at once in
          Shor's `qftInv` (see the `PpmRot` arm), and the corpus has two more:
-         80_CainXu `for s < lg` with `(n/2^s - 1)*5904` per trip (SHRINKING —
-         trips overlapped) and 70_Gidney/GE2021 `for i < k` with
-         `378 + (2^i - 1)*2952` (growing — `i` escaped into every later header).
-         THE PITCH IS THE WIDEST TRIP'S: `Gexpr.bound_over` closes a monotone
+         80_CainXu `for s < lg` with `(n/2^s - 1)*5904` per trip (shrinking —
+         trips would overlap) and 70_Gidney/GE2021 `for i < k` with
+         `378 + (2^i - 1)*2952` (growing — `i` would escape into every later header).
+         The pitch is the widest trip's: `Gexpr.bound_over` closes a monotone
          width at the dominating endpoint, binder-free, so every trip fits its
-         slot.  It over-declares — a BOUND, the accepted direction.  A width with
-         no known direction is REFUSED BY NAME rather than laid out wrong. *)
+         slot.  It over-declares — a bound, the accepted direction.  A width with
+         no known direction is refused by name rather than laid out wrong. *)
       let bound what width =
         (match Sys.getenv_opt "FORMALRV_BOUND_DUMP" with
          | Some key when key = !current_gadget ^ ":" ^ v && what = "trip-period" ->
@@ -3787,7 +3762,7 @@ width %s
             let started = Sys.time () in
             Gexpr.case_summands_split := 0; Gexpr.case_summands_plain := 0;
             let case = Gexpr.case_bound ~v ~lo ~hi width in
-            (* Accepted by TREE size: a later pass that walks the expression as a
+            (* Accepted by tree size: a later pass that walks the expression as a
                tree must not pay for the sharing a monus maximum relies on. *)
             let size e = snd (Gexpr.dag_stats e) in
             let chosen, verdict = match case, plain with
@@ -3819,26 +3794,26 @@ width %s
       let body = shift_pa_regs ~fixed [RAnc;RSurg;RAncPatch]
         (fold (Add (c.pa_next, Mul (off, w)))) body in
       let body = if borrowed=[] then body else Sys_ast.map_indices restore body in
-      (* AND THE SAME RULE FOR THE BITS R2 INVENTED.  Without it a call inside
-         a loop had every trip's seam land on the first trip's — 11,070 bits of
-         one artifact written twice, and no count could see it. *)
+      (* And the same rule for the bits R2 invents.  Without it a call inside
+         a loop has every trip's seam land on the first trip's — bits
+         written twice, which no count can see. *)
       let cw = bound "invented-bit" (restore sub.mr_next) in
-      (* [!!!] **AND THE PERIOD IS BOUNDED TOO — TIME HAD NO BINDER RULE.** [2026-09-04]
+      (* **The period is bounded too: time follows the binder rule.**
 
-         `trip_period` IS THE SUB-CLOCK'S ADVANCE OVER THE ONE BODY THIS RULE
-           LOWERS, AND THAT BODY IS LOWERED WITH `v` FREE.  So a period could
-           mention the loop's own binder, and it did: `PauliCond.sysprog` line 9
-           declares `for 0 <= i < n every cst/2^i%2*25 ns` — an expression
+         `trip_period` is the sub-clock's advance over the one body this rule
+           lowers, and that body is lowered with `v` free.  So a period can
+           mention the loop's own binder: in `PauliCond.sysprog`,
+           `for 0 <= i < n every cst/2^i%2*25 ns` would be an expression
            evaluated where `i` is not bound, in a listing whose only parameters
            are `n, cst`.  Strict evaluation has no `i`; defaulting it to zero
            gives period 0 while iteration 1 executes a 25 ns frame update.  Both
            the loop's own stride and every `at` after it are then wrong, and
-           `c.t <- t0 + (hi-lo)*trip_period` multiplied the free name straight
+           `c.t <- t0 + (hi-lo)*trip_period` multiplies the free name straight
            into the caller's clock.
-         SPACE ALREADY HAD THIS RULE — `bound` above — and time now uses the
-           same one: the pitch is the LONGEST trip, binder-free, which is a sound
+         Space has this rule — `bound` above — and time uses the
+           same one: the pitch is the longest trip, binder-free, which is a sound
            affine schedule (every trip fits its slot) and the direction a span is
-           allowed to err in.  A period no endpoint dominates is REFUSED by
+           allowed to err in.  A period no endpoint dominates is refused by
            name, exactly as a width is. *)
       let local_finish = fold(Add(t0,restore trip_period)) in
       (* FORMALRV_DECLARED_STEPS=1 (docs/design/DECLARED_TRIP_CLOCKS.md): a serial trip period
@@ -3853,15 +3828,15 @@ width %s
          A zero-width extraction-only loop leaves the cursor unchanged. *)
       if fold cw <> Lit 0 then apply_record_floor c;
       let body = shift_seam_at seam_argpos (fold (Add (c.mr_next, Mul (off, cw)))) body in
-      (* A GUARD LOOP'S `hi` IS AN IVERSON BRACKET, NOT A TRIP COUNT.  R1.6
+      (* A guard loop's `hi` is an Iverson bracket, not a trip count.  R1.6
          lowers `if p then x else y` as `for rv_g < [p]` / `for rv_e < [¬p]`, and
-         `[p]` is written over the ENCLOSING scope — `2^w`, `j`, the caller's
-         `bits`.  Advancing the cursor by `[p] * W` put those names into every
+         `[p]` is written over the enclosing scope — `2^w`, `j`, the caller's
+         `bits`.  Advancing the cursor by `[p] * W` would put those names into every
          later band of the unit and into its `ancilla:` header; the grounded walk
-         then stopped at "parameter `j` has no witness value".  A branch runs at
-         most once, so ONE width is the bound, and it is a width in the unit's own
+         then stops at "parameter `j` has no witness value".  A branch runs at
+         most once, so one width is the bound, and it is a width in the unit's own
          scope.  (The bracket still bounds the loop itself, so a false guard still
-         runs zero trips — only the RESERVATION is unconditional.) *)
+         runs zero trips — only the reservation is unconditional.) *)
       (* Public QEC input can choose any binder name. Only a checked singleton
          extent may use the guard's unconditional one-slot reservation. *)
       let extent = Loop_reservation.admit
@@ -3878,20 +3853,20 @@ width %s
         else Loop_reservation.reserved extent in
       c.mr_next <- fold (Add (c.mr_next, Mul (trips, cw)));
       c.pa_next <- fold (Add (c.pa_next, Mul (trips, w)));
-      (* [!!!] THE CLOCK ADVANCES BY `trips * period`, NOT BY ONE TRIP.  This read
-         `c.t <- sub.t`, and `sub` is seeded at `t0` and lowers the body ONCE, so a
-         four-trip loop advanced the caller's clock by a quarter of its duration and
-         every statement after it was stamped that much too early.  The two cursors
-         beside it — `mr_next` and `pa_next` — have always been advanced by
-         `trips * width`; this is the same rule for the third one, and it could not
-         be written while `t` was an `int` because `Sub (hi, lo)` is symbolic.
+      (* The clock advances by `trips * period`, not by one trip.  `sub` is seeded
+         at `t0` and lowers the body once, so with `c.t <- sub.t` a
+         four-trip loop would advance the caller's clock by a quarter of its duration
+         and every statement after it would be stamped that much too early.  The two
+         cursors beside it — `mr_next` and `pa_next` — are advanced by
+         `trips * width`; this is the same rule for the third one, and it needs
+         `t` to be an `idx` because `Sub (hi, lo)` is symbolic.
 
-         **THE TRIP COUNT FOR TIME IS `hi - lo` EVEN FOR A GUARD BINDER, AND THAT
-         IS NOT THE `trips` ABOVE.**  R1.6 lowers `if p then x else y` as
+         **The trip count for time is `hi - lo` even for a guard binder, and that
+         is not the `trips` above.**  R1.6 lowers `if p then x else y` as
          `for rv_g < [p]` / `for rv_e < [not p]`, and the two cursors deliberately
-         reserve ONE trip's width unconditionally (see the note above: a bracket in a
-         width puts enclosing-scope names into every later band).  SPACE may be
-         over-reserved; TIME may not — a branch that does not run takes NO time, and
+         reserve one trip's width unconditionally (see the note above: a bracket in a
+         width puts enclosing-scope names into every later band).  Space may be
+         over-reserved; time may not — a branch that does not run takes no time, and
          charging it one trip would make the schedule claim a duration the machine
          never spends.  `[p]` is 0 or 1, so `[p] * period` is exact in both cases. *)
       (* Scratch (FORMALRV_PARALLEL_TRIPS=1 with FORMALRV_BACKGROUND=1): a loop
@@ -3950,10 +3925,10 @@ width %s
       let period = if parallel then Lit 0 else match pitch with Some p -> Lit p | None -> trip_period in
       let loop = note_loop_end (ForRange (v, lo, hi, period, body)) local_finish in
       if stepped then note_loop_start loop t0 else loop
-  (* THE GUARD IS A SCOPE AT THIS LAYER TOO.                    [2026-09-04]
+  (* The guard is a scope at this layer too.
      Its body is lowered exactly as it would be unguarded — same cursors, same
      clock, same declarations — and the record bands the guard reads wrap it.
-     TIME AND SPACE ARE CHARGED UNCONDITIONALLY, which is the same ruling the
+     Time and space are charged unconditionally, which is the same rule the
        `.qec` `totals` walk makes: a schedule must reserve the slot whether or
        not the outcome asks for the instructions, or a listing whose guard fires
        has nowhere to run. *)
@@ -4021,7 +3996,7 @@ width %s
         c.last_tgt <- None; c.last_name <- None
       end;
       Seq (select, Guard (reads, body))
-  (* THE CALL CARRIES A FRESH PHYSICAL-ANCILLA BASE, and the caller advances by
+  (* The call carries a fresh physical-ancilla base, and the caller advances by
      the callee's own physical width.  Without it two call sites of one gadget
      name the same physical qubits. *)
   | Qec_ast.Call (nm, args) ->
@@ -4030,18 +4005,17 @@ width %s
         fold (subst_idx cenv (try Hashtbl.find pa_width nm with Not_found -> Lit 0))
       in
       let b = fresh_pa c w in
-      (* AND A FRESH CLASSICAL BASE.  R1 computed the `rv_synbase` argument
+      (* And a fresh classical base.  R1 computes the `rv_synbase` argument
          from R1's own totals; R2's totals are larger (it adds the seam and idle
-         bands), so the argument is REPLACED here with a base from the caller's
-         own bit cursor, advanced by the callee's FULL width. *)
-      (* IT REPLACES R1's ARGUMENT, AND THAT IS THE POINT.  R1 computed the
-         base from R1's totals; R2's gadget is WIDER (it added the seam and idle
-         bands), so R1's spacing no longer separates two call sites.  The
+         bands), so the argument is replaced here with a base from the caller's
+         own bit cursor, advanced by the callee's full width. *)
+      (* It replaces R1's argument, and that is the point.  R1 computes the
+         base from R1's totals; R2's gadget is wider (it adds the seam and idle
+         bands), so R1's spacing does not separate two call sites.  The
          per-trip structure R1 encoded is not lost — the loop rule above
-         re-applies it to this fresh base, which is why the two changes are one
-         change. *)
-      (* ...and the matching argument is dropped here, BY POSITION. *)
-      (* BOTH register arguments come off - a gadget now declares two, the data
+         re-applies it to this fresh base. *)
+      (* ...and the matching argument is dropped here, by position. *)
+      (* Both register arguments come off - a gadget declares two, the data
          blocks and the encoded ancillas, and neither is an index. *)
       let args = List.map snd cenv in
       let args =
@@ -4054,10 +4028,9 @@ width %s
             let sb = (fresh_bits c sw).rbase in
             List.mapi (fun j a -> if j = i then sb else a) args
       in
-      (* [!!!] **THE CALL ADVANCES THE CLOCK BY THE CALLEE'S SPAN.**  This was
-         `tick c 0`.  See `g_span` for what that cost.
-         A CALLEE WITH NO SPAN IS REFUSED, NOT CHARGED ZERO.  Two shapes reach
-         here: a FORWARD reference (a gadget declared later) and SELF-RECURSION
+      (* **The call advances the clock by the callee's span.**  See `g_span`.
+         A callee with no span is refused, not charged zero.  Two shapes reach
+         here: a forward reference (a gadget declared later) and self-recursion
          (`unaryQROMSegCoh` in GE2021 and CainXu2026, which calls itself
          twice per level).  Neither can be priced by one left-to-right pass, and a
          recursive span is not a number at all - it is a recurrence, `S(d) = A +
@@ -4078,10 +4051,10 @@ width %s
         if f > 0 then c.t <- fold (Add (!hoist_floor, Sub (Sub (c.t, Lit f), !hoist_floor)))
       end;
       Call (nm, args @ [ b ], tick_idx c sp)
-  (* Scratch (FORMALRV_PLUS_PREFETCH=1): `alloc LogicalAncilla B; prepare |+> (or |Y+>) -> B` names a FRESH
+  (* Scratch (FORMALRV_PLUS_PREFETCH=1): `alloc LogicalAncilla B; prepare |+> (or |Y+>) -> B` names a fresh
      block (the .qec is SSA for ancilla blocks) whose preparation reads no data and no record, so it may run
      before it is needed: both statements are lowered on a relative clock (as `relative_clock`) and placed to
-     END at the current time, max(0, t - duration), instead of starting there; the clock after them is
+     end at the current time, max(0, t - duration), instead of starting there; the clock after them is
      max(t, duration).  Nothing moves inside a runtime guard or a parallel trip.  The pair is found by
      `mark_peepholes`; the preparation's own leaf is then skipped. *)
   | Qec_ast.Stmt (Qec_ast.Alloc (Qec_ast.ALogical, _) as al)
@@ -4230,8 +4203,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       mk_seq (seq_all [ fixed_part; family_part ]) (idle_addressed c rounds excluded)
   | Qec_ast.Extract(rounds,site) when Option.is_some c.addressed_contract ->
       contracted_addressed c rounds site (Option.get c.addressed_contract)
-  (* R2.1 — IT RESETS WHAT IT NAMES (B4b).  Its predecessor `requestAncilla`
-     cost one cycle, was emitted by nothing and enforced nothing. *)
+  (* R2.1 — it resets what it names (B4b). *)
   | Qec_ast.Alloc (Qec_ast.ALogical, _) when flag "FORMALRV_MAGIC_PREFETCH" && not !releasing_alloc ->
       let pre = flush_alloc c in
       pending_alloc := Some s;
@@ -4239,34 +4211,30 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Alloc (areg, b) ->
       let w = port_width "allocation" b in
       (match areg with Qec_ast.ALogical | Qec_ast.ALogicalOf _ -> c.live <- c.live + 1 | Qec_ast.APhys -> ());
-      (* A PATCH IS A RANGE OF THE ONE `ancilla` REGISTER.  It used to be its own
-         register with its own index space, taken straight from the `.qec` band base:
-         `ancilla_patch[6]`.  With one spelling there can be only one index space, so
-         the patch is allocated from the SAME cursor as every physical ancilla and the
-         correspondence is recorded - `request_ancilla count=5 ancilla[b]` now means
+      (* A patch is a range of the one `ancilla` register, not a register of its own
+         with its own index space taken from the `.qec` band base.
+         With one spelling there can be only one index space, so
+         the patch is allocated from the same cursor as every physical ancilla and the
+         correspondence is recorded - `request_ancilla count=5 ancilla[b]` means
          qubits `b .. b+4`, and no syndrome ancilla can be handed those indices. *)
-      (* **THE TWO REGISTERS HAVE TWO UNITS, AND THIS ARM APPLIED ONE.**
-                                                                 [2026-09-04]
+      (* **The two registers have two units.**
 
          `qec_ast.ml`'s `areg` says it outright: `ALogical` is "`LogicalAncilla` — an
-         encoded ancilla BLOCK", `APhys` is "`ancilla` — physical routing / syndrome
-         space".  A LogicalAncilla band is therefore in TILES and a tile is
-         `code.n` physical qubits; an `ancilla` band is ALREADY in physical qubits.
+         encoded ancilla block", `APhys` is "`ancilla` — physical routing / syndrome
+         space".  A LogicalAncilla band is therefore in tiles and a tile is
+         `code.n` physical qubits; an `ancilla` band is already in physical qubits.
 
-         BOTH WERE MULTIPLIED BY `code.n`.  `primer.qec` declares
+         Only the first is multiplied by `code.n`.  `primer.qec` declares
            `alloc LogicalAncilla[0,1)` (one block) beside `alloc ancilla[0,8)`
-           (an eight-qubit surgery corridor); the listing turned the first into 9
-           qubits — right — and the second into **72**, requested them, and
-           released them with no gate ever touching them, while the seam went off
-           and allocated its own workspace.  In `probe` alone the 18 declared
-           corridor qubits became 162 virtual identities.  A unit error inflates
+           (an eight-qubit surgery corridor); the first is 9
+           qubits and the second is 8, not 72.  A unit error inflates
            the VM demand a schedule is checked against, and can reject a machine
            that in fact fits.
 
-         SAFE TO SHRINK: `patch_base` under `pkey APhys` is WRITTEN here and read
-           by nobody — every lookup in this file passes `Qec_ast.ALogical` — so no
-           address of the form `base + q` is ever formed against a corridor, and
-           narrowing it cannot under-request anything the listing addresses.  Every
+         The corridor's width is safe: `patch_base` under `pkey APhys` is written here
+           and read by nobody — every lookup in this file passes `Qec_ast.ALogical` — so
+           no address of the form `base + q` is ever formed against a corridor, and
+           its width cannot under-request anything the listing addresses.  Every
            downstream width is cursor-derived, so the headers follow by themselves. *)
       let n =
         match areg with
@@ -4291,15 +4259,15 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
                (fold (Add (base, Lit (j * c.code.Code.n))))
            done
        | _ -> ());
-      (* THE REQUEST NAMES EVERY QUBIT IT CLAIMS — `ancilla[base : base + n - 1]`. *)
+      (* The request names every qubit it claims — `ancilla[base : base + n - 1]`. *)
       let site = site_block RAncPatch base n in
       (* Scratch (FORMALRV_BACKGROUND=1): a logical block is a maintained patch; its
          site carries a tag that the listing prints as `patch` (see op_line). *)
       let patch = Sys_ast.background_maintenance () && areg = Qec_ast.ALogical in
       let site = if patch then { site with spauli = Some PaZ } else site in
-      (* EXPLICIT `let`s: `mk_seq a b` evaluates its arguments RIGHT TO LEFT, so
-         writing them inline stamped the `alloc` BEFORE the `request` that must
-         precede it.  Same class as the route/CZ inversion in merge_circuit. *)
+      (* Explicit `let`s: `mk_seq a b` evaluates its arguments right to left, so
+         writing them inline would stamp the `alloc` before the `request` that must
+         precede it.  Same class as the route/CZ order in merge_circuit. *)
       let at = c.t in
       let present = fold (Sub (Lit 1, Sub (Lit 1, n))) in
       if present=Lit 0 then Skip else
@@ -4342,7 +4310,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       let base = fold base in
       let at q = { sreg = RAncPatch; sidx = add_normalized base (Lit q); shi = None; spauli = None } in
       (* Scratch: the encoder, its ASAP layers and their verification are pure functions of
-         the code, so they are computed once per code (was ~30-70 s per `prepare` on LP24). *)
+         the code, so they are computed once per code (~30-70 s on LP24). *)
       let gates, verified_layers = match Hashtbl.find_opt y_plus_cache (y_plus_key c.code) with
         | Some entry -> entry
         | None ->
@@ -4429,16 +4397,16 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         let layer = ForRange (binder, Lit 0, Lit c.code.Code.n, Lit 0, h) in
         let grow = maintain_block c RAncPatch base (Lit rounds) in
         seq_all [ layer; grow ]))
-  (* [!] NO `.qec` RELEASE ARM.  `release_ancilla` is a SYSTEM-LAYER instruction only
-     (owner, 2026-09-04) — the `.qec` has no such statement, and R2 DERIVES the release
+  (* No `.qec` release arm.  `release_ancilla` is a system-layer instruction only
+     — the `.qec` has no such statement, and R2 derives the release
      from the magic injection it is already lowering.  See the `Magic` arm. *)
-  (* R2.2 — IT WAS `Skip`, SO `peak_qubits` NEVER CAME DOWN.  A patch that is
-     retired must SAY so at the system layer: the OS reclaims its cells, and a
+  (* R2.2 — with `Skip` here `peak_qubits` would never come down.  A patch that is
+     retired must say so at the system layer: the OS reclaims its cells, and a
      listing whose allocations are never matched reports a monotone qubit demand
      that no schedule can ever satisfy. *)
-  (* NO `free_patch`.  All qubits are VIRTUAL and SSA: nothing is returned to a
+  (* No `free_patch`.  All qubits are virtual and SSA: nothing is returned to a
      pool, so retiring one is not an operation the machine performs.  The
-     liveness count still moves, because the IDLE-EXTRACTION pass needs it. *)
+     liveness count still moves, because the idle-extraction pass needs it. *)
   (* R2.3 — B4a: a route precedes the joint operation it licenses. *)
   | Qec_ast.Request _ ->
       refuse "legacy QEC region request has no physical operand binding; use explicit canonical surgery resources"
@@ -4462,10 +4430,10 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   | Qec_ast.MergeOp (_, None) ->
       refuse "merge requires an explicit canonical-product descriptor and declared ancilla/check bands"
 
-  (* R2.11 — the corridor spans the UNION of both branches' patches, since the
+  (* R2.11 — the corridor spans the union of both branches' patches, since the
      outcome is unknown when the request is issued.  Over-approximates space and
      never under-approximates it. *)
-  (* The corridor spans the UNION of both branches' patches, since the outcome is
+  (* The corridor spans the union of both branches' patches, since the outcome is
      unknown when the seam is opened.  Over-approximates, never under. *)
   | Qec_ast.CondMerge _ ->
       refuse "legacy condmerge has no explicit resource descriptor; use a guarded canonical surgery block"
@@ -4475,7 +4443,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   | Qec_ast.MergeBatch (tgts, Some m) -> batch_circuit c tgts m
   | Qec_ast.MergeBatch (_, None) ->
       refuse "legacy mergebatch has no explicit measurement, extraction or ancilla descriptor; use individually described canonical surgery blocks"
-  (* Extract each DISTINCT addressed parent block's checks. The explicit
+  (* Extract each distinct addressed parent block's checks. The explicit
      `using ancilla[...]` band contains one fresh check qubit per round/check;
      prefix sums compact symbolic block aliases without duplicating the code. *)
   (* Scratch (FORMALRV_MERGED_ROUND=1): the held-back merge and this, its own
@@ -4564,7 +4532,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
            exact "syndrome band" st.edst;
            Option.iter (exact "workspace band") st.eanc
        | None -> ());
-      (* ONE EXTRACTION PER OPERAND, AGAINST THAT OPERAND'S OWN REGISTER.  The
+      (* One extraction per operand, against that operand's own register.  The
          open merge's factor list says where each block actually is; `p * n` from a
          single data base is right only when every operand is a data block. *)
       let declared_abase = match site with
@@ -4581,14 +4549,14 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
           let base = logical_patch c f.Qec_ast.patch in
           (lanc_extraction_gadget_name, base)
         else (extraction_gadget_name, factor_base c f) in
-      (* [!] THE EXTRACT LOOP'S PERIOD IS THE CALLEE'S OWN `gspan`.  One trip is
+      (* The extract loop's period is the callee's own `gspan`.  One trip is
          exactly one `call surfaceRound(...)`, and `extraction_gadget` is a pure
-         function of the code - so the span is recomputable HERE and needs no
+         function of the code - so the span is recomputable here and needs no
          table threaded out of the gadget fold (which runs later anyway). *)
-      (* `~m:c.m`, NOT THE DEFAULT.  This recomputes the extraction gadget to read
-         its span, and it did so WITHOUT the machine - so on any machine whose
-         latencies differ from `default_machine` the loop's declared period was a
-         span for a DIFFERENT machine than the gadget the loop calls.  The two are
+      (* `~m:c.m`, not the default.  This recomputes the extraction gadget to read
+         its span.  Without the machine, on any machine whose
+         latencies differ from `default_machine` the loop's declared period would be a
+         span for a different machine than the gadget the loop calls.  The two are
          the same object; they must be built from the same latencies. *)
       let ext_span (nm : string) : idx =
         match Hashtbl.find_opt g_span nm with
@@ -4602,11 +4570,11 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         in
           g.gspan
       in
-      (* [!!!] THE EXTRACTION LOOP IS PLACED AT THE CLOCK, AND IT ADVANCES IT.  This
-         loop is constructed HERE rather than through the `Qec_ast.ForRange` arm, so
-         it inherited neither that arm's placement nor its advance: every extraction
-         in the corpus was emitted with its call at `@0 ns` - an absolute time, in a
-         body whose other statements are absolute - and left the caller's clock
+      (* The extraction loop is placed at the clock, and it advances it.  This
+         loop is constructed here rather than through the `Qec_ast.ForRange` arm, so
+         it inherits neither that arm's placement nor its advance: without them its
+         call would be emitted at `@0 ns` - an absolute time, in a
+         body whose other statements are absolute - and leave the caller's clock
          exactly where it found it.
          Distinct sites alone do not license concurrency: they still share the
          machine's gate, decoder and bandwidth capacities. The baseline schedule
@@ -4675,22 +4643,22 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         mk_seq extracted idle
       end else
       mk_seq extracted (idle_addressed c rounds excluded)
-  (* R2.5 — B3b.  The seam closes and the parity fixup goes INTO THE FRAME.
-     THE FIXUP IS NOT OPTIONAL AND IT IS NOT A GATE: a lattice-surgery split
+  (* R2.5 — B3b.  The seam closes and the parity fixup goes into the frame.
+     The fixup is not optional and it is not a gate: a lattice-surgery split
        leaves a Pauli correction determined by the seam's measured parity, and a
        listing that drops it is off by that Pauli on every subsequent operation. *)
-  (* R2.b - A LOGICAL MEASUREMENT IS TRANSVERSAL.                   [owner 4b]
+  (* R2.b - A logical measurement is transversal.
 
-     `measure Z[Q[p][0]] -> c[b]` becomes a single-qubit measurement on EVERY
+     `measure Z[Q[p][0]] -> c[b]` becomes a single-qubit measurement on every
      data qubit of the logical representative's support, in the basis the Pauli
      kind names; the logical outcome is the XOR of those bits, corrected by the
      decoder (which is why a `decode` follows it in the source).
 
-     THE SUPPORT AND THE BASIS BOTH COME FROM THE DECLARED CODE - log_z / log_x -
-     so a user-supplied family measures ITS logicals, not the surface patch's.
+     The support and the basis both come from the declared code - log_z / log_x -
+     so a user-supplied family measures its logicals, not the surface patch's.
      That is the whole content of "with respect to the Code type".
 
-     A Y LOGICAL IS REFUSED, NOT MEASURED IN Z.  On a CSS code Y = X*Z up to
+     A Y logical is refused, not measured in Z.  On a CSS code Y = X*Z up to
      phase and has no single-basis transversal reading; picking Z silently would
      return a different operator's outcome with no error anywhere. *)
   (* Scratch record parity: one classical instruction writing one record bit.
@@ -4762,7 +4730,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         | None -> List.map hull bands, bits in
       Op (mk (ParityRecord (fresh, n, mask, bands, bits)) ~at:(tick c (frame_hold_ns c.m))
             ~reads ~writes)
-  (* A preparation on an existing logical qubit (owner-approved, 2026-09-27; a
+  (* A preparation on an existing logical qubit (a
      reset when it follows a destructive read): the +1 eigenstate of logical Z
      (|0>) or X (|+>) on a data block.  Every physical qubit is measured in that
      basis and a Pauli frame (X for Z, Z for X) reads its own outcome, leaving
@@ -4825,9 +4793,9 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         | _, Some r -> r
         | _, None -> refuse "code `%s` declares no representative for logical 0" c.code.Code.name
       in
-      (* A TRANSVERSAL READOUT READS ONE LETTER PER SITE AND NO SIGN.  A mixed
+      (* A transversal readout reads one letter per site and no sign.  A mixed
          or negative representative (a general code's) has no such reading; it
-         is refused BY NAME — canonical-product surgery measures it instead. *)
+         is refused by name — canonical-product surgery measures it instead. *)
       let basis =
         match Code.uniform_kind row, row.Code.negative with
         | Some Code.PZ, false -> BZ
@@ -4840,11 +4808,11 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
               c.code.Code.name (Code.oper_pretty row)
       in
       let supp = Code.support row in
-      (* THE SAME FAMILY TEST AS `merge_circuit`, AND THE SAME DEFECT WITHOUT IT.
+      (* The same family test as `merge_circuit`, and the same defect without it.
          `measure X ancilla[0]` - the source line that reads a port out after a
-         T-teleport - mapped the ancilla patch through `data_base` and emitted
+         T-teleport - would map the ancilla patch through `data_base` and emit
          `measure basis=X data[54]`, addressing VM-provided qubits in the program's
-         own data register.  One rule over from the merge, identical cause. *)
+         own data register. *)
       let anc_port =
         if String.equal f.Qec_ast.lfam "LogicalAncilla" then
           Some (logical_patch c f.Qec_ast.patch)
@@ -4854,7 +4822,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
       let transversal = flag "FORMALRV_TRANSVERSAL_READ" in
       let t0 = c.t in
       let ms =
-        (* ORDERED: these stamp times, so left-to-right must be forced.
+        (* Ordered: these stamp times, so left-to-right must be forced.
            `List.mapi` gives no such guarantee. *)
         map_ordered
           (fun (i, q) ->
@@ -4882,38 +4850,36 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
            c.maintained_blocks <- List.filter_map (fun (other, live) ->
              let live = fold (Mul (live, Sub (Lit 1, Qec_ast.idx_equal base other))) in
              if live = Lit 0 then None else Some (other, live)) c.maintained_blocks);
-      (* **A DATA BLOCK IS RE-ENCODED AFTER THE READ; AN ANCILLA PORT IS NOT.**
-                                                                 [2026-09-04]
+      (* **A data block is re-encoded after the read; an ancilla port is not.**
 
-     THE TRANSVERSAL READ ALONE LEAVES NO ENCODED STATE, AND THE SOURCE ASKS
-       FOR ONE.  `primer.prog`'s `mz` measures a data qubit and conditionally
-       X's it; its postcondition is `|0>` on a REUSABLE data qubit, and `.qppm`
-       and `.qec` both keep that.  The listing measured physical Z on the three
-       qubits of the logical-Z representative, decoded their parity, and applied
-       an X frame — and then stopped.  Individual physical measurements destroy
-       the X stabilisers: an independent nine-qubit calculation from the DECLARED
+     The transversal read alone leaves no encoded state, and the source asks
+       for one.  `primer.prog`'s `mz` measures a data qubit and conditionally
+       X's it; its postcondition is `|0>` on a reusable data qubit, and `.qppm`
+       and `.qec` both keep that.  Measuring physical Z on the three
+       qubits of the logical-Z representative, decoding their parity and applying
+       an X frame does not give it.  Individual physical measurements destroy
+       the X stabilisers: an independent nine-qubit calculation from the declared
        code's own projectors gives fidelity 1/4 with encoded `|0_L>` and
        `<X1X2> = 0` where the code requires `+1`.  A destructive readout is a
-       correct TERMINAL operation and it is not a reset.
+       correct terminal operation and it is not a reset.
 
-     THE REPAIR IS PROJECTION, AND IT IS A FUNCTION OF THE DECLARED CODE.  The
+     The re-encoding is projection, and it is a function of the declared code.  The
        measured qubits are left in computational-basis states and the logical Z
        value is the parity this read just wrote — which the source's own
-       conditional X already corrects to zero.  Running `rounds` rounds of THIS
+       conditional X already corrects to zero.  Running `rounds` rounds of this
        code's checks over the whole block re-projects it into the code space, and
        the decode makes the outcome usable.  Same machinery the `PrepState` arm
        uses for `|Y+>`; no factory, no new syntax.
 
-     ONLY FOR A DATA BLOCK.  A `LogicalAncilla` port genuinely IS consumed — it
+     Only for a data block.  A `LogicalAncilla` port genuinely is consumed — it
        holds one injected state, the gadget reads it out, and nothing addresses it
-       again — so re-encoding it would invent a resource nobody asked for.  2702
-       of the corpus's logical reads are ports; 21 are data.
-     `c.live` IS LEFT ALONE, deliberately.  It is register-BLIND (the `Alloc`
+       again — so re-encoding it would invent a resource nobody asked for.
+     `c.live` is left alone, deliberately.  It is register-blind (the `Alloc`
        arm increments it for a physical corridor too), so making it track this
        distinction is a separate question with its own answer; getting it wrong
        here would move `peak_qubits` and could refuse a listing against its
        declared machine.
-     THE RE-ENCODE'S DECODE PRECEDES THE ALGORITHM'S OWN, because this arm ends
+     The re-encode's decode precedes the algorithm's own, because this arm ends
        before the source's `decode` statement is lowered.  Harmless — they read
        disjoint registers (`CSeam` here, `CRec` there) — but it is why the listing
        shows two decodes where the `.qec` shows one. *)
@@ -4956,7 +4922,7 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
                   let scratch = fresh_bits ~reg:CScratch c (Lit 1) in
                   Op (mk (Measure BZ) ~at ~sites:[ sa ] ~writes:[ scratch ] ~consumes:[ sa ])) sas)))
   (* This legacy corridor delimiter carries no qubit identity. Routing occupies
-     a timed window, so this delimiter has no physical operation. It is NOT an
+     a timed window, so this delimiter has no physical operation. It is not an
      ancilla/factory release: release_at_last_use emits those explicitly with
      their bands after the final use. *)
   | Qec_ast.Release ->
@@ -4968,11 +4934,11 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
   | Qec_ast.Decode (_, Some (Qec_ast.CSyn, b)) when !replaced_decode = Some b ->
       replaced_decode := None;
       Skip
-  (* R2.7 — B4c: it names the band ITS OWN extraction wrote. *)
+  (* R2.7 — B4c: it names the band its own extraction wrote. *)
   | Qec_ast.Decode (rounds, src) ->
       let flags=match c.pending_addressed with
         | None -> [] | Some(_,_,flags) -> flags in
-      (* THE REGISTER COMES FROM THE SOURCE — a logical measurement's decode
+      (* The register comes from the source — a logical measurement's decode
          reads `c`, a seam's reads `syndrome`. *)
       let ports =
         match src with
@@ -5108,67 +5074,62 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
            c.pa_next <- fold (Add (pa0, Mul (cnt, workspace_width)));
            c.t <- fold (Add (t0, Mul (cnt, period)));
            ForRange (v, Lit 0, cnt, period, body))
-  (* R2.9 — B6.  THE FRAME ARRIVES FROM THE SOURCE.
-     Before `QECStmt.frameUpd` existed these 2291 lines were manufactured by
-       the emitter from data the `.qec` did not contain.  Now they are the IMAGE
-       of the source's own frame statements. *)
+  (* R2.9 — B6.  The frame arrives from the source (`QECStmt.frameUpd`): the
+       emitted lines are the image of the source's own frame statements. *)
   | Qec_ast.Frame tgt ->
       frame_circuit c [] tgt
-  (* THE ROTATION'S RESOURCE IS COMPUTED HERE, FROM THE CODE.    [owner 6]
+  (* The rotation's resource is computed here, from the code.
        magic  — the source's own count
-       rounds — the DECLARED DISTANCE, per injection
+       rounds — the declared distance, per injection
        bits   — magic x rounds x checkCount(code), the decoder load
-     NONE of these is in the `.qppm`.  The source knows how many magic states
-       its rotation needs; only this layer knows what one costs on THIS code. *)
-  (* DESTRUCTURED IN THE PATTERN: these are INLINE record fields, scoped to the
+     none of these is in the `.qppm`.  The source knows how many magic states
+       its rotation needs; only this layer knows what one costs on this code. *)
+  (* Destructured in the pattern: these are inline record fields, scoped to the
      constructor, so `r.Qec_ast.rrounds` does not resolve. *)
-  (* THE ROTATION IS AN OPAQUE LEAF, AND ITS BITS ARE DECLARED, NOT PLACED.
+  (* The rotation is an opaque leaf, and its bits are declared, not placed.
      The source writes `with tSynth[k] magic states anc[0,A) c[0,C)` — bands in
-     the rotation's OWN zero-based space, exactly as a callee declares its own.
+     the rotation's own zero-based space, exactly as a callee declares its own.
      R1 keeps them verbatim and its `c:`/`ancilla:` totals do not count them; R2
-     never drew the rotation's ANCILLAS from `pa_next` either.  Its BITS were the
-     one half it did place: `fresh_bits c (magic*rounds*cc)` took a band from the
-     unit's syndrome cursor and a `decode_syndrome` read it.
+     draws neither the rotation's ancillas from `pa_next` nor its bits from the
+     unit's syndrome cursor.
 
-     THAT PLACEMENT WAS UNSOUND TWICE, AND UN-GROUNDABLE ONCE.
-       (1) Nothing WROTE the band — `ppm_rotate` carries no `writes`, so once the
-           grounded walk reached a rotation every one of its decodes would have
-           been READ UNWRITTEN.  It never got that far, because
-       (2) the width is a TABLE READ, `tSynth[k]`, that no witness in the corpus
-           grounds; drawn from the shared cursor it poisoned every later band of
+     Placing the bits (`fresh_bits c (magic*rounds*cc)`, read by a
+     `decode_syndrome`) would be unsound twice, and un-groundable once.
+       (1) Nothing writes the band — `ppm_rotate` carries no `writes`, so
+           every one of its decodes would be read unwritten;
+       (2) the width is a table read, `tSynth[k]`, that no witness in the corpus
+           grounds; drawn from the shared cursor it would poison every later band of
            the unit and the unit's `syndrome:` header with it, and
        (3) in the triangular `for 0 <= s < i` of every Shor `qftInv` the width
-           `tSynth[i - s + 2]*24` MENTIONS THE BINDER, so the loop rule's uniform
-           slots `base + s*W` were not even disjoint, and its advance `i*W`
-           carried `s` (and then `i`) out of scope into the header —
-           "parameter `s` has no witness value" on four of Shor's five walks.
+           `tSynth[i - s + 2]*24` mentions the binder, so the loop rule's uniform
+           slots `base + s*W` would not even be disjoint, and its advance `i*W`
+           would carry `s` (and then `i`) out of scope into the header —
+           "parameter `s` has no witness value".
      Σ_{s<i} tSynth[i-s+2] has no closed form in this index language, so there
-     is NO sound place for these bits in the caller's register.  The leaf now
-     owns its decode: `bits=` on the op is the decoder load (owner 6 — the three
-     numbers separately), the op's span covers injection AND decode, and the
-     checker's NOTE says the count of rotations whose resource is declared and
-     not placed.  Not a silent OK, not a weakened check: what was never
-     checkable is now stated instead of mis-stated. *)
-  (* **THE ROTATION SAYS WHICH ROTATION IT IS.**                [2026-09-04]
+     is no sound place for these bits in the caller's register.  The leaf
+     owns its decode: `bits=` on the op is the decoder load (the three
+     numbers separately), the op's span covers injection and decode, and the
+     checker's note says the count of rotations whose resource is declared and
+     not placed.  Not a silent OK, not a weakened check: what is not
+     checkable is stated instead of mis-stated. *)
+  (* **The rotation says which rotation it is.**
 
-     THE `_` IN THIS PATTERN ATE `rneg` AND `raxis`, and the instruction was
-       built with no `~sites:` at all.  So `Shor`'s `qftInv` — whose `.qec`
+     The instruction carries `rneg` and `raxis`.  Without them `Shor`'s `qftInv`
+       — whose `.qec`
        asks for `-pi/8 Z[base+s]`, `-pi/8 Z[base+i]` and `+pi/8 Z[base+s]Z[base+i]`
-       — emitted three `ppm_rotate` lines identical but for their start time.  No
+       — would emit three `ppm_rotate` lines identical but for their start time.  No
        interpreter can recover the unitary from that, and the loss does not depend
-       on any convention about how the angle is normalised.  Same collapse in
-       `DJ` and `CainXu2026`; 24 statements over 8 units.
-     THE SIGN IS A FIELD; THE OPERANDS ARE `sites`.  A `site` already carries its
-       Pauli (`spauli`) and the listing already prints it for
+       on any convention about how the angle is normalised.
+     The sign is a field; the operands are `sites`.  A `site` carries its
+       Pauli (`spauli`) and the listing prints it for
        `pauli_frame_update` — so the axis needs no new syntax, only the same
-       `factor_logical_sites` rule the seam uses, which spends each factor's OWN
+       `factor_logical_sites` rule the seam uses, which spends each factor's own
        declared representative rather than the whole patch.
-     THE TWO DECLARED SYNTHESIS SPANS ARE STILL NOT CARRIED, and that is a
+     The two declared synthesis spans are not carried, and that is a
        deliberate limit rather than an oversight: they are identical across the
        three rotations of every group in the corpus, so they disambiguate nothing,
-       and R2's own note ("PPM ROTATION RESOURCE IS DECLARED, NOT PLACED") already
-       states that this layer does not place them.  Widening the opcode for them
-       is a separate change with a separate argument. *)
+       and R2's own note ("PPM ROTATION RESOURCE IS DECLARED, NOT PLACED")
+       states that this layer does not place them. *)
   | Qec_ast.PpmRot _ when c.families<>None ->
       refuse "mapped opaque rotations need a code-specific synthesis contract; use explicit PPM gadgets"
   (* A synthesized rotation: a call of the word walk for its sign and axis shape, spanning its
@@ -5234,23 +5195,22 @@ and lower_stmt_unprofiled (c : ctx2) (s : Qec_ast.stmt) : prog =
         | Lit 1 -> operation
         | _ -> ForRange (wrapper_binder c "rv_rotation_case" [enabled] operation,
             Lit 0, enabled, Lit duration, operation)) variants)
-  (* THE GUARD IS THE WHOLE POINT OF A CONDITIONAL FRAME, AND IT WAS DISCARDED.
+  (* The guard is the whole point of a conditional frame, and it is kept.
 
-     `| CondFrame (_, tgt) ->` threw away the selector list.  The `.qec` says
-     `frame on c[1] Z[LogicData[a][0]]` — apply this Pauli IF outcome bit 1 came back 1 — and the
-     listing said `pauli_frame_update data[…]`, reading no bit at all.
+     The `.qec` says
+     `frame on c[1] Z[LogicData[a][0]]` — apply this Pauli if outcome bit 1 came back 1 — and the
+     listing's `pauli_frame_update` reads that bit.
 
-     AN UNCONDITIONAL PAULI CORRECTION IS NOT A CONSERVATIVE APPROXIMATION.  It is wrong on
+     An unconditional Pauli correction is not a conservative approximation.  It is wrong on
        exactly the half of the outcomes where the guard does not fire, and it is the correction
        that carries the outcome sign of a lattice-surgery split and of a T-teleport.  Three
        consecutive `.qec` statements on DJ — `frame on c[0] X[…]`, `frame on c[1] X[…]`,
-       `frame Z[…]` — came out as three IDENTICAL unconditional lines.
-     R1 WENT TO THE TROUBLE OF PRESERVING IT.  `rules1.ml` R1.8 has a dedicated arm for a
-       frame-only `when` body (*"803 of the corpus's 880 `when` bodies are frame-only, and every
-       one of them used to erase here"*), and R1 COUNTS what it cannot preserve as
-       `cond_flattened`.  R2 then dropped what R1 had kept, and counted nothing.
-     THE INSTRUCTION COULD ALWAYS SAY IT: `reads` is where a frame update names the bits it
-       consumes, and the split fixup already uses it (`syndrome[…] -> pauli_frame_update`).  The
+       `frame Z[…]` — would come out as three identical unconditional lines.
+     R1 preserves the guard: `rules1.ml` R1.8 has a dedicated arm for a
+       frame-only `when` body, and R1 counts what it cannot preserve as
+       `cond_flattened`.
+     `reads` is where a frame update names the bits it
+       consumes (`syndrome[…] -> pauli_frame_update`).  The
        selector is a `c` record index, so the band is `c[i]`, one bit. *)
   | Qec_ast.CondFrame (sel, tgt) ->
       let reads = sel_bands c sel in
@@ -5278,8 +5238,8 @@ let file_has_extract (f : Qec_ast.qec_file) : bool =
        f.Qec_ast.gadgets
 
 (* Encoded-state preparation also extracts the declared checks. Without a
-   shared helper, its distance-many rounds were copied into the caller, even
-   when the caller supplied a contract for that very extraction implementation.
+   shared helper, its distance-many rounds would be copied into the caller, even
+   when the caller supplies a contract for that very extraction implementation.
    Keep the explicit-extract predicate above for the source-specific audits. *)
 let rec source_needs_extraction (p : Qec_ast.prog) : bool =
   match p with
@@ -5350,11 +5310,11 @@ let unspine (l : prog list) : prog =
 
 let hold_of (m : machine) (k : opkind) : int =
   match k with
-  (* A RELEASE IS FREE.  It is a declaration of when an ancilla's life ends, not an
+  (* A release is free.  It is a declaration of when an ancilla's life ends, not an
      operation the machine performs; absent the instruction the qubit would be released
      silently anyway.  It must therefore move no clock and change nothing but the live
-     count.  It was priced at `gate1q_ns` and that cost, not the release itself, is what
-     serialised the demo schedules. *)
+     count.  Priced at `gate1q_ns`, that cost, not the release itself, would
+     serialise the schedules. *)
   | ReleaseAncilla _ -> 0
   | Gate1q _ -> m.gate1q_ns
   | PauliFrameUpdate | PauliFrameTable -> frame_hold_ns m
@@ -6355,7 +6315,7 @@ let max_time_core a b =
     | _ ->
         (* Both forms are exactly Nat.max, with truncated subtraction. Duplicate
            the smaller tree: copying the accumulated bound at every Seq node
-           caused exponential growth across independent parameter guards. *)
+           causes exponential growth across independent parameter guards. *)
         if time_expr_size a <= time_expr_size b then fold (Add (a, Sub (b, a)))
         else fold (Add (b, Sub (a, b))) in
   let rec terms acc = function
@@ -6374,7 +6334,7 @@ let max_time_core a b =
          | None -> common shared (x::left) right xs) in
   let shared,left,right = stage "clock common terms" (fun () -> common [] [] (terms [] b) (terms [] a)) in
   let sum = List.fold_left (fun acc x -> fold (Add (acc,x))) (Lit 0) in
-  (* max(c+a,c+b)=c+max(a,b). Only whole equal ADDENDS are removed;
+  (* max(c+a,c+b)=c+max(a,b). Only whole equal addends are removed;
      never cancel through a Nat subtraction or a guard multiplication. *)
   stage "clock rebuild" (fun () -> fold (Add (sum (List.rev shared), core (sum (List.rev left)) (sum right)))))
 
@@ -6623,12 +6583,9 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
               | _ -> None in
             preserve_loop_start x (ForRange (v, lo, hi, per,
               release ?scope_end:child_end (v :: scope) b))
-        (* **THIS PASS DID NOT ENTER A GUARDED BLOCK**, so every `request_ancilla`
-           inside one was never released.  `mentions` and `has_release` beside it
-           both recurse into `Guard`; only this one fell through `| y -> y` — an
-           omission from the day the constructor landed.  Measured: Grover has
-           28 guarded merges whose `count=45` corridors were requested and never
-           returned, so `peak_qubits` could only ever rise. *)
+        (* **This pass enters a guarded block**: otherwise every `request_ancilla`
+           inside one would never be released (`mentions` and `has_release` beside it
+           both recurse into `Guard`), and `peak_qubits` could only ever rise. *)
         | Guard (sel, b) -> Guard (sel,
             release ?scope_end:(if recursive_owner=None then None else scope_end) scope b)
         | Case (sel, arms) -> Case (sel, List.map (fun (k, b) -> k, release scope b) arms)
@@ -6641,7 +6598,7 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
   let arr = Array.of_list xs in
   let n = Array.length arr in
   let indexed_uses = if private_extraction_frame then private_point_uses arr else None in
-  (* Per-position lists preserve the old reverse-allocation order for releases
+  (* Per-position lists preserve the reverse-allocation order for releases
      sharing an insertion point, without rescanning all releases for every node. *)
   let inserts = Array.make n [] in
   let place_return i cnt b wrap = Compile_profile.stage "R2 release allocation" (fun () ->
@@ -6679,8 +6636,8 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
   Array.iteri
     (fun i x ->
       match x with
-      (* A WORKSPACE IS AN ALLOCATION TOO.  A `request_magic` opens `work` for the whole
-         distillation and nothing names those qubits again, so its last use IS this
+      (* A workspace is an allocation too.  A `request_magic` opens `work` for the whole
+         distillation and nothing names those qubits again, so its last use is this
          instruction and the release lands at `at + magic_state_latency_ns` — the factory is
          busy for exactly as long as it takes to produce the state. *)
       | Op ({ kind = RequestMagic _; work; _ } as o) ->
@@ -6711,29 +6668,28 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
   in with_physical_fold_cache(fun () -> with_normalization_cache(fun () ->
     release ?scope_end scalar_scope p))
 
-(* ── §5.  The entry point. ───────────────────────────────────────────────── *)
+(* §5.  The entry point. *)
 
-(* A GADGET'S DECLARED TOTALS MUST INCLUDE WHAT ITS CALLS CONSUME.
+(* A gadget's declared totals must include what its calls consume.
 
-   It was `totals_of body` - `totals_env []`, an EMPTY gadget table - so every
-   `Call` arm found no callee and contributed ZERO.  The program header, built
-   with `totals_env gadgets body`, composed them properly.  So two headers in one
-   file meant different things: a gadget that calls nothing declared its true
-   cost, and a gadget that calls something declared only the part outside the
-   call.  Measured on primer: `gadget probe` declared `anc: 42` and consumed
-   195; `c: 9` against 267 bits actually written.
+   `totals_of body` is `totals_env []`, an empty gadget table, in which every
+   `Call` arm finds no callee and contributes zero.  The program header, built
+   with `totals_env gadgets body`, composes them properly.  With the empty table
+   two headers in one
+   file would mean different things: a gadget that calls nothing would declare its
+   true cost, and a gadget that calls something only the part outside the
+   call.
 
-   The owner's words are "total number of ... used in this gadget", and running a
+   A total is the number used in this gadget, and running a
    gadget runs its callees.  `check_declared` grounds the body, expands the calls
-   and counts distinct integers, so the two computations are independent and the
-   disagreement was visible the moment the check existed. *)
-(* ── §4b.  THE SPAN OF A SELF-RECURSIVE GADGET.  ─────────────────────────
+   and counts distinct integers, so the two computations are independent. *)
+(* §4b.  The span of a self-recursive gadget.
 
-   A `.qec` gadget may call ITSELF.  `unaryQROMSegCoh` does, twice per level, in
+   A `.qec` gadget may call itself.  `unaryQROMSegCoh` does, twice per level, in
    both GE2021 and CainXu2026 (and in Lookup / LookupLegacy, which share the
    gadget) — it is the address-decode tree of a unary QROM.  Its span is therefore
    not a number that one left-to-right pass can read off a table: it is a
-   RECURRENCE.  Lowering the body with the self-call priced at a fresh symbol `X`
+   recurrence.  Lowering the body with the self-call priced at a fresh symbol `X`
    gives
 
        T(X)  =  G  +  k * X
@@ -6743,14 +6699,14 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
        S(dv) = A * (K^dv - 1) / (K - 1)        K >= 2
        S(dv) = A * dv                          K  = 1
 
-   `G` AND `k` CARRY THE GUARD.  R1.6 lowers the recursion's base case as a
+   `G` and `k` carry the guard.  R1.6 lowers the recursion's base case as a
    guard loop `for rv_g0 < [dv >= 1]`, so what comes back is `G = [dv>=1]*A` and
-   `k = [dv>=1]*K`, not `A` and `K`.  Substituting a CONCRETE `dv >= 1` collapses
+   `k = [dv>=1]*K`, not `A` and `K`.  Substituting a concrete `dv >= 1` collapses
    the bracket to 1 and recovers both. These samples only propose coefficients.
    A symbolic recursive-cost variable must additionally admit a structural affine
    decomposition, with no residual positive-depth dependence and no base-case recursion.
 
-   EVERY STEP IS CHECKED AGAINST THE LOWERING, NOT ASSUMED:
+   Every step is checked against the lowering, not assumed:
      - `X` must occur structurally affinely after simplifying the positive-depth guard
      - the resulting level cost and branching factor must be depth-free
      - the branching factor must be a literal and depth-free
@@ -6758,22 +6714,22 @@ let release_at_last_use ?scope_end ?recursive_owner ?(scalar_scope=[]) ?(call_sp
    and `Div` is exact here: `K^dv - 1` is divisible by `K - 1` for every `K`, so
    the floor division in `idx` loses nothing. *)
 
-(** **BOUND AWAY A TABLE READ.**
+(** **Bound away a table read.**
 
-    A QROM's LEAF COST DEPENDS ON THE TABLE, so its span is not a function of
+    A QROM's leaf cost depends on the table, so its span is not a function of
     the parameters alone.  `unaryQROMSegCoh`'s base case costs
     `W*(T[tOff + base]/2^(W - 1 - j)%2 * 282725)` — the leaf emits work only where a
-    table BIT is set, and each of the `2^d` leaves reads a DIFFERENT entry.  No
+    table bit is set, and each of the `2^d` leaves reads a different entry.  No
     closed form over `idx` can express that: there is no summation operator, and a
     single expression instantiated once at the top-level call cannot vary per leaf.
 
-    SO THE SPAN BECOMES A **BOUND**, WHICH IS WHAT THE LAYER ALREADY ASKS FOR.
+    So the span becomes a **bound**, which is what the layer already asks for.
     `QParamSpecSys.gadgetSpanOK` compares `makespan(body) <= span` — `<=`, not `=`,
     and its docstring says slack is "safe in the direction that over-charges".  A
     table bit is at most 1, so `e % m <= m - 1` bounds every such term, and the
-    result is the schedule in which EVERY table entry is set: the worst case.
+    result is the schedule in which every table entry is set: the worst case.
 
-    AN `Arr` THAT IS NOT UNDER A `Mod` IS REFUSED, not guessed.  A bare table
+    An `Arr` that is not under a `Mod` is refused, not guessed.  A bare table
     entry has no known maximum and inventing one would put a number in the artifact
     that nothing justifies. *)
 let rec has_arr : idx -> bool = function
@@ -6807,7 +6763,7 @@ let rec bound_arr ~(who : string) (e : idx) : idx =
   | (IfLt _ | RecBand _ | Sum _) as e -> Gexpr.no_index_image e
 
 (** The formal a self-call decrements, as a position in the formal list.
-    EVERY self-call must decrement the SAME formal by ONE.  Two different
+    Every self-call must decrement the same formal by one.  Two different
       decrementing positions are two different recursions and this solver refuses
       rather than picking one. *)
 let rec self_call_args (self : string) (p : Qec_ast.prog) : idx list list =
@@ -6827,8 +6783,8 @@ let depth_formal (g : Qec_ast.gadget) : string option =
   let fname = function Qec_ast.FIdx v -> Some v | Qec_ast.FFam _ -> None in
   let formals = List.filter_map fname g.Qec_ast.gformals in
   let calls = self_call_args g.Qec_ast.gname g.Qec_ast.gbody in
-  (* THE ARGUMENT LIST INCLUDES THE REGISTER FORMALS, which `formals` does not,
-     so positions are compared against the FULL formal list. *)
+  (* The argument list includes the register formals, which `formals` does not,
+     so positions are compared against the full formal list. *)
   let allf = List.map (function Qec_ast.FIdx v -> v | Qec_ast.FFam (_, _, v) -> v)
                g.Qec_ast.gformals in
   let dec_positions (args : idx list) : int list =
@@ -7091,11 +7047,11 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
   let t0 = fold (span_at (Lit 0)) and t1 = fold (span_at (Lit 1))
   and t2 = fold (span_at (Lit 2)) in
   (* linearity in X, checked at the concrete depths the closed form is read at *)
-  (* SYMBOLICALLY TOO, NOT ONLY AT LITERALS.  The SPAN of every corpus gadget
-     grounds to a numeral, so requiring three `Lit`s cost nothing while this
-     solver was span-only.  A WIDTH does not — `unaryQROMSegCoh`'s physical
-     ancilla total carries `W` — and `| _ -> false` then refused a recurrence that
-     is perfectly linear.  The second differences are compared as EXPRESSIONS,
+  (* Symbolically too, not only at literals.  The span of every corpus gadget
+     grounds to a numeral, but a width does not — `unaryQROMSegCoh`'s physical
+     ancilla total carries `W` — and requiring three `Lit`s would refuse a
+     recurrence that
+     is perfectly linear.  The second differences are compared as expressions,
      which is the same test where both happen to be numerals. *)
   let lin_ok =
     List.for_all
@@ -7127,12 +7083,12 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
    | _ -> refuse
        "gadget `%s`: recursive cost lacks a structural affine identity for every positive depth and a nonrecursive base case; finite depth probes are insufficient"
        gname);
-  (* THE BASE CASE IS `S(0)`, AND IT NEED NOT BE ZERO.  R1.6 lowers the two arms
+  (* The base case is `S(0)`, and it need not be zero.  R1.6 lowers the two arms
      of the recursion as complementary guard loops — `for rv_g0 < [dv >= 1]` and
-     `for rv_e0 < [dv = 0]` — so probing at `dv = 0` runs the LEAF arm alone and
-     probing at `dv = 1` runs the RECURSIVE arm alone.  `t0|dv=0` is therefore
+     `for rv_e0 < [dv = 0]` — so probing at `dv = 0` runs the leaf arm alone and
+     probing at `dv = 1` runs the recursive arm alone.  `t0|dv=0` is therefore
      exactly `B` and `t0|dv=1` exactly `A`, with no algebra needed to separate them.
-     BOUNDED, because a QROM leaf's cost depends on the table. *)
+     Bounded, because a QROM leaf's cost depends on the table. *)
   let b0 = bound_arr ~who:gname (subst_d 0 t0) in
   if pp a1 <> pp a2 then
     refuse
@@ -7161,13 +7117,13 @@ let solve_self_span ~(gname : string) ~(dv : string) (span_at : idx -> idx) : id
         "gadget `%s`: the branching factor of its recursion is `%s`, not a literal,          so the closed form of `S(%s)` cannot be written."
         gname (pp k1) dv
 
-(** THE AUTHORED MACHINE, RENDERED AS THE `machine { … }` BLOCK THE LANGUAGE ALREADY
-    DEFINES.  Key order and spelling are `renderMachine`'s (`FormalRV/QParamSpecSys/Core/Spec/ResourceLine.lean`), so a
+(** The authored machine, rendered as the `machine { … }` block the language already
+    defines.  Key order and spelling are `renderMachine`'s (`FormalRV/QParamSpecSys/Core/Spec/ResourceLine.lean`), so a
     listing this compiler writes is readable by the checker written for hand-authored ones.
 
-    ONLY WHAT THE SOURCE DECLARED IS EMITTED.  A field the author did not declare is
-      OMITTED, not defaulted: `#sys_resource` then refuses the listing for not declaring its
-      atomic timing parameters, which is the CORRECT outcome for a machine whose value nobody
+    Only what the source declared is emitted.  A field the author did not declare is
+      omitted, not defaulted: `#sys_resource` then refuses the listing for not declaring its
+      atomic timing parameters, which is the correct outcome for a machine whose value nobody
       has sourced.  Filling the gap from `default_machine` would put a number in the artifact
       that no paper and no author stands behind -- the exact substitution this layer exists to
       prevent. *)
@@ -7203,21 +7159,21 @@ let machine_block (kvs : (string * int) list) : string list =
       ; "# declaration), with explicit units normalized to ns; demand is checked against it."
       ; "machine { " ^ String.concat ", " fields ^ " }" ]
 
-(** THE AUTHORED OBLIGATION BLOCK, CARRIED AND NOT COMPUTED.
+(** The authored obligation block, carried and not computed.
 
-    [!!!] THERE IS NO RENDERING HERE AND THERE MUST NOT BE.  `machine_block` above
+    There is no rendering here and there must not be.  `machine_block` above
       maps the source's `key=value` spelling onto the artifact's `key: value` one
       through a rename table; that is shipped, and a table is a thing that can
-      drift.  This carries the AUTHOR'S OWN LINE, so the source text and the
+      drift.  This carries the author's own line, so the source text and the
       artifact text are the same text and there is nothing to drift.
 
-    AND NOTHING IS DERIVED.  `Spec.lean`'s `renderSpecOf` can PRINT the bounds a
+    And nothing is derived.  `Spec.lean`'s `renderSpecOf` can print the bounds a
       listing computes, and printing those into the artifact would make
       `#sys_resource` compare the schedule against itself — `x = x` wearing a
       proof's clothes.  The obligations must come from a human, which is why the
       only input here is the line the human wrote.
 
-    NO BLOCK unless the source declares one.  `#sys_resource` then refuses the
+    No block unless the source declares one.  `#sys_resource` then refuses the
       listing for stating no obligation, which is the correct outcome for a
       listing nobody has made a claim about. *)
 let spec_block (sline : string option) : string list =
@@ -7295,7 +7251,7 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
   Hashtbl.reset source_formals_of;
   Hashtbl.reset factory_peak_tbl;
   Hashtbl.reset source_records_of;
-  (* Filled BEFORE any lowering: a gadget may call one declared after it. *)
+  (* Filled before any lowering: a gadget may call one declared after it. *)
   List.iter
     (fun (g : Qec_ast.gadget) ->
       Hashtbl.replace source_formals_of g.Qec_ast.gname g.Qec_ast.gformals;
@@ -7324,13 +7280,13 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
   let c = ctx2_of ?families ~m ?factory ?maintenance_contract ?extraction_contract ?decoder_bandwidth ?ancilla_bandwidth ?routing_bandwidth ~data_family:root_family
     ~share_extraction:true ~scalar_scope:f.params code in
   c.data_patches <- dp;
-  (* SEED THE PROGRAM BODY'S BIT CURSOR TOO.  Each GADGET's cursor is seeded above
-     that gadget's R1 total so an invented band cannot land inside a declared one -
-     and the PROGRAM body was left at zero, so a top-level seam's syndrome collided
-     with the extraction that followed it.  `tinject.qppm`, which injects twice at
-     the top level with no gadget at all, is the shape that exposes it: 96 bits
-     written twice.  Every artifact in the corpus wraps its surgery in a gadget,
-     which is why the corpus never showed it. *)
+  (* Seed the program body's bit cursor too.  Each gadget's cursor is seeded above
+     that gadget's R1 total so an invented band cannot land inside a declared one;
+     with the program body left at zero, a top-level seam's syndrome would collide
+     with the extraction that follows it.  `tinject.qppm`, which injects twice at
+     the top level with no gadget at all, is the shape that exposes it.
+     Every artifact in the corpus wraps its surgery in a gadget,
+     so the corpus does not show it. *)
   c.mr_next <- f.Qec_ast.ftotals.Qec_ast.t_bits |> fold |> collect_sum;
   let helper_codes=match families with
     | None -> [extraction_gadget_name,code,RData;lanc_extraction_gadget_name,code,RAncPatch]
@@ -7340,31 +7296,29 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
         List.map(fun code->extraction_name c code RData,code,RData) data_codes @
           [extraction_name c code RAncPatch,code,RAncPatch] in
   let gadgets =
-    (* The extraction gadget is emitted ONCE, from the DECLARED code — and ONLY
+    (* The extraction gadget is emitted once, from the declared code — and only
        when the source actually extracts, explicitly or during encoded-state
-       preparation. Emitting it unconditionally put 24
+       preparation. Emitting it unconditionally would put 24
        two-qubit gates into a listing whose source has no `extract` at all
-       (Pauli), which is a code block declared for nothing AND makes B8a's
+       (Pauli), which is a code block declared for nothing and makes B8a's
        `gate2q > 0` guard pass for the wrong reason. *)
-    (* TWO GADGETS, ONE PER REGISTER A CODE BLOCK CAN LIVE IN. *)
+    (* Two gadgets, one per register a code block can live in. *)
     let built =
       ref
         (if file_needs_extraction f then
            List.map(fun(name,code,dreg)->extraction_gadget ~dreg ~name ~m ?routing_bandwidth code) helper_codes
          else [])
     in
-    (* EXPLICIT `let`, BECAUSE `a @ b` EVALUATES RIGHT TO LEFT IN OCaml.  Written as
-       `!built @ List.map (... built := !built @ [g] ...) gs` the map runs FIRST, so
-       `!built` is read AFTER every gadget has already been appended to it - and the
-       file was emitted with `jointZZ` declared TWICE.  The same evaluation-order trap
-       that once stamped a route after the gates it authorises; the same fix. *)
-    (* THE EXTRACTION GADGETS ARE CALLEES TOO, and their spans must be in the
-       table before ANY body is lowered - the program body calls them directly. *)
-    (* THE EXTRACTION GADGETS GET THE RELEASE PASS TOO.  They are built by
+    (* Explicit `let`, because `a @ b` evaluates right to left in OCaml.  Written as
+       `!built @ List.map (... built := !built @ [g] ...) gs` the map runs first, so
+       `!built` is read after every gadget has already been appended to it - and the
+       file would be emitted with `jointZZ` declared twice. *)
+    (* The extraction gadgets are callees too, and their spans must be in the
+       table before any body is lowered - the program body calls them directly. *)
+    (* The extraction gadgets get the release pass too.  They are built by
        `extraction_gadget` rather than by the gadget fold, so they inherit none of its
-       post-passes — the same bypass that left the extraction LOOP unplaced and unclocked
-       until the clock repair.  `surfaceRound` allocates one ancilla per check and measures
-       it, so without this its ancillas were the only ones in the corpus never released.
+       post-passes.  `surfaceRound` allocates one ancilla per check and measures
+       it, so without this its ancillas would be the only ones in the corpus never released.
        A release is an instantaneous lifetime boundary, so it adds no span. *)
     built :=
       List.map
@@ -7406,21 +7360,21 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
            let recursive_owner=Option.map(fun rank->g.Qec_ast.gname,rank) (depth_formal g) in
            let c' = ctx2_of ?recursive_owner ?families ~m ?factory ?maintenance_contract ?extraction_contract ?decoder_bandwidth ?ancilla_bandwidth ?routing_bandwidth
              ~share_extraction:true ~data_family ~scalar_scope code in
-           (* A GADGET SEES THE SAME DATA-PATCH WIDTH AS THE PROGRAM.  Its body
+           (* A gadget sees the same data-patch width as the program.  Its body
               runs on the caller's registers, so the qubits idling during its
               surgeries are the program's, not a set of its own. *)
            c'.data_patches <- dp;
-           (* SEED THE BIT CURSOR ABOVE R1's OWN TOTAL for this gadget, so a
+           (* Seed the bit cursor above R1's own total for this gadget, so a
               band R2 invents can never land inside one R1 declared. *)
            c'.mr_next <- g.Qec_ast.gtotals.Qec_ast.t_bits |> fold |> collect_sum;
-           (* LOWERED AT ZERO, THEN SHIFTED BY `#pa` — R1's design, one layer
+           (* Lowered at zero, then shifted by `#pa` — R1's design, one layer
               down.  The body's physical ancilla indices are pure offsets, so the
-              gadget is reusable at any base, and its WIDTH is what the call site
+              gadget is reusable at any base, and its width is what the call site
               advances by. *)
-           (* A SELF-RECURSIVE GADGET IS PRICED BEFORE ITS BODY IS LOWERED FOR
-              REAL.  `solve_self_span` probes the body three times with the self-call
+           (* A self-recursive gadget is priced before its body is lowered for
+              real.  `solve_self_span` probes the body three times with the self-call
               charged at 0, 1 and 2, reads off `S(dv) = A + K*S(dv-1)` and returns the
-              closed form.  Putting THAT into `g_span` is what makes the real lowering
+              closed form.  Putting that into `g_span` is what makes the real lowering
               below terminate and be right at the same time: the `Call` arm substitutes
               the call's own arguments through it, and a self-call passes `dv - 1`, so
               the site is charged `S(dv - 1)` without anything here saying so. *)
@@ -7480,18 +7434,18 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
            (match self_span with
             | Some s -> Hashtbl.replace g_span g.Qec_ast.gname s
             | None -> ());
-           (* **AND THE SAME RECURRENCE FOR THE TWO WIDTHS.**       [2026-09-04]
+           (* **And the same recurrence for the two widths.**
 
-              THE SPAN WAS SOLVED AND THE WIDTHS WERE NOT.  `pa_width` and
-                `syn_width` are written AFTER the body is lowered, so while the body
-                was being lowered a self-call read them through
-                `with Not_found -> Lit 0` — the same zero-width stub defect R1 had,
-                one layer down.  Every physical ancilla the parent allocated after a
-                recursive call therefore started where the call began, and the child
-                took exactly those indices: `ancilla[7533] ALLOCATED TWICE` on the
+              `pa_width` and
+                `syn_width` are written after the body is lowered, so while the body
+                is being lowered a self-call would read them through
+                `with Not_found -> Lit 0`, a zero-width stub.
+                Every physical ancilla the parent allocates after a
+                recursive call would then start where the call began, and the child
+                would take exactly those indices: `ancilla[7533] ALLOCATED TWICE` on the
                 lookup witness, parent against child.
-              `solve_self_span` IS ALREADY THE RIGHT SOLVER — it probes the body
-                at 0, 1 and 2, checks LINEARITY, separates the per-level cost `A`
+              `solve_self_span` is the right solver — it probes the body
+                at 0, 1 and 2, checks linearity, separates the per-level cost `A`
                 from the base case `B` (the two arms are complementary guard loops,
                 so `dv = 0` runs the leaf alone), reads the arity `K` and returns
                 `A*(K^dv - 1)/(K - 1) + K^dv * B`.  It is not span-specific: it takes
@@ -7554,7 +7508,7 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
                    if flag "FORMALRV_LIST_SCHEDULE_LOG" then
                      Printf.eprintf "LISTSCHED %s: kept (a time is not literal)\n%!" g.Qec_ast.gname;
                    body, c'.t in
-           (* RELEASE EVERY ANCILLA AT THE END OF ITS LIFE — see §4c. *)
+           (* Release every ancilla at the end of its life — see §4c. *)
            let body = Compile_profile.stage ("R2 release " ^ g.Qec_ast.gname)
              (fun () -> release_at_last_use ?recursive_owner ~scope_end:clock_end ~scalar_scope:c'.scalar_scope m body) in
            (* A release adds no duration, but its conservative last-use bound may
@@ -7564,36 +7518,36 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
              | Some s -> s
              | None -> Compile_profile.stage ("R2 release horizon " ^ g.Qec_ast.gname)
                  (fun () -> include_release_completion m clock_end body) in
-           (* THE SOLVED FORM WINS FOR A RECURSIVE GADGET, exactly as it does for
-              the span two lines down: `c'.pa_next` is `local + K*W(dv-1)`, which IS
+           (* The solved form wins for a recursive gadget, exactly as it does for
+              the span two lines down: `c'.pa_next` is `local + K*W(dv-1)`, which is
               `W(dv)`, but only up to whatever shape `fold` left it in — and the
               closed form is the one a reader can check against the recurrence. *)
            if not (fst (solved_of g.Qec_ast.gname)) then
              Hashtbl.replace pa_width g.Qec_ast.gname (summary (fold c'.pa_next));
-           (* AND ITS SPAN, so a later gadget's call site can charge for it.
-              FOR A RECURSIVE GADGET THE CLOSED FORM WINS, not `c'.t`.  The two are
-              equal — `c'.t` is `G + K*S(dv-1)`, which IS `S(dv)` — but only up to
+           (* And its span, so a later gadget's call site can charge for it.
+              For a recursive gadget the closed form wins, not `c'.t`.  The two are
+              equal — `c'.t` is `G + K*S(dv-1)`, which is `S(dv)` — but only up to
               whatever shape `fold` leaves them in, and the closed form is the one a
               reader can check against the recurrence. *)
            Hashtbl.replace g_span g.Qec_ast.gname
               (if self_span=None then summary (fold span) else span);
-           (* The FULL classical width — R1's declaration plus everything R2 put
+           (* The full classical width — R1's declaration plus everything R2 put
               above it — and the position of the formal the caller passes it in. *)
            if not (snd (solved_of g.Qec_ast.gname)) then
              Hashtbl.replace syn_width g.Qec_ast.gname (summary (fold c'.mr_next));
            Option.iter (Hashtbl.replace syn_pos g.Qec_ast.gname)
              (Qec_call_arguments.scalar_position g.Qec_ast.gformals Qec_ast.syn_base_formal);
-           (* GADGET-LOCAL, as at the .qec layer: physical ancillas are
+           (* Gadget-local, as at the .qec layer: physical ancillas are
               `ancilla[0..w)` inside the body and the base is a call argument. *)
            { gtotals = bounds_of c' g.Qec_ast.gtotals.Qec_ast.t_bits
            ; gname = g.Qec_ast.gname
-           (* THE REGISTER FORMAL DOES NOT DESCEND.  A `.qec` gadget declares
-              `Surface[N] Q` because that layer addresses logical PATCHES by family; the
+           (* The register formal does not descend.  A `.qec` gadget declares
+              `Surface[N] Q` because that layer addresses logical patches by family; the
               `.sysprog` addresses physical qubits as `data[i]` and has no notion of a
-              register formal at all.  Carrying it down gave every checker a formal it then
-              tried to EVALUATE as an index - `Q` is unbound, the walk aborted on the
-              exception, and three checks silently collapsed to a fraction of their sites
-              (176 ancilla allocations became 64) while still printing OK. *)
+              register formal at all.  Carrying it down would give every checker a formal it then
+              tries to evaluate as an index - `Q` is unbound, the walk aborts on the
+              exception, and the checks silently collapse to a fraction of their sites
+              while still printing OK. *)
            ; gformals =
                List.filter_map
                  (function Qec_ast.FIdx v -> Some v | Qec_ast.FFam _ -> None)
@@ -7622,15 +7576,14 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
     | None -> match data_blocks with
     | Some width -> { totals with t_data = fold (Mul (width, Lit code.Code.n)) }
     | None -> totals in
-  { (* [!] DERIVED FROM THE CODE AND THE MACHINE THIS COMPILE WAS GIVEN, never transcribed.
-       `react` is NANOSECONDS: the header once said `10` (a CYCLE count) while the machine
-       said `decoder_latency_ns: 10000`, and every listing was refused until the constant
-       moved to the unit its own comment already quoted. *)
-    (* [!!!] EVERY NUMBER ON THESE THREE LINES IS NOW EITHER THE SOURCE'S OR A
-       DECLARED DEFAULT - not one of them is a literal typed here.  `cycle` and
-       `factories` WERE literals, so a listing said "1 factory, 1 us cycle"
+  { (* Derived from the code and the machine this compile was given, never transcribed.
+       `react` is nanoseconds: a header saying `10` (a cycle count) while the machine
+       says `decoder_latency_ns: 10000` gets every listing refused. *)
+    (* Every number on these three lines is either the source's or a
+       declared default - not one of them is a literal typed here.  With literal `cycle` and
+       `factories` a listing would say "1 factory, 1 us cycle"
        whatever machine it had been compiled for, and the two numbers a resource
-       reviewer looks at first were the two the compiler had made up. *)
+       reviewer looks at first would be the two the compiler had made up. *)
     mblock = machine_block mkvs
   ; sblock = spec_block sline @ contracts @ (match factory with
       | Some f -> [Factory_decl.declaration f]
@@ -7679,37 +7632,31 @@ let compile ~m ?factory ?maintenance_contract ?extraction_contract ?(outline_pre
         (try Sys_scope.validate file with Sys_scope.Invalid message -> refuse "%s" message);
         file)
 
-(* ── §6.  B8a — THE ANTI-VACUITY GUARD.
+(* §6.  B8a — the anti-vacuity guard.
 
-   `gate2q > 0` whenever the source contains an extract.  THE GIVE-AWAY THAT A
-   LISTING WAS NEVER LOWERED IS `gate2q: 0`, which every previously shipped
-   listing said.  This makes it a check rather than an observation. ────────── *)
+   `gate2q > 0` whenever the source contains an extract.  The give-away that a
+   listing was never lowered is `gate2q: 0`.
+   This makes it a check rather than an observation. *)
 
 type guard_report = { g_ok : bool; g_notes : string list }
 
-(** **IS THE DISTILLED STATE ACTUALLY INJECTED?**  Returns the magic destinations that no
-    later statement of the same unit consumes.                       [owner, 2026-09-04]
+(** **Is the distilled state actually injected?**  Returns the magic destinations that no
+    later statement of the same unit consumes.
 
-    Owner: *"please check and see whether after the magic state is produced in that block of
-    ancilla, you have also explicitly compiled the circuit to inject that logical T into data
-    logical qubit … Without this the circuit is totally wrong."*
+    After a magic state is produced in its block of ancillas, the circuit that injects the
+    logical T into the data logical qubit must be explicitly compiled: without it the circuit
+    is wrong.
 
-    THE GUARD THAT WAS SUPPOSED TO ANSWER THIS HAD DIED WITHOUT SAYING SO.  It read
-      `cnt.magic > 0 && cnt.injects = 0`, and `injects` counted `inject_state` instructions — an
-      opcode deleted on 2026-09-04.  Nothing has incremented that field since, so the guard was
-      TRUE on every listing that draws a state: it fired on 14 of 29 and meant nothing.  A red
-      light that cannot go green is exactly as uninformative as a green one that cannot go red.
-
-    WHAT IS ACTUALLY CHECKABLE, AND IT IS CHECKABLE AT THE `.qec` LAYER.  Injection is a
-      lattice-surgery seam: the port must appear as a FACTOR of a later merge, split or logical
+    What is actually checkable, and it is checkable at the `.qec` layer.  Injection is a
+      lattice-surgery seam: the port must appear as a factor of a later merge, split or logical
       measurement.  R2 emits no magic-specific circuit and should not — the seam is lowered from
       the `.qec` statements the PPM emitter already wrote (`ppmc.ml`, `inject_t_rot`) — so the
-      honest question is whether those statements are THERE, and that is a syntactic property of
+      honest question is whether those statements are there, and that is a syntactic property of
       the source.
-    PER UNIT, NOT PER FILE.  A merge in another gadget does not consume this gadget's port, and
+    Per unit, not per file.  A merge in another gadget does not consume this gadget's port, and
       accepting one would make the check pass on a file that draws a state in a gadget which never
       touches it.
-    A FRAME UPDATE IS NOT A CONSUMER.  It reads an outcome; it does not measure the port out. *)
+    A frame update is not a consumer.  It reads an outcome; it does not measure the port out. *)
 let magic_uninjected (p : Qec_ast.prog) : string list =
   let drawn : (string, unit) Hashtbl.t = Hashtbl.create 8 in
   let used : (string, unit) Hashtbl.t = Hashtbl.create 32 in
@@ -7773,14 +7720,13 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
   if cnt.gate2q > 0 && cnt.decodes = 0 then (
     ok := false;
     notes := "B0d VIOLATED: checks are measured and nothing decodes them." :: !notes);
-  (* SYSCALL COMPLETENESS — owner: *"it's really easy to forget decoding
-     System call!"*  Each of these was, at some point, exactly zero. *)
-  (* THE EXPECTED IMBALANCE IS THE `|Y+>` POLICY, AND IT IS SUBTRACTED BY NAME.
+  (* Syscall completeness: a decoding system call is easy to forget. *)
+  (* The expected imbalance is the `|Y+>` policy, and it is subtracted by name.
      R1 deliberately does not free a `|Y+>` preparation: the state must stay live
      until the gadget consuming it measures it, and the artifact does not say
-     when that is.  Freeing early would UNDER-state peak tiles, the forbidden
+     when that is.  Freeing early would under-state peak tiles, the forbidden
      direction.  So `y_unfreed` allocations are expected to be outstanding — and
-     anything BEYOND that is a real leak. *)
+     anything beyond that is a real leak. *)
   if cnt.allocs > cnt.requests then (
     ok := false;
     notes :=
@@ -7788,10 +7734,10 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
         "ANCILLA NOT REQUESTED: %d alloc_ancilla, only %d request_ancilla — the          program resets qubits it never asked the OS for."
         cnt.allocs cnt.requests
       :: !notes);
-  (* NO SILENT CAPS.  A LIBRARY declares no `program[q: ...]` header, so the
+  (* No silent caps.  A library declares no `program[q: ...]` header, so the
      width of the register its gadgets run on is not in the file and the idle
      pass cannot cover it.  That is a real limit on the listing's decoder
-     accounting and it is REPORTED — a listing with extractions and zero idle
+     accounting and it is reported — a listing with extractions and zero idle
      extractions otherwise reads as "nothing was idling", which is a much
      stronger claim than "I could not tell". *)
   let data_width_missing = match Qec_data_capacity.admit src with
@@ -7800,12 +7746,12 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
     notes :=
       "IDLE COVERAGE INCOMPLETE: this library has no declared data-register width.        A library declares no `program[q: ...]`, so the data-register width its        gadgets operate on is unstated and the idle pass can only see ancilla        patches.  The decoder load below is a LOWER BOUND."
       :: !notes;
-  (* COUNTED FROM THE SOURCE, not from the emitted measurements: an
+  (* Counted from the source, not from the emitted measurements: an
      extraction's X-checks are also `Measure 1` on an ancilla that writes a band,
-     so counting those conflated syndrome with outcome. *)
-  (* EVERY DECODE NAMES ITS DATA.                                  [owner 4]
+     so counting those would conflate syndrome with outcome. *)
+  (* Every decode names its data.
      A `decode_syndrome rounds=r` with no band tells the decoder how long to run
-     and not what to run on.  Made a hard failure so it cannot come back. *)
+     and not what to run on.  It is a hard failure. *)
   let bare_decodes =
     let rec go = function
       | Skip | Call _ -> 0
@@ -7824,7 +7770,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
         "DECODE WITHOUT DATA: %d `decode_syndrome` instruction(s) name no classical band — the decoder is told how long to run and not what to run on."
         bare_decodes
       :: !notes);
-  (* SAID, NOT HIDDEN.  The rotation's decoder bits are its own (see the
+  (* Said, not hidden.  The rotation's decoder bits are its own (see the
      `PpmRot` arm): a reader summing `syndrome:` headers to size a decoder must
      add the `bits=` of every `ppm_rotate`, and the SSA walks below never see
      those bits because no register holds them. *)
@@ -7836,7 +7782,7 @@ let check_guards ?(y_unfreed = 0) (src : Qec_ast.qec_file) (out : sys_file) :
       :: !notes;
   (* Canonical split measures only the auxiliary qubit. It introduces no
      data Pauli byproduct; an unused measurement outcome needs no frame. *)
-  (* THE REPLACEMENT FOR THE DEAD `injects` COUNTER — see `magic_uninjected`. *)
+  (* The injection check — see `magic_uninjected`. *)
   (let orphans =
      List.concat_map
        (fun (unit_name, body) ->

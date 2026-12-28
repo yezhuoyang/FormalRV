@@ -2,7 +2,7 @@
 
    A round call is exempt from routes when the unit holds its window as one encoded block, and no
    operation that may give ancillas back meets the window while it is held: apart in space, or
-   after the call's end, or over before the block's request.  For an operation of an EARLIER trip
+   after the call's end, or over before the block's request.  For an operation of an earlier trip
    only the last can hold when the trips use the same ancillas, and L2b compared the operation's
    end with a literal bound of the request's start (`in_sequence`).  In a unit whose times all
    start with one symbolic term (a loop of n trips runs first: every later time is 1100*n + ...)

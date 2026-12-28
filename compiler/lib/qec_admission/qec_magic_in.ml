@@ -1,7 +1,7 @@
-(* Admission of `magic_in` header clauses (owner decision 2026-10-07, the `prefetch-magic` pass).
+(* Admission of `magic_in` header clauses (the `prefetch-magic` pass).
 
    A gadget declaring `magic_in |K> -> LogicalAncilla[lo,hi)` receives, on entry, one delivered state of kind K
-   in its own frame blocks [lo, hi) of LogicalAncilla.  This module is the AUTHORITATIVE check that every call of
+   in its own frame blocks [lo, hi) of LogicalAncilla.  This module is the authoritative check that every call of
    such a gadget delivers it; the staged compiler's P1 refusal is a second check.  Accepted shapes, and nothing
    else (an unrecognised shape is refused, never trusted):
 

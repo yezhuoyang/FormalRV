@@ -4,7 +4,7 @@
    R1's policy (`Rules1.dead_port_readout`): every measurement of one port factor of kind X or Z
    becomes a destructive readout of its block, when the code's logical-0 representative of that
    kind is uniform (every non-identity factor is that kind) and positive, with k = 1 or
-   `port-read-any-k`.  Under a layout file too (2026-10-09): every port is a
+   `port-read-any-k`.  Under a layout file too: every port is a
    `LogicalAncilla` block of the ancilla code (`Lower_passes`), the [code] the pass reads its width
    from, whatever codes the data families use.  The readout band is the representative's support.
    Only a port prepared earlier in the same loop trip is read out (R1: the port's preparation is

@@ -1,0 +1,6 @@
+; The languages as data: syntax trees, readers and printers of .prog, .qppm, .qec and .sysprog; the
+; declarations they refer to (codes, machines, specifications); the staged compiler's intermediate language.
+(library
+ (name formalrv_syntax)
+ (libraries formalrv_expr unix zarith)
+ (flags (:standard -open Formalrv_expr)))

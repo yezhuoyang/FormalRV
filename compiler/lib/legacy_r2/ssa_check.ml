@@ -1,36 +1,31 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   THE SSA CHECKER — "every classical bit has a unique index" IS CHECKED,
-      NOT ASSERTED.                                                      [A8d]
+(* The SSA checker — "every classical bit has a unique index" is checked,
+      not asserted.                                                      [A8d]
 
-   Owner, 2026-08-31: *"Make sure the all classical bits have unique index (SSA),
-   including classical bits that store syndromes for decoding, Classical bits
-   that store all measurements."*
+   The requirement covers all classical bits: the bits that store syndromes for
+   decoding and the bits that store measurements.
 
    The compiler allocates bands from monotone cursors, which makes disjointness
-   TRUE BY CONSTRUCTION **within one context** — and that argument is exactly the
-   one that failed.  It says nothing about:
+   true by construction **within one context**.  That argument says nothing about:
 
-     · a gadget CALLED TWICE (two call sites, one body),
-     · a gadget called inside a LOOP (one call site, many trips),
+     · a gadget called twice (two call sites, one body),
+     · a gadget called inside a loop (one call site, many trips),
      · two gadgets whose bases the caller advanced wrongly.
 
-   Measured before the fix: `MeasAdder`'s `gidneyInterior(i)` decoded
-   `c[9912,9936)` on EVERY trip.  The by-construction argument was true and the
-   program was still wrong.
+   A `gidneyInterior(i)` that decodes `c[9912,9936)` on every trip satisfies the
+   by-construction argument and is still wrong.
 
-   So this module GROUNDS the program at a witness point — expanding every loop
-   and inlining every call, which is legal here precisely because it is a CHECK
+   So this module grounds the program at a witness point — expanding every loop
+   and inlining every call, which is legal here precisely because it is a check
    and not the artifact — and reports every overlapping pair by name.
 
-   THE GROUNDED FORM IS NOT THE PROGRAM.  It exists for this check and is
-     thrown away.  The artifact stays parametric; `nodes` is unchanged.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   The grounded form is not the program.  It exists for this check and is
+     thrown away.  The artifact stays parametric; `nodes` is unchanged. *)
 
 open Gexpr
 open Qec_ast
 
 (* The optimized walk denotes naturals too. Refusal must reach the report's
-   WALK ABORTED path; machine-word wraparound is never an address or trip count. *)
+   walk ABORTED path; machine-word wraparound is never an address or trip count. *)
 let arithmetic action =
   try action () with Gexpr.Refused message -> failwith ("SSA arithmetic: " ^ message)
 let natural n = if n < 0 then failwith "SSA arithmetic: negative natural value" else n
@@ -40,7 +35,7 @@ let natural_pow a b = arithmetic (fun () -> Gexpr.checked_pow a b)
 let call_depth name = failwith ("SSA check: call depth exhausted at `" ^ name ^ "`")
 let unknown_call name = failwith ("SSA check: undeclared callee `" ^ name ^ "`")
 
-(* ── §1.  Grounding.  Loops expand, calls inline, against a witness env. ─── *)
+(* §1.  Grounding.  Loops expand, calls inline, against a witness env. *)
 
 type env = (string * int) list
 
@@ -48,50 +43,48 @@ let lookup (e : env) (v : string) : int =
   match List.assoc_opt v e with
   | Some n -> n
   | None ->
-      (* NOT 0.  An unbound parameter reading as zero is the failure mode this
-         whole project keeps paying for: every band would collapse to the same
-         place and the checker would report overlaps that are artefacts of its
-         own default.  Raise instead. *)
+      (* Not 0.  With an unbound parameter reading as zero, every band would
+         collapse to the same place and the checker would report overlaps that
+         are artefacts of its own default.  Raise instead. *)
       failwith (Printf.sprintf "SSA check: parameter `%s` has no witness value" v)
 
-(* A GADGET WALKED ALONE GROUNDS ITS FORMALS AT THE WITNESS WHERE THE WITNESS
-   SPEAKS, AND AT ZERO ELSEWHERE.  Every per-gadget walk below (the LIBRARY case:
+(* A gadget walked alone grounds its formals at the witness where the witness
+   speaks, and at zero elsewhere.  Every per-gadget walk below (the library case:
    one body, one base, caller not in the file) binds the gadget's formals in front
    of the witness so they shadow it.
 
-   THEY WERE ALL BOUND TO ZERO, AND ZERO IS NOT A BASE FOR A MODULUS.  Shor's
+   Zero is not a base for a modulus.  Shor's
      `modMulInPlace(bits, N, …)` calls `modMulConst(bits, N, (N - ainv) % N, …)`;
-     with the formal `N` at 0 the walk stopped at "index remainder by zero" — four
-     gadgets, three checks, twelve of the fifteen aborts left on the artifact —
+     with the formal `N` at 0 the walk stops at "index remainder by zero",
      while the witness the file declares says `N=3, bits=3, ainv=2`.  And a loop
-     of `bits` trips at `bits = 0` runs no trip: the walk "completed" having
-     looked at nothing.  A formal the witness does NOT name (`base`, `rv_synbase`,
+     of `bits` trips at `bits = 0` runs no trip: the walk "completes" having
+     looked at nothing.  A formal the witness does not name (`base`, `rv_synbase`,
      `cst`, `ctrl`) is a placement or a constant the caller supplies, and zero is
-     the honest library base for it, exactly as before.
+     the honest library base for it.
 
-   THIS IS STRICTLY MORE WALK, NOT LESS.  Same abort on any name still unbound;
-     more trips run, more bands compared; the negative controls are untouched
-     because their gadgets' formals are not witness names.
+   Binding at the witness is strictly more walk, not less.  Same abort on any name
+     still unbound; more trips run, more bands compared; the negative controls are
+     untouched because their gadgets' formals are not witness names.
 
-   AND ONLY A FORMAL THE FILE ITSELF DECLARES AS A PARAMETER MAY TAKE ONE.
-     Matching EVERY formal against the witness binds by coincidence of spelling,
-     and `Main.witness` is a DEFAULT list for files that declare no witness: it
-     names `a`, `b`, `n`, `w`, `k`, `s` because some artifact once used those.
-     Measured: `jointZZ(a, b)` over `program[q: 3]` was walked at the default's
-     `a = 5`, so the walk read `data[45]` — patch 5 of a three-patch register — and
-     `check_declared` reported
+   And only a formal the file itself declares as a parameter may take one.
+     Matching every formal against the witness binds by coincidence of spelling,
+     and `Main.witness` is a default list for files that declare no witness: it
+     names `a`, `b`, `n`, `w`, `k`, `s`.
+     With `jointZZ(a, b)` over `program[q: 3]` walked at the default's
+     `a = 5`, the walk reads `data[45]` — patch 5 of a three-patch register — and
+     `check_declared` reports
 
-       gadget jointZZ DECLARES data: 27 BUT ACCESSES data[45] at gadget jointZZ/rv_s=0
+       gadget jointZZ DECLARES data: 27 but accesses data[45] at gadget jointZZ/rv_s=0
 
      about a call the program never makes: it calls `jointZZ(0,1)` and `jointZZ(1,2)`,
-     and `jointZZ.qppm` declares `params n` — `a` and `b` are WIRE POSITIONS the
-     caller chooses, not parameters.  `loop_call`'s `seam(a, b)` was the same
-     invented violation.  A VIOLATION THE CHECKER INVENTS IS WORSE THAN A CHECK
-     THAT SAYS LESS.
-   [params] IS THE FILE'S OWN `params` LINE, and it is exactly the discriminator.
+     and `jointZZ.qppm` declares `params n` — `a` and `b` are wire positions the
+     caller chooses, not parameters.  `loop_call`'s `seam(a, b)` is the same
+     invented violation.  A violation the checker invents is worse than a check
+     that says less.
+   [params] is the file's own `params` line, and it is exactly the discriminator.
      `Shor.qppm:12` declares `params m, bits, N, a, ainv, rec` and its gadgets
-     take those names ON PURPOSE (`modMulInPlace(bits, N, a, ainv)`), so `N = 3`
-     reaches the formal and `(N - ainv) % N` no longer divides by zero;
+     take those names on purpose (`modMulInPlace(bits, N, a, ainv)`), so `N = 3`
+     reaches the formal and `(N - ainv) % N` does not divide by zero;
      `modmult.qppm:6` declares `params n, bits, base, cst, N, flag, a, ainv` and
      gets the same; `jointZZ` declares neither `a` nor `b` and keeps zero. *)
 let gadget_env ~(params : string list) (formals : string list) (witness : env) : env =
@@ -104,13 +97,13 @@ let gadget_env ~(params : string list) (formals : string list) (witness : env) :
     formals
   @ witness
 
-(* AN ABORT IS NEVER THE NOTE THAT GETS DROPPED.  Each check shows at most a
+(* An abort is never the note that gets dropped.  Each check shows at most a
    handful of its notes and summarises the rest as "... and K more"; the notes are
-   collected in walk order, and a walk that aborted appends its abort LAST — after
-   every overlap, double write or unbacked use it found on the way.  So exactly the
-   note that says "this verdict is partial, and here is the name that stopped it"
-   was the first to fall under the cap, and a reader counting `WALK ABORTED` lines
-   across the corpus under-counted by however many checks had five findings first.
+   collected in walk order, and a walk that aborted appends its abort last — after
+   every overlap, double write or unbacked use it found on the way.  So a cap on all
+   notes would drop first exactly the note that says "this verdict is partial, and
+   here is the name that stopped it", and a count of `WALK ABORTED` lines across the
+   corpus would miss every check that has five findings before its abort.
    The cap applies to findings; an abort always prints, and does not count. *)
 let is_abort_note (n : string) : bool =
   let p = "WALK ABORTED" in
@@ -128,40 +121,36 @@ let cap_notes (n : int) (xs : string list) : string list =
   in
   if !dropped = 0 then kept else kept @ [ Printf.sprintf "... and %d more" !dropped ]
 
-(* A report whose only notes are aborts has found NOTHING WRONG and proved nothing
-   either way — see §4's "INCONCLUSIVE IS NOT VIOLATED"; this is that test, shared. *)
+(* A report whose only notes are aborts has found nothing wrong and proved nothing
+   either way — see §4's "INCONCLUSIVE is not VIOLATED"; this is that test, shared. *)
 let only_aborts (notes : string list) : bool =
   notes <> [] && List.for_all is_abort_note notes
 
-(* ── §1a.  GROUNDING IS O(1) PER VISIT, NOT O(SIZE OF THE PRINTED INDEX).
+(* §1a.  Grounding is O(1) per visit, not O(size of the printed index).
 
-   THE WALK NEVER FINISHED ON Shor ONCE IT STOPPED ABORTING.  With every
-   producer leak fixed the grounded walks reached the program body — and stayed
-   there for over ten minutes.  Measured: a band base in the body of `for j` is a
-   107,500-node tree.  `fold` is a printer-side simplifier BY DESIGN ("what goes in
-   comes out with the same tree shape", Gexpr §7): a cursor is the SUM of every
-   preceding statement's width, a callee's width is the sum tree of ITS callees',
+   On Shor, a band base in the body of `for j` is a
+   107,500-node tree.  `fold` is a printer-side simplifier by design ("what goes in
+   comes out with the same tree shape", Gexpr §7): a cursor is the sum of every
+   preceding statement's width, a callee's width is the sum tree of its callees',
    and nothing collects `n*6504 + n*6504` into `n*13008`.  The artifact prints it
-   (a 477,031-character line in the baseline `.sysprog`) and nobody had ever read
-   it, because until now the walk aborted on the first unbound name.
+   (a 477,031-character line in the baseline `.sysprog`).
 
-   `idx_eval` walks the tree on EVERY evaluation, and `check_bits` evaluated the
-   base of a band once PER BIT — 48 × 10^5 node visits per extraction band, times
-   every trip of every loop.  Ten minutes was the cost of a check that had
-   become reachable.
+   `idx_eval` walks the tree on every evaluation, and evaluating the base of a
+   band once per bit costs 48 × 10^5 node visits per extraction band, times
+   every trip of every loop: over ten minutes for the grounded walks of Shor.
 
-   THE FIX IS ON THE CHECKER, NOT ON THE PRINTER.  Normalising `fold` would
+   The cost is removed in the checker, not in the printer.  Normalising `fold` would
      change every printed index of every artifact to buy a checker speed-up; the
-     checker instead grounds through a NORMAL FORM of its own — a polynomial over
-     opaque atoms, computed once per expression OBJECT (gadget and loop bodies are
+     checker instead grounds through a normal form of its own — a polynomial over
+     opaque atoms, computed once per expression object (gadget and loop bodies are
      revisited as the same values, so a memo keyed on physical identity is hit on
      every visit after the first) and evaluated in O(#monomials).  The 107,500
      nodes become a handful of monomials.
 
-   IT IS THE SAME NUMBER.  `idx_eval` is a homomorphism from `Add`/`Mul` into
+   It is the same number.  `idx_eval` is a homomorphism from `Add`/`Mul` into
      the naturals (a commutative semiring), so
      collecting like terms and distributing products preserves the value; `Sub`,
-     `Pow`, `Div`, `Mod`, `Arr` are kept as ATOMS over normalised arguments and
+     `Pow`, `Div`, `Mod`, `Arr` are kept as atoms over normalised arguments and
      evaluated by exactly `idx_eval`'s arm — monus, floor, remainder, the same
      "division by zero" failure text.  The one cancellation, `(P+Q) - (P+R)`
      to `Q - R` on common monomials, is the identity `(p+q) ∸ (p+r) = q ∸ r` of
@@ -169,8 +158,8 @@ let only_aborts (notes : string list) : bool =
      raises the same "no witness value" failure. Checked arithmetic refuses any
      unrepresentable intermediate result; normalisation may therefore refuse
      conservatively even when a differently ordered evaluation would fit.
-   MEMO BY IDENTITY, NEVER BY STRUCTURE.  A structural key would compare two
-     10^5-node trees on every probe, which is the cost being removed. ──────── *)
+   Memo by identity, never by structure.  A structural key would compare two
+     10^5-node trees on every probe, which is the cost the memo removes. *)
 
 type atom =
   | AVar of string
@@ -265,18 +254,18 @@ let rec norm (x : idx) : poly =
   | Sum (w, n, b) -> patom (ASum (w, norm n, norm b))
   | IfLt _ | RecBand _ -> Gexpr.no_index_image x
 
-(* ── §1b.  A DIVISION BY ZERO NAMES ITS DIVISOR. ────────────────────────
+(* §1b.  A division by zero names its divisor.
 
-   "index division by zero" TOLD THE READER NOTHING ACTIONABLE.  Fifteen of
-   CainXu2026’s walk aborts and fifteen of GE2021’s read exactly that, in
+   "index division by zero" alone tells the reader nothing actionable.  In
+   CainXu2026’s and GE2021’s walks it arises in
    `qclaRunwayAdd`, `cxLaAt`, `cxMultiplication` and their twins — and the zero is
-   never a literal in the source.  It is a FORMAL that `gadget_env` grounded at 0
+   never a literal in the source.  It is a formal that `gadget_env` grounds at 0
    because the witness does not name it, so the finding is "this artifact’s witness
-   is missing parameter X", the same class as an unbound name, and it was the one
-   class whose message did not say WHICH name.  A checker that knows the divisor
+   is missing parameter X", the same class as an unbound name, and the message
+   must say which name.  A checker that knows the divisor
    and prints none of it makes the reader re-run the compiler to find out.
    The normal form keeps the divisor as a polynomial over opaque atoms, so it can
-     be printed — collected, which is usually SHORTER than the source expression. *)
+     be printed — collected, which is usually shorter than the source expression. *)
 let rec pp_poly (p : poly) : string =
   match p with
   | [] -> "0"
@@ -316,7 +305,7 @@ and aev (env : string -> int) (t : atom) : int =
       let rec go i acc = if i >= upper then acc else
         go (i + 1) (natural_add acc (pev (fun x -> if x = w then i else env x) b)) in
       go 0 0
-  | ASub (a, b) -> max 0 (pev env a - pev env b)                      (* MONUS *)
+  | ASub (a, b) -> max 0 (pev env a - pev env b)                      (* Monus *)
   | APow (a, b) ->
       let base = pev env a and e = pev env b in
       natural_pow base e
@@ -336,12 +325,12 @@ and aev (env : string -> int) (t : atom) : int =
              "index remainder by zero — the modulus `%s` grounds to 0 (a formal the witness does not name is bound to 0)"
              (pp_poly b))
       else x mod y
-  (* A TABLE READ ABORTS BY ITS OWN NAME.  `tSynth[k]`, `Tbar[0]`, `Tanf[0]` are
-     ARRAY-VALUED parameters — synthesis and lookup tables the source indexes and
+  (* A table read aborts by its own name.  `tSynth[k]`, `Tbar[0]`, `Tanf[0]` are
+     array-valued parameters — synthesis and lookup tables the source indexes and
      no witness in the corpus tabulates.  Reported as "parameter `tSynth[4]` has
-     no witness value" they read as one more leaked scalar and were counted with
+     no witness value" they would read as one more leaked scalar and be counted with
      the binder leaks this checker exists to catch.  They are a different class:
-     the walk needs a TABLE the artifact does not carry, and the note says so. *)
+     the walk needs a table the artifact does not carry, and the note says so. *)
   | AArr (nm, e) -> (
       let k = pev env e in
       let elt = Printf.sprintf "%s[%d]" nm k in
@@ -358,7 +347,7 @@ and aev (env : string -> int) (t : atom) : int =
              nm elt))
 
 (* The memo: a structural hash (bounded — it reads a prefix of the tree, never
-   the whole of it) to a bucket searched by PHYSICAL equality. *)
+   the whole of it) to a bucket searched by physical equality. *)
 let memo : (int, (idx * poly) list ref) Hashtbl.t = Hashtbl.create 65536
 
 let norm_memo (x : idx) : poly =
@@ -384,28 +373,28 @@ let norm_memo (x : idx) : poly =
 
 let ev (e : env) (x : idx) : int = pev (lookup e) (norm_memo x)
 
-(** **THE TWO PHYSICAL-ANCILLA OFFSETS A CALL INSTALLS.**      [owner, 2026-09-04]
+(** **The two physical-ancilla offsets a call installs.**
 
-    A gadget addresses its OWN ancillas from zero and the call site supplies the base
-    — the same convention its syndrome bits and classical bits already followed.  So
+    A gadget addresses its own ancillas from zero and the call site supplies the base
+    — the same convention its syndrome bits and classical bits follow.  So
     descending into a callee adds that base to the callee's ancilla indices, exactly
     as `call_bit_offsets` does for its bands.
 
-    AND FOR ONE GADGET THAT IS NOT THE WHOLE STORY.  `surfaceRoundLogicalAncilla`
-      maintains a code block that ITSELF lives in the `ancilla` register, at a base
-      the CALLER owns and passes in as `dbase`.  Adding the frame base to that too
-      would move a block that never moved: the block's own `request_ancilla` was
+    And for one gadget that is not the whole story.  `surfaceRoundLogicalAncilla`
+      maintains a code block that itself lives in the `ancilla` register, at a base
+      the caller owns and passes in as `dbase`.  Adding the frame base to that too
+      would move a block that never moved: the block's own `request_ancilla` is
       emitted by the caller, at the caller's index.
 
-    SO THE SPLIT IS BY REGISTER TAG, NOT BY POSITION.  The maintained block is
+    So the split is by register tag, not by position.  The maintained block is
       tagged `RAncPatch` (a logical patch, which is what it is) and the round's own
       ancillas `RAnc`; both print `ancilla`, so nothing in the artifact changes.
-      `fst` is the offset for a FRAME-LOCAL site, `snd` for a CALLER-OWNED one, and
+      `fst` is the offset for a frame-local site, `snd` for a caller-owned one, and
       for every other gadget in the tree the two are equal.
 
-    THE EXTRACTION GADGETS PREDATE THE `rv_` CONVENTION and carry their bases as
+    The extraction gadgets do not follow the `rv_` convention: they carry their bases as
       `(dbase, abase, cbase)` with no `#pa` appended, so the uniform "last argument
-      is the base" rule would read `cbase` — a SYNDROME base — as an ancilla one. *)
+      is the base" rule would read `cbase` — a syndrome base — as an ancilla one. *)
 let is_extraction_gadget (nm : string) : bool =
   Sys_ast.extraction_role nm <> None
 
@@ -427,42 +416,41 @@ let site_width (e : env) (st : Sys_ast.site) : int =
       if upper < lower then failwith "SSA shape: empty or reversed physical range";
       natural_add (upper-lower) 1
 
-(** Which of the two a site answers to.  `RSurg` is a DATA qubit the merge adds and
+(** Which of the two a site answers to.  `RSurg` is a data qubit the merge adds and
     is drawn from the gadget's own cursor, so it is frame-local like `RAnc`. *)
 let anc_off (off : int) (offp : int) (r : Sys_ast.reg) : int =
   match r with Sys_ast.RAncPatch -> offp | _ -> off
 
-(* AN UNGROUNDABLE R1.6 GUARD IS WALKED ONCE, NOT ABORTED ON.
+(* An ungroundable R1.6 guard is walked once, not aborted on.
 
    R1.6 (`Rules1.lower_in`, the `Ite` arm, :676-687) emits `if p then x else y` as
-   TWO one-trip loops — `for 0 <= rv_g<n> < [p]` and `for 0 <= rv_e<n> < 1 - [p]`
-   — and lowers BOTH branches against the SAME context, so both reserve their own
-   bands and the two branch layouts are DISJOINT by construction.  `Qec_ast.
+   two one-trip loops — `for 0 <= rv_g<n> < [p]` and `for 0 <= rv_e<n> < 1 - [p]`
+   — and lowers both branches against the same context, so both reserve their own
+   bands and the two branch layouts are disjoint by construction.  `Qec_ast.
    totals_env` (:680) and `Rules2.lower` (:797) already price a guard at
    `trips = 1` for exactly that reason.
 
-   THE WALK ABORTED WHOLESALE ON A BRACKET IT COULD NOT GROUND.
+   A bracket the walk cannot ground does not abort it.
      `Lookup.qec:427` / `:460` guard on `T[tOff + base]/2^(W - 1 - j)%2` — a
-     read of the QROM lookup TABLE.  That is DATA, not geometry: no witness in
+     read of the QROM lookup table.  That is data, not geometry: no witness in
      this corpus tabulates `T` and none should have to.  Those two lines are the
-     ONLY occurrences of `T[` in that whole `.qec`, both of them guard bounds, so
-     the datum was needed for nothing else — and `ev e hi` raising on it took the
-     walks of both `unaryQROM*` gadgets down with it.  Same for `Tbar` and `Tanf`
+     only occurrences of `T[` in that whole `.qec`, both of them guard bounds, so
+     the datum is needed for nothing else — and `ev e hi` raising on it would take
+     the walks of both `unaryQROM*` gadgets down with it.  Same for `Tbar` and `Tanf`
      on the three papers.
-   THE FALLBACK IS ONE TRIP PER BRANCH, which is what the producer reserved and
-     is STRICTLY MORE than aborting: the branch bodies get walked, at their own
+   The fallback is one trip per branch, which is what the producer reserved and
+     is strictly more than aborting: the branch bodies get walked, at their own
      reserved bands, and cannot collide with anything by construction.
 
-   AND THE BRACKET IS STILL USED WHEN IT GROUNDS — measured, not assumed.
-     I first made this arm UNCONDITIONAL (one trip per branch always), on the
+   And the bracket is still used when it grounds.
+     One trip per branch always, on the
      argument that a conditional's untaken branch is laid out and so is still an
-     obligation.  It is, but the rule does not terminate: a RECURSIVE gadget's
-     base case IS a guard.  `CainXu2026.qppm:2214`'s `unaryQROMSegCoh` calls
-     itself at `d-1` under `if d != 0`, so forcing the taken branch made the walk
+     obligation, is a rule that does not terminate: a recursive gadget's
+     base case is a guard.  `CainXu2026.qppm:2214`'s `unaryQROMSegCoh` calls
+     itself at `d-1` under `if d != 0`, so forcing the taken branch makes the walk
      recurse to the fuel limit and report `call depth exhausted at
      `unaryQROMSegCoh` — the gadget table is cyclic` about a gadget that is not.
-     A completed walk turned into an aborted one: a REGRESSION, and one abort
-     traded for eight.  So the bracket wins wherever the artifact can state it. *)
+     So the bracket wins wherever the artifact can state it. *)
 let trip_range (e : env) (v : string) (lo : idx) (hi : idx) : int * int =
   let extent = arithmetic (fun () -> Loop_reservation.admit
     ~guard_candidate:(Qec_ast.is_guard_binder v) ~lo ~hi) in
@@ -481,22 +469,22 @@ let gadget_of (f : qec_file) (nm : string) : gadget option =
 
 (** Collect every syndrome band and every ancilla band, grounded.
     [fuel] bounds call nesting so a cyclic table cannot hang the checker. *)
-(** THE OFFSETS A CALL ADDS.                                     [owner 1,3]
+(** The offsets a call adds.
 
-    Gadget bodies use LOCAL index spaces starting at 0 — `ancilla[0]`,
+    Gadget bodies use local index spaces starting at 0 — `ancilla[0]`,
     `syndrome[0]`, `c[0]` — so a walk that merely substituted formals would see
-    every gadget writing the same bits.  The base is carried HERE instead, and
+    every gadget writing the same bits.  The base is carried here instead, and
     added on descent: that is the composition the local-index convention
     depends on, and without it the convention would be unverifiable. *)
-(* FOUR OFFSETS, ONE PER REGISTER.  `o_lanc` was missing and the logical-ancilla
-   band was collected at offset ZERO, so two call chains' encoded ancillas both
-   resolved to `LogicalAncilla[3,4)`. *)
+(* Four offsets, one per register.  Without `o_lanc` the logical-ancilla
+   band is collected at offset zero, so two call chains' encoded ancillas both
+   resolve to `LogicalAncilla[3,4)`. *)
 type offs = { o_syn : int; o_rec : int; o_anc : int; o_lanc : int }
 
 let no_offs = { o_syn = 0; o_rec = 0; o_anc = 0; o_lanc = 0 }
 
-(* FOUR LISTS, BECAUSE FOUR REGISTERS.  `LogicalAncilla` and `ancilla` are two
-   index spaces at this layer; collecting them into one reported
+(* Four lists, because four registers.  `LogicalAncilla` and `ancilla` are two
+   index spaces at this layer; collecting them into one would report
    `LogicalAncilla[0,1)` overlapping `ancilla[0,5)` — two bands in different
    registers, both correctly starting at zero. *)
 let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
@@ -510,8 +498,8 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
       for i = l to h - 1 do
         collect f ((v, i) :: e) o fuel (Printf.sprintf "%s/%s=%d" path v i) syn rec_ anc lanc body
       done
-  (* A GUARD DOES NOT NARROW THE RESOURCE SET.  Whether the outcome fires is a
-     RUNTIME fact and SSA is a static one: two guarded blocks writing one band
+  (* A guard does not narrow the resource set.  Whether the outcome fires is a
+     runtime fact and SSA is a static one: two guarded blocks writing one band
      collide on the run where both fire, so the walk descends unconditionally. *)
   | Guard (_, body) -> collect f e o fuel (path ^ "/when") syn rec_ anc lanc body
   | Call (nm, args) -> (
@@ -523,21 +511,20 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
         match gadget_of f nm with
         | None -> unknown_call nm
         | Some g ->
-            (* A REGISTER FORMAL IS NOT AN INDEX, AND EVALUATING IT ABORTS THE WALK.
-               A gadget now declares the register it addresses - `Surface[3] Q` - and the call
+            (* A register formal is not an index, and evaluating it aborts the walk.
+               A gadget declares the register it addresses - `Surface[3] Q` - and the call
                passes `Q`.  Binding that pair like an index formal calls `ev e (Var "Q")`, `Q`
                is in no environment, `lookup` raises, and the walk is abandoned by the
                `try ... with Failure _` at the top level.  It does not go red: it collects
-               FEWER SITES AND STILL SAYS OK.  Measured when it happened: 4 syndrome bands
-               became 1 and 176 ancilla allocations became 64, both reported as passes.
-               So the register pair is DROPPED before zipping - it carries no index. *)
-            (* STRIP EVERY TRAILING REGISTER PAIR, NOT ONE.  A gadget declares TWO
-               now - the data blocks and the encoded ancillas - and dropping only the
-               last pair left `LogicData` bound as an index formal and shifted every
-               base read below by one slot.  Measured: the syndrome base was taken
-               from the LOGICAL-ANCILLA argument, so two unrelated call chains in
-               `gidAdder` both resolved to `syndrome[240,288)` and the checker
-               reported an overlap that is not in the artifact. *)
+               fewer sites and still says OK.
+               So the register pair is dropped before zipping - it carries no index. *)
+            (* Strip every trailing register pair, not one.  A gadget declares two
+               - the data blocks and the encoded ancillas - and dropping only the
+               last pair leaves `LogicData` bound as an index formal and shifts every
+               base read below by one slot.  The syndrome base is then taken
+               from the logical-ancilla argument, so two unrelated call chains in
+               `gidAdder` both resolve to `syndrome[240,288)` and the checker
+               reports an overlap that is not in the artifact. *)
             let rec strip fs as_ =
               match fs, as_ with
               | FFam _ :: fs', _ :: as_' -> strip fs' as_'
@@ -554,7 +541,7 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
             let e' =
               List.init n (fun i -> (List.nth formals i, ev e (List.nth args i))) @ e
             in
-            (* the call's tail after stripping the two registers are now `rv_ancbase, rv_synbase, rv_recbase`,
+            (* the call's tail after stripping the two registers is `rv_ancbase, rv_synbase, rv_recbase`,
                the register having been dropped just above *)
             let o' =
               match List.rev args with
@@ -572,19 +559,19 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
         if b > a then r := { s_lo = a; s_hi = b; s_what = path ^ " " ^ what } :: !r
       in
       match s with
-      (* SEPARATE REGISTERS ARE SEPARATE INDEX SPACES.  `syndrome[5]` and
+      (* Separate registers are separate index spaces.  `syndrome[5]` and
          `c[5]` are different bits; collecting them in one list would report
          every coincidence as a collision. *)
       | Extract (_, Some si) ->
           add ~off:o.o_syn syn si.edst.lo si.edst.hi "extract";
           Option.iter (fun b -> add ~off:o.o_anc anc b.lo b.hi "extract workspace") si.eanc
-      (* A MEASUREMENT RECORD IS A CLASSICAL BIT TOO.  Owner: SSA covers
-         *"Classical bits that store all measurements"*, not only syndromes —
+      (* A measurement record is a classical bit too.  SSA covers
+         the classical bits that store measurements, not only syndromes —
          so a logical measurement's outcome band is collected here, against the
          same cursor, and a measurement colliding with a syndrome is caught. *)
       | MeasLogical (_, b) -> add ~off:o.o_rec rec_ b.lo b.hi "meas-logical"
       | ParityRec (_, _, _, _, b) -> add ~off:o.o_rec rec_ b.lo b.hi "parity"
-      (* A DECODE READS; IT DOES NOT WRITE.  Counting its band as an
+      (* A decode reads; it does not write.  Counting its band as an
          assignment would report every decode as a collision with the extract
          that fed it — the checker would be all false positives. *)
       | Decode (_, _) -> ()
@@ -592,32 +579,27 @@ let rec collect (f : qec_file) (e : env) (o : offs) (fuel : int) (path : string)
       (* The logical register has its own base offset only where a call supplies one;
          at this layer it is gadget-local exactly as the physical one is. *)
       | Alloc (ALogical, b) -> add ~off:o.o_lanc lanc b.lo b.hi "alloc LogicalAncilla"
-      (* A MERGE'S `anc` FIELD IS A REFERENCE, NOT AN ALLOCATION, AND
-         COUNTING IT AS ONE MAKES THE CHECKER REPORT ITS OWN ARTEFACT.
-         `MergeOp.manc` names the band the PRECEDING `alloc` created — the
+      (* A merge's `anc` field is a reference, not an allocation, and
+         counting it as one makes the checker report its own artefact.
+         `MergeOp.manc` names the band the preceding `alloc` created — the
          surface reads `merged2 T0 = merge ... with anc[10,15)` precisely so a
-         reader can see WHICH allocation the seam uses.  Collecting both gave
-         118 "ANCILLA OVERLAP [210,215) merge-anc vs [210,215) alloc" — the same
-         band against itself, on every merge in the corpus.
-         The house rule this cost: when you build both the producer and its
-           checker, adversarially verify the CHECKER first. *)
+         reader can see which allocation the seam uses.  Collecting both gives
+         "ANCILLA OVERLAP [210,215) merge-anc vs [210,215) alloc" — the same
+         band against itself, on every merge in the corpus. *)
       | MergeOp (_, Some m) -> add ~off:o.o_rec rec_ m.mout.lo m.mout.hi "seam checks"
       | MergeOp (_, None) -> ()
-      (* AND A MAGIC'S DESTINATION IS A REFERENCE TOO — the SAME defect one
-         statement over, and it surfaced the moment R1 started naming a
-         destination at all.  R1 emits the pair
+      (* A magic's destination is a reference too.  R1 emits the pair
 
              alloc ancilla[42,43)
              1 magic |T> -> ancilla[42,43)
 
          so the `alloc` brings the helper patch online and the `magic` says the
-         factory's state lands ON it.  Collecting both reported the band against
-         itself at every injection site in the corpus.
-         Same house rule, paid twice: verify the CHECKER first. *)
+         factory's state lands on it.  Collecting both would report the band against
+         itself at every injection site in the corpus. *)
       | Magic (_, _, _) -> ()
       | _ -> ())
 
-(* ── §2.  The check. ─────────────────────────────────────────────────────── *)
+(* §2.  The check. *)
 
 type report = { ok : bool; n_syn : int; n_anc : int; notes : string list }
 
@@ -649,27 +631,27 @@ let rec writes_bands (p : prog) : bool =
   | ForRange (_, _, _, b) | Guard (_, b) -> writes_bands b
 
 let check ?(file_params : string list = []) (f : qec_file) (witness : env) : report =
-  (* TWO INDEPENDENT WALKS, AND MIXING THEM IS A CHECKER DEFECT.
-     The program walk reaches a gadget AT ITS REAL BASE (through the call); the
-     per-gadget walk reaches the same body AT BASE ZERO.  Collecting both into
-     one list makes every gadget collide with itself — 613 "violations" on
-     MeasAdder that were entirely the checker's own doing.
+  (* Two independent walks, and mixing them is a checker defect.
+     The program walk reaches a gadget at its real base (through the call); the
+     per-gadget walk reaches the same body at base zero.  Collecting both into
+     one list makes every gadget collide with itself — "violations" that are
+     entirely the checker's own doing.
 
-     · THE PROGRAM WALK is the real claim: every band the whole program writes
+     · the program walk is the real claim: every band the whole program writes
        is written once.
-     · THE PER-GADGET WALK is the strongest statement available about a LIBRARY,
+     · the per-gadget walk is the strongest statement available about a library,
        whose caller is not in the file: within one body, at one base, the bands
        are disjoint.  It cannot see cross-call collisions, and does not claim to. *)
   let notes = ref [] and nsyn = ref 0 and nanc = ref 0 in
   let run label e p =
     let syn = ref [] and rec_ = ref [] and anc = ref [] and lanc = ref [] in
-    (* THE ABORT WAS SWALLOWED.  `with Failure _ -> ()` let a walk that stopped
-       at "parameter `i` has no witness value" report whatever bands it had
+    (* The abort is recorded, not swallowed.  `with Failure _ -> ()` would let a walk
+       that stops at "parameter `i` has no witness value" report whatever bands it had
        collected up to that line as if it had seen the whole program — and the
-       per-gadget walks below, each stopped at its own first unbound name, showed
+       per-gadget walks below, each stopped at its own first unbound name, would show
        up only as `INCONCLUSIVE — the walk did not complete` with no name.  The
-       four R2 walks record the message; this one now does the same, under the
-       same label, so a producer that leaks a name is told WHICH name. *)
+       four R2 walks record the message; this one does the same, under the
+       same label, so a producer that leaks a name is told which name. *)
     (try collect f e no_offs 64 label syn rec_ anc lanc p
      with Failure m ->
        notes :=
@@ -685,24 +667,24 @@ let check ?(file_params : string list = []) (f : qec_file) (witness : env) : rep
   in
   (* (1) the program, if there is one. *)
   run "" witness f.body;
-  (* (2) each gadget on its own, at base zero — the LIBRARY case. *)
+  (* (2) each gadget on its own, at base zero — the library case. *)
   List.iter
     (fun (g : gadget) ->
       let formals = List.map (function FIdx v -> v | FFam (_, _, v) -> v) g.gformals in
       run ("gadget " ^ g.gname) (gadget_env ~params:file_params formals witness) g.gbody)
     f.gadgets;
   let cap = cap_notes in
-  (* A PASS ON ZERO BANDS IS NOT A PASS. *)
-  (* VACUITY IS NOT A FINDING WHEN THE WALK ABORTED.  The anti-vacuity note
-     exists so a check that saw NOTHING cannot report OK; it was prepended
-     unconditionally, and a walk that stopped at its first op therefore produced
+  (* A pass on zero bands is not a PASS. *)
+  (* Vacuity is not a finding when the walk aborted.  The anti-vacuity note
+     exists so a check that saw nothing cannot report OK.  Prepended
+     unconditionally, it would give a walk that stops at its first op
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
-     so the verdict printed VIOLATED over ZERO walked items:
+     so the verdict would print VIOLATED over zero walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
+     — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
-     worse than no report.  THIS IS NOT A WEAKENING: the abort still makes the
-     check NOT OK (the note list is non-empty either way); only the WORD changes,
+     worse than no report.  This is not a weakening: the abort still makes the
+     check not OK (the note list is non-empty either way); only the word changes,
      from a claim about the artifact to a statement about the walk.  With no
      abort, an empty walk is still VACUOUS and still fails. *)
   let vacuous =
@@ -725,7 +707,7 @@ let report_pretty (r : report) : string =
     Printf.sprintf "SSA OK — %d syndrome bands, %d ancilla bands, all pairwise disjoint"
       r.n_syn r.n_anc
   else if only_aborts r.notes then
-    (* INCONCLUSIVE IS NOT VIOLATED (§4).  No band overlapped any other; the
+    (* INCONCLUSIVE is not VIOLATED (§4).  No band overlapped any other; the
        walk stopped before it had seen them all.  Still not OK. *)
     Printf.sprintf "SSA INCONCLUSIVE — %d syndrome bands, %d ancilla bands (no overlap found; the walk did not complete)
       %s"
@@ -737,15 +719,14 @@ let report_pretty (r : report) : string =
       r.n_syn r.n_anc (String.concat "
       " r.notes)
 
-(* ── §3.  THE NEGATIVE CONTROL.                                     [B8b]
+(* §3.  The negative control.                                     [B8b]
 
    A checker that has only ever said OK is indistinguishable from one that
    cannot say anything else.  This builds the defect the checker exists to
-   catch — two call sites of one gadget at the SAME base, which is exactly what
-   `MeasAdder` did before the fix — and asserts it goes RED.
+   catch — two call sites of one gadget at the same base — and asserts it goes red.
 
-   IT MUST ALSO GO GREEN on the repaired version, or "red" would just mean
-     "the checker rejects everything". ────────────────────────────────────── *)
+   It must also go green on the repaired version, or "red" would just mean
+     "the checker rejects everything". *)
 
 let negative_control () : string =
   let g : gadget =
@@ -766,9 +747,9 @@ let negative_control () : string =
     ; prog_formals = []; prog_q = None; prog_c = None; prog_anc = None
     ; body; ftotals = Qec_ast.totals_of body }
   in
-  (* BROKEN: both call sites pass base 0. *)
+  (* Broken: both call sites pass base 0. *)
   let broken = mk (Seq (Call ("g", [ Lit 0; Lit 0 ]), Call ("g", [ Lit 0; Lit 0 ]))) in
-  (* REPAIRED: the second advances by the callee's width. *)
+  (* Repaired: the second advances by the callee's width. *)
   let fixed = mk (Seq (Call ("g", [ Lit 0; Lit 0 ]), Call ("g", [ Lit 0; Lit 24 ]))) in
   let rb = check broken [] and rf = check fixed [] in
   Printf.sprintf
@@ -776,16 +757,16 @@ let negative_control () : string =
     (if rb.ok then "OK  ⚠⚠ THE CHECKER IS BLIND" else "VIOLATED (correct)")
     (if rf.ok then "OK (correct)" else "VIOLATED  ⚠⚠ THE CHECKER REJECTS A GOOD PROGRAM")
 
-(* ── §4.  ANCILLA SSA — STRICT.  EVERY INDEX IS ALLOCATED EXACTLY ONCE.
+(* §4.  Ancilla SSA — strict.  Every index is allocated exactly once.
 
-   Owner, 2026-08-31: *"All qubits are Virtual, so reuse might happen at Hardware
-   level, but never happen for ancilla qubits/classical bits."*
+   All qubits are virtual: reuse may happen at the hardware level, but never
+   for ancilla qubits or classical bits.
 
-   I FIRST IMPLEMENTED THIS AS A LIVENESS CHECK — "an index may be reused once
-     its previous holder is measured" — on the argument that a syndrome round
-     destroys its ancillas' state so the qubits are free again.  THAT ARGUMENT IS
-     ABOUT THE HARDWARE AND IT IS WRONG ABOUT THIS IR.  A `.sysprog` names
-     VIRTUAL qubits supplied by the machine; reuse is a decision the hardware
+   This is not a liveness check.  "An index may be reused once
+     its previous holder is measured", on the argument that a syndrome round
+     destroys its ancillas' state so the qubits are free again, is an argument
+     about the hardware and it is wrong about this IR.  A `.sysprog` names
+     virtual qubits supplied by the machine; reuse is a decision the hardware
      allocator makes later, with its own liveness analysis and its own schedule.
      Baking it in here would:
        · make the program text depend on an allocation choice nobody stated,
@@ -794,25 +775,25 @@ let negative_control () : string =
        · and silently constrain the scheduler, since two operations on one index
          can never run concurrently no matter what the dependence graph says.
 
-   SO THE INVARIANT IS THE SIMPLE ONE: an ancilla index appears in at most one
+   So the invariant is the simple one: an ancilla index appears in at most one
      allocation, over the whole program.  Same rule as the classical bits, for
      the same reason, and it is checkable without reference to any schedule.
 
-   `QEC/Parametric/Lower.lean` already states the house model in these words:
-   *"unlimited virtual ancillas, so no reuse and no scheduling constraint."*  ── *)
+   `QEC/Parametric/Lower.lean` states the house model in these words:
+   *"unlimited virtual ancillas, so no reuse and no scheduling constraint."* *)
 
 type anc_report = { a_ok : bool; a_allocs : int; a_distinct : int; a_notes : string list }
 
-(** THE WALK MUST GROUND THE PROGRAM, NOT COMPARE SYMBOLS.
+(** The walk must ground the program, not compare symbols.
 
-    Comparing the printed index caught `a[#ab]` in `probe` against `a[#ab]` in
-    `kickbackCX` and called it a collision.  They are not the same qubit: `#ab`
-    is a FORMAL, bound to a different base at each call site, and that is the
+    Comparing the printed index would match `a[#ab]` in `probe` against `a[#ab]` in
+    `kickbackCX` and call it a collision.  They are not the same qubit: `#ab`
+    is a formal, bound to a different base at each call site, and that is the
     whole mechanism by which two gadgets get disjoint ancillas.  A symbolic
     comparison sees the mechanism and reports it as the defect.
 
     So calls are expanded and loops are unrolled against a witness, exactly as
-    the classical-bit walk does, and distinctness is checked on INTEGERS. *)
+    the classical-bit walk does, and distinctness is checked on integers. *)
 let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness : env) : anc_report =
   let open Sys_ast in
   let seen : (int, string) Hashtbl.t = Hashtbl.create 4096 in
@@ -827,7 +808,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         for i = l to h - 1 do
           walk ~off ~offp ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
-    (* UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
+    (* Unconditionally — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) | GuardNot (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     (* A dispatch is static: the walk runs the arm its selector picks. *)
     | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
@@ -843,39 +824,38 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
               let e' =
                 List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
               in
-              (* THE POSITION DEPENDS ON THE CALLEE, and `shift_pa` already
-                 encodes the same split: `surfaceRound` predates the `#pa`
+              (* The position depends on the callee, and `shift_pa`
+                 encodes the same split: `surfaceRound` does not follow the `#pa`
                  convention and takes `(dbase, abase, cbase)`, so its ancilla
                  base is argument 1; every other call appends `#pa` last.
-                 Reading the last argument for surfaceRound took its SYNDROME
-                 base as an ancilla base — and it happened to be 0, so every
-                 extraction appeared to collide with its caller.
-                 ONE RULE, ONE PLACE: `call_anc_offsets`. *)
+                 Reading the last argument for surfaceRound would take its syndrome
+                 base as an ancilla base, and every
+                 extraction would appear to collide with its caller.
+                 One rule, one place: `call_anc_offsets`. *)
               let off', offp' = call_anc_offsets off nm args e in
               walk ~off:off' ~offp:offp' e' (fuel - 1) (path ^ "/" ^ nm) g.gbody)
     | Op o -> (
         match o.kind with
         | RequestAncilla n ->
-            (* A REQUEST COVERS ITS WHOLE COUNT, AND THIS MARKED ONLY THE BASE.
+            (* A request covers its whole count, not only its base.
                `request_ancilla count=9 ancilla[0]` claims qubits 0..8, so a later
-               allocation landing on any of `1..8` is a COLLISION — and this check,
-               which exists to find exactly that, saw only index 0 and reported the
-               other eight as never allocated.  `check_requests` already expanded the
-               count on its side; the two now agree, and the artifact says the range
+               allocation landing on any of `1..8` is a collision, which a check
+               that marks only index 0 cannot see.  `check_requests` expands the
+               count on its side; the two agree, and the artifact says the range
                out loud (`Sys_ast.op_line`).
                An ungroundable count aborts the walk: checking only the base would
                not establish anything about the complete request. *)
             let w = max 1 (ev e n) in
             List.iter
               (fun (st : Sys_ast.site) ->
-                (* THE REGISTER IS PART OF THE IDENTITY.  `a[7]` and `ap[7]` are
+                (* The register is part of the identity.  `a[7]` and `ap[7]` are
                    a physical qubit and a whole logical patch; keying on the
                    index alone made every extraction collide with the patch
                    allocation that preceded it. *)
-                (* ONE REGISTER, ONE KEY.  `RAncPatch` and `RAnc` print as `ancilla`
-                   and now draw from one cursor, so keying them apart would hide a
+                (* One register, one key.  `RAncPatch` and `RAnc` print as `ancilla`
+                   and draw from one cursor, so keying them apart would hide a
                    collision between a patch and a physical ancilla - which is the
-                   whole reason the two spaces were merged rather than just renamed. *)
+                   whole reason the two spaces are one space and not two names. *)
                 let k0 = natural_mul (natural_add (anc_off off offp st.sreg) (ev e st.sidx)) 2 in
                 for j = 0 to w - 1 do
                   let k = natural_add k0 (natural_mul j 2) in
@@ -883,9 +863,9 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                   match Hashtbl.find_opt seen k with
                   | Some where ->
                       notes :=
-                        (* ONE REGISTER, ONE NAME - in the DIAGNOSTIC too.  It said
-                           `a[…]`/`ap[…]`, two abbreviations for a register the listing
-                           calls `ancilla`, so the message named something the artifact
+                        (* One register, one name - in the diagnostic too.  The listing
+                           calls the register `ancilla`; an abbreviation such as `a[…]`
+                           or `ap[…]` would name something the artifact
                            does not contain. *)
                         Printf.sprintf "ancilla[%d] ALLOCATED TWICE — at %s and at %s"
                           (k / 2) where path
@@ -893,18 +873,16 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                   | None -> incr distinct; Hashtbl.replace seen k path
                 done)
               o.sites
-        (* **THE FACTORY WORKSPACE IS AN ALLOCATION AND IS CHECKED FOR
-           FRESHNESS.**                                                [2026-09-04]
+        (* **The factory workspace is an allocation and is checked for
+           freshness.**
 
-           IT WAS INVISIBLE TO THIS WALK.  `request_magic … with
+           `request_magic … with
              ancilla[227:1045]` claims 819 qubits for the whole distillation, and
-             this check looked only at `o.sites` — the nine-qubit OUTPUT PORT.  So
-             `qclaInitG`'s two trips could consume the SAME 819 factory identities
-             and report `ANCILLA SSA OK`.  It is the other half of the rebase
-             defect: the producer forgot to move the band, and the checker could
-             not have seen it if it had.
-           THE EXTENT COMES FROM THE SITE, not from a `count=` field: a
-             workspace is emitted as ONE block site carrying its own `shi`. *)
+             `o.sites` holds only the nine-qubit output port.  A walk of `o.sites`
+             alone would let `qclaInitG`'s two trips consume the same 819 factory
+             identities and report `ANCILLA SSA OK`.
+           The extent comes from the site, not from a `count=` field: a
+             workspace is emitted as one block site carrying its own `shi`. *)
         | RequestMagic _ ->
             List.iter
               (fun (st : Sys_ast.site) ->
@@ -927,9 +905,9 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
   in
   (try walk witness 64 "program" f.body
    with Failure m -> notes := ("WALK ABORTED - " ^ m) :: !notes);
-  (* A LIBRARY HAS NO PROGRAM BODY, so the walk above sees nothing and the
-     report reads "OK — 0 allocations": a GREEN CHECK THAT CHECKED NOTHING.  Six
-     of nine artifacts are libraries.  Each gadget is therefore also walked on
+  (* A library has no program body, so the walk above sees nothing and the
+     report would read "OK — 0 allocations": a green check that checked nothing.
+     Each gadget is therefore also walked on
      its own, at base zero — the strongest statement available about a body whose
      caller is not in the file. *)
   List.iter
@@ -940,7 +918,7 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         notes := (Printf.sprintf "WALK ABORTED in gadget %s - %s" g.gname m) :: !notes)
     f.gadgets;
   let cap = cap_notes in
-  (* A PASS ON ZERO ALLOCATIONS IS NOT A PASS. *)
+  (* A pass on zero allocations is not a PASS. *)
   let uses_anc =
     let rec u = function
       | Op { kind = RequestAncilla _; _ } -> true
@@ -951,24 +929,24 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
-  (* VACUITY IS NOT A FINDING WHEN THE WALK ABORTED.  The anti-vacuity note
-     exists so a check that saw NOTHING cannot report OK; it was prepended
-     unconditionally, and a walk that stopped at its first op therefore produced
+  (* Vacuity is not a finding when the walk aborted.  The anti-vacuity note
+     exists so a check that saw nothing cannot report OK.  Prepended
+     unconditionally, it would give a walk that stops at its first op
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
-     so the verdict printed VIOLATED over ZERO walked items:
+     so the verdict would print VIOLATED over zero walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
+     — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
-     worse than no report.  THIS IS NOT A WEAKENING: the abort still makes the
-     check NOT OK (the note list is non-empty either way); only the WORD changes,
+     worse than no report.  This is not a weakening: the abort still makes the
+     check not OK (the note list is non-empty either way); only the word changes,
      from a claim about the artifact to a statement about the walk.  With no
      abort, an empty walk is still VACUOUS and still fails. *)
   let vacuous = !allocs = 0 && uses_anc && not (List.exists is_abort_note !notes) in
   { a_ok = !notes = [] && not vacuous
   ; a_allocs = !allocs
-  (* A RUNNING TOTAL, NOT `Hashtbl.length seen`.  The table is RESET between
+  (* A running total, not `Hashtbl.length seen`.  The table is reset between
      the per-gadget walks (each gadget is its own namespace), so reading its
-     length at the end reported only the LAST gadget's — "2979 allocations, 150
+     length at the end would report only the last gadget's — "2979 allocations, 150
      distinct, none reused", three numbers that cannot all be true.  A report
      that contradicts itself is worse than no report. *)
   ; a_distinct = !distinct
@@ -978,11 +956,11 @@ let check_ancillas ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
        else [])
       @ cap 4 (List.rev !notes) }
 
-(* INCONCLUSIVE IS NOT VIOLATED.  `a_ok` folds in the WALK-ABORTED notes, so a
-   run that never got far enough to compare anything printed as a VIOLATION — and
-   printed it with `%d allocations, only %d distinct` at two EQUAL numbers
+(* INCONCLUSIVE is not VIOLATED.  `a_ok` folds in the walk-aborted notes, so a
+   run that never got far enough to compare anything would print as a violation — and
+   print it with `%d allocations, only %d distinct` at two equal numbers
    ("33247 allocations, only 33247 distinct").  That is the self-contradicting
-   report §4's own comment says is worse than no report, in a second instance.
+   report §4's own comment says is worse than no report.
    A walk that aborted has found no overlap and proves nothing either way; say so,
    and reserve VIOLATED for an actual repeated index. *)
 let anc_aborted (r : anc_report) : bool = List.exists is_abort_note r.a_notes
@@ -1002,8 +980,8 @@ let anc_report_pretty (r : anc_report) : string =
       r.a_allocs r.a_distinct (String.concat "
       " r.a_notes)
 
-(** NEGATIVE CONTROL FOR THE ANCILLA CHECK.  Same discipline as the classical
-    one: build the defect it exists to catch and assert it goes RED. *)
+(** Negative control for the ancilla check.  Same discipline as the classical
+    one: build the defect it exists to catch and assert it goes red. *)
 let negative_control_anc () : string =
   let open Sys_ast in
   let g : gadget =
@@ -1021,26 +999,26 @@ let negative_control_anc () : string =
     (if (check_ancillas broken []).a_ok then "OK  ⚠⚠ BLIND" else "VIOLATED (correct)")
     (if (check_ancillas fixed []).a_ok then "OK (correct)" else "VIOLATED  ⚠⚠ REJECTS GOOD")
 
-(* ── §5.  SCHEDULE MONOTONICITY — the evaluation-order class, guarded.
+(* §5.  Schedule monotonicity — the evaluation-order class, guarded.
 
-   Within a straight-line block the emitted timestamps must be NON-DECREASING in
+   Within a straight-line block the emitted timestamps must be non-decreasing in
    program order.
 
-   THIS EXISTS BECAUSE OF A DEFECT NO COUNT COULD SEE.  OCaml evaluates
-     `a :: b` RIGHT TO LEFT, and the emitter stamps times with a MUTATING clock
+   This guards against a defect no count can see.  OCaml evaluates
+     `a :: b` right to left, and the emitter stamps times with a mutating clock
      (`tick`).  Writing
 
          Op (mk Route ~at:(tick c ...)) :: List.map (fun q -> Op (mk CZ ~at:(tick c ...))) supp
 
-     therefore stamped the GATES first and the ROUTE after: the merge emitted
-     `route @2225` licensing `CZ @2075..@2175` — the corridor granted AFTER the
+     therefore stamps the gates first and the route after: the merge emits
+     `route @2225` licensing `CZ @2075..@2175` — the corridor granted after the
      operations it authorises, which is B4a inverted.  Every resource count,
-     every SSA check and every seam obligation stayed green, because none of them
+     every SSA check and every seam obligation stays green, because none of them
      reads a timestamp.
 
-   THE FIX IS A `let` SEQUENCE, and `map_ordered` is NOT enough: it orders
-     WITHIN a list, and the defect is BETWEEN the head and the tail.  This check
-     is what makes the distinction enforceable rather than remembered. ───────── *)
+   The correct form is a `let` sequence, and `map_ordered` is not enough: it orders
+     within a list, and the defect is between the head and the tail.  This check
+     is what makes the distinction enforceable rather than remembered. *)
 
 type sched_report = { s_ok : bool; s_ops : int; s_notes : string list }
 
@@ -1059,9 +1037,9 @@ let check_schedule (f : Sys_ast.sys_file) : sched_report =
       | Case (_, arms) -> List.iter (fun (_, b) -> go b) arms
       | Op o ->
           incr ops;
-          (* A TWO-QUBIT GATE ON ONE QUBIT IS NOT A GATE.  `CX q q` CLEARS the
+          (* A two-qubit gate on one qubit is not a gate.  `CX q q` clears the
              wire, and nothing else in this suite reads gate operands — a self-CNOT
-             was emitted into every round of every merge and every check stayed
+             in every round of every merge leaves every other check
              green.  Cheap to test, so tested. *)
           (match o.kind, o.sites with
            | Sys_ast.Gate2q g, [ x; y ] when x = y ->
@@ -1098,43 +1076,42 @@ let sched_report_pretty (r : sched_report) : string =
       (String.concat "
       " r.s_notes)
 
-(* ── §5.  THE CLASSICAL BITS OF THE *SYSTEM* LISTING.       [owner's (3)] ──
+(* §5.  The classical bits of the *system* listing.
 
    §1's walk checks the `.qec`'s bands.  `check_ancillas` checks the listing's
-   qubits.  NOTHING CHECKED THE LISTING'S CLASSICAL BITS — and that is where
-   several defects were living at once, every one of them invisible to a count:
+   qubits.  This walk checks the listing's classical bits, where
+   defects of these kinds are invisible to a count:
 
      · `mr_next` (R2's own cursor for the bits the `.qec` does not declare —
-       the seam's syndrome, the idle pass's syndrome) starts at gadget-local
-       ZERO, and so does the band R1 allocated for the same gadget's `extract`.
-       `jointZZ` therefore emitted `decode <- syndrome[0:6]` for its seam and
-       `decode <- syndrome[0:48]` for its extraction: the seam's six bits sit
-       INSIDE the extraction's forty-eight.
-     · `surfaceRound` takes a `cbase` formal AND NEVER USES IT.  Its eight
+       the seam's syndrome, the idle pass's syndrome) and the band R1 allocates
+       for the same gadget's `extract` both starting at gadget-local zero:
+       `jointZZ` then emits `decode <- syndrome[0:6]` for its seam and
+       `decode <- syndrome[0:48]` for its extraction, and the seam's six bits sit
+       inside the extraction's forty-eight.
+     · a `surfaceRound` that takes a `cbase` formal and never uses it.  Its eight
        checks write `syndrome[0:1] .. syndrome[7:1]` at every call site, so the
-       three trips of `for rv_r < 3: call surfaceRound(_, _, rv_r*8)` all wrote
+       three trips of `for rv_r < 3: call surfaceRound(_, _, rv_r*8)` all write
        the same eight bits — the loop rule's whole purpose defeated by a dead
        parameter.
-     · a merge's connection-row check wrote ONE bit on all `rounds` trips.
+     · a merge's connection-row check that writes one bit on all `rounds` trips.
 
-   The check is the same discipline as the other two: GROUND the program
-   (unroll loops, expand calls, compose the base offsets), key on INTEGERS, and
+   The check is the same discipline as the other two: ground the program
+   (unroll loops, expand calls, compose the base offsets), key on integers, and
    compare sets.  It reports two things a count cannot see —
 
-     WRITTEN TWICE  a bit assigned by two different measurements (SSA), and
-     READ UNWRITTEN a bit a decoder or a frame update consumes that no
+     Written twice  a bit assigned by two different measurements (SSA), and
+     read unwritten a bit a decoder or a frame update consumes that no
                     measurement in the listing ever produced.
 
-   The offsets are looked up BY FORMAL NAME, not by position.  The positional
-     convention differs between `surfaceRound` (which predates it) and every
-     `rv_`-suffixed gadget, and reading the wrong argument as a base is exactly
-     how the ancilla walk once reported every extraction colliding with its
-     caller. ─────────────────────────────────────────────────────────────────── *)
+   The offsets are looked up by formal name, not by position.  The positional
+     convention differs between `surfaceRound` (which does not follow it) and every
+     `rv_`-suffixed gadget, and reading the wrong argument as a base makes
+     every extraction appear to collide with its caller. *)
 
 type bit_report =
   { b_ok : bool; b_writes : int; b_distinct : int; b_reads : int; b_notes : string list }
 
-(** The classical base a call passes for each register, looked up by FORMAL NAME. *)
+(** The classical base a call passes for each register, looked up by formal name. *)
 let call_bit_offsets (g : Sys_ast.gadget) (args : idx list) (e : env) (o : offs) : offs =
   let arg_named (names : string list) : int option =
     let rec go i = function
@@ -1150,33 +1127,32 @@ let call_bit_offsets (g : Sys_ast.gadget) (args : idx list) (e : env) (o : offs)
       natural_add o.o_syn (match arg_named [ "rv_synbase"; "cbase" ] with Some v -> v | None -> 0)
   ; o_rec = natural_add o.o_rec (match arg_named [ "rv_recbase" ] with Some v -> v | None -> 0) }
 
-(* ── §5a.  THE WRITTEN SET IS A BITSET; A DEFECT IS NAMED BY A SECOND WALK.
+(* §5a.  The written set is a bitset; a defect is named by a second walk.
 
-   Shor GROUNDS TO ~1.2 × 10^8 CLASSICAL BIT WRITES at its declared
-     witness (m=4, bits=3, rec=19), and this check kept one `(int, string)
+   Shor grounds to ~1.2 × 10^8 classical bit writes at its declared
+     witness (m=4, bits=3, rec=19).  One `(int, string)
      Hashtbl.t` entry per written bit and one `(int * string)` list cell per read
-     bit: several gigabytes and 160 s — AFTER §1a had made grounding cheap.  The
-     check was right; its bookkeeping was sized for the nine small artifacts it
-     had ever reached, and Shor was the first one large enough to need it.
+     bit would cost several gigabytes and 160 s there, with the cheap grounding
+     of §1a.
 
-   THE SET OF WRITTEN KEYS IS A CHUNKED BITSET — 2^20 bits per chunk, a chunk
+   The set of written keys is a chunked bitset — 2^20 bits per chunk, a chunk
      allocated on first touch, so a sparse index space costs one chunk per region
      it touches and a dense one costs a bit per key.  Membership is a bit test;
      the chunk last touched is cached, because a band's bits are consecutive.
-   THE FIRST WRITER'S PATH IS NOT STORED PER BIT.  It is needed for at most the
-     five collisions the report shows, and the walk is DETERMINISTIC — so when
-     the first walk of a root has found a collision, a SECOND walk of that root
+   The first writer's path is not stored per bit.  It is needed for at most the
+     five collisions the report shows, and the walk is deterministic — so when
+     the first walk of a root has found a collision, a second walk of that root
      recovers the first writer of exactly those keys.  Only a defective artifact
      pays for the second walk.
-   LIKEWISE THE READS.  The first walk records read keys in a second bitset;
+   Likewise the reads.  The first walk records read keys in a second bitset;
      the sweep is `reads \ writes` as a chunk-wise byte comparison, and only when
-     it is non-empty is the root walked once more to count the unwritten READ
-     EVENTS and name the first three consumers, in walk order.
-   THE REPORT IS THE SAME REPORT: the same notes in the same order with the
-     same counts.  `distinct` is the number of bits newly set per root, the
-     `... and N more` tails count EVENTS (a bit written three times is two
+     it is non-empty is the root walked once more to count the unwritten read
+     events and name the first three consumers, in walk order.
+   The report is the one a per-bit table gives: the same notes in the same order
+     with the same counts.  `distinct` is the number of bits newly set per root, the
+     `... and N more` tails count events (a bit written three times is two
      notes), reads are checked against the writes of the same root and against
-     the set at the END of that root — never temporally, exactly as before. ─── *)
+     the set at the end of that root — never temporally. *)
 
 (** A set of ints as 2^20-bit chunks allocated on demand. *)
 module Bitset = struct
@@ -1247,7 +1223,7 @@ let measured (bands : Sys_ast.rec_band list) : Sys_ast.rec_band list =
 
 let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness : env) : bit_report =
   let open Sys_ast in
-  (* key = index*2 + register tag.  THE REGISTER IS PART OF THE IDENTITY:
+  (* key = index*2 + register tag.  The register is part of the identity:
      `syndrome[7]` and `c[7]` are different bits in different registers. *)
   let written = Bitset.create () and read = Bitset.create () in
   let nw = ref 0 and distinct = ref 0 and nr = ref 0 in
@@ -1262,12 +1238,12 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
     else if !nonabort_shown < 5 then (incr nonabort_shown; shown := s :: !shown)
   in
   let gad nm = List.find_opt (fun (g : gadget) -> String.equal g.gname nm) f.gadgets in
-  (* THE BASE IS GROUNDED ONCE PER BAND, and the per-bit key is arithmetic on
-     it.  `key o e b i` re-evaluated `b.rbase` for every `i` of the band — 48
+  (* The base is grounded once per band, and the per-bit key is arithmetic on
+     it.  Re-evaluating `b.rbase` for every `i` of the band would be 48
      evaluations of one base per extraction band, and that base is the cursor
      tree §1a describes. *)
   let band_base (o : offs) (e : env) (b : rec_band) : int =
-    (* KEYED ON THE PRINTED REGISTER.  `CSeam` prints as `syndrome`, so it
+    (* Keyed on the printed register.  `CSeam` prints as `syndrome`, so it
        shares an index space with `CSyn` and must share a key — treating the two
        tags as two registers would make exactly the collision this check exists
        for invisible. *)
@@ -1322,7 +1298,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
   let ignore2 _ _ = () in
   (* The unwritten reads, across roots: the first three named, all counted. *)
   let unwritten_shown = ref [] and n_unwritten = ref 0 in
-  (* ONE ROOT: the collecting walk, then the diagnostic walks it calls for. *)
+  (* One root: the collecting walk, then the diagnostic walks it calls for. *)
   let root (name : string) (base : env) (p : prog) : unit =
     Bitset.reset written; Bitset.reset read;
     (* collisions this walk saw, oldest last: (key, second writer) — only those
@@ -1341,7 +1317,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
       try walk on_write on_read no_offs base 64 name p; None with Failure m -> Some m
     in
     if !pending <> [] then begin
-      (* THE SECOND WALK: the first writer of each colliding key.  The walk is
+      (* The second walk: the first writer of each colliding key.  The walk is
          deterministic, so it collides at the same points — and aborts at the
          same point, which is after every collision the first walk reported. *)
       let first : (int, string) Hashtbl.t = Hashtbl.create 8 in
@@ -1367,14 +1343,14 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
      | Some m ->
          note ((if name = "program" then "WALK ABORTED - " else Printf.sprintf "WALK ABORTED in %s - " name) ^ m)
      | None -> ());
-    (* EVERY BIT READ MUST HAVE BEEN WRITTEN — checked against the writes of the
-       SAME ROOT, and getting that wrong was my own defect twice over.  Checking
-       against the set at the END of all the walks compared a library's first
-       gadget's reads against its LAST gadget's writes, and reported all 19,089
-       reads unwritten: a checker whose own bookkeeping is off does not report
+    (* Every bit read must have been written — checked against the writes of the
+       same root.  Checking
+       against the set at the end of all the walks would compare a library's first
+       gadget's reads against its last gadget's writes, and report every
+       read unwritten: a checker whose own bookkeeping is off does not report
        "I could not tell", it reports a catastrophe. *)
     if Bitset.exists_not_in read written then begin
-      (* THE THIRD WALK: count the unwritten read EVENTS and name the first
+      (* The third walk: count the unwritten read events and name the first
          three consumers, against the root's complete set of writes. *)
       let on_read k path =
         if not (Bitset.mem written k) then begin
@@ -1385,14 +1361,12 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
       try walk ignore2 on_read no_offs base 64 name p with Failure _ -> ()
     end
   in
-  (* AN ABORTED WALK MUST SAY SO.  `with Failure _ -> ()` swallowed the reason and
-     left the checker reporting whatever it had collected so far - a SMALLER number,
-     printed as a pass.  Measured: two artifacts reported `0 bits written ... all
-     produced` because the walk threw on the first unbound name and the guard that
-     caught it was anti-vacuity, not this. *)
+  (* An aborted walk must say so.  `with Failure _ -> ()` would swallow the reason and
+     leave the checker reporting whatever it had collected so far - a smaller number,
+     printed as a pass. *)
   root "program" witness f.body;
-  (* A LIBRARY HAS NO PROGRAM BODY — the same hole `check_ancillas` had, and it
-     is why several of the nine artifacts would otherwise report "OK - 0 bits". *)
+  (* A library has no program body — the case `check_ancillas` also covers — and
+     would otherwise report "OK - 0 bits". *)
   if f.body = Skip then
     List.iter
       (fun (g : gadget) ->
@@ -1409,7 +1383,7 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
     List.rev !shown
     @ (if dropped > 0 then [ Printf.sprintf "... and %d more" dropped ] else [])
   in
-  (* A PASS ON ZERO BITS IS NOT A PASS. *)
+  (* A pass on zero bits is not a PASS. *)
   let uses_bits =
     let rec u = function
       | Op o -> o.writes <> [] || o.reads <> []
@@ -1420,16 +1394,16 @@ let check_bits ?(file_params : string list = []) (f : Sys_ast.sys_file) (witness
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
-  (* VACUITY IS NOT A FINDING WHEN THE WALK ABORTED.  The anti-vacuity note
-     exists so a check that saw NOTHING cannot report OK; it was prepended
-     unconditionally, and a walk that stopped at its first op therefore produced
+  (* Vacuity is not a finding when the walk aborted.  The anti-vacuity note
+     exists so a check that saw nothing cannot report OK.  Prepended
+     unconditionally, it would give a walk that stops at its first op
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
-     so the verdict printed VIOLATED over ZERO walked items:
+     so the verdict would print VIOLATED over zero walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
+     — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
-     worse than no report.  THIS IS NOT A WEAKENING: the abort still makes the
-     check NOT OK (the note list is non-empty either way); only the WORD changes,
+     worse than no report.  This is not a weakening: the abort still makes the
+     check not OK (the note list is non-empty either way); only the word changes,
      from a claim about the artifact to a statement about the walk.  With no
      abort, an empty walk is still VACUOUS and still fails. *)
   let vacuous = !nw = 0 && uses_bits && not (List.exists is_abort_note !shown) in
@@ -1449,8 +1423,8 @@ let bit_report_pretty (r : bit_report) : string =
       "CLASSICAL SSA OK - %d bits written, %d distinct, %d read, all produced" r.b_writes
       r.b_distinct r.b_reads
   else if r.b_writes = r.b_distinct && only_aborts r.b_notes then
-    (* INCONCLUSIVE IS NOT VIOLATED (§4).  It printed `%d bits written, only %d
-       distinct` at two EQUAL numbers when the walk had merely stopped. *)
+    (* INCONCLUSIVE is not VIOLATED (§4).  VIOLATED would print `%d bits written, only %d
+       distinct` at two equal numbers when the walk has merely stopped. *)
     Printf.sprintf
       "CLASSICAL SSA INCONCLUSIVE - %d bits written, %d distinct, %d read (no double write found; the walk did not complete)\n      %s"
       r.b_writes r.b_distinct r.b_reads
@@ -1461,7 +1435,7 @@ let bit_report_pretty (r : bit_report) : string =
       r.b_writes r.b_distinct r.b_reads
       (String.concat "\n      " r.b_notes)
 
-(** NEGATIVE CONTROL.  Two defects built by hand, each asserted RED — and the
+(** Negative control.  Two defects built by hand, each asserted RED — and the
     clean twin asserted GREEN, because a checker that reddens on everything says
     as little as one that reddens on nothing. *)
 let negative_control_bits () : string =
@@ -1488,46 +1462,43 @@ let negative_control_bits () : string =
     (if r0.b_ok && (not r1.b_ok) && not r2.b_ok then "the check can say both words"
      else "BROKEN CHECKER")
 
-(* ── §6.  THE PRINCIPLE ITSELF, MADE ENFORCEABLE.          [owner's M2] ──
+(* §6.  The principle itself, made enforceable.          [M2]
 
-   Owner, 2026-09-01: *"All Resource declared at the gadget level, only data qubit
-   can be reused."*  And earlier: *"Every time you use Ancilla qubits, You need a
-   system call that request ancilla qubits!!"*
+   All resources are declared at the gadget level, and only data qubits can be
+   reused.  Every use of ancilla qubits needs a system call that requests them.
 
-   That is TWO obligations, and only ONE of them was checked.
+   That is two obligations.
 
-     (a) EVERY REQUEST IS UNIQUE.  `check_ancillas` does this: it walks every
+     (a) Every request is unique.  `check_ancillas` does this: it walks every
          `request_ancilla`, grounds the index, and reports a repeat.
-     (b) EVERY USE IS BACKED BY A REQUEST.  Nothing did this.
+     (b) Every use is backed by a request.  This check does this.
 
-   AND THE GUARD THAT LOOKED LIKE (b) WAS STRUCTURALLY DEAD.  `check_guards`
-     asked `cnt.allocs > cnt.requests` — but `count_file` has ONE arm,
+   The guard that looks like (b) is structurally dead.  `check_guards`
+     asks `cnt.allocs > cnt.requests` — but `count_file` has one arm,
 
          | RequestAncilla _ -> { a with requests = a.requests + 1
                                ;      allocs   = a.allocs + 1 }
 
-     so the test is `n > n` and can never be true.  It was a real check when
-     `alloc_ancilla` was a separate instruction; deleting that instruction (the
-     owner's call, and the right one — it was pure redundancy) left the guard
-     comparing a number with itself.  Nothing noticed, because a check that
+     so the test is `n > n` and can never be true: there is no separate
+     `alloc_ancilla` instruction, and the guard
+     compares a number with itself.  A check that
      cannot fire looks exactly like a check that keeps passing.
 
-   DATA IS THE ONE EXEMPTION, AND IT IS WRITTEN AS AN EXEMPTION.  `RData` and
+   Data is the one exemption, and it is written as an exemption.  `RData` and
      `RPatch` are the program's own qubits: they are reused, that is what makes
-     them data, and the principle says so in as many words.  Every OTHER register
+     them data, and the principle says so in as many words.  Every other register
      is virtual, handed out by the VM, and must trace to a request.  The negative
-     control below asserts the exemption FIRES — a checker that let data through
+     control below asserts the exemption fires — a checker that let data through
      by accident and a checker that exempts it on purpose are indistinguishable
-     until you test the difference. ─────────────────────────────────────────── *)
+     until you test the difference. *)
 
 type req_report =
   { r_ok : bool; r_uses : int; r_requested : int; r_exempt : int; r_notes : string list }
 
-(** The index space a register belongs to, or `None` when it is DATA and exempt.
-    `RAnc` and `RSurg` SHARE a space — both are handed out by `fresh_pa` from one
+(** The index space a register belongs to, or `None` when it is data and exempt.
+    `RAnc` and `RSurg` share a space — both are handed out by `fresh_pa` from one
       cursor, so keying them apart would let a syndrome ancilla and a surgery
-      ancilla collide unseen.  That collision is not hypothetical: it is the
-      self-CNOT `shift_pa` once produced. *)
+      ancilla collide unseen.  Such a collision shows as a self-CNOT. *)
 let reg_class : Sys_ast.reg -> int option = function
   | Sys_ast.RData | Sys_ast.RPatch -> None          (* the one exemption *)
   | Sys_ast.RAnc | Sys_ast.RSurg | Sys_ast.RAncPatch -> Some 0
@@ -1557,7 +1528,7 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
         for i = l to h - 1 do
           walk ~off ~offp ((v, i) :: e) fuel (Printf.sprintf "%s/%s=%d" path v i) b
         done
-    (* UNCONDITIONALLY — see `collect`: a guard is runtime, SSA is static. *)
+    (* Unconditionally — see `collect`: a guard is runtime, SSA is static. *)
     | Guard (_, b) | GuardNot (_, b) -> walk ~off ~offp e fuel (path ^ "/when") b
     (* A dispatch is static: the walk runs the arm its selector picks. *)
     | Case (sel, arms) -> (match List.assoc_opt (ev e sel) arms with
@@ -1574,19 +1545,19 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                 List.init n (fun i -> (List.nth g.gformals i, ev e (List.nth args i))) @ witness
               in
               (* Same convention `check_ancillas` uses, from the same one place:
-                 `surfaceRound` predates the `rv_` convention and carries its ancilla
-                 frame base second, and its maintained block is the CALLER's. *)
+                 `surfaceRound` does not follow the `rv_` convention: it carries its
+                 ancilla frame base second, and its maintained block is the caller's. *)
               let off', offp' = call_anc_offsets off nm args e in
               walk ~off:off' ~offp:offp' e' (fuel - 1) (path ^ "/" ^ nm) g.gbody)
     | Op o ->
         (match o.kind with
          | RequestAncilla n ->
-             (* A REQUEST COVERS ITS WHOLE COUNT, AND THIS MARKED ONLY THE BASE.
+             (* A request covers its whole count, not only its base.
                 `request_ancilla count=9 ancilla[0]` reserves qubits 0..8; marking
-                just `ancilla[0]` left the other eight looking unrequested the moment
-                anything addressed them.  Invisible until patches became ranges of
-                the one `ancilla` register - before that every request was count=1 in
-                the space this check walks, so base-only was accidentally right. *)
+                just `ancilla[0]` would leave the other eight looking unrequested the
+                moment anything addresses them.  Patches are ranges of
+                the one `ancilla` register, so a request in
+                the space this check walks can have a count above 1. *)
              let w = max 1 (ev e n) in
              List.iter
                (fun st ->
@@ -1599,14 +1570,14 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                          path
                        :: !notes)
                o.sites
-         (* A DRAW CLAIMS ITS WORKSPACE.  `request_magic … with ancilla[a:b]` is
-            the syscall that takes those qubits, so they are HELD from here exactly
+         (* A draw claims its workspace.  `request_magic … with ancilla[a:b]` is
+            the syscall that takes those qubits, so they are held from here exactly
             as `request_ancilla`'s are — the port itself is claimed by the `alloc`
             that precedes it and needs no second arm.
-            WITHOUT THIS THE RELEASE THAT CLOSES THE WORKSPACE READ AS A USE OF
-              SOMETHING NOBODY REQUESTED, so a listing that pairs its draws and
-              releases correctly still reported `VIRTUAL RESOURCE VIOLATED`, and
-              819 qubits per draw were charged to nothing on the other side. *)
+            Without this the release that closes the workspace reads as a use of
+              something nobody requested, so a listing that pairs its draws and
+              releases correctly still reports `VIRTUAL RESOURCE VIOLATED`, and
+              the 819 qubits of a draw are charged to nothing on the other side. *)
          | RequestMagic _ ->
              List.iter
                (fun (st : site) ->
@@ -1618,13 +1589,13 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                  | None -> ())
                o.work
          | _ ->
-             (* `consumes` COUNTS AS A USE.  Measuring a qubit out is using it, and
+             (* `consumes` counts as a use.  Measuring a qubit out is using it, and
                 a listing that measures a wire it never requested is exactly the
                 defect this check exists for. *)
-             (* A USE OF A BLOCK IS A USE OF EVERY QUBIT IN IT.  `request_magic …
+             (* A use of a block is a use of every qubit in it.  `request_magic …
                 ancilla[756:764]` lands a distilled state on a whole nine-qubit patch; checking
                 only `756` would pass a listing whose magic patch is eight qubits wider than
-                anything the program requested.  The extent is on the site now
+                anything the program requested.  The extent is on the site
                 (`Sys_ast.site.shi`), so the check can see it. *)
              List.iter
                (fun (st : site) ->
@@ -1643,14 +1614,12 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
                      done)
                (o.sites @ o.consumes @ o.work))
   in
-  (* AN ABORTED WALK MUST SAY SO.  `with Failure _ -> ()` swallowed the reason and
-     left the checker reporting whatever it had collected so far - a SMALLER number,
-     printed as a pass.  Measured: two artifacts reported `0 bits written ... all
-     produced` because the walk threw on the first unbound name and the guard that
-     caught it was anti-vacuity, not this. *)
+  (* An aborted walk must say so.  `with Failure _ -> ()` would swallow the reason and
+     leave the checker reporting whatever it had collected so far - a smaller number,
+     printed as a pass. *)
   (try walk witness 64 "program" f.body
    with Failure m -> notes := ("WALK ABORTED - " ^ m) :: !notes);
-  (* A LIBRARY HAS NO PROGRAM BODY — each gadget is also walked alone, at base zero. *)
+  (* A library has no program body — each gadget is also walked alone, at base zero. *)
   if f.body = Skip then
     List.iter
       (fun (g : gadget) ->
@@ -1670,16 +1639,16 @@ let check_requests ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
     in
     u f.body || List.exists (fun (g : gadget) -> u g.gbody) f.gadgets
   in
-  (* VACUITY IS NOT A FINDING WHEN THE WALK ABORTED.  The anti-vacuity note
-     exists so a check that saw NOTHING cannot report OK; it was prepended
-     unconditionally, and a walk that stopped at its first op therefore produced
+  (* Vacuity is not a finding when the walk aborted.  The anti-vacuity note
+     exists so a check that saw nothing cannot report OK.  Prepended
+     unconditionally, it would give a walk that stops at its first op
      the note list `["VACUOUS: …"; "WALK ABORTED …"]`, which is not `only_aborts`,
-     so the verdict printed VIOLATED over ZERO walked items:
+     so the verdict would print VIOLATED over zero walked items:
          CLASSICAL SSA VIOLATED - 0 bits written, only 0 distinct, 0 read
-     on CainXu2026, Gidney2025 and GE2021 — a violation asserted about a
+     — a violation asserted about a
      program the checker never read, which is exactly the mis-statement §4 calls
-     worse than no report.  THIS IS NOT A WEAKENING: the abort still makes the
-     check NOT OK (the note list is non-empty either way); only the WORD changes,
+     worse than no report.  This is not a weakening: the abort still makes the
+     check not OK (the note list is non-empty either way); only the word changes,
      from a claim about the artifact to a statement about the walk.  With no
      abort, an empty walk is still VACUOUS and still fails. *)
   let vacuous =
@@ -1699,8 +1668,8 @@ let req_report_pretty (r : req_report) : string =
       "VIRTUAL RESOURCE OK - %d uses of %d requested, all backed; %d data uses exempt"
       r.r_uses r.r_requested r.r_exempt
   else if only_aborts r.r_notes then
-    (* INCONCLUSIVE IS NOT VIOLATED (§4), here too.  Every use the walk reached
-       was backed by a request; it printed VIOLATED because the walk stopped. *)
+    (* INCONCLUSIVE is not VIOLATED (§4), here too.  Every use the walk reached
+       is backed by a request; the report is not OK only because the walk stopped. *)
     Printf.sprintf
       "VIRTUAL RESOURCE INCONCLUSIVE - %d uses, %d requested, %d data exempt (every use walked was backed; the walk did not complete)
       %s"
@@ -1713,7 +1682,7 @@ let req_report_pretty (r : req_report) : string =
       r.r_requested r.r_exempt
       (String.concat "\n      " r.r_notes)
 
-(** NEGATIVE CONTROL.  THREE cases, and the third is the one that matters: a DATA
+(** Negative control.  Three cases, and the third is the one that matters: a data
     qubit used without a request must stay GREEN, because data is the exemption the
     principle grants.  Without that case a checker that simply never looked at data
     and a checker that exempts it deliberately give identical output. *)
@@ -1740,36 +1709,35 @@ let negative_control_requests () : string =
        "backed uses pass, unbacked fail, and DATA IS EXEMPT ON PURPOSE"
      else "BROKEN CHECKER")
 
-(* ── §7.  THE DECLARATION, MADE FALSIFIABLE.               [owner's M1] ──
+(* §7.  The declaration, made falsifiable.               [M1]
 
-   Owner: *"In gadget/program declaration, no matter at .qec layer or .sysprog
-   layer, there should be declaration of the total number of classical bits,
-   total number of ancilla qubits, total number of qubits used in this gadget.
-   This is helpful for reviewing/checking our SSA convention/index bounding, also
-   helpful for our resource verification."*
+   A gadget or program declaration, at the `.qec` layer and at the `.sysprog`
+   layer, states the total number of classical bits, of ancilla qubits and of
+   qubits the unit uses.  The totals serve review of the SSA convention, index
+   bounding and resource verification.
 
-   THE DECLARATION WAS COMPUTED FROM THE BODY, SO IT COULD NOT DISAGREE WITH
-     IT.  `gtotals = totals_of body` walks the body symbolically and prints the
+   The declaration is computed from the body, so it cannot disagree with
+     it.  `gtotals = totals_of body` walks the body symbolically and prints the
      answer; the header then "declares" what the body just told it.  That is a
-     REPORT, not a CHECK — every one of the owner's three uses for it (reviewing
+     report, not a check — every one of the three uses for it (reviewing
      the SSA convention, bounding indices, verifying resource) needs a number
-     that CAN be wrong, and this one cannot.
+     that can be wrong, and this one cannot.
 
-   SO CHECK IT THE OTHER WAY.  Ground the body — unroll every loop, expand
-     every call, evaluate every index to an integer — and COUNT the distinct
+   So check it the other way.  Ground the body — unroll every loop, expand
+     every call, evaluate every index to an integer — and count the distinct
      resources it actually consumes.  That is an independent computation: the
      declaration comes from a symbolic max/sum over band expressions, this comes
      from a set of integers.  When they disagree, one of them is wrong, and the
      artifact says which.
 
-   ONE-SIDED ON PURPOSE.  Over-declaring is a BOUND and is accepted;
+   One-sided on purpose.  Over-declaring is a bound and is accepted;
      under-declaring is a unit whose registers do not hold what its body writes.
-     The forbidden direction is the one that gets reported. ────────────────── *)
+     The forbidden direction is the one that gets reported. *)
 
 type decl_report =
   { d_ok : bool; d_units : int; d_checked : int; d_notes : string list }
 
-(** Which declared bound an access must respect.  The four the owner named: data
+(** Which declared bound an access must respect.  There are four: data
     (the reusable resource), ancilla (everything the VM hands out), and the two
     classical registers. *)
 type bcls = BData | BAnc | BC | BSyn
@@ -1793,22 +1761,19 @@ let bound_of (t : Sys_ast.totals) : bcls -> idx = function
   | BC -> t.Sys_ast.t_c
   | BSyn -> t.Sys_ast.t_syn
 
-(** EVERY ACCESS IS INSIDE THE DECLARED BOUND.
+(** Every access is inside the declared bound.
 
-    Owner: *"This enforces you check that all your access are within the index bound,
-    and also enforce you follow your SSA rule."*
-
-    That is the check, stated exactly: ground the unit — unroll every loop, expand
+    The check, stated exactly: ground the unit — unroll every loop, expand
     every call, evaluate every index to an integer — and confirm each one is below
     what the header declares for its register.
 
-    THIS REPLACES A CHECK THAT COULD NOT FAIL.  The previous version compared the
-      declaration against a COUNT of what the body consumed, and the declaration was
+    Comparing the
+      declaration against a count of what the body consumes cannot fail: the declaration is
       itself computed by walking the body — two numbers derived from the same walk,
-      which is not a check.  A BOUND is different in kind: `anc: 8` is a claim about
+      which is not a check.  A bound is different in kind: `anc: 8` is a claim about
       every index in the unit, and an access at 9 refutes it.
 
-    AND IT IS THE SSA RULE TOO, WHICH IS WHY ONE NUMBER SUFFICES.  A unit that stays
+    And it is the SSA rule too, which is why one number suffices.  A unit that stays
       under a bound of `N` and never repeats an index (`check_ancillas`,
       `check_bits`) is a unit that uses exactly `N` distinct virtual resources.
       Neither half implies the other: bounded-with-reuse and unbounded-without-reuse
@@ -1820,21 +1785,19 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
   let unit_ (name : string) (decl : totals) (base : env) (p : prog) : unit =
     incr units;
     let seen : (string, unit) Hashtbl.t = Hashtbl.create 16 in
-    (* THE BOUND WAS FOLDED ON EVERY ACCESS.  `fold (bound_of decl cls)` inside
-       `hit` re-simplified the unit's declared total per hit — and the program's
-       declared total is the same uncollected cursor tree §1a describes, so
-       Shor spent over 400 s folding one constant 10^8 times.  Folded once per
-       unit and register here; the test is unchanged. *)
-    (* **THE WITNESS IS SUBSTITUTED INTO THE DECLARED BOUND FIRST.**
-                                                                 [2026-09-04]
-       WITHOUT IT THIS CHECK WAS INERT ON EVERY PARAMETRIC UNIT.  The
-         accesses below are GROUNDED (`ev e st.sidx`) and the bound was not, so a
-         header like `ancilla: W*18 + 243` stayed an `Add` node, `| Lit n` never
-         matched, and the fallthrough `| _ -> ()` passed it — silently, on exactly
-         the units whose bands are worth checking.  `Lookup` reported `INDEX
-         BOUNDS OK` while its recursive callee wrote `ancilla[8685]` against a
+    (* The bound is folded once per unit and register.  `fold (bound_of decl cls)`
+       inside `hit` would re-simplify the unit's declared total per hit — and the
+       program's declared total is the same uncollected cursor tree §1a describes, so
+       Shor would spend over 400 s folding one constant 10^8 times. *)
+    (* **The witness is substituted into the declared bound first.**
+       Without it this check is inert on every parametric unit.  The
+         accesses below are grounded (`ev e st.sidx`); with the bound ungrounded, a
+         header like `ancilla: W*18 + 243` stays an `Add` node, `| Lit n` never
+         matches, and the fallthrough `| _ -> ()` passes it — silently, on exactly
+         the units whose bands are worth checking.  `Lookup` would report `index
+         bounds OK` while its recursive callee writes `ancilla[8685]` against a
          declaration that grounds to 261.
-       THE FALLTHROUGH IS KEPT for a bound still symbolic AFTER substitution —
+       The fallthrough is kept for a bound still symbolic after substitution —
          a parameter the witness does not name is genuinely ungrounded, and the
          stated rule ("skipped, not guessed") applies to that case and only that
          case. *)
@@ -1894,12 +1857,12 @@ let check_declared ?(file_params : string list = []) (f : Sys_ast.sys_file) (wit
           List.iter
             (fun (st : site) ->
               let cls = bcls_of_reg st.sreg in
-              (* THE CALL OFFSET APPLIES ONLY TO VIRTUAL RESOURCE.  Data is addressed
+              (* The call offset applies only to virtual resource.  Data is addressed
                  globally — a gadget's `data[a*9]` is an absolute wire, which is why
                  `dbase` is a formal and not a base. *)
               let base = (if cls = BData then 0 else anc_off off offp st.sreg) in
               hit cls (natural_add base (ev e st.sidx)) path;
-              (* AND ITS LAST QUBIT.  A block's base can sit inside the declaration while its
+              (* And its last qubit.  A block's base can sit inside the declaration while its
                  top runs past it; testing only the base is testing the half that never fails. *)
               (match st.shi with
                | Some h -> hit cls (natural_add base (ev e h)) path
@@ -1930,7 +1893,7 @@ let decl_report_pretty (r : decl_report) : string =
     Printf.sprintf "INDEX BOUNDS OK - %d unit(s), %d accesses all inside their declaration"
       r.d_units r.d_checked
   else if only_aborts r.d_notes then
-    (* INCONCLUSIVE IS NOT VIOLATED (§4).  No access walked was outside its
+    (* INCONCLUSIVE is not VIOLATED (§4).  No access walked was outside its
        declaration; the units the walk did not finish are named by the aborts. *)
     Printf.sprintf
       "INDEX BOUNDS INCONCLUSIVE - %d unit(s), %d accesses inside their declaration (the walk did not complete)
@@ -1941,8 +1904,8 @@ let decl_report_pretty (r : decl_report) : string =
     Printf.sprintf "INDEX BOUNDS VIOLATED - %d unit(s), %d accesses\n      %s" r.d_units
       r.d_checked (String.concat "\n      " r.d_notes)
 
-(** NEGATIVE CONTROL.  An access one past the declaration must go RED, the same
-    access inside it GREEN, and a generous declaration GREEN — the check is a BOUND,
+(** Negative control.  An access one past the declaration must go RED, the same
+    access inside it GREEN, and a generous declaration GREEN — the check is a bound,
     and one that also rejected a roomy declaration would be enforcing a different
     rule than the one stated. *)
 let negative_control_declared () : string =

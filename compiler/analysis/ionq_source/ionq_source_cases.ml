@@ -22,7 +22,7 @@ let z = Z.of_int
 let two n = Z.shift_left Z.one n
 let low v n = Z.logand v (Z.pred (two n))
 
-(* ── Parameters of a field 2^n - c and of the approximations. ─────────────── *)
+(* Parameters of a field 2^n - c and of the approximations. *)
 type field = { n : int; c : Z.t; kap : int; del : int; rho : int; tau : int
              ; tc : (int * int) list   (* signed binary digits of c: (position, 0 plus | 1 minus) *)
              ; hw : int; gw : int }
@@ -35,7 +35,7 @@ let small = { n = 10; c = z 3; kap = 3; del = 3; rho = 2; tau = 3
 let mid = { n = 20; c = z 3; kap = 5; del = 4; rho = 3; tau = 4
           ; tc = [ (2, 0); (1, 1); (1, 0); (1, 1); (0, 0) ]; hw = 3; gw = 5 }
 
-(* ── Integer models. Each returns the value and whether the phase is repaired. ── *)
+(* Integer models. Each returns the value and whether the phase is repaired. *)
 
 (* Cleared when a model drops a carry that the exact operation would have propagated, or meets a
    representative outside [0, p). *)
@@ -122,7 +122,7 @@ let model_square_sub f x y =
   let v = add_b f ok true (Z.mul xs xs) (f.n + 2) v in
   (v, !ok)
 
-(* ── Lane layout: x at 3i, y at 3i+1, carries at 3i+2. ────────────────────── *)
+(* Lane layout: x at 3i, y at 3i+1, carries at 3i+2. *)
 let prog = lazy (load_file (find_source (Sys.getcwd ())))
 
 let lane f seed x y =
@@ -226,7 +226,7 @@ let check_square_sub f seed x y =
   incr cases;
   (s, r, ok)
 
-(* ── The binary-GCD in-place multiplication. ──────────────────────────────── *)
+(* The binary-GCD in-place multiplication. *)
 
 (* Parameters of the record and of the replays: `ng` groups of three steps, the padding of the
    shrinking registers, the comparison width, the length of a shared register, and the number of
@@ -376,7 +376,7 @@ let check_inplace f g seed ~mul x y =
   incr cases;
   (s, good, r, a_left, ok, tof_record, tof_replay)
 
-(* ── The affine point addition on secp256k1. ──────────────────────────────── *)
+(* The affine point addition on secp256k1. *)
 
 (* The curve y^2 = x^3 + 7 over the field of `secp`: affine addition of distinct points, doubling,
    and multiples of the generator. *)
@@ -449,7 +449,7 @@ let check_affine_add f g ~w ~seed ~a0 ~mu ~j =
   incr cases;
   s
 
-(* ── Failure rate of the in-place multiplication, from the integer models alone. ── *)
+(* Failure rate of the in-place multiplication, from the integer models alone. *)
 
 (* `runs` uniform pairs (x, y) with x nonzero: a run fails when the record leaves its registers or
    does not end at (1, 1), when the replay's value or its cleared register is wrong, or when a
@@ -472,7 +472,7 @@ let failure_rate f g ~mul runs =
   Printf.printf "%s: %d runs, record %d, value %d, phase %d\n%!"
     (if mul then "multiplication" else "division") runs !record_fail !value_fail !phase_fail
 
-(* ── The Lean predicates of the recorded GCD (Failure/Window.DivOk, MulOk). ── *)
+(* The Lean predicates of the recorded GCD (Failure/Window.DivOk, MulOk). *)
 
 let gpar f g : Ionq_gcd_pred.par =
   { Ionq_gcd_pred.nb = f.n; kap = f.kap; del = f.del; tau = f.tau; k = f.c; pad = g.pad; tr = g.tr
@@ -693,7 +693,7 @@ let point_parameters =
   ; "bRpl"; "bAff"; "dlog"; "pGoodNum"; "pGoodDen" ]
 
 (* `--point-inputs [TABLES]`: the point as `NAME=VALUE` lines, then the rotation tables `tSynth`,
-   `synthAnc` and `synthBits` of TABLES (an instance file of another audit, Gidney2025's), each
+   `synthAnc` and `synthBits` of tables (an instance file of another audit, Gidney2025's), each
    padded with zeros to the readout's largest depth, `nb + 1`: the certified tables are zero beyond
    depth 32. `--spec-args`: the same scalars as `--specialize NAME=VALUE` arguments. *)
 let point_inputs ?tables f g =

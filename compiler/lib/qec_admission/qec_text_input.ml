@@ -161,7 +161,7 @@ let signature s =
     t_anc=List.assoc "ancilla" canonical} in
   totals,(if trim args = "" then [] else List.map formal (P.split_top ',' args))
 
-(* ---- high-rate surgery (Qec_ast.surgery_decl and the surgery statements) ---- *)
+(* High-rate surgery (Qec_ast.surgery_decl and the surgery statements) *)
 let nat s = match int_of_string_opt (trim s) with Some n when n>=0 -> n
   | _ -> bad ("expected a natural number, got `" ^ s ^ "`")
 let pletter c = match c with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z
@@ -241,7 +241,7 @@ let system_row t =
   | _ -> bad ("unsupported system row `" ^ t ^ "`")
 
 (* A `part` or `system` block of the codes section: its header line and its deeper rows. A row
-   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed ROW and its images under the declared
+   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed row and its images under the declared
    symmetry, s = 0 .. m - 1, in order; the reader expands it, so the declaration holds literal rows. *)
 let surgery_decl ?(syms : code_symmetry list = []) (hdr : string) (rows : string list) : surgery_decl =
   if not (P.ends_with ":" hdr) then bad "a part/system header ends with `:`";

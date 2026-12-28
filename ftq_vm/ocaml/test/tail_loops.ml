@@ -145,7 +145,7 @@ let flat_inline (c : case) =
       trip_statements ~indent:2 ~expand:true ?kept_at:(kept_cells c i) shifted "0" (i * c.period)))) ^ "\n"
   ^ (match releases c with [] -> "" | l -> String.concat "\n" l ^ "\n")
 
-(* ---- the bodies ---- *)
+(* The bodies *)
 
 let pick st l = List.nth l (Random.State.int st (List.length l))
 
@@ -175,7 +175,7 @@ let make_body st ~(decreasing : bool) ~(keep : bool) ~(with_inner : bool) : body
 let never_rises (b : body) =
   b.inner = None && List.for_all (fun (x : band) -> x.req = 0) b.bands && (match b.kept with Some k -> k.kreq = 0 | None -> true)
 
-(* ---- running the VM ---- *)
+(* Running the VM *)
 
 let environment extra =
   let dropped = [ "FORMALRV_VM_MEMPROF"; "FORMALRV_VM_DIAG"; "FORMALRV_VM_ACTUAL_SERVICES"; "FORMALRV_VM_ABSTRACT_TABLE_ARGS"; "FORMALRV_VM_MEMORY_TAILS" ] in

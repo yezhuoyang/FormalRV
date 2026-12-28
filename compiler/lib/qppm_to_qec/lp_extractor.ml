@@ -246,7 +246,7 @@ let build ~(lift : int) ~(labels : int) (code : Code.block) (letter : Qppm_ast.p
   { code; letter; lift = l; cols = n; rows = m; labels; lines; site; site_guard
   ; guards = Array.of_list (List.rev !guards); edges; checks; flux = Array.of_list (List.rev !flux); orbits = !orbits }
 
-(* ---- the rows ---- *)
+(* The rows *)
 
 (* A row of the merged code on one block: its sites, each connected always or under a guard. Data qubit q is q,
    edge e is n + e (the part-ancilla convention of a window's round unit); a bridge site is added by the caller. *)
@@ -287,7 +287,7 @@ let resolved (x : t) (mask : bool array) (r : row) : Code.oper =
   { Code.negative = false
   ; sites = List.filter (fun (q, _) -> match List.assoc_opt q r.guarded with Some g -> v.(g) | None -> true) r.sites }
 
-(* ---- what the readout of the edges corrects ----
+(* What the readout of the edges corrects
 
    The conjugate row of a logical of the block (its Z row, for an X product) anticommutes with the vertex check of
    every connected site it meets: a selected label's at the one site where its two rows meet, a residual logical's
@@ -323,7 +323,7 @@ let paths (x : t) ~(root : int) : int list array =
       let rec go v acc = match via.(v) with None -> acc | Some (e, a) -> go a (e :: acc) in
       go v [])
 
-(* ---- the certificate ---- *)
+(* The certificate *)
 
 (* The rows at one set of labels: the vertex checks' data sites are the product's support, and every check of the
    code commutes with every vertex check. Read from [rows]. *)
@@ -396,7 +396,7 @@ let certify (x : t) : (unit, string) result =
     Ok ()
   with Refused m -> Error m
 
-(* ---- figures, for the paper's table ---- *)
+(* Figures, for the paper's table *)
 type figures =
   { fvertices : int; fedges : int; fflux : int; forbits : int; fguards : int
   ; fdegree : int             (* the graph's largest vertex degree *)

@@ -56,7 +56,7 @@ let attempt f = match f () with
   | exception e -> (match message e with Some m -> Error m | None -> raise e)
 
 (** The operand map ⟦·⟧_Σ on one factor.  Mirrors `Rules1.of_factor`'s data arm: the wire
-    offset is added to the flat index BEFORE it is split into block and logical index. *)
+    offset is added to the flat index before it is split into block and logical index. *)
 let operand (s : env) (f : pfactor) : V.operand =
   (* Query the same unit-local memo before reconstructing and folding the
      index. Exact raw syntax and offset retain admission/overflow distinctions;

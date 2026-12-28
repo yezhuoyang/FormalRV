@@ -44,7 +44,7 @@ let helper_of (g : gadget) : helper option =
        | _ -> None)
   | _ -> None
 
-(* ── Pauli products on the window's wires, i^e X^x Z^z ─────────────────────── *)
+(* Pauli products on the window's wires, i^e X^x Z^z *)
 
 type pauli = { x : int; z : int; e : int }
 
@@ -108,7 +108,7 @@ let ccz_of (rots : (pauli * int) list) : (int * int * int * (bool * bool * bool)
   | (_, best) :: _ -> Some best
   | [] -> None
 
-(* ── The rewrite ───────────────────────────────────────────────────────────── *)
+(* The rewrite *)
 
 type made = { name : string; params : string list; body : ast }
 

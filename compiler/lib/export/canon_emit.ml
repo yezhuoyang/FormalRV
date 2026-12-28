@@ -1,8 +1,8 @@
 (* canon_emit.ml — the `--canon` switch: canonical spelling in the .qppm, .qec and .sysprog
    printers, computed by the verified Lean normaliser through `Canon_service`.
 
-   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7 and §2.8 (G2): OFF by default, so every shipped
-   listing keeps its bytes; ON, the three printers spell every derived expression through the
+   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7 and §2.8 (G2): off by default, so every shipped
+   listing keeps its bytes; on, the three printers spell every derived expression through the
    one expression system.  Enabling requires the service executable (`lake build nexpr_canon`);
    there is no fallback computation in this compiler. *)
 

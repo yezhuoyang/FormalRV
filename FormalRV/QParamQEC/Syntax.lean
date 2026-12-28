@@ -245,7 +245,7 @@ end CodeOper
 
 /-- A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
 checks `stabs[lo, hi)`, extracted once every `period` rounds. The period is an expression over
-the program's parameters. The mirror of `Code.phase` in `compiler/lib/inputs/code.ml`. -/
+the program's parameters. The mirror of `Code.phase` in `compiler/lib/syntax/code.ml`. -/
 structure CodePhase where
   name : String
   period : IdxExpr

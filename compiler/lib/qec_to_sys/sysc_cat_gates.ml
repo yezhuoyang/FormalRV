@@ -247,7 +247,7 @@ let apply (name : string) (body : prog) : prog =
       | _ -> ()) (ops_of body);
   body
 
-(* ---- `cat-rotations-outside` ----
+(* `cat-rotations-outside`
 
    The item gadgets of a rotation's Clifford+T word hold gates a cat qubit does not have, and stay
    as P2 wrote them.  On a block with several logical qubits an item names its row by a parameter,

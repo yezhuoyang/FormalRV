@@ -109,7 +109,7 @@ let key s =
   require "the physical extraction circuit contains only individual sites" (s.shi=None);
   reg_pretty s.sreg, eval s.sidx
 
-(* The declared SIGNED row as an exact word: Y is i X Z, a negative row is i^2. *)
+(* The declared signed row as an exact word: Y is i X Z, a negative row is i^2. *)
 let data_observable n total (check : Code.oper) =
   let result = identity total in
   List.iter (fun (q, p) ->
@@ -229,7 +229,7 @@ let check_colouring (code : Code.block) =
   order
 
 (* A code with one generator negated: the same group up to the sign convention,
-   and the circuit must measure the SIGNED row. *)
+   and the circuit must measure the signed row. *)
 let negate i (b : Code.block) = { b with Code.name = b.Code.name ^ "-neg" ^ string_of_int i;
   Code.stabs = List.mapi (fun j o -> if j = i then { o with Code.negative = true } else o) b.Code.stabs }
 

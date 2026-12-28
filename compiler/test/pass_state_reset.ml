@@ -5,10 +5,11 @@
    is the compile `keep-routes` names, byte for byte (pass_state.ml).  That holds only while every
    counter, table and memo a module keeps at module level is restored by its `reset`.
 
-   This test reads lib/qec_to_sys/sysc*.ml and fails when a module-level `ref`, table or array is
-   neither named in its module's `reset` nor listed below with the reason it is kept.
+   This test reads the sysc*.ml sources (lib/qec_to_sys, and the ones lib/algebra and lib/syntax hold)
+   and fails when a module-level `ref`, table or array is neither named in its module's `reset` nor
+   listed below with the reason it is kept.
 
-     pass_state_reset DIR      (DIR: the folder of the sysc*.ml sources)
+     pass_state_reset DIR...   (DIR: a folder with sysc*.ml sources)
 
    A source-text rule: a state item is a binding of a line that starts with `let ` (and its `and`
    bindings on that line) to `ref`, `Hashtbl.create`, `M.create`, `Array.make`, `Queue.create`,
@@ -117,16 +118,22 @@ let () =
   if stale <> [ "control.ml: `zz` is listed as kept but is not module-level state of the file" ] then
     fail "a kept name that is no item is reported";
   (* the compiler's modules *)
-  let dir = match Sys.argv with [| _; d |] -> d | _ -> prerr_endline "usage: pass_state_reset DIR"; exit 2 in
-  let files = List.filter (fun f -> starts_with "sysc" f && Filename.check_suffix f ".ml")
-      (List.sort compare (Array.to_list (Sys.readdir dir))) in
-  if files = [] then fail ("no sysc*.ml in " ^ dir);
+  let dirs = match Array.to_list Sys.argv with
+    | _ :: (_ :: _ as dirs) -> dirs
+    | _ -> prerr_endline "usage: pass_state_reset DIR..."; exit 2 in
+  let where = String.concat ", " dirs in
+  (* (file name, path), by file name *)
+  let files = List.sort compare (List.concat_map (fun dir ->
+      List.filter_map (fun f ->
+          if starts_with "sysc" f && Filename.check_suffix f ".ml" then Some (f, Filename.concat dir f) else None)
+        (Array.to_list (Sys.readdir dir))) dirs) in
+  if files = [] then fail ("no sysc*.ml in " ^ where);
   let total = ref 0 and missing = ref [] and stale = ref [] in
-  List.iter (fun f ->
-      let n, m, s = judge ~kept:(Option.value ~default:[] (List.assoc_opt f kept)) f (read (Filename.concat dir f)) in
+  List.iter (fun (f, path) ->
+      let n, m, s = judge ~kept:(Option.value ~default:[] (List.assoc_opt f kept)) f (read path) in
       total := !total + n; missing := !missing @ m; stale := !stale @ s) files;
-  List.iter (fun (f, _) -> if not (List.mem f files) then
-      stale := !stale @ [ Printf.sprintf "%s: a file with kept items that is not in %s" f dir ]) kept;
+  List.iter (fun (f, _) -> if not (List.mem_assoc f files) then
+      stale := !stale @ [ Printf.sprintf "%s: a file with kept items that is not in %s" f where ]) kept;
   List.iter print_endline (!missing @ !stale);
   Printf.printf "pass state: %d module-level state items in sysc*.ml (%d files), %d not reset, %d stale entries\n"
     !total (List.length files) (List.length !missing) (List.length !stale);

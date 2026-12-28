@@ -1,0 +1,5 @@
+; .sysprog to a noisy Stim circuit.
+(library
+ (name formalrv_sys_to_stim)
+ (libraries formalrv_expr formalrv_syntax formalrv_algebra)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_algebra)))

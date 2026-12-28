@@ -1,9 +1,9 @@
-(* Facts a gadget's formals have at EVERY call site.
+(* Facts a gadget's formals have at every call site.
 
    A gadget's wires are expressions over its formals (`q[base + w - (u + 1)]`); which family such a
    wire lies in is known only from what the callers pass.  The gadget's own `requires` need not say
    (`gQftMeasure` states `base + w <= top`, not that `base` starts in the cold register).  Here a
-   small set of CANDIDATE facts about the formals that act as wire bases is tested at each call site
+   small set of candidate facts about the formals that act as wire bases is tested at each call site
    of the gadget, and a candidate holding at every reachable site is a fact of the gadget:
 
      F.lo <= p        p <= F.hi        p + q <= F.hi        (F a family; p, q formals added together
@@ -12,13 +12,13 @@
      q <= p                                               (q subtracted in a wire from a sum naming p)
      m <= p                                               (m the least literal bound over the sites)
 
-   SOUNDNESS.  A candidate is kept only if it is proved at every reachable call site, under the
+   Soundness.  A candidate is kept only if it is proved at every reachable call site, under the
    caller's own facts and the trip facts of the loops around the site; the gadget body runs only
    through those sites.  The facts steer the compiler's untrusted decisions (family membership), as
    the `requires` facts do; the verified side re-checks membership.  A gadget with no reachable call
    site gets none.
 
-   COST.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
+   Cost.  A site's proof of a candidate is made under the trip facts of the loops its actuals name
    alone and memoized by the gadget's source, so copies of one source share it; of the candidates
    bounding one expression by a family's limits the weakest is tried first, and when it fails the
    group is done.  FORMALRV_SITE_FACTS_LOG=1 prints each gadget's time, =2 its phases. *)
@@ -121,7 +121,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
       | Some ss ->
           (* Keep single-base candidates tied to actual wires. Bounded endpoints
              propose pairs and upper bounds: base+i with i<n exposes base+(n-1).
-             These are guesses, still proved at EVERY site below; an endpoint
+             These are guesses, still proved at every site below; an endpoint
              never supplies a fact by itself. Reuse the footprint's binder
              elimination and omit endpoints whose expressions are unsupported. *)
           let own_events = D.events (Lower_desugar.desugar g.gbody) in
@@ -129,7 +129,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
               (function D.Access (w, binders) -> Some (w, binders) | _ -> None) own_events) in
           (* Call-only wrappers have no direct Access events. Reuse their
              transitive footprint only to propose candidates: its bounds and
-             largest-trip equations are NOT added to the hypothesis context.
+             largest-trip equations are not added to the hypothesis context.
              [plain] removes those private largest-trip names using h-1;
              the ordinary scope filter below still rejects any escaped name.
              One unbounded callee (a recursive lookup) makes the whole footprint
@@ -174,7 +174,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              of names and literals over a caller binder (`k`, `W3a-1-x`), from that binder's globals-only
              upper bound and from the actual's leading minuend; or from the caller's previous-round bound on
              a formal it passes on; or from a literal upper bound of the actual (`upper_bound`: the GCD
-             step's register width `min(n + 2, …) <= n + 2`).  Like every candidate, proved at EVERY site
+             step's register width `min(n + 2, …) <= n + 2`).  Like every candidate, proved at every site
              below. *)
           let scalars = if not wide then [] else
             let names e = try Some (List.sort_uniq compare (Qppm_scope.expr [] e))
@@ -239,7 +239,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
              sites, when every site has one above 0 (a copy called from one part of a loop cut at a family
              boundary, `Split_conditions.part_calls`: the GCD flag store's j >= 36).  At a site, the
              actual's interval over the site's loops, the smaller arm's of a conditional, or for a formal
-             of the caller its proved lower bound.  Proved at EVERY site below. *)
+             of the caller its proved lower bound.  Proved at every site below. *)
           mark (Printf.sprintf "scalars (%d)" (List.length scalars));
           let lowers = if not wide then [] else
             let names_in v e = try List.mem v (Qppm_scope.expr [] e) with Refused _ | Match_failure _ -> false in
@@ -269,7 +269,7 @@ let round (fs : Code_layout.t) (file : qppm_file) : unit =
               (List.filter (fun p -> List.exists (names_in p) (wires @ actuals_here)) g.gparams) in
           (* A formal subtracted in a wire from a sum naming another (`D + uB - tr`, the GCD step's low
              end): `tr <= D`, without which the wire's low end is not known.  Proposed for each such
-             pair, proved at EVERY site below like the others. *)
+             pair, proved at every site below like the others. *)
           let relations = if not wide then [] else
             let rec subs = function
               | Sub (x, Var q) -> (x, q) :: subs x

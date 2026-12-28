@@ -1,4 +1,4 @@
-(** Program stages as source folders (owner decision 2026-10-01).
+(** Program stages as source folders.
 
     A stage `NAME.<ext>` (`.prog`, `.qppm`, `.qec`, `.sysprog`) may be a folder holding the stage's top-level
     blocks in several files and a build list `sources`; the stage's text is the listed files joined in order.
@@ -43,7 +43,7 @@ let read_member path =
 (** The stage's text: a folder's listed members joined in order. *)
 let join dir = String.concat "" (List.map (fun n -> read_member (Filename.concat dir n)) (members dir))
 
-(* ── The split plan ──────────────────────────────────────────────────────────── *)
+(* The split plan *)
 
 (** Top-level blocks: a line in column 0 and every following line that is indented or empty. *)
 let blocks text =

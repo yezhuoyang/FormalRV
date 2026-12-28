@@ -16,7 +16,7 @@
    k - 1 logical qubits.  Its distance is only estimated, from above (`distance_upper`: random
    information sets, as the QDistRnd package the paper used does); no lower bound is proved here,
    and the paper's own condition (a boundary Cheeger constant of at least one) is not checked.
-   NOT TRUSTED and not used by any lowering: a probe of what the paper leaves unspecified. *)
+   Not trusted and not used by any lowering: a probe of what the paper leaves unspecified. *)
 open Surgery_algebra
 
 type kind = KX | KZ
@@ -42,7 +42,7 @@ let logical (b : Code.block) (kind : kind) (i : int) : int list =
 let same (c : css) = function KX -> c.hx | KZ -> c.hz
 let other (c : css) = function KX -> c.hz | KZ -> c.hx
 
-(* ---- dense rows over n columns ---- *)
+(* Dense rows over n columns *)
 let dense n (r : int list) = let b = bv n in List.iter (fun q -> flip b q) r; b
 let weight b = popcount_and b b
 

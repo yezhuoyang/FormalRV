@@ -213,7 +213,7 @@ and index_clause binders patch count : Requires.clause =
       if fold lo = Lit 0 then None else Some { Requires.rel = Requires.Le; lhs = fold lo; rhs = Var v }) outer_first
   ; disj = [ { Requires.rel = Requires.Lt; lhs = fold patch; rhs = fold count } ] }
 
-(* ── The layout obligations, carried into the `.qec` as `requires` conjuncts ──────────────
+(* The layout obligations, carried into the `.qec` as `requires` conjuncts.
    Every unproved layout obligation `Code_layout.validate` and [admit] left (a family is
    nonempty; a block index below its family's symbolic count) becomes an executable conjunct of
    a gadget's `requires` (the `prepare_qec --requires` mechanism, `Requires`), never a comment.

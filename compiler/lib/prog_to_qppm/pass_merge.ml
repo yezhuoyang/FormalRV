@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   pass_merge.ml — P4, THE CLIFFORD MERGE:  rotation IR -> rotation IR.
+(* pass_merge.ml — P4, the Clifford merge:  rotation IR -> rotation IR.
 
    Judgement  ⊢ R ⇒M R'.  Structural rules are the skeleton's congruence
    (`Pass_ir.map_leaves`); the one leaf rule is
@@ -11,14 +10,13 @@
 
      [M-Merge]  (s,e,P)·(s,e,P)   → (s,e−1,P)          e ∈ {1,2}, closed
      [M-Cancel] (s,e,P)·(¬s,e,P)  → ε
-     [M-Comm]   r·r' → r'·r       axis r, axis r' commute, decided EXACTLY
+     [M-Comm]   r·r' → r'·r       axis r, axis r' commute, decided exactly
                                   (`Ppmc.commutes_d_exact`, with the run's own
                                    distinctness facts; an undecidable pair blocks)
 
-   SEMANTIC CONTRACT: exact equality of the rotation product, under the run's
+   Semantic contract: exact equality of the rotation product, under the run's
      distinctness facts — `QParamPPM/RotMergeSoundness.lean` proves it for the Lean
-     twin of this very function.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     twin of this very function. *)
 
 open Pass_dict
 

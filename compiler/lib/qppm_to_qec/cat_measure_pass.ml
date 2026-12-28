@@ -23,7 +23,7 @@
    at most [trip_arms] trips together. The output declares, for each catalog declaration, the rows
    its statements use.
 
-   Relays (owner decision D1 B, 2026-11-24): a product on two data blocks and a third is measured
+   Relays (decision D1 B): a product on two data blocks and a third is measured
    through a hole of one data block (`Code_layout.holes`, given as [holes]): the single factor P (X or
    Z) of the other data block is copied into the hole by a two-block measurement `P P_h`, the product
    is measured with `P_h` in P's place, and the hole is measured in the other letter, with the frame

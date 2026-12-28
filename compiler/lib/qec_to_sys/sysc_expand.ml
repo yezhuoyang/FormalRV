@@ -168,8 +168,7 @@ type merge_cert =
                                ladder, t: the inline fan tree of `fan-literals`, s: a symbolic
                                factor at its representative) and whether the rounds are a cat
                                check: part of C2's shape key, so a merge is never taken as
-                               checked by one of the same shape built otherwise (review of
-                               `fan-literals`, 2026-10-13) *) }
+                               checked by one of the same shape built otherwise *) }
 
 (* A merge of a multi-code file (P2-sys): the factors' codes and the data address of each factor's
    block (qubit 0), in `mc_factors` order.  Its blocks are identified by family and patch: two
@@ -287,10 +286,10 @@ let flush_pending (e : env) : prog =
   let p = seq_all e.pending in
   e.pending <- []; p
 
-(* `defer-frames` (owner decision 2026-11-04). A Pauli frame is classical: in every paper's model a later
+(* `defer-frames`. A Pauli frame is classical: in every paper's model a later
    physical operation does not wait for it (only a non-Clifford correction waits for the decoder). Written
    at its place, a frame update on a block waits for its condition's decode, and the next operation on the
-   block waits for it (a lattice split's byproduct held the next merge on its block a decoder latency).
+   block waits for it (a lattice split's byproduct holds the next merge on its block a decoder latency).
    So a frame update with a one-band condition is held. A later lattice merge whose product it
    anticommutes with has its outcome corrected by the condition (applying P and then measuring Q is
    measuring Q, flipping the outcome, then applying P), and a destructive readout it commutes with ends it
@@ -368,7 +367,7 @@ let require_width label (b : Qec_ast.band) (w : idx) =
   if not (lit_eq (width_of b) w) then
     refuse "%s must declare exactly %s entries, got [%s,%s)" label (pp w) (pp b.Qec_ast.lo) (pp b.Qec_ast.hi)
 
-(* ---- operand resolution ---- *)
+(* Operand resolution *)
 
 let anc_group (e : env) (b : Qec_ast.band) : string * idx =
   match List.assoc_opt (key "ancilla" b.Qec_ast.lo) e.anc with
@@ -386,7 +385,7 @@ let anc_group (e : env) (b : Qec_ast.band) : string * idx =
    blocks is passed over, the first that may meet them must be literal and contain them all, and no literal block
    among them may be named by another group (a newer allocation, a `magic_in` clause). The block is at offset
    (patch - lo) * n of that group. This is the surgery-windows pass's hoisted ports: a trip names
-   `LogicalAncilla[w v + c]` of a band allocated once before its loop (the exact form alone refused it). *)
+   `LogicalAncilla[w v + c]` of a band allocated once before its loop (the exact form alone refuses it). *)
 let port_of ?last (e : env) (patch : idx) : string * idx =
   let n_of e g = match Hashtbl.find_opt port_group_n g with Some n -> n | None -> n_of e in
   match List.assoc_opt (key "LogicalAncilla" patch) e.port with
@@ -509,13 +508,13 @@ let factor_row_of (code : Code.block) (kind : Qppm_ast.pkind) (j : int) : Code.o
    helper that spells a ladder or a frame out, by the dispatch limit, and by `fan_width` at every
    merge; reading one walks the code's representatives up to the index, and a Y row looks each
    site of X up in Z.  On a code of k logical qubits and row weight w that is k*(k + w^2) steps a
-   pass over the indices (CainXu2026's LP24: three of its rotation gadgets spent two thirds of
-   their expansion there).  A refusal is not kept.  `kept_widths`: `fan_width` by kind and cap. *)
+   pass over the indices (CainXu2026's LP24: unkept, three of its rotation gadgets spend two thirds
+   of their expansion there).  A refusal is not kept.  `kept_widths`: `fan_width` by kind and cap. *)
 type code_rows = { kept_rows : (Qppm_ast.pkind * int, Code.oper) Hashtbl.t
                  ; kept_widths : (Qppm_ast.pkind * int, int) Hashtbl.t }
 let code_rows : (Code.block * code_rows) list ref = ref []
 (* (at most 64 blocks are kept: a caller that built a new block at every call would otherwise
-   grow the list; beyond them a row is computed as before) *)
+   grow the list; beyond them a row is computed anew) *)
 let rows_of (code : Code.block) : code_rows option =
   match List.find_opt (fun (c, _) -> c == code) !code_rows with
   | Some (_, t) -> Some t
@@ -564,7 +563,7 @@ let when_present (e : env) (present : idx) (body : prog) : prog =
   | p -> if body = Skip then Skip else For (fresh e "rv_case", Lit 0, p, body)
 
 (* A member's presence in a family merge.  A compile-time mask is a 0/1 index expression
-   (`when_present`).  With `mask=input` (fan.finput, owner decision 2026-10-06, option A) the
+   (`when_present`).  With `mask=input` (fan.finput) the
    selection bit is a host input read at run time: member v of an execution reads its own source
    cell `fsrc + (v - flo)` (R1's source frame `rv_srcbase` makes the cells single-assignment over
    the program), so the member runs under a guard on that cell.  The mask expression (a table
@@ -596,7 +595,7 @@ let member_weight (fn : Qec_ast.fan) : idx = if fn.Qec_ast.finput then Lit 1 els
 let factor_sites (e : env) (f : Qec_ast.lfactor) (j : int) : (qubit * Code.pauli) list =
   List.map (fun (q, p) -> (block_qubit e f q, p)) (factor_row (factor_code e f) f.Qec_ast.lkind j).Code.sites
 
-(* ---- representative helpers ----
+(* Representative helpers
 
    `logicalLadder<K>[LogicalAncilla](sel, cq, dbase)`: alternative j is the controlled
    ladder of the declared row K[j] from check qubit `cq` onto the block at `dbase`,
@@ -656,7 +655,7 @@ let read_kind_name = function
                                               || (c >= '0' && c <= '9') then c else '_')
                                    (Qppm_ast.creg_pretty r)
 
-(* ---- fan-out ladders (`fan-ladders`) ----
+(* Fan-out ladders (`fan-ladders`)
 
    `fanLadder<K>[LogicalAncilla](sel, cq, dbase, cw)`: alternative j is controlled-K[j] from
    `cq` with the workspace [cw, cw + M) returned to |0>, as the fan tree
@@ -753,7 +752,7 @@ let frame_helper (code : Code.block) (kind : Qppm_ast.pkind) ~(port : bool) (sha
 let need_helper (u : unit_ Lazy.t) (name : string) =
   if not (Hashtbl.mem dispatch_units name) then Hashtbl.replace dispatch_units name (Lazy.force u)
 
-(* ---- selectors ---- *)
+(* Selectors *)
 
 let sel_band (e : env) : Qec_ast.csel -> band = function
   | Qec_ast.SelBits (Qec_ast.CSyn, b, _) -> BQ (Syn, b.Qec_ast.lo, width_of b)
@@ -768,7 +767,7 @@ let sel_bands e sels =
   if sels = [] then refuse "an empty selector list";
   List.map (sel_band e) sels
 
-(* ---- templates ---- *)
+(* Templates *)
 
 (* One check of the declared code (design 4.2). *)
 let rec check_circuit ~(anc : qubit) ~(dq : int -> qubit) ~(out : band) (h : Code.oper) : prog =
@@ -855,8 +854,8 @@ let uniform_syndrome : (string * string, int) Hashtbl.t = Hashtbl.create 64
    pace than the compile's shortest round would charge it.  It
    applies when the extraction's rounds are a literal and some slot has cells; otherwise the
    decode is as without the option.  Idle maintenance and its contract are not changed.
-   Gidney2025: a copy between a yoked block and a hot patch decoded ten rounds of the block's
-   34,680 inner checks as one job, 0.57 ms through one decoder after the last round; the block's
+   Gidney2025: without it a copy between a yoked block and a hot patch decodes ten rounds of the
+   block's 34,680 inner checks as one job, 0.57 ms through one decoder after the last round; the block's
    289 inner patches are cells of 120 checks. *)
 let cell_decode = ref false
 (* an extraction's syndrome layout, kept for its decode (by unit and band start): the band's
@@ -938,12 +937,13 @@ let family_conditions : string list ref = ref []
      of v and u an argument injective in v (v + c, or A - (v + c) with the subtraction exact on
      the family's range) that stays below B on that range.  GE2021's lookup targets
      `posBase + posStride*(u % segLen) + segStride*(u / segLen)`, u = W - (j + 1), are distinct
-     by exactly such a clause (finding F43: without this rule they ran one after another). *)
+     by exactly such a clause (finding F43: without this rule they run one after another). *)
 let families_proved = ref 0
 (* `clone-requires`: a clone-by-value copy (`Split_residues`, named `g__x_v1_y_v2048`) has its formals
    substituted in its body while its carried `requires` still names them, so a clause about `x` says
    nothing about the body.  These are the literal values the copy's name records, for reading its clauses
-   (Beverland2022 F20: its lookup leaf's targets were not told apart, so no cat, one probe per round). *)
+   (Beverland2022 F20: without them its lookup leaf's targets are not told apart: no cat, one probe per
+   round). *)
 let clone_requires = ref false
 let clone_literals (unit_name : string) : (string * idx) list =
   if not !clone_requires then [] else
@@ -1011,7 +1011,7 @@ let bind_expression_formals (unit_name : string) (p : idx) (g : idx) : idx =
    literals only, has distinct members when h takes distinct values over the range, each counted
    (`Sysc_prove.eval_bounded`, natural arithmetic as the VM's).  GE2021's leaf write
    `(9 - (j + 1))%4 + (9 - (j + 1))/4*7` at a point: no linear form, and its copy's `requires` names
-   formals the copy no longer has, so its 9 members ran one after another on one check qubit. *)
+   formals the copy lacks: without this rule its 9 members run one after another on one check qubit. *)
 let literal_members = ref false
 let max_enumerated_members = 4096
 let members_enumerated (fn : Qec_ast.fan) (p : idx) : bool =
@@ -1039,7 +1039,7 @@ let members_enumerated (fn : Qec_ast.fan) (p : idx) : bool =
    whose index and block move by constant steps are one loop: its trips act on different blocks and different cat
    qubits, the same row in each.  The loops of different labels act on the same blocks, and P6 orders them.
    Cain-Xu's table write on [[468, 36, 20]]: X on an ancilla and on the set bits of a 2,048-bit word, 59 blocks
-   of 36 labels; one `fanLadderX` call a bit on the check qubit took 452.6 ms a round. *)
+   of 36 labels; one `fanLadderX` call a bit on the check qubit takes 452.6 ms a round. *)
 let cat_labels = ref false
 (* the cat qubits of the members up to which C2 simulates a labelled family at its own size
    (FORMALRV_LABELLED_SIM_CELLS) *)
@@ -1238,11 +1238,11 @@ let route_capacity = ref max_int
    order), so the round is the checks run one after another in that order; C2 checks exactly
    that (`Sysc_templates.check_helper`), and L1 the timed round.
    Gidney2025's yoked block [[34969,194,44]]: 62 checks of 176 sites over 5,739 qubits; its
-   round took 37,325 ns, four ladders of 8,800 ns in a row. *)
+   round takes 37,325 ns, four ladders of 8,800 ns in a row. *)
 let heavy_route = ref false
 let heavy_weight = 16
 
-(* Optimization `local-rounds` (off by default; owner decision 2026-10-04): a syndrome round
+(* Optimization `local-rounds` (off by default): a syndrome round
    inside one patch is not routed.  The rule, general over codes and helpers: a two-qubit gate
    of a round helper whose two operands both lie in that helper's own patch extraction (a
    data qubit `dbase + i`, i < n of the helper's own code, in the helper's block register, or
@@ -1252,7 +1252,7 @@ let heavy_weight = 16
    (Sysc_listing.check_round) derive the same operand set from the helper's own name, code
    and requests, independently.  P2 is unchanged: the templates it chooses (and the route
    capacity that gates `layered-rounds`) are the same with the option on or off.
-   SCOPE: the rule holds only for a helper whose checks each lie in one patch (`local_round`
+   Scope: the rule holds only for a helper whose checks each lie in one patch (`local_round`
    below, read from the code's declaration and the helper's phase alone): the code is one
    planar patch, or its block is tiled into equal planar patches and every check the helper
    measures is a face of one of them (a yoked block's inner phase).  A helper with a check that
@@ -1300,11 +1300,11 @@ let c4_local_rounds (code : Code.block) (name : string) : Code.block option =
    has no code at hand (P6's contract cap). *)
 let local_rounds_code : Code.block option ref = ref None
 
-(* Hook-safe ladders (owner decision 2026-11-04; docs/design/STIM_LER_EXPORT.md, "Hook order").  A
+(* Hook-safe ladders (docs/design/STIM_LER_EXPORT.md, "Hook order").  A
    fault on a check's ancilla between two of its gates spreads the check's Pauli onto the data
    qubits the ladder has still to reach (a hook).  After two gates of a weight-4 face that is a
    pair of data qubits, and when the pair lies along a logical of the same Pauli, hooks build that
-   logical from half as many faults: the d = 27 rounds compiled in declared order measured 14
+   logical from half as many faults: the d = 27 rounds compiled in declared order measure 14
    against Z̄ (Stim's shortest graph-like error), their Z checks laddering one row's two sites
    last while Z̄ runs along a row.  A face's ladder therefore takes last two sites that lie across
    its Pauli's logical: one column when that logical runs along a row of the tile, one row when it
@@ -1640,7 +1640,7 @@ let use_helper (e : env) (name : string) =
 
 (* The decode of `rounds` complete syndrome rounds of invented group `syn` from element
    `off`, as decoder jobs whose input fits the classical bandwidth times the decoder
-   latency (Decode_batch, the rule R2 applies; owner decision 2026-10-01).  When one round
+   latency (Decode_batch, the rule R2 applies).  When one round
    alone exceeds that product, each job is one round.  Authored decodes are not split. *)
 (* the most decode jobs a re-encoding writes out instead of looping over them *)
 let job_unroll = 64
@@ -1675,7 +1675,7 @@ let decode_jobs ?per (e : env) (rounds : idx) (syn : string) (off : idx) : prog 
         ; when_present e (fold (Sub (Lit 1, Sub (Lit 1, rest))))
             (Op (Decode (rest, [ BI (syn, tail, fold (Mul (rest, Lit per))) ], None))) ]
 
-(* `--maintenance explicit` (owner decision 2026-10-01; R2's rule): while an extraction runs
+(* `--maintenance explicit` (R2's rule): while an extraction runs
    `rounds` rounds, every other block of the unit's data register gets the same rounds of its
    checks, decoded in jobs, so an idle block is not left uncorrected.  [covered] lists the
    extracted blocks with the presence of each.  The machine then needs no background
@@ -1872,7 +1872,7 @@ let reencode ?code (e : env) ~(port : bool) (base : idx) : prog =
     end in
   seq_all ([ IDef (syn, Lit (r * per), Syn); Def (work, Lit (r * per), GFrame) ] @ body)
 
-(* ---- statements ---- *)
+(* Statements *)
 
 (* `extractors`: the three statements of a family merge measured by its code's canonical extractor (the section
    "the canonical extractor" below sets them): the merge, when the option takes it; its extraction; its split *)
@@ -1961,8 +1961,8 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
             else None) (List.init (1 lsl lv) Fun.id)) (List.init ll Fun.id))
       | None ->
           (* i < min(2^l, m - 2^l), as a loop bound (min(a, b) = a - (a - b)): no trip reaches
-             past the cat, so no footprint does (a 0/1 guard kept the trips, and the VM's
-             all-taken envelope of the guarded CNOTs ran 2^L - m past the band) *)
+             past the cat, so no footprint does (a 0/1 guard keeps the trips, and the VM's
+             all-taken envelope of the guarded CNOTs runs 2^L - m past the band) *)
           For (l, Lit 0, layers,
             For (i, Lit 0, fold (Sub (step, Sub (step, Sub (m, step)))),
               Op (G2 ("CNOT", k (Var i), k (Add (Var i, step)))))) in
@@ -1989,7 +1989,7 @@ let expand_merge (e : env) (tgt : Qec_ast.ltarget) (m : Qec_ast.merged_blk) : pr
     let rg = fresh e "catrec" and pv = fresh e "rv_catp" in
     let total = fold (Mul (Lit r, m)) in
     (* a cat of symbolic size is allocated once for all rounds: its layers stay loops, and a
-       loop that also allocated them was beyond the VM's summary (DOUBLE_ALLOCATION) *)
+       loop that also allocates them is beyond the VM's summary (DOUBLE_ALLOCATION) *)
     let hoisted = match fold m with Lit _ when not !seam_rounds -> None | _ -> Some (fresh e "cat") in
     ( seq_all
         ((match hoisted with
@@ -2429,9 +2429,9 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
                      :: !cadence_certs;
   body
 
-(* `over FAM[PLO, PHI)` (R1, owner decision 2026-10-06): the members of a family merge are
+(* `over FAM[PLO, PHI)` (R1): the members of a family merge are
    extracted per block of the block range [PLO, PHI) instead of per member.  This is the
-   AUTHORITATIVE check that the range covers every member's block: for lo <= v < hi,
+   authoritative check that the range covers every member's block: for lo <= v < hi,
    PLO <= patch(v) <= PHI - 1, proved from the bounds of patch over the family (natural interval
    arithmetic, Gexpr.extremes, divisions tight) under the unit's carried requires; a floor
    quotient (a + b)/k with a literal k > 0 is also bounded by a/k + b/k + 1.  A member outside
@@ -2650,11 +2650,11 @@ let expand_split (e : env) (site : Qec_ast.split_site option) : prog =
       [ IDef (r, Lit 1, Rec); Op (Meas (Sys_ast.BZ, helper, BI (r, Lit 0, Lit 1))) ]) (s.helper :: s.more_helpers)))
     (!extractor_split e s.mname)
 
-(* A destructive logical readout measures the whole block (owner decision 2026-11-04;
-   docs/design/STIM_LER_EXPORT.md, "What to simulate").  The logical's support goes to the declared
-   band, as before, and every other qubit of the block, in the same basis, to an invented band.
-   Reading the support alone left a readout error on one of its d qubits invisible: the d outcomes
-   decide the logical, and nothing else of the block was measured to check them (GE2021's merge CNOT
+(* A destructive logical readout measures the whole block (docs/design/STIM_LER_EXPORT.md,
+   "What to simulate").  The logical's support goes to the declared
+   band, and every other qubit of the block, in the same basis, to an invented band.
+   Reading the support alone leaves a readout error on one of its d qubits invisible: the d outcomes
+   decide the logical, and nothing else of the block is measured to check them (GE2021's merge CNOT
    reads its logical ancilla's Z this way: circuit distance 1).  With every qubit read, the parities of
    the checks of the readout's type are rebuilt from the data and compared with the last round.
    Each run of consecutive qubits is one loop, not one measurement per qubit: the same operations,
@@ -2697,7 +2697,7 @@ let expand_measure (e : env) (f : Qec_ast.lfactor) (band : Qec_ast.band) : prog 
   let tail = if is_port f || !read_before_reset then [] else [ reencode ~code e ~port:false (block_base e f) ] in
   seq_all (reads @ rest_of_block e f code basis supp @ tail)
 
-(* ---- a runtime if/else (owner-approved negated selectors, design 4.2) ----
+(* A runtime if/else (negated selectors, design 4.2)
 
    The listing's guards are conjunctions of positive parities, so a negated selector is lowered
    in two general forms:
@@ -3086,7 +3086,7 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
         need_helper (lazy (frame_helper code f.Qec_ast.lkind ~port shape)) name;
         Call (name, l :: block_base e f :: args)) tgt)
 
-(* ---- synthesized rotations (DECLARED_TRIP_CLOCKS.md §3; Rotation_synthesis) ----
+(* Synthesized rotations (DECLARED_TRIP_CLOCKS.md §3; Rotation_synthesis)
 
    When the .qec carries the item gadgets of the certified words (`--opt synth-rotations`),
    a rotation is a call of the word walk for its sign and axis shape: a loop over the word's
@@ -3095,7 +3095,7 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
    index W: the factor reads `LogicData[(db + W)/k][(db + W)%k]` (`[db + W][0]` when k = 1),
    which is how an item addresses its formal `w_i`, with `db` the caller's data base.
 
-   A MULTI-CODE FILE carries, per family F of a rotation axis, copies of the items addressed
+   A multi-code FILE carries, per family F of a rotation axis, copies of the items addressed
    family-locally (`Clone_by_family.synth_items`: wire w of F is F's block w / k, logical w mod k).
    A rotation calls the word walk of its axis' family, `synthRot<sign><shape>__F`, with each
    factor's family-local flat wire (`F[b][l]` is wire b * k + l of F) and data base 0; the walk
@@ -3204,7 +3204,7 @@ let band_len = function
   | BQ (_, _, len) | BI (_, _, len) | BA (_, _, len) -> len
   | BS _ -> Lit 1
 
-(* ---- high-rate surgery windows (owner decision 2026-10-07 "Parallel surgery lowering") ----
+(* High-rate surgery windows ("Parallel surgery lowering")
 
    A window `SYS W = surgery P.. on B.. with ancilla[..) -> c[..)` binds the system's slots to blocks; its
    ancilla band (already allocated) holds every slot's part ancilla in slot order, then the bridges.  A slot's
@@ -3300,7 +3300,7 @@ let window_unit_guards : (string, (int * band) list) Hashtbl.t = Hashtbl.create 
    its extent (Sysc.compile) *)
 let extractor_unit_records : (string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
-(* Form B' (design 3.5, revision 3): one round unit per slot SHAPE, shared by every slot and window
+(* Form B' (design 3.5, revision 3): one round unit per slot shape, shared by every slot and window
    of that shape: the part, whether its block is an encoded ancilla (port), and the pattern of its
    bridge sites (which new checks carry which local bridge id).  Formals: `dbase` its block,
    `pbase` its part ancilla, `cbase` its rows' outcomes (absolute syndrome), `wtop` the end of the
@@ -3462,7 +3462,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
       let anc k = n + k and bsite j = n + part.Qec_ast.pancilla + j in
       let sorted sites = List.sort (fun (a, _) (b, _) -> compare a b) sites in
       (* the code's checks with the part's deforms, once per part (every slot of a part shares them: a window of
-         1,456 port slots searched the part's rows once per check and slot, for hours) *)
+         1,456 port slots would search the part's rows once per check and slot, for hours) *)
       let base = match Hashtbl.find_opt deformed_checks part.Qec_ast.pname with
         | Some b -> b
         | None ->
@@ -3492,7 +3492,7 @@ let open_window (e : env) ~(sys : string) ~(wname : string) ~(products : Qec_ast
           | Qec_ast.PrFlux ks -> Some { Code.negative = false; sites = sorted (List.map (fun k -> (anc k, Code.PZ)) ks) }
           | _ -> None) part.Qec_ast.prows @ sys_flux in
       (* the slot's rows are the shared base then its news; no copy of the base per slot (a window of 4,440 LP24
-         slots held 17M copied rows) *)
+         slots would hold 17M copied rows) *)
       let nrows = Array.length base + List.length news in
       let port = is_port f in
       let shape = String.concat "" (List.filter_map (fun (i, js) ->
@@ -3578,7 +3578,7 @@ let extract_window (e : env) (wname : string) (rounds : idx) (u : Qec_ast.band) 
   require_width "surgery syndrome band" s (fold (Mul (rounds, Lit w.w_rows)));
   w.w_syn <- Some (rounds, s);
   (* Each round calls every slot's round unit (one generated unit per slot shape, see `window_unit`).
-     A round written inline made C6's trip check compare every two operations of consecutive rounds
+     A round written inline makes C6's trip check compare every two operations of consecutive rounds
      on a common qubit (LP24 window0: over 2,000 s); a call is compared by its footprint. *)
   Array.iter (fun (sl : window_slot) ->
       if List.mem_assoc sl.ws_unit e.qec_gadgets then refuse "gadget `%s` shadows a surgery round unit" sl.ws_unit;
@@ -3809,7 +3809,7 @@ let parity_of_bits ?(sparse = false) (e : env) ~(at : idx -> idx -> band) (bits 
 
 (* A window frame row's frames: under a guard on the row's record, one call per logical of the unconditional
    logical-frame helper (frame_helper with no reads), whose alternatives hold the code's logical rows once per code
-   and letter.  Written site by site, one LP24 window's rows were 4.7M frame sites. *)
+   and letter.  Written site by site, one LP24 window's rows are 4.7M frame sites. *)
 let window_frame_calls (e : env) (cond : band) (tgt : Qec_ast.ltarget) : prog =
   Guard ([ cond ], seq_all (List.map (fun (f : Qec_ast.lfactor) ->
       check_family e f;
@@ -3996,7 +3996,7 @@ let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : 
     if List.sort compare ta = List.sort compare tb then Some (cb - ca) else None in
   (* A run of consecutive slots of one part, its block and part ancilla advancing by one literal step each: the
      part's frame rows as one loop over the run, the records in one band of the run's length (a window of 1,456
-     port slots with 127 rows each wrote 185k frame rows, each resolving its port block). *)
+     port slots with 127 rows each would write 185k frame rows, each resolving its port block). *)
   let run_frames (x0 : window_slot) (len : int) (dp : int) (da : int) =
     List.concat_map (fun (ops, ks) ->
         let bits = odd_bits (List.map (fun k -> x0.ws_aoff + k) ks) in
@@ -4041,7 +4041,7 @@ let split_window ?graph_outcome (e : env) (wname : string) (b : Qec_ast.band) : 
       | _ -> None) w.w_sys.Qec_ast.srows) in
   seq_all (reads @ [ decode ] @ slot_frames @ system_frames)
 
-(* ---- lattice surgery (`lattice-surgery`; owner decisions 2026-11-04) ----
+(* Lattice surgery (`lattice-surgery`)
 
    A canonical merge of logicals 0 of planar blocks of one code, X or Z, is measured by lattice surgery
    (Seam_surgery, built from the declarations and certified: the rows commute, they measure the product
@@ -4255,7 +4255,7 @@ let lattice_template (e : env) ~(wname : string) (t : Seam_surgery.t) ~(name : s
     (* the frame facts every call establishes, which let P6 tell the unit's qubits apart: the part ancilla
        and the bridges inside the strip or bus, a bridge before the part ancilla (a previous bus column)
        below it and one after it above it, and the bridges in increasing order (without them two bridges,
-       or a bridge and a part-ancilla qubit, might be one qubit, and P6 ran their gates one at a time) *)
+       or a bridge and a part-ancilla qubit, might be one qubit, and P6 runs their gates one at a time) *)
     let rels = List.map (fun q -> q - ab - seg_first) outside in
     (match Hashtbl.find_opt window_units unit with
      | Some u -> u.wu_bands <- (match bands with [ _ ] -> [] | b -> b);
@@ -4716,7 +4716,7 @@ let expand_lattice_split (e : env) (l : lattice) (site : Qec_ast.split_site opti
         [ IDef (c, fold (Mul (rounds, Lit k)), Rec); For (v, Lit 0, rounds, round (Var v)) ] in
   seq_all (read @ helper @ fixed_par @ member_par @ lattice_turn e l @ fixed_frames @ member_frames @ corrections @ l.ldecodes)
 
-(* ---- the canonical extractor (`extractors`, with `layered-windows`; off unless named) ----
+(* The canonical extractor (`extractors`, with `layered-windows`; off unless named)
 
    A `mask=input` family merge whose members are literal blocks and labels (the table write of a lookup: X on an
    ancilla and on the bits of a word that a table's entry selects) is measured by the merged code of its code's
@@ -5205,7 +5205,7 @@ let () =
   extractor_extract := expand_extractor_extract;
   extractor_split := expand_extractor_split
 
-(* ---- a cat-state measurement (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A) ----
+(* A cat-state measurement (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, A)
 
    `CAT W = catmeasure P0 & P1 .. on F[e] with ancilla[..) rounds=R -> c[..) ..`: R cycles; in each,
    every product's cat cycle (`Sysc_cat_measure.cycle`) and then one round of the block's checks (the
@@ -5598,10 +5598,10 @@ let restore e s =
   e.anc <- s.s_anc; e.port <- s.s_port; e.port_bands <- s.s_port_bands;
   if e.seam != s.s_seam then e.seam <- None
 
-(* `magic_in |K> -> LogicalAncilla[lo, hi)` (prefetch-magic, owner decision 2026-10-07; syntax and
+(* `magic_in |K> -> LogicalAncilla[lo, hi)` (prefetch-magic; syntax and
    admission, `Qec_magic_in`): the callee's clause blocks hold a state its caller
    delivered.  In the .qec they are the callee's own frame blocks; here every `alloc
-   LogicalAncilla` is a fresh group of its own unit, so the clause blocks are the CALLER's group:
+   LogicalAncilla` is a fresh group of its own unit, so the clause blocks are the caller's group:
    - the callee gets one address formal per clause, `rv_magicin<i>`, appended to its formals; its
      clause blocks are the absolute ancilla qubits QP(rv_magicin<i> + j*n + q) (the pseudo-group
      `@rv_magicin<i>` while the body expands, rewritten at the end of the unit);
@@ -5770,7 +5770,8 @@ let rec merged_next (b : Qec_ast.band) : Qec_ast.prog list -> bool = function
      gadget system measuring any logical Pauli of the block in a cycle);
    - `one_round_prep`: a |0> or |+> preparation of a fresh block, or of an existing one (a reset), whose
      re-encoding becomes one SE round (Zhou2025 F18, resting on correlated decoding).
-   The outcome decode of a measurement stays ours; the premise writes the records the construction wrote. *)
+   The outcome decode of a measurement stays the compiler's; the premise writes the records the
+   construction wrote. *)
 let premise_kinds = [ "bridged_measure"; "in_block_measure"; "one_round_prep"; "pipelined_round"; "expected_fixup";
                       "clifford_frame" ]
 (* `pipelined_round`'s round: one SE round, over the whole block (no member range, no phase) *)
@@ -5796,8 +5797,8 @@ let premise_blocks (e : env) (fs : Qec_ast.lfactor list) : qubit list =
 (* `clifford_frame` (IonQ: docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, "Run-time block frames"): a quarter rotation
    inside a block, composed into the block's run-time Clifford frame by the controller and not executed.  The
    premise holds the block for its declared latency, so the block's later operations, the `via frame`
-   measurements that read the frame among them, wait for it.  It replaces nothing of ours: without the
-   premise the statement is refused, and the program is lowered without block frames. *)
+   measurements that read the frame among them, wait for it.  It replaces nothing of the compiler's:
+   without the premise the statement is refused, and the program is lowered without block frames. *)
 let () = expand_clifford_frame := (fun e axis ->
   match axis with
   | [] -> refuse "a run-time Clifford frame with no factor"
@@ -5811,7 +5812,7 @@ let () = expand_clifford_frame := (fun e axis ->
 (* The blocks a merge's factors name, decided as the merge's own lowering decides them (Qec_ast.distinct_block_slots:
    a factor's block counts on its first occurrence, `first` 1 or 0 or an index expression of the call's values):
    the factors surely first, and at most one whose block may or may not be an earlier factor's, with the 0/1
-   expression that says which.  None: two or more such factors, which this lowering leaves to ours. *)
+   expression that says which.  None: two or more such factors, left to the compiler's own lowering. *)
 let premise_slots (tgt : Qec_ast.ltarget) : (Qec_ast.lfactor list * (Qec_ast.lfactor * idx) option) option =
   let slots, _ = Qec_ast.distinct_block_slots tgt in
   let sure = List.filter_map (fun (f, first, _) -> if fold first = Lit 1 then Some f else None) slots in
@@ -6154,7 +6155,8 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
                    premise_code_ok "bridged_measure" codes && premise_code_ok "in_block_measure" codes) ->
             let pre = flush_pending e in
             (* the measurement on these distinct blocks: across two or more blocks the bridged premise, on one block
-               the in-block one (a product of two logicals of one block), else, without that premise, ours *)
+               the in-block one (a product of two logicals of one block), else, without that premise,
+               the compiler's own *)
             let kind_of (fs : Qec_ast.lfactor list) = if List.length fs >= 2 then "bridged_measure" else "in_block_measure" in
             let premise_op (fs : Qec_ast.lfactor list) : prog =
               premise_noted (kind_of fs); Op (Premise (kind_of fs, premise_blocks e fs, [ qband m.Qec_ast.mout ])) in
@@ -6202,19 +6204,20 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
             premise_noted "in_block_measure";
             Hashtbl.replace premised (e.unit_name, "syndrome:" ^ pp (fold syn.Qec_ast.lo)) ();
             let op = Op (Premise ("in_block_measure", qs, [ qband s.sout; qband readout ])) in
-            (* the split's readout is decoded, as the split decodes it (split_window): ours, not the premise's *)
+            (* the split's readout is decoded, as the split decodes it (split_window): the compiler's,
+               not the premise's *)
             let readout_decode = expand_stmt e (Qec_ast.Decode (rounds, Some (Qec_ast.CRec, readout))) in
             go (readout_decode :: expand_prog e out_decode :: op :: pre :: acc) rest
         | (Qec_ast.Stmt (Qec_ast.Transversal _) as tr) :: Qec_ast.Stmt (Qec_ast.Extract (rounds, Some st)) :: rest
           when premise_on "pipelined_round" && one_plain_round rounds st && e.families = None && e.seam = None
                && premise_code_ok "pipelined_round" [ e.code ] ->
             (* the SE round after a transversal gate (Zhou2025, the round's gates pipelined with the next move):
-               the premise on each block's data qubits and its measure qubits, writing nothing, then our readout
-               of the measure qubits, writing the round's syndrome bits.  The measure qubits are one group,
-               requested before the premise and released after the readout, so they stay held through it; the
-               data qubits are free once the premise ends, and the block's next route may run beside the
-               readout.  The decode of the band stays ours; the round helpers' workspace band (`using`) is not
-               needed. *)
+               the premise on each block's data qubits and its measure qubits, writing nothing, then the
+               readout of the measure qubits, writing the round's syndrome bits.  The measure qubits are one
+               group, requested before the premise and released after the readout, so they stay held through
+               it; the data qubits are free once the premise ends, and the block's next route may run beside
+               the readout.  The decode of the band stays the compiler's; the round helpers' workspace band
+               (`using`) is not needed. *)
             let pre = flush_pending e in
             let gate = expand_prog e tr in
             (* every block's round of the run after the gate (`transversal CX c t; extract c; extract t`): the claim is
@@ -6371,7 +6374,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
       expand_prog e (positive_frame_guards sels body)
   | Qec_ast.Guard (sels, body) ->
       let pre = seq (release_held e) (flush_pending e) in
-      (* Negated selectors of any other body: the negated guard (user decision, 2026-10-19),
+      (* Negated selectors of any other body: the negated guard,
          inside the guard of the positive ones. *)
       let neg, pos = List.partition_map (function
         | Qec_ast.SelNot (Qec_ast.SelNot _) -> refuse "a doubly negated selector"
@@ -6390,7 +6393,7 @@ let rec expand_prog (e : env) : Qec_ast.prog -> prog = function
         seq pre (if pos = [] then b else seq (Op (Frame (pos, []))) (Guard (pos, b)))
   | Qec_ast.Call (name, args) -> let pre = seq (release_held e) (flush_pending e) in seq pre (expand_call e name args)
 
-(* ---- files ---- *)
+(* Files *)
 
 let rec names_of_prog acc = function
   | Qec_ast.Skip | Qec_ast.Stmt _ -> acc
@@ -6459,7 +6462,7 @@ let expand_file ?families ~(code : Code.block) ~(machine : Sysc_machine.t) ~(dat
     f.gadgets;
   { units = helper_units @ dispatch @ gadgets @ [ program ]; data_blocks }
 
-(* ---- the .qec record extent of each unit, per register ----
+(* The .qec record extent of each unit, per register
 
    The unit's .qec header does not bound its syndrome register (a program may
    declare `c: 0` and write `syndrome[0,8)`), so the extent is computed from

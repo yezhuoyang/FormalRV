@@ -71,7 +71,7 @@ let prepare_temp ?pause target contents =
     path
   with error -> remove_temp path; raise error
 
-(* A program stage that is a source folder (owner decision 2026-10-01) is rewritten as a folder: the folder is
+(* A program stage that is a source folder is rewritten as a folder: the folder is
    built complete beside the target, then swapped in; the old one is removed only after the swap.  A target
    that is a single file, or does not exist yet, keeps the single-file form; `scripts/program_sources.py
    split` turns it into a folder.  A folder keeps its layout (Program_source.folder_layout).  A caller that

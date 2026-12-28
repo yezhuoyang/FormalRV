@@ -1,12 +1,9 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   machine_decl — THE AUTHORED MACHINE, READ AND NEVER INVENTED.
+(* machine_decl — the authored machine, read and never invented.
 
-   THE OWNER'S RULE: "You fill in the Machine And spec!  Compiler doesn't
-     know."  Every latency in a `.sysprog` header used to be a LITERAL in
-     `rules2.ml` — `"# cycle = 1000 ns"` and `factories=1` were typed into the
-     emitter, so a reviewer reading a listing was reading the compiler's opinion
-     of a machine, not the paper's.  This module reads a machine the SOURCE
-     declares:
+   The user fills in the machine and the spec; the compiler does not know them.
+     A latency typed into the emitter as a literal would make a listing state the
+     compiler's opinion of a machine, not the paper's.  This module reads a machine
+     the source declares:
 
        machine { qubits: 9739 total, factories: 1 total,
                  max_parallel_gates: 1 total, decoders: 5 total,
@@ -25,12 +22,11 @@
    Production lowering calls require_complete: all timing, footprint and canonical
    capacity fields must be authored. A missing machine is a compilation error.
 
-   [!!] AN UNKNOWN KEY IS A REFUSAL, NOT A SKIP.  `mesure=550` silently ignored
+   An unknown key is a refusal, not a skip.  `mesure=550` silently ignored
      would ship a listing at the default 550 while its source says something
      else, and the source is the thing a reviewer reads.  Same reasoning as the
      `.qppm` reader's strict top-level arm (`qppm_parse.ml:696`): a declaration
-     that is dropped in silence is worse than one that is refused.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     that is dropped in silence is worse than one that is refused. *)
 
 exception Bad of string
 
@@ -41,22 +37,22 @@ let trim = String.trim
 let starts_with p s =
   String.length s >= String.length p && String.sub s 0 (String.length p) = p
 
-(** THE KEY SET IS THE `.sysprog` HEADER'S KEY SET, and that is not a
+(** The key set is the `.sysprog` header's key set, and that is not a
     coincidence: `cycle`/`react`/`factories` are the two `# cycle` / `# schedule`
     lines, the remaining eight are the `# holds` line, in its own order.
-    `d` IS DELIBERATELY ABSENT — it comes from the `code` line and already does
+    `d` is deliberately absent — it comes from the `code` line and already does
     (`rules2.ml` reads `code.Code.d`); declaring it twice is the drift
     `FormalRV/System/Machine.lean` (`ge2021_distance_matches_code`) exists to
     forbid. *)
-(** THE SUPPLY HALF of the machine -- what the hardware HAS, as opposed to how long
+(** The supply half of the machine -- what the hardware has, as opposed to how long
     its operations take.  These reach the `machine { … }` block and nothing else: the R2
     clock never reads them, so they are carried verbatim and not folded into [machine]. *)
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
   ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"
-  (* Scratch (owner-approved 2026-09-26): one decoding job's input rate. *)
+  (* Scratch: one decoding job's input rate. *)
   ; "decoder_bandwidth"
-  (* Optional (owner decision 2026-10-02): the capacity on live classical bits, and the
+  (* Optional: the capacity on live classical bits, and the
      rounds of syndrome history a decoder keeps per maintained block. *)
   ; "classical_memory"; "decoder_window_rounds" ]
 
@@ -127,7 +123,7 @@ let unique out =
     out;
   out
 
-(* `decoder_latency_model: F ns` (owner decision 2026-10-10): the decoder's latency as an expression
+(* `decoder_latency_model: F ns`: the decoder's latency as an expression
    in a job's input bits `n` (Decoder_latency).  Not an integer field: [parse_block] leaves it out
    and [latency_model_of_text] reads its text. *)
 let latency_model_key = "decoder_latency_model"
@@ -180,11 +176,11 @@ let parse_line line =
     unique (entries (words (String.map (fun c -> if c = ',' then ' ' else c) body)))
   end
 
-(** THE DECLARATION AS IT SITS IN A FILE — the root `.prog`'s preamble carries it
+(** The declaration as it sits in a file — the root `.prog`'s preamble carries it
     into the `.qppm`, and this reads it back out of the `.qppm` text.
 
-    TOP-LEVEL ONLY (column 0), because an indented `machine` inside a block is
-      not a header line.  AT MOST ONE: two would mean two answers to "what
+    Top-level only (column 0), because an indented `machine` inside a block is
+      not a header line.  At most one: two would mean two answers to "what
       machine is this listing scheduled on", and picking either is inventing. *)
 let block_of_lines (lines : string list) : string option =
   let strip_comment line = match String.index_opt line '#' with
@@ -267,7 +263,7 @@ let required_of_text txt =
   | Some kvs -> require_complete kvs
   | None -> bad "missing machine specification; supply --machine FILE or a sibling .machine file"
 
-(** Pretty, for a driver that wants to SAY which machine it compiled against —
+(** Pretty, for a driver that wants to say which machine it compiled against —
     a number nobody printed is a number nobody checked. *)
 let pretty (kvs : (string * int) list) : string =
   String.concat " " (List.map (fun (k, v) -> Printf.sprintf "%s=%d %s" k v (unit_for k)) kvs)

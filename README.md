@@ -1,24 +1,69 @@
 <p align="center">
-  <img src="docs/readme-figures/pipeline.gif" width="880" alt="One gadget through FormalRV: its source and specification, the Hoare proof, logical measurements, lattice surgery, timed system calls, the VM's resource check, then the audited papers">
+  <a href="https://formalrv.org"><img src="docs/readme-figures/logo.svg" width="84" alt="FormalRV"></a>
 </p>
 
-# FormalRV
+<h1 align="center">FormalRV</h1>
 
-**Machine-checked resource estimates for fault-tolerant quantum algorithms.**
+<p align="center">
+  <b>AI-native, trustworthy, full-stack quantum resource estimation.</b><br>
+  Published estimates are formulas. FormalRV compiles the whole program and checks it.
+</p>
 
-[![Lean 4](https://img.shields.io/badge/Lean-4.37.1-blue.svg)](lean-toolchain)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+<p align="center">
+  <a href="https://formalrv.org"><b>formalrv.org</b></a> ·
+  <a href="https://formalrv.org/start/">15-minute tutorial</a> ·
+  <a href="https://formalrv.org/explore/">Compiler explorer</a> ·
+  <a href="https://formalrv.org/leaderboard/">Results</a> ·
+  <a href="https://formalrv.org/videos/">Videos</a> ·
+  <a href="https://formalrv.org/get-involved/">Get involved</a>
+</p>
+
+<p align="center">
+  <a href="https://formalrv.org"><img src="https://img.shields.io/badge/website-formalrv.org-255ac0.svg" alt="Website: formalrv.org"></a>
+  <a href="lean-toolchain"><img src="https://img.shields.io/badge/Lean-4.37.1-blue.svg" alt="Lean 4.37.1"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a>
+</p>
 
 How many physical qubits, and how much time, does breaking RSA-2048 take? Published answers summarize an
 algorithm, its error correction and its machine in a few hand formulas. FormalRV turns such an estimate into
 one explicit program and compiles it through four languages down to a timed schedule on an explicit machine.
 **Lean** proves what each layer means and that each compilation step preserves it; an **independent
 resource VM** replays the final schedule against the machine's capacities. Nine published proposals are
-audited this way.
+audited this way, and the checked bounds are longer than the published times by factors from about 5 to many
+orders of magnitude.
+
+- **One program, not a formula.** A whole RSA-2048 run is one program, compiled without unrolling: loops and
+  named gadgets stay symbolic, and the qubits and the time are read off the compiled schedule.
+- **Proved where it can be, checked where it cannot.** Over 1.2 million lines of Lean 4 with no `sorry`; what
+  Lean does not prove is checked by certificates and by a separate VM, and every premise is named.
+- **AI-native.** The code and the proofs are written with AI agents under human direction, and nothing is
+  trusted because an agent wrote it: the Lean kernel and the VM decide what is accepted. You can
+  [join in with your own agent](https://formalrv.org/get-involved/).
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://formalrv.org/#what"><img src="docs/readme-figures/film-q-day.jpg" alt="Film: How close are we to Q-Day? (1:50)"></a><br>
+      <a href="https://formalrv.org/#what"><b>How close are we to Q-Day?</b></a>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://formalrv.org/#involved"><img src="docs/readme-figures/film-get-involved.jpg" alt="Film: How to get involved with your own AI agent (2:09)"></a><br>
+      <a href="https://formalrv.org/#involved"><b>How to get involved with your own AI agent</b></a>
+    </td>
+  </tr>
+</table>
+
+The longer films (the languages and their Hoare logic, the compilers, modular exponentiation, scheduling and
+the VM, noise) are on the [videos page](https://formalrv.org/videos/); the [course](https://formalrv.org/learn/)
+and the [exercises](https://formalrv.org/exercises/) go through the same material step by step.
 
 [Results](#results) · [Design](#design) · [One gadget through four layers](#one-gadget-through-four-layers) ·
 [Hoare logic in Lean](#hoare-logic-in-lean) · [Quick start](#quick-start) ·
 [Repository map](#repository-map) · [Paper audits](FormalRV/Audit/README.md)
+
+<p align="center">
+  <img src="docs/readme-figures/pipeline.gif" width="880" alt="One gadget through FormalRV: its source and specification, the Hoare proof, logical measurements, lattice surgery, timed system calls, the VM's resource check, then the audited papers">
+</p>
 
 ## Results
 

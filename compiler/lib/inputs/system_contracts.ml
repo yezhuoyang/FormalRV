@@ -37,7 +37,7 @@ let resource_quantity dimension value =
    on it: a lower bound against the runtime here, and C6's literal span against the authored
    runtime; what they compare with it is held as a native integer, so it is below the authored
    limit and at most the field, and each comparison has the outcome it would have with the
-   authored number.  The field is BELOW the authored limit: it must never be read as a
+   authored number.  The field is below the authored limit: it must never be read as a
    callee's time (`constant_envelopes` refuses it).  The listing carries the authored digits:
    a contract's text is printed as it was written, and the VM reads a contract's runtime as a
    natural of any size.  Only `runtime`, and only a plain number of ns: qubits, services and

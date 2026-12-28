@@ -23,13 +23,13 @@
    - a quantifier `∀ v < B` is enumerated only when its range, and the points of the conjunct
      in all, are at most the limit (10^6 unless `--limit`);
    - a conjunct over formals of a gadget whose calls could not all be enumerated is evaluated on
-     the VALUES those formals take over the gadget's call sites: a site's arguments for them read
+     the values those formals take over the gadget's call sites: a site's arguments for them read
      formals of the calling unit (whose values are found the same way) and indices of loops around
      the site, and only those loops are enumerated; a loop around the site that runs no trip
      leaves the site out.  The set contains the values at the calls made, so a conjunct true on
      all of it holds; one false somewhere in it is not decidable here (a guard may keep the call
      from being made);
-   - what is still open is PROVED at every call site where it can be: from the calling unit's
+   - what is still open is proved at every call site where it can be: from the calling unit's
      own `requires` (its quantified conjuncts at the indices in scope), the ranges of the loops
      around the site and the values of the scalar inputs, for every value of the other names,
      with the staged compiler's provers.  Such a proof holds at the calls when the calling units'
@@ -223,7 +223,7 @@ let () =
     match quantify locals c.Requires.qvars with
     | () -> (match !unknown with Some m -> Unknown m | None -> Holds "")
     | exception Counter m -> Fails m in
-  (* ---- the calls reached from the program at the inputs ---- *)
+  (* The calls reached from the program at the inputs *)
   let gadget name = List.find_opt (fun (g : Qec_ast.gadget) -> g.Qec_ast.gname = name) file.Qec_ast.gadgets in
   let instances : (string, (string * Z.t) list list) Hashtbl.t = Hashtbl.create 16 in
   let unreached : (string, string) Hashtbl.t = Hashtbl.create 16 in
@@ -281,7 +281,7 @@ let () =
                     end
                   end)) in
   walk [] file.Qec_ast.body;
-  (* ---- the call sites, for a gadget whose calls were not all enumerated ---- *)
+  (* The call sites, for a gadget whose calls were not all enumerated *)
   (* the call sites of each gadget, with the loops around each, innermost first: index, lower bound, upper bound *)
   let site_loops : (string, (string * (string * idx) list * (string * idx * idx) list) list) Hashtbl.t = Hashtbl.create 64 in
   let rec collect caller loops (p : Qec_ast.prog) = match p with
@@ -301,14 +301,14 @@ let () =
              Hashtbl.replace site_loops n ((caller, bound, loops) :: Option.value ~default:[] (Hashtbl.find_opt site_loops n))) in
   List.iter (fun (g : Qec_ast.gadget) -> collect g.Qec_ast.gname [] g.Qec_ast.gbody) file.Qec_ast.gadgets;
   collect "program" [] file.Qec_ast.body;
-  (* ---- the values some formals of a gadget take, over all its calls ----
+  (* The values some formals of a gadget take, over all its calls.
      A conjunct reads a few formals.  Their values at a call are decided by the call site's
      arguments for them, which read some formals of the calling unit and some indices of the loops
      around the site; and so on up to the program, where only inputs are left.  So the set of their
      value tuples is computed from the callers' sets, enumerating only the loops whose index an
      argument (or a needed loop's bound) reads: a gadget called a billion times with its record and
      ancilla bases different every time still has few values of `(n, rv_database)`.
-     The set is of the sites in the text, reached at the inputs or not, so it CONTAINS the values at
+     The set is of the sites in the text, reached at the inputs or not, so it contains the values at
      the calls made: a conjunct true on the whole set holds at every call; one false somewhere in it
      is not thereby false at a call.  None: not decided (an argument that does not evaluate, a
      recursion, more tuples than the limit). *)
@@ -367,13 +367,13 @@ let () =
               (try List.iter at_site ss; Some (Hashtbl.fold (fun k () acc -> k :: acc) out [])
                with Give_up | Undecidable _ -> None) in
         Hashtbl.replace value_memo (u, fs) r; r in
-  (* ---- a conjunct proved at every call site ----
+  (* A conjunct proved at every call site.
      A gadget with more distinct calls than the limit cannot be decided by enumeration.  Each of its
      calls is made at one of its call sites in the text, inside a run of the calling unit and inside
      the trips of the loops around the site.  So a conjunct holds at every call when, at every site,
      it follows from the calling unit's own `requires` (which hold in every run of that unit, if they
      hold at all: see the closing pass below) and from `lo <= v < hi` for each loop around the site,
-     for EVERY value of the names involved.  The prover is the staged compiler's (`Sysc_lin`: linear
+     for every value of the names involved.  The prover is the staged compiler's (`Sysc_lin`: linear
      forms over the naturals with truncated subtraction; `Sysc_prove`: polynomials); it proves or
      fails to prove, and what it does not prove stays not decidable here.  The clause's own
      quantified names are given fresh names, each with its range; its premises are assumed; one
@@ -463,7 +463,7 @@ let () =
     | Some ss ->
         if List.for_all (fun s -> try at_site s with _ -> false) ss
         then Some (List.sort_uniq compare (List.map (fun (caller, _, _) -> caller) ss)) else None in
-  (* ---- the report ---- *)
+  (* The report *)
   (* A row: the unit, the conjunct, its verdict, and the calling units whose preconditions a proof at call
      sites rests on (none for a conjunct decided by evaluation). *)
   let rows : (string * string * verdict * string list) list ref = ref [] in
@@ -542,7 +542,7 @@ let () =
                             else Printf.sprintf "at the %d distinct call%s of `%s` from the program" (List.length calls)
                                 (if List.length calls = 1 then "" else "s") u))
                 end) clauses) conjuncts) units;
-  (* ---- the closing pass ----
+  (* The closing pass.
      A proof at call sites used the calling unit's preconditions.  It stands when every conjunct of
      every such caller holds, by evaluation or by a proof that stands in turn: the least set of units
      closed under that rule, starting from the units with no conjunct or with every conjunct evaluated

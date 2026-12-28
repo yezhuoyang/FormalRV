@@ -13,14 +13,14 @@
    an explicit refusal. Array elements are supplied through the witness environment.
 *)
 
-(* ── §1.  The source index language. ─────────────────────────────────────── *)
+(* §1.  The source index language. *)
 
-(* ONE EXPRESSION TYPE (2026-09-21).  The source language (`.prog`/`.qppm`) and the target
-   index language (`.qec`/`.sysprog`) were two types, `gexpr` and `idx`, with a translation
-   between them.  The owner's ruling — one expression system, no duplication — makes them ONE
-   type: `expr`, the OCaml mirror of the Lean `NExpr` (`FormalRV/Core/Symbolic/NExpr.lean`) plus
-   the record band `GExpr.recBand` carries.  `gexpr` and `idx` remain as ALIASES so every
-   signature reads as before; `of_gexpr` is now the ADMISSION into the index sublanguage: the
+(* One expression type.  The source language (`.prog`/`.qppm`) and the target
+   index language (`.qec`/`.sysprog`) share one expression system, with no duplication and no
+   translation between two types.  The one
+   type is `expr`, the OCaml mirror of the Lean `NExpr` (`FormalRV/Core/Symbolic/NExpr.lean`) plus
+   the record band `GExpr.recBand` carries.  `gexpr` and `idx` are aliases of it, kept in
+   signatures; `of_gexpr` is the admission into the index sublanguage: the
    identity on the nine index constructors, the Iverson image of a conditional, and a refusal
    of a record band or a bounded sum, exactly the images the Lean bridges have.
 
@@ -33,10 +33,10 @@ type expr =
   | Lit of int
   | Var of string
   | Add of expr * expr
-  | Sub of expr * expr                (* TRUNCATED (monus) *)
+  | Sub of expr * expr                (* Truncated (monus) *)
   | Mul of expr * expr
   | Pow of expr * expr
-  | Div of expr * expr                (* FLOOR division *)
+  | Div of expr * expr                (* Floor division *)
   | Mod of expr * expr                (* remainder, `a - b*(a/b)` *)
   | Arr of string * expr              (* array-valued parameter read `name[i]` *)
   | TableMax of string * expr
@@ -54,7 +54,7 @@ type gpred =
 
 exception Refused of string
 
-(** The three constructors with no INDEX image, refused by name wherever an index-language
+(** The three constructors with no index image, refused by name wherever an index-language
     function meets one.  `of_gexpr` is the admission that keeps them out; a function that
     reaches this arm was handed an unadmitted expression, which is the defect to report. *)
 let no_index_image (e : expr) : 'a =
@@ -87,7 +87,7 @@ let checked_pow base exponent =
   let rec go acc k = if k = 0 then acc else go (checked_mul acc base) (k - 1) in
   go 1 exponent
 
-(* ── §3.  Evaluation — for the witness points and for testing only. ───────── *)
+(* §3.  Evaluation — for the witness points and for testing only. *)
 
 (* One expression traversal, with the arithmetic selected by the consumer.
    Compiler witnesses keep the original checked machine-integer operations;
@@ -113,7 +113,7 @@ let rec idx_eval_with arithmetic env : idx -> 'a = function
   | Pow (a, b) -> arithmetic.pow (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
   | Div (a, b) -> arithmetic.div (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
   | Mod (a, b) -> arithmetic.rem (idx_eval_with arithmetic env a) (idx_eval_with arithmetic env b)
-  (* KEYED BY THE PRINTED ELEMENT, so a witness can bind `tSynth[2]` and an
+  (* Keyed by the printed element, so a witness can bind `tSynth[2]` and an
      unbound one raises exactly as an unbound scalar does - the checkers already
      report that as an aborted walk rather than collecting fewer sites. *)
   | Arr (nm, e) -> env (nm ^ "[" ^ arithmetic.index_text (idx_eval_with arithmetic env e) ^ "]")
@@ -184,14 +184,14 @@ let idx_eval_z ?(max_bits = 1_000_000) ?(limit = 1_000_000) env e =
     ; enumeration_bound } in
   idx_eval_with arithmetic (fun name -> checked (env name)) e
 
-(* ── §4.  Iverson brackets, built from lit/add/sub/mul ALONE.
+(* §4.  Iverson brackets, built from lit/add/sub/mul alone.
 
-   ltI x y = 1 - (1 - (y - x)).  Under monus `1 - k` is in {0,1} ALWAYS, so
+   ltI x y = 1 - (1 - (y - x)).  Under monus `1 - k` is in {0,1} always, so
    this is 1 exactly when x < y and 0 otherwise — structurally, for every pair.
 
-   THE NAIVE INDICATOR DOES NOT WORK.  `[i >= n] = (i-(n-1)) - (i-n)` is the
+   The naive indicator does not work.  `[i >= n] = (i-(n-1)) - (i-n)` is the
      encoding PlacementLimit.lean §1 refutes; it is wrong already at n = 0.
-     `ltI` is not one of several arrangements of monus that happen to work.  ── *)
+     `ltI` is not one of several arrangements of monus that happen to work. *)
 
 let one = Lit 1
 
@@ -201,22 +201,22 @@ let lt_i (x : idx) (y : idx) : idx = Sub (one, Sub (one, Sub (y, x)))
 (** `1` iff the bracket `b` is `0`. *)
 let not_i (b : idx) : idx = Sub (one, b)
 
-(** COLLECT LIKE TERMS IN A SUM — `a*X + b*X` is `(a+b)*X`.
+(** Collect like terms in a sum — `a*X + b*X` is `(a+b)*X`.
 
-    THIS IS DELIBERATELY **NOT** PART OF [fold], AND THE SEPARATION IS THE POINT.  [fold]`s own
-    docstring says it is "a PRINTER-side simplification, not a normaliser", and every `.qppm` in
+    This is deliberately **not** part of [fold], and the separation is the point.  [fold]`s own
+    docstring says it is "a printer-side simplification, not a normaliser", and every `.qppm` in
     the corpus is byte-compared against `progc --check`; a normaliser wired into [fold] would move
-    those bytes.  This is applied ONLY where the R2 band/ancilla cursors advance, so it can reach
+    those bytes.  This is applied only where the R2 band/ancilla cursors advance, so it can reach
     the `.sysprog` and nothing above it.
 
-    WHY IT MATTERS.  `fresh_bits` sets each band base to the accumulated `mr_next`, which grows by
+    Why it matters.  `fresh_bits` sets each band base to the accumulated `mr_next`, which grows by
     one term per allocation, so n bands carry O(n) terms each and the emitted file is O(n^2) in
-    bytes.  Measured on `Shor` at d = 3: the longest operand is 33 033 characters over 83
-    top-level terms of which only 38 are DISTINCT — one 60-character subterm appears NINE times.
-    At d = 27 the check count is 91x, the quadratic is ~8300x, and a lowering ran 17 hours and
-    then died.
+    bytes.  On `Shor` at d = 3 the longest operand is 33 033 characters over 83
+    top-level terms of which only 38 are distinct — one 60-character subterm appears nine times.
+    At d = 27 the check count is 91x, the quadratic is ~8300x, and a lowering does not finish
+    in 17 hours.
 
-    SOUND, NOT MERELY CONVENIENT: it rewrites by distributivity over natural numbers and never
+    Sound, not merely convenient: it rewrites by distributivity over natural numbers and never
     identifies two expressions that differ.  Order of first appearance is preserved so the output
     is deterministic and diffable. *)
 let collect_sum (e : idx) : idx =
@@ -298,7 +298,7 @@ and of_gpred (p : gpred) : idx =
   | PTestBit (e, k) ->
       Mod (Div (of_gexpr e, Pow (Lit 2, of_gexpr k)), Lit 2)
 
-(* ── §6.  Printing — the target syntax, as the .qec grammar writes it. ────── *)
+(* §6.  Printing — the target syntax, as the .qec grammar writes it. *)
 
 (* Precedence: 0 = +/-, 1 = *, 2 = ^, 3 = atom. *)
 let rec pp_prec (p : int) (e : idx) : string =
@@ -319,9 +319,9 @@ let rec pp_prec (p : int) (e : idx) : string =
 
 let pp (e : idx) : string = pp_prec 0 e
 
-(* ── §7.  Constant folding.  USED ONLY FOR PRINTING BAND WIDTHS, never for
+(* §7.  Constant folding.  Used only for printing band widths, never for
    rewriting a program's indices: this module never normalises, re-associates or
-   cancels anything, so what goes in comes out with the same tree shape. ────── *)
+   cancels anything, so what goes in comes out with the same tree shape. *)
 
 (* Index terms are immutable. Reuse normalization of shared subterms instead of traversing
    the same inherited gadget clocks and register bounds at every instruction. Weak keys keep
@@ -431,7 +431,7 @@ let dag_stats e =
 module BoundedIndexMemo = struct
   (* Per hash value, the 32 most recent (expression, value) pairs, searched newest first.  They
      are kept in a ring, written in place: structurally equal but unshared expressions share a
-     hash, so a bucket is often full, and a list rebuilt on every insert copied 31 cells (a
+     hash, so a bucket is often full, and a list rebuilt on every insert copies 31 cells (a
      fifth of a large unit's allocation in P6). *)
   type 'a ring = { entries : (idx * 'a) array; mutable next : int; mutable count : int }
   type 'a t = (int,'a ring) Hashtbl.t
@@ -561,67 +561,67 @@ let fold_node (f : idx -> idx) (e : idx) : idx =
       match (f a, f b) with
       | Lit x, Lit y -> Lit (max 0 (x - y))
       | a', Lit 0 -> a'
-      (* A TRAILING LITERAL SURVIVES A SUBTRACTION: `(x + a) - b` is `x + (a - b)` when
-         `a >= b`.  The `Add` branch above already re-associates `(x + 7) + 1` into `x + 8` and
-         says why — these declarations exist to be READ — but the mirror case was missing, so a
-         band index emitted as `(rec + m + 3 - 2)*24` and STAYED that shape.
+      (* A trailing literal survives a subtraction: `(x + a) - b` is `x + (a - b)` when
+         `a >= b`.  The `Add` branch above re-associates `(x + 7) + 1` into `x + 8` because
+         these declarations exist to be read; this is the mirror case.  Without it a
+         band index is emitted as `(rec + m + 3 - 2)*24` and stays that shape.
 
-         IT IS NOT ONLY COSMETIC.  Terms of that form are what a gadget's `t_bits` is built
+         It is not only cosmetic.  Terms of that form are what a gadget's `t_bits` is built
          from — an unrolled sum over patches, one term per logical qubit — and because
-         `rec + m + 3 - 2` and `rec + m + 1` are different SYNTAX, nothing downstream can see
+         `rec + m + 3 - 2` and `rec + m + 1` are different syntax, nothing downstream can see
          that two such terms share a monomial.  Folding here is what lets [collect_sum] collect.
 
-         THE GUARD `a >= b` IS REQUIRED, not defensive: subtraction is MONUS, so for `a < b`
-         the value is `max 0 (x + a - b)`, which is NOT `x + (a - b)` for any natural `a - b`. *)
+         The guard `a >= b` is required, not defensive: subtraction is monus, so for `a < b`
+         the value is `max 0 (x + a - b)`, which is not `x + (a - b)` for any natural `a - b`. *)
       | Add (x, Lit m), Lit n when m >= n -> if m = n then x else Add (x, Lit (m - n))
-      (* MONUS: `0 - x` IS `0`, FOR EVERY `x`.  Absent, and it is the single
-         most expensive omission in this function.
+      (* Monus: `0 - x` is `0`, for every `x`.  Of the rules of this function it is
+         the one whose absence costs most.
 
          `lt_i x y = 1 - (1 - (y - x))`, so `lt_i X 0` — "X < 0", legitimately always
-         false — emits `1 - (1 - (0 - X))` and STAYS that size, carrying the whole of
+         false — emits `1 - (1 - (0 - X))` and stays that size, carrying the whole of
          `X` in a subterm that is identically zero.  `eq_i X 0` is a product of two
          such brackets, which is how `.prog`'s `if C = 0` guards reach the artifact as
-         `1 - (1 - (1 - (1 - (0 - X))))` nested six deep.  The encoding is CORRECT (it
+         `1 - (1 - (1 - (1 - (0 - X))))` nested six deep.  The encoding is correct (it
          is `PlacementLimit.lean` §1's, not one of the arrangements that only looks
-         right); it was simply never simplified.
+         right); this rule is what simplifies it.
 
-         Measured on `Shor` at d = 3: 233 of these in the `.sysprog` and a longest
+         Without it, `Shor` at d = 3 has 233 of these in the `.sysprog` and a longest
          emitted timestamp of 33 760 characters, which the serial clock then re-embeds
          in every later timestamp. *)
       | Lit 0, _ -> Lit 0
-      (* CANCELLATION.  `(x + c) - x` is `c`, and without this rule a band
+      (* Cancellation.  `(x + c) - x` is `c`, and without this rule a band
          width printed as `count=#ab + 5 - #ab` — arithmetically right and
          unreadable, which for an instruction whose whole job is to state a
          demand explicitly is a defect in the artifact, not in the arithmetic.
-         Only syntactic equality: this is a PRINTER-side simplification, not a
+         Only syntactic equality: this is a printer-side simplification, not a
          normaliser, and it must never claim two different expressions are one. *)
       | Add (x, c), y when equal_shared x y -> c
       | Add (c, x), y when equal_shared x y -> c
       (* `(x + a) - (x + b)` is `a - b` — the shape a band width takes when both
-         ends are offsets from one base.  It printed as
+         ends are offsets from one base.  Without the rule it prints as
          `#ab + 47 - (#ab + 42)`. *)
       | Add (x, a), Add (y, b) when equal_shared x y -> f (Sub (a, b))
       | Add (a, x), Add (b, y) when equal_shared x y -> f (Sub (a, b))
-      (* THE GUARD CLAMP IS IDEMPOTENT, AND NOTHING COLLAPSED IT.
+      (* The guard clamp is idempotent, and this rule collapses a nest of them.
 
-         `1 - (1 - x)` is `min x 1` under TRUNCATED subtraction (see the `Sub` comment at the
+         `1 - (1 - x)` is `min x 1` under truncated subtraction (see the `Sub` comment at the
          top of this file: both languages agree it is monus).  `min (min x 1) 1 = min x 1`, so
-         the clamp is IDEMPOTENT and a nest of them is one of them.
+         the clamp is idempotent and a nest of them is one of them.
 
          `.prog`'s `if C = 0` guards lower to this shape, and every nesting level roughly
-         DOUBLES the subterm.  Measured on `Shor` at d = 3 before this rule: the idiom occurs
-         233 times in the `.sysprog`, nested up to SIX deep on a single line, and the longest
-         emitted timestamp was 33 760 characters.  The serial clock then re-embeds each of those
-         trees in every LATER timestamp, so the cost is quadratic in ops and it is what made a
-         d = 27 lowering run 17 hours and then die.
+         doubles the subterm.  Without this rule, on `Shor` at d = 3 the idiom occurs
+         233 times in the `.sysprog`, nested up to six deep on a single line, and the longest
+         emitted timestamp is 33 760 characters.  The serial clock then re-embeds each of those
+         trees in every later timestamp, so the cost is quadratic in ops, and a
+         d = 27 lowering does not finish in 17 hours.
 
-         IT IS A SIMPLIFICATION, NOT A NORMALISER.  Like the cancellation rules above it fires
-         on a SYNTACTIC shape and never claims two different expressions are one: `min x 1` and
-         `min (min x 1) 1` ARE the same function, which is why this is sound rather than merely
+         It is a simplification, not a normaliser.  Like the cancellation rules above it fires
+         on a syntactic shape and never claims two different expressions are one: `min x 1` and
+         `min (min x 1) 1` are the same function, which is why this is sound rather than merely
          convenient.
 
-         NO `.qppm` CONTAINS THIS IDIOM (checked corpus-wide), so `progc --check` is
-         unaffected; it moves `.qec` and `.sysprog` bytes only. *)
+         No `.qppm` of the corpus contains this idiom, so `progc --check` is
+         unaffected; the rule changes `.qec` and `.sysprog` bytes only. *)
       | Lit 1, Sub (Lit 1, (Sub (Lit 1, Sub (Lit 1, _)) as inner)) -> inner
       | a', b' when equal_shared a' b' -> Lit 0
       | a', b' -> Sub (a', b'))
@@ -716,7 +716,7 @@ and fold_uncached (e : idx) : idx = fold_node fold e
 (* `fold`, sharing what is already folded.  `fold` builds every node again; this returns a node
    whose children fold to themselves and on which no rule fires as it is.  The result is the same
    expression as `fold`'s (the same rules, node by node), and an address `base + e` keeps its base
-   shared with every other address that reads it (IonQ's P5: each placed address otherwise held its
+   shared with every other address that reads it (IonQ's P5: each placed address otherwise holds its
    own copy of a cursor of up to 128 terms).  A bounded memo of the nodes that fold to themselves, by
    identity, filled under one `wide-powers` setting and used by the main domain only. *)
 let same_node (r : idx) (e : idx) : bool = match r, e with
@@ -727,25 +727,47 @@ let same_node (r : idx) (e : idx) : bool = match r, e with
   | _ -> false
 let shared_fold_memo : idx BoundedIndexMemo.t = BoundedIndexMemo.create 4096
 let shared_fold_wide = ref false
-let rec fold_shared (e : idx) : idx =
+let fold_shared (e : idx) : idx =
   match e with
   | Lit _ | Var _ -> e
-  | _ when not (Domain.is_main_domain ()) ->
-      let r = fold_node fold_shared e in if same_node r e then e else r
   | _ ->
-      if !shared_fold_wide <> !keep_wide_powers then begin
+      let main = Domain.is_main_domain () in
+      if main && !shared_fold_wide <> !keep_wide_powers then begin
         BoundedIndexMemo.clear shared_fold_memo; shared_fold_wide := !keep_wide_powers end;
-      match BoundedIndexMemo.find_opt shared_fold_memo e with
-      | Some r -> r
-      | None ->
-          let r = fold_node fold_shared e in
-          if same_node r e then begin
-            (* only a node that folds to itself is kept: it is part of the expressions in use, and
-               a temporary node that folds to another is not held by the memo *)
-            if Hashtbl.length shared_fold_memo >= 1 lsl 16 then BoundedIndexMemo.clear shared_fold_memo;
-            BoundedIndexMemo.add shared_fold_memo e e;
-            e
-          end else r
+      (* The results of this call that the memo above does not hold, by identity: a node that folds
+         to another node, and in a worker domain every node.  They are dropped when the call returns.
+         Without them an operand shared by two parents is folded once per parent: a chain of n
+         doublings `s = t + t` whose leaves fold takes 2^n steps (`bound_over` on 35 of them, test
+         local_index_scaling). *)
+      let in_call : idx IndexNodes.t option ref = ref None in
+      let found e = match !in_call with None -> None | Some t -> IndexNodes.find_opt t e in
+      let remember e r =
+        let t = match !in_call with
+          | Some t -> t
+          | None -> let t = IndexNodes.create 16 in in_call := Some t; t in
+        IndexNodes.replace t e r in
+      let rec go e =
+        match e with
+        | Lit _ | Var _ -> e
+        | _ ->
+            match (if main then BoundedIndexMemo.find_opt shared_fold_memo e else None) with
+            | Some r -> r
+            | None ->
+                match found e with
+                | Some r -> r
+                | None ->
+                    let r = fold_node go e in
+                    if not (same_node r e) then begin remember e r; r end
+                    else if not main then begin remember e e; e end
+                    else begin
+                      (* only a node that folds to itself is kept: it is part of the expressions in
+                         use, and a temporary node that folds to another is not held by the memo *)
+                      if Hashtbl.length shared_fold_memo >= 1 lsl 16 then
+                        BoundedIndexMemo.clear shared_fold_memo;
+                      BoundedIndexMemo.add shared_fold_memo e e;
+                      e
+                    end in
+      go e
 
 (* A local owner may retain folded clocks across several address-analysis scopes.
    This uses the same folder, overflow checks and entry bound; it does not retain
@@ -760,44 +782,43 @@ let memoized_fold () =
       active_fold_memo := previous; fold_cache_enabled := enabled)
       (fun () -> fold expression)
 
-(* ── §8.  Simultaneous substitution of index variables. ──────────────────────
+(* §8.  Simultaneous substitution of index variables.
 
-   ONE COPY, SHARED BY EVERY RAIL.  `Rules2.subst_idx` and a local `subst` in
-   `Sys_ast.totals_env` were the same nine lines twice, and R1 had NONE — so the
-   R1 call arm advanced the caller's cursors by the callee's widths IN THE CALLEE'S
-   FORMAL NAMES.  `nparH(m, …)` left the program's syndrome cursor at `n*144`,
-   which the grounded walk then read at the DEFAULT `n=3` (a witness the artifact
-   never declared) and reported an overlap between `/j=0` and `/nparH/i=3` that
-   does not exist.  Three copies of a helper is how one rail ends up without it.
+   One copy, shared by every rail, so that no rail is without it.  Without the
+   substitution the R1 call arm advances the caller's cursors by the callee's widths
+   in the callee's formal names: `nparH(m, …)` leaves the program's syndrome cursor
+   at `n*144`, which the grounded walk then reads at the default `n=3` (a witness the
+   artifact never declares) and reports an overlap between `/j=0` and `/nparH/i=3`
+   that does not exist.
 
-   SIMULTANEOUS, NOT SEQUENTIAL.  A formal is replaced by its argument as one
-   step; the argument itself is NOT re-substituted.  `f(n, base)` called from a
+   Simultaneous, not sequential.  A formal is replaced by its argument as one
+   step; the argument itself is not re-substituted.  `f(n, base)` called from a
    body whose own formal is `n` must map the callee's `n` to the caller's `n` and
    stop — re-scanning would chase `n ↦ n ↦ …`.  Names absent from `env` stay
    free, which is exactly what a caller's own formals should do. *)
-(** {b THE ADD-SPINE NORMALISER} - flatten, sum the literals, rebuild.
+(** {b the add-spine normaliser} - flatten, sum the literals, rebuild.
 
-    [!!!] THE ARTIFACTS WERE UNREADABLE AND THE READER COULD NOT LOAD THEM.  A
-      declared width printed as `48 + (3 + (96 + (6 + (144 + ...` for HUNDREDS of
-      terms; the longest single line in the corpus was 565,635 characters, and the
-      whole `.qec` + `.sysprog` set was 152 MB.  `QParamQEC/IdxRead.lean`'s `lexAux`
-      recurses once per token, so reading one crashed Lean with a NATIVE stack
+    Without it the artifacts are unreadable and the reader cannot load them.  A
+      declared width prints as `48 + (3 + (96 + (6 + (144 + ...` for hundreds of
+      terms; the longest single line in the corpus is then 565,635 characters, and the
+      whole `.qec` + `.sysprog` set is 152 MB.  `QParamQEC/IdxRead.lean`'s `lexAux`
+      recurses once per token, so reading one crashes Lean with a native stack
       overflow (exit 0xC0000409, a build failure with no file and no line).
 
-    [!!] `fold` CANNOT DO THIS AND MUST NOT LEARN TO.  Its `Add` arm re-associates
-      only a TRAILING literal (`(x + 7) + 1`), so a right-nested chain whose
+    `fold` cannot do this and must not learn to.  Its `Add` arm re-associates
+      only a trailing literal (`(x + 7) + 1`), so a right-nested chain whose
       literals are interleaved with symbolic terms never collapses.  But `Ppmc`
-      prints through `fold`, and `progc --check` is 20 of 22 BYTE-IDENTICAL against
+      prints through `fold`, and `progc --check` is 20 of 22 byte-identical against
       the Lean emitter - a smarter shared `fold` changes all 20.  So this lives
-      apart and is used by the `.qec` and `.sysprog` PRINTERS only, where there is
+      apart and is used by the `.qec` and `.sysprog` printers only, where there is
       no byte-identity obligation and the artifacts are read by people.
 
-    [!] ONLY ACROSS `Add`.  `Sub` here is TRUNCATED (`Lit (max 0 (x - y))`), so
-      re-associating one is NOT sound: `(a - b) + c` and `a - (b - c)` differ
+    Only across `Add`.  `Sub` here is truncated (`Lit (max 0 (x - y))`), so
+      re-associating one is not sound: `(a - b) + c` and `a - (b - c)` differ
       whenever `b > a`.  Every other constructor is walked, never reassociated.
 
-    [!] THE SYMBOLIC TERMS ARE LEFT-NESTED, which is also why the parentheses go:
-      `pp_prec` prints an `Add`'s LEFT argument at precedence 0, so `x + y + z`
+    The symbolic terms are left-nested, which is also why the parentheses go:
+      `pp_prec` prints an `Add`'s left argument at precedence 0, so `x + y + z`
       needs none while the right-nested `x + (y + z)` does. *)
 let shared_normalizer () =
   (* Each Add node has a summary, rather than an expanded list of leaf occurrences.
@@ -805,7 +826,7 @@ let shared_normalizer () =
      final rebuild. Other constructors remain opaque to collection, especially monus. *)
   let normalized = IndexNodes.create 64 and summaries = IndexNodes.create 64 in
   (* Canonical children make exact factor equality constant-time. Comparing
-     shared clock factors recursively for every addend made a modest DAG take
+     shared clock factors recursively for every addend makes a modest DAG take
      minutes to normalize. This interns syntax only; no new identity is used. *)
   let module Canonical = Hashtbl.Make(struct
     type t = idx
@@ -890,17 +911,17 @@ let rec norm_tree (e : idx) : idx =
         match x with Add (a, b) -> spine a (spine b acc) | _ -> norm_tree x :: acc
       in
       let ts = spine e [] in
-      (* [!!] AND LIKE TERMS ARE COLLECTED, which is where the rest of the size was.
-         `Shor.sysprog`'s worst line read
+      (* Like terms are collected, which is where the rest of the size is.
+         Without collection `Shor.sysprog`'s worst line reads
              `(m - 1)*144 + (m - 1)*9 + (m - 1)*144 + ... + bits*1320 + bits*6504 + ...`
-         - 40,303 `+` and 31,441 `*` in ONE line, over NINE distinct names.  Summing
-         literals alone left it at 449,698 characters because almost every term is a
+         - 40,303 `+` and 31,441 `*` in one line, over nine distinct names.  Summing
+         literals alone leaves it at 449,698 characters because almost every term is a
          `Mul`, not a `Lit`.  `a*p + a*q = a*(p + q)` is distributivity over the
          naturals, so this is exact.
-         [!] GROUPED BY SYNTACTIC EQUALITY OF THE SYMBOLIC FACTOR, never by anything
+         Terms are grouped by syntactic equality of the symbolic factor, never by anything
            cleverer: `fold`'s own rule for this file is that a printer-side
            simplification "must never claim two different expressions are one".
-         [!] FIRST-OCCURRENCE ORDER IS PRESERVED, so the output is deterministic and a
+         First-occurrence order is preserved, so the output is deterministic and a
            re-run of the compiler is byte-stable. *)
       let split (t : idx) : idx option * int =
         match t with
@@ -1028,47 +1049,47 @@ let mention_test v =
       IndexNodes.add memo x answer; answer
   in go
 
-(** Does [v] occur free in [x]?  ONE COPY, next to the one substitution.
+(** Does [v] occur free in [x]?  One copy, next to the one substitution.
     A loop rule that lays trips out as `base + (v - lo) * W` is sound only when
     `W` does not mention `v`; this is the question it asks before it commits. *)
 let mentions (v : string) (x : idx) : bool = mention_test v x
 
-(* ── §8b.  BOUNDING A WIDTH THAT VARIES WITH ITS LOOP BINDER. ─────────────
+(* §8b.  Bounding a width that varies with its loop binder.
 
    Every loop rule in this compiler lays trips out as `base + (v - lo)*W` and
    advances the cursor by `(hi - lo)*W`.  That is sound exactly when no trip is
-   wider than `W`.  The corpus has widths that mention the binder, each wrong
-   in its own way before this section existed:
+   wider than `W`.  The corpus has widths that mention the binder, each unsound
+   under that layout in its own way:
 
-     Shor   `qftInv`   `for 0 <= s < i`,  W = tSynth[i-s+2]*24  (a TABLE)
-     80_CainXu `qclaCarry` `for 1 <= s < lg`, W = (n/2^s - 1)*5904 (SHRINKING)
-     70_Gidney `lookup…`   `for 0 <= i < k`,  W = 378+(2^i-1)*2952 (GROWING)
+     Shor   `qftInv`   `for 0 <= s < i`,  W = tSynth[i-s+2]*24  (a table)
+     80_CainXu `qclaCarry` `for 1 <= s < lg`, W = (n/2^s - 1)*5904 (shrinking)
+     70_Gidney `lookup…`   `for 0 <= i < k`,  W = 378+(2^i-1)*2952 (growing)
      70_Gidney `gLoop1`    `for 0 <= j < W1`, W = [p]*w1*168 + [¬p]*(m-j*w1)*168
-                                                                    (MIXED)
+                                                                    (mixed)
 
-   A SHRINKING WIDTH OVERLAPS.  Trip s ends at `(s+1)*W(s)`; trip s+1
-     starts at `(s+1)*W(s+1)`, which is EARLIER when W(s+1) < W(s).  The
-     CainXu tree reduction's trips were laid on top of each other, and no
-     check saw it because the header carried `s` and the grounded walk stopped
-     at "parameter `s` has no witness value" before it reached the first band.
+   A shrinking width overlaps.  Trip s ends at `(s+1)*W(s)`; trip s+1
+     starts at `(s+1)*W(s+1)`, which is earlier when W(s+1) < W(s).  The
+     CainXu tree reduction's trips then lie on top of each other, and no
+     check sees it because the header carries `s` and the grounded walk stops
+     at "parameter `s` has no witness value" before it reaches the first band.
      A growing width does not overlap, but its advance `(hi-lo)*W(v)` puts `v`
      into the caller's cursor, where nothing binds it — the same abort, one
      unit later.
 
-   THE PITCH IS THE WIDEST TRIP, FOUND BY POLARITY.  `extremes` walks the
+   The pitch is the widest trip, found by polarity.  `extremes` walks the
      expression carrying a (low, high) pair over `v ∈ [lo, hi)`: `+` and `*`
      take like from like; monus and floor division take the high of the left
-     operand against the LOW of the right; `k^e` for a literal `k >= 1` follows
+     operand against the low of the right; `k^e` for a literal `k >= 1` follows
      the exponent; a remainder is at most its left operand; a table read of the
-     binder has NO bound and gets NONE — the caller refuses by name rather than
+     binder has no bound and gets none — the caller refuses by name rather than
      guess.  For a width monotone in `v` this is exactly the endpoint trip; for
      the mixed Iverson pair `[p]*A + [¬p]*B` it is `A + B` with each branch at
-     its own worst trip — a BOUND, never wrong, and on `gLoop1` a loose one:
+     its own worst trip — a bound, never wrong, and on `gLoop1` a loose one:
      the partial-window branch `(m - j*w1)` is priced at `j = 0`, i.e. `m`.
      Over-declaring is the accepted direction (the `.qec` resource line is a
      worst-case bound); the exact total is a Σ this index language cannot
      write.  Every use of a pitch that is not the trip's own width is
-     REPORTED (`Rules1.pitched`, R2's guard note), so no header is read as
+     reported (`Rules1.pitched`, R2's guard note), so no header is read as
      tight that is not. *)
 
 (** `Some (l, h)`: binder-free `l`, `h` with `l <= x[v] <= h` for every `v` in
@@ -1077,11 +1098,11 @@ let mentions (v : string) (x : idx) : bool = mention_test v x
 (* Clock callers may preserve binder-independent subexpressions exactly. Besides
    retaining DAG sharing, this avoids widening an inherited division/modulus.
    The default remains the historical interval construction for R1 plans. *)
-(* OPT-IN TIGHT DIVISION (`qec_sys --tight-division`).  By default a quotient
+(* Opt-in tight division (`qec_sys --tight-division`).  By default a quotient
    whose divisor is a symbolic parameter is bounded by its dividend alone, so a
    piece count such as `(bits + gSep - 1)/gSep` is charged as `bits + gSep - 1`
    in every loop pitch and width.  With this switch a binder-free divisor divides
-   the dividend's bounds.  OFF BY DEFAULT: existing listings keep their bounds. *)
+   the dividend's bounds.  Off by default: existing listings keep their bounds. *)
 let tight_division = ref false
 
 let extremes ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx) (x : idx) : (idx * idx) option =
@@ -1171,7 +1192,7 @@ let bound_over ?(preserve_invariants=false) ~(v : string) ~(lo : idx) ~(hi : idx
   else if mentions v lo || mentions v hi then None
   else Option.map (fun (_, h) -> fold_shared h) (extremes ~preserve_invariants ~v ~lo ~hi x)
 
-(* ── Scratch (FORMALRV_CASE_BOUND=1): a case-split bound of a per-trip width. ──
+(* Scratch (FORMALRV_CASE_BOUND=1): a case-split bound of a per-trip width.
 
    `extremes` bounds each operand of a monus independently, so a difference of two
    terms that grow together with the binder -- `min(g, (k+1)w) - k*w`, a window's

@@ -29,7 +29,7 @@
    (compiler/bin/qec_sys_staged.ml, `--report`): the top-level fields `machine_md5`, `point_md5`
    and `listing_md5`.
 
-   WHAT THE CHECKS PROVE.  Three levels, from weakest to strongest:
+   What the checks prove.  Three levels, from weakest to strongest:
 
      1. Folder consistency ([check_point], also run by scripts/check_audit_layout.py through the
         command `facts`), computed by this tool from the files, never read from a JSON:
@@ -44,7 +44,7 @@
             literals;
           - a spec names a gadget, the program or a maintenance contract, and a gadget with a spec
             is syntactically called (a chain of `call` statements from the program or from a
-            maintenance contract's `round_body`).  Which gadgets are reached is NOT decided here:
+            maintenance contract's `round_body`).  Which gadgets are reached is not decided here:
             it is the VM's finding.
      2. Verdict consistency (same function): the stored vm.json carries the provenance block the VM
         writes ([provenance_values] below); its three md5s equal the md5 this tool computes of the
@@ -57,7 +57,7 @@
         contract (the keys of `contracts`; `unreached_gadgets` and the report's `unreached` are the
         rest).  No absolute path is stored.
         This level catches a verdict of another listing, machine, inputs, mode or VM source, and
-        every careless edit.  It does NOT prove that a VM produced the file: someone who writes all
+        every careless edit.  It does not prove that a VM produced the file: someone who writes all
         the fields consistently by hand passes it.
      3. `verify --rerun VM_EXE`: the VM is first given a one-off listing holding a random number and
         must answer with that listing's md5 and with the source hashes of the tree (a program that
@@ -81,7 +81,7 @@
    recorded verdict (the index of the points states it).  `VM_FAILURE` (the VM failed, exit 4)
    is never a stored verdict.  Nothing is compiled; without --rerun no VM runs.  The tool never writes a verdict.
 
-   INSTALLING.  `install-paper` builds the new stage folder and the new point folder beside their
+   Installing.  `install-paper` builds the new stage folder and the new point folder beside their
    targets (`.NAME.<ext>.installing/NAME.<ext>`, `.PaperPoint.installing`), checks them, writes the
    marker `.NAME.<ext>.installing/SWAPPING`, moves the old folders aside (`.NAME.<ext>.replaced`,
    `.PaperPoint.replaced`) and the new ones in, checks again, and only then removes the old ones.  A
@@ -138,7 +138,7 @@ let stage_extensions = Program_source.suffixes
 (* The block `"provenance"` the VM writes into its own JSON (always under --require-specs, also in
    a refusal).  Every field is required; the values a point needs are given here, the three md5s
    are recomputed.  --exact-footprints is recorded in provenance but not required: at paper size it
-   ran over 7.5 h and 18 GB without a verdict (GE2021, 2026-10-07); a gadget's qubits contract is
+   runs over 7.5 h and 18 GB without a verdict (GE2021); a gadget's qubits contract is
    then checked against the VM's region bound, which is never below the per-instance footprint. *)
 let provenance_values =
   [ "mode", Str "default"; "require_specs", Bool true; "bounds_only", Bool false; "loc_count_only", Bool false ]
@@ -162,7 +162,7 @@ let scripts = [ ".py"; ".pyw"; ".bat"; ".cmd"; ".ps1"; ".sh" ]
 let md5 (data : string) : string = Digest.to_hex (Digest.string data)
 let sha1 = Sha1.hex
 
-(* ── text ──────────────────────────────────────────────────────────────────────────────────── *)
+(* Text *)
 
 let is_space = Program_source.is_space (* blank, tab, the two line ends, vertical tab, form feed: the split rule's *)
 let is_digit c = c >= '0' && c <= '9'
@@ -226,7 +226,7 @@ let natural_compare (a : string) (b : string) : int =
   let c = compare (String.length a) (String.length b) in
   if c <> 0 then c else compare a b
 
-(* ── JSON values ───────────────────────────────────────────────────────────────────────────── *)
+(* JSON values *)
 
 (* The fields of an object as a reader of the file sees them: a repeated key has its last value. *)
 let fields_of (fields : (string * json) list) : (string * json) list =
@@ -377,7 +377,7 @@ let rec shown_inside : json -> string = function
 let shown_bare : json option -> string = function None -> "None" | Some (Str s) -> s | Some j -> shown_inside j
 let shown_value : json option -> string = function None -> "None" | Some j -> shown_inside j
 
-(* ── paths ─────────────────────────────────────────────────────────────────────────────────── *)
+(* Paths *)
 
 let is_sep c = c = '/' || (Sys.win32 && c = '\\')
 
@@ -555,7 +555,7 @@ let containment_errors (paths : string list) (home : string option) : string lis
          | _ -> None)
     paths
 
-(* ── the listing ───────────────────────────────────────────────────────────────────────────── *)
+(* The listing *)
 
 (* The contents of the first `{ ... }` of `text`, or nothing when it does not close. *)
 let braces (text : string) : string option =
@@ -891,7 +891,7 @@ let stage_facts (stage : string) : string list * stage =
         (errors @ members @ absorbed @ more, { facts with listing = Some listing })
     end
 
-(* ── the JSON files ────────────────────────────────────────────────────────────────────────── *)
+(* The JSON files *)
 
 (* The errors of a check, in the order they are found. *)
 type errors = string list ref
@@ -1418,7 +1418,7 @@ let index_verdicts (readme : string) : (string * string) list =
     table (String.split_on_char '\n' (read readme))
   end
 
-(* ── running the VM again ──────────────────────────────────────────────────────────────────── *)
+(* Running the VM again *)
 
 (* The caller's environment without the variables the VM reads (mode switches, limits, traces),
    and with `given`, the variables a stored verdict records (`replayed_variables`). *)
@@ -1616,7 +1616,7 @@ let rerun ?(paper = false) ?(vm_args : string list = []) ~(root : string) (folde
     end
   | _ -> (found errors @ [ "nothing to run: the point has no listing" ], [])
 
-(* ── installing ────────────────────────────────────────────────────────────────────────────── *)
+(* Installing *)
 
 (* An install that must not happen; nothing was changed. *)
 exception Refused of string
@@ -1675,7 +1675,7 @@ let recover_point (out : string) : string list =
     | Some failed -> raise (Refused ("leftover of an interrupted install could not be removed: " ^ failed))
     | None -> [ Printf.sprintf "removed %s (an interrupted install; nothing had been installed)" (name staged) ]
 
-(* Finish or undo an interrupted `install-paper`, from the dot-folders it left (INSTALLING above).
+(* Finish or undo an interrupted `install-paper`, from the dot-folders it left (installing above).
    The actions taken, for the caller to print; [Refused] when the state is not one an interrupted
    run leaves. *)
 let recover_paper (out : string) (stage : string) (root : string) : string list =
@@ -1821,7 +1821,7 @@ let install ~(root : string) ~(point : string) (sources : sources) (out : string
   if errors <> [] then not_installed errors !recovered else finish out !verdict !recovered
 
 (* Install the paper point `out` (<paper>/Resource/Reports/PaperPoint) and its listing `stage` (at
-   the paper root) together.  Atomic up to the last check (INSTALLING above). *)
+   the paper root) together.  Atomic up to the last check (installing above). *)
 let install_paper ~(root : string) ~(stage : string) ?(replace = false) (sources : sources) (out : string) : outcome =
   let made = ref [] and moved = ref [] and recovered = ref [] and verdict = ref "" in
   let new_home = beside stage "installing" and new_point = beside out "installing" in
@@ -1963,7 +1963,7 @@ let facts ~(root : string) ?(paper = false) ?(recorded : string option) ?(vm_exe
 let index (readme : string) : outcome =
   { code = 0; out = json_lines 0 (Obj (List.map (fun (point, verdict) -> (point, Str verdict)) (index_verdicts readme))) ^ "\n"; err = "" }
 
-(* ── the command line ──────────────────────────────────────────────────────────────────────── *)
+(* The command line *)
 
 exception Usage of string
 

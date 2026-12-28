@@ -464,7 +464,6 @@ let extract ?(globals=[]) ?cells ?(probe=false) ?(wide_parity=max_int) options ~
     envelopes= !envelopes; guarded_events= !guarded;
     relative_records=(!records=Some true) }
 
-(* ------------------------------------------------------------------------ *)
 (* Services: the duration of each class of event, in integer ticks of tick_ns.
    Service 0 is the ideal zero-duration service. *)
 
@@ -479,7 +478,6 @@ let validate contract =
     refuse "service 0 must be the ideal zero-duration service";
   Array.iter (fun s -> if s.ticks < 0 then refuse "negative service duration: %s" s.name) contract.services
 
-(* ------------------------------------------------------------------------ *)
 (* Installed PPM bodies. A measurement writes a raw outcome; its usable value
    is settled by a zero-duration classical event that also reads the Pauli
    frame of every measured qubit. Pauli frame updates are classical: they
@@ -701,7 +699,6 @@ let signature (events : event array) lo hi =
     e.gate,e.service,Array.map (name wires) e.quantum,
     Array.map (name records) e.reads,Array.map (name records) e.writes)
 
-(* ------------------------------------------------------------------------ *)
 (* Streaming classification of an installed PPM body into Toffoli templates
    and zero-duration runs. A fixed-length block opens at every [block_start]
    event and must equal the canonical template signature; every call of a
@@ -861,7 +858,6 @@ let template_stream ?(merge_threshold=4096) rule ~extract =
   { stream_events=Array.of_list (List.rev !out); block_templates= !blocks;
     call_templates= !call_blocks; merged_runs= !runs; streamed= !streamed }
 
-(* ------------------------------------------------------------------------ *)
 (* Installed QEC bodies. A merge and its extraction form one joint event on the
    merged blocks, lasting its rounds; a logical measurement is one readout; a
    decode settles each band it names after reading the Pauli frames of the

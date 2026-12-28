@@ -27,7 +27,7 @@ let vm_source = absolute Sys.argv.(3)
 let symsum_source = absolute Sys.argv.(4)
 let replaying = absolute Sys.argv.(5)
 
-(* ── the harness ───────────────────────────────────────────────────────────────────────────── *)
+(* The harness *)
 
 let checks = ref 0
 let failures = ref 0
@@ -108,7 +108,7 @@ let text_of fields key = match P.get fields key with Some (Str text) -> text | _
 let list_of fields key = match P.get fields key with Some (Arr items) -> List.map (function Str s -> s | _ -> "<not a string>") items | _ -> [ "<no " ^ key ^ ">" ]
 let printed (outcome : P.outcome) = match parse_json (if outcome.P.out <> "" then outcome.P.out else outcome.P.err) with Obj f -> f | _ -> []
 
-(* ── the repository ────────────────────────────────────────────────────────────────────────── *)
+(* The repository *)
 
 let root = P.fresh_folder "machine_point_tests_"
 
@@ -284,7 +284,7 @@ let case ?recorded label form change want =
 let unchanged _ = ()
 let none _ = []
 
-(* ── 1. text ───────────────────────────────────────────────────────────────────────────────── *)
+(* 1. Text *)
 
 let text_tests () =
   List.iter
@@ -414,7 +414,7 @@ let text_tests () =
   let errors, _ = P.listing_facts (machine_text "20" ^ spec_of "g" ^ Printf.sprintf "gadget g%s(q) spans 100 ns:\n  @0 ns  call <program>(q)\n" registers ^ spec_program ^ program) 2 in
   expect_lines "a call of a name that is no gadget, with the chain that reaches it" ~want:[ "call of <program>, which is no gadget of the listing (<program> <- g <- <program>)" ] errors
 
-(* ── 2. levels 1 and 2 ─────────────────────────────────────────────────────────────────────── *)
+(* 2. Levels 1 and 2 *)
 
 let level_tests () =
   let stage = "T.sysprog: " in
@@ -912,7 +912,7 @@ let level_tests () =
      (verify_errors w.folder);
    Unix.rename (w.paper.point ^ ".away") w.paper.point)
 
-(* ── 3. installing ─────────────────────────────────────────────────────────────────────────── *)
+(* 3. Installing *)
 
 exception Killed
 
@@ -1209,7 +1209,7 @@ let install_tests () =
     (after.P.code = 0 && list_of (printed after) "recovered_first" = [ "removed .Q32.installing (an interrupted install; nothing had been installed)" ]
      && dot_entries paper.sensitivity = [])
 
-(* ── 4. level 3 ────────────────────────────────────────────────────────────────────────────── *)
+(* 4. Level 3 *)
 
 let rerun_tests () =
   let w = world Sensitivity in
@@ -1327,7 +1327,7 @@ let rerun_tests () =
   expect "a point that fails levels 1 and 2 is not run"
     (failing.P.code = 1 && P.get (printed failing) "vm_binary_sha1" = None && contains (text_of (printed failing) "evidence") "levels 1 and 2")
 
-(* ── 5. the executable ─────────────────────────────────────────────────────────────────────── *)
+(* 5. The executable *)
 
 let call_tool arguments =
   let out = root // "scratch" // "tool.out" and err = root // "scratch" // "tool.err" in

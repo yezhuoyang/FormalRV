@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   ppm_ssa.ml — THE ALLOCATION CONTRACT (P6), EXECUTED AT ONE PARAMETER POINT.
+(* ppm_ssa.ml — the allocation contract (P6), executed at one parameter point.
 
    P6's theorem is: in every execution, distinct template instances receive
    disjoint ancilla sites and disjoint outcome records.  This module checks that
@@ -9,14 +8,13 @@
      • every write `… -> m[k]` (measurement or parity) names a fresh record;
      • every read `when m[k]` names a record already written in this body.
 
-   A guarded body (`when …:`) is walked ONCE, as if it fires: the claim is about
+   A guarded body (`when …:`) is walked once, as if it fires: the claim is about
    static instances, so the over-approximation is exact for disjointness.  Calls
    are skipped (a callee has its own resource namespace) and a synthesised
    rotation's band is local to its service invocation (lowered by the next layer).
 
-   This is a VALIDATOR, not a proof: it samples the universally quantified
-   statement at the points it is given.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   This is a validator, not a proof: it samples the universally quantified
+   statement at the points it is given. *)
 
 open Gexpr
 open Prog

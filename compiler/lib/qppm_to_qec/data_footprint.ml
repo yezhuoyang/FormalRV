@@ -1,16 +1,16 @@
 (* Data footprints and family-monomorphic gadget placement under a multi-code layout.
    docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2 (staging step 4 of §5).
 
-   FOOTPRINT.  The footprint of a gadget is a finite set of [Code_layout.term]s over its
-   LOCAL data wires (its data base taken as 0): one per data operand, its loop binders
+   Footprint.  The footprint of a gadget is a finite set of [Code_layout.term]s over its
+   local data wires (its data base taken as 0): one per data operand, its loop binders
    eliminated, and, for every call it makes at local offset o with actuals ā, each term of
    the callee's footprint with the callee's formals replaced by ā, shifted by o, and the
    caller's binders eliminated.  A direct self-call at offset 0 with its own formals adds
    nothing; any other recursion through a footprint is not bounded here.
 
-   PLACEMENT.  Without a shifted call a gadget keeps the global layout: its wires are
+   Placement.  Without a shifted call a gadget keeps the global layout: its wires are
    absolute and each operand chooses its family on its own (`Code_layout.resolve`), exactly
-   as before.  A gadget called at a nonzero offset δ is PLACED in one family F: its body
+   as before.  A gadget called at a nonzero offset δ is placed in one family F: its body
    reads its data wires as `rv_database + w`, and every operand maps by F's own map
    (`Code_layout.place`).  A call site in a context that keeps the global layout is
    admitted iff δ + footprint provably lies inside F; a call site inside a gadget placed
@@ -150,14 +150,14 @@ let rec footprint ?(stack = []) (tb : table) (name : string) : footprint =
    | _ -> Hashtbl.replace tb.memo name result);
   result
 
-(* The callee's term at the site with the site's binders NOT eliminated. *)
+(* The callee's term at the site with the site's binders not eliminated. *)
 let instantiate_raw ~formals ~actuals ~off (t : Code_layout.term) =
   let env = List.combine formals actuals in
   let sub e = fold (subst_idx env e) in
   { Code_layout.tlo = fold (Add (off, sub t.tlo)); thi = fold (Add (off, sub t.thi))
   ; eqs = List.map (fun (v, h) -> v, sub h) t.eqs }
 
-(** The bounded part of a gadget's footprint, for PROPOSING call-site facts only (`Site_facts`): the
+(** The bounded part of a gadget's footprint, for proposing call-site facts only (`Site_facts`): the
     footprint itself when it is known; otherwise the terms of the gadget's bounded wires and of its
     callees' bounded parts, each instantiated at its call, skipping an unbounded wire, a recursive call
     and an unknown part (one recursive lookup below a wrapper makes its whole footprint unknown).  It is
@@ -385,7 +385,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
         | m :: _, _ -> Refused m
         | [], [] ->
             if List.mem Empty rs then Free else
-            (* PLACEMENT BY THE UNSHIFTED CALL SITES.  A gadget with no shifted call keeps the
+            (* Placement by the unshifted call sites.  A gadget with no shifted call keeps the
                global layout when each of its operands can choose its family on its own.  When
                some operand cannot (a wire `ppBase + 1` over the gadget's own formal, bounded only
                by what its callers pass), the gadget is placed in the one family F that every one
@@ -440,7 +440,7 @@ let assign (fs : Code_layout.t) (gs : gadget list) (body : ast option) : string 
                    (Refused (Printf.sprintf "layout: the placement of gadget `%s` did not converge" g.gname))) gs
       else fix (n - 1) in
   fix (2 * List.length gs + 4);
-  (* A FREE UNIT CALLS ONLY FREE UNITS (the L4 rules, SelectLayout.lean `callAdm`: `.free` is
+  (* A free unit calls only free units (the L4 rules, SelectLayout.lean `callAdm`: `.free` is
      admitted from anywhere, but a free caller admits nothing else).  A gadget is Free because
      its footprint is empty, and its footprint contains every callee's, instantiated and shifted;
      so every gadget it reaches has an empty footprint too and is Free whatever its other call

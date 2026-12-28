@@ -1,12 +1,12 @@
 (* `root-inline` (.qppm -> .qppm, optional): the program body's calls become their gadgets' bodies.
 
-   WHY.  The resource VM's idle cadence (`idle_period` on `spec maintenance`, Zhou2025 F30, storage rounds every 8 ms)
+   Why.  The resource VM's idle cadence (`idle_period` on `spec maintenance`, Zhou2025 F30, storage rounds every 8 ms)
    finds a block idle only between the busy intervals of the program frame's own actions, and a call is one interval
    per block, from its first use to its last.  With the program's calls inlined, each phase of a call (a lookup, an
    addition, an unlookup) is a statement of the program frame, and a block that a phase does not name is idle across
    that phase.  Nothing else changes: the same gadgets run in the same order.
 
-   WHAT.  A statement `g(args) @ m` of the program body becomes g's body with each formal replaced by its argument,
+   What.  A statement `g(args) @ m` of the program body becomes g's body with each formal replaced by its argument,
    under `Embed sh` when m is `shift(sh)`.  That is the call's meaning (a call is its body with the formals bound, its
    wires placed by the map), so the program is the same one.  `depth` levels are inlined, one level per round over the
    new program body.

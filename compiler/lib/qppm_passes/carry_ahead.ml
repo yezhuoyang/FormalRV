@@ -34,7 +34,7 @@ let enabled () = !(Optional_passes.carry_ahead.cell)
 exception Skip = Cnot_conj.Skip
 let skip = Cnot_conj.skip
 
-(* ── Affine forms over the loop index, the bound and the formals ───────────── *)
+(* Affine forms over the loop index, the bound and the formals *)
 
 module L = struct
   (* constant, and coefficients by variable *)
@@ -117,7 +117,7 @@ let relation (r : range) (seps : sep list) (a : expr) (b : expr) : [ `Same | `Ap
         if List.exists (fun s -> sep_ok s x y || sep_ok s y x) seps then Some `Apart else None
   | _ -> None
 
-(* ── The gadget's shape: T, then CNOT blocks ───────────────────────────────── *)
+(* The gadget's shape: T, then CNOT blocks *)
 
 let rec items = function App (a, b) -> items a @ items b | Nop -> [] | x -> [ x ]
 
@@ -166,7 +166,7 @@ let literal_locals what (l : ast list) =
   List.concat_map (fun x -> List.map (fun (k, e) ->
       match fold e with Lit n -> (k, n) | _ -> skip "%s names a local by a symbolic index" what) (locals x)) l
 
-(* ── The rewrite ─────────────────────────────────────────────────────────── *)
+(* The rewrite *)
 
 let suffix = "__ca"
 

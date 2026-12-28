@@ -140,8 +140,8 @@ let bind_dimension ~entry ~dimension (file:Qec_ast.qec_file) =
    capture a formal, but must also specialize its attached requirements. A
    conjunct whose specialized constants leave the native integers (`N < 2^bits`
    at bits = 2048) is not carried: it is handed to [on_drop], which reports it as
-   a projection gap, and the other conjuncts stay (user decision, 19 October
-   2026). A weaker precondition is sound; no clause is dropped silently. *)
+   a projection gap, and the other conjuncts stay.
+   A weaker precondition is sound; no clause is dropped silently. *)
 let specialize ?(on_drop = fun (_ : Requires.clause) -> ()) ~entry ~bindings (file:Qec_ast.qec_file) =
   let env = List.map (fun (n,v) -> n,Gexpr.Lit v) bindings in
   let gadgets = List.map (fun (g:Qec_ast.gadget) ->

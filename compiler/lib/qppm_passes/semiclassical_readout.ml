@@ -1,6 +1,6 @@
 (* `semiclassical-readout` and `recycle-exponent` (.qppm -> .qppm, optional).
 
-   SEMICLASSICAL.  The coherent inverse Fourier readout and the Z readout after it,
+   Semiclassical.  The coherent inverse Fourier readout and the Z readout after it,
 
      for p < n: { for lo(p) <= u < p: CPhase(u, p, E) ; H t(p) }
      for g < n: { M(Z_t(g)) -> c[r(g)] ; rest(g) }
@@ -15,7 +15,7 @@
    exp(i pi/2^(E-1) Z_p).  Records and their order are unchanged.  The two gadgets are recognised by
    shape, not by name (GE21 F10, CX26 F07, every program written this way).
 
-   RECYCLED.  With the above, and with the exponent's wires prepared by a Hadamard call and then read
+   Recycled.  With the above, and with the exponent's wires prepared by a Hadamard call and then read
    only by one multiplication per window (the call's window formal is `w`-linear in the wire address),
 
      H(e, n) ; for m < M: Mul(.., m, ..) ; <readout>
@@ -32,7 +32,7 @@
    e + w are then untouched: a point that no longer holds them (ctrl = expWire + wExp) drops them from
    the qubit count (GE21 F11, CX26 F08).
 
-   READ COPIES (`drop-read-copies`).  A readout that also copies its outcome onto wires of its own (CX26's
+   Read copies (`drop-read-copies`).  A readout that also copies its outcome onto wires of its own (CX26's
    record wires) holds one such wire per bit for the whole run.  When nothing else in the program names those
    wires the copy is dead: the guard keeps only its frames on the wire read.  Test: compiler/test/semiclassical_readout.ml. *)
 open Gexpr
@@ -295,7 +295,7 @@ let bit_gadget (f : qppm_file) name (l : ladder) (r : readout) =
 let bit_call (g : gadget) ~bit ~wire =
   Call (g.gname, bit :: wire :: List.map (fun x -> Var x) (List.tl (List.tl g.gparams)), MapId)
 
-(* ── Recycling. ─────────────────────────────────────────────────────────── *)
+(* Recycling. *)
 
 let rec mentions v = function
   | Var x -> String.equal x v

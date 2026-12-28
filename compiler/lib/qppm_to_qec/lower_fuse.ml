@@ -9,7 +9,7 @@
    spine is visited again.  Otherwise the node's children are visited.  A window never crosses
    into a sibling that follows a left-nested subtree, exactly as R1's walk.
 
-   `block-frames` (owner decision 2026-11-24): first of all, a quarter rotation whose data factors are on one
+   `block-frames`: first of all, a quarter rotation whose data factors are on one
    block is the leaf `BlockFrame`, laid out as the `.qec` statement `frame clifford` (match_block_frame).
 
    The fused leaf's source meaning is the seventeen leaves' (on the data, both are `CX`, or
@@ -825,7 +825,7 @@ let rec apply ?(family_ok = fun (_ : string) -> true) ?(one_logical = true)
                  | Some _ as fan -> fan
                  | None -> if enabled_cover_fan () then covered () else None) with
           | Some (Fan f as fan) -> (
-              (* Guarded fan-out (owner decision 2026-10-07): the block runs only when the mask
+              (* Guarded fan-out: the block runs only when the mask
                  selects a trip.  For the mask `X / 2^v % 2` (X free of v) that is the window
                  `X / 2^lo % 2^(hi - lo) <> 0`, and for the reversed mask `X / 2^(hi - 1 - v) % 2`
                  the window `X % 2^(hi - lo) <> 0` ([fan_guard]), as a 0/1 bracket; the A-If rule lowers it to the

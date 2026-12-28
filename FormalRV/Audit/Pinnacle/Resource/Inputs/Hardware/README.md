@@ -27,7 +27,7 @@ cycle, making their additional time negligible. This does not specify a
 primitive SWAP duration, zero routing latency, or routing bandwidth.
 
 Primitive timings, decoder services and service capacities required by
-[`Machine_decl.require_complete`](../../../../../../compiler/lib/inputs/machine_decl.ml)
+[`Machine_decl.require_complete`](../../../../../../compiler/lib/syntax/machine_decl.ml)
 remain explicit missing inputs. No complete `.machine` is manufactured from
 these aggregate timings.
 

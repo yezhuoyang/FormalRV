@@ -43,16 +43,16 @@ let tick r f x = let t0 = Unix.gettimeofday () in let y = f x in r := !r +. (Uni
     p5_last := t0; Printf.eprintf "[p5 stats] %s\n%!" (Sysc_lin.memo_stats ()) end;
   y
 (* `fold_shared` is `fold` keeping what is already folded: a cursor, a base and every address built on
-   them share one copy instead of each holding its own (IonQ: the program's addresses held a copy of
-   their group's base each) *)
+   them share one copy instead of each holding its own (IonQ: unshared, the program's addresses hold a
+   copy of their group's base each) *)
 let exact (e : idx) : idx =
   let e = tick t_fold fold_shared e in
   let e = tick t_simp (Sysc_lin.simplify_exact ~fold:fold_shared) e in
   tick t_norm (Sysc_lin.normalize ~limit:128 ~fold:fold_shared ~share:true) e
 (* While a self-recursive unit is laid out, the presences of its rank (its step and
    base-case guards) stay exact: the recurrence W(r) >= A + k W(r-1) bounds the layout only
-   if the guard not taken reserves nothing (a guard charged at its bound put the base case
-   past two phantom children; the VM refused the reuse, SSA_REALLOCATION). *)
+   if the guard not taken reserves nothing (a guard charged at its bound puts the base case
+   past two phantom children; the VM refuses the reuse, SSA_REALLOCATION). *)
 let exact_ranks : string list ref = ref []
 let reserve (e : idx) : idx =
   exact (tick t_bound (Sysc_ir.presence_rewrite (function
@@ -118,7 +118,7 @@ let rec widths ?(solving : string option) (t : table) (p : prog) : widths =
         { w_anc = wmax acc.w_anc x.w_anc; w_is = wmax acc.w_is x.w_is; w_ic = wmax acc.w_ic x.w_ic })
         zero alts
 
-(* ---- self-recursion (design 4.5): the stationary per-level recurrence ----
+(* Self-recursion (design 4.5): the stationary per-level recurrence
 
    A unit that calls itself must decrease one formal, its rank, by exactly one at
    every self call, and every self call must sit under 0/1 presence loops only.  Its
@@ -329,8 +329,8 @@ let file ?(maintain = false) ~(qec_syn : idx) ~(qec_rec : idx) (units : unit_ li
              ; qrec = (if List.mem Sysc_expand.qec_rec_frame u.uformals then Var Sysc_expand.qec_rec_frame else Lit 0)
              ; local_helper = helper
              (* a copy of a loop body (`peel-first`, `presence-split`) holds renamed groups: an
-                encoded block of the copy is one too (S11: it was printed without `patch`, so the
-                VM did not charge it and the round-block check did not see a held block) *)
+                encoded block of the copy is one too (S11: printed without `patch`, the VM does
+                not charge it and the round-block check does not see a held block) *)
              ; patch = (fun g -> maintain && Hashtbl.mem ports (u.uname, Sysc_ir.group_origin g)) } in
     let origin =
       if u.uprogram then { w_anc = Lit 0; w_is = qec_syn; w_ic = qec_rec }

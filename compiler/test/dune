@@ -1229,9 +1229,12 @@
 (test
  (name pass_state_reset)
  (modules pass_state_reset)
- (deps (glob_files ../lib/qec_to_sys/sysc*.ml))
+ (deps
+  (glob_files ../lib/qec_to_sys/sysc*.ml)
+  (glob_files ../lib/algebra/sysc*.ml)
+  (glob_files ../lib/syntax/sysc*.ml))
  (libraries str)
- (action (run %{test} ../lib/qec_to_sys)))
+ (action (run %{test} ../lib/qec_to_sys ../lib/algebra ../lib/syntax)))
 
 (test
  (name copied_patch)

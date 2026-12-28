@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   prog_passes — the pass-structured `.prog` -> `.qppm` front end, as a tool.
+(* prog_passes — the pass-structured `.prog` -> `.qppm` front end, as a tool.
 
      prog_passes check [UNIT…]      every rotation IR is run-maximal, and the
                                     artifact the pass chain assembles is the `.qppm`
@@ -11,8 +10,7 @@
      prog_passes dump UNIT DIR      every intermediate IR of every body, as text
 
    Run from the repository root (the unit table in `Progc` is root-relative).
-   Nothing here writes under the corpus.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   Nothing here writes under the corpus. *)
 
 open Formalrv_compile
 

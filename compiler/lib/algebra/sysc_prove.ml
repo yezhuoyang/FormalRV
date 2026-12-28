@@ -50,7 +50,7 @@ let monus_atoms : (string, poly * poly) Hashtbl.t = Hashtbl.create 256
 
 (* A context's memo of normal forms, by identity with bounded chains (Gexpr.BoundedIndexMemo, as
    Sysc_lin.PhysMemo): a table hashed by `Hashtbl.hash`, which reads the first ten values of a node,
-   kept similar expressions in one growing chain (IonQ's C5).  A miss computes the same form again. *)
+   keeps similar expressions in one growing chain (IonQ's C5).  A miss computes the same form again. *)
 module Phys = struct
   type 'a t = 'a Gexpr.BoundedIndexMemo.t
   let create (n : int) : 'a t = Gexpr.BoundedIndexMemo.create n
@@ -476,7 +476,7 @@ and quotient (c : ctx) (a : idx) (g : int) (e : idx) : poly =
     atom k e
   end
 
-(* ---- goals ---- *)
+(* Goals *)
 
 (* An undecided truncated subtraction among the atoms of the polynomials: the one with the
    shortest key, so an inner subtraction is decided before one that contains it. *)
@@ -749,7 +749,7 @@ let order_facts ?(tables = true) ~(ctx : ctx) ~(abs : idx -> idx) (es : idx list
    its body with every known body of its bound, and those comparisons are many and mostly apart (an
    LP24 lookup's L2 demand: 54,628 comparisons, none equal, 337 s of its 339 s).  A valuation where
    the two differ answers one at once, and the pair is remembered; any other pair goes to the
-   prover as before.  Invariant: `eval_bounded` reads every operation as the prover does (truncated
+   prover.  Invariant: `eval_bounded` reads every operation as the prover does (truncated
    subtraction, floor division and remainder, a table entry or a variable any natural, a table
    maximum over the entries it names); a valuation it cannot evaluate (a division by zero, a
    budget, an overflow) decides nothing.  Were the two to disagree, a pair the prover proves equal
@@ -780,7 +780,7 @@ let () = aux_ge := (fun c facts a b ->
   let c = List.fold_left (fun c (x, y) -> extend c (psub (poly c0 x) (poly c0 y))) c facts in
   prove ~depth:4 c (fun c -> let d = psub (poly c a) (poly c b) in (ge0 c d, [ d ])))
 
-(* ---- sums ---- *)
+(* Sums *)
 
 let rec mentions_var (w : string) (e : idx) : bool = List.mem w (Sysc_ir.expr_vars e)
 
@@ -834,7 +834,7 @@ let rec simp_presence (e : idx) : idx =
    power and a table index too, each shared node once (`Sysc_listing.census_form`).  Pinnacle's
    listing writes a bit-count presence p = 1 - (1 - y) of pnLoop1's census as
    1 - ((p - 1) + (1 - (1 - (1 - y)))), which is p again.  A node is matched as rewritten, not
-   folded (one fold at the end: folding each node walked its DAG again), and a node whose
+   folded (one fold at the end: folding each node walks its DAG again), and a node whose
    children are unchanged is kept, so that the caches by node still meet it. *)
 let simp_presence_deep (e : idx) : idx =
   let presence = function Sub (Lit 1, _) -> true | _ -> false in

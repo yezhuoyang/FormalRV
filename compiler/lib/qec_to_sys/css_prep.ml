@@ -85,7 +85,7 @@ let verify_y_plus_rows (block : Code.block) gates : (unit, string) result =
 
    Cost: (gates) x (observables / 62) word operations instead of (gates) x (observables) steps.
    CainXu2026's LP24 ([[5278,1480,24]]: 5,302 observables through an encoder of about 930,000
-   gates) took 12 s row by row, at each of its two validations. *)
+   gates) takes 12 s row by row, at each of its two validations. *)
 let pulls_back_packed (block : Code.block) gates : bool =
   try
     if block.n <= 0 || block.k <= 0 || not (Code.is_css block) then raise Exit;

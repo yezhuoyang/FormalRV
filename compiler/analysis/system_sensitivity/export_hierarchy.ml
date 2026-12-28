@@ -80,7 +80,6 @@ let spec_inputs ?(reserve=true) root (spec : Runtime_spec.spec) =
   let reserved=if reserve then List.filter (fun t -> not (List.mem t unknown_tables)) spec.reserve else [] in
   overrides,(point,arrays,unknown_tables@reserved)
 
-(* ------------------------------------------------------------------------ *)
 (* Hierarchical runtime: a written runtime specification of one program stage
    (Resource/Runtime/<stage>.runtime), checked against its services by a
    start-time certificate of the whole stage. `--hrs generate` proposes the
@@ -402,7 +401,6 @@ let hrs_pin spec_path root report_path cert_path =
   output_string ch text; close_out ch;
   hrs_settle spec_path root report_path cert_path
 
-(* ------------------------------------------------------------------------ *)
 (* Expected attempts, and the expected time, at every row of a paper's runtime
    table.
 

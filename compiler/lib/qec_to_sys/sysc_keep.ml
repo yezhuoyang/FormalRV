@@ -38,7 +38,7 @@ let ck_n = ref 0 and ck_t = ref 0.0 and ck_len = ref 0 and ck_max = ref 0 and ck
 let ck_memo : (idx, string) Hashtbl.t = Hashtbl.create 4096
 (* Indices are shared DAGs whose tree size can be exponential: each shared node is rebuilt once
    (physical identity, a memo of this call), and a node none of whose children changed is returned
-   as it is, so the result is the input itself wherever `merge` never applies (a tree walk took
+   as it is, so the result is the input itself wherever `merge` never applies (a tree walk takes
    GE2021's P6 from 6 minutes to hours).  `merge a' b'` is asked at every subtraction `a - b`, with
    its children already rebuilt, and may give the one subtraction that the nest `a' - b'` is;
    `div a' b'` likewise at every division `a / b`. *)
@@ -77,13 +77,13 @@ let rebuild_subs ?(div = fun _ _ -> None) (merge : idx -> idx -> idx option) (e 
   go e
 (* `(c*x)/d` is `(c/d)*x` when d divides c (floor division of a multiple is exact): one value, two
    spellings (P6 folds Pinnacle's `2^(2*w3 - 2*w3/2)` to `2^w3`, the ASC keeps `2*w3/2`, and K6
-   counted a |Y+> request of `pnVentApply` as dropped), so they get one key *)
+   would count a |Y+> request of `pnVentApply` as dropped), so they get one key *)
 let exact_div (a : idx) (b : idx) : idx option = if not !Sysc_lin.normal_keys then None else match a, b with
   | (Mul (Lit c, x) | Mul (x, Lit c)), Lit d when d > 0 && c >= 0 && c mod d = 0 ->
       Some (if c / d = 1 then x else Mul (Lit (c / d), x))
   | _ -> None
 (* `(x - a) - b` is `x - (a + b)` for literals a, b under truncated subtraction, and `fold` keeps
-   the nest: one value, two spellings (P5 wrote a fresh |Y+> block of Gidney2025's `gidneyCompare`
+   the nest: one value, two spellings (P5 writes a fresh |Y+> block of Gidney2025's `gidneyCompare`
    at `287025*((n - 1) - 1)`, the listing prints `287025*(n - 2)`), so they get one key *)
 let merge_monus : idx -> idx =
   rebuild_subs ~div:exact_div (fun a b -> match a, b with
@@ -97,16 +97,16 @@ let merge_monus : idx -> idx =
    `(q - (q - z)) - 1`, the listing at `q - (1 + (q - z))`.  Used only by `ck_nest`, K6's second
    reading of a scope whose plain keys disagree: every node it rebuilds is new to `Sysc_lin`'s
    memo of normal forms, so keying every operand this way (K4 and K5 compare operands through
-   `ck`) held GE2021's K5 for more than ten minutes where it takes 30 s *)
+   `ck`) would hold GE2021's K5 for more than ten minutes where it takes 30 s *)
 let merge_monus_nest : idx -> idx =
   rebuild_subs (fun a b -> match a with Sub (x, c) -> Some (Sub (x, Add (c, b))) | _ -> None)
 let ck_plain (e : idx) : string =
   let t0 = if ck_stats then Unix.gettimeofday () else 0.0 in
   (* a variable, a literal, or a variable plus a nonzero literal is its own fold, so it is looked
-     up as it is: folding a freshly built `base + k` (~400 ns) was most of a key's cost, and K6 keys
+     up as it is: folding a freshly built `base + k` (~400 ns) would be most of a key's cost, and K6 keys
      every operand of every operation (35 million keys in the CainXu2026 fan ladders) *)
   (* `fold_shared`: the same expression, built on the operand's own nodes (K5 keys every placed
-     address `base + k`; `fold` copied its base each time, IonQ's K5 doubled the footprint) *)
+     address `base + k`; `fold` copies its base each time, which doubles IonQ's K5 footprint) *)
   let f = match e with
     | Var _ | Lit _ -> e
     | Add (Var _, Lit k) when k <> 0 -> e
@@ -196,7 +196,7 @@ let same (a : idx) (b : idx) : bool =
     r || (let t1 = Unix.gettimeofday () in let r = Sysc_prove.equal a b in k6_note 2 t1; r)
   end
 
-(* ---- K4 ---- *)
+(* K4 *)
 
 let syscall = function Op (Req _ | Rel _ | Route _) -> true | _ -> false
 
@@ -216,7 +216,7 @@ let rec k4 (where : string) (vpc : prog) (vsc : prog) : unit =
     | _ -> changed "%s: P4 changed a statement: `%s` became `%s`" where
              (String.concat " " (prog_lines "" x)) (String.concat " " (prog_lines "" y))) a b
 
-(* ---- K5 ---- *)
+(* K5 *)
 
 (* One base per group: the first pair (address, element) seen; every later pair must
    differ from it by the same amount on both sides. *)
@@ -224,8 +224,8 @@ type bases = (string, idx * idx) Hashtbl.t
 
 (* An address P5 built as `base + d` on the same base node as the group's first one is compared by
    its offset: x + d1 + e0 = x + d0 + elem wherever d1 + e0 = d0 + elem (sums cancel).  A base near
-   the normal form's 256 terms otherwise tipped the sum into an opaque atom, a fresh one at every
-   operand, and each pair went to the prover (IonQ's K5: 6 GB in three minutes).  The whole
+   the normal form's 256 terms otherwise tips the sum into an opaque atom, a fresh one at every
+   operand, and each pair goes to the prover (IonQ's K5: 6 GB in three minutes).  The whole
    expressions are compared when the shapes differ. *)
 let offsets (addr : idx) (a0 : idx) : (idx * idx) option =
   let parts e = match e with Add (x, d) -> Some (x, d) | _ -> None in
@@ -328,7 +328,7 @@ let k5 (vsc : unit_) (asc : unit_) : unit =
                (String.concat " " (prog_lines "" x)) (String.concat " " (prog_lines "" y))) a b in
   go vsc.ubody asc.ubody
 
-(* ---- K6 ---- *)
+(* K6 *)
 
 let qkey = function
   | QD e -> "data:" ^ ck e
@@ -577,7 +577,7 @@ let presence (e : idx) : idx option = match fold e with Sub (Lit 1, Sub (Lit 1, 
 
 let call_key (n : string) (args : idx list) : string = "call:" ^ n ^ ":" ^ String.concat "," (List.map ck args)
 
-(* ---- C6, dependences within a scope (first part) ----
+(* C6, dependences within a scope (first part)
 
    P6 places the operations of a segment by a list scheduler; rule 1 of C6 asks that two
    operations that touch a common qubit, or a common record with one of them writing, keep
@@ -704,7 +704,7 @@ let rec footprint_of (g : S.gadget) : (string * string * int * int) list option 
               note sp b.S.rbase (match fold b.S.rlen with Lit n -> Some n | _ -> None)) (o.S.writes @ o.S.reads) in
       let t1 = Unix.gettimeofday () in
       (* under the callee's own facts: the footprint is kept for every caller, so it must not
-         depend on the first caller's (review 2026-10-13) *)
+         depend on the first caller's *)
       under_own_facts g.S.gname (fun () -> walk body);
       if k6_stats then Printf.eprintf "[c6 footprint] %s: walk %.1f s, %s\n%!" g.S.gname (Unix.gettimeofday () -. t1)
           (if !ok then "a footprint" else "none");
@@ -771,7 +771,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
            kept as the ends no other end provably follows *)
         let cells : (string * int, idx list * idx list) Hashtbl.t = Hashtbl.create 256 in
         (* literal times (every time of a helper's arm) are compared as numbers: a helper has
-           millions of operations, and a linear form per comparison was most of K6's time there *)
+           millions of operations, and a linear form per comparison would be most of K6's time there *)
         let diff (x : idx) (y : idx) : int option = match x, y with
           | Lit a, Lit b -> Some (a - b)
           | _ -> Sysc_listing.lit_diff x y in
@@ -1005,7 +1005,7 @@ let c6_order (rep : c6_report) (where : string) (asc : prog) (listing : S.prog) 
           | _ -> ()) its in
       scope asc listing
 
-(* ---- C6, dependences between the trips of a loop (F32) ----
+(* C6, dependences between the trips of a loop (F32)
 
    C6 dependences compare the operations of one scope in program order.  A loop whose trips
    overlap in time (a period below its trip's span: `pipeline-loops`, and the options built on
@@ -1085,10 +1085,10 @@ let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
    spans, which runs first): every trip ends by B + its step (the fit) and every operation of
    a trip starts at or after B.  Trip v occupies [B + C(v), B + C(v + 1)) then, C the steps
    summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step, and
-   COUNTED: two loops of one unit may share binder and step (a peeled trip and the loop it was
+   counted: two loops of one unit may share binder and step (a peeled trip and the loop it was
    peeled from, two arms of a dispatch), and the proof of one says nothing of the other.  C6 trips
    takes a loop as serial by fit only when every loop of its unit with that binder and step has
-   its proof (`clocked_loops`; second review, 2026-10-13). *)
+   its proof (`clocked_loops`). *)
 let serial_fits : (string * string * string, int) Hashtbl.t = Hashtbl.create 16
 
 (* the declared-step loops of a unit's body, counted by binder and printed step *)
@@ -1202,7 +1202,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
         one v lo hi per b;
         (* the loops of the body run within one trip of this loop: its range holds for them (an
            address `(k + a - (1 + v)) - 1280` of an inner loop is linear only once v <= k - 1 is
-           known, and until then its block was not proved apart from any other) *)
+           known, and until then its block is not proved apart from any other) *)
         Sysc_lin.with_facts ~ge:(range_facts v lo hi) (fun () -> loops b)
     | S.Guard (_, b) | S.GuardNot (_, b) -> loops b
     | S.Case (_, arms) -> List.iter (fun (_, b) -> loops b) arms
@@ -1501,8 +1501,8 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
       Sysc_lin.with_facts ~ge:(frame_forms name) @@ fun () ->
       let parts = walk [] b in
       (* a body none of whose items could be read has no parts and is not compared either: the
-         failure is asked first (a loop of one call to a callee without a footprint was passed
-         over in silence, review 2026-10-13) *)
+         failure is asked first (otherwise a loop of one call to a callee without a footprint is
+         passed over in silence) *)
       if not !ok then uncompared ~lo ~hi v per b !why
       else if parts = [] then ()
       else
@@ -1560,8 +1560,8 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
                       || (let fs = Sysc_lin.relevant !Sysc_lin.facts_ge f in fs <> [] && (try Sysc_lin.farkas fs f with _ -> false)) in
               Hashtbl.replace memo (!Sysc_lin.facts_gen, f) r; r in
         (* C d >= k for every d >= 1: C >= k and C >= 0.  A stride that is not proved nonnegative
-           proves nothing here (`n*(K - 1 - v)` strides down by n: with k <= 0 it was taken as
-           apart, review 2026-10-13) *)
+           proves nothing here (`n*(K - 1 - v)` strides down by n: with k <= 0 it would be taken
+           as apart) *)
         let apart_by c k = proved_ge c (Lit (max k 0)) in
         (* both in blocks of g cells (g the gcd of every coefficient) cut at one shift s: a
            range g I + [lo, hi) with lo = s + g q + r, 0 <= r and r + (hi - lo) <= g, lies in
@@ -1700,7 +1700,7 @@ and c6_trips_in ~pre ~(dur : S.op -> idx) (rep : c6_trips_report) (name : string
              (* literal times and period: for each pair, the distances where the later trip starts
                 before the earlier one's item ends (1 .. dmax), and whether the cells meet there.
                 Each item's start and end on the common base are read once (`r` folds and looks up
-                the time: read per pair, a loop of 2,510 items spent 35 s on it) *)
+                the time: read per pair, a loop of 2,510 items spends 35 s on it) *)
              let r_fin = Array.init n (fun i -> r (fin i)) and r_st = Array.init n (fun j -> r (st j)) in
              Hashtbl.iter (fun _ l ->
                let seen = Hashtbl.create 16 in
@@ -1972,7 +1972,7 @@ and k6_scope ~(recursive : string -> bool) (where : string) (asc : prog) (listin
   | [] -> ()
   | ds -> changed "%s: %s" where (String.concat "; " ds)
 
-(* ---- C5: the ancilla allocations of a placed unit never overlap ----
+(* C5: the ancilla allocations of a placed unit never overlap
 
    Read from the allocated program alone.  An allocation is a request `[base, base + n)`, the
    workspace of a magic request, the frame a call hands its callee (`[frame, frame + width)`,
@@ -2016,10 +2016,10 @@ let rec bound_presences ~(upper : bool) (e : idx) : idx =
 
 (* A presence the prover may expand: at most [limit] nodes.  A product of larger presences (a
    synthesized rotation's word digits, Beverland2022's psspcExternalRotation0: 900 KB of text)
-   exhausted 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
+   exhausts 16 GB when multiplied out.  C5 reads such a presence as 1 in a comparison (a stronger
    goal) and takes no fact from such a loop bound (a weaker context): fewer separations proved,
    never a wrong one. *)
-(* `presence-cap` (off unless named; Sysc.compile_shared): without it every presence is expanded, as main *)
+(* `presence-cap` (off unless named; Sysc.compile_shared): without it every presence is expanded *)
 let presence_cap = ref false
 let small_presence ?(limit = 2000) (e : idx) : bool =
   not !presence_cap ||
@@ -2052,7 +2052,7 @@ let c5_witness_cache : (string * int) list option Lazy.t = lazy (
         | _ -> None) items))
 let c5_witness () = Lazy.force c5_witness_cache
 
-(* `point-checks` (user decision 2026-10-26; off unless named): C5's obligations the symbolic proof
+(* `point-checks` (off unless named): C5's obligations the symbolic proof
    leaves open are decided at the parameter point.  Sysc.compile_shared sets [point_env] to each
    unit's environment there: its formals over the instances called at the point (Sysc_box), then the
    program's parameters.  [c5_point_proved] counts the separations so proved: they hold at the
@@ -2541,7 +2541,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
                  (* through a hub: an item surely present whose every start is at most its every
                     end.  Item i before hub k and hub k before item j put i before j wherever both
                     are present (E_i <= S_k <= E_k <= S_j); one comparison per neighbour instead of
-                    one per pair.  A pair not ordered so is compared directly, both ways, as before. *)
+                    one per pair.  A pair not ordered so is compared directly, both ways. *)
                  let hub = Array.map (fun x -> sure x && List.for_all (fun (s, _) ->
                      List.for_all (fun (e, _) -> le (s, Lit 1) (e, Lit 1)) x.ends) x.starts) arr in
                  let memo = Hashtbl.create 64 in
@@ -2626,7 +2626,7 @@ let c5 ~(helper_width : int) ~(width_of : string -> idx option) ~(formals_of : s
       (List.length x.starts) (List.length x.ends);
   x
 
-(* ---- C6, spans (item 3 of the plan): a unit's declared span bounds its execution ----
+(* C6, spans (item 3 of the plan): a unit's declared span bounds its execution
 
    Every operation of a unit ends by the unit's declared span: an operation at its time plus
    its duration; a loop's operations in its last trip, the trip-0 end plus (trips - 1) periods;

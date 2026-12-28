@@ -32,9 +32,9 @@ let gc_defaults () =
     Gc.set { (Gc.get ()) with Gc.minor_heap_size = 8 * 1024 * 1024 }
 
 (* A heap budget, for a compile that does not fit otherwise: FORMALRV_HEAP_BUDGET_MB=N (off unless
-   set).  The collector's pacing is a target and not a bound.  While CainXu2026's fan ladders were
-   scheduled the heap ran at 2.3 times the live data with the space overhead set to 40 (10.0 GB
-   against 5.2 GB), and that garbage, not the data, was the compile's peak.  With a budget, a full
+   set).  The collector's pacing is a target and not a bound.  While CainXu2026's fan ladders are
+   scheduled the heap runs at 2.3 times the live data with the space overhead set to 40 (10.0 GB
+   against 5.2 GB), and that garbage, not the data, is the compile's peak.  With a budget, a full
    major collection is made when the heap may have passed N MB, and after it only once it may be
    a fifth above what that collection left: a compile whose live data exceeds the budget slows
    down, it does not collect without end.

@@ -73,11 +73,10 @@ let ge2021 = {
 (* Gidney2025/Semantic/Compilation/StochasticSuccess.lean, the g25Rate
    definitions. The source success 0.9252 of one useful sample of the paper's
    multi-run recovery (Ekerå, DCC 2020: s + 1 = 9 samples whose argument is
-   below 2^1034; at the 20,980-prime instance of 2026-11-02,
+   below 2^1034; at the installed 20,980-prime instance,
    Gidney2025/Semantic/Validation/PaperPointMultiRun.lean,
    paper_point_success_fault, under the paper's Assumption 2 for that event),
-   less the gradient preparation's synthesis error E <= 32 * 2*10^-9. Until
-   2 November 2026 it was 1/8 for one good pair. *)
+   less the gradient preparation's synthesis error E <= 32 * 2*10^-9. *)
 let gidney2025 = {
   paper="gidney2025";
   toffoli=Ccz_state;
@@ -384,7 +383,7 @@ let json r e ~attempt_ns =
     @ attempts_fields ~attempt_ns ~lambda:(budget r e) ~bound:r.bound ()
     @ ["rates",`String r.source])
 
-(* ---- counts ------------------------------------------------------------- *)
+(* Counts *)
 
 let total work tag = Option.value ~default:Z.zero (List.assoc_opt tag work)
 let counted tag count = {Layer_walk.tag;count}
@@ -547,7 +546,7 @@ let tsynth_is_words ~arrays =
 let listing_t_states ~point ~arrays ~unknown_tables file =
   let _,(_,_,t)=qec_counts ~point ~arrays:(word_arrays arrays) ~unknown_tables file in t
 
-(* ---- exposures ---------------------------------------------------------- *)
+(* Exposures *)
 
 let ceil_q x = Z.cdiv (Q.num x) (Q.den x)
 

@@ -91,7 +91,7 @@ let eval (m : t) : result =
        | _ -> []) in
   { per_state_ns; states_per_s; buffer_qubits; results; refusals }
 
-(* --- A reserve against rejections, over a run the VM checked under the supply rule ------------------
+(* A reserve against rejections, over a run the VM checked under the supply rule
 
    The VM's supply rule (`FormalRV/Resource/Runtime/FactorySupply.lean`) has each of `factories` slots
    make one state per period P = `latency_ns` and never reject; request i takes slot i mod F, so a slot

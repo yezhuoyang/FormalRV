@@ -1,0 +1,6 @@
+; What a compilation is given besides the program: factories, decoders, premises, contracts, service
+; ports, table delivery, lifted-product codes.
+(library
+ (name formalrv_inputs)
+ (libraries formalrv_expr formalrv_syntax formalrv_algebra zarith)
+ (flags (:standard -open Formalrv_expr -open Formalrv_syntax -open Formalrv_algebra)))

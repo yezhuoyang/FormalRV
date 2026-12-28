@@ -40,7 +40,7 @@ until independently checked or stated as theorem premises. Unsupported cases are
 
 ## Admission types in R1
 
-`compiler/lib/qppm_passes/qppm_admission.ml/.mli` exposes distinct opaque `named`, `scoped` and `analyzed`
+`compiler/lib/qppm_to_qec/qppm_admission.ml/.mli` exposes distinct opaque `named`, `scoped` and `analyzed`
 types. The only way to obtain analysis is through the ordered constructors. The analyzed value
 contains both the normalized source and the effect table derived from it. Returning immutable
 projections does not let a caller replace its source while retaining old analysis.

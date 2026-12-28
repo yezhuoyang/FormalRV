@@ -22,7 +22,7 @@ capture. See `../AutomaticRenaming/README.md` for that later checkpoint.
 
 ## Compiler check
 
-[qppm_call_scope.ml](../../../compiler/lib/qppm_passes/qppm_call_scope.ml) collects implicit scalar dependencies and closes
+[qppm_call_scope.ml](../../../compiler/lib/syntax/qppm_call_scope.ml) collects implicit scalar dependencies and closes
 them over the gadget call graph. The computation reaches a finite fixed point,
 including cycles, rather than truncating at a call-depth limit. It then checks
 each call against the caller's formal and loop-local bindings. It checks unused

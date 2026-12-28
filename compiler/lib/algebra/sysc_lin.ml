@@ -28,14 +28,14 @@ let rec commute (e : idx) : idx =
   | TableMax (t, a) -> TableMax (t, commute a)
   | e -> e
 (* Atom names and signatures shared: equal ones are one string (a weak set, the main domain's).  An
-   atom's name prints its expression and a signature joins names, so they can be kilobytes; each
-   computed again after a memo is emptied was a new copy, and the prover's memos keyed by them
-   (`geq_by`, `separated`, `farkas`, `along`) held a copy for each key (IonQ's P6). *)
+   atom's name prints its expression and a signature joins names, so they can be kilobytes; unshared,
+   each computed again after a memo is emptied is a new copy, and the prover's memos keyed by them
+   (`geq_by`, `separated`, `farkas`, `along`) hold a copy for each key (IonQ's P6). *)
 module Sigs = Weak.Make (struct type t = string let equal = String.equal let hash = Hashtbl.hash end)
 let sigs = Sigs.create 4096
 let intern (s : string) : string = if Domain.is_main_domain () then Sigs.merge sigs s else s
 (* the prover's memos keyed by linear forms (`geq_by`, `separated`, `farkas`, `along`): a key holds a
-   form's terms, hundreds of bytes to kilobytes, and 1,000,000 of each held gigabytes (IonQ's P6) *)
+   form's terms, hundreds of bytes to kilobytes, and 1,000,000 of each hold gigabytes (IonQ's P6) *)
 let prover_memo_cap = 250_000
 let atom_name (e : idx) : string = intern ("(" ^ pp (commute e) ^ ")")
 
@@ -103,7 +103,7 @@ and sig_terms_uncached (s : string) : (string * int) list =
       | None -> (p, 1)) !parts
   end
 
-(* ---- facts: a unit's carried `requires` and the ranges of the loops around the point ----
+(* Facts: a unit's carried `requires` and the ranges of the loops around the point
 
    A fact is a linear form over atoms known to be nonnegative, or a form known to be nonzero
    (a distinctness).  Atoms denote naturals, so a form whose coefficients and constant are
@@ -121,14 +121,14 @@ let facts_gen = ref 0
    (`context_gen`), provable_ge and two facts are kept per context and form, a fact in force is
    not added again (`fresh_facts`), and a two-facts or Farkas search that cannot cancel a negative
    atom is not run (`can_cancel`).  Each is meant to keep every answer; off, the contexts, memos
-   and searches are main's (the merge of 2026-10-26 did not establish that a compile with them is
-   main's byte for byte). *)
+   and searches are the default ones (it is not established that a compile with them is the
+   default's byte for byte). *)
 let fact_contexts = ref false
 
 (* `normal-keys` (off unless named): one natural, one key, in the normal forms below: a nested
    truncated subtraction (`monus`), a literal base to a sum (`poly`), and in K6 an exact quotient of
    a multiple (Sysc_keep.exact_div).  `opaque-keys`: an opaque atom keyed by its structure.  Off,
-   the keys are main's. *)
+   the keys are the default ones. *)
 let normal_keys = ref false
 let opaque_keys = ref false
 
@@ -138,7 +138,7 @@ let fsub a b = fadd a (fneg b)
 let fscale l ((t, c) : form) : form = (List.map (fun (v, k) -> (v, l * k)) t, l * c)
 let nonneg ((t, c) : form) = c >= 0 && List.for_all (fun (_, k) -> k >= 0) t
 
-(* ---- floor quotients, products, and certificates over more than two facts ----
+(* Floor quotients, products, and certificates over more than two facts
 
    `exact` registers every quotient atom `(n/g)` with its numerator and divisor, and every
    product atom `(x*y)` with its two factors.  For a form that reads a quotient (alone or as a
@@ -167,7 +167,7 @@ let reads_quotient ((t, _) : form) : bool =
 let lemmas_ref : (form -> form list) ref = ref (fun _ -> [])
 let in_lemmas = ref false
 
-(* ---- certificates ----
+(* Certificates.
    A simplex answer is not trusted: its multipliers are read off the final basis, scaled to
    integers (c > 0, l_j >= 0), and `c*f - sum l_j*g_j` is recomputed here with integers; the
    answer is yes only if every coefficient and the constant are nonnegative.  So a yes of
@@ -213,7 +213,7 @@ let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit
       end
   | Some _ -> ()
 
-(* ---- refuting points ----
+(* Refuting points.
    A simplex run that ends with no certificate ends with a point: a value y0 >= 0 for the
    constant and a value >= 0 for every atom, at which every fact is >= 0 and the form is < 0
    (the dual of the linear problem, read off the final tableau).  A form is evaluated at a point
@@ -239,7 +239,7 @@ let export_leaf (gs : form array) (f : form) (c : Z.t) (lams : Z.t array) : unit
    if no value is negative and the point refutes the problem it came from; `refutes` evaluates
    the question again at every use.  So an answer rests on those two evaluations and not on the
    reading of the tableau.  A point can only answer "no"; a "yes" is a certificate `leaf_holds`
-   re-checks, as before.  A mistake in this section could refuse a listing or change one; it
+   re-checks.  A mistake in this section could refuse a listing or change one; it
    could not prove anything.
 
    State.  The points kept are the last `point_limit` found or used, in one pass (`reset`).
@@ -349,7 +349,7 @@ and farkas_cert ?(keep = true) (gs : form list) (f : form) : (form array * Z.t *
     if sg < 0 then (t.(i).(n + m + i) <- Q.one; basis.(i) <- n + m + i) else basis.(i) <- n + i;
     t.(i).(cols) <- Q.of_int (abs b)) rows;
   (* Bland's rule terminates; the bound only stops a pathological run, and grows with the
-     problem (a bound fixed at 400 cut off certificates once facts were added) *)
+     problem (a bound fixed at 400 cuts off certificates of problems with many facts) *)
   let limit = max 400 (4 * (n + m)) in
   let rec iterate k =
     if k > limit then (farkas_cut := true; if keep then incr simplex_cuts; None) else
@@ -415,7 +415,7 @@ let relevant (fs : form list) (f : form) : form list =
    holds negatively only with a fact that holds it negatively.  So an atom of f below zero that no
    fact holds below zero ends the search before it starts; it would try every candidate and fail.
    P6 asks `exact`'s question for each truncated subtraction under facts, mostly a presence
-   `1 - x` with x an atom no fact names: Pinnacle's pnReverseStep asked 22.3 million of them in
+   `1 - x` with x an atom no fact names: Pinnacle's pnReverseStep asks 22.3 million of them in
    two hours, at 43 facts each. *)
 let can_cancel (fs : form list) ((t, _) : form) : bool =
   List.for_all (fun (v, k) -> k >= 0 ||
@@ -473,7 +473,7 @@ let rec two_facts_at (gen : int) (fs : form list) (f : form) : bool =
       if Hashtbl.length tf_memo > 1_000_000 then Hashtbl.reset tf_memo;
       Hashtbl.replace tf_memo key x; x
 
-(* ---- a fact times an atom (off unless a caller asks, `with_fact_atoms`) ----
+(* A fact times an atom (off unless a caller asks, `with_fact_atoms`).
    Atoms denote naturals, so a nonnegative fact g times an atom x is nonnegative:
    x*g = sum k*(x*a) + c*x, over the product atoms `exact` names x*a.  When the rules above do
    not certify f, every linear fact (no product atom) times every factor of a product atom of f
@@ -563,7 +563,7 @@ let provable_ge_uncached ?(extra = []) (f : form) : bool =
 (* Answers per fact context (`facts_gen`) and form.  Two facts try every fact, then every fact
    again from each candidate: quadratic in the facts in force, which grow with nesting.  The same
    question comes back within one context (each `exact` of a fresh fold asks again at every
-   truncated subtraction): Pinnacle's pnReverseStep asked 585,522 in its first half hour of P6,
+   truncated subtraction): Pinnacle's pnReverseStep asks 585,522 in its first half hour of P6,
    535 s.  Not kept under the product rules (products register monus atoms as they are met), within
    `lemmas` (asked without them), or with extra facts. *)
 let ge_memo : (int * int * form, bool) Hashtbl.t = Hashtbl.create 4096
@@ -586,14 +586,14 @@ let provable_ge ?(extra = []) (f : form) : bool =
    its generation: on exit the enclosing context takes its own back (its facts are the same lists), and a
    context entered again from the same one with the same added facts finds the generation it had, as the
    empty context of every callee read (`without_facts`) does.  A fresh generation at every entry and exit
-   had P6 split every address of a unit again after each arm (Pinnacle's pnForwardStep: 779 of its 800 s).
+   has P6 split every address of a unit again after each arm (Pinnacle's pnForwardStep: 779 of its 800 s).
    The key is the enclosing generation and the added facts, a few forms, not the whole context: hashing
-   every context's facts at every entry and exit doubled K5 on Pinnacle (6,013 s against 3,046 s).  Under
+   every context's facts at every entry and exit doubles K5 on Pinnacle (6,013 s against 3,046 s).  Under
    the product rules (`with_fact_atoms`) every entry and exit is fresh, since products register monus atoms
    as they are met.  SYSC_REUSE_GENS=0: every entry and exit fresh. *)
 let reuse_gens = Sys.getenv_opt "SYSC_REUSE_GENS" <> Some "0"
 let gen_count = ref 0
-(* above every generation given out, by this rule or by main's (`incr facts_gen`) *)
+(* above every generation given out, by this rule or by the default one (`incr facts_gen`) *)
 let fresh_gen () = gen_count := 1 + max !gen_count !facts_gen; !gen_count
 let context_gens : (int * int * form list * form list, int) Hashtbl.t = Hashtbl.create 64
 (* the generation of the context `ge`, `ne` make on top of the one `parent` names (-1: no facts) *)
@@ -629,7 +629,7 @@ let with_fact_atoms (k : unit -> 'a) : 'a =
    Farkas certificates read the facts as a set) and every two-facts question pays for it twice.
    P6 adds the frame facts and the unit's quantified instances at every nested scope
    (`with_more_facts`), each time for every binder in scope, so without this the facts in force
-   grew with the nesting: Pinnacle's pnReverseStep, 74 quantified clauses, spent its P6 in two
+   grow with the nesting: Pinnacle's pnReverseStep, 74 quantified clauses, spends its P6 in two
    facts over those copies. *)
 let fresh_facts (fs : form list) (inforce : form list) : form list =
   let rec go seen = function
@@ -817,7 +817,7 @@ let geq_by_memo ~(extra : form list) (sa : string) (ca : int) (sb : string) (cb 
       let x = geq_by ~extra sa ca sb cb in
       if Hashtbl.length geq_memo > prover_memo_cap then Hashtbl.reset geq_memo;
       Hashtbl.replace geq_memo key x; x
-(* ---- `frame-order` (staged option; the check is C4c, Sysc_check.record_frames and frame_cursors) ----
+(* `frame-order` (staged option; the check is C4c, Sysc_check.record_frames and frame_cursors).
    A unit's records are in two frames: the `.qec` frame (a record the `.qec` names, at the frame's
    formal plus the `.qec`'s own offset) and the invented frame (a record the compiler added, at the
    invented frame's formal plus a cursor).  P5 puts the program's invented frames at the extents of
@@ -954,11 +954,11 @@ end)
 (* A memo by identity with bounded chains (Gexpr.BoundedIndexMemo): per hash value the 32 most recent
    nodes, the hash reading each child with its own budget.  `Phys` keeps every node of one hash in one
    chain, and its hash reads the first ten values of a node only: similar expressions (the atoms of a
-   cursor, met at every step of an allocation) share a hash, and IonQ's P5 spent most of its time
-   walking those chains.  A miss computes the same result again; at most 2^18 hash values are kept. *)
+   cursor, met at every step of an allocation) share a hash, and with it IonQ's P5 spends most of its
+   time walking those chains.  A miss computes the same result again; at most 2^18 hash values are kept. *)
 module PhysMemo = struct
   (* the entries added since the table was emptied: at most 500,000 (a hash keeps up to 32, so a
-     bound on hashes alone let a table hold millions: IonQ's facts memo reached 833 MB) *)
+     bound on hashes alone lets a table hold millions: IonQ's facts memo reaches 833 MB) *)
   type 'a t = { table : 'a Gexpr.BoundedIndexMemo.t; mutable added : int }
   let cap = 500_000
   let create () : 'a t = { table = Gexpr.BoundedIndexMemo.create 4096; added = 0 }
@@ -1172,7 +1172,7 @@ let reset_memos () = Hashtbl.reset split_memo
 (* A base plus a literal, `x + k` after folding, splits as x does with the constant moved by k: `exact` reads
    `Add (x, Lit k)` as x's terms (already merged) and x's constant plus k.  So the signature is x's, found in the
    memo when x is a shared base: footprint compression builds `base + offset` for every run it merges, and
-   splitting each anew (the signature printed from the terms) was most of P6's span reading in a CainXu
+   splitting each anew (the signature printed from the terms) would be most of P6's span reading in a CainXu
    unit (447,096 misses, 28 s). *)
 let rec split_impl (e : idx) : string * int =
   let compute () =
@@ -1194,7 +1194,7 @@ let rec split_impl (e : idx) : string * int =
   end
 let () = split_ref := split_impl
 
-(* ---- a polynomial normal form with monus atoms ----
+(* A polynomial normal form with monus atoms
 
    `poly e` is a map from monomials (sorted lists of atom keys) to integer
    coefficients.  Addition and multiplication are those of polynomials, so
@@ -1364,7 +1364,7 @@ let simp_memo : idx PhysMemo.t = PhysMemo.create ()
 (* The nodes `normalize ~share:true` builds, one node per shape: a node is the one already built with
    the same constructor and the same children (the same node, or the same literal or variable).  P5
    keeps a cursor at every group it places, each a sum of up to 128 terms; built again at each step,
-   every base held its own copy of every term (IonQ: about 0.8 GB a unit of 340,000 operations).  The
+   every base holds its own copy of every term (IonQ: about 0.8 GB a unit of 340,000 operations).  The
    expression is the same; only its nodes are shared.  Emptied at 2^20 nodes. *)
 module Shape = Hashtbl.Make (struct
   type t = idx
@@ -1420,9 +1420,9 @@ let rec simplify_exact ?(fold = Gexpr.fold) (e : idx) : idx =
       | None ->
           let s = simplify_exact ~fold in
           (* a node whose children are kept is kept, not built again: the same expression, and a
-             later call on it, or `poly` on it, finds it in the memos (IonQ's P5 simplified every
-             cursor's atoms again at each step, each time into a new copy).  The children are
-             simplified in the order a constructor evaluated them, right to left *)
+             later call on it, or `poly` on it, finds it in the memos (otherwise IonQ's P5 simplifies
+             every cursor's atoms again at each step, each time into a new copy).  The children are
+             simplified in the order a constructor evaluates them, right to left *)
           let two mk a b = let b' = s b in let a' = s a in if a' == a && b' == b then e else mk a' b' in
           let r = match e with
             | Add (a, b) -> two (fun x y -> Add (x, y)) a b

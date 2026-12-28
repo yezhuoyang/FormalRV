@@ -1,12 +1,11 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   prog_check.ml — P1, WELL-FORMEDNESS OF A PARSED `.prog`.
+(* prog_check.ml — P1, well-formedness of a parsed `.prog`.
 
    Nothing downstream re-establishes these facts, and several are silently
-   ASSUMED by later passes:
+   assumed by later passes:
      • an unbound scalar evaluates to 0 (`Prog.eval_e`), so a typo compiles;
-     • a call to an undefined gadget, or with the wrong arity, is priced ZERO by
+     • a call to an undefined gadget, or with the wrong arity, is priced zero by
        the resource count (`Ppmc.counts_with`, miss arm);
-     • `CX a b` is read by the Clifford merge as the FACT `a ≠ b`
+     • `CX a b` is read by the Clifford merge as the fact `a ≠ b`
        (`Ppmc.run_distinct`), so `CX(i, i)` would authorise reorderings the gate
        does not justify.
 
@@ -15,8 +14,8 @@
    (docs/design/PROG_TO_QPPM_PASSES.md §P1):
 
      [W-Expr]   fv(e) ⊆ Δ, every array read names a declared array
-     [W-Gate]   operands well-formed and PAIRWISE SYNTACTICALLY DISTINCT;
-                symbolic distinctness is recorded as an OBLIGATION the unit's
+     [W-Gate]   operands well-formed and pairwise syntactically distinct;
+                symbolic distinctness is recorded as an obligation the unit's
                 `requires` must imply, never assumed silently
      [W-Loop]   v ∉ fv(lo);  Δ, v ⊢ body ok          (shadowing is a warning)
      [W-Call]   g ∈ Γ (after `uncompute`),  |args| = arity(g)
@@ -27,8 +26,7 @@
      [C-Slot/Outer/Gate]  the control slots of P2b (see `slot_diags`, `check_elaborated`)
 
    The result is a list of diagnostics.  `errors` are refusals; `obligations`
-   are side conditions a later proof must discharge (they are not defects).
-   ──────────────────────────────────────────────────────────────────────────── *)
+   are side conditions a later proof must discharge (they are not defects). *)
 
 open Gexpr
 open Prog
@@ -210,11 +208,11 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
   go base_scope body;
   !out
 
-(* ── The sort `rec`: which formal of a gadget is its record base. ─────────────
+(* The sort `rec`: which formal of a gadget is its record base.
 
-   A gadget addresses its records relative to ONE formal (`c[r + k]`), and the
+   A gadget addresses its records relative to one formal (`c[r + k]`), and the
    program passes the base of its own record register there (P2a, the rule
-   `Progc.resolve_rec_args`).  Which formal that is, is a SORT, inferred here:
+   `Progc.resolve_rec_args`).  Which formal that is, is a sort, inferred here:
 
      [R-Use]    a record write, a record read, or an argument at a `rec` position
                 of a callee, whose index is `v + …` with `v` a formal:  v : rec
@@ -224,9 +222,8 @@ let check_unit ?(elaborated = false) (env : env) (unit_ : string) (formals : str
 
    `R-Use` is a least fixpoint over the call graph (monotone: positions are only
    added), so recursion and forward references need no ordering.  A violation of
-   `R-One` or `R-All` is an ERROR: the old compiler silently treated such a gadget
-   as having no record base, and its records were then not rebased.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   `R-One` or `R-All` is an error: treated silently as a gadget with no record
+   base, such a gadget would have its records not rebased. *)
 
 let rec base_var_of : gexpr -> string option = function
   | Var v -> Some v
@@ -316,9 +313,9 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
   in
   (sorts, !out)
 
-(* ── [R-First]: a unit's record register opens at its base. ───────────────────
+(* [R-First]: a unit's record register opens at its base.
 
-   The slot a unit writes FIRST IN TIME is its record base: the `rec` formal itself in a gadget
+   The slot a unit writes first in time is its record base: the `rec` formal itself in a gadget
    that has one, slot 0 in a program and in a gadget that has none.  A record origin is a
    `measure`, or a call that hands a callee its record base.  Loop binders stand at their
    first-trip value (`lo` ascending, `hi - 1` descending); the arms of a compile-time `if` are
@@ -328,9 +325,8 @@ let rec_sorts (gs : gadget_decl list) : (string * int) list * diag list =
    This is clause (1d-iii) of the Lean reader (`FormalRV/QParamSpec/Parser.lean`,
    `recBaseDoesNotStartAtBase`, with its `firstOriginsX` and `surelyOrigin`), and the comparison
    is that reader's: syntactic equality after `normE`, which `reader_norm_e` below states rule
-   for rule.  Before this rule a gadget whose first write landed above its base compiled, and
-   the Lean reader of the same file refused it.
-   ────────────────────────────────────────────────────────────────────────── *)
+   for rule.  Without this rule a gadget whose first write lands above its base compiles, and
+   the Lean reader of the same file refuses it. *)
 
 (** The Lean reader's `normE` (`FormalRV/QParamSpec/Core/Normalise.lean`): constant folding and
     the unit and zero laws that hold in the naturals, in that definition's order of rules.
@@ -444,19 +440,18 @@ let first_diags (f : prog_file) : diag list =
     f.fprograms;
   !out
 
-(* ── The control slots (P2b, `Ctrl_elim`). ────────────────────────────────────
+(* The control slots (P2b, `Ctrl_elim`).
 
    Control elimination gives every controlled gadget `g` a control-copy wire and a scratch wire,
    `Ctrl_elim.slots g`, and the program one outer scratch wire.  The compiler chooses them; P1
    checks them:
 
      [C-Slot]   the control-copy and the scratch wire of a slot are not the same expression
-     [C-Outer]  a program whose elimination needs the OUTER scratch wire is refused: the wire the
+     [C-Outer]  a program whose elimination needs the outer scratch wire is refused: the wire the
                 table names is not inside the program's declared register
      [C-Gate]   after P2, [W-Gate] on the twins and on the rewritten program: each use of a slot
                 beside a body wire is an error if the two are the same expression, and an
-                obligation `slot != wire` otherwise (`check_elaborated`)
-   ──────────────────────────────────────────────────────────────────────────── *)
+                obligation `slot != wire` otherwise (`check_elaborated`) *)
 
 let rec circ_mentions (v : string) (c : circ) : bool =
   let e = mentions_e v in

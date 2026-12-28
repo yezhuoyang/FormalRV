@@ -1,0 +1,7 @@
+; .qec to .sysprog: the staged compiler.
+(library
+ (name formalrv_qec_to_sys)
+ (libraries formalrv_parallel formalrv_expr formalrv_syntax formalrv_algebra formalrv_inputs
+  formalrv_qec_admission formalrv_qppm_to_qec unix)
+ (flags (:standard -open Formalrv_parallel -open Formalrv_expr -open Formalrv_syntax -open Formalrv_algebra
+  -open Formalrv_inputs -open Formalrv_qec_admission -open Formalrv_qppm_to_qec)))

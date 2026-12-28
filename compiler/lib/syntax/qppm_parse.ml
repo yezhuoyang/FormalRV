@@ -1,19 +1,17 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   THE .qppm READER.  Text in, `Qppm_ast.ast` out.
+(* The .qppm reader.  Text in, `Qppm_ast.ast` out.
 
    Mirrors FormalRV/QParamPPM/{Parser,File}.lean.  The layout rule, the operator
    spellings and every statement keyword are that reader's, so a file that parses
    there parses here.
 
-   FOUR TRAPS THE LEAN READER PAID FOR, INHERITED DELIBERATELY:
-     1. `frame(pi/2^(0+2)) Z q[0]` — the ANGLE'S OWN PARENTHESES must be MATCHED,
-        never `split_on ")"`, which cuts at the INNER one.
+   Four traps the Lean reader paid for, inherited deliberately:
+     1. `frame(pi/2^(0+2)) Z q[0]` — the angle's own parentheses must be matched,
+        never `split_on ")"`, which cuts at the inner one.
      2. `ppmrot(...)` — same.
-     3. A call splits on the FIRST `(` only; `split_on "("` cuts at every one.
-     4. The sign is a PREFIX test, NEVER a search: 14 of the corpus's 19 ppmrot
+     3. A call splits on the first `(` only; `split_on "("` cuts at every one.
+     4. The sign is a prefix test, never a search: 14 of the corpus's 19 ppmrot
         exponents contain their own `-` (`pi/2^(g-i-1+1)`), and anything looking
-        for `-` ANYWHERE reads a subtraction as the rotation's direction.
-   ──────────────────────────────────────────────────────────────────────────── *)
+        for `-` anywhere reads a subtraction as the rotation's direction. *)
 
 open Gexpr
 open Qppm_ast
@@ -22,7 +20,7 @@ exception Parse_error of string
 
 let fail fmt = Printf.ksprintf (fun s -> raise (Parse_error s)) fmt
 
-(* ── §0.  Small string helpers. ───────────────────────────────────────────── *)
+(* §0.  Small string helpers. *)
 
 let is_space c = c = ' ' || c = '\t' || c = '\r'
 
@@ -66,7 +64,7 @@ let match_close (s : string) : int option =
   in
   go 0 0
 
-(** Find the LAST top-level occurrence of any of [ops] (left-associative). *)
+(** Find the last top-level occurrence of any of [ops] (left-associative). *)
 let split_last_top (ops : string list) (s : string) : (string * string * string) option =
   let n = String.length s in
   let best = ref None in
@@ -89,15 +87,15 @@ let split_last_top (ops : string list) (s : string) : (string * string * string)
   done;
   !best
 
-(* ── §1.  The arithmetic.  `·`/`*` mul, `//` div, ` mod ` mod, `^` pow,
-   `name[e]` array read, `if x < y then a else b` conditional. ──────────────── *)
+(* §1.  The arithmetic.  `·`/`*` mul, `//` div, ` mod ` mod, `^` pow,
+   `name[e]` array read, `if x < y then a else b` conditional. *)
 
 let rec parse_expr (s : string) : gexpr =
   let s = trim s in
   if s = "" then fail "empty index expression";
-  (* The conditional is checked BEFORE the +/- split: once the bracket rule has
+  (* The conditional is checked before the +/- split: once the bracket rule has
      stripped an `(if ...)` the body is bare and a `-` in either arm is then a
-     top-level operator.  `if w1 < m-j·w1 then w1 else m-j·w1` split at `m-j`. *)
+     top-level operator.  `if w1 < m-j·w1 then w1 else m-j·w1` would split at `m-j`. *)
   if starts_with "if " s then parse_ifexpr s
   else
     match split_last_top [ "+"; "-" ] s with
@@ -156,7 +154,7 @@ and parse_atom (s : string) : gexpr =
   if s = "" then fail "empty index atom";
   if s.[0] = '(' && ends_with ")" s then parse_expr (drop_r 1 (drop 1 s))
   else if ends_with "]" s && String.contains s '[' then (
-    (* `name[e]` — an ARRAY-VALUED PARAMETER. *)
+    (* `name[e]` — an array-valued parameter. *)
     let k = String.index s '[' in
     let nm = trim (String.sub s 0 k) in
     let inner = String.sub s (k + 1) (String.length s - k - 2) in
@@ -174,23 +172,23 @@ and parse_atom (s : string) : gexpr =
           s;
         if not !ok then fail "unparseable index expression: `%s`" s
     else if String.length s >= 3 && String.sub s 0 3 = "rv_" then
-      (* UNFORGEABILITY, ENFORCED RATHER THAN LEXICAL.               [owner]
+      (* Unforgeability, enforced rather than lexical.
          The compiler names its own binders and base formals `rv_…`
          (`rv_ancbase`, `rv_synbase`, `rv_recbase`, `rv_pabase`, `rv_s`, `rv_r`,
          `rv_d0`, …), and a source identifier must not be able to collide with
-         one — otherwise a user variable could CAPTURE a generated base and
+         one — otherwise a user variable could capture a generated base and
          silently redirect a whole gadget's bands.
 
-         The previous scheme used `#` for this, which is unforgeable because
-           `#` is the COMMENT CHARACTER — and therefore also truncated every
-           emitted line that mentioned one.  Refusing the prefix here buys the
+         A name containing `#` would also be unforgeable, because
+           `#` is the comment character — and would therefore truncate every
+           emitted line that mentions one.  Refusing the prefix here buys the
            same guarantee with an ordinary identifier. *)
       fail
         "identifier `%s` uses the reserved prefix `rv_`, which names the          compiler's own binders and base formals.  A source name that could          collide with one could CAPTURE a generated base and redirect a          gadget's ancilla or syndrome bands with no error anywhere.  Rename it."
         s
     else Var s
 
-(* ── §2.  Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. ────────────── *)
+(* §2.  Predicates.  `e = 0`, `e != 0`, `(e >> k) %% 2 = 1`. *)
 
 let rec parse_pred (s : string) : gpred * bool =
   let s = trim s in
@@ -221,10 +219,10 @@ let rec parse_pred (s : string) : gpred * bool =
   else if ends_with "= 0" s then (PIsZero (parse_expr (drop_r 3 s)), false)
   else fail "unparseable predicate `%s`" s
 
-(* ── §3.  Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. ────────── *)
+(* §3.  Pauli products.  `Z q[0] X anc[1]` — juxtaposed factors. *)
 
-(** Cut before each Pauli letter.  The register is REQUIRED: the bare `Z[0]`
-    spelling is REFUSED, not accepted alongside — one concept, one spelling. *)
+(** Cut before each Pauli letter.  The register is required: the bare `Z[0]`
+    spelling is refused, not accepted alongside — one concept, one spelling. *)
 let split_factors (s : string) : string list =
   let s = trim s in
   let out = ref [] and buf = Buffer.create 16 in
@@ -276,18 +274,18 @@ let rec parse_factor (s : string) : pfactor =
     | _ -> fail "expected a Pauli factor X/Y/Z in `%s`" s
   in
   let body = trim (drop 1 t) in
-  (* `data[e]` IS THE SPELLING; `q[e]` is accepted so the shipped `.qppm` corpus
+  (* `data[e]` is the spelling; `q[e]` is accepted so the shipped `.qppm` corpus
      keeps parsing.  Same treatment `ancilla[e]`/`anc[e]` gets below: the standard
      name is available to new sources, and the user's own programs are not rewritten. *)
   if starts_with "data[" body && ends_with "]" body then
     { qubit = parse_expr (drop_r 1 (drop 5 body)); kind; reg = Q; sel = None }
   else if starts_with "q[" body && ends_with "]" body then
     { qubit = parse_expr (drop_r 1 (drop 2 body)); kind; reg = Q; sel = None }
-  (* `ancilla[e]` IS THE SPELLING; `anc[e]` is accepted so the shipped `.qppm`
-     corpus keeps parsing.  Owner: *"Please use ancilla directly, not anc!"* - the
-     rule reaches the source layer too, and the way to apply it to files the USER
+  (* `ancilla[e]` is the spelling; `anc[e]` is accepted so the shipped `.qppm`
+     corpus keeps parsing.  The rule that the name is `ancilla`, not `anc`,
+     reaches the source layer too, and the way to apply it to files the user
      owns is to accept the preferred spelling, not to rewrite their programs.
-     LONGEST FIRST: `"ancilla["` also starts with `"anc"`. *)
+     Longest first: `"ancilla["` also starts with `"anc"`. *)
   else if starts_with "ancilla[" body && ends_with "]" body then
     { qubit = parse_expr (drop_r 1 (drop 8 body)); kind; reg = Anc; sel = None }
   else if starts_with "anc[" body && ends_with "]" body then
@@ -300,9 +298,9 @@ let rec parse_factor (s : string) : pfactor =
 
 let parse_pauli (s : string) : pfactor list = List.map parse_factor (split_factors s)
 
-(* ── §4.  Classical slots. ────────────────────────────────────────────────── *)
+(* §4.  Classical slots. *)
 
-(* ── §5.  Layout.  `#` to end of line is a comment; indent is significant. ── *)
+(* §5.  Layout.  `#` to end of line is a comment; indent is significant. *)
 
 let clean (l : string) : string =
   match String.index_opt l '#' with
@@ -323,7 +321,7 @@ let layout (src : string) : line list =
          let c = clean raw in
          if c = "" then None else Some { ln = i; ind = indent_of raw; txt = c })
 
-(* ── §6.  THE STATEMENT READER. ────────────────────────────────────────── *)
+(* §6.  The statement reader. *)
 
 let rec parse_stmt (l : line) (rest : line list) : ast * line list =
   let t = l.txt in
@@ -335,7 +333,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
         if pp = [] then fail "line %d: `measure` needs at least one Pauli factor" ln;
         (MeasP (pp, parse_slot dst), rest)
     | _ -> fail "line %d: expected `measure <P> -> c[e]` or `-> m[e]`" ln)
-  (* Tested BEFORE `frame `: `frame(` does not start with `frame ` but a
+  (* Tested before `frame `: `frame(` does not start with `frame ` but a
      careless reorder would still shadow it. *)
   else if starts_with "frame(" t then (
     fail "line %d: signed-angle frame(...) is unsupported: the OCaml FrameC representation has no angle; use an explicit supported measurement-based Clifford gadget" ln)
@@ -366,7 +364,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
         in
         (Gate g, rest)
     | [] -> fail "line %d: expected `gate X data[i]`" ln)
-  (* Tested BEFORE `rot `, which is a prefix of it. *)
+  (* Tested before `rot `, which is a prefix of it. *)
   else if starts_with "ppmrot(" t then parse_ppmrot ln t rest
   else if starts_with "rot " t then (
     match split_top_str " by " (drop 4 t) with
@@ -392,7 +390,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
           | x -> fail "line %d: unknown resource species `%s` (|T>, |CCZ>, |AutoCCZ> or |Y+>)" ln x
         in
         let d = trim dst in
-        (* `anc[e]`, NOT `q[e]`: a magic state is factory-supplied resource,
+        (* `anc[e]`, not `q[e]`: a magic state is factory-supplied resource,
            never one of the program's own qubits, and only an `anc` site
            survives a call's `@ shift` unmoved. *)
         if not (ends_with "]" d) then
@@ -458,7 +456,7 @@ let rec parse_stmt (l : line) (rest : line list) : ast * line list =
     if body = [] then fail "line %d: `@ shift` has an empty body" ln;
     (Embed (off, seq_all body), rest'))
   else if ends_with ")" t && String.contains t '(' then (
-    (* A GADGET CALL: `name(a, b) @ id()` or bare `name(a, b)`. *)
+    (* A gadget call: `name(a, b) @ id()` or bare `name(a, b)`. *)
     match split_top '@' t with
     | [ call_part ] -> (parse_call ln call_part MapId, rest)
     | [ call_part; map_part ] ->
@@ -479,7 +477,7 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
   | Some ci ->
       let ang = trim (String.sub after 0 ci) in
       let tail = drop (ci + 1) after in
-      (* Trap 4: PREFIX test, never a search. *)
+      (* Trap 4: prefix test, never a search. *)
       let neg, body = if starts_with "-" ang then (true, trim (drop 1 ang)) else (false, ang) in
       if not (starts_with "pi/2^" body) then
         fail
@@ -487,9 +485,9 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
            got angle `%s`"
           ln ang;
       let e = parse_expr (drop 5 body) in
-      (* EITHER SPELLING, LONGEST FIRST.  Changing the tag to `ancilla` outright
-         would have REJECTED every `ppmrot … anc[lo,hi)` in the shipped corpus; the
-         standard name is offered and the old one still parses, as everywhere else at
+      (* Either spelling, longest first.  Accepting the tag `ancilla` alone
+         would reject every `ppmrot … anc[lo,hi)` in the shipped corpus; the
+         standard name is offered and `anc` still parses, as everywhere else at
          the source layer. *)
       let range (s : string) (tags : string list) : gexpr * gexpr =
         let x = trim s in
@@ -531,10 +529,10 @@ and parse_ppmrot (ln : int) (t : string) (rest : line list) : ast * line list =
           fail "line %d: a `ppmrot` must say `with <m> magic states ancilla[lo,hi) c[lo,hi)`" ln)
 
 and parse_for (ln : int) (ind : int) (t : string) (rest : line list) : ast * line list =
-  (* ALL THREE LOOP FORMS:
+  (* All three loop forms:
        for lo <= v < hi:            ascending            (ForRange)
        for lo <= v < hi headfirst:  ascending, other seq (ForRangeH)
-       for hi > v >= 0:             DESCENDING           (ForRangeDown)  *)
+       for hi > v >= 0:             descending           (ForRangeDown)  *)
   let d = trim (drop_r 1 (drop 4 t)) in
   if ends_with ">= 0" d then (
     let d' = drop_r 4 d in
@@ -562,7 +560,7 @@ and parse_for (ln : int) (ind : int) (t : string) (rest : line list) : ast * lin
         | _ -> fail "line %d: expected `for lo <= v < hi:`" ln)
     | _ -> fail "line %d: expected `for lo <= v < hi:`" ln
 
-(* [!] `uncompute g(args)` READS BACK AS THE `!rev!g` CALL IT WAS PRINTED FROM.
+(* `uncompute g(args)` reads back as the `!rev!g` call it was printed from.
    The reader and the printer must be inverse or the artifact is one nobody can
    round-trip - and the write gate in `progc` refuses to ship a file its own
    reader rejects, so a missing arm here would surface as "NOT WRITTEN". *)
@@ -571,7 +569,7 @@ and parse_call (ln : int) (s : string) (m : map_expr) : ast =
   let s =
     if starts_with "uncompute " s then "!rev!" ^ trim (drop 10 s) else s
   in
-  (* Trap 3: split on the FIRST `(` ONLY. *)
+  (* Trap 3: split on the first `(` only. *)
   let s = trim s in
   if not (ends_with ")" s) then fail "line %d: expected `name(args)`, got `%s`" ln s;
   match String.index_opt s '(' with
@@ -595,13 +593,13 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
       let more, rest' = parse_block ind rest in
       (s :: more, rest')
 
-(* ── §7.  The file. ───────────────────────────────────────────────────────── *)
+(* §7.  The file. *)
 
-(** A `codes:` block in a SOURCE: the user's own code declarations, in exactly
+(** A `codes:` block in a source: the user's own code declarations, in exactly
         the `.qec` `codes:` grammar â€” `<Name> [[n,k,d]]:` then `stab <row>`,
         `logX[i] <row>`, `logZ[i] <row>` with `Code.oper_parse` reading each row â€”
         so a code the registry does not build becomes usable the moment the file
-        says what it IS, signs and mixed letters included.  Rows are NOT checked
+        says what it is, signs and mixed letters included.  Rows are not checked
         here; `Code.check_wf` is the gate, and the driver runs it on the resolved
         code exactly as it does for a registry code. *)
     let parse_codes_block (ls : line list) : Code.block list =
@@ -717,7 +715,7 @@ and parse_block (ind : int) (ls : line list) : ast list * line list =
       flush ();
       List.rev !blocks
 
-    (** Drop every line strictly deeper than [ind], WITHOUT parsing it.  Used for
+    (** Drop every line strictly deeper than [ind], without parsing it.  Used for
     the `spec` block, whose body is propositions rather than statements. *)
 let rec skip_block (ind : int) (ls : line list) : line list =
   match ls with l :: tl when l.ind > ind -> skip_block ind tl | _ -> ls
@@ -726,7 +724,7 @@ let parse_file (src : string) : qppm_file =
   let ls = ref (layout src) in
   let f = ref empty_file in
   let continue_ = ref true in
-  (* [!] A HEADER LINE MAY WRAP, AND THE WRAP IS INDENTED.  `Grover.qppm:18`
+  (* A header line may wrap, and the wrap is indented.  `Grover.qppm:18`
      continues a `define` with `  * (grvCos(n))^...`, and `Shor.qppm:28` continues
      one with a leading conjunction.  `prog.ml`'s `header_tables` tracks exactly this
      with an `in_def` flag; without it the strict arm at the bottom of this loop
@@ -779,25 +777,25 @@ let parse_file (src : string) : qppm_file =
           f := { !f with witness_decl = Some binds };
           in_hdr := true;
           ls := tl)
-        (* `machine cycle=1000 react=10000 factories=28 ...` - THE MACHINE THE
-           SOURCE DECLARES, carried down from the root `.prog` by
+        (* `machine cycle=1000 react=10000 factories=28 ...` - the machine the
+           source declares, carried down from the root `.prog` by
            `Prog.header_preamble`.
 
-           [!!] VALIDATED HERE, CONSUMED ELSEWHERE, AND NEVER DROPPED.  This
+           Validated here, consumed elsewhere, and never dropped.  This
              reader builds a `Qppm_ast.qppm_file`, and a machine is not a term of
-             the PPM language - it is a parameter of the LOWERING, read straight
+             the PPM language - it is a parameter of the lowering, read straight
              off the text by `Machine_decl.of_text` in the driver and handed to
              `Rules2.compile`.  Adding a field to `Qppm_ast` for it would put a
              hardware latency inside the program algebra, which is the one thing
              the four-language split exists to prevent.
 
-           [!!!] SO THE LINE IS PARSED RIGHT HERE ANYWAY, FOR ITS ERRORS.  The
-             strict arm at the bottom of this loop exists because an unrecognised
-             top-level line USED to be dropped in silence; `machine mesure=550`
+           So the line is parsed right here anyway, for its errors.  The
+             strict arm at the bottom of this loop exists so that an unrecognised
+             top-level line is never dropped in silence; `machine mesure=550`
              skipped without a word would ship a listing at the default 550 while
              its source says otherwise.  `Machine_decl.parse_line` refuses an
              unknown key, a missing `=`, a non-integer and a repeat - so a typo
-             is a PARSE ERROR on the line that has it, exactly like every other
+             is a parse error on the line that has it, exactly like every other
              malformed header. *)
         else if starts_with "machine " t then (
           (match Machine_decl.parse_line t with
@@ -805,20 +803,20 @@ let parse_file (src : string) : qppm_file =
            | _ -> ());
           in_hdr := true;
           ls := tl)
-        (* `spec { runtime_ns_min: 135000, peak_qubits_max: 44 }` — THE OBLIGATIONS
-           THE SOURCE DECLARES, carried down from the root `.prog` by
+        (* `spec { runtime_ns_min: 135000, peak_qubits_max: 44 }` — the obligations
+           the source declares, carried down from the root `.prog` by
            `Prog.header_preamble`, exactly like `machine ` above and for exactly
-           the same reason: a compiler that COMPUTES the bound it is then checked
+           the same reason: a compiler that computes the bound it is then checked
            against has proved nothing.
 
-           [!] VALIDATED HERE, CONSUMED ELSEWHERE.  A proof obligation is not a
+           Validated here, consumed elsewhere.  A proof obligation is not a
              term of the PPM language, so it travels beside the AST (read off the
              text by `Spec_decl.of_text` in the driver) rather than inside it.
-             It is parsed here anyway FOR ITS ERRORS — without this arm the
+             It is parsed here anyway for its errors — without this arm the
              strict bottom arm would refuse the line outright, and a malformed
              one must fail on the line that has it.
 
-           THE BRACE IS THE DISCRIMINATOR, and this arm must precede the
+           The brace is the discriminator, and this arm must precede the
              `spec <name>:` arm below: `spec {` starts with `spec ` too. *)
         else if Spec_decl.is_spec_block t then (
           (match Spec_decl.parse_line t with
@@ -834,10 +832,10 @@ let parse_file (src : string) : qppm_file =
           in_hdr := true;
           ls := tl)
         else if starts_with "amps" t || starts_with "define" t then
-          (* `define` is the SOURCE's arithmetic dictionary; the .qec layer has no
+          (* `define` is the source's arithmetic dictionary; the .qec layer has no
              image for a user-defined function, so it is read and not carried.
              Recorded rather than silently skipped: a define whose body a wire
-               index MENTIONS becomes a refusal at `of_gexpr`, by name. *)
+               index mentions becomes a refusal at `of_gexpr`, by name. *)
 
           (in_hdr := true; ls := tl)
         else if starts_with "gadget " t && ends_with ":" t then (
@@ -863,11 +861,11 @@ let parse_file (src : string) : qppm_file =
         else if starts_with "program[" t && ends_with "]:" t then (
           if Option.is_some (!f).prog_body then
             fail "line %d: duplicate program declaration; refusing to overwrite the earlier program" l.ln;
-          (* THE HEADER FIELDS ARE LABELLED: `program[q: n + 2, c: n*216]:`.
-             Passing `c: n` to parse_expr reported "unparseable index expression
+          (* The header fields are labelled: `program[q: n + 2, c: n*216]:`.
+             Passing `c: n` to parse_expr would report "unparseable index expression
              `c: n`" — an error naming a string the author never wrote as an
              index.  Each field is `label: expr` and the label is what says
-             WHICH register the width is about. *)
+             which register the width is about. *)
           let inner = drop_r 2 (drop 8 t) in
           let field (lbl : string) : gexpr option =
             List.fold_left
@@ -889,35 +887,35 @@ let parse_file (src : string) : qppm_file =
           f := { !f with prog_qubits = nq; prog_bits = nc; prog_body = Some (seq_all body) };
           ls := rest)
         else if starts_with "spec " t && ends_with ":" t then (
-          (* THE SPEC BLOCK IS NOT THE COMPILER'S BUSINESS.  Owner's rule 1:
+          (* The spec block is not the compiler's business:
              the compiler handles compilation after the code is fixed; a semantic
-             spec is read by the VERIFIER, not by this pass.
+             spec is read by the verifier, not by this pass.
 
-             SKIPPED BY INDENT, NOT BY `parse_block`.  A spec body is
-               PROPOSITIONS (`forall u < 2 . forall v < 2 . ...`), not
-               statements, so parsing it reported "unknown statement" on
-               perfectly good spec text — 4 of the 19 artifacts died there. *)
+             Skipped by indent, not by `parse_block`.  A spec body is
+               propositions (`forall u < 2 . forall v < 2 . ...`), not
+               statements, so parsing it would report "unknown statement" on
+               perfectly good spec text. *)
           in_hdr := false;
           ls := skip_block l.ind tl)
         (* `arrays` is a header table like `amps`/`define`: read and not carried,
            because the .qec layer has no image for a source-level array. *)
         else if starts_with "arrays" t then (in_hdr := true; ls := tl)
-        (* `noise …` — THE GLOBAL NOISE SPECIFICATION of a paper artifact: the logical-error
-           rates and the program's step counts (`noise_count.ml`).  Read by the VERIFIER
+        (* `noise …` — the global noise specification of a paper artifact: the logical-error
+           rates and the program's step counts (`noise_count.ml`).  Read by the verifier
            (`QParamSpecPPM/NoiseSurface.lean`), not by this pass; its indented lines are the
            header continuation the arm below skips. *)
         else if starts_with "noise" t then (in_hdr := true; ls := tl)
-        (* an INDENTED line reaching the top level while a header is open is that
+        (* an indented line reaching the top level while a header is open is that
            header's continuation; every block form consumes its own body. *)
         else if l.ind > 0 && !in_hdr then ls := tl
         else
-          (* [!!!] THIS ARM WAS `ls := tl` - AN UNRECOGNISED TOP-LEVEL LINE WAS
-             SILENTLY DROPPED, AND THAT IS THE WORST FAILURE THIS READER CAN HAVE.
-             A `.qppm` is an INPUT TO PROOFS.  Mistype `program[` as `progam[` and
-             the file still parses: `prog_body` stays `None`, the artifact compiles
+          (* An unrecognised top-level line is refused: dropping it
+             silently (`ls := tl`) is the worst failure this reader can have.
+             A `.qppm` is an input to proofs.  Mistype `program[` as `progam[` and
+             the file would still parse: `prog_body` stays `None`, the artifact compiles
              to `skip`, and all seven SSA/bounds/schedule checks report OK on a
              program with no statements.  Green, fast, and about nothing.
-             [!] SAFE TO REFUSE: the whole shipped corpus (29 `Examples/` + 3
+             Safe to refuse: the whole shipped corpus (29 `Examples/` + 3
                `Audit/` + 4 `compiler/examples/` artifacts) uses exactly seven
                top-level forms - `define spec gadget params program code amps
                witness` - all handled above.  `layout` has already dropped blank

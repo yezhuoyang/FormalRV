@@ -2000,7 +2000,7 @@ C2, C4 and C6 each read the program of one stage. A fault introduced by a later 
 them (F16-F18). The listing checkers read only the final `Sys_ast`, as the printer writes it
 (`Sys_ast.gadget_body_for_export`), with the declared code, the machine and the admitted `.qec`.
 They run after P7 on every compile, and a failure refuses it. Code: `compiler/lib/qec_to_sys/sysc_listing.ml`,
-`compiler/lib/qec_to_sys/sysc_prove.ml`.
+`compiler/lib/algebra/sysc_prove.ml`.
 
 **L1, templates of the helpers.** Each helper body is flattened to its operations in time order.
 

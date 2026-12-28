@@ -184,7 +184,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   let c6_lines =
-    (* the first count is of pairs EXAMINED: two operations of two trips that overlap in time, or
+    (* the first count is of pairs examined: two operations of two trips that overlap in time, or
        that may share a cell; each is proved apart in cells or in order in time, or is listed *)
     [ Printf.sprintf "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not compared, %d not proved, %d overlapping loops unverified"
         tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open)
@@ -208,7 +208,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
     if profiling && dt >= 1.0 then Printf.eprintf "[sysc]   %-30s %8.2f s\n%!" name dt; r in
   let l = try tm "L1 templates" @@ fun () -> Sysc_listing.templates ~local_rounds:i.llocal_rounds ~machine:i.lmachine ~code:i.lcode file
     with Sysc_listing.Refusal m -> refuse "L1 (listing templates) refused: %s" m in
-  (* `local-rounds` only (off, the listing checkers are the old ones): L1r, a completed route
+  (* `local-rounds` only (off, neither check runs): L1r, a completed route
      before every two-qubit gate outside the compiler helpers, and L2b, every call of a
      patch-local round helper names one block *)
   let routed = if not i.llocal_rounds then 0 else
@@ -241,7 +241,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
       l.Sysc_listing.round_checks l.Sysc_listing.alternatives
     ^ (if l.Sysc_listing.fan_calls = 0 then "" else
          Printf.sprintf "; %d fan calls pass a requested |0> workspace" l.Sysc_listing.fan_calls) ]
-  (* printed with `local-rounds` only, so that every other report stays as it was *)
+  (* printed with `local-rounds` only, so that every other report is unchanged *)
   @ (match blocks with
      | None -> []
      | Some blocks ->
@@ -276,7 +276,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
      fail "syndrome bits are written and read by no decode" r.Sysc_listing.undecoded;
      fail "a decode is not proved to start after its writes" r.Sysc_listing.order_open;
      (* a unit whose own decodes and syndrome writes stay unmatched: refused like an untiled
-        decode at the top (its records are not handed to callers, which only grew them) *)
+        decode at the top (its records are not handed to callers, which would only grow them) *)
      fail "a unit leaves its own decodes and syndrome writes unmatched" r.Sysc_listing.unmatched_units;
      [ Printf.sprintf "L3 record discipline: %d decode bands tiled exactly by writes; the decode starts after its writes: %d proved, %d open; %d decode bands not tiled, %d syndrome writes not decoded, %d units leave records to their callers"
          r.Sysc_listing.tiled r.Sysc_listing.order_proved (List.length r.Sysc_listing.order_open)
@@ -481,8 +481,8 @@ let root_services ~(machine : Sysc_machine.t) ~(params : Sysc_box.env)
    kept under [u]'s name and [arg] is not [u] (compared whole).  For a check that reads its unit,
    what [arg] stands for (anything else it is called with) and nothing a pass changes.  A check
    may prove through Sysc_lin, whose forms read the facts in force: a verdict is kept and taken
-   only where there is none (`Sysc_lin.has_facts`); under facts the check is asked as it always
-   was.  A check that refuses (raises) keeps nothing. *)
+   only where there is none (`Sysc_lin.has_facts`); under facts the check is asked every
+   time.  A check that refuses (raises) keeps nothing. *)
 let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (u : unit_) (check : unit_ -> 'a) : 'a =
   if Sysc_lin.has_facts () then check u else
   match Hashtbl.find_opt table (u.uname, arg) with
@@ -494,7 +494,7 @@ let checked_once (table : (string * string, unit_ * 'a) Hashtbl.t) ?(arg = "") (
    compile `keep-routes` names, byte for byte, and a compile does not depend on the compiles before it
    in the process (test/pass_state).  Not reset: what the caller sets before a compile (`point` and its tables and texts,
    Sysc_expand.explicit_maintenance, the printer's normaliser), the hooks modules wire at start-up, and
-   Sysc_lin.facts_gen, which only stamps memo entries and so never repeats: main's rule moves it on at
+   Sysc_lin.facts_gen, which only stamps memo entries and so never repeats: the default rule moves it on at
    every entry and exit, and under `fact-contexts` a generation names one fact context and one given out
    after a reset is new (Sysc_lin.fresh_gen). *)
 let reset_pass_state () =
@@ -505,8 +505,7 @@ let reset_pass_state () =
     ; Sysc_cover_overlap.reset ]
 
 (* The options the provers and the listing checks read, set at the start of every pass (and by the
-   replay tools, from SYSC_REPLAY_OPTS); the branch's rules are opt-in since the merge with main of
-   2026-10-26 *)
+   replay tools, from SYSC_REPLAY_OPTS); each of these rules is opt-in *)
 let set_prover_options (opts : string list) =
   Sysc_lin.exact_quotients := List.mem "exact-quotients" opts;
   Sysc_lin.fact_contexts := List.mem "fact-contexts" opts;
@@ -569,7 +568,7 @@ let rec compile ?(maintain = true) ?(keep_ir = false) ?(opts = []) ?(listing_che
 and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listing_checks ~budgets ~machine_inputs ~(machine : Sysc_machine.t) ~(spec_text : string) (input : Qec_ast.qec_file) : output =
   (* Bounds over a loop index divide exactly by a divisor that does not mention the index
      (natural division is monotone in its dividend for every fixed divisor).  Without it a
-     divisor of unknown lower bound is dropped: `x / gSep` became `x`, a 1024-fold loose
+     divisor of unknown lower bound is dropped: `x / gSep` becomes `x`, a 1024-fold loose
      runway-adder period on GE2021. *)
   Gexpr.tight_division := true;
   reset_pass_state ();
@@ -889,7 +888,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             bounds, and the VM refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
       (if List.mem "derive-decoders" opts then "`derive-decoders`"
        else "`derive-contracts` under background maintenance");
-  (* MULTI-CODE EXPLICIT MAINTENANCE BY WALL TIME (Sysc_expand.maintain_register's [wall]): an
+  (* Multi-code explicit maintenance by wall time (Sysc_expand.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
      needs each round helper's scheduled span before it expands anything.  Every round helper
      of the file's codes (data and port registers, every phase and all checks) is compiled
@@ -1003,7 +1002,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
          else Printf.sprintf ", %d Z ladders with their alternatives conjugated" !Sysc_cat_gates.dispatched);
       ex end else ex in
   (* optional: a guard and the negated guard on one band, one after the other, as a record case
-     (Sysc_record_cases; the VM's record case is a draft awaiting the owner's approval) *)
+     (Sysc_record_cases; the VM's record case is a draft) *)
   let ex = if List.mem "record-cases" opts then begin
       let ex = { ex with Sysc_expand.units = List.map (fun (u : unit_) ->
           { u with ubody = Sysc_record_cases.apply u.ubody }) ex.Sysc_expand.units } in
@@ -1355,7 +1354,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
        Marshal.to_channel oc (c5_in, tables, !Sysc_expand.explicit_maintenance) [];
        close_out oc
    | None -> ());
-  (* `point-checks` (user decision 2026-10-26): C5's open obligations are decided at the parameter
+  (* `point-checks`: C5's open obligations are decided at the parameter
      point, each unit at its formals over the instances called there (Sysc_box, as C1.2 below) *)
   if List.mem "point-checks" opts then begin
     let pt = match !point with
@@ -1364,7 +1363,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
     let b = timed "C5 point boxes" (fun () -> Sysc_box.compute ~params:pt
         ~roots:(if maintain then List.concat_map maintenance_rounds (maintained_codes ()) else []) al.Sysc_alloc.aunits) in
     Sysc_keep.point_env := (fun n -> Some (Sysc_box.env_of b n));
-    (* and L2's open entries, under each instance's environment (user decision 2026-10-27) *)
+    (* and L2's open entries, under each instance's environment *)
     Sysc_listing.l2_point_envs := Some (Sysc_box.envs_of b)
   end;
   let c5 = timed "C5 allocation" (fun () -> Sysc_prove.in_checks (fun () -> c5_run c5_in)) in
@@ -1446,8 +1445,8 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
       (if derive then derived_room else Option.map (fun q -> q - helper_n u.uname) (contract_qubits u.uname))
     else if u.uprogram then
       (* at the parameter point when the widths read the program's parameters, as the check before
-         scheduling: without it a `--point` compile had no live budget, and a schedule above the
-         machine's qubits reached the VM *)
+         scheduling: without it a `--point` compile has no live budget, and a schedule above the
+         machine's qubits reaches the VM *)
       match eval_at_point data_width, eval_at_point background_measure with
       | Some dw, Some bm ->
           let cap = match contract_qubits "program" with
@@ -1993,9 +1992,9 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
      qubits, |S| measure qubits, the helper's peak services, one decoder, the round
      span.  Nothing here is authored; it is derived from the compiled helper. *)
   (* A round helper the program never calls, compiled only for a maintenance contract: the
-     same passes as an emitted one (C2, P4, C4, P5, P6), but not emitted.  This path used to
-     hand the P2 helper straight to P6, whose unplaced `Def`s refused every background compile
-     that called no `surfaceRound` ("an unplaced statement reached scheduling"). *)
+     same passes as an emitted one (C2, P4, C4, P5, P6), but not emitted.  Handed straight to
+     P6, the P2 helper's unplaced `Def`s would refuse every background compile that calls no
+     `surfaceRound` ("an unplaced statement reached scheduling"). *)
   let maintenance_checks = ref 0 in
   (* `derive-contracts`: a maintenance contract names its round (`round_body`), which the VM
      measures; so a round helper compiled only for the contract is emitted, with its spec. *)
@@ -2380,7 +2379,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
              if own = 0 then "the background maintenance alone"
              else Printf.sprintf "%d of %s%s" own basis
                     (if b > 0 then Printf.sprintf ", %d of the background maintenance" b else ""))) psv) in
-    (* a budget is a requirement on what was derived; it was not read before this line *)
+    (* a budget is a requirement on what was derived; it is not read before this line *)
     List.iter (fun (name, field, limit) ->
       let vs = if name = "program" then c_program else match List.assoc_opt name c_gadgets with
         | Some vs -> vs
@@ -2493,7 +2492,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
    | None -> ());
   (* SYSC_LISTING_CHECKS=off (development): the checks of the finished listing are not run; the
      listing is final before them, so the text written is the same (Pinnacle's report-only span
-     checks ran for hours on one gadget while the VM waited for the file) *)
+     checks run for hours on one gadget while the VM waits for the file) *)
   let listing = if not listing_checks then [ "listing checks: not run" ]
     else if Sys.getenv_opt "SYSC_LISTING_CHECKS" = Some "off" then [ "listing checks: not run (SYSC_LISTING_CHECKS=off)" ]
     (* a dump keeps the allocated units for the replay tools; this run checks what a plain

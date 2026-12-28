@@ -230,12 +230,12 @@ let rec prog_data_exprs (p : Qec_ast.prog) = match p with
    offset that still truncates can only merge record identities within one
    unit, which adds dependencies and never removes one.
 
-   The data base `rv_database` is not one of them (2026-10-23): a data block is
+   The data base `rv_database` is not one of them: a data block is
    named by its address, so a unit's blocks must be the program's. Bound to the
    base, a gadget's blocks at data base m and the same gadget's at data base 0
-   were one wire, and a block the program body names directly (an exponent
-   qubit's `LogicData[j]`) was not the block a gadget names as
-   `LogicData[rv_database + j]`: their dependencies were lost. It is keyed by
+   would be one wire, and a block the program body names directly (an exponent
+   qubit's `LogicData[j]`) would not be the block a gadget names as
+   `LogicData[rv_database + j]`: their dependencies would be lost. It is keyed by
    its value. *)
 let relative_base = 1 lsl 16
 

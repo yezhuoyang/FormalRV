@@ -34,7 +34,7 @@ exception Unsupported of string
 
 let enabled () = !(Optional_passes.grid_layers.cell)
 
-(* ── Expressions. ───────────────────────────────────────────────────────── *)
+(* Expressions. *)
 
 let rec mentions v = function
   | Var x -> String.equal x v
@@ -101,7 +101,7 @@ let rec subst_ast v r p =
   | FrameC fs -> FrameC (List.map (subst_factor v r) fs)
   | Gate _ | Rot _ -> raise (Unsupported "a circuit leaf inside a grid")
 
-(* ── The trip body: diagonal on the data register, own ancillas and records. ── *)
+(* The trip body: diagonal on the data register, own ancillas and records. *)
 
 (* The records and ancillas one trip writes, as (register, index); reads are checked against them. *)
 type trip = { mutable written : (creg * expr) list; mutable anc : expr list; mutable foreign : creg list }
@@ -161,7 +161,7 @@ let check_trip a b body =
     | _ -> () in
   families body
 
-(* ── The rewrite. ───────────────────────────────────────────────────────── *)
+(* The rewrite. *)
 
 let counter = ref 0
 

@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   passes.ml — THE `.prog` -> `.qppm` FRONT END AS A CHAIN OF PASSES.
+(* passes.ml — the `.prog` -> `.qppm` front end as a chain of passes.
 
        P0 load     `use` expansion + parse                  Progc.load_prog, Prog.parse_file
        P1 check    well-formedness of the parsed source     Prog_check
@@ -12,10 +11,7 @@
        P8 emit     spec transport + print                   Progc.assemble     (unchanged)
 
    `to_ppm` below is P6 ∘ P5 ∘ P4 ∘ P3, and it is the production lowering:
-   `Progc.compile_path` calls it for every body.  The fused single-traversal
-   compiler it replaced (`Ppmc.to_ppm`) was retired on 2026-10-02, after both
-   produced the 22 corpus artifacts byte for byte.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   `Progc.compile_path` calls it for every body. *)
 
 open Prog
 
@@ -35,8 +31,8 @@ let trace (c : circ) : trace =
 
 let to_ppm (c : circ) : Qppm_ast.ast = (trace c).ppm
 
-(* ── Comparison modulo `App` association (no printer and no semantics observes
-   it; validators compare ASTs with it). ───────────────────────────────────── *)
+(* Comparison modulo `App` association (no printer and no semantics observes
+   it; validators compare ASTs with it). *)
 
 open Qppm_ast
 

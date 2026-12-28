@@ -1,6 +1,6 @@
-(* Generator of high-rate surgery windows (owner decisions 2026-10-06).
+(* Generator of high-rate surgery windows.
 
-   Given a declared code and a set of commuting products of its declared logical rows, all on ONE block, it
+   Given a declared code and a set of commuting products of its declared logical rows, all on one block, it
    builds the `part` (and a one-slot `system`) of the support construction, one layer:
    - Q: the union of the products' supports; each qubit of Q must carry one Pauli letter L_q in every product
      that touches it (letter consistency), else the set is refused;
@@ -13,7 +13,7 @@
      so that the window measures exactly the products (lemma, step 3);
    - frame rows `by R z`: R runs over a basis of the operators (products of declared rows) that commute with the
      products, one row per independent flip pattern.
-   NOT TRUSTED: Qec_surgery_certificate re-derives and checks every row it prints.  Weights are a cost, never
+   Not trusted: Qec_surgery_certificate re-derives and checks every row it prints.  Weights are a cost, never
    a refusal (revision 4); fault tolerance is out of scope. *)
 open Qec_ast
 open Surgery_algebra
@@ -275,7 +275,7 @@ and build_sym ?shift ~(name : string) (code : Code.block) (products : (Qppm_ast.
 
 let generate ~name code products = (build ~name code products).window
 
-(* ---- bridged systems: products across bound blocks (design 2.3 step 4, 2.4 items 4-5) ----
+(* Bridged systems: products across bound blocks (design 2.3 step 4, 2.4 items 4-5).
    Each slot gets an unbridged part that measures its half-products (the factors of the products on that block),
    so its data-only group is exactly the span of those halves.  The bridges are a basis of the functionals on
    H = sum over slots of span(halves) that vanish on the system's products (and on the dependencies among the
