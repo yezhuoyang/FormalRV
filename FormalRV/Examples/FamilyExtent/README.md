@@ -1,78 +1,51 @@
-# Source-linked family extent admission
+# FamilyExtent: a gadget may not need more blocks than its caller has
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A gadget declares how many code blocks it needs, and the number may depend on its arguments:
 
-The R2 family call check previously verified names, codes and caller visibility but did
-not compare declared family sizes.
+```
+gadget touchSized[LogicData: 3, c: 0, ancilla: 0](FiveQubit[n] LogicData, n):
+  frame Z[LogicData[n - 1][0]]
 
-The OCaml `Qec_call_arguments.validate_families` now substitutes every scalar actual
-into the callee's family extent before comparing it with the caller's declaration.
-It accepts only when natural subtraction `required - available` simplifies to zero.
-This permits a smaller callee family to use the caller's prefix. It does not rely on
-a witness, and unresolved inequalities produce a diagnostic naming the family and both
-extents. Calls in guards, zero-trip loops and uncalled gadgets are checked structurally.
+program[LogicData: 3, c: 0, ancilla: 0] (FiveQubit[3] LogicData):
+  touchSized(LogicData, 2)
+```
 
-## Actual compiled examples
+The compiler puts the arguments into the declaration, which gives 2 blocks, and compares this with the 3 blocks
+of the caller. A gadget may use fewer blocks than there are. The comparison is symbolic and holds for every
+value of the parameters. If the compiler cannot decide it, it refuses the call and names the family and both
+sizes, even if the call would have been correct. Calls under guards, in loops without iterations and in gadgets
+that are never called are checked too.
 
-Both files come from the OCaml compiler, with explicit machine, gadget and program
-specifications supplied before compilation. The source declares three FiveQubit blocks
-and calls `touchSized(LogicData, 2)`. The gadget declares `FiveQubit[n] LogicData` and
-updates logical Z on block `n - 1`. Thus the source binding selects block 1, whose
-physical qubits are data[5:9]. The emitted system call retains the scalar argument 2.
+## The result by hand
 
-| Output | Frame-update latency | Persistent qubits | Actual finish |
+The call updates block `n - 1 = 1`, the physical qubits 5 to 9. The program holds all three blocks of five
+qubits.
+
+| Output | Frame update | Qubits | Completion |
 | --- | --- | --- | --- |
-| extent80.sysprog | 80 ns | 3 × 5 = 15 | 80 ns |
-| extent140.sysprog | 140 ns | 3 × 5 = 15 | 140 ns |
+| `extent80.sysprog` | 80 ns | 3 × 5 = 15 | 80 ns |
+| `extent140.sysprog` | 140 ns | 3 × 5 = 15 | 140 ns |
 
-The independent VM reproduces both hand calculations. Its negative tests increase the
-machine's frame latency beyond the scheduled gadget span, and change the call's scalar
-to 4 so its physical operand exceeds the data register. Other service capacities
-are explicit but unused by this frame-only workload; the existing service-focused VM suite
-continues to test routing, decoding, factory and all bandwidth constraints.
-
-The compiler tests additionally cover all 81 pairs of constant extents from 0 through 8,
-symbolic and nested substitution, insufficient caller extents, unexecuted call sites, and
-the distinction between a valid single witness and a universal bound. Testing a zero
-family size here concerns the call boundary only; a body accessing block zero would still
-need a separate local operand-bound proof.
-
-## Replay and boundary
-
-Validation on 2026-09-10: the full OCaml suite passed, including the new extent regression and the existing 100,000-call
-structural walk. Both independent VM audits matched the hand calculations; all 259 VM tests
-passed.
-
-From `compiler`, in the configured OCaml environment:
-
-```text
-dune runtest --build-dir _build_system_contracts
-dune exec --build-dir _build_system_contracts test/qec_family_extent.exe -- ../FormalRV/Examples/FamilyExtent
-```
-
-From the repository root:
-
-```text
-dune runtest --root ftq_vm/ocaml
-python3 -m unittest discover -s ftq_vm -p "test_*.py"
-```
-
-The inequality simplifier is deliberately incomplete: some
-valid symbolic inequalities require further proof infrastructure and are refused. Full
-body addressing/ownership, arbitrary callee quantum composition, universal allocator SSA
-preservation, and executable/parser refinement remain separate obligations. There is no
-new paper resource conclusion or claim of optimal scheduling.
-
-## Check this example
+## Check
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/family_extent
+dune exec test/qec_family_extent.exe -- _scratch/family_extent
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`family_extent.cases`](../../../ftq_vm/ocaml/test/cases/family_extent.cases) validates the table. It refuses
+  a frame update that takes longer than the call (`CALL_SPAN`), and the argument 4, whose qubits 15 to 19 do not
+  exist (`REGISTER_BOUNDS`).
+- [`qec_family_extent.ml`](../../../compiler/test/qec_family_extent.ml) compares all 81 pairs of sizes from 0 to
+  8, tests symbolic and nested sizes and five wrong programs, and writes the eight files into the scratch
+  folder, equal to the stored ones.
+
+The size of a family does not show that the gadget stays inside it: a gadget that declares zero blocks and uses
+block 0 needs a separate check of its addresses. Which family a call may pass is the subject of
+[FamilyCalls](../FamilyCalls/README.md).

@@ -1,56 +1,45 @@
-# Source-linked unconditional frame lowering
+# DirectFrames: the time of a logical Pauli frame update
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A logical Pauli correction applies no gate. The machine records it in a table, the Pauli frame, and this takes
+the time `pauli_frame_update_ns`. Each program here corrects two code blocks at once. The QEC source says
+`frame X[LogicData[q][0]]`, and the compiler writes the code's own representative of the logical operator, for
+Steane `X[0]X[1]X[2]`:
 
-These files come from the actual R1/R2 implementation in `compiler/tools/direct_frames.ml`.
-Each program invokes `flip` on two disjoint blocks, concurrently. Machine and authored
-system contracts are supplied before scheduling, with explicit units throughout.
+```
+gadget flip[...](q, rv_database, ...) spans 50 ns:
+  @0 ns  pauli_frame_update  X data[(rv_database + q)*7:(rv_database + q)*7 + 2]
 
-| Example | Declared code / operator | Peak physical qubits | Concrete completion |
-|---|---|---:|---:|
-| steane_x | Steane X | 14 | 50 ns |
-| steane_y | Steane Y | 14 | 125 ns |
-| five_y | Five-qubit Y | 10 | 80 ns |
-| negative_x | Steane with negative logical X representative | 14 | 75 ns |
+program[data: 14, ancilla: 0, c: 0, syndrome: 0]:
+  @0 ns  call flip(0, 0, 0, 0, 0, 0, 0)
+  @0 ns  call flip(1, 0, 0, 0, 0, 0, 0)
+```
 
-`WholeTraceSSA` checks all allocation and classical-write identities,
-including factory workspace and retired identities. Its sorted checker is sound and
-complete for identity uniqueness on any supplied trace and valuation; this is **not** a
-proof that every OCaml lowering accepts for every parameter valuation.
+| Example | Code and operator | Frame update | Peak | Completion |
+|---|---|---:|---:|---:|
+| `steane_x` | Steane, X | 50 ns | 2 × 7 = 14 qubits | 50 ns |
+| `steane_y` | Steane, Y | 125 ns | 2 × 7 = 14 qubits | 125 ns |
+| `five_y` | Five-qubit code, Y | 80 ns | 2 × 5 = 10 qubits | 80 ns |
+| `negative_x` | Steane with logical X = `-X[0]X[1]X[2]` | 75 ns | 2 × 7 = 14 qubits | 75 ns |
 
-SSA uniqueness is proved
-invariant under permutation and timestamp replacement; resource admission must still
-be checked independently after any schedule change.
+The calls run at the same time because their blocks differ. Frame updates use no gate, decoder, factory or
+bandwidth.
 
-`ftq_vm/ocaml/test/cases/direct_frames.cases` independently checks the
-hand arithmetic and rejects changed latency, insufficient qubits and shared gadget inputs.
-These pure frame examples intentionally have zero service demand; the existing machine
-sensitivity examples and VM suite exercise gates, decoding, factories and all bandwidths.
-
-## Relationship to paper audits
-
-These frame regressions establish their local machine and protocol obligations.
-Earlier paper snapshots used provisional machine inputs and an unproved 97-day
-trial budget; those migration checks are historical, not the present audit status.
-Use the [paper audit pages](../../Audit/README.md) for current programs, complete
-machine inputs and validation gaps. Passing a frame example does not establish
-a full-paper resource theorem or a universal QEC-to-system compiler theorem.
-
-## Validation record
-
-The complete text VM suite passes 228 tests; six real compiler-driver
-tests cover explicit/sibling inputs, regeneration, malformed units, and understated bounds.
-
-## Check this example
+## Check
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/direct_frames
+dune exec tools/direct_frames.exe -- _scratch/direct_frames
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`direct_frames.cases`](../../../ftq_vm/ocaml/test/cases/direct_frames.cases) validates the table. It refuses
+  a frame update that is 1 ns longer than the call (`CALL_SPAN`), a machine with 13 qubits (`QUBIT_CAPACITY`)
+  and two calls on one block (`QUBIT_BUSY`).
+- [`direct_frames.ml`](../../../compiler/tools/direct_frames.ml) compiles the four programs into the scratch
+  folder. The listings are equal to the stored ones; the `.qec` files differ in the register size declared by
+  `flip`, one block here and two in a fresh export.

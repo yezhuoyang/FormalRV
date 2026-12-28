@@ -1,22 +1,23 @@
-# Compiled maintenance and parameter scope
+# CompiledMaintenance: error correction on idle blocks as printed circuits
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+While one block of a program is measured, the others still need error correction. These listings contain that
+maintenance as ordinary preparations, routes, gates and measurements, so the VM charges it like any other work.
 
-These fixtures check the R2 maintenance implementation against the independent VM.
-The compiler emits actual stabilizer circuits;
-there are no executable `idle_extract` instructions.
+The code is the `[[4,2,2]]` code with checks `XXXX` and `ZZZZ`. The source of the `rounds_*` listings holds two
+blocks and asks for syndrome extraction on block 0:
 
-`compiler/test/explicit_maintenance.ml` supplies a declared [[4,2,2]] code with XXXX and ZZZZ
-checks and a valid two-qubit logical basis. The `rounds_*` cases use `Rules2.compile` on a
-QEC input requesting extraction of block 0. R2 explicitly maintains the other data block.
-The `.qec`, `.sysprog`, and `Source.lean` files are reproducible compiler artifacts. The
-`family_*` cases exercise the same R2 statement builders and release pass on a symbolic
-batch allocation followed by maintenance of every allocated encoded block.
+```
+program[LogicData: 2, c: 0, ancilla: rounds*2] (FourTwoTwo[2] LogicData):
+  extract LogicData[0][0] rounds=rounds using ancilla[0,rounds*2) -> syndrome[0,rounds*2)
+  decode rounds=rounds syndrome[0,rounds*2)
+```
 
-| File | Hand calculation: peak physical qubits | Final time (ns) | Operations |
+The compiler adds the same rounds on block 1. The `family_*` listings prepare a batch of encoded blocks and
+maintain each of them once.
+
+| File | Peak qubits | Final time (ns) | Operations |
 |---|---:|---:|---:|
 | `rounds_0.sysprog` | 8 | 0 | 0 |
 | `rounds_1.sysprog` | 9 | 19,400 | 36 |
@@ -26,72 +27,50 @@ batch allocation followed by maintenance of every allocated encoded block.
 | `family_1.sysprog` | 6 | 10,700 | 20 |
 | `family_2.sysprog` | 10 | 20,400 | 38 |
 
-All files carry machine, gadget, and program specifications with explicit units. The machines
-use 100 ns one-qubit gates, 200 ns two-qubit gates, 1,000 ns preparation/measurement/routing,
-and 2,000 ns decoding. A four-site X check costs 3,900 ns; a Z check costs 3,800 ns. Thus one
-round costs 7,700 ns. The extraction fixtures run r rounds on each of two data blocks and
-two decoder batches for positive r: `2*r*7700 + 2*2000`. At zero rounds neither batch executes;
-the eight declared data qubits remain allocated. Eight persistent data qubits plus one check ancilla
-give the nine-qubit peak. A decoder reading `2*r` syndrome bits in 2 µs needs `r` bits/µs.
+## The numbers by hand
 
-The batch fixtures first prepare `4*blocks` ancillas in 1 µs. Their separate machine therefore
-declares **8 qubits/µs** preparation bandwidth, enough for the largest tested batch. Reducing
-it to seven is rejected. The compiler conservatively holds two check ancillas together in
-the encoded-ancilla register, giving `4*blocks + 2` peak qubits for positive batches.
-All encoded blocks and check ancillas are explicitly returned. At zero blocks, both the
-allocation and its matching return are absent; no phantom qubit or decoder is introduced.
+One-qubit gates take 100 ns, two-qubit gates 200 ns, decoding 2,000 ns; preparation, measurement and a route
+take 1,000 ns each.
 
-`QParamSpecSys.ParameterScope` uses the existing materializer's expression closure. Its
-structural checker visits every declared gadget and every loop body, including zero-trip
-bodies. The generic transfer/substitution rules quantify over every supplied scalar witness.
-They do not establish numerical address disjointness for all parameter values. `SSAFrames` now
-proves injective addresses for arbitrary nested sequential/repeated namespace frames, including
-zero sizes.
-The compiler's separate checks cover free scalar names, shadowing loop binders, duplicate declarations,
-unknown calls, arity, and all scalar payload fields. The printer no longer invents parameters.
+- **One round.** The X check takes 1,000 + 100 + 1,000 + 4 × 200 + 1,000 = 3,900 ns. The Z check needs no `H`
+  and takes 3,800 ns. Together 7,700 ns.
+- **`rounds_*`.** `r` rounds on each of two blocks and two decodes take `2*r*7700 + 2*2000` ns for `r > 0`.
+  Eight data qubits and one check ancilla give 9 qubits. A decode reads `2*r` bits in 2 us, which is `r`
+  bits/us. At `r = 0` no decode runs and the eight data qubits remain.
+- **`family_*`.** Preparing `4*blocks` ancillas takes 1,000 ns; each block then takes one round and one decode,
+  9,700 ns. The two check ancillas overlap, so the peak is `4*blocks + 2`. The machine has 8 qubits/us of
+  preparation, just enough for two blocks. All ancillas are released at the end. With no blocks nothing is
+  allocated.
 
-Run from the repository root, with OCaml/dune on PATH:
+## Checks
 
-```text
-python3 -m unittest ftq_vm.test_compiled_maintenance
-dune runtest --root ftq_vm/ocaml
-```
-
-The capacity, dependency and lifetime
-mutations of `ftq_vm/test_compiled_maintenance.py` are rejected by the Python VM. Of those that
-are cases of `ftq_vm/ocaml/test/cases/compiled_maintenance.cases`, the resource VM refuses all
-but the dropped route of `rounds_1`, which it validates and counts under `gate_without_route` in
-`protocol_findings`, one of the rules listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
-The full OCaml compiler suite is run separately with `dune runtest --force`.
-
-## Precise remaining boundaries
-
-The count-only R2 emission paths are replaced. An arbitrary continuous-protection policy is
-not proved: maintenance is inserted at extraction boundaries and the existing preparation/
-re-encoding sites. Carrying an enclosing encoded allocation into a loop's relocated frame
-still requires an ownership interface; the compiler refuses that ambiguous maintenance case.
-Conditional allocations are not unconditional outputs. A later use needs an explicit
-ownership join; branch-local patch/seam capabilities are not exported after the guard.
-
-The current symbolic scheduler retains conservative schedules; no optimality claim is made.
-
-`ftq_vm/test_maintenance_quantum.py` runs full-program VM resource admission plus an independent
-small state-vector simulation of the actual gate instructions. It tests a logical Bell pair across two
-blocks, every individual nonzero-syndrome position, and an all-negative branch. Removing a
-sign gate changes the syndrome despite remaining resource-feasible. An input outside the
-codespace is disturbed, as required. Floating-point observations are regression tests.
-
-R2 currently consumes the in-memory QEC AST. Its code argument must now exactly match the
-input's code declaration.
-The overall formalization goal remains incomplete.
-
-## Check this example
+| File | What it checks |
+|---|---|
+| [`compiled_maintenance.cases`](../../../ftq_vm/ocaml/test/cases/compiled_maintenance.cases) | The resource VM on the table and on 2, 7 and 16 rounds, and on changed listings |
+| [`explicit_maintenance.ml`](../../../compiler/test/explicit_maintenance.ml) | Compiles the `rounds_*` source and builds the `family_*` listings |
+| [`test_compiled_maintenance.py`](../../../ftq_vm/test_compiled_maintenance.py) | The same listings in the Python VM |
+| [`test_maintenance_quantum.py`](../../../ftq_vm/test_maintenance_quantum.py) | A small state-vector simulation of the printed gates on a logical Bell pair, with each syndrome bit flipped in turn |
+| [`Source.lean`](Source.lean) | The typed `.qec` source for each count |
 
 From the repository root:
 
 ```sh
-python3 -m unittest ftq_vm.test_compiled_maintenance
+dune runtest --root ftq_vm/ocaml
+python3 -m unittest ftq_vm.test_compiled_maintenance ftq_vm.test_maintenance_quantum
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The resource VM refuses a machine with less routing, preparation, decoding or qubits than the listing needs
+(`CAPACITY_NOT_ADMITTED`), the release of a block before its maintenance (`USE_AFTER_RELEASE`) and a decode of
+no rounds (`COUNT`). It validates `rounds_1` without one of its routes and reports `gate_without_route`; the
+Python VM refuses that listing (`ROUTE_REQUIRED`), see
+[VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
+
+## Limits
+
+- The listings are stored files. The current compiler prints the `rounds_*` programs in another form with a
+  different time, so compare the VM with the stored listings, not with a new export.
+- Maintenance is inserted at extractions, preparations and re-encodings. That every block is protected at all
+  times is not proved.
+- The compiler refuses to maintain, inside a loop, an encoded block that was allocated outside it. A block
+  allocated under a guard is not available after the guard.
+- The schedules are upper bounds, not optimal ones.

@@ -1,68 +1,42 @@
-# Complete SSA traversal checkpoint
+# CompilerSSAIntegrity: a check that stops early is not a pass
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+In a listing every measurement record is written once (single assignment). A checker walks through the calls and
+loops to verify this. If the walk stops early, because of a huge loop or an endless recursion, the part already
+seen may look fine. The four listings test that such a walk is never reported as a success. They share a small
+test machine: a measurement takes 1000 ns, a decode 1500 ns.
 
-The compiler's optimized SSA evaluator previously wrapped an overflowing `2^63`
-loop bound to zero, accepted the single write before that loop, and reported
-`CLASSICAL SSA OK`. A recursive call after a valid prefix could produce the same
-false success when the call-depth limit was exhausted. Both cases are reproduced
-by `compiler/test/ssa_integrity.ml`; the repaired walks report `INCONCLUSIVE`
-with `WALK ABORTED`, never success. Unknown callees, wrong arities, missing request
-sizes, negative values, and overflowing address calculations also refuse. System
-callee environments now use actual arguments plus global witnesses, preventing a
-caller-local variable from silently replacing a callee's global loop bound.
+| File | What it contains | Python VM | Resource VM |
+| --- | --- | --- | --- |
+| [`distinct.sysprog`](distinct.sysprog) | Two measurements into `c[0]` and `c[1]`, one decode | 1 qubit, 3500 ns | 1 qubit, 3500 ns |
+| [`duplicate.sysprog`](duplicate.sysprog) | The second measurement writes `c[0]` again | `RECORD_OVERWRITE` | validated; reports `record_overwrite` once in `protocol_findings` |
+| [`overflow.sysprog`](overflow.sysprog) | A loop with `2^63` trips | `EXECUTION_LIMIT` at 100 operations | `ARITHMETIC_OVERFLOW` |
+| [`recursive.sysprog`](recursive.sysprog) | A gadget that calls itself | `RECURSION` | `RECURSION` |
 
-These remain diagnostic checks at supplied parameter values, not a universal
-correctness proof of the OCaml implementation. In particular, existing special
-handling of unresolved guard loops and other structural checks still need their
-own soundness arguments. Conservative arithmetic refusal can reject an expression
-whose result would fit under a different evaluation order.
+By hand, the first listing takes 1000 + 1000 + 1500 = 3500 ns on one qubit.
 
-## Independent executable controls
+## Checks
 
-All four text files declare an explicit machine, factory contract, and program
-budget. They are test architectures, not estimates attributed to a paper.
+From the repository root:
 
-| File | Hand expectation | VM result |
-| --- | --- | --- |
-| `distinct.sysprog` | One persistent qubit; two 1000 ns measurements; one 1500 ns decode | 1 qubit, 3500 ns |
-| `duplicate.sysprog` | Second write reuses `c[0]` | `RECORD_OVERWRITE` |
-| `overflow.sysprog` | A `2^63`-trip loop cannot be omitted | `EXECUTION_LIMIT` with max-ops 100 |
-| `recursive.sysprog` | A retained prefix does not justify ignoring recursion | `RECURSION` |
+```sh
+python3 -m unittest ftq_vm.test_ssa_integrity -v
+dune runtest --root ftq_vm/ocaml
+cd compiler
+dune exec test/ssa_integrity.exe
+```
 
-Run `python3 -m unittest ftq_vm.test_ssa_integrity -v` from the repository root.
-The three negative fixtures intentionally cannot obtain resource certificates.
+The first command runs all four files in the Python VM. The second includes `distinct` in the resource VM
+([case](../../../ftq_vm/ocaml/test/cases/ssa_integrity.cases)); run `resource_vm.exe` on the other files by
+hand.
 
-## Lean obligations
+The third tests the compiler's own check of record writes. When its walk cannot finish, it reports
+`INCONCLUSIVE` with the line `WALK ABORTED` and the reason: an unknown gadget, a wrong number of arguments, a
+missing size, a negative value or an address that overflows. It checks a program at given parameter values. It
+is tested, not proved.
 
-[ProtocolSSA.lean](../../QParamSpecSys/SSA/ProtocolSSA.lean) derives an exact append-only record history and
-unique writes from the existing canonical protocol checker. Its
-`materialized_ssa` theorem links that history to the existing complete source
-expansion relation, including calls and loops. It requires successful source
-materialization and the full canonical resource certificate; neither is assumed
-to follow automatically from OCaml compilation.
-
-## Paper readiness
-
-The current paper targets do not yet support physical-resource conclusions:
-all three existing `.sysprog` files under `Audit` fail independent parsing with
-`MISSING_SPEC`. Current production compiler diagnostics refuse Gidney2025 on a
-latest-record alias and GE2021 on a loop binder `g` shadowing a global scalar.
-The CainXu2026 run was interrupted after substantial runtime and memory use,
-without a compilation result. The runs used the explicit Shor example machine
-solely to exercise the compiler, not to assert paper hardware assumptions.
-
-Complete paper
-proofs require current admitted artifacts, faithful QEC/quantum refinement, and
-resolved paper parameters/tables and architecture assumptions. The existing
-program-level gate-count proofs are not physical time/qubit proofs.
-
-## Check this example
-
-No Lean module checks the files of this folder.
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+[ProtocolSSA.lean](../../QParamSpecSys/SSA/ProtocolSSA.lean) proves for the Lean protocol checker that every
+record of an accepted program is written once, calls and loops included (`materialized_ssa`). It needs a
+complete resource certificate of the listing, which the last three files cannot get. No Lean module checks the
+files of this folder.

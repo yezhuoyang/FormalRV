@@ -1,42 +1,26 @@
-# Gadget entry and return coherence
+# CallBoundary: what a gadget call hands back to its caller
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+Two programs run two calls at the same time and then use the qubit that each call returns. Each file states its
+machine, its factory and the budgets of the gadget and the program.
 
-These text examples exercise the canonical resource certificates and the independent `ftq_vm`.
-Each file contains a machine specification with explicit units, a factory specification, a complete
-gadget resource specification, and a program resource specification.
-
-| Example | Two concurrent calls | Physical/ reserved peak | Final time |
+| Example | Two concurrent calls | Peak | Final time |
 | --- | --- | --- | --- |
-| `ancilla_outputs` | Each prepares and returns one ancilla | 4 qubits | 1,100 ns |
-| `magic_outputs` | Each produces one magic state and releases its two workspace qubits | 8 qubits | 6,100 ns |
+| [`ancilla_outputs`](ancilla_outputs.sysprog) | Each prepares and returns one ancilla | 4 qubits | 1,100 ns |
+| [`magic_outputs`](magic_outputs.sysprog) | Each produces one magic state and releases its two workspace qubits | 8 qubits | 6,100 ns |
 
-Both programs start with two data qubits. In the first, each call adds one ancilla for 1,000 ns.
-The caller then applies two concurrent 100 ns gates to the returned outputs and releases them.
-In the second, each call first prepares its output for 1,000 ns, then occupies one factory and
-two additional workspace qubits for 5,000 ns. Both factories release workspace at 6,000 ns.
-The caller's two output gates finish at 6,100 ns, when it releases the outputs. Historical peak
-remains eight even though only four qubits are live at gadget return and two remain at program end.
-These are concrete schedule observations and upper certificates, not new universal lower bounds.
+Both programs start with two data qubits.
 
-Run from the repository root:
+- `ancilla_outputs`: each call adds one ancilla, prepared for 1,000 ns. The caller then applies two concurrent
+  100 ns gates to the returned qubits and releases them. Peak: 2 + 2 = 4.
+- `magic_outputs`: each call prepares its output for 1,000 ns, then holds one factory and two more workspace
+  qubits for 5,000 ns. The workspace is released at 6,000 ns, and the two gates of the caller end at 6,100 ns.
+  Peak: 2 + 2 × 3 = 8, although four qubits are live after the calls return and two at the end.
 
-```sh
-dune runtest --root ftq_vm/ocaml
-```
+These are upper bounds of the printed schedules, not lower bounds.
 
-The cases of `ftq_vm/ocaml/test/cases/call_boundary.cases` run both files: the resource VM
-validates them at 1,100 ns with 4 qubits and 6,100 ns with 8 qubits, and refuses early output use
-(`QUBIT_BUSY`), overlapping borrowed inputs (`QUBIT_BUSY`), missing workspace release
-(`GADGET_RETURN_SPEC`), and a seven-qubit machine for the eight-qubit magic example
-(`CAPACITY_NOT_ADMITTED`).
-
-## Check this example
-
-No Lean module checks the files of this folder.
+## Check
 
 From the repository root:
 
@@ -44,5 +28,12 @@ From the repository root:
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The cases in [`call_boundary.cases`](../../../ftq_vm/ocaml/test/cases/call_boundary.cases) validate both files
+at the values of the table. They also refuse four changes:
+
+| Change | Refusal |
+|---|---|
+| The caller uses an output 1 ns before the call returns | `QUBIT_BUSY` |
+| Both calls borrow the same data qubit | `QUBIT_BUSY` |
+| The gadget does not release its workspace | `GADGET_RETURN_SPEC` |
+| The machine of `magic_outputs` has seven qubits | `CAPACITY_NOT_ADMITTED` |

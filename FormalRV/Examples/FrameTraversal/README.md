@@ -1,59 +1,45 @@
-# Whole-program frame traversal
+# FrameTraversal: moving a whole program to other addresses
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+If every ancilla address of a program grows by 7 and every classical address by 11, the program must do the same
+work at the same times. This example moves the three programs of [PublicCalls](../PublicCalls/README.md) in this
+way. For `probe`, one of its gadgets:
 
-[SystemTraversal.lean](../../Compile/System/Protocol/SystemTraversal.lean) lifts a local instruction transformation through the existing
-`Materialize` implementation. It covers every system syntax branch, including loops and nested
-calls with lexical argument scopes, active-call stacks, fuel, and declaration validation.
-The result is an equality of executable `Option` results, so failed expansion remains failure.
-Guards remain refused by resource materialization; this theorem does not admit guarded resources.
+```
+before:  @1700 ns  measure  basis=Z  ancilla[rv_pabase]  -> syndrome[rv_synbase]
+after:   @1700 ns  measure  basis=Z  ancilla[7 + rv_pabase]  -> syndrome[11 + rv_synbase]
+```
 
-The local transformation must preserve expression closure and commute with instruction
-instantiation. [FrameTraversal.lean](../../Compile/System/Physical/FrameTraversal.lean) discharges both obligations for an outer frame
-resolved in the caller before entering nested scopes. It preserves inclusive ranges, Pauli
-annotations, allocation/release/workspace/consumption identities and classical bands. Declared
-address extents are shifted with their registers; a generic theorem transports bounds for all
-four declaration fields. Names and physical occupancy remain separate quantities.
+The offset is added once to each address in the gadgets and in the program, and to the declared register sizes:
+`program[data: 0, ancilla: 14, c: 22, syndrome: 24]` becomes
+`program[data: 0 + 0, ancilla: 7 + 14, c: 11 + 22, syndrome: 11 + 24]`. Arguments of calls stay as they are. The
+declared sizes grow, but the number of qubits in use does not:
 
-This constructs all operation images for an arbitrary successful structured source. The existing
-identity-transport framework supplies memory execution, protocol and service transport, and
-historical SSA preservation. The whole-memory and SSA corollaries require the source proof,
-not a newly executed target ledger or a per-occurrence image proof. The theorem applies to any
-loop count and nesting accepted by the materializer, without a separate proof per expanded node.
-It is still possible that computing a concrete materialization or certificate is expensive.
-
-## Actual files and independent audit
-
-The inputs are the actual compiler-produced `PublicCalls` examples. The Lean transformation moves
-all ancilla addresses by 7 and both public record registers by 11, across the complete gadget table.
-The exporter preserves the machine and resource specifications and updates declaration bounds.
-
-| Machine | Completion | Peak qubits | Reserved peak qubits |
+| Machine | Completion | Peak qubits | Reserved peak |
 |---|---|---|---|
-| parallel | 4000 ns | 4 | 4 |
-| decoder_limited | 8000 ns | 2 | 2 |
-| slow_decoder | 5000 ns | 4 | 4 |
+| `parallel` | 4000 ns | 4 | 4 |
+| `decoder_limited` | 8000 ns | 2 | 2 |
+| `slow_decoder` | 5000 ns | 4 | 4 |
 
-The independent VM compares all 28 expanded operations per case: opcode, start, duration,
-operands, workspace, reads and writes. Every address moves exactly once. It also compares the
-machine, call contracts, returned ancillas, peak occupancy, and every actual/reserved service
-axis against the original execution. A control leaving the old declaration bounds in place
-fails `REGISTER_BOUNDS`.
+These are the figures of the original programs.
 
-## Scope
+## The theorem
 
-This is a universal structural rule for a resolved uniform outer frame applied to a complete
-system gadget table. It is not universal correctness of OCaml QEC lowering, arbitrary merging
-of internal namespaces, or implicit public-call conventions. Independent relocation of overlapping
-borrowed inputs remains invalid. Initial memory and classical state must follow the same identity
-mapping; merely enlarging an input-data declaration does not prove unchanged physical occupancy.
-Quantum channel correctness and runtime guard service accounting require their own proofs.
+[Inputs.lean](Inputs.lean) defines the move and proves `whole_materialization`: expanding the moved program
+gives the moved operations of the original, for every program, with any loops and nested calls. If the original
+cannot be expanded, neither can the moved one. The proof is by structure, so no loop is unrolled. The general
+results are in [SystemTraversal.lean](../../Compile/System/Protocol/SystemTraversal.lean), for any change of
+single instructions, and in [FrameTraversal.lean](../../Compile/System/Physical/FrameTraversal.lean), for
+offsets. The latter also proves that the moved program has the same effect on the moved memory (`memory`) and
+still allocates each address once (`ssa`).
 
-`lake build FormalRV.Targets.Examples` checks the transformation and the inputs. Reproduce the fixtures
-from the repository root:
+Limits: programs with guards are not expanded, all operands of one register move by the same offset, and the
+initial memory must move as well.
+
+## Check
+
+From the repository root:
 
 ```sh
 lake build FormalRV.Examples.FrameTraversal.Inputs
@@ -62,5 +48,10 @@ python3 -m unittest ftq_vm.test_frame_traversal
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- The second command writes the three listings of this folder.
+- [`test_frame_traversal.py`](../../../ftq_vm/test_frame_traversal.py) compares the 28 operations of each
+  program before and after the move: kind, start, duration, operands, reads and writes, and the use of every
+  service.
+- [`frame_traversal.cases`](../../../ftq_vm/ocaml/test/cases/frame_traversal.cases) validates the originals and
+  the moved programs with equal figures. It refuses a moved program with the old register sizes
+  (`REGISTER_BOUNDS`).

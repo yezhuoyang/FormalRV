@@ -1,98 +1,64 @@
-# QEC call projection: compiler regression and checked resource examples
+# CallProjection: from a `.qec` call to the scalar arguments of a `.sysprog` call
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A `.qec` gadget takes code blocks and numbers; a `.sysprog` gadget takes only numbers. The compiler pairs the
+complete signature with the complete argument list first, checks their number and the block names, and then
+drops the block positions. It also refuses duplicate formal names. The program of this example reserves one
+ancilla and then two:
 
-These are actual R2 outputs with explicit machine, gadget and program specifications.
-They isolate full-source-signature argument pairing, scalar substitution, administrative
-syndrome positions, fresh private allocation frames and nested call service admission.
+```
+program[LogicData: 1, c: 0, ancilla: 3] (FiveQubit[1] LogicData):
+  reserve(LogicData, 1)
+  reserve(LogicData, 2)
 
-## Production bugs corrected
+gadget reserve[LogicData: 0, c: 0, ancilla: n](FiveQubit[1] LogicData, n):
+  alloc ancilla[0,n)
+```
 
-Previously, R2 paired scalar-only formal names with the complete source argument list.
-For `reserve(FiveQubit[1] LogicData, n)` called as `reserve(LogicData, 2)`, this bound
-`n` to `LogicData`; the small example failed with `unbound parameter 'LogicData'`.
-[qec_call_arguments.ml](../../../compiler/lib/qec_admission/qec_call_arguments.ml) now pairs the complete signature and actual list
-first, validates their full arity and family-identifier syntax, and then erases family
-positions. Widths, spans and emitted scalar arguments share this projection.
-Duplicate source formal names are refused, including collisions across formal roles.
+In the listing the two calls are `reserve(1, 0)` and `reserve(2, 1)`: the block is gone, `n` is 1 and 2, and the
+compiler has added the first ancilla of each private frame. The pairing is in
+[qec_call_arguments.ml](../../../compiler/lib/qec_admission/qec_call_arguments.ml).
 
-The syndrome-base position previously counted family formals, even though replacement
-happened in the emitted scalar-only argument list. It now counts scalar positions.
-The regression checks full compiler output with an interleaved family and deliberately
-incorrect source syndrome base, and confirms fresh compiler-supplied record bases.
+## The schedules by hand
 
-## General rule and actual source connection
+Five data qubits stay allocated. Each call prepares its ancillas for 500 ns and releases them at its end. The
+contract of `reserve` allows 2 qubits and reserves 4 qubits/us of ancilla bandwidth, which covers `n = 1` and
+`n = 2` only. In `nested`, `reserve` is called through a gadget `outer`, which passes on the private frame.
 
-[QecCallProjection.lean](../../Compile/Admission/QecCallProjection.lean) proves nine clean declarations:
-accepted projection has complete positional coverage, valid signatures are accepted,
-emitted names are exactly the scalar names, uniqueness is preserved, projected binding
-agrees with independent full-signature source binding, and expression substitution
-preserves evaluation. The latter quantifies over every caller environment and `IdxExpr`,
-including arrays/table expressions, and reuses `CallSubstitution.index_eval`.
-Arguments are evaluated simultaneously in the caller environment. The administrative
-position theorem relates the syndrome index to the actual emitted name list.
-
-## Hand calculation and independent audit
-
-The source reserves one then two physical ancillas, releases each at the end of its call,
-and leaves five data qubits allocated. Each helper reserves 4 qubits/us of ancilla
-preparation capacity for 500 ns. Each local qubit bound is 2; only `n = 1, 2` are used.
-Those constants do not certify arbitrary `n`. The nested version calls `reserve` through
-`outer`, with the child's private frame passed from its parent.
-
-| Output | Machine ancilla bandwidth | Call starts | Finish | Peak qubits |
+| Output | Machine ancilla bandwidth | Calls start | Finish | Peak qubits |
 | --- | --- | --- | --- | --- |
 | `parallel.sysprog` | 8 qubits/us | 0, 0 ns | 500 ns | 5 + 1 + 2 = 8 |
 | `serial.sysprog` | 4 qubits/us | 0, 500 ns | 1000 ns | 5 + max(1, 2) = 7 |
 | `nested.sysprog` | 8 qubits/us | 0, 0 ns | 500 ns | 8 |
 
-The first two inputs are byte-identical QEC programs. The compiler changes the schedule
-when the machine bandwidth changes. Parallel bodies use 6 qubits/us, but their opaque
-contracts reserve 8 qubits/us. Reducing capacity to 7 must reject the existing parallel
-schedule even though its expanded instruction traffic uses only 6. The VM confirms this
-for both flat and nested calls. Other negative tests alias live private frames, exceed a
-local count bound, or increase preparation latency beyond the certified schedule.
-These are concrete feasible schedules and upper bounds, not optimality certificates.
+The first two compile the same `.qec` program; only the machine differs. The bodies of the parallel calls
+prepare 3 qubits in 500 ns, which is 6 qubits/us, but their contracts reserve 4 + 4 = 8. A machine with 7
+qubits/us therefore refuses the parallel schedule. These are feasible schedules, not optimal ones. Each `NAME`
+has a `NAME.qec`, a `NAME.machine`, a `NAME.sysspec` with the budgets and the compiled `NAME.sysprog`.
 
-This fixture intentionally does not exercise decoding/routing/factory services; those
-parameters remain explicit and the service-focused examples test their nonzero use.
-
-## Replay and scope
-
-From `compiler`, with the repository's OCaml environment:
-
-```text
-dune runtest --build-dir _build_system_contracts
-dune exec --build-dir _build_system_contracts test/qec_call_projection.exe -- ../FormalRV/Examples/CallProjection
-```
-
-From the repository root:
-
-```text
-python3 -m unittest discover -s ftq_vm -p "test_*.py"
-dune runtest --root ftq_vm/ocaml
-```
-
-Validation: full OCaml suite passed; all 251 VM tests passed. Fresh compilation reproduced all 12 saved source/machine/specification/system
-artifacts byte for byte.
-
-Universal QEC-to-system compiler correctness remains open. This rule does not prove
-family alias/type/address compatibility, universal fresh allocation and SSA for every
-lowering branch, callee quantum correctness and recursive source composition, or the
-refinement of the complete OCaml executable/parser to the Lean semantics. The established
-local extraction proofs and these call rules still need one general source-linked
-composition theorem; successful finite resource checks cannot replace that theorem.
-
-## Check this example
+## Checks
 
 From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+cd compiler
+dune exec test/qec_call_projection.exe
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`call_projection.cases`](../../../ftq_vm/ocaml/test/cases/call_projection.cases) validates the three
+  listings. It refuses a machine of 7 qubits/us (`CAPACITY_NOT_ADMITTED`), a call with `n = 3`
+  (`REGISTER_BOUNDS`), two live calls with one frame (`DOUBLE_ALLOCATION`) and a slower preparation
+  (`QUBIT_BUSY`).
+- [`qec_call_projection.ml`](../../../compiler/test/qec_call_projection.ml) compiles the programs, with block
+  and number arguments in different orders. Given a folder as argument, it writes its output there; use a
+  scratch folder. The current compiler prints the ancilla requests in another form than the stored listings,
+  with the same times and peaks.
+- [QecCallProjection.lean](../../Compile/Admission/QecCallProjection.lean) proves that an accepted projection
+  covers every position (`project_sound`), that valid signatures are accepted (`project_complete`), that names
+  stay unique, and that substituting the arguments preserves the value of every index expression, tables
+  included (`substitution_correct`).
+
+The Lean rule covers the pairing of arguments. It does not prove that frames of different calls are always
+disjoint, nor that the OCaml compiler as a whole agrees with the Lean semantics.

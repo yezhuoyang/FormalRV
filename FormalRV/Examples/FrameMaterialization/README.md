@@ -1,65 +1,54 @@
-# Nested frame calls: source, scheduling and resource certificates
+# FrameMaterialization: arguments of nested calls
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The caller loops over `k` and passes `k + 1` to a gadget that has a parameter `k` of its own:
 
-Nested calls evaluate actual arguments in the caller before binding the callee. At `n=3`, this example produces six frames on data addresses `[0,1,1,2,2,2]`.
+```
+gadget pulse[LogicData: 3, c: 0, ancilla: 0](p, k, Surface[3] LogicData):
+  for 0 <= j < k:
+    frame X[LogicData[p][0]]
 
-## Check this example
+program[LogicData: 3, c: 0, ancilla: 0] (Surface[3] LogicData):
+  for 0 <= k < n:
+    pulse(k, k + 1, LogicData)
+```
+
+The argument must be evaluated with the `k` of the caller, before the gadget gets its own. The three calls for
+`n = 3` are then `pulse(0, 1)`, `pulse(1, 2)` and `pulse(2, 3)`: six frame updates, on the data addresses
+`[0,1,1,2,2,2]`. The code has one physical qubit per block, so the program holds three qubits.
+
+| Listing | Frame update | Calls start | Peak | Completion |
+|---|---:|---|---:|---:|
+| `slow.sysprog` | 700 ns | every 2,100 ns | 3 qubits | 6,300 ns |
+| `fast.sysprog` | 250 ns | every 750 ns | 3 qubits | 2,250 ns |
+| `slow_parallel.sysprog` | 700 ns | all at 0 ns | 3 qubits | 2,100 ns |
+| `fast_parallel.sysprog` | 250 ns | all at 0 ns | 3 qubits | 750 ns |
+
+The compiler writes `slow` and `fast`. It gives every step of the loop the time of the longest call, `n` frame
+updates, so the program takes `n × n` of them: 9 × 700 = 6,300 ns. In the `parallel` files the period of the
+loop is set to 0 by hand. The calls work on different qubits and may overlap, and the longest one, with three
+updates, gives the time. The compiler does not find this schedule.
+
+The contract of `pulse` allows three frame updates. That is enough for `n <= 3`; it is not a formula for every
+`n`.
+
+## Check
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 python3 -m unittest ftq_vm.test_frame_materialization
+dune runtest --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/frame_materialization
+dune exec test/frame_materialization.exe -- _scratch/frame_materialization
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
-
-<details>
-<summary>Earlier design notes and hand calculations</summary>
-
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
-
-`slow.qec` and `fast.qec` are actual compiler inputs, exported by
-`compiler/test/frame_materialization.ml`. They declare a one-qubit Surface code and
-three data blocks. The caller loops over `k`; `pulse(p,k,...)` itself loops over `j`.
-The argument `k + 1` must be evaluated in the caller before the callee binds its
-own `k`. At witness `n=3`, the six frames address data `[0,1,1,2,2,2]`.
-
-Every SysProg file includes its machine, gadget and program specification, with
-explicit units. The two profiles use frame durations 700 ns and 250 ns. Other
-machine fields are explicit but unused by this frame-only workload; its gadget
-service reservations are all zero. These examples do not test decoder or routing
-demand. Those parameters require the separate extraction and protocol examples.
-
-| Listing | Origin | Maximum live qubits | Certified elapsed time |
-|---|---|---:|---:|
-| `slow.sysprog` | Actual compiler output | 3 | 6,300 ns |
-| `fast.sysprog` | Actual compiler output | 3 | 2,250 ns |
-| `slow_parallel.sysprog` | Manually rescheduled candidate | 3 | 2,100 ns |
-| `fast_parallel.sysprog` | Manually rescheduled candidate | 3 | 750 ns |
-
-The candidates set the outer loop period to zero and tighten the program budget.
-Each call retains exclusive ownership of its one borrowed data wire throughout its
-call window. The three calls can overlap because their borrowed wires differ.
-The compiler still retains a conservative symbolic period; it does not yet infer
-these parallel candidates. Gadget budget `3 * frame_duration` is a constant envelope
-for the tested `k <= 3`, not a universally sized symbolic resource contract.
-
-Independent audit: `ftq_vm/test_frame_materialization.py` checks both profiles at
-`n=0,1,2,3`, actual chronological execution on every basis state and a coherent input,
-and rejection of overlapping calls sharing a borrowed wire or an undersized gadget
-time contract. Run `python3 -m unittest ftq_vm.test_frame_materialization` from the
-repository root.
-
-Remaining scope: general mixed physical/frame
-reordering, automatic compiler inference of the parallel schedule, and universal
-source-linked correctness and SSA preservation across all lowering branches. Local
-word certificates support gadget-sized checks; flattening an entire paper into one
-global dense-width word is not the intended scalable proof strategy.
-
-</details>
+- [`test_frame_materialization.py`](../../../ftq_vm/test_frame_materialization.py) checks `n` = 0, 1, 2 and 3,
+  and simulates the frame updates in time order on every basis state and on a superposition.
+- [`frame_materialization.cases`](../../../ftq_vm/ocaml/test/cases/frame_materialization.cases) validates the
+  table. It refuses overlapping calls on one qubit (`QUBIT_BUSY`) and a gadget budget that is 1 ns too short
+  (`GADGET_BUDGET`).
+- [`frame_materialization.ml`](../../../compiler/test/frame_materialization.ml) writes the six files into the
+  scratch folder, equal to the stored ones.

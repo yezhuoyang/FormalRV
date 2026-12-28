@@ -1,55 +1,41 @@
-# Caller execution during an opaque gadget call
+# CallerExecution: the caller works while a call is active
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The gadget `work` borrows data qubit 0, applies a 100 ns gate and prepares one private ancilla for 1,000 ns. It
+releases the ancilla at 3,000 ns and returns at 4,000 ns. Until then its private ancilla is out of reach of the
+caller. In the meantime the caller prepares an ancilla of its own, applies a gate to it, releases it, and
+applies a gate to data qubit 1. After the return it applies a last gate to data qubit 0.
 
-The actual `.sysprog` files of these examples are executed by `ftq_vm`. Both include explicit machine units,
-a factory specification, a complete gadget resource profile, and a program specification.
-
-| Example | Physical and reserved peak | Final time |
+| Example | Peak | Final time |
 | --- | --- | --- |
-| `active_private` | 4 qubits | 4,100 ns |
-| `historical_peak` | 7 qubits | 5,100 ns |
+| [`active_private`](active_private.sysprog) | 4 qubits | 4,100 ns |
+| [`historical_peak`](historical_peak.sysprog) | 7 qubits | 5,100 ns |
 
-The gadget borrows data qubit 0, applies a 100 ns gate, and prepares one private ancilla for 1,000 ns.
-It releases the ancilla at local time 3,000 ns and returns at local time 4,000 ns. Its whole borrowed
-and private footprint remains inaccessible to the caller until return.
+- `active_private`: two data qubits, one ancilla of the gadget and one of the caller give 4. The last gate
+  starts at 4,000 ns and takes 100 ns.
+- `historical_peak`: the caller first allocates five ancillas, which makes seven qubits with the data, and
+  releases them at 1,000 ns. A gate on data qubit 0 ends at the same time, and then the call starts. The call
+  itself uses two qubits; the peak of the program stays seven. The last gate ends at 1,000 + 4,000 + 100 ns.
 
-While the gadget is active, the caller prepares a different ancilla, applies a gate to it, releases
-it, and applies a gate to data qubit 1. The peak is two data qubits plus one gadget ancilla and one
-caller ancilla. After return, a final caller gate on data qubit 0 finishes at 4,100 ns.
+## Check
 
-The historical case first allocates five ancillas, reaching seven physical qubits, and releases
-them before entry at 1,000 ns. A prior data-qubit gate finishes exactly at entry. The callee must
-therefore receive the actual nonzero readiness time. Its local peak remains two, while the global
-historical peak remains seven throughout the later allocation and release sequence.
-
-These new cases do not add universal lower-bound or scheduler-optimality claims.
-
-Run from the repository root:
+From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
 ```
 
-The cases of `ftq_vm/ocaml/test/cases/caller_execution.cases` run both files: the resource VM
-validates them at 4,100 ns with 4 qubits and 5,100 ns with 7 qubits. It refuses use of a private
-ancilla during a call and private identity reuse after internal release but before return
-(`QUBIT_BUSY`), and a three-qubit machine for the four-qubit example (`CAPACITY_NOT_ADMITTED`).
-Use of a borrowed data qubit after its gate has finished and before the call returns is refused by
-the Python VM (`CALL_OWNERSHIP`); the resource VM validates that listing and counts nothing for it
-in `protocol_findings`: it holds a borrowed input from first to last use, one of the rules listed
-in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`.
+The cases in [`caller_execution.cases`](../../../ftq_vm/ocaml/test/cases/caller_execution.cases) validate both
+files and test these changes:
 
-## Check this example
+| Change | Resource VM |
+|---|---|
+| The caller uses the private ancilla during the call, or after its release but before the return | `QUBIT_BUSY` |
+| `active_private` on a machine with three qubits | `CAPACITY_NOT_ADMITTED` |
+| The caller uses data qubit 0 after the gate of the call, but before the return | validated |
 
-No Lean module checks the files of this folder. From the repository root:
-
-```sh
-dune runtest --root ftq_vm/ocaml
-```
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The Python VM refuses the last one (`CALL_OWNERSHIP`): it holds a borrowed qubit until the return, the resource
+VM only from its first to its last use
+([VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md)). The
+figures are upper bounds of the printed schedules.

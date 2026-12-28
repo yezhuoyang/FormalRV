@@ -1,72 +1,58 @@
-# Local gadget qubit and return contracts
+# CallStorage: which qubits a call uses, keeps and returns
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The contract of a gadget counts the qubits the call uses at most, and with `returned_ancilla_qubits` the
+ancillas it hands to its caller. The listings use the artificial test machine of
+[GadgetServices](../GadgetServices/README.md).
 
-These files use the same artificial physical machine as GadgetServices. Durations and bandwidths
-are explicit source assumptions. Hand calculations precede VM execution.
-
-| Case | Local peak | Returned private qubits | Program peak | Primitive finish | Call return |
+| Case | Peak of the call | Returned | Peak of the program | Last instruction ends | Call returns |
 |---|---:|---:|---:|---:|---:|
-| returned_ancilla | 1 | 1 | 1 | 1000 ns | 1000 ns |
-| returned_magic | 3 | 1 | 3 | 6000 ns | 6000 ns |
-| private_pair | 2 | 0 | 4 | 1000 ns | 1000 ns |
-| borrowed_data | 1 | 0 | 3 | 100 ns | 1000 ns |
-| nested_return | 1 | 0 | 1 | 1100 ns | 1100 ns |
+| [`returned_ancilla`](returned_ancilla.sysprog) | 1 | 1 | 1 | 1000 ns | 1000 ns |
+| [`returned_magic`](returned_magic.sysprog) | 3 | 1 | 3 | 6000 ns | 6000 ns |
+| [`private_pair`](private_pair.sysprog) | 2 | 0 | 4 | 1000 ns | 1000 ns |
+| [`borrowed_data`](borrowed_data.sysprog) | 1 | 0 | 3 | 100 ns | 1000 ns |
+| [`nested_return`](nested_return.sysprog) | 1 | 0 | 1 | 1100 ns | 1100 ns |
 
-Preparing one ancilla takes 1000 ns. A magic request then takes 5000 ns and opens two workspace
-qubits: its local peak is three. The factory gadget releases those two workspace qubits and
-explicitly transfers its one output to the caller. The caller releases that output. The nested
-example transfers a prepared ancilla to its parent, which applies H for 100 ns and releases it.
-The private_pair and borrowed_data cases retain unrelated caller data; local budgets exclude it,
-while the program peak and framing theorem include it.
+- Preparing an ancilla takes 1000 ns. A magic request takes 5000 ns more and opens two workspace qubits, so the
+  peak of `returned_magic` is 1 + 2 = 3. The gadget releases the workspace and returns its output, which the
+  caller releases.
+- `private_pair` and `borrowed_data` hold two data qubits of the caller that the call does not touch. The budget
+  of the call leaves them out; the peak of the program includes them.
+- In `nested_return` an inner gadget returns a prepared ancilla to its parent, which applies H (100 ns) and
+  releases it.
 
-CallLifetimeContract uses the existing Lifetimes.run ledger, not another peak interpreter. The
-local trace is stably ordered by start time using a kernel-evaluable library insertion sort with
-a permutation theorem. Inputs are physical identities used before their first local allocation.
-The contract forbids releasing borrowed inputs, checks that they remain present, checks every
-remaining lease is ready at return, and binds the exact number of private returned leases to
-returned_ancilla_qubits (default zero). It also checks the named local qubit/runtime budget.
+Four more listings repeat the magic gadget at other addresses: `returned_magic_relocated` (3 qubits, 6000 ns),
+`rebound_pair` with two calls at once (6 qubits, 6000 ns), `rebound_pair_sequential` with one after the other (3
+qubits, 12,000 ns), and `automatic_nested` with four calls at once through a second gadget (12 qubits, 6000 ns).
 
-SourceServices.Layout now carries this contract at every call, including nested calls and loop
-trips. Both resource certificate commands therefore require it. The ordinary physical trace
-certificate alone remains insufficient evidence of gadget boundary admission.
+## Check
 
-The general prefix theorem bounds all local prefixes. The framing theorem reuses a local proof
-under any disjoint retained caller frame and any previous peak. Readiness of a real caller's
-borrowed inputs and complete interleaving/protocol composition remain caller obligations in the
-canonical full trace; these local certificates do not prove quantum state preservation.
-
-The two control
-.sysprog files are not admitted program examples: the Python VM rejects both with GADGET_BORROW.
-The resource VM refuses `borrowed_reallocation` (`SSA_REALLOCATION`) and validates
-`borrowed_release` (1,100 ns, 1 qubit), counting nothing for it in `protocol_findings`: it reads a
-callee's release as consumed storage, the call-storage rule of
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. Other controls understate factory workspace
-(`GADGET_BUDGET`) and change a return count (`GADGET_RETURN_SPEC`), which the resource VM refuses;
-an omitted return count is refused by the Python VM (GADGET_RETURN) and validated by the resource
-VM, which checks the field only when it is written.
-
-Run from the repository root:
+From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
 ```
 
-This closes the local qubit-budget/return gap. A unified parametric protocol contract, symbolic
-and guarded scheduling, positive idle maintenance, and universal compiler quantum correctness
-remain unfinished. The OCaml optimizer now carries transferred allocations through its live set; the SystemScheduling
-returned-allocation examples check parallel scheduling, capacity pressure, and caller releases.
+The cases in [`call_storage.cases`](../../../ftq_vm/ocaml/test/cases/call_storage.cases) validate the table and
+test these changes:
 
-## Check this example
+| Change | Resource VM |
+|---|---|
+| The budget leaves out the factory workspace | `GADGET_BUDGET` |
+| The contract states a wrong number of returned ancillas | `GADGET_RETURN_SPEC` |
+| The caller uses the returned ancilla before the call returns | `QUBIT_BUSY` |
+| [`borrowed_reallocation`](controls/borrowed_reallocation.sysprog): the call releases a borrowed ancilla and requests it again | `SSA_REALLOCATION` |
+| [`borrowed_release`](controls/borrowed_release.sysprog): the call releases a borrowed ancilla | validated (1,100 ns, 1 qubit) |
+| The contract leaves out the number of returned ancillas | validated |
 
-No Lean module checks the files of this folder. From the repository root:
+The Python VM refuses the last two (`GADGET_BORROW`, `GADGET_RETURN`). The resource VM reads a release inside a
+call as storage that is used up, and it checks the returned count only when it is written. The difference is
+listed in [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
 
-```sh
-dune runtest --root ftq_vm/ocaml
-```
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+In Lean, [CallLifetimeContract.lean](../../QParamSpecSys/CallMemory/CallLifetimeContract.lean) states the same
+contract for one call: every prefix of the call stays within its budget (`Certificate.prefix_bound`), borrowed
+qubits are still there at the end (`Certificate.borrowed_present`), returned ancillas are ready
+(`Certificate.returned_ready`), and the result holds beside any other storage of the caller
+(`Certificate.framed`). The resource certificate commands require it at every call. No Lean module checks the
+files of this folder, and the contract says nothing about quantum states.

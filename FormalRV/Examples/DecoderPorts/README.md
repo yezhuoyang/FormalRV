@@ -1,71 +1,62 @@
-# Returned syndrome timing at an opaque call boundary
+# DecoderPorts: a syndrome that leaves a gadget before it is decoded
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+This example extends [DecodeResponse](../DecodeResponse/README.md) to calls: a gadget measures, and its caller
+decodes.
 
-The scheduler now infers measurement-output identities and readiness offsets during its
-existing local gadget analysis. A nested parent consumes the child's summary. The caller's
-response check reads that summary and keeps the named call intact. It does not reopen the
-callee to reconstruct measurement/decoder pairs.
+```
+gadget sample[data: 2, ancilla: 0, c: 0, syndrome: 2](q, slot) spans 1000 ns:
+  @0 ns  measure  basis=Z  data[q]  -> syndrome[slot]
+gadget wrapped[data: 2, ancilla: 0, c: 0, syndrome: 2](q, slot) spans 1500 ns:
+  @500 ns  call sample(q, slot)
+```
 
-No Lean module checks the files of this folder.
+For each gadget the compiler records which syndrome it writes and when that is ready. A parent uses the summary
+of its child, and the caller schedules with these summaries, without opening the calls.
 
-No new textual spec syntax is
-introduced: machine, gadget and program resource clauses retain QParamSys/QParamSpecSys syntax.
+## The schedules by hand
 
-## Hand calculations and independent checks
+The program calls `wrapped` on two data qubits and decodes both syndromes; a decode takes 2000 ns.
 
-`sample(q, slot)` measures one borrowed qubit into one syndrome record. `wrapped` calls it at
-500 ns. Two disjoint wrapper calls may overlap. With two decoders, both decode jobs start at
-the wrapper's completion and take 2,000 ns.
-
-| Measurement | Decoders | Serial source | Scheduled completion | Peak | Written lower bound |
+| Listings | Measurement | Decoders | Source | Schedule | Stated lower bound |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 1,000 ns | 2 | 7,000 ns | 3,500 ns | 2 qubits | 3,000 ns |
-| 1,700 ns | 2 | 8,400 ns | 4,200 ns | 2 qubits | 3,700 ns |
-| 1,000 ns | 1 | 7,000 ns | 5,500 ns | 2 qubits | 5,000 ns |
+| `nested_1000_*` | 1000 ns | 2 | 7000 ns | 3500 ns | 3000 ns |
+| `nested_1700_*` | 1700 ns | 2 | 8400 ns | 4200 ns | 3700 ns |
+| `queued_*` | 1000 ns | 1 | 7000 ns | 5500 ns | 5000 ns |
 
-The written upper budgets remain the source's valid, looser budgets. The lower claims use
-measurement plus unavoidable decoder service. They do not use the wrapper's 500 ns padding,
-so they remain weaker than the concrete schedules. These new text files have independent VM
-checks.
+- **Two decoders.** Both calls start at 0 ns and both decodes at the return: 500 + 1000 + 2000 = 3500 ns. For
+  the source, two such units run one after the other: 7000 ns.
+- **One decoder.** `queued_unsafe` starts both calls at 0 ns. It also ends at 5500 ns, but the second syndrome
+  is decoded only 4000 ns after its measurement. `queued_checked` starts the second call at 2000 ns. The time is
+  the same, and each decode ends 2000 ns after its measurement, as in the source.
 
-With one decoder, issuing both measurements immediately gives a resource-admitted 5,500 ns
-candidate, but one syndrome waits 4,000 ns instead of the source's 2,000 ns. The additional
-response audit rejects it. The optimizer now pairs each closed producer call with its decoder
-and delays the second call to 2,000 ns. It still completes at 5,500 ns, with both responses
-limited to 2,000 ns. The call keeps its full authored reservation; no internal idle gap is exposed.
-Pairing currently excludes gadgets that allocate private qubits or transfer returned qubits.
+The program of `queued_checked.sysprog`:
 
-## Run the audit
+```
+@0 ns  call wrapped(0, 0)
+@1500 ns  syndrome[0] -> decode_syndrome  rounds=1
+@2000 ns  call wrapped(1, 1)
+@3500 ns  syndrome[1] -> decode_syndrome  rounds=1
+```
 
-Run from the repository root:
+All listings use two qubits. The lower bounds add the measurement and the decodes that cannot overlap, and leave
+out the 500 ns before the measurement; so they stay below the schedules.
+
+The compiler does not pair a call with its decode when the gadget allocates private qubits or returns qubits. It
+refuses to summarize a syndrome that is written under a condition or that comes from outside.
+
+## Check
+
+From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
-```
-
-The cases of this folder's seven listings are
-[`decoder_ports.cases`](../../../ftq_vm/ocaml/test/cases/decoder_ports.cases). The resource VM
-validates the source and checked listings at the completions of the table above and 2 qubits.
-It refuses reduced decoder capacity, classical bandwidth and qubit capacity, borrowed-qubit
-overlap, and an early decode. It validates `queued_unsafe` at 5,500 ns; the response bound is
-the separate check described above.
-
-Conditional outputs, imported syndrome inputs, and arbitrary parametric caller analysis still
-need interfaces. The new compiler inference rejects these instead of assuming ready records.
-Full paper resource certificates remain 0/3. The main paper path is hierarchical contracts and
-symbolic loop composition, not replay of the large GE2021 reference trace.
-
-## Check this example
-
-Run the [VM regression](../../../ftq_vm/test_decoder_ports.py) from the repository root:
-
-```sh
 python3 -m unittest ftq_vm.test_decoder_ports
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The cases in [`decoder_ports.cases`](../../../ftq_vm/ocaml/test/cases/decoder_ports.cases) validate the seven
+listings. They refuse fewer decoders or less bandwidth (`CAPACITY_NOT_ADMITTED`), one qubit (`QUBIT_CAPACITY`),
+two calls on one data qubit (`QUBIT_BUSY`) and a decode 1 ns early (`RECORD_NOT_READY`). The resource VM also
+validates `queued_unsafe`: the delay is checked by the [Python test](../../../ftq_vm/test_decoder_ports.py), not
+by the resource VM. No Lean module checks the files of this folder.

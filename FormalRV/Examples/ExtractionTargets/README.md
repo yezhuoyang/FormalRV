@@ -1,88 +1,70 @@
-# Extraction target resolution
+# ExtractionTargets: extraction on a block that holds no data
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+An extraction must measure the block that the source names. This program has no data at all. It allocates one
+encoded ancilla block of the code with the single check `Y[0]Y[1]`, extracts the check and decodes it:
 
-These are actual `Rules2.compile` outputs from `compiler/test/extraction_targets.ml`.
-The source declares zero data qubits, allocates one two-qubit encoded ancilla block,
-extracts its YY stabilizer, and decodes the resulting syndrome. Each output embeds its
-machine, both generated gadget contracts, and program contract. The adjacent `.machine`
-and `.sysspec` are the compiler inputs.
-
-## Bug and repair
-
-An extraction with no cached parent metadata previously inherited the last open seam,
-or defaulted to consecutive **data** blocks. It ignored the explicit target register.
-The reproduced old output accessed `data[0]` despite a declared data width of zero.
-It also maintained the encoded ancilla separately, charging a second extraction.
-
-`Qec_extraction_targets.resolve` now selects explicit parents when present; otherwise it
-selects the addressed data/encoded-ancilla register or requires an exact active merge name.
-Direct block counts must be positive. `Rules2` uses the selected targets for both circuit
-lowering and idle exclusion, resolving each encoded block through its allocation map.
-Guard joins discard target/name metadata when they cannot retain a live seam.
-
-## Hand calculation and resource proofs
-
-| Quantity | ancilla1000 | ancilla2000 |
-|---|---:|---:|
-| Ancilla preparation latency | 1,000 ns | 2,000 ns |
-| Ancilla bandwidth | 2 qubits/us | 1 qubit/us |
-| Decoder latency | 2,000 ns | 4,000 ns |
-| One extraction gadget | 2,500 ns | 3,500 ns |
-| Complete scheduled runtime | 5,500 ns | 9,500 ns |
-| Peak allocated qubits | 3 | 3 |
-
-The program prepares two parent qubits, then runs one gadget. The gadget prepares one
-scratch qubit, applies H (100 ns), routes three qubits (500 ns), applies two CY gates
-(200 ns each), measures (500 ns), and releases its scratch qubit. The caller releases
-the two parent qubits after their final use and decodes one syndrome. Therefore runtime
-is `2 * reset + 1,500 + decoder` ns. Parent preparation saturates ancilla bandwidth in
-both machines. Routing saturates 6 qubits/us. Three qubits overlap during extraction.
-These are verified observations of concrete schedules and upper bounds; no new
-schedule-independent optimality/lower-bound theorem is asserted here.
-
-## Quantum scope and source association
-
-`Source.lean` exports the exact OCaml input AST as data. In particular `eparents = none`
-is retained; surface QEC syntax does not print that cache field. Direct
-multi-block AST tests are not presented as surface-syntax round trips.
-
-## Independent audit and regression controls
-
-`ftq_vm/test_extraction_targets.py` checks both resource results, 13 negative mutations
-covering every active machine parameter and wrong-register lowering, and the actual
-YY projector on all four basis vectors plus a complex superposition. A wrong-Pauli
-control demonstrates why resource admission alone cannot establish quantum correctness.
-Floating-point simulation is only an independent regression oracle, never a Lean premise.
-
-The OCaml regression additionally checks explicit-parent precedence, symbolic direct
-addresses, zero-count and unmatched-merge rejection, unallocated targets, independent
-nonconsecutive physical mappings, and guard metadata coherence.
-
-Reproduce from the repository root (with the OCaml toolchain on PATH):
-
-```text
-cd compiler
-dune exec --build-dir _build_system_contracts test/extraction_targets.exe -- ../FormalRV/Examples/ExtractionTargets
-cd ..
-python3 -m unittest ftq_vm.test_extraction_targets
-dune runtest --root ftq_vm/ocaml
+```
+program[LogicData: 0, c: 1, ancilla: 1] (YY[0] LogicData, YY[1] LogicalAncilla):
+  alloc LogicalAncilla[0,1)
+  extract LogicalAncilla[0][0] rounds=1 using ancilla[0,1) -> syndrome[0,1)
+  decode rounds=1 syndrome[0,1)
 ```
 
-The remaining universal compiler boundary is induction over all R2 lowering branches
-and scoped context transitions, including source-linked quantum/SSA preservation and
-compositional loop/call integration.
+The listing must therefore call the version of the gadget that works on ancilla qubits, and declare `data: 0`:
 
-## Check this example
+```
+@0 ns  request_ancilla  count=2  ancilla[0:1]
+@1000 ns  call surfaceRoundLogicalAncilla(0, 2, 0)
+@3500 ns  release_ancilla  count=2  ancilla[0:1]
+@3500 ns  syndrome[0] -> decode_syndrome  rounds=1
+```
 
-Run the [VM regression](../../../ftq_vm/test_extraction_targets.py) from the repository root:
+[`Qec_extraction_targets.resolve`](../../../compiler/lib/qec_admission/qec_extraction_targets.ml) finds the
+blocks: the explicit list if the instruction has one, else the register that it names, else the active merge of
+that name. A name that fits none of these is an error. The compiler uses the same blocks to decide which others
+are idle and need their own round.
+
+## The times by hand
+
+| Quantity | `ancilla1000` | `ancilla2000` |
+|---|---:|---:|
+| Ancilla preparation | 1,000 ns | 2,000 ns |
+| Ancilla bandwidth | 2 qubits/us | 1 qubit/us |
+| Decoder latency | 2,000 ns | 4,000 ns |
+| One extraction | 2,500 ns | 3,500 ns |
+| Completion | 5,500 ns | 9,500 ns |
+| Peak | 3 qubits | 3 qubits |
+
+An extraction prepares one more ancilla, applies `H` (100 ns), routes three qubits (500 ns), applies two `CY`
+gates (200 ns each) and measures (500 ns): preparation + 1,500 ns. The program prepares the block, extracts and
+decodes, so it takes `2 × preparation + 1,500 + decoder` ns. The two qubits of the block and the ancilla of the
+extraction make the peak of three. The preparation of the block uses the whole ancilla bandwidth, and the route
+needs 3 qubits in 500 ns, which is 6 qubits/us.
+
+## Check
+
+From the repository root:
 
 ```sh
 python3 -m unittest ftq_vm.test_extraction_targets
+dune runtest --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/targets
+dune exec test/extraction_targets.exe -- _scratch/targets
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`test_extraction_targets.py`](../../../ftq_vm/test_extraction_targets.py) simulates the listings on the four
+  basis states and on a superposition, and compares the result with the projector of `YY`. It also refuses 13
+  changes to the machine or the program.
+- [`extraction_targets.cases`](../../../ftq_vm/ocaml/test/cases/extraction_targets.cases) gives the same
+  verdicts with the resource VM: `CAPACITY_NOT_ADMITTED`, `QUBIT_BUSY` and `PROGRAM_BUDGET` for the machine,
+  `REGISTER_BOUNDS` for a call on the data register. A listing with `CNOT` in place of `CY` measures the wrong
+  operator and still passes: a resource check says nothing about the quantum operation.
+- [`extraction_targets.ml`](../../../compiler/test/extraction_targets.ml) tests the choice of blocks and
+  compiles both programs into the scratch folder. The current compiler writes the round as a loop of one step,
+  with the same times and peak.
+
+[Source.lean](Source.lean) holds the compiler's input as Lean data, including a field that `.qec` text does not
+show (`eparents = none`). It states no theorem.

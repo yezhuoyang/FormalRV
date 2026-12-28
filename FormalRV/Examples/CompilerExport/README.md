@@ -1,235 +1,121 @@
-# Certificates for actual OCaml compiler output
+# CompilerExport: output of the OCaml compiler, checked in Lean
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The compiler from `.qppm` to `.qec` is an OCaml program. The files here bring its output into Lean: a source
+program, the program that the compiler made from it, and Lean modules that check how the two are related. Two
+kinds of files stand side by side:
 
-These examples bind actual compiler source, target AST, and emitted text before checking their relationship. [ArtifactGapQuantum](ArtifactGapQuantum.lean), for example, checks a parameter-dependent branch with unused slots for every natural parameter. Generated AST definitions are proof inputs, not proofs by themselves.
+- **Fixtures** are data, written by programs of the compiler tests. A fixture proves nothing. Their names end in
+  `Fixture.lean`, `Fixtures.lean`, `Source.lean`, `Snapshot.lean` or `Before.lean`, and in `.qec`.
+- **Checks** are written by hand and import the fixtures.
 
-## Current evidence boundary
+## One example from file to theorem
 
-Current local source: [ActualGuardComposition.lean](ActualGuardComposition.lean), [AffineLoopRecords.lean](AffineLoopRecords.lean), [AffineLoopRecordsFixture.lean](AffineLoopRecordsFixture.lean), [AllFixtures.lean](AllFixtures.lean), [AllocationBoundsPlanFixture.lean](AllocationBoundsPlanFixture.lean), [ArtifactCallConstruction.lean](ArtifactCallConstruction.lean), [ArtifactControlRead.lean](ArtifactControlRead.lean), [ArtifactControls.lean](ArtifactControls.lean), [ArtifactFixtures.lean](ArtifactFixtures.lean), [ArtifactGapQuantum.lean](ArtifactGapQuantum.lean). See [the directory](./) for the remaining modules. File presence is an inventory check, not a fresh proof build.
+The source `compiler/test/fixtures/translation/ParameterGap.qppm` prepares one of two states, depending on a
+parameter:
 
-## Check a current certificate
+```
+params n
+code surface d=1
+program[q: 0, c: 1]:
+  if n = 0:
+    prepare |T> -> ancilla[0]
+  else:
+    prepare |Y+> -> ancilla[0]
+  prepare |T> -> ancilla[1]
+  measure Z ancilla[1] -> c[0]
+```
 
-From the repository root:
+The compiled program, [`ParameterGapFixture.qec`](ParameterGapFixture.qec), keeps both branches as loops that
+run zero times or once:
+
+```
+for 0 <= rv_g0 < 1 - (1 - (1 - n)):
+  alloc LogicalAncilla[0,1)
+  1 magic |T> -> LogicalAncilla[0,1)
+for 0 <= rv_e0 < 1 - (1 - n):
+  alloc LogicalAncilla[1,2)
+  prepare |Y+> -> LogicalAncilla[1,2)
+```
+
+Subtraction stops at zero. For `n = 0` the first loop runs once and the second does not; for `n > 0` it is the
+other way round. Each branch has its own block, so block 0 or block 1 stays unused.
+
+[`ArtifactGapQuantum.lean`](ArtifactGapQuantum.lean) reads the text of both files with Lean parsers
+(`source_read`, `target_read`) and proves `actual_files_correct`: for every `n`, every initial record, every
+outcome and every input state, the compiled program and the source end in the same encoded state with the same
+records. Two altered `.qec` files are refused, one that delivers the state to the wrong block
+(`wrong_delivery_refused`) and one that uses a band twice (`reused_band_refused`).
 
 ```sh
 lake build FormalRV.Examples.CompilerExport.ArtifactGapQuantum
 ```
 
-This checks the selected component; it is not a whole-paper theorem.
+## The modules by subject
 
-<details>
-<summary>Earlier design notes and hand calculations</summary>
+| Files | Subject |
+|---|---|
+| [`AllFixtures.lean`](AllFixtures.lean), [`manifest.tsv`](manifest.tsv) | 28 compiled programs and 34 altered copies of them, with 134 `#verify_clean` checks |
+| `Artifact*` | Programs that Lean reads from the text of the `.qppm` and `.qec` files, so that the exporter need not be trusted |
+| `GeneralCode*` | A program on the `[[5,1,3]]` code, which has checks of mixed X and Z type: its encoder, its logical operators and its codespace |
+| `Parametric*`, `CorpusParametric*`, `LoopGap*`, `GuardedLoop*` | Loops, calls and rotations for every trip count, not for one value |
+| `Preparation*`, `Injection*`, `Quarter*`, `Rotation*`, `Full*Certificate` | Delivery of `\|T⟩`, `\|Y+⟩` and CCZ states, T injection and Pauli rotations |
+| `Choice*`, `NestedChoice`, `Guard*`, `Embedded*` | Branches on a parameter, branches on a record, and embedded blocks |
+| `*Records*`, `*Selectors`, `Record*` | Which measurement a later read refers to, when a loop or a branch writes the same record again |
+| `Call*`, `Generated*`, `Recursive*` | Calls, returned blocks and records, recursion |
+| `Scoped*`, `Constructed*`, `Local*`, `Hierarchical*` | A compiler written in Lean, applied to the same sources; its result is compared with the OCaml output |
+| `NativePlan*` | The allocation plan that the OCaml compiler reports, and altered plans that must be refused |
+| `Passes*` | `.qec` output certified through the verified compiler passes of [Compile/Passes](../../Compile/Passes) |
 
-These checkpoint notes include retired modules and superseded status claims.
-Use the current source inventory and checks above for present evidence.
+The docstring of each module says what it proves and for which parameter values. A check at `n = 2` says nothing
+about other values. A `Before` or `Snapshot` file is the wrong output of an earlier compiler; the module that
+uses it shows that the check refuses it. Do not regenerate these files.
 
-The seventh raw artifact pair is `checked_general_code.qppm`: it declares the non-CSS
-five-qubit code, measures its logical Z and conditionally applies logical X. Its proof chain is:
+## `AllFixtures.lean`
 
-| Module | Checked obligation |
-| --- | --- |
-| `GeneralCodeControls` | Exact independent raw reads, source/target association, signed declarations, rank/sign evidence, translation checks and declaration mutations (21 gates). |
-| `GeneralCodeEncoding` | Signed encoder Gram matrix, actual parent checks, all logical X/Y/Z actions, canonical source numbering, and a phase-dropping counterexample (11 gates). |
-| `GeneralCodeCompleteness` | Encoder generation from the declared checks, full stabilizer projector, exact codespace range and reconstruction of every supported operator (five gates). |
-
-The generic `ExactMatrixEncoder` and `ExactMatrixCompleteness` modules each have five clean
-theorem gates. They check finite Gaussian-integer equations before deriving the complex laws;
-the example assumes no encoder/channel equality. The complete-file theorem reuses the shared
-matrix transport in `EncodedExecution`. This is a concrete M1 increment, not a general
-certificate producer or a non-CSS magic-delivery theorem. All statements use the existing
-ideal QEC semantics.
-
-`GeneralCodeBlockReceipt` applies the common `CertifiedCodeBlock.fromSeeds` producer to the
-same declared code (four gates). Swapping logical X/Z keeps the stabilizer declaration valid
-but fails canonical logical-action checking.
-
-`LogicalEncoderComplete.generate_iff` proves universal signed-encoder search coverage from
-structural checks, signed consistency and actual rank/count.
-
-`CheckedMergedDeclaration.Evidence.placed_logical_count` connects the printed
-distinct-parent sum(n)/sum(k) formula to checked rank and placement receipts. General
-guarded/injection compilation and all-parameter acceptance retain their original milestones.
-The precise exit criteria remain in the completion plan.
-
-`DynamicPreparationControls` starts M2 with an automatically generated cursor certificate for
-the actual guarded-overwrite AST. It computes both final active ports and the shared reservation
-boundary, then covers nested guards followed by unconditional preparation. Negative controls
-reject continuations that assume only one guard outcome, stale/missing selectors, wrong delivery
-bands/species, erased bodies and extra target instructions. Quantum leaf laws remain separate
-premises of `DynamicPreparationSimulation.certified_correct`; this is not full M2 completion.
-
-`GeneratedObservationControls` applies uniform generated
-initial/output certificates to arbitrary matrices and checks logical-bit selection, empty active
-subsystems and noncontiguous joint CCZ delivery. Structural acceptance is distinct from the still
-unfinished automatic complete-file quantum certificate.
-
-`AllFixtures.lean` is generated by `compiler/test/lean_export_tests.ml`. Each namespace contains
-the actual source AST, the actual `Rules1.compile` target AST, and its exact rendered QEC text.
-`ParsedMemory`, `ParsedMeasurement`, and `ParsedLoop` additionally record the original bytes
-read from `compiler/examples/memory.qppm`, `checked_measurement.qppm`, and
-`checked_loop.qppm`, together with the AST returned by `Qppm_parse.parse_file`. Other source
-fixtures use the public AST API, including ordinary `Meas`, which the text parser represents
-using `MeasP` instead.
-
-The current aggregate contains 28 original compiler outputs and 34 target mutations. All 134
-`#verify_clean` declarations passed Lean's kernel check with only standard Lean axioms. These
-include the concrete adaptive and sequential quantum/record
-theorems and the acceptance and rejection checks described below; they do not turn the remaining
-boundaries into proved claims.
-
-The fixtures retain symbolic indices, gadget declarations, loops, and calls. Local certificates
-inspect fragments of those exported programs; they do not replace the stored target with a
-reconstructed compilation rule. Mutations edit the actual compiled target after compilation.
+Each namespace holds a source, the compiled program and its printed text. The altered copies change the compiled
+program: they drop a preparation, redirect a frame update or a selector, use bands twice, or remove a loop or a
+call.
 
 | Check | Scope |
 |---|---|
-| Source and target definitions | Lean elaborates the full exported ASTs, including magic preparation, symbolic rotation, and loops/calls. |
-| Local measurement certificates | Check preparation, allocation, target/source correspondence, dependent code declarations, parent extraction, decode bands, and split operands at the explicit environment. |
-| Outcome selector certificates | Distinguish the last decoded pair from an earlier pair. |
-| Freshness certificates | Check the second measurement against the first measurement's occupied bands; consistent reuse of every band is rejected. |
-| Complete syntax traversal | Checks reachable statements, source-record bindings, prepared ports, and fresh bands for supported programs. Retained loops and gadget calls are checked at explicit parameter values with loop and call budgets that fail closed. |
-| Adaptive quantum and record theorems | For `JointZZ`, `OrdinaryMeas`, and parsed example 04, instantiate `checked_adaptive_correct` and `checked_adaptive_record` on the exported source and target themselves. Each public outcome branch agrees under the actual protocol's operator/codespace validity premise. |
-| Sequential quantum and record theorems | `TwoAdaptiveUnits` slices its actual source/target spines into two complete measurement/frame units, overwriting source C0. The checker verifies exact instruction coverage and global band freshness. Concrete theorem instances prove equality for every outcome trace, either from local validity along execution or from an initial code state and static operator laws. |
+| Local measurement | Preparation, allocation, extraction, decode bands and split of one measurement agree with the source and with the declared code |
+| Outcome selector | A correction uses the last decoded pair, not an earlier one |
+| Fresh bands | A second measurement does not reuse the bands of the first |
+| Whole program | Every reachable statement, record and port. Loops and calls are checked at given parameter values, for example `n = 2` or `3` |
+| Quantum state and records | `checked_adaptive_correct` and `checked_adaptive_record` for `JointZZ`, `OrdinaryMeas` and `ParsedMeasurement`; every outcome sequence for `TwoAdaptiveUnits` |
 
-The target-change control preserves every local target cross reference while changing the
-requested observable. Its local shape remains valid, but source correspondence is rejected.
-Other controls remove or misdirect `|+>` preparation, alter split metadata, overlap ancillas,
-change a magic port, remove encoded-Y preparation, or remove a loop/call. A changed program is
-not called rejected merely because a checker does not support its original form. The direct-loop
-certificates use `n=2` and `n=3`; they retain the parametric AST and check these particular values.
-Separate controls reject an absent `n`, a zero checking budget, and reuse of bands across trips.
-`DescendingLoop` checks the actual compiler's nested ascending-ordinal/singleton-binding
-representation. Mutations reverse the descending execution order or double a singleton trip;
-both are refused. Quantum controls also cover zero trips and the budget for both wrappers.
-`ParameterBranch` checks both outcomes of the actual compiler's complementary zero/one-trip
-wrappers. Constant-folded true/false arms are also accepted. Doubled guards, both arms running,
-and swapped arm bodies are refused at both tested parameter values.
-The historical memory example supplies its unused declared `n=0` explicitly.
-`LP2SameBlock` measures two logical qubits in one encoded block, checking distinct-parent
-accounting and the logical-index mapping. `CCZPort` uses the third port of a three-block CCZ
-delivery. These complement the Surface-code, T-port, and encoded-Y cases.
-`SteaneTwoBlockY` measures Y and Z across two Steane blocks. `LP2ThreeLogicalProduct` measures
-X, Y, and Z on three logical qubits in two LP2 blocks. Their address controls consistently
-change a block, logical index, or family throughout a protocol; internal consistency cannot
-substitute for agreement with the independently evaluated source factors.
+`InternallyConsistentWrongTarget` measures another observable but is consistent in itself, so only the
+comparison with the source refuses it. The T injections and the symbolic rotation of this file are exported and
+checked locally; their complete certificates are in `FullInjectionCertificate.lean` and in the `Rotation*`
+modules.
 
-Call certificates cover a call inside a parametric loop, separate C/M source records, and two
-calls whose outputs overwrite one source record. Mutations change a numeric argument, data
-base, family identifier, arity, or callee table, or reuse resource bases across calls. A zero
-call budget also refuses. `MaterializedReverseCall` gives the forward and explicitly declared
-reverse gadgets different measurement counts and destinations, verifying exact declaration
-lookup. It tests dispatch and resource accounting; it does not prove that an arbitrary supplied
-reverse gadget implements an inverse.
-`NestedLoopCall` retains two symbolic loop binders and a gadget call, then checks the four
-instantiated trips at `n=m=2`. Independent controls track each trip's data address and newest
-decoded pair. Reusing call bases preserves the data-address trace but fails the record matcher.
-A separate source witness demonstrates hidden `rv_database` capture and its explicit refusal.
+## Check and export
 
-
-Sequence controls substitute the earlier measurement's selector, consistently reuse all bands
-of a second protocol, and omit or duplicate a complete segment. A locally valid second protocol
-cannot conceal these global errors. The source and target definitions themselves remain intact;
-segment boundaries are the supplied certificate data.
-
-Complete compound adaptive T injections and symbolic synthesis are retained in export coverage
-but are not accepted by the current complete traversal. Their local measurement certificates
-do not establish complete-program correctness. Instantiated loop/call traversal does not infer
-acceptance at unchecked parameter values or validate unused gadget declarations.
-
-`PreparationOutputControls` has 13 gates, including refusal of a stale final output observation.
-
-The sixth actual artifact pair, `checked_guarded_overwrite.qppm`, prepares T, measures it,
-then conditionally overwrites the same source port with Y at a fresh physical block.
-`ArtifactGuardedRead` (seven gates) independently parses the actual files, including
-the runtime guard.
-
-This aggregate alone retains the parser/exporter association boundary. Including
-`sourceText` and `qecText` alone does not prove either parser or printer correct. These
-certificates also do not prove noisy decoding, magic-factory fidelity, or fault tolerance. See
-[the compiler proof report](../../Compile/README.md) for the quantum theorem and its assumptions.
-
-`ArtifactCertification` provides reusable receipt-to-producer and Boolean acceptance proofs;
-these avoid recomputing complete ground certifiers while retaining the original statements.
-
-From the repository root, with OCaml/Dune and Lean/Lake available:
+From the repository root:
 
 ```sh
+lake build FormalRV.Examples.CompilerExport.AllFixtures
+lake build FormalRV.Targets.Examples
 cd compiler
 dune runtest
-dune exec test/lean_export_tests.exe -- --aggregate-only ../FormalRV/Examples/CompilerExport
-cd ..
-lake build FormalRV.Examples.CompilerExport.AllFixtures
+mkdir -p _scratch/export
+dune exec test/lean_export_tests.exe -- --aggregate-only _scratch/export
 ```
 
-The generator writes only `AllFixtures.lean` and `manifest.tsv` in aggregate mode. The manifest
-distinguishes original compiler output from mutations; it is not a table of proof results.
-`dune runtest` checks exporter/refusal regressions in memory. The named Lean targets publish the
-fresh generated definitions before checking their dependent controls and `#verify_clean` audits.
+`FormalRV.Targets.Examples` builds most modules of this folder and takes long. `dune runtest` tests the
+exporters. The last command writes `AllFixtures.lean` and `manifest.tsv` into a scratch folder. Compare them
+with the stored files before you replace anything; the current compiler prints another total number of qubits
+for some programs. The manifest lists which programs are original and which are altered. It is not a list of
+proof results.
 
-`ConstructedLoopExit` applies the constructed loop-exit theorem to the actual `LoopGap` body
-for every parameter and source fuel. It checks the enclosing allocation position and the
-compiler's uncertainty-barrier rule for loop preparations: unrelated constant source slots
-remain readable, overwritten slots are refused, and a later definite preparation restores a
-binding. Additional controls cover static emptiness, folded offsets, symbolic source slots
-and skipped preparation writes. This is a reference-lowering loop component; automatic slot
-relocation, the joint returned context and the uniform whole-file integration remain open.
+## Limits
 
-`ConstructedLoopContext` strengthens the loop-exit examples to a joint returned context:
-actual active ports, parametric record families and all allocation boundaries. It covers the
-actual LoopGap and MixedLoopRecords bodies for arbitrary parameters and fuel, including a
-later caller record read. `ScopedLoopParents` catches a separate production allocation bug:
-an imported block and a fresh loop-local block both had temporary index zero. Its actual
-Steane export now requests two parents' extraction bands; restoring the undersized bands
-fails the Lean protocol checker. The fixture and all three OCaml loop forms are regression
-checked. Uniform relocation and recursive whole-file integration remain open.
-
-`ScopedEmbeddedCorrect` runs the actual `EmbeddedScope` source through the shared scoped
-compiler. Its proofs quantify over all parameter environments and relocation offsets: the
-inner measurement addresses `off + 1`, the continuation restores data qubit zero, and the
-prepared ancilla escapes the embedding. `ScopedSparseEmbedded` checks the same source with
-unused allocation prefixes using the canonical sparse replay producer. A five-slot prefix
-leaves both guard outcomes reserved through slot seven while retaining different active ports.
-These are scoped compilation
-results; general retained loops/calls and uniform whole-file integration remain open.
-
-`ScopedParameterGap` compiles both arms and the continuation of the saved `ParameterGap`
-source through the origin-aware scoped context. It proves canonical replay for arbitrary
-parameters/offsets and exact decoding of the complementary retained target loops. The retained
-replay theorem requires freshness of their administrative names; `every_parameter` discharges
-that requirement for every natural-valued source parameter. Controls check separate arm bands,
-the later allocation at slot two, refusal of cross-arm reads, and refusal of uncertain returned
-bindings. Recursive choice dispatch and the uniform whole-file connection remain open.
-
-`ScopedRecursiveChoices` extends that scoped path through nested parameter choices, runtime
-guards and embeddings using the actual NestedChoice, GuardNestedChoice and NestedEmbedding
-sources. Replay and relocated decoding hold for all natural parameters, offsets and fuel.
-At parameters zero, one and two, independent replay of the saved OCaml target yields the same
-complete cursors as the recursive reference compiler. The tests also check final reservations,
-the continuation's prepared port, and refusal of uncertain returned ports/records. An OCaml
-regression checks all three sources, their retained loops and allocation bands, and the same
-refusals. General loops/calls and whole-file integration remain open.
-
-`SymbolicFamilySelectors` constructs a symbolic loop-selector receipt from the actual
-`AffineLoopRecords` source indices and bounds. Accepted scoped body lowering supplies its
-writer entry and pitch. The generated band equals the actual OCaml target selector for every
-environment; lookup and origin-sensitive relocation hold for every admissible reader iteration.
-Mixed scalar/family histories preserve newest-writer barriers. Controls cover uncertain writers,
-out-of-range/parity errors, multiple writer rows, and empty/unknown nonlinear families. This
-single-writer entry point deliberately refuses multiple rows. The mixed resolver now also uses
-the ordered multiple-writer producer described below.
-
-`OrderedFamilySelectors` derives writer entries and pitch from accepted body lowering for the
-actual same-iteration and historical crossed-iteration artifacts. It proves the correct latest
-band and mixed-context relocation, including the crossed case for all loop counts n+2. The
-frozen wrong band remains rejected; production OCaml still conservatively refuses that crossed
-escaping-read case. The new actual `MultipleWriterRecords` artifact has two writers per iteration
-and a retained consumer loop: its generated selector agrees with OCaml for all admissible
-parameters, with independent whole-file replay checks at n=0,1,2,3. Guarded conflicting writers
-remain refused, and guarded disjoint rows can be skipped. General loop/call dispatch, lexical
-scope generation, remaining selector coverage and whole-file correctness remain open.
-
-</details>
+- In `AllFixtures.lean` the OCaml parser and the exporter are trusted. Only the modules that read the files as
+  text avoid this.
+- The theorems are about ideal circuits on encoded states. They do not cover noise, decoding errors, magic-state
+  factories or the distance of a merged code.
+- They are about single programs and, in part, about language features. That every output of the compiler is
+  correct is not proved here; see [Compile](../../Compile/README.md) for the general theorems and their
+  assumptions.

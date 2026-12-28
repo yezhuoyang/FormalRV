@@ -1,49 +1,27 @@
-# Calling gadgets with real input history
+# CallReadiness: calling a gadget on qubits that are still in use
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A call may start only when its input qubits are ready. The five listings call a 1000 ns gadget `work`, which
+applies a 100 ns gate to its data and prepares one private ancilla (1000 ns), released at return. The caller
+then applies a last 100 ns gate.
 
-These files contain explicit machine, factory, gadget, and program specifications. Their
-figures are hand-calculated from 100 ns gates and 1000 ns ancilla preparation. Every callee
-releases its private ancilla at return. The caller performs a final 100 ns gate after return.
-
-| Case | Entry (ns) | Physical/reserved peak (qubits) | Final time (ns) |
+| Case | Call starts (ns) | Peak (qubits) | Final time (ns) |
 | --- | ---: | ---: | ---: |
-| zero_entry | 0 | 2 | 1100 |
-| after_gate | 100 | 2 | 1200 |
-| different_ready | 200 | 3 | 1300 |
-| history_peak | 1100 | 4 | 2200 |
-| two_calls | 100 | 4 | 1200 |
+| [`zero_entry`](zero_entry.sysprog) | 0 | 2 | 1100 |
+| [`after_gate`](after_gate.sysprog) | 100 | 2 | 1200 |
+| [`different_ready`](different_ready.sysprog) | 200 | 3 | 1300 |
+| [`history_peak`](history_peak.sysprog) | 1100 | 4 | 2200 |
+| [`two_calls`](two_calls.sysprog) | 100 | 4 | 1200 |
 
-`different_ready` passes two qubits that became ready at 100 and 200 ns. `history_peak` first
-allocates and releases three ancillas while retaining one data qubit: its earlier peak is four,
-although the later callee uses only two. The call must preserve the historical maximum; it must
-not charge the earlier allocation against its own two-qubit local budget. `two_calls` passes two
-previously used data qubits into disjoint concurrent calls; each reserves one private ancilla.
-These are concrete resource upper bounds, not new universal optimality claims.
+- `different_ready` passes two qubits that become ready at 100 and 200 ns, so the call waits for the later one.
+- `history_peak` first allocates and releases three ancillas beside its data qubit. That earlier peak of four
+  stays the peak of the program, and it is not charged to the budget of the call, which uses two qubits.
+- `two_calls` passes two used data qubits to two concurrent calls, each with one private ancilla.
 
-The cases of `ftq_vm/ocaml/test/cases/call_readiness.cases` move each nonzero
-entry one nanosecond earlier, and the resource VM refuses each (`QUBIT_BUSY`). The historical-peak
-case compares the global peak of four to the callee's peak of two.
+These are upper bounds of the printed schedules.
 
-Run from the repository root:
-
-```text
-dune runtest --root ftq_vm/ocaml
-```
-
-The controls also check encapsulation. Internal release does not permit early reuse of a private
-identity: the resource VM refuses it (`DOUBLE_ALLOCATION`). Shared inputs between overlapping
-gadgets whose physical gate times are disjoint are refused by the Python VM (`CALL_OWNERSHIP`);
-the resource VM validates that listing (1,300 ns, 4 qubits) and counts nothing for it in
-`protocol_findings`: it holds a borrowed input per piece, from first to last use, one of the rules
-listed in `docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. A corresponding flattened
-primitive schedule is admitted with four qubits and 1300 ns.
-
-
-## Check this example
+## Check
 
 From the repository root:
 
@@ -51,5 +29,13 @@ From the repository root:
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+The cases in [`call_readiness.cases`](../../../ftq_vm/ocaml/test/cases/call_readiness.cases) validate the table
+and move each nonzero start one nanosecond earlier, which the resource VM refuses (`QUBIT_BUSY`). Two more cases
+concern what a call hides:
+
+- A private ancilla that is released inside a call cannot be used by another call before the first one returns
+  (`DOUBLE_ALLOCATION`).
+- Two overlapping calls that borrow the same data qubit at disjoint gate times are validated (1,300 ns, 4
+  qubits), as is the same schedule without calls. The resource VM holds a borrowed input from its first to its
+  last use. The Python VM refuses the version with calls (`CALL_OWNERSHIP`); the difference is listed in
+  [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).

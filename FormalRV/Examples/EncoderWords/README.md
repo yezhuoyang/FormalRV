@@ -1,63 +1,61 @@
-# Code-directed encoder certificates
+# EncoderWords: checking an encoder without a state vector
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+The compiler prepares an encoded `|Y+⟩` state with a circuit of `CNOT`, `H`, `S`, `S†` and `X` gates that it
+derives from the code. This folder holds the circuits of four codes. `Steane.json`, for example, lists the
+checks and the logical operators of the code and then its 16 gates:
 
-Push each requested signed Pauli observable backwards through the encoder word. If $`U^\dagger P U`$ is a positive I/Z word, then $`P(U|0\rangle)=U|0\rangle`$. This is a local gate-word claim, not a scheduled system certificate.
-
-No Lean module checks the files of this folder.
-
-<details>
-<summary>Earlier design notes and hand calculations</summary>
-
-These checkpoint notes include retired modules and superseded status claims.
-
-These files are generated from the actual `Css_prep.y_plus` words and their code
-declarations.
-
-The proof does not evaluate a quantum matrix or statevector. Signed Pauli rows are
-propagated backwards through the gate word, then checked to be positive I/Z rows.
-The following reusable proofs justify that computation:
-
-- `SignedEncoderTensor`: the local signed rules inside arbitrary Pauli spectators.
-- `EncoderWirePlacement`: two swaps place distinct operands at any addresses.
-- `SignedEncoderTableau`: all finite addressed words preserve the exact tensor interpretation.
-- `EncoderZeroState`: positive I/Z acceptance implies stabilization of the normalized zero state.
-- `EncoderBackwards`: backwards acceptance implies the requested output eigenstate.
-- `EncoderCodeContract`: reads all obligations from the code declaration and assembles the result.
-
-The addressed word representation currently covers widths at least two. A single-qubit
-instruction uses an arbitrary distinct spectator address; its local matrix acts as identity
-on that spectator. The wire-placement proof covers reversed and distant operands, including
-a 625-wire coordinate check. One-qubit local matrices are separately proved in
-`SignedEncoderPrimitives`; this is not a unified arbitrary-width parser theorem yet.
-
-The resource VM remains a separate audit;
-the actual machine-sensitive preparation and maintenance listings are in `EncoderPhase`.
-No resource conclusion is asserted for these bare local gate words.
-
-Reproduce from `compiler`, with the existing OCaml environment configured:
-
-```text
-dune exec --build-dir _build_allocation_extents test/css_prep_validation.exe -- --export-proof ../FormalRV/Examples/EncoderWords
+```
+"gates":[["H",3],["CNOT",3,4],["CNOT",3,5],["CNOT",3,6],["H",2],["S",2],["CNOT",2,4], ... ]
 ```
 
-From the repository root, run:
+| File | Code | Physical qubits | Logical qubits |
+|---|---|---:|---:|
+| `Steane.json` | Steane | 7 | 1 |
+| `Surface3.json` | Rotated surface code, distance 3 | 9 | 1 |
+| `Surface5.json` | Rotated surface code, distance 5 | 25 | 1 |
+| `TwoLogical.json` | A code with two logical qubits | 6 | 2 |
 
-```text
-python3 -m unittest discover -s ftq_vm -p "test_*.py"
+## The method
+
+The output $`U|0\cdots0\rangle`$ must be stabilized by every check of the code, by the logical Y of its first
+logical qubit and by the logical Z of any other. Take each of these Pauli operators $`P`$ and move it backwards
+through the circuit: $`U^\dagger P U`$ is again a Pauli operator with a sign. If it consists of `I` and `Z` only
+and its sign is positive, it stabilizes $`|0\cdots0\rangle`$, and therefore
+
+```math
+P\,U|0\cdots0\rangle = U\,(U^\dagger P U)|0\cdots0\rangle = U|0\cdots0\rangle.
 ```
 
-## Remaining correspondence obligations
+This needs no state vector, so the test also covers a surface code block of 625 qubits.
 
-The general theorem interprets addressed gates by the established local matrices, tensor
-padding and basis permutations. It is a sound local certificate system. The OCaml array
-updates and Gaussian-elimination synthesizer are not universally refined to it.
+## Check
 
-Exporter/parser correspondence for arbitrary source programs, automatic source-segment identification,
-maintenance-channel composition and universal compiler SSA generation remain separate
-obligations. These local certificates do not discharge those universal obligations.
+From the repository root:
 
-</details>
+```sh
+cd compiler
+mkdir -p _scratch/encoder_words
+dune exec test/css_prep_validation.exe -- --export-proof _scratch/encoder_words
+```
+
+[`css_prep_validation.ml`](../../../compiler/test/css_prep_validation.ml) checks the circuits, refuses circuits
+with a missing or changed gate, and writes the four `.json` files. It also writes one Lean file for each code,
+which states that the general checker accepts the circuit. These Lean files are not kept here, so no Lean module
+checks the files of this folder.
+
+The general proofs are in [`Compile/System/Physical`](../../Compile/System/Physical):
+
+| Module | Content |
+|---|---|
+| `SignedEncoderPrimitives` | The signed rules for one-qubit gates |
+| `SignedEncoderTensor` | The same rules next to other qubits |
+| `EncoderWirePlacement` | Two swaps bring the operands to any addresses |
+| `SignedEncoderTableau` | A whole circuit keeps the meaning of each row |
+| `EncoderZeroState` | A positive `I`/`Z` row stabilizes the zero state |
+| `EncoderBackwards` | An accepted circuit prepares the required state |
+| `EncoderCodeContract` | The complete check for a code declaration |
+
+The proofs cover blocks of at least two qubits. They are about a given circuit, not about the OCaml function
+that finds it. [EncoderPhase](../EncoderPhase/README.md) schedules such a preparation on a machine.

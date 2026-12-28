@@ -2,20 +2,18 @@
 
 [Project overview](../../../README.md) · [All examples](../README.md) · [Smaller quantum examples](../Primer/README.md)
 
-This example prepares a superposition, queries a parity oracle, converts its
-phases back into bits, and records the answer. It then resets the input register
-while preserving that answer. We derive the complete computation below, including
-its intermediate states, measurement result and resource counts.
+The program prepares a superposition, queries an oracle, turns the phases of the oracle into bits and records
+them. It then resets the input register and keeps the record. This page derives every state, the outcome
+probability and the resource counts by hand, and names the Lean theorem for each.
 
-The implemented oracle is a **linear parity function** selected by a bit mask
-`a`. For this family, the circuit recovers the entire mask with probability one:
-a Bernstein–Vazirani-style result, stronger than the constant-versus-balanced
-decision needed by Deutsch–Jozsa. It does not implement every possible
-Deutsch–Jozsa promise oracle.
+The oracle is a **parity function** selected by a bit mask `a`. For this family the circuit finds the whole mask
+with probability one, as in the Bernstein–Vazirani algorithm. This is more than the decision between constant
+and balanced that Deutsch–Jozsa asks for. The program does not implement every oracle that the Deutsch–Jozsa
+promise allows.
 
-## The actual program and specification
+## The program and its specification
 
-Here is the complete [DJ.prog](DJ.prog) source, including its library import:
+[DJ.prog](DJ.prog) in full:
 
 ```python
 use ../Primer/primer.prog
@@ -49,17 +47,9 @@ spec dj:
                qubits: n + 1 }
 ```
 
-`use` imports the oracle and arithmetic definitions from the
-[Primer](../Primer/primer.prog); it does not paste a second algorithm into the
-program. The identity map passes the same wire indices to the oracle.
-
-The two output clauses serve different purposes. `ensures` says where the
-quantum state ends. `outcomes` says what the classical record contains. Resetting
-the data qubits therefore does not erase the answer.
-
-## Oracle and register layout
-
-The imported oracle is also small enough to show in full:
+`use` imports the oracle from the [Primer](../Primer/primer.prog), and `id` passes it the same wire numbers.
+`ensures` says where the quantum state ends; `outcomes` says what the classical record holds. Resetting the data
+therefore does not erase the answer. The oracle:
 
 ```python
 gadget djOracle[q: n+1](n, a):
@@ -78,98 +68,63 @@ spec djOracle:
                  qubits: (if popCountBelow(n, a) = 0 then 0 else popCountBelow(n, a) + 1) }
 ```
 
-The header definitions make `djF` the XOR of the selected input bits. Write
-$`a_i`$ and $`x_i`$ for bit `i`, with bit zero least significant:
+`djF` is the XOR of the selected input bits. With bit zero least significant,
 
 ```math
 f_a(x)=a\cdot x=a_0x_0\oplus a_1x_1\oplus\cdots\oplus a_{n-1}x_{n-1}.
 ```
 
-If `a = 0`, the function is constantly zero. Otherwise, choose a set bit of
-`a`. Flipping that input bit pairs every zero-output input with a one-output
-input, so exactly half the inputs give each result: the function is balanced.
-The source has no extra constant term, so the constantly-one oracle and general
-nonlinear balanced functions are outside this implemented family.
+For `a = 0` the function is constantly zero. Otherwise flipping one selected input bit flips the output, so half
+of the inputs give each value: the function is balanced.
 
 | Register | Role | At `n = 2` |
 |---|---|---|
-| `q[0,n)` | Input register | `q[0]`, `q[1]` |
+| `q[0,n)` | Input | `q[0]`, `q[1]` |
 | `q[n]` | Oracle target, prepared in the minus state | `q[2]` |
-| `c[0,n)` | Retained classical result | `c[0]`, `c[1]` |
+| `c[0,n)` | Classical result | `c[0]`, `c[1]` |
 
-Ranges in these source assertions are half open. Bit `i` of the integer in
-`|x⟩_q[0,n)` is placed on `q[i]`. Thus the integer `a = 1` at `n = 2` means
-`q[0] = 1`, `q[1] = 0` before readout, and `c[0] = 1`, `c[1] = 0` afterwards.
+Bit `i` of the integer in `|x⟩_q[0,n)` sits on `q[i]`. Kets below are in **wire order** `q[0], q[1]`, so
+$`|10\rangle_q`$ is the integer 1. The proofs place the records on wires of their own, from `n + 1` on; for
+`n = 2` these are wires 3 and 4. `dim` is the size of the state space in the proof, not a number of physical
+qubits.
 
-In the calculations below, a two-character ket is written in **wire order**
-`q[0], q[1]`: $`|10\rangle_q=|1\rangle_{q[0]}|0\rangle_{q[1]}`$.
-That is the integer 1 in the source's band convention, although an ordinary
-most-significant-bit-first binary numeral writes it as `01`. We use the same
-wire order for the two classical bits.
+## Every state for `n = 2`, `a = 1`
 
-The proof represents source records on separate wires starting at `n + 1`.
-For `n = 2`, its record wires are 3 and 4. The parameter `dim` is the ambient
-semantic register size, not the number of physical qubits in a fault-tolerant
-machine. The written source precondition permits `dim = 32` in this example.
-
-## State-by-state proof for `n = 2`, `a = 1`
-
-Only bit zero of `a` is set, so the oracle consists of `CX(0, 2)` and computes
-$`f_a(x)=x_0`$. Let the subscript `t` denote `q[2]`. Unmentioned workspace and
-record wires begin in zero under the source assertion's interpretation.
+The oracle is `CX(0, 2)` and $`f_a(x)=x_0`$. The subscript `t` is `q[2]`.
 
 ### 1. Prepare the query
-
-The elementary rules are
 
 ```math
 H|0\rangle=\frac{|0\rangle+|1\rangle}{\sqrt2},\qquad
 H|1\rangle=\frac{|0\rangle-|1\rangle}{\sqrt2}=|-\rangle.
 ```
 
-Apply H to the two input wires. The first Hoare triple is
+`H` on both inputs, and `X` then `H` on the target, give
 
 ```math
-\{|00\rangle_q|0\rangle_t\}\;H(0);H(1)\;
-\left\{\frac{|00\rangle+|10\rangle+|01\rangle+|11\rangle}{2}_q|0\rangle_t\right\}.
+\{|00\rangle_q|0\rangle_t\}\;H(0);H(1);X(2);H(2)\;
+\left\{\frac{|00\rangle+|10\rangle+|01\rangle+|11\rangle}{2}_q|-\rangle_t\right\}.
 ```
 
-The target preparation has its own two steps:
+Each input has amplitude `1/2`.
 
-```math
-\{|0\rangle_t\}\;X(2)\;\{|1\rangle_t\},\qquad
-\{|1\rangle_t\}\;H(2)\;\{|-\rangle_t\}.
-```
+### 2. The oracle writes a phase
 
-These gates leave the input register unchanged. The frame rule and sequence
-rule therefore give the full state just before the oracle:
-
-```math
-\frac{|00\rangle+|10\rangle+|01\rangle+|11\rangle}{2}_q
-\otimes|-\rangle_t\otimes|00\rangle_c.
-```
-
-All four query inputs have amplitude `1/2` and probability `1/4`.
-
-### 2. Convert the oracle's bit flip into a phase
-
-The target is an X eigenstate with eigenvalue minus one:
+The target is an eigenstate of `X`:
 
 ```math
 X|-\rangle=\frac{|1\rangle-|0\rangle}{\sqrt2}=-|-\rangle.
 ```
 
-Consequently, applying X to the target conditionally on `q[0]` multiplies each
-query term by $`(-1)^{x_0}`$. The target itself remains in the minus state.
+So an `X` on the target, controlled by `q[0]`, multiplies each term by $`(-1)^{x_0}`$ and leaves the target as
+it is.
 
-| Integer `x` | Wire-order input | `f₁(x)` | Phase |
+| Integer `x` | Input in wire order | `f₁(x)` | Phase |
 |---:|---|---:|---:|
 | 0 | $`\lvert00\rangle_q`$ | 0 | +1 |
 | 1 | $`\lvert10\rangle_q`$ | 1 | −1 |
 | 2 | $`\lvert01\rangle_q`$ | 0 | +1 |
 | 3 | $`\lvert11\rangle_q`$ | 1 | −1 |
-
-This yields an explicit oracle triple:
 
 ```math
 \left\{\frac{|00\rangle+|10\rangle+|01\rangle+|11\rangle}{2}_q|-\rangle_t\right\}
@@ -177,20 +132,16 @@ This yields an explicit oracle triple:
 \left\{\frac{|00\rangle-|10\rangle+|01\rangle-|11\rangle}{2}_q|-\rangle_t\right\}.
 ```
 
-The query probabilities have not changed yet: every amplitude still has
-magnitude `1/2`. The answer is encoded in their relative signs.
+The probabilities have not changed; the answer is in the signs.
 
-### 3. Turn the phases into the mask
-
-Factor the query state after the oracle:
+### 3. The second `H` layer turns phases into the mask
 
 ```math
 \frac{|00\rangle-|10\rangle+|01\rangle-|11\rangle}{2}_q
 =|-\rangle_{q[0]}|+\rangle_{q[1]}.
 ```
 
-Since $`H|-\rangle=|1\rangle`$ and $`H|+\rangle=|0\rangle`$, the final H layer
-has the triple
+Since $`H|-\rangle=|1\rangle`$ and $`H|+\rangle=|0\rangle`$,
 
 ```math
 \{|-\rangle_{q[0]}|+\rangle_{q[1]}|-\rangle_t\}
@@ -198,34 +149,17 @@ has the triple
 \{|10\rangle_q|-\rangle_t\}.
 ```
 
-All amplitude is now on the integer-one query state. Measuring immediately
-would return the mask with probability one.
-
 ### 4. Record the mask and reset the data
 
-The source combines measurement with a conditional reset. On `q[0]`, the
-outcome is certainly 1; on `q[1]`, it is certainly 0:
+`q[0]` reads 1 with certainty, and the record then flips it back to zero:
 
 ```math
 \{|1\rangle_{q[0]}|0\rangle_{c[0]}\}
-\;\mathrm{measure}\ q[0]\to c[0]\;
-\{|1\rangle_{q[0]}|1\rangle_{c[0]}\}.
-```
-
-```math
-\{|1\rangle_{q[0]}|1\rangle_{c[0]}\}
-\;\mathrm{when}\ c[0]:X(0)\;
+\;\mathrm{measure}\ q[0]\to c[0];\ \mathrm{when}\ c[0]:X(0)\;
 \{|0\rangle_{q[0]}|1\rangle_{c[0]}\}.
 ```
 
-```math
-\{|0\rangle_{q[1]}|0\rangle_{c[1]}\}
-\;\mathrm{measure}\ q[1]\to c[1];\ \mathrm{when}\ c[1]:X(1)\;
-\{|0\rangle_{q[1]}|0\rangle_{c[1]}\}.
-```
-
-The second correction is skipped. None of these commands touches `t`.
-Composing all the displayed triples gives the complete program assertion:
+`q[1]` reads 0 and its correction is skipped. The whole program gives
 
 ```math
 \{|00\rangle_q|0\rangle_t|00\rangle_c\}
@@ -233,57 +167,30 @@ Composing all the displayed triples gives the complete program assertion:
 \{|00\rangle_q|-\rangle_t|10\rangle_c\}.
 ```
 
-The ket on `c` describes a classical basis record. In density-matrix notation,
-the final retained joint state is
+The data is reset, and $`\Pr[c[0,2)=1]=1`$.
 
-```math
-|00\rangle\langle00|_q\otimes|-\rangle\langle-|_t
-\otimes|10\rangle\langle10|_c.
-```
+## The proof for every mask
 
-This establishes both the reset postcondition and
-$`\Pr[c[0,2)=1]=1`$. The calculation follows every command in the saved source;
-it does not stop at the pre-measurement state.
-
-## General proof for every mask
-
-Let $`B=\{0,1\}^n`$, with positive `n`, and let `a` fit in `n` bits. The dot
-product below is modulo two. Preparation yields
-
-```math
-2^{-n/2}\sum_{x\in B}|x\rangle_q\otimes|-\rangle_t\otimes|0^n\rangle_c.
-```
-
-Every selected controlled-X contributes the phase of its control bit. Their
-product is $`(-1)^{a\cdot x}`$, so the oracle gives
+Let $`B=\{0,1\}^n`$ with `n > 0`, and let `a` fit in `n` bits. After the oracle the state is
 
 ```math
 2^{-n/2}\sum_{x\in B}(-1)^{a\cdot x}|x\rangle_q
 \otimes|-\rangle_t\otimes|0^n\rangle_c.
 ```
 
-The H transform of a basis input is
-
-```math
-H^{\otimes n}|x\rangle=2^{-n/2}\sum_{y\in B}(-1)^{x\cdot y}|y\rangle.
-```
-
-Therefore the amplitude of output `y` after the second H layer is
+With $`H^{\otimes n}|x\rangle=2^{-n/2}\sum_{y\in B}(-1)^{x\cdot y}|y\rangle`$, the amplitude of `y` after the
+second `H` layer is
 
 ```math
 A(y)=2^{-n}\sum_{x\in B}(-1)^{(a\oplus y)\cdot x}.
 ```
 
-There are exactly two cases:
+1. **`y = a`.** Every sign is +1, so $`A(a)=1`$.
+2. **`y ≠ a`.** Choose a position `j` where they differ and pair `x` with $`x\oplus e_j`$, where $`e_j`$ has
+   only bit `j` set. The two signs are opposite, so the sum is zero.
 
-1. **`y = a`.** Every sign is +1. There are $`2^n`$ summands, so $`A(a)=1`$.
-2. **`y ≠ a`.** Choose a position `j` where they differ. Pair `x` with
-   $`x\oplus e_j`$, where $`e_j`$ has only bit `j` set. The two signs are
-   opposite, every input occurs in one pair, and the sum is zero.
-
-Thus the query register is exactly `a`. For each bit, measurement records
-$`a_i`$ and the conditional X changes the data bit to
-$`a_i\oplus a_i=0`$. The general final assertion is
+The register is exactly `a`. Measurement records $`a_i`$, and the correction changes the data bit to
+$`a_i\oplus a_i=0`$:
 
 ```math
 \{|0^n\rangle_q|0\rangle_t|0^n\rangle_c\}
@@ -291,60 +198,44 @@ $`a_i\oplus a_i=0`$. The general final assertion is
 \{|0^n\rangle_q|-\rangle_t|a\rangle_c\}.
 ```
 
-The oracle is constant precisely when the retained record is zero. For an
-arbitrary Deutsch–Jozsa promise oracle `f`, the all-zero output amplitude would
-instead be
+The oracle is constant exactly when the record is zero. For a general promise oracle `f` with `N₀` zero and `N₁`
+one outputs, the amplitude of the all-zero result is $`A_f(0)=(N_0-N_1)/2^n`$: ±1 for a constant function and 0
+for a balanced one. This decides the general problem; recovering the mask uses the parity oracle.
 
-```math
-A_f(0)=\frac{N_0-N_1}{2^n},
-```
+In Lean, `djC_correct` ([Proof.lean](Proof.lean)) proves the `ensures` line and `djC_outcomes` the `outcomes`
+line of the specification read from `DJ.prog`, for every `n > 0` and `a` that meet `requires`.
 
-where `N₀` and `N₁` count its zero and one outputs. A constant function gives
-amplitude +1 or −1; a balanced function gives zero. That explains the general
-decision algorithm, while the stronger mask-recovery proof above uses this
-repository's specific linear oracle.
+## Counting the source
 
-## Source resource census
+Let `p = popCountBelow(n, a)`, the number of set bits. The oracle call is `p` controlled-X gates, not one gate.
 
-Let `p = popCountBelow(n, a)`. One oracle call expands into `p` controlled-X
-gates; treating the call as one physical gate would miss its cost.
-
-| Source component | Clifford operations | Measurements | At `n = 2`, `a = 1` |
+| Part of the program | Clifford gates | Measurements | At `n = 2`, `a = 1` |
 |---|---:|---:|---|
-| First H layer | `n` | 0 | 2 H |
-| Target X, then H | 2 | 0 | 2 gates |
+| First `H` layer | `n` | 0 | 2 H |
+| Target `X`, then `H` | 2 | 0 | 2 gates |
 | Parity oracle | `p` | 0 | 1 CX |
-| Final H layer | `n` | 0 | 2 H |
-| Readout and conditional reset | `n` | `n` | 2 conditional X bodies, 2 measurements |
+| Last `H` layer | `n` | 0 | 2 H |
+| Readout and reset | `n` | `n` | 2 conditional X, 2 measurements |
 | Total | `3n + 2 + p` | `n` | 9 Clifford, 2 measurements |
 
-There are no T gates, Toffoli gates or non-Clifford rotations. The source cost
-model counts every conditional X body; it does not claim that every correction
-executes. In the worked run only one reset correction fires.
+There are no T, Toffoli or rotation gates. The count includes every conditional `X`; in this run only one fires.
+`dj_specCostOK` ([Resource.lean](Resource.lean)) proves the gate and measurement columns of the specification.
+It does not check `depth`, `width`, `ops` and `qubits`. By hand, at this point `ops = 11`, `qubits = width = 3`
+and `depth = 6`:
 
-[Resource.lean](Resource.lean) proves the Clifford/measurement census against
-the parsed source. The source also declares `ops = 11`, `qubits = 3`, `depth = 6`
-and `width = 3` at this point. A six-layer logical schedule is easy to exhibit:
-
-| Layer | Available operations |
+| Layer | Operations |
 |---:|---|
 | 1 | H on `q[0]`, H on `q[1]`, X on `q[2]` |
 | 2 | H on `q[2]` |
 | 3 | CX from `q[0]` to `q[2]` |
 | 4 | H on both input wires |
 | 5 | Measure both input wires |
-| 6 | Apply their record-selected X corrections |
+| 6 | The X corrections selected by the records |
 
-The first layer has width three. This is a logical operation schedule, without
-machine timings. The cited source cost theorem does **not** check the `depth`,
-`width`, `ops` or `qubits` fields; its supported columns are the gate and
-measurement counts. A nanosecond runtime or physical-qubit budget needs a
-separate lower-level argument.
+## The compiled program
 
-## Compiled PPM behavior and error scope
-
-[DJ.qppm](DJ.qppm) replaces H and CX by Pauli-product measurements, prepared
-resources and record-selected frame corrections. Its readout remains recognizable:
+[DJ.qppm](DJ.qppm) replaces `H` and `CX` by Pauli-product measurements, prepared `|Y+⟩` states and frame
+corrections. The readout looks like the source, with shifted record numbers:
 
 ```python
   for 0 <= i < n:
@@ -353,112 +244,77 @@ resources and record-selected frame corrections. Its readout remains recognizabl
       frame X q[i]
 ```
 
-The shifted record handles agree with the source record placement described
-above. The compilation proof must preserve these records as well as the quantum
-state; getting only the marginal data state right would lose the algorithm's answer.
+An `H` uses three `|Y+⟩` states, six measurements and six conditional frame updates. A `CX` uses three `|Y+⟩`
+states, six measurements and eight frame updates. The printed row
+`{ meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper }` charges a `CX` for every bit of the
+mask, set or not:
 
-The artifact separately prints a **conditional noise budget**. Its header gives
+| Part | Copies | Measurements each | Frame updates each |
+|---|---:|---:|---:|
+| `H` on inputs (twice) and target | `2n + 1` | 6 | 6 |
+| Oracle `CX` | `n` | 6 | 8 |
+| Target `X` | 1 | 0 | 1 |
+| Measurement and reset | `n` | 1 | 1 |
+
+```math
+M\le6(2n+1)+6n+n=19n+6,\qquad F\le6(2n+1)+8n+1+n=21n+7.
+```
+
+At `n = 2` this is at most 44 measurements and 49 frame updates. With the actual `p = 1` it is 38 and at most
+41. No T states are used.
+
+The file also prints a noise budget under assumed error rates per operation. An `H` or a `CX` has nine noise
+locations, three preparations and six measurements, so
 
 ```math
 N_L=19n+9p+9,\qquad N_T=0,\qquad N_I=V.
 ```
 
-For `n = 2`, `a = 1`, that is 56 logical noise locations. Under the declared
-per-location noise assumptions, the printed row requests trace-norm error at
-most $`2(p_LN_L+p_IV)`$ and success probability at least
-$`1-(p_LN_L+p_IV)`$. The text-transport proof in [SpecTargets.lean](SpecTargets.lean)
-checks how this noisy row is derived; it does not supply a physical noise model.
+For `n = 2`, `a = 1` that is 56 locations. The printed row then claims a trace-norm error of at most
+$`2(p_LN_L+p_IV)`$ and a success probability of at least $`1-(p_LN_L+p_IV)`$.
+[SpecTargets.lean](SpecTargets.lean) proves that this row is the source row with the error terms added. It does
+not prove the error rates.
 
-### PPM reservations and current checker boundary
+What Lean proves about the compiled files:
 
-The saved program declares:
+| Statement | Theorem |
+|---|---|
+| `DJ.qppm` is the output of the verified compiler on `DJ.prog` | `dj_artifact_is_the_compilation` ([ArtifactIsTheCompilation.lean](ArtifactIsTheCompilation.lean)) |
+| `DJ.qppm` means `DJ.prog`, at `n = 2`, `a = 1` | `dj_artifact_means_source` ([GroundEndpoint.lean](GroundEndpoint.lean)), `dj_branches_mean_source` ([LinkedMeanings.lean](LinkedMeanings.lean)) |
+| [DJ.qec](DJ.qec) means `DJ.prog` and records the mask with probability 1, at `n = 2`, `a = 1` | `dj_qec_means_source`, `dj_qec_records_mask` ([CompiledMeansSource.lean](CompiledMeansSource.lean)) |
 
-```python
-resource   { meas: 19·n+6, frame: 21·n+7, magicT: 0, synthEps: 0, bound: upper }
-```
+These statements are about ideal operations. The resource row of `DJ.qppm` lacks the fields `ancilla`, `record`,
+`parity` and `embedding`, which the full reader of such rows
+([AuthoredResourceColumn.lean](../../QParamSpecPPM/Resources/AuthoredResourceColumn.lean)) requires.
 
-Count the actual templates to obtain these formulas. An H uses three prepared
-Y states, six measurements and six possible frame corrections. A CX uses three
-prepared Y states, six measurements and eight possible frame corrections.
-The upper-bound counter includes the guarded CX body at every oracle iteration:
+## The physical listing
 
-| Compiled component | Reserved copies | Measurements per copy | Frames per copy |
-|---|---:|---:|---:|
-| Input, output and target H | `2n + 1` | 6 | 6 |
-| Oracle CX body | `n` | 6 | 8 |
-| Target X | 1 | 0 | 1 |
-| Recorded measurement and reset | `n` | 1 | 1 |
+[DJ.sysprog](DJ.sysprog) has a machine with 9,739 physical qubits and `9*n + 9` data qubits, but no budgets for
+the program or its gadgets and no parameter values. It is **not** a resource result, and both VMs refuse it. The
+[system page](SYSTEM_SPEC.md) lists the machine and what is missing. The capacity of the machine is not a cost
+of the program.
 
-```math
-M\le6(2n+1)+6n+n=19n+6.
-```
+## Check
 
-```math
-F\le6(2n+1)+8n+1+n=21n+7.
-```
-
-At `n = 2`, these are ceilings of 44 measurements and 49 frame instructions,
-with no T states. Specializing the mask replaces the reserved `n` oracle copies
-by `p`. For our `p = 1`, that gives 38 measurement commands and at most 41 frame
-instructions. Frame reservations still include conditional corrections that
-may not fire. Prepared Y states are Clifford resources; they are not T states
-and contribute logical noise locations in the header's model.
-
-**The current saved resource row
-is missing the four fields `ancilla`, `record`, `parity` and `embedding` required
-by its strict reader.**
-
-## Physical machine and remaining obligations
-
-The [system specification guide](SYSTEM_SPEC.md) records the current saved
-listing's obligations. The machine has a capacity of 9,739 physical qubits and
-uses a test timing profile. Capacity is not an achieved program cost.
-
-The saved physical listing contains a factory specification, but no program
-or gadget resource contracts and no parameter witness. Its resident data count
-is `9*n + 9`.
-The VM currently rejects it with `missing required declarations: spec program`.
-No whole-DJ physical runtime or qubit bound is
-established here.
-
-## Reproduce and inspect the evidence
-
-Run these from the repository root. The shared reader joins each stage's
-`sources` list, so these commands show the complete authored or generated text:
-
-```sh
-python -X utf8 scripts/program_sources.py join FormalRV/Examples/DJ/DJ.prog
-python -X utf8 scripts/program_sources.py join FormalRV/Examples/Primer/primer.prog
-python -X utf8 scripts/program_sources.py join FormalRV/Examples/DJ/DJ.qppm
-```
-
-The main mathematical endpoints are the source channel and outcome proofs in
-[Proof.lean](Proof.lean) and the parsed gate census in [Resource.lean](Resource.lean).
-They are distinct obligations; one successful cost check cannot replace the
-state or outcome proof.
-
-With the pinned Lean environment installed, the source proof can be checked by
-re-elaborating its reader directly:
+From the repository root:
 
 ```sh
 lake env lean FormalRV/Examples/DJ/Proof.lean
 lake env lean FormalRV/Examples/DJ/Resource.lean
-```
-
-Both source commands were freshly run successfully for this documentation update.
-An ordinary cached build may miss changes to external program stages. Direct
-re-elaboration is useful when checking that a proof still describes the saved
-source, rather than just importing an older compiled constant.
-
-The physical checks currently demonstrate a missing obligation:
-
-```sh
+lake build FormalRV.Examples.DJ.ArtifactIsTheCompilation FormalRV.Examples.DJ.CompiledMeansSource
 python3 -m ftq_vm.sysprog FormalRV/Examples/DJ/DJ.sysprog --json
 ```
 
-**Expected: rejection.** The detailed VM reports `MISSING_SPEC`; this is a useful
-negative result, not a reproducible physical resource total.
+`lake env lean` reads the `.prog` file again; `lake build` can reuse an older result when only a program file
+has changed. The last command is expected to fail with `MISSING_SPEC`.
 
-The mathematical derivation above was additionally checked by finite state
-and parity calculations. Those checks catch sign, bit-order and arithmetic
-mistakes; they supplement the general proof rather than replacing it.
+A program stage is a folder of small files. To print a stage as one text:
+
+```sh
+python3 -X utf8 scripts/program_sources.py join FormalRV/Examples/DJ/DJ.prog
+python3 -X utf8 scripts/program_sources.py join FormalRV/Examples/Primer/primer.prog
+python3 -X utf8 scripts/program_sources.py join FormalRV/Examples/DJ/DJ.qppm
+```
+
+`DJLegacy.*` is an older form of the program with its compiled stages. [Parsed.lean](Parsed.lean) and
+[PPMResource.lean](PPMResource.lean) prove statements about it.

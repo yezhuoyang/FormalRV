@@ -1,76 +1,74 @@
-# Executable source-linked logical frames
+# FrameExecution: a frame update that depends on measurement results
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+## One frame update
 
-`compiler/test/frame_execution.ml` exports the four complete `.qec` / `.sysprog`
-programs below directly through R2, with explicit machine and program specifications.
-Each performs one declared logical Pauli frame on one data block.
+Four programs apply one logical Pauli frame to one block:
 
-| Program | Source representative | Physical qubits | Exact runtime |
+| Program | Logical operator | Physical qubits | Time |
 |---|---|---:|---:|
-| steane_x | X[0]X[1]X[2] | 7 | 50 ns |
-| steane_y | -Y[0]Y[1]Y[2] | 7 | 125 ns |
-| five_y | Y[0]Y[1]Y[2]Y[3]Y[4] | 5 | 80 ns |
-| negative_x | -X[0]X[1]X[2] | 7 | 75 ns |
+| `steane_x` | `X[0]X[1]X[2]` | 7 | 50 ns |
+| `steane_y` | `-Y[0]Y[1]Y[2]` | 7 | 125 ns |
+| `five_y` | `Y[0]Y[1]Y[2]Y[3]Y[4]` | 5 | 80 ns |
+| `negative_x` | `-X[0]X[1]X[2]` | 7 | 75 ns |
 
-The exact runtimes have concrete upper certificates and lower bounds for every
-independently admitted reordering/retiming of the same instruction. Data-qubit lower
-bounds match the certified peaks. No sequential multi-instruction optimality claim
-is inferred from these single-instruction examples.
+A minus sign is a global phase, so the listing needs only the Pauli letters.
 
-## Conditional-frame compiler fix
+## A conditional frame update
 
-R2 previously placed overlapping, duplicate or possibly empty selector bands directly
-on one frame operation. Such an operation fails canonical record-band admission.
-The corrected `CondFrame` branch reuses ordinary guard lowering for those cases.
-Each transfer is valid; the original parity groups stay on the guard. Known positive,
-disjoint selectors retain the compact direct-frame lowering.
+Often a correction depends on earlier results. The program measures two qubits, decodes the results and then
+applies an X frame if two parities are both odd: that of `c[0:n-1]` and that of `c[1]`. In
+`conditional_fast.sysprog`, with `n = 2`:
 
-The `conditional_slow` / `conditional_fast` files contain the actual lowering of a
-QEC conditional-frame fragment, preceded by a manually authored two-measurement/decode
-test harness. They are not represented as full QEC compiler exports. The selected paths have:
-
-| Profile | Frame latency | Classical capacity | Skipped finish | Taken finish | Peak |
-|---|---:|---:|---:|---:|---:|
-| slow | 2000 ns | 2 bits/us | 5500 ns | 7500 ns | 7 qubits |
-| fast | 500 ns | 6 bits/us | 4000 ns | 4500 ns | 7 qubits |
-
-At n=2, transfers carry c[0:1] and c[1] separately. Reserved rates are 1+1 bits/us
-on the slow machine and 4+2 bits/us on the fast machine. The independent quantum audit checks
-all four measurement outcomes against the original grouped predicate.
-
-## Reusing local proofs in an entangled caller
-
-Caller storage still needs resource admission. The independent eight-qubit audit adds
-one explicitly declared data qubit, checks a non-product input and preservation of the
-spectator marginal, and verifies peak eight. Leaving the machine at seven qubits is
-rejected.
-
-## Validation and boundary
-
-```sh
-python3 -m unittest ftq_vm.test_frame_execution
-python3 -m unittest discover -s ftq_vm
+```
+@0 ns  measure  basis=Z  data[0]  -> c[0]
+@1000 ns  measure  basis=Z  data[1]  -> c[1]
+@2000 ns  c[0:1] -> decode_syndrome  rounds=1
+@3500 ns  c[1] -> pauli_frame_update
+for 0 <= rv_guard_read_present < 1 - (1 - n) every 0 ns:
+  @3500 ns  c[1 - n:n - 1] -> pauli_frame_update
+when c[1 - n:n - 1], c[1]:
+  @4000 ns  pauli_frame_update  X data[0:2]
 ```
 
-The independent VM checks machine limits and both conditional paths. A separate small
-state-vector oracle checks actual frame annotations on every basis vector and a coherent
-input, including the two negative source signs. The full compiler regression suite
-checks the changed lowering branch.
+`c[1]` belongs to both groups, and for `n = 0` the first group is empty. One instruction may not read a bit
+twice or read an empty band. The compiler therefore sends each group separately, leaves out an empty one, and
+keeps the condition in the guard `when`. If the groups do not overlap and are not empty, it writes a single
+frame instruction.
 
-All 518 independent VM tests pass. Universal QEC compiler correctness
-still needs the remaining source-linked lowering/context proofs and automatic assembly.
+| Machine | Frame update | Classical bandwidth | No frame | Frame applied | Peak |
+|---|---:|---:|---:|---:|---:|
+| `conditional_slow` | 2000 ns | 2 bits/us | 5500 ns | 7500 ns | 7 qubits |
+| `conditional_fast` | 500 ns | 6 bits/us | 4000 ns | 4500 ns | 7 qubits |
 
-## Check this example
+- **Time.** Two measurements and one decode take 2 × 1000 + 1500 = 3500 ns. The transfer takes one frame update
+  and the correction another one.
+- **Bandwidth.** The two transfers overlap and carry 1 and 2 bits. In 500 ns this is 2 + 4 = 6 bits/us; in 2000
+  ns, rounded up, 1 + 1 = 2.
+
+The measurements and the decode are written by hand in the test program; the compiler produces the conditional
+part. The files ending in `_taken` and `_skipped` hold the two paths without the guard.
+
+## Check
 
 No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 python3 -m unittest ftq_vm.test_frame_execution
+dune runtest --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/frame_execution
+dune exec test/frame_execution.exe -- _scratch/frame_execution
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`test_frame_execution.py`](../../../ftq_vm/test_frame_execution.py) runs both paths of the guard for `n` = 0,
+  1 and 2. It simulates all four measurement results and compares them with the original condition, and it
+  simulates the four single frames on every basis state. With an eighth qubit entangled with the block, the peak
+  is eight, and a machine of seven qubits is refused.
+- [`frame_execution.cases`](../../../ftq_vm/ocaml/test/cases/frame_execution.cases) validates the first table.
+  The resource VM validates the conditional programs for `n` = 0 and 1. For `n = 2`, as stored, it refuses them:
+  the guard itself reads `c[1]` in both groups (`DUPLICATE_OPERAND`). The `_taken` and `_skipped` files pass at
+  the times of the second table.
+- [`frame_execution.ml`](../../../compiler/test/frame_execution.ml) writes all programs into the scratch folder,
+  equal to the stored ones.

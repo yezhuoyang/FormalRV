@@ -1,79 +1,59 @@
-# Source/system call scope boundary
+# CallScopeIntegrity: a gadget may not read its caller's local names
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+When a gadget body uses a name that is not one of its parameters, the layers read it differently. In `.qppm` and
+`.qec` the callee inherits the local names of its caller. In a `.sysprog` listing it sees only its arguments and
+the global parameters. The same program could therefore address two different qubits.
 
-The source PPM interpreter and QEC target interpreter inherit caller-local scalar
-bindings. SysProg materialization and the independent VM bind a callee's explicit
-actual arguments over the global witnesses. Treating those environments as equal
-without an additional condition can change the addressed qubit.
+Example: with global `n = 0`, let `outer(n)` call `leaf()`, whose body addresses `data[n]`. The call `outer(1)`
+addresses qubit 1 under the first convention and qubit 0 under the second. The compiler refuses this program,
+with a reason that starts with `call scope:`. Pass `n` to `leaf` as an argument instead.
 
-For example, with global `n=0`, let `outer(n)` call `leaf()` whose body addresses
-`data[n]`. Calling `outer(1)` addresses qubit 1 under the source calling convention
-and qubit 0 under the system calling convention. The production R1 compiler
-accepted this example before this checkpoint. The new diagnostic refuses it and
-requests that `n` be passed as an explicit argument to `leaf`.
+## The compiler check
 
-Production now normalizes shadowed loops after checking these call dependencies
-on the original source. Changing only a loop binder cannot hide an implicit-call
-capture. See `../AutomaticRenaming/README.md` for that later checkpoint.
+[qppm_call_scope.ml](../../../compiler/lib/syntax/qppm_call_scope.ml) collects the names that each gadget uses
+but does not declare, and follows the calls until nothing changes, cycles included. It then compares them with
+the parameters and loop variables of every caller, also in gadgets that are never called and in loops with zero
+trips. The check may refuse a harmless program; it does not silently choose a convention. It runs on the `.qppm`
+source, before loop variables are renamed ([AutomaticRenaming](../AutomaticRenaming/README.md)). A `.qec`
+program that is given to the next stage directly does not pass through it.
 
-## Compiler check
+## The listing by hand
 
-[qppm_call_scope.ml](../../../compiler/lib/syntax/qppm_call_scope.ml) collects implicit scalar dependencies and closes
-them over the gadget call graph. The computation reaches a finite fixed point,
-including cycles, rather than truncating at a call-depth limit. It then checks
-each call against the caller's formal and loop-local bindings. It checks unused
-gadgets and zero-trip bodies as well. The dependency summary is conservative;
-an unnecessary refusal is preferable to silently choosing one calling convention.
-Existing compiler checks remain responsible for missing callees, arity and other
-structural failures.
+[`global_and_explicit.sysprog`](global_and_explicit.sysprog) shows the `.sysprog` convention. It is written by
+hand, not compiled. The global value is `n = 0`, and the program calls `caller(1)`:
 
-The new guard is installed at the production R1 entry point, before its result is
-passed to R2. Direct API clients supplying an independently constructed QEC AST
-to R2 do not pass through this guard; their call-environment refinement remains
-an explicit obligation. This checkpoint does not claim universal R2 safety.
+```
+gadget caller[data: 2, ...](n) spans 200 ns:
+  @0 ns  call globalLeaf()
+  @100 ns  call explicitLeaf(n)
+gadget globalLeaf[data: 2, ...]() spans 100 ns:
+  @0 ns  H  data[n]
+gadget explicitLeaf[data: 2, ...](n) spans 100 ns:
+  @0 ns  H  data[n]
+```
 
-The regression executable covers direct and indirect capture, an 80-gadget chain,
-cyclic dependencies, unused/empty bodies, valid explicit arguments, and unrelated
-caller locals. `--audit-source <path.qppm>` runs just these scope checks; acceptance
-in that mode is not a successful compilation or a resource proof.
+`globalLeaf` reads the global `n` and acts on `data[0]`. `explicitLeaf` receives 1 and acts on `data[1]`. The
+two 100 ns gates give **2 qubits and 200 ns**.
 
-## Lean and independent VM
+## Checks
 
-[CallScopeBoundary.lean](../../Compile/Source/CallScopeBoundary.lean) reuses [SourceScope.lean](../../Compile/Source/SourceScope.lean) to prove that
-all closed callee index expressions agree between the two environments when
-implicit names cannot be captured. It also proves the actual interpreter
-counterexample and the explicit-argument repair. These are universal environment
-lemmas. A universal proof that the OCaml footprint calculation establishes their
-premises for every source AST is still required; it is not assumed here.
-
-`global_and_explicit.sysprog` intentionally demonstrates the system convention.
-Its caller receives `n=1`; its first callee reads global `n=0`, while its second
-callee receives `n` explicitly. The VM verifies exact operands
-`data[0]` then `data[1]`, and the hand-calculated result: **2 qubits, 200 ns**.
-Every machine parameter and every gadget/program resource contract is explicit.
-This hand-authored example is not presented as an emitted QEC compilation.
-
-Run the independent check with:
+From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
+cd compiler
+dune exec test/call_scope_integrity.exe
+dune exec test/call_scope_integrity.exe -- --audit-source FILE.qppm
 ```
 
-Universal QEC compiler
-correctness and complete physical resource proofs for the three papers remain
-separate, unfinished obligations.
+The first command validates the listing at 2 qubits and 200 ns
+([case](../../../ftq_vm/ocaml/test/cases/call_scope_integrity.cases)). The second tests the compiler check:
+direct and indirect capture, a chain of 80 gadgets, cycles, unused and empty bodies, and valid explicit
+arguments. The third runs only the scope checks on a file of yours.
 
-## Check this example
-
-No Lean module checks the files of this folder. From the repository root:
-
-```sh
-dune runtest --root ftq_vm/ocaml
-```
-
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+[CallScopeBoundary.lean](../../Compile/Source/CallScopeBoundary.lean) proves that both conventions give every
+index the same value when no local name is captured (`call_agreement`, `index_agreement`). It also proves the
+counterexample above (`implicit_capture_counterexample`) and its repair (`explicit_actual_agrees`). It does not
+prove that the OCaml check always finds a capture; that part is tested.

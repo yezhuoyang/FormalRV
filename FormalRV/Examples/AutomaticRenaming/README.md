@@ -1,57 +1,67 @@
-# Automatic renaming checkpoint
+# AutomaticRenaming: a loop variable that shadows a parameter
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+[`nested.qppm`](nested.qppm) has a global parameter `i` and, inside a gadget, a loop over the same name:
 
-Production R1 now normalizes shadowed source loop binders before lowering. It
-checks implicit call capture on the original source first, chooses names absent
-from the complete source (including sum binders and generated-looking names),
-and checks scope again after normalization. Bounds retain their enclosing scope;
-post-loop reads retain their original meaning. Nested binders shadow the renaming
-environment. Files already satisfying the scope rule are returned unchanged.
+```
+params i
+code surface d=1
+witness i=0
+gadget probe(offset):
+  for i <= i < i+2:
+    measure Z data[offset+i] -> c[i]
+program[q: 4, c: 4]:
+  probe(0)
+```
 
-The GE2021 loop named `g` now passes normalization. The former BinderCapture
-regression remains refused for its actual unresolved preparation alias, rather
-than being silently accepted after renaming. Implicit callee capture also remains
-a refusal. Renaming is not permission to bypass protocol or SSA checks.
+The bounds `i` and `i+2` read the global value, the body reads the loop variable. The compiler renames the loop
+variable to a name that occurs nowhere in the source, here `qecLoop0`. The bounds and reads after the loop keep
+the global `i`. A program without shadowing is returned unchanged.
 
-## Actual compiled example
+Before the renaming, the compiler checks that no gadget relies on a local name of its caller
+([CallScopeIntegrity](../CallScopeIntegrity/README.md)). It checks the scopes again afterwards.
 
-`nested.qppm` contains a loop whose binder shadows global `i`, inside a gadget.
-`nested.machine` is the explicit test machine supplied to the compiler.
-`nested.qec` and `nested.sysprog` are exported from production R1 and R2.
-`Source.lean` contains serialized snapshots of the actual original and normalized
-OCaml source ASTs. The test executable is `compiler/test/compiled_renaming.ml`.
-Its gadget and program budgets are independently authored hand bounds.
+## The schedule by hand
 
-At witness `i=0`, each of the two iterations takes 9400 ns:
+At `i = 0` the loop has two iterations of 9400 ns:
 
 | Work | Time |
 | --- | ---: |
 | Prepare one ancilla, then H | 1100 ns |
 | Prepare two scratch ancillas | 1000 ns |
-| Routed parity gadget, including measurements | 4800 ns |
+| Routed parity gadget, with its measurements | 4800 ns |
 | Decode its two records | 1500 ns |
-| Measure the parity output; release all three ancillas | 1000 ns |
+| Measure the parity output, then release all three ancillas | 1000 ns |
 
-Four persistent data qubits plus three live ancillas give **7 peak qubits**.
-Both iterations take **18,800 ns**. The gadget borrows two data qubits for its
-whole call and uses three private ancillas, hence its encapsulated bound is five.
-Required service peaks are one gate, one decoder, 2 bits/us classical traffic,
-3 qubits/us routing, and 2 qubits/us preparation. No magic factory is used.
+Both iterations take **18,800 ns**. Four persistent data qubits and three live ancillas give **7 peak qubits**.
+The gadget borrows two data qubits for its whole call and uses three private ancillas, so its own bound is five.
+The peak services are one gate, one decoder, 2 bits/us of classical data, 3 qubits/us of routing and 2 qubits/us
+of preparation. No magic factory is used. The schedule is not claimed to be the shortest.
 
-The independent VM checks these figures. This schedule is a feasible upper bound; no optimality claim is made.
+## Files and checks
 
-## Formal scope
+| File | Content |
+|---|---|
+| [`nested.qppm`](nested.qppm), [`nested.machine`](nested.machine) | The source and its test machine |
+| [`nested.qec`](nested.qec), [`nested.sysprog`](nested.sysprog) | Compiled stages. The listing has no `spec` blocks |
+| [`Source.lean`](Source.lean) | The source before and after renaming, as Lean data |
+| [`compiled_renaming.ml`](../../../compiler/test/compiled_renaming.ml) | The test that compiles the source |
 
-[LoopRenaming.lean](../../Compile/Source/LoopRenaming.lean) proves fresh renaming of every supported source index
-using the existing substitution theorem. It lifts body equivalence through the
-actual ascending, head-first, and descending loop interpreters for arbitrary
-natural trip counts. The body-equivalence premise includes calls and quantum
-leaves; it is not silently discharged by a successful name check.
+The VM refuses the stored listing (`MISSING_SPEC`), because it states no budgets. The test adds the budgets
+above to its own output, so export that listing and check it. Its index expressions order some terms differently
+from the stored listing. From the repository root:
 
-Still required for universal QEC→SysProg correctness: a complete implementation
-refinement proof, including raw QEC API callers, every quantum/protocol lowering
-rule, and automatic discharge of these body/call obligations.
+```sh
+dune build --root ftq_vm/ocaml
+cd compiler
+mkdir -p _scratch/renaming
+dune exec test/compiled_renaming.exe -- --export _scratch/renaming
+../ftq_vm/ocaml/_build/default/resource_vm.exe _scratch/renaming/nested.sysprog
+```
+
+Expected: `RESOURCE_VALIDATED: 7 qubits; 18800 ns`.
+
+[LoopRenaming.lean](../../Compile/Source/LoopRenaming.lean) proves that a fresh renaming preserves every index
+(`index`) and, given equivalent bodies, the ascending, head-first and descending loops for every trip count.
+That the bodies are equivalent has to be proved for each program. The OCaml code is tested, not proved.

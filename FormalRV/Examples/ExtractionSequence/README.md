@@ -1,89 +1,101 @@
-# Source-linked extraction sequences
+# ExtractionSequence: rounds of extraction and the decoder
 
 [Examples guide](../README.md) · [Compiler](../../../compiler/README.md) · [VM and syscalls](../../../ftq_vm/README.md)
 
-Saved calculations and test totals describe their recorded fixtures. Re-run the
-targeted checks after input changes; they are not a fresh whole-suite verdict.
+A round of extraction measures every check of a code once. The rounds on one block follow each other, because
+each call holds the whole block. A decoder can work on an earlier round at the same time, if the machine has a
+free decoder and enough classical bandwidth. This example shows when it does.
 
-These are actual OCaml QEC-to-SysProg outputs for the five-qubit non-CSS code. The QEC
-program contains three extraction/decode regions with round counts 1, 2, 1 and disjoint
-scratch/syndrome bands [0,4), [4,12), [12,16). The compiler retains calls to its extraction
-helper. No paper program is changed.
+## One round by hand
 
-The two inputs differ only in shared classical bandwidth. Every parameter has an explicit
-unit, and gadget and whole-program resource contracts are separate compiler inputs.
+The five-qubit code has four checks of weight four. For each check, the gadget resets one ancilla, applies `H`,
+routes, applies four two-qubit gates and measures. With the machine of the first table:
 
-| Output | Classical bandwidth | Decoders | Live qubits | Scheduled finish |
+```
+4×400 + 4×30 + 4×1100 + 16×75 + 4×600 = 9,720 ns
+```
+
+Five data qubits and one ancilla give a peak of six qubits.
+
+## Three regions
+
+`three.qec` and `traffic.qec` are the same program, with 1, 2 and 1 rounds:
+
+```
+extract LogicData[0][0] rounds=1 using ancilla[0,4) -> syndrome[0,4)
+decode rounds=1 syndrome[0,4)
+extract LogicData[0][0] rounds=2 using ancilla[4,12) -> syndrome[4,12)
+decode rounds=2 syndrome[4,12)
+extract LogicData[0][0] rounds=1 using ancilla[12,16) -> syndrome[12,16)
+decode rounds=1 syndrome[12,16)
+```
+
+The machines differ only in the classical bandwidth. Both have one decoder, and a decode takes 13,000 ns.
+
+| Output | Classical bandwidth | Decodes start | Peak | Completion |
 | --- | --- | --- | --- | --- |
-| `three.sysprog` | 2 bits/us | 1 total | 6 | 77,880 ns |
-| `traffic.sysprog` | 3 bits/us | 1 total | 6 | 55,160 ns |
+| `three.sysprog` | 2 bits/us | 38,880, 51,880, 64,880 ns | 6 qubits | 77,880 ns |
+| `traffic.sysprog` | 3 bits/us | 9,720, 29,160, 42,160 ns | 6 qubits | 55,160 ns |
 
-One round contains four resets, four H gates, sixteen controlled gates, four routes, and
-four measurements. Its duration is
-`4×400 + 4×30 + 16×75 + 4×1100 + 4×600 = 9,720 ns`.
-Five data qubits and one live scratch qubit give the peak of six. Three decoder requests
-each occupy 13,000 ns. At 2 bits/us, the helper's full classical reservation prevents
-overlap with the decoder's 1 bit/us reservation. At 3 bits/us, decoder starts are 9,720,
-29,160, and 42,160 ns. The final decoder finishes at 55,160 ns. The authored program upper
-bound is 77,880 ns in both inputs; these observations do not claim optimality.
+An extraction call reserves 2 bits/us and a decode 1 bit/us. With 2 bits/us they cannot overlap, so the decodes
+start after the fourth round: 4 × 9,720 + 3 × 13,000 = 77,880 ns. With 3 bits/us each decode starts when its
+last round is ready and the decoder is free. The last one ends at 42,160 + 13,000 = 55,160 ns. Both programs
+state 77,880 ns as their time budget.
 
-The cases of `ftq_vm/ocaml/test/cases/extraction_sequence.cases` compare the hand calculations:
-the resource VM refuses insufficient qubits, gate/decoder capacity and routing/ancilla/classical
-bandwidth (`CAPACITY_NOT_ADMITTED`), and increased active latencies (`QUBIT_BUSY`, once
-`CAPACITY_NOT_ADMITTED`). A decoder redirected to a future syndrome region is refused by the
-Python VM (`RECORD_NOT_READY`); the resource VM validates that listing and counts it in
-`protocol_findings` (`read_unwritten` 4, `syndrome_never_decoded` 4), one of the rules listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`. They are executable audits, not quantum
-or compiler-correctness proofs.
+## Nested loops
 
-Regenerate with `compiler/tools/extraction_sequence.exe <machine> <output-base>`. The fixture
-generator hand-counts the code's circuits and supplies the contracts before compilation.
+The `nested` programs run one round and one decode in each step of two loops, `2 <= i < 4` and `3 <= j < 5`. The
+ancilla and syndrome bands of a step start at `checks * (2*(i-2) + (j-3))`, so the four steps use different
+records.
 
-Validation on 2026-09-10: the independent VM suite passed 239 tests; the expanded active-latency controls also passed
-their final targeted run.
-
-## Nested source loops
-
-`nested.qec`, `nested-wide.qec`, and `nested-steane.qec` have an outer range `2 <= i < 4`
-and an inner range `3 <= j < 5`. Each iteration extracts and decodes one round. Its explicit
-scratch and syndrome band starts at `checks * (2*(i-2) + (j-3))`. The OCaml compiler receives
-the machine and local/program contracts, and chooses the emitted schedule. All four output
-extraction calls remain opaque resource reservations; each operates on the same data block,
-so they cannot overlap. Decoder jobs may overlap them if their joint service use fits.
-
-| Output | Code | Round duration | Decoders | Classical | Peak | Actual finish | Authored upper |
+| Output | Code | One round | Decoders | Classical bandwidth | Peak | Completion | Time budget |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `nested.sysprog` | Five-qubit, non-CSS | 9,720 ns | 1 total | 2 bits/us | 6 qubits | 90,880 ns | 90,880 ns |
-| `nested-wide.sysprog` | Five-qubit, non-CSS | 12,880 ns | 2 total | 4 bits/us | 6 qubits | 71,520 ns | 131,520 ns |
-| `nested-steane.sysprog` | Steane, CSS | 19,140 ns | 2 total | 4 bits/us | 8 qubits | 96,560 ns | 156,560 ns |
+| `nested.sysprog` | Five-qubit | 9,720 ns | 1 | 2 bits/us | 6 qubits | 90,880 ns | 90,880 ns |
+| `nested-wide.sysprog` | Five-qubit | 12,880 ns | 2 | 4 bits/us | 6 qubits | 71,520 ns | 131,520 ns |
+| `nested-steane.sysprog` | Steane | 19,140 ns | 2 | 4 bits/us | 8 qubits | 96,560 ns | 156,560 ns |
 
-The changed machine uses reset 500 ns, one-qubit gates 60 ns, two-qubit gates 90 ns,
-measurement 800 ns, routing 1,500 ns, decoding 20,000 ns, routing bandwidth 4 qubits/us,
-and ancilla bandwidth 2 qubits/us. These are explicit regression assumptions.
-The five-qubit round is `4*500 + 4*60 + 16*90 + 4*1500 + 4*800 = 12880 ns`.
-Steane has six weight-four checks, including three X checks, so its round is
-`6*500 + 3*60 + 24*90 + 6*1500 + 6*800 = 19140 ns`.
-Only one scratch qubit is live at a time. Decoder starts on these two schedules coincide
-with each extraction's completion; the last decoder adds 20,000 ns to four round durations.
-During two overlapping decoder jobs and a helper call, classical reservations sum to
-`1 + 1 + 2 = 4 bits/us`. The VM rejects both a one-decoder machine and a 3 bits/us machine.
-These are concrete schedule upper bounds and exact observations, not proofs of optimality.
+`nested` uses the first machine: 4 × 9,720 + 4 × 13,000 = 90,880 ns. The other two use a machine with reset 500
+ns, one-qubit gates 60 ns, two-qubit gates 90 ns, measurement 800 ns, routing 1,500 ns and decoding 20,000 ns, a
+routing bandwidth of 4 qubits/us and an ancilla bandwidth of 2 qubits/us:
 
-Regenerate with `compiler/tools/extraction_loops.exe <machine> <output-base> [--steane]`.
-The resource VM validates the three output files at the peaks and finish times of the table
-(`ftq_vm/ocaml/test/cases/extraction_loops.cases`).
+```
+five-qubit code:  4×500 + 4×60 + 16×90 + 4×1500 + 4×800 = 12,880 ns
+Steane code:      6×500 + 3×60 + 24×90 + 6×1500 + 6×800 = 19,140 ns
+```
 
-Final nested-loop validation on 2026-09-10: the independent VM suite passed all 246 tests, including seven nested-loop tests.
-All twelve regenerated QEC/machine/specification/SysProg artifacts matched the saved files
-byte for byte, and all three saved VM audit hashes matched their actual outputs.
+Steane has six checks of weight four, and only its three X checks need an `H`. Each decode starts when its round
+ends, so the total is four rounds and one decode: 4 × 12,880 + 20,000 = 71,520 ns and 4 × 19,140 + 20,000 =
+96,560 ns. A decode is longer than a round, so two decodes and an extraction overlap and reserve 1 + 1 + 2 = 4
+bits/us.
 
-## Check this example
+No schedule is claimed to be the shortest.
 
-From the repository root:
+## Check
+
+No Lean module checks the files of this folder. From the repository root:
 
 ```sh
 dune runtest --root ftq_vm/ocaml
 ```
 
-Use the parameters and machine declared by this example. Negative controls are
-expected to be refused; a passing component check is not a full-paper resource result.
+- [`extraction_sequence.cases`](../../../ftq_vm/ocaml/test/cases/extraction_sequence.cases) and
+  [`extraction_loops.cases`](../../../ftq_vm/ocaml/test/cases/extraction_loops.cases) validate the five
+  listings. They refuse fewer qubits, gate slots, decoders or bandwidth (`CAPACITY_NOT_ADMITTED`) and longer
+  operations (`QUBIT_BUSY`, once `CAPACITY_NOT_ADMITTED`).
+- A decode that reads a syndrome band before it is written passes the resource VM, which only counts it in
+  `protocol_findings`. The Python VM refuses it (`RECORD_NOT_READY`). Such rules are listed in
+  [VM_RULES_PYTHON_ONLY_2026-10-11.md](../../../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md).
+
+To compile the programs, give a machine file and the base name of the output:
+
+```sh
+cd compiler
+mkdir -p _scratch/extraction
+dune exec tools/extraction_sequence.exe -- ../FormalRV/Examples/ExtractionSequence/traffic.machine _scratch/extraction/traffic
+dune exec tools/extraction_loops.exe -- ../FormalRV/Examples/ExtractionSequence/nested-steane-input.machine \
+  _scratch/extraction/nested-steane --steane
+```
+
+The current compiler keeps the rounds in loops and does not overlap them with the decodes. Its versions of
+`traffic`, `nested-wide` and `nested-steane` therefore take their whole time budget, longer than the stored
+listings. `three` and `nested` keep the times of the tables.
