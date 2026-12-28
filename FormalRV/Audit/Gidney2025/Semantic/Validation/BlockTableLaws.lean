@@ -33,7 +33,7 @@ open FormalRV.Audit.Gidney2025.WitnessTablesAt
   cL3c cL3a cL4a cL4t cL4b cT3c cL3bK cPle cRd cTb cL3bK2 cL58)
 open FormalRV.Audit.Gidney2025.PointContext
   (GoodAt lookup3aInv_gval v3a v3inv f3c f3b1 v3a_lt f3b1_lt f3b1_lo f3b1_hi)
-open FormalRV.Shor.Witness.RSA2048 (N)
+open FormalRV.Shor.Witness (RSA2048.N)
 
 variable {s : Layout} {TB : Tables} {tanf : Nat → Nat} {c₀ : Ctx}
 

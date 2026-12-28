@@ -10,7 +10,6 @@ Compose the actual call sequence from its callees’ parsed pre/postconditions. 
 <summary>Proof modules (30)</summary>
 
 - [HoareLoop3AddBackFamily](HoareLoop3AddBackFamily.lean)
-- [HoareLoop3AddBackMarginal](HoareLoop3AddBackMarginal.lean)
 - [HoareLoop3Address](HoareLoop3Address.lean)
 - [HoareLoop3Arguments](HoareLoop3Arguments.lean)
 - [HoareLoop3CleanupCoherent](HoareLoop3CleanupCoherent.lean)

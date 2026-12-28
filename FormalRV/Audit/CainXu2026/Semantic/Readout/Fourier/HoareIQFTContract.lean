@@ -1,5 +1,6 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareIQFT
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.QParamSpec.Congr.BlockFieldCongr
 import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Hoare.MarginalComposition
@@ -22,7 +23,6 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.DefCongr FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.SharedGadgets.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
 open HoareLayout HoareProof FormalRV.Audit.CainXu2026.SemanticProof
 
 def definitions : List String := ["rev", "bit"]

@@ -824,7 +824,7 @@
     "status": "active",
     "purpose": "Per-gadget parsed Hoare rows (Hoare* files) grouped by subject: Arithmetic (Adders, Contracts, Multiplication, PhaseProducts, Runway; the program-independent facts of the shared gadgets these rows use are in SharedGadgets/Semantic), Lookup 6, ModExp 5, Preparation 5, Readout/{Fourier,Outcomes} 13, Bindings 2, Contracts 1, Composition 1, Validation 11. The facts of these subjects that read no program are in SharedGadgets/Semantic, which other audits import; what stays here reads GE2021.prog (other audits import it for those rows, Zhou2025 and Beverland2022 to transport them).",
     "add_here": "",
-    "entry_points": "Arithmetic/PhaseProducts/{PowerProduct,HoarePowerProductSupport,HoarePPReleaseCoh,HoarePowerProductCoh}, Lookup/{ChainUnlookup,UnlookPhaseup,HoareUnlookPhaseupCoh}, Preparation/HoareInitialState, Readout/Fourier/{HoareIQFTIsometry,HoareIQFTRead,ChainIdealIQFT}, Contracts/HoareContractChain",
+    "entry_points": "Arithmetic/PhaseProducts/{PowerProduct,HoarePowerProductSupport,HoarePPReleaseCoh,HoarePowerProductCoh}, Lookup/{ChainUnlookup,UnlookPhaseup,HoareUnlookPhaseupCoh}, Preparation/HoareInitialState, Readout/Fourier/{HoareIQFTIsometry,HoareIQFTRead,ChainIdealIQFT}",
     "level": "component"
   },
   {

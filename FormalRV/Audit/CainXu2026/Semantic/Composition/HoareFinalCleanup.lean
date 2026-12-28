@@ -1,6 +1,5 @@
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Fourier.HoareFourierReference
 import FormalRV.Audit.CainXu2026.Semantic.Contracts.HoareTerminalAdmission
-import FormalRV.Audit.GidneyEkera2021.Semantic.Contracts.HoareContractChain
 import FormalRV.QParamSpec.Hoare.Measure.MeasuringRow
 import FormalRV.QParamSpec.Basis.Readout.ReadoutEventFrame
 import FormalRV.QParamSpec.ExprLemmas

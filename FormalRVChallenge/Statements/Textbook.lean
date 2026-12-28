@@ -27,7 +27,7 @@ open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps ctDepthL ctDepthT
   ground_endpoint_ct)
 open FormalRV.Descent.Passes.P2b
-open FormalRV.QParamSpec.CorpusShor FormalRV.Audit.Textbook
+open FormalRV.Audit.Textbook
 open FormalRV.Audit.Textbook.ReqDecode
 open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width)
 open FormalRV.QParamSpec.CtxCongr (lookupVar_withVar)
@@ -103,7 +103,7 @@ open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Descent.Passes.CliffordT (ctPolicy ctEps ctDepthEps)
-open FormalRV.QParamSpec.CorpusShor FormalRV.Audit.Textbook
+open FormalRV.Audit.Textbook
 open FormalRV.Audit.Textbook.ReqDecode
 open FormalRV.Audit.Textbook.ChainOutcomes (shPred_width shBound_re)
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP (c_eval_psd_preserving)

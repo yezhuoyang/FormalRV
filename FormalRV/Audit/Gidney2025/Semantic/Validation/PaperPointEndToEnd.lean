@@ -52,7 +52,7 @@ open FormalRV.QParamSpecPPM
 open FormalRV.Core FormalRV.Core.BaseCom
 open FormalRV.QParamSpec FormalRV.QParamSpec.Meaning
 open FormalRV.QParamSpec.CtxCongr (FreshOff)
-open FormalRV.QParamSpec.CtxCongr.FreshOff (appL appR consR)
+open FormalRV.QParamSpec.CtxCongr (FreshOff.appL FreshOff.appR FreshOff.consR)
 open FormalRV.QParamSpec.Hoare
 open FormalRV.QParamSpecPPM.RegionComposition (pool)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt)

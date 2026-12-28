@@ -57,7 +57,7 @@ namespace FormalRV.Shor.ProgramAdapters.CircBaseComGateFragment
 
 open FormalRV.QParam.GateLang
 open FormalRV.Core
-open FormalRV.Arithmetic.Gate (toUCom)
+open FormalRV.Arithmetic (Gate.toUCom)
 
 set_option autoImplicit false
 

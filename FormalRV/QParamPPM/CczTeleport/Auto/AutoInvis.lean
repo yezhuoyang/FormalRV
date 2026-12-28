@@ -21,7 +21,7 @@ open FormalRV.QParamPPM.QuarterRotEncapsulation
 open FormalRV.QParamPPM.GenericQuarterChannel
 open FormalRV.Compile.Passes.Fusion FormalRV.Compile.Passes.WireView
 open FormalRV.Descent.Passes (Invis invis_c_eval invis_id)
-open FormalRV.Descent.Passes.Invis (comp)
+open FormalRV.Descent.Passes (Invis.comp)
 
 variable {dim : Nat}
 

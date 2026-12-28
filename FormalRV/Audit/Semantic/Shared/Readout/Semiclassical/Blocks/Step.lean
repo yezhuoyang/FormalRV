@@ -35,7 +35,7 @@ open FormalRV.QParam.Ex1 (hBandCom)
 open FormalRV.Audit.Shared.FullState (hadS)
 open FormalRV.Audit.SharedGadgets.FullState (had_pairAction)
 open FormalRV.Audit.Shared.WordContract (Vec word PairAction setRegN)
-open FormalRV.Audit.Shared.WordContract.PairAction (on_sum)
+open FormalRV.Audit.Shared.WordContract (PairAction.on_sum)
 open FormalRV.Shor.ProgramAdapters.CircPairRail
 open Matrix
 

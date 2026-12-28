@@ -35,7 +35,7 @@ namespace FormalRV.Arithmetic.BabbushQROM
 open FormalRV.Core
 open FormalRV.Core.Gate
 open FormalRV.Arithmetic.Windowed (toffoliCount)
-open FormalRV.Shor.GidneyInPlace.GateReversible.Gate (reverse)
+open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse)
 open FormalRV.Shor.GidneyInPlace.GateReversible (tcount_reverse)
 
 /-! ## T-count is preserved under `Gate.reverse`

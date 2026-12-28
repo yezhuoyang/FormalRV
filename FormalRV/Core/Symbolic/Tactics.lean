@@ -18,7 +18,7 @@ goal fails fast with both normal forms printed.
 
 namespace FormalRV.Core.Symbolic.Tactic
 
-open Lean Meta Elab
+open Lean Meta Elab Tactic
 
 /-! ## §1 Reification: ℕ term → `NExpr` with an atom table -/
 

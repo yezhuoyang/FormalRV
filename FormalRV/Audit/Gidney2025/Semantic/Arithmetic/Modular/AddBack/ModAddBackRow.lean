@@ -54,7 +54,7 @@ open FormalRV.Audit.Gidney2025.ConstAdders (g_conditionalAddPNC_lower addNoCarry
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq strideWires
   writeBits_stride_at writeBits_stride_off)
 open FormalRV.Arithmetic (prepareMaskedConstRead)
-open FormalRV.Arithmetic.Gate (applyNat WellTyped)
+open FormalRV.Arithmetic (Gate.applyNat Gate.WellTyped)
 open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg cxA bandMix bandMix_zero
   Frames Frames_id Frames_comp Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst
   mxInto_chan_mixture)

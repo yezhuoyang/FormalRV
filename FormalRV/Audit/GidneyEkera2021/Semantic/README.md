@@ -43,7 +43,6 @@ A certified [parameter witness](Validation/README.md) makes the exact reference 
 - [Bindings](Bindings/README.md)
 - [Compilation](Compilation/README.md)
 - [Composition](Composition/README.md)
-- [Contracts](Contracts/README.md)
 - [FullState/Core](FullState/Core/README.md)
 - [FullState/Arithmetic](FullState/Arithmetic/README.md)
 - [FullState/Preparation](FullState/Preparation/README.md)

@@ -1,5 +1,6 @@
 import FormalRV.Arithmetic.BitReverseVal
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
+import FormalRV.QParamSpec.Basis.Coset.CosetReadout
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.Examples.Lookup.LookupGeneric
 import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 import FormalRV.QParamSpec.Basis.Probability.MixedEventDistance

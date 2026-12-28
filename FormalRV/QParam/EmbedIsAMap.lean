@@ -31,7 +31,6 @@ open FormalRV.Core
 open FormalRV.Core (foldl_congr_fn)
 
 open FormalRV.QParam.GateLang
-open FormalRV.Framework
 
 /-! ## §1. Two `GExpr` facts about a variable that does not occur free
 
@@ -581,8 +580,6 @@ For a translation the conclusion is "lowers at a shifted offset". For a `pair`, 
 permutation there is no such offset, and the conclusion has to rename the wires of the lowered
 command. This section defines that renaming. -/
 
-namespace FormalRV.Framework
-
 /-- Rename every wire of a unitary circuit.  `UCom` carries its wires as bare `Nat`s, so this is a
     congruence and nothing more. -/
 def UCom.renameWires {U : Nat → Type} {dim : Nat} (f : Nat → Nat) : UCom U dim → UCom U dim
@@ -637,7 +634,6 @@ theorem Com.renameWires_comp {U : Nat → Type} {dim : Nat} (f g : Nat → Nat) 
   | embedU u => simp only [Com.renameWires, UCom.renameWires_comp]
   | meas c t e iht ihe => simp only [Com.renameWires, iht, ihe]
 
-end FormalRV.Framework
 
 /-- **The general placement class** — `m` realises the wire function `f`.
     `MapTranslatesBy aenv m d` is the special case `f = (d env + ·)`, and unlike it this class is

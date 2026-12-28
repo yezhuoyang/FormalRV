@@ -1059,7 +1059,7 @@ def gapLine (prim : Option String) (key : String) (rs : List PointRow) : String 
 
 /-! ## §8 Measuring a block -/
 
-open QParamSpec.ProgParser
+open FormalRV.QParamSpec.ProgParser
 
 /-- The circuit that a block describes: a gadget call or the body of a program. -/
 inductive Subject where

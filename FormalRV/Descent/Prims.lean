@@ -56,7 +56,7 @@ open FormalRV.PPM.Prog
 open FormalRV.QParam.GateLang
 open FormalRV.Shor.MeasUncompute (EGate mzList applyNat_mzList_clears applyNat_mzList_preserves
   tcount_mzList)
-open FormalRV.Descent.Circ (rots? toPPM?)
+open FormalRV.Descent (Circ.rots? Circ.toPPM?)
 open Matrix
 
 /-! ## §0. The `prim` expansion environment.

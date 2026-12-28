@@ -30,8 +30,8 @@ open FormalRV.Audit.Shared.Runway (ixSet)
 open FormalRV.Audit.Shared.FullState (hadS)
 open FormalRV.Audit.Shared.WordContract (Vec word PairAction MargAction Cells SetFrame setProj
   setProj_word clrN setRegN forgetRest_sum')
-open FormalRV.Audit.Shared.WordContract.PairAction (on_sum)
-open FormalRV.Audit.Shared.WordContract.MargAction (on_sum)
+open FormalRV.Audit.Shared.WordContract (PairAction.on_sum)
+open FormalRV.Audit.Shared.WordContract (MargAction.on_sum)
 open Matrix
 open scoped ComplexOrder
 

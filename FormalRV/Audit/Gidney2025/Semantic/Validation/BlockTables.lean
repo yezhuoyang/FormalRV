@@ -30,7 +30,7 @@ open FormalRV.Audit.Gidney2025.HoareLoop1Lookup (delta)
 open FormalRV.Audit.Gidney2025.HoareContributionValues (windowContribution windowContribution_le)
 open FormalRV.Audit.Gidney2025.HoareDlogTables (Tables)
 open FormalRV.Audit.Gidney2025.PointContext (v3a f3c f3b1)
-open FormalRV.Shor.Witness.RSA2048 (N)
+open FormalRV.Shor.Witness (RSA2048.N)
 
 /-- The numbers a point fixes, named as the program's variables. -/
 structure Layout where

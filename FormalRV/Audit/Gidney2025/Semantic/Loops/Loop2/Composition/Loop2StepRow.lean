@@ -37,7 +37,7 @@ open FormalRV.QParamSpec.BasisRail
 open FormalRV.Examples.MeasAdder.Spec (shiftMap shiftMap_at shiftMap_comp)
 open FormalRV.Arithmetic (shiftGate)
 open FormalRV.Arithmetic (prepareConstRead prepareMaskedConstRead adder_input_F)
-open FormalRV.Arithmetic.Gate (applyNat)
+open FormalRV.Arithmetic (Gate.applyNat)
 open FormalRV.Audit.Gidney2025.ConstAdders (l2D l2P l2sMap1 l2sMap2 l2sCom1 l2sCom2)
 open FormalRV.Audit.Gidney2025.ConstAdderMaps
 open FormalRV.Audit.Gidney2025.Loop2Arith

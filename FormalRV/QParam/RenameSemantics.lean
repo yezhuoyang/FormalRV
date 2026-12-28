@@ -22,8 +22,6 @@ namespace FormalRV.QParam.EmbedMap
 
 open Matrix
 open FormalRV.Core FormalRV.Core.BaseCom
-open FormalRV.QParam.EmbedMap.FormalRV.Framework.UCom (renameWires)
-open FormalRV.QParam.EmbedMap.FormalRV.Framework.Com (renameWires)
 
 section
 

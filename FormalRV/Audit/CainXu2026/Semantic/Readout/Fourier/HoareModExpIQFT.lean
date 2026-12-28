@@ -24,7 +24,6 @@ open FormalRV.QParamSpec.Hoare.FiniteFamilyWriter (collectAmplitude)
 open FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Audit.SharedGadgets.SemanticProof
-open FormalRV.Audit.GidneyEkera2021.HoareIQFTFamily
 open HoareLayout HoareProof HoareIQFTContract FormalRV.Audit.CainXu2026.SemanticProof
 
 /-- Actual renamed formals at program statement 5, including the physical record base. -/

@@ -1,4 +1,4 @@
-import FormalRV.Audit.Semantic.Shared.Readout.Fourier.HoareIQFTFamily
+import FormalRV.QParamSpec.Hoare.Coherent.CoherentReindex
 import FormalRV.Audit.SharedGadgets.Semantic.Preparation.HoareLoadedPreparation
 import FormalRV.Audit.SharedGadgets.Semantic.Readout.Fourier.ChainIdealIQFT
 import FormalRV.QParamSpec.Hoare.MarginalComposition

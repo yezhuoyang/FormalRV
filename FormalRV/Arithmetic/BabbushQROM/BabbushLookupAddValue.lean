@@ -42,7 +42,7 @@ namespace FormalRV.Arithmetic.BabbushQROM
 open FormalRV.Core
 open FormalRV.Core.Gate
 open FormalRV.Arithmetic.Windowed (toffoliCount)
-open FormalRV.Shor.GidneyInPlace.GateReversible.Gate (reverse)
+open FormalRV.Shor.GidneyInPlace.GateReversible (Gate.reverse)
 open FormalRV.Shor.GidneyInPlace.GateReversible (applyNat_reverse_cancel)
 open FormalRV.CFS (Avoids applyNat_avoids applyNat_update_avoids wellTyped_avoids)
 
