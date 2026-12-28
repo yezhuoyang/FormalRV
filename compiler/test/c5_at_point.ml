@@ -10,6 +10,7 @@
 open Formalrv_compile
 open Gexpr
 open Sysc_ir
+open Test_support
 
 let check label ok = if not ok then (Printf.printf "FAIL c5 at point: %s\n" label; exit 1)
 
@@ -50,11 +51,6 @@ let machine = String.concat ""
   ; "decoder_latency_ns: 2000 ns, magic_state_latency_ns: 500 ns, pauli_frame_update_ns: 100 ns }\n" ]
 
 let spec_text = "spec program:\n  resource { qubits_min: 1 total, qubits: 64 total, runtime_min: 1 ns, runtime: 100000000 ns }\n"
-
-let contains s sub =
-  let n = String.length s and m = String.length sub in
-  let rec at i = i + m <= n && (String.sub s i m = sub || at (i + 1)) in
-  at 0
 
 let () =
   let plain, _ = open_of () in

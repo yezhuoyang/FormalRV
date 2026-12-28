@@ -9,6 +9,7 @@
    - options off, the pass is not run. *)
 open Formalrv_compile
 open Qppm_ast
+open Test_support
 
 let fails = ref 0
 let check what ok = if not ok then (incr fails; Printf.printf "FAIL %s\n" what) else Printf.printf "ok   %s\n" what
@@ -46,11 +47,6 @@ let run_pass text =
   let file = Qppm_parse.parse_file text in
   let text', out, r = Zone_to_use.apply ~source:text file in
   (file, text', out, r)
-
-let contains s sub =
-  let n = String.length s and k = String.length sub in
-  let rec go i = i + k <= n && (String.sub s i k = sub || go (i + 1)) in
-  go 0
 
 let () =
   let text = toy () in

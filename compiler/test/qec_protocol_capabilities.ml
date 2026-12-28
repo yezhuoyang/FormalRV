@@ -3,16 +3,12 @@
 open Formalrv_compile
 open Qec_ast
 open Gexpr
+open Test_support
 
 let checks = ref 0
 let check label ok =
   if not ok then failwith ("QEC protocol capability: " ^ label);
   incr checks
-
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i+1)) in
-  go 0
 
 let replace old next text =
   let n = String.length old in

@@ -384,6 +384,6 @@ let () =
     "qualification",`String "Percentages refer to explicitly pinned endpoints. Accounting partitions, rescheduled counterfactuals and local examples are separate evidence kinds; they must not be added across kinds.";
     "ge2021",ge2021 Sys.argv.(1)] in
   let payload = match payload with `Assoc fields -> `Assoc (fields @ extra) | _ -> assert false in
-  let channel = open_out output in
+  let channel = open_out_bin output in
   Fun.protect ~finally:(fun () -> close_out channel)
     (fun () -> Yojson.Safe.pretty_to_channel channel payload; output_char channel '\n')

@@ -19,6 +19,7 @@
    literals (Gidney2025's `PaperPointRequires`) are the ones of instance.inputs. *)
 
 open Residue_instance
+open Test_support
 
 let require label ok = if not ok then failwith ("alicebob instance: " ^ label)
 
@@ -41,13 +42,10 @@ let read_file path =
   close_in ic; s
 
 let run label words =
-  let command = String.concat " " (List.map Filename.quote words) ^ " 2> /dev/null > /dev/null" in
-  require (label ^ " exits with 0") (Sys.command command = 0)
-
-let contains text part =
-  let n = String.length part in
-  let rec go i = i + n <= String.length text && (String.sub text i n = part || go (i + 1)) in
-  go 0
+  let log = Filename.temp_file "alicebob_instance" ".log" in
+  let code, text = run_program ~log (List.hd words) (List.tl words) in
+  Sys.remove log;
+  require (label ^ " exits with 0" ^ if code = 0 then "" else ": " ^ text) (code = 0)
 
 let () =
   let exporter, emitter = match Array.to_list Sys.argv with

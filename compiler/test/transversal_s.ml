@@ -2,6 +2,7 @@
    S on a code that declares it.  Run with TS_OUT=DIR to write the listings for the resource VM. *)
 open Formalrv_compile
 open Qppm_sim
+open Test_support
 
 let machine_text = String.concat "" [
   "machine { qubits: 100000000 total, decoders: 640 total, factories: 8 total, classical_data_bandwidth: 10000000 bits/us, ";
@@ -58,11 +59,6 @@ let listing file =
       ~machine_inputs:(Sysc.machine_inputs machine_text) ~machine ~spec_text:""
       (Qec_text_input.parse (strip (Qec_print.render file))) in
   Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
-
-let contains text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
 
 let write path text = let oc = open_out_bin path in output_string oc text; close_out oc
 

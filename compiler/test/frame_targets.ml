@@ -34,10 +34,11 @@ let () =
       let text = reduced (Artifact_io.read_file "FormalRV/Audit/Pinnacle/Pinnacle.qec") g
           (g ^ "(ell, pnB, 0, 0, 0, 0, 0, 0, Memory, LogicalAncilla, Processing)") in
       Out_channel.with_open_bin qec (fun oc -> output_string oc text);
-      let cmd = Printf.sprintf "OCAMLRUNPARAM=o=40 SYSC_LISTING_REPORT_ONLY=1 SYSC_LISTING_CHECKS=off SYSC_C5=off %s %s --machine %s/assumed_us_e4.machine \
-                                --maintenance background --point %s/Assumed.inputs --opt %s -o %s > %s 2>&1"
-          (Filename.quote exe) qec inputs inputs recipe out log in
-      check ("compiled: " ^ In_channel.with_open_bin log In_channel.input_all) (Sys.command cmd = 0);
+      let rc, text = Test_support.run_program ~log exe
+          ~env:[ "OCAMLRUNPARAM", "o=40"; "SYSC_LISTING_REPORT_ONLY", "1"; "SYSC_LISTING_CHECKS", "off"; "SYSC_C5", "off" ]
+          [ qec; "--machine"; inputs ^ "/assumed_us_e4.machine"; "--maintenance"; "background"
+          ; "--point"; inputs ^ "/Assumed.inputs"; "--opt"; recipe; "-o"; out ] in
+      check (if rc = 0 then "compiled" else "compiled: " ^ text) (rc = 0);
       let lines = String.split_on_char '\n' (Artifact_io.read_file out) in
       let base = "ancilla[50022*qecSpecial153 + rv_anc + " in
       (* a target `ancilla[50022*qecSpecial153 + rv_anc + K]` with K < 254 *)

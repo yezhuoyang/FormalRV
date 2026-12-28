@@ -30,11 +30,10 @@ let () =
           "jonesFourT(pnA, pnB, pnR, 0, 0, 0, 0, 0, Memory, LogicalAncilla, Processing)" in
       Out_channel.with_open_bin qec (fun oc -> output_string oc text);
       let compile opts =
-        let cmd = Printf.sprintf "OCAMLRUNPARAM=o=40 SYSC_LISTING_REPORT_ONLY=1 SYSC_LISTING_CHECKS=off SYSC_C5=off %s %s --machine %s/assumed_us_e4.machine \
-                                  --maintenance background --point %s/Assumed.inputs --opt %s -o %s > %s 2>&1"
-            (Filename.quote exe) qec inputs inputs (recipe ^ opts) out log in
-        let rc = Sys.command cmd in
-        (rc, In_channel.with_open_bin log In_channel.input_all) in
+        Test_support.run_program ~log exe
+          ~env:[ "OCAMLRUNPARAM", "o=40"; "SYSC_LISTING_REPORT_ONLY", "1"; "SYSC_LISTING_CHECKS", "off"; "SYSC_C5", "off" ]
+          [ qec; "--machine"; inputs ^ "/assumed_us_e4.machine"; "--maintenance"; "background"
+          ; "--point"; inputs ^ "/Assumed.inputs"; "--opt"; recipe ^ opts; "-o"; out ] in
       let rc, text = compile "" in
       check ("without it, refused at C6 (rc " ^ string_of_int rc ^ ")") (rc <> 0 && contains "decoders load 9" text);
       let replans s = List.length (List.filter (contains "planned again") (String.split_on_char '\n' s)) in

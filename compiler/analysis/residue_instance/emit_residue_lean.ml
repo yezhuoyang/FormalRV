@@ -34,7 +34,7 @@ let read_certs path =
   go []
 
 let write path text =
-  let oc = open_out path in
+  let oc = open_out_bin path in
   output_string oc text; close_out oc
 
 let rec chunks k = function

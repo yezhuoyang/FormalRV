@@ -10,13 +10,9 @@
    `cat-gates` the listing holds CZ gates, and lowered through |AutoCCZ>, whose target couples
    through a product of an X and a Z letter, `cat-gates` refuses the adder. *)
 open Formalrv_compile
+open Test_support
 
 let check label condition = if not condition then (Printf.printf "FAIL cat adder: %s\n" label; exit 1)
-
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
 
 let repo_path rel =
   let rec up d n =
@@ -42,14 +38,6 @@ let machine = String.concat "\n"
     ; "  resource { output_qubits: 5 total, workspace_qubits: 153 total, latency: 7000 ns, gates: 100 total, decoders: 1 total, classical_data_bandwidth: 100 bits/us, qubit_routing_bandwidth: 5 qubits/us }"
     ; "" ]
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-cat-adder-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
 let () =
   let prepare, staged = match Sys.argv with
     | [| _; p; s |] -> p, s
@@ -57,12 +45,8 @@ let () =
   with_directory (fun directory ->
     let file name = Filename.concat directory name in
     let invoke command arguments =
-      let log = file "command.log" in
-      let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-      let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-        Unix.create_process command (Array.of_list (command :: arguments)) Unix.stdin out out) in
-      let _, status = Unix.waitpid [] child in
-      (status = Unix.WEXITED 0, Artifact_io.read_file log) in
+      let code, text = run_program ~log:(file "command.log") command arguments in
+      (code = 0, text) in
     (* the source: the example's text with the repetition code as its code *)
     let text = Artifact_io.read_file (repo_path "FormalRV/Examples/MeasAdder/MeasAdder.prog") in
     let surface = "code surface d=3" in

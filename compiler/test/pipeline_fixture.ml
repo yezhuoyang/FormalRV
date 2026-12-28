@@ -70,7 +70,7 @@ let dump (name : string) (o : Sysc.output) =
   match Sys.getenv_opt "FORMALRV_TEST_LISTINGS" with
   | None -> ()
   | Some dir ->
-      let oc = open_out (Filename.concat dir (String.map (fun c -> if c = ' ' then '_' else c) name ^ ".sysprog")) in
+      let oc = open_out_bin (Filename.concat dir (String.map (fun c -> if c = ' ' then '_' else c) name ^ ".sysprog")) in
       output_string oc (render o.Sysc.file); close_out oc
 
 (* the period of the program's loop over `t`, and the listing with that period replaced by 0 *)

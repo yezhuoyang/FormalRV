@@ -7,6 +7,7 @@
    a set the roles leave short, and abstract operations and observables that do not read the logical are
    refused. *)
 open Formalrv_compile
+open Test_support
 
 let check name ok = if not ok then failwith ("sys_stim_memory: " ^ name)
 
@@ -17,11 +18,6 @@ let rec find_root dir =
     if parent = dir then failwith "sys_stim_memory: repository root not found" else find_root parent
 
 let repo path = Filename.concat (find_root (Sys.getcwd ())) path
-
-let contains text sub =
-  let n = String.length text and m = String.length sub in
-  let rec go i = i + m <= n && (String.sub text i m = sub || go (i + 1)) in
-  go 0
 
 (* The summed probabilities of the noise instructions with a tag. *)
 let tag_mass text tag =

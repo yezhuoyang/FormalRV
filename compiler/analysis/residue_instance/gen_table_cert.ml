@@ -18,7 +18,7 @@ let log fmt = Printf.ksprintf (fun s -> Printf.eprintf "[%.1fs] %s\n%!" (Sys.tim
 let rec mkdir_p d = if not (Sys.file_exists d) then (mkdir_p (Filename.dirname d); Sys.mkdir d 0o755)
 
 let write path lines =
-  let oc = open_out path in
+  let oc = open_out_bin path in
   List.iter (fun (k, v) -> if k = "#" then Printf.fprintf oc "# %s\n" v else Printf.fprintf oc "%s=%s\n" k v) lines;
   close_out oc
 

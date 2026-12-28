@@ -7,6 +7,7 @@
    The two commands are run as a user runs them: a single-code program (helpers `surfaceRound`,
    `surfaceRoundLogicalAncilla`) and a two-code layout (helpers named by their code). *)
 open Formalrv_compile
+open Test_support
 
 let check label condition = if not condition then (Printf.printf "FAIL qec_sys preflight: %s\n" label; exit 1)
 
@@ -22,52 +23,33 @@ let contract name =
    decoders: 4 total, classical_data_bandwidth: 10000 bits/us, qubit_routing_bandwidth: 10000 qubits/us, \
    ancilla_bandwidth: 10000 qubits/us }\n"
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-preflight-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
-
-(* exit status and everything the command printed; FORMALRV_PROFILE=1 makes the lowering announce
+(* exit code and everything the command printed; FORMALRV_PROFILE=1 makes the lowering announce
    itself (`START R2`), which a preflight refusal must come before *)
 let invoke directory executable arguments =
-  let log = Filename.concat directory "command.log" in
-  let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-  let env = Array.append (Unix.environment ()) [| "FORMALRV_PROFILE=1" |] in
-  let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-    Unix.create_process_env executable (Array.of_list (executable :: arguments)) env Unix.stdin out out) in
-  let _, status = Unix.waitpid [] child in
-  (status, Artifact_io.read_file log)
+  run_program ~env:[ "FORMALRV_PROFILE", "1" ] ~log:(Filename.concat directory "command.log") executable arguments
 
 let () =
   let prepare, system, fixture = match Sys.argv with
     | [| _; p; s; f |] -> (p, s, f)
     | _ -> prerr_endline "usage: qec_sys_preflight PREPARE_QEC QEC_SYS FIXTURE.qppm"; exit 2 in
-  let prepared (status, text) = if status <> Unix.WEXITED 0 then (Printf.printf "FAIL qec_sys preflight: prepare_qec failed:\n%s\n" text; exit 1) in
+  let prepared (code, text) = if code <> 0 then (Printf.printf "FAIL qec_sys preflight: prepare_qec failed:\n%s\n" text; exit 1) in
   (* [supplied]: the helper contracts in the specification; [missing]: the helper the refusal names, or none *)
   let judge directory qec label supplied missing =
     let file name = Filename.concat directory name in
     Artifact_io.write_file (file "input.machine") machine;
     Artifact_io.write_file (file "input.sysspec") (program ^ String.concat "" (List.map contract supplied));
     Artifact_io.write_file (file "kept.sysprog") "preserve previous output";
-    let status, text = invoke directory system
+    let code, text = invoke directory system
         [ qec; "--machine"; file "input.machine"; "--system-spec"; file "input.sysspec"; "-o"; file "kept.sysprog" ] in
     match missing with
     | Some helper ->
-        check (label ^ ": refused") (status <> Unix.WEXITED 0);
+        check (label ^ ": refused") (code <> 0);
         check (label ^ ": the refusal names the missing contract")
           (contains text ("missing system resource contract for " ^ helper));
         check (label ^ ": refused before lowering starts") (not (contains text "START R2 "));
         check (label ^ ": the output file is as it was") (Artifact_io.read_file (file "kept.sysprog") = "preserve previous output")
     | None ->
-        if status <> Unix.WEXITED 0 then (Printf.printf "FAIL qec_sys preflight: %s: the complete input is refused:\n%s\n" label text; exit 1);
+        if code <> 0 then (Printf.printf "FAIL qec_sys preflight: %s: the complete input is refused:\n%s\n" label text; exit 1);
         check (label ^ ": the listing has the helper named by its code")
           (contains (Artifact_io.read_file (file "kept.sysprog")) "gadget surfaceRound__Steane") in
   (* one code: the two extraction helpers, each missing in turn *)

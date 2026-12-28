@@ -23,6 +23,7 @@
    their guard, which has its own read. *)
 open Formalrv_compile
 open Sys_ast
+open Test_support
 
 let check label ok = if not ok then (Printf.printf "FAIL guard after read: %s\n" label; exit 1)
 
@@ -116,11 +117,6 @@ let rec kinds : prog -> bool list = function
   | Skip | Op _ | Call _ -> []
 
 let kinds_of (f : sys_file) = List.concat_map (fun (g : gadget) -> kinds g.gbody) f.gadgets @ kinds f.body
-
-let contains s sub =
-  let n = String.length s and m = String.length sub in
-  let rec at i = i + m <= n && (String.sub s i m = sub || at (i + 1)) in
-  at 0
 
 (* the period of the loop over [v] *)
 let period label (v : string) (f : sys_file) : int =

@@ -35,21 +35,21 @@ let dir = let d = Filename.temp_file "compose" "" in Sys.remove d; Sys.mkdir d 0
 let point = Filename.concat dir "p.inputs"
 let () = Out_channel.with_open_bin point (fun oc -> output_string oc "top=40\n")
 
-let run cmd = Sys.command (cmd ^ " > " ^ Filename.concat dir "log" ^ " 2>&1")
-let log () = In_channel.with_open_bin (Filename.concat dir "log") In_channel.input_all
+let run ?env program arguments = Test_support.run_program ?env ~log:(Filename.concat dir "log") (exe program) arguments
 
 let prepare tag extra =
   let out = Filename.concat dir (tag ^ ".qec") in
-  let rc = run (Printf.sprintf "%s %s %s %s --point %s -o %s" (exe "prepare_qec") (fixture "compose_adder.qppm")
-                  prepare_opts extra point out) in
-  if rc <> 0 then failwith ("prepare " ^ tag ^ ": " ^ log ());
+  let rc, log = run "prepare_qec" ([ fixture "compose_adder.qppm" ] @ Test_support.words (prepare_opts ^ " " ^ extra)
+                                   @ [ "--point"; point; "-o"; out ]) in
+  if rc <> 0 then failwith ("prepare " ^ tag ^ ": " ^ log);
   out
 
 let compile tag qec opts =
   let out = Filename.concat dir (tag ^ ".sysprog") in
-  let rc = run (Printf.sprintf "FORMALRV_HEAP_BUDGET_MB=3000 %s %s --machine %s --maintenance background --point %s --opt %s -o %s"
-                  (exe "qec_sys_staged") qec (fixture "compose_g25.machine") point (base ^ opts) out) in
-  (rc, if rc = 0 then In_channel.with_open_bin out In_channel.input_all else log ())
+  let rc, log = run ~env:[ "FORMALRV_HEAP_BUDGET_MB", "3000" ] "qec_sys_staged"
+      [ qec; "--machine"; fixture "compose_g25.machine"; "--maintenance"; "background"; "--point"; point
+      ; "--opt"; base ^ opts; "-o"; out ] in
+  (rc, if rc = 0 then In_channel.with_open_bin out In_channel.input_all else log)
 
 let lines text = String.split_on_char '\n' text
 
@@ -105,11 +105,12 @@ let () =
        Out_channel.with_open_bin qec (fun oc -> output_string oc
          (reduced (Artifact_io.read_file (Filename.concat root "FormalRV/Audit/CainXu2026/CainXu2026.qec")) "cxExpMeasure"
             "cxExpMeasure(1, 0, 4, 2, 6, 0, 0, 0, 0, 0, LogicData, LogicalAncilla)"));
-       let rc = run (Printf.sprintf "SYSC_CLEAN_MEMO=1 SYSC_C5=off FORMALRV_HEAP_BUDGET_MB=5500 OCAMLRUNPARAM=s=8M %s %s \
-                                     --machine %s/CainXu2026.machine --system-spec %s/CainXu2026.sysspec --maintenance background \
-                                     --point %s/CainXu2026.paper_point.inputs --opt pack-calls,pipeline-loops,pack-loops,late-items,\
-                                     cat-checks,software-frames -o %s"
-                       (exe "qec_sys_staged") qec full full full (Filename.concat dir "cx.sysprog")) in
-       check ("software-frames with frame templates: L1 reads a table row with its targets" ^ if rc = 0 then "" else ": " ^ log ()) (rc = 0));
+       let rc, log = run "qec_sys_staged"
+           ~env:[ "SYSC_CLEAN_MEMO", "1"; "SYSC_C5", "off"; "FORMALRV_HEAP_BUDGET_MB", "5500"; "OCAMLRUNPARAM", "s=8M" ]
+           [ qec; "--machine"; full ^ "/CainXu2026.machine"; "--system-spec"; full ^ "/CainXu2026.sysspec"
+           ; "--maintenance"; "background"; "--point"; full ^ "/CainXu2026.paper_point.inputs"
+           ; "--opt"; "pack-calls,pipeline-loops,pack-loops,late-items,cat-checks,software-frames"
+           ; "-o"; Filename.concat dir "cx.sysprog" ] in
+       check ("software-frames with frame templates: L1 reads a table row with its targets" ^ if rc = 0 then "" else ": " ^ log) (rc = 0));
   if !fails > 0 then exit 1;
   print_endline "compose interactions: fold copies, empty presences, patch loads, streamed records, table frames"

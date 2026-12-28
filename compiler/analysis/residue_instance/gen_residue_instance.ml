@@ -107,7 +107,7 @@ let () =
   log "swap -%d -%d +%d +%d: %d primes, 2^%d |L bmod N| < N" s.out1 s.out2 s.in1 s.in2 (List.length final) p.f;
   mkdir_p out;
   let arrays = List.filter (fun (k, _) -> List.mem k ["tSynth"; "synthAnc"; "synthBits"]) w in
-  let oc = open_out (Filename.concat out "instance.inputs") in
+  let oc = open_out_bin (Filename.concat out "instance.inputs") in
   let lanes = List.assoc_opt "--lanes" o in
   (match lanes with
    | Some k when k <= 0 || List.length final mod k <> 0 ->
@@ -116,7 +116,7 @@ let () =
   List.iter (fun (k, v) -> Printf.fprintf oc "%s=%s\n" k v)
     (inputs_lines ?lanes p ~n ~g ~h ~ehd ~primes:final ~arrays);
   close_out oc;
-  let oc = open_out (Filename.concat out "certs.txt") in
+  let oc = open_out_bin (Filename.concat out "certs.txt") in
   List.iter (fun c -> Printf.fprintf oc "%d %d %s %s\n" c.p c.root (int_list c.fs) (int_list c.ds)) final;
   close_out oc;
   log "wrote %s/instance.inputs and certs.txt" out

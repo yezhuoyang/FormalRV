@@ -11,6 +11,7 @@
    Checked at n = 5 on a [[1,1,1]] code: a request of 4 ancillas is refused on 8 qubits (budget 3)
    and compiles on 9 (budget 4). *)
 open Formalrv_compile
+open Test_support
 
 let check label ok = if not ok then failwith ("program point budget: " ^ label)
 
@@ -36,11 +37,6 @@ let compile qubits =
               ~machine_inputs:(Sysc.machine_inputs text) ~machine:m ~spec_text:"" (Qec_text_input.parse qec));
     None
   with Sysc_ir.Refused msg -> Some msg
-
-let contains s sub =
-  let n = String.length s and k = String.length sub in
-  let rec go i = i + k <= n && (String.sub s i k = sub || go (i + 1)) in
-  go 0
 
 let () =
   (match compile 8 with

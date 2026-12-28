@@ -8,6 +8,7 @@
    Every listing here was also run through resource_vm --validate-resources --require-specs by hand (2026-11-01);
    the compiler's dune tree cannot depend on the VM's project, so `PF_OUT=DIR` writes them for that. *)
 open Formalrv_compile
+open Test_support
 let machine_of ~factories =
   String.concat "" [
   "machine { qubits: 100000000 total, decoders: 640 total, factories: "; string_of_int factories; " total, classical_data_bandwidth: 10000000 bits/us, ";
@@ -118,10 +119,6 @@ let compile ?(machine_text = machine_text) file =
 let write path text = let oc = open_out_bin path in output_string oc text; close_out oc
 let fails = ref 0
 let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
-let contains text needle =
-  let n = String.length needle in
-  let rec go i = i + n <= String.length text && (String.sub text i n = needle || go (i + 1)) in
-  go 0
 let render (out : Sysc.output) = Sys_ast.render ?layout:out.Sysc.layout out.Sysc.file
 (* compile, write the listing for the VM when asked, and give the program's runtime *)
 let run ?machine_text tag file =

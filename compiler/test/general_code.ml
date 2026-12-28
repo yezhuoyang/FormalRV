@@ -5,6 +5,7 @@
    separately below. *)
 open Formalrv_compile
 open Gexpr
+open Test_support
 
 let fail fmt = Printf.ksprintf failwith fmt
 let checked = ref 0
@@ -46,11 +47,6 @@ let signed_source = String.concat "\n"
   ; "program[q: 1, c: 1]:"
   ; "  measure Z q[0] -> c[0]"
   ; "" ]
-
-let contains hay needle =
-  let n = String.length needle and h = String.length hay in
-  let rec go i = i + n <= h && (String.sub hay i n = needle || go (i + 1)) in
-  go 0
 
 let () =
   (* Rows print and read back byte for byte, sign and letters included. *)

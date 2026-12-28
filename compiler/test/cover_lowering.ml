@@ -28,14 +28,10 @@
    compile is refused at the ladder's CY. *)
 open Formalrv_compile
 open Qec_ast
+open Test_support
 module S = Sysc_stab
 
 let check label condition = if not condition then (Printf.printf "FAIL cover lowering: %s\n" label; exit 1)
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
-
 let catalog = {|codes:
   RepCat3 [[3,1,3]]:
     stab    Z[0]Z[1]
@@ -167,14 +163,6 @@ let after_cnots (r : run) (gates : (int * int) list) : bool =
     is0 (S.sign_of r.t ((data + l, p) :: List.map (fun q -> (q, p)) img)) in
   List.for_all (fun l -> holds Code.PX l xs.(l) && holds Code.PZ l zs.(l)) (List.init data Fun.id)
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-cover-lowering-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
 let () =
   let prepare, staged = match Sys.argv with
     | [| _; p; s |] -> p, s
@@ -182,12 +170,8 @@ let () =
   with_directory (fun directory ->
     let file name = Filename.concat directory name in
     let invoke command arguments =
-      let log = file "command.log" in
-      let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-      let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-        Unix.create_process command (Array.of_list (command :: arguments)) Unix.stdin out out) in
-      let _, status = Unix.waitpid [] child in
-      (status = Unix.WEXITED 0, Artifact_io.read_file log) in
+      let code, text = run_program ~log:(file "command.log") command arguments in
+      (code = 0, text) in
     Artifact_io.write_file (file "toy.codes") catalog;
     Artifact_io.write_file (file "toy.layout") layout;
     Artifact_io.write_file (file "toy.machine") machine;

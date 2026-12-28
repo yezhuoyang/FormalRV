@@ -3748,7 +3748,7 @@ and lower_reserved_inner (c : ctx2) (p : Qec_ast.prog) : prog =
         (match Sys.getenv_opt "FORMALRV_BOUND_DUMP" with
          | Some key when key = !current_gadget ^ ":" ^ v && what = "trip-period" ->
              let path = Option.value ~default:"bound_dump.txt" (Sys.getenv_opt "FORMALRV_BOUND_DUMP_FILE") in
-             let oc = open_out path in
+             let oc = open_out_bin path in
              Printf.fprintf oc "lo %s
 hi %s
 width %s

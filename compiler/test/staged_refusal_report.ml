@@ -9,6 +9,8 @@
    background maintenance of its data blocks alone needs more, and the compile is refused before
    scheduling, as a sensitivity point below a floor is. *)
 
+open Test_support
+
 let check label condition = if not condition then (Printf.printf "FAIL staged refusal report: %s\n" label; exit 1)
 
 let machine decoders =
@@ -19,32 +21,12 @@ let machine decoders =
      decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 25 ns, \
      decoder_window_rounds: 10 total }\n" decoders
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-refusal-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
-
 let read path = In_channel.with_open_bin path In_channel.input_all
 let write path text = Out_channel.with_open_bin path (fun oc -> output_string oc text)
 let md5 path = Digest.to_hex (Digest.string (read path))
 
-(* exit status and the command's standard error *)
 let invoke directory executable arguments =
-  let err = Filename.concat directory "stderr.log" and out = Filename.concat directory "stdout.log" in
-  let fe = Unix.openfile err [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-  let fo = Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-  let child = Fun.protect ~finally:(fun () -> Unix.close fe; Unix.close fo) (fun () ->
-    Unix.create_process executable (Array.of_list (executable :: arguments)) Unix.stdin fo fe) in
-  let _, status = Unix.waitpid [] child in
-  (status, read err)
+  run_program ~log:(Filename.concat directory "command.log") executable arguments
 
 let () =
   let staged, qec = match Sys.argv with
@@ -60,8 +42,8 @@ let () =
         [ qec; "--machine"; file "input.machine"; "-o"; file "out.sysprog"; "--maintenance"; "background";
           "--point"; file "point.inputs"; "--report"; file "report.json"; "--opt"; "derive-contracts,reserve-maintenance" ] in
     (* below the floor: refused, a REFUSED record, no listing *)
-    let status, err = compile 1 in
-    check "one decoder: refused" (status <> Unix.WEXITED 0);
+    let code, err = compile 1 in
+    check "one decoder: refused" (code <> 0);
     check "one decoder: the refusal is the maintenance floor" (contains err "background maintenance of the data blocks needs");
     check "one decoder: a report is written" (Sys.file_exists (file "report.json"));
     check "one decoder: no listing" (not (Sys.file_exists (file "out.sysprog")));
@@ -81,15 +63,15 @@ let () =
     let words = String.concat "," (List.init 34 (fun e ->
         string_of_int (Formalrv_compile.Rotation_synthesis.t_items e false))) in
     write (file "point.inputs") "tSynth=[0,0,0,1,94]\n";
-    let status, err = compile 64 in
-    check "flat tSynth: refused" (status <> Unix.WEXITED 0);
+    let code, err = compile 64 in
+    check "flat tSynth: refused" (code <> 0);
     check "flat tSynth: the refusal names the depth and the word's count"
       (contains err "the point declares tSynth[4] = 94, but a rotation of depth 4 walks its certified word, which requests 92");
     check "flat tSynth: a REFUSED record" (contains (read (file "report.json")) "\"status\": \"REFUSED\"");
     write (file "point.inputs") ("tSynth=[" ^ words ^ "]\n");
     (* with room: compiled, the usual report, no status *)
-    let status, _ = compile 64 in
-    check "64 decoders: compiled" (status = Unix.WEXITED 0);
+    let code, _ = compile 64 in
+    check "64 decoders: compiled" (code = 0);
     check "64 decoders: a listing" (Sys.file_exists (file "out.sysprog"));
     let report = read (file "report.json") in
     check "64 decoders: the report of a compile has no status" (not (contains report "\"status\""));

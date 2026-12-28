@@ -17,14 +17,10 @@
 
 open Formalrv_compile
 open Gexpr
+open Test_support
 
 let failures = ref 0
 let check name ok = if not ok then (incr failures; Printf.printf "FAIL %s\n%!" name)
-
-let contains text part =
-  let n = String.length part in
-  let rec go i = i + n <= String.length text && (String.sub text i n = part || go (i + 1)) in
-  go 0
 
 let with_flag value f =
   Unix.putenv "FORMALRV_STREAM_DECODE" value;

@@ -20,15 +20,14 @@ let base = "pack-calls,pipeline-loops,colour-rounds,parallel-decode,cat-checks,r
             guard-windows,call-windows,case-windows"
 
 let dir = let d = Filename.temp_file "spacelike_trips" "" in Sys.remove d; Sys.mkdir d 0o755; d
-let run cmd = Sys.command (cmd ^ " > " ^ Filename.concat dir "log" ^ " 2>&1")
-let log () = In_channel.with_open_bin (Filename.concat dir "log") In_channel.input_all
 
 let compile tag opts =
   let out = Filename.concat dir (tag ^ ".sysprog") in
-  let rc = run (Printf.sprintf "SYSC_CLEAN_MEMO=1 FORMALRV_HEAP_BUDGET_MB=3000 %s %s --machine %s --maintenance background --point %s --opt %s -o %s"
-                  (exe "qec_sys_staged") (fixture "spacelike_trips.qec") (fixture "spacelike_trips.machine")
-                  (fixture "spacelike_trips.inputs") (base ^ opts) out) in
-  if rc <> 0 then failwith ("compile " ^ tag ^ ": " ^ log ());
+  let rc, log = Test_support.run_program ~env:[ "SYSC_CLEAN_MEMO", "1"; "FORMALRV_HEAP_BUDGET_MB", "3000" ]
+      ~log:(Filename.concat dir "log") (exe "qec_sys_staged")
+      [ fixture "spacelike_trips.qec"; "--machine"; fixture "spacelike_trips.machine"; "--maintenance"; "background"
+      ; "--point"; fixture "spacelike_trips.inputs"; "--opt"; base ^ opts; "-o"; out ] in
+  if rc <> 0 then failwith ("compile " ^ tag ^ ": " ^ log);
   In_channel.with_open_bin out In_channel.input_all
 
 let lines text = String.split_on_char '\n' text

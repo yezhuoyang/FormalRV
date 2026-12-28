@@ -39,17 +39,13 @@
      condition. *)
 open Formalrv_compile
 open Sysc_ir
+open Test_support
 module S = Sys_ast
 
 let checked = ref 0
 let check label condition =
   if not condition then (Printf.printf "FAIL cover overlap: %s\n" label; exit 1);
   incr checked
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
-
 (* ---- the commands ---- *)
 
 let catalog = {|codes:
@@ -108,24 +104,12 @@ let basic = "colour-rounds,layered-rounds,derive-contracts,cat-gates"
 let packed = "pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,layered-rounds,factory-holds,\
               derive-contracts,cat-gates,cat-rotations-outside,pack-loops,case-windows,min-arms"
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-cover-overlap-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
 let commands prepare staged =
   with_directory (fun directory ->
     let file name = Filename.concat directory name in
     let invoke command arguments =
-      let log = file "command.log" in
-      let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-      let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-        Unix.create_process command (Array.of_list (command :: arguments)) Unix.stdin out out) in
-      let _, status = Unix.waitpid [] child in
-      (status = Unix.WEXITED 0, Artifact_io.read_file log) in
+      let code, text = run_program ~log:(file "command.log") command arguments in
+      (code = 0, text) in
     Artifact_io.write_file (file "toy.codes") catalog;
     Artifact_io.write_file (file "toy.layout") layout;
     Artifact_io.write_file (file "toy.machine") machine;

@@ -20,14 +20,10 @@
      the `.qec` installed at that point. *)
 open Formalrv_compile
 open Qppm_ast
+open Test_support
 
 let fails = ref 0
 let check what ok = if ok then Printf.printf "ok   %s\n" what else (incr fails; Printf.printf "FAIL %s\n" what)
-
-let contains text part =
-  let rec go i = i + String.length part <= String.length text &&
-    (String.sub text i (String.length part) = part || go (i + 1)) in
-  go 0
 
 let repo_path rel =
   let rec up d n =
@@ -218,14 +214,6 @@ let refusals () =
   named "an instance at a site the allocator did not give it" moved
     [ "not the standard form's allocation"; "anc[0+7]"; "anc[0+1]" ]
 
-let with_directory run =
-  let directory = Filename.temp_file "formalrv-cat-cells-" "" in
-  Sys.remove directory;
-  Unix.mkdir directory 0o700;
-  Fun.protect ~finally:(fun () ->
-    Array.iter (fun name -> Sys.remove (Filename.concat directory name)) (Sys.readdir directory);
-    Unix.rmdir directory) (fun () -> run directory)
-
 (* the measured adder on a repetition code with Z checks (as test/cat_adder.ml), through the tool *)
 let tool prepare =
   let catalog = String.concat "\n"
@@ -235,12 +223,8 @@ let tool prepare =
   with_directory (fun directory ->
     let file name = Filename.concat directory name in
     let invoke arguments =
-      let log = file "command.log" in
-      let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-      let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-        Unix.create_process prepare (Array.of_list (prepare :: arguments)) Unix.stdin out out) in
-      let _, status = Unix.waitpid [] child in
-      (status = Unix.WEXITED 0, Artifact_io.read_file log) in
+      let code, text = run_program ~log:(file "command.log") prepare arguments in
+      (code = 0, text) in
     let text = Artifact_io.read_file (repo_path "FormalRV/Examples/MeasAdder/MeasAdder.prog") in
     let surface = "code surface d=3" in
     check "the example names the surface code on its first line"
@@ -302,16 +286,12 @@ let installed prepare =
           [ "cat-cells"; "synth-rotations"; "grid-layers"; "read-frames"; "reset-read"; "reset-read-linear"
           ; "fuse-toffoli"; "fuse-ccz"; "fuse-cx-pair"; "fuse-cx"; "transversal-gates"; "dead-port-read" ]
       @ [ "-o"; target ] in
-    let out = Unix.openfile log [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o600 in
-    let child = Fun.protect ~finally:(fun () -> Unix.close out) (fun () ->
-      Unix.create_process prepare (Array.of_list (prepare :: arguments)) Unix.stdin out out) in
-    let _, status = Unix.waitpid [] child in
-    let text = Artifact_io.read_file log in
-    if status <> Unix.WEXITED 0 then Printf.printf "prepare_qec --opt cat-cells on the installed AliceBob.qppm:\n%s\n" text;
+    let code, text = run_program ~log prepare arguments in
+    if code <> 0 then Printf.printf "prepare_qec --opt cat-cells on the installed AliceBob.qppm:\n%s\n" text;
     check "the installed AliceBob.qppm lowers with cat-cells and the options of its standard point"
-      (status = Unix.WEXITED 0);
+      (code = 0);
     check "to the installed AliceBob.qec, byte for byte"
-      (status = Unix.WEXITED 0
+      (code = 0
        && Artifact_io.read_file target = Artifact_io.read_file (audit "AliceBob.qec"));
     check "its indices are read in the canonical spelling; ten bodies are selected again"
       (contains text "cat-cells: 10 of 48 bodies selected again" && contains text "indices read in the canonical spelling"))

@@ -18,6 +18,7 @@
 
 open Formalrv_compile
 open Gexpr
+open Test_support
 
 let failures = ref 0
 let check name ok = if not ok then (incr failures; Printf.printf "FAIL %s\n%!" name)
@@ -135,11 +136,6 @@ let machine_text =
    route_latency_ns: 1000 ns, decoder_latency_ns: 10000 ns, magic_state_latency_ns: 135000 ns, pauli_frame_update_ns: 40 ns }\n\n\
    spec factory:\n  resource { output_qubits: 9 total, workspace_qubits: 2000 total, latency: 135000 ns, gates: 1000 total, \
    decoders: 4 total, classical_data_bandwidth: 1000 bits/us, qubit_routing_bandwidth: 9 qubits/us }\n"
-
-let contains text part =
-  let n = String.length part in
-  let rec go i = i + n <= String.length text && (String.sub text i n = part || go (i + 1)) in
-  go 0
 
 let () =
   List.iter (fun grid ->

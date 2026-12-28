@@ -176,7 +176,7 @@
 (test
  (name qec_corpus_controls)
  (modules qec_corpus_controls)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile unix test_support)
  (action (run %{test} %{exe:qec_corpus.exe} %{exe:../bin/main.exe}
    %{exe:bound_walk_export.exe})))
 
@@ -223,7 +223,7 @@
 (test
  (name general_code)
  (modules general_code)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name machine_input)
@@ -982,7 +982,7 @@
 (test
  (name qec_protocol_capabilities)
  (modules qec_protocol_capabilities)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name multicode_layout)
@@ -1123,12 +1123,12 @@
 (test
  (name stream_decode_input)
  (modules stream_decode_input)
- (libraries formalrv_compile unix))
+ (libraries formalrv_compile unix test_support))
 
 (test
  (name table_guard_release)
  (modules table_guard_release)
- (libraries formalrv_compile unix))
+ (libraries formalrv_compile unix test_support))
 
 (test
  (name classical_memory_fields)
@@ -1190,7 +1190,7 @@
  (modules check_requires_tool)
  (deps fixtures/yoked/YokedSurface2D_d3_w4.qec %{exe:../bin/check_qec_requires.exe})
  (action (run %{test} %{exe:../bin/check_qec_requires.exe} fixtures/yoked/YokedSurface2D_d3_w4.qec))
- (libraries formalrv_compile unix))
+ (libraries formalrv_compile test_support))
 
 (test
  (name stream_z)
@@ -1249,7 +1249,7 @@
 (test
  (name guard_after_read)
  (modules guard_after_read)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name pow_products)
@@ -1269,7 +1269,7 @@
 (test
  (name c5_at_point)
  (modules c5_at_point)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name c6_at_point)
@@ -1389,14 +1389,14 @@
 (test
  (name external_codes_cli)
  (modules external_codes_cli)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (action (run %{test} %{exe:../bin/prepare_qec.exe})))
 
 (test
  (name qec_sys_preflight)
  (modules qec_sys_preflight)
  (deps fixtures/translation/LoopBorrowedMaintenance.qppm)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys.exe}
    fixtures/translation/LoopBorrowedMaintenance.qppm)))
 
@@ -1523,7 +1523,7 @@
  (name staged_refusal_report)
  (modules staged_refusal_report)
  (deps fixtures/idle_cadence/two_family_literal.qec)
- (libraries unix formalrv_compile)
+ (libraries formalrv_compile test_support)
  (action (run %{test} %{exe:../bin/qec_sys_staged.exe} fixtures/idle_cadence/two_family_literal.qec)))
 
 (test
@@ -1534,7 +1534,7 @@
 (test
  (name program_point_budget)
  (modules program_point_budget)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 ; Tests that also write fixtures when given an output directory (see each file's header).
 (test
@@ -1588,7 +1588,7 @@
 (test
  (name prefetch_ahead)
  (modules prefetch_ahead)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name service_models)
@@ -1599,7 +1599,12 @@
  (name patch_loads)
  (modules patch_loads)
  (deps ../bin/qec_sys_staged.exe)
- (libraries formalrv_compile stage_reduce))
+ (libraries formalrv_compile stage_reduce test_support))
+
+(library
+ (name test_support)
+ (modules test_support)
+ (libraries unix))
 
 (library
  (name stage_reduce)
@@ -1648,7 +1653,7 @@
 (test
  (name transversal_s)
  (modules transversal_s)
- (libraries formalrv_compile qppm_sim))
+ (libraries formalrv_compile qppm_sim test_support))
 
 (test
  (name software_frames)
@@ -1669,7 +1674,7 @@
  (name compose_interactions)
  (modules compose_interactions)
  (deps ../bin/prepare_qec.exe ../bin/qec_sys_staged.exe fixtures/compose_adder.qppm fixtures/compose_g25.machine)
- (libraries formalrv_compile stage_reduce))
+ (libraries formalrv_compile stage_reduce test_support))
 
 (test
  (name factory_supply)
@@ -1690,7 +1695,7 @@
  (name frame_targets)
  (modules frame_targets)
  (deps ../bin/qec_sys_staged.exe)
- (libraries formalrv_compile stage_reduce))
+ (libraries formalrv_compile stage_reduce test_support))
 
 (test
  (name defer_frames)
@@ -1787,7 +1792,7 @@
  (name spacelike_trips)
  (modules spacelike_trips)
  (deps ../bin/qec_sys_staged.exe fixtures/spacelike_trips.qec fixtures/spacelike_trips.machine fixtures/spacelike_trips.inputs)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name factory_ancillas)
@@ -1822,7 +1827,7 @@
 (test
  (name zone_to_use)
  (modules zone_to_use)
- (libraries formalrv_compile qppm_statevector))
+ (libraries formalrv_compile qppm_statevector test_support))
 
 (test
  (name one_basis)
@@ -1862,7 +1867,7 @@
 (test
  (name sys_stim_memory)
  (modules sys_stim_memory)
- (libraries formalrv_compile))
+ (libraries formalrv_compile test_support))
 
 (test
  (name sys_stim_scale)
@@ -1918,14 +1923,14 @@
 (test
  (name cat_adder)
  (modules cat_adder)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (deps (universe))
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
 
 (test
  (name cat_cells)
  (modules cat_cells)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (deps (universe))
  (action (run %{test} %{exe:../bin/prepare_qec.exe})))
 
@@ -1944,14 +1949,14 @@
 (test
  (name cover_lowering)
  (modules cover_lowering)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (deps (universe))
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
 
 (test
  (name cover_overlap)
  (modules cover_overlap)
- (libraries formalrv_compile unix)
+ (libraries formalrv_compile test_support)
  (deps (universe))
  (action (run %{test} %{exe:../bin/prepare_qec.exe} %{exe:../bin/qec_sys_staged.exe})))
 

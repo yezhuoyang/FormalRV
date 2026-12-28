@@ -35,13 +35,7 @@ let () =
   write "requires_fixture.qec" qec;
   let run ?(limit = []) name qec_path inputs =
     write (name ^ ".inputs") inputs;
-    let out = name ^ ".out" in
-    let fd = Unix.openfile out [ Unix.O_WRONLY; Unix.O_CREAT; Unix.O_TRUNC ] 0o644 in
-    let pid = Unix.create_process exe (Array.of_list ([ exe; qec_path; "--inputs"; name ^ ".inputs" ] @ limit))
-        Unix.stdin fd fd in
-    let code = match snd (Unix.waitpid [] pid) with Unix.WEXITED c -> c | _ -> -1 in
-    Unix.close fd;
-    let text = read out in
+    let code, text = Test_support.run_program ~log:(name ^ ".out") exe ([ qec_path; "--inputs"; name ^ ".inputs" ] @ limit) in
     Printf.printf "---- %s (exit %d)\n%s" name code text;
     (code, text) in
   (* both families nonempty *)

@@ -142,7 +142,7 @@ let memprof_live () : unit =
           |> List.filteri (fun i _ -> i < n) in
         let mb n = float n *. 8. /. rate /. 1048576. in
         (try
-           let o = open_out (path ^ ".tmp") in
+           let o = open_out_bin (path ^ ".tmp") in
            Printf.fprintf o "live samples %d, estimated %.0f MB, heap %d MB, at %.0f s\n" total (mb total) (heap_mb ())
              (Unix.gettimeofday ());
            List.iter (fun (v, k) -> Printf.fprintf o "liveincl %.0f MB %s\n" (mb v) k) (top incl 60);
