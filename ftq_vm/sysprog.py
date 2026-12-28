@@ -1,6 +1,6 @@
 """Role: test oracle, not the evaluator of record. The OCaml VM (ftq_vm/ocaml/resource_vm.ml) admits; this module is retired once its rules are ported there.
 Independent interpreter for current, physical, nanosecond .sysprog resource traces.
-No compiler/Lean parser, evaluator, resource checker or VM legacy cost model is imported.
+No compiler or Lean parser, evaluator or resource checker is imported.
 All arithmetic, name resolution, event simulation and diagnostic evidence live here.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ CAPACITIES = ('qubits', 'factories', 'max_parallel_gates', 'decoders',
 UNITS = {**{k: 'ns' for k in TIMINGS.values()},
          **{k: 'total' for k in CAPACITIES[:4]}, 'classical_data_bandwidth': 'bits/us',
          'qubit_routing_bandwidth': 'qubits/us', 'ancilla_bandwidth': 'qubits/us'}
-# Optional machine fields (owner decision 2026-10-02): parsed and carried; this VM has no rule for them.
+# Optional machine fields: parsed and carried; this VM has no rule for them.
 OPTIONAL_UNITS = {'classical_memory': 'bits', 'decoder_window_rounds': 'total'}
 FACTORY_UNITS = {'output_qubits': 'total', 'workspace_qubits': 'total', 'latency': 'ns',
                  'gates': 'total', 'decoders': 'total', 'classical_data_bandwidth': 'bits/us',
@@ -42,8 +42,8 @@ GADGET_SERVICES = {'gates': 'max_parallel_gates', 'factories': 'factories', 'dec
                   'qubit_routing_bandwidth': 'qubit_routing_bandwidth',
                   'ancilla_bandwidth': 'ancilla_bandwidth'}
 GADGET_SPEC_UNITS = {**SPEC_UNITS, **{key: UNITS[value] for key, value in GADGET_SERVICES.items()}}
-# The declared service window of a gadget contract, `service_window: <lo> .. <hi> ns` (owner decision
-# 2026-10-05). This reader accepts and checks its form; it has no rule for it, so no verdict changes.
+# The declared service window of a gadget contract, `service_window: <lo> .. <hi> ns`. This
+# reader accepts and checks its form; it has no rule for it.
 WINDOW_FIELD = 'service_window'
 SCALES = {'ns': 1, 'us': 1000, 'µs': 1000, 'ms': 1000000, 's': 1000000000}
 REGS = {'data': 'data', 'd': 'data', 'ancilla': 'ancilla', 'a': 'ancilla',
@@ -567,7 +567,7 @@ def parse_op(text, start, source, env, node, stack, frames, uid):
     if input_ns is not None:
         duration += input_ns
     if kind == 'request_magic':
-        # Factory holds (owner decision 2026-10-07): held for the factory's own latency; the
+        # Factory holds: held for the factory's own latency; the
         # machine-wide magic_state_latency_ns stays the upper limit and the value without one.
         factory = chosen_factory(source.specs, arg) or {}
         if factory.get('latency', 0) > 0:

@@ -1,6 +1,6 @@
 """Program stages as source folders: split a .prog/.qppm/.qec/.sysprog into a folder, and join it back.
 
-A stage `NAME.<ext>` is a folder (user decision 2026-10-01) holding:
+A stage `NAME.<ext>` is a folder holding:
   `NAME.<ext>`             the header: the shared declarations (params, defines, codes, machine, ...), with the
                            `spec` blocks that stand among them (a .sysprog's gadget prototypes);
   `<gadget>.<ext>`         one gadget's implementation (with its `exit` block);

@@ -1,46 +1,24 @@
 #!/usr/bin/env python3
-"""
-ONE SYNTAX PER LAYER — a ratchet over the program IRs of every layer.
+"""One program syntax per layer: refuses a new program type.
 
-WHY THIS EXISTS
-───────────────
-`check_one_grammar.py` guards the readers and printers.  Nothing else looks at the TYPES a
-program is read into, and that is how the layers accumulated rival program syntaxes unpoliced
-(eight in `PPM`, eight in `QEC`, measured 2026-08-21).
+`check_one_grammar.py` guards the readers and printers; this script guards the types a program is
+read into.  The baseline below lists the program-type declarations of the tree, each a site
+`<module>::<name>` under the layer whose folder holds it:
 
-The owner's standing directive is *"make sure there is only one Syntax at each layer … never, ever
-allow Duplication."*  A register decays; a ratchet does not.  So this file does not ask anyone to
-clean up — it makes the NEXT one a build failure.
+  (1) a declaration that is not listed fails, and so does a second one of a listed name in
+      another file;
+  (2) a listed site that no longer exists fails, so the baseline only shrinks.
 
-WHAT IT ENFORCES
-────────────────
-A declared BASELINE of program-IR declarations, each a site `<module>::<name>` filed under the
-layer whose folder holds it.  Two teeth, the ones of `check_semantics_rails.py`:
+Every Lean file under `FormalRV/` is scanned.  The four languages have their folders (`LAYERS`),
+`FormalRV/Compile` holds the types that are internal to a compiler pass, and a file anywhere else is
+in the layer `elsewhere`, whose baseline is empty.
 
-  (1) an UNDECLARED program IR is a hard failure — a new rival fails the moment it is written,
-      and so does a second declaration of a listed name in another file;
-  (2) a declared entry that no longer exists is ALSO a failure, so deleting an IR forces deleting
-      its line.  The baseline may therefore only SHRINK.
-
-Every Lean file under `FormalRV/` is scanned.  The four languages have their folders (`LAYERS`);
-`FormalRV/Compile` holds the pass-internal IRs of the two compilers; a file anywhere else is in
-the layer `elsewhere`, whose baseline is empty.  (Until 2026-10-10 only `PPM`, `Descent`, `QEC`,
-`System` and `Codegen` were scanned, so the four current syntaxes — `Circ`, `QParamPPMAST`,
-`QParamQEC.Syntax.Prog`, `SysProg` — were not all seen, and 21 of the 37 declared names no longer
-existed.)
-
-⚠ ADDING A BASELINE LINE IS A DESIGN DECISION, NOT A FIX.  Every addition needs its role written
-beside it, the way each existing one has.
-
-WHAT IT DOES **NOT** DO
-───────────────────────
-It does not judge which IR should survive.  One site per language is marked CANONICAL (the type
-the OCaml AST maps to and the audits use); the role of every other line is a description, and three
-of them are open questions for the owner (is `QECProg` a stage or a rival, does `PPMProg` stay as a
-ground target, are pass-internal IRs allowed).  It only pins that the set does not GROW.
+One site per language is marked CANONICAL: the type that corresponds to the OCaml syntax tree and
+that the audits use.  Every other line states its role.  Adding a line is a design decision, not a
+fix.
 
     python3 scripts/checks/check_one_syntax_per_layer.py            # the gate
-    python3 scripts/checks/check_one_syntax_per_layer.py --list     # dump what is detected, by layer
+    python3 scripts/checks/check_one_syntax_per_layer.py --list     # what is detected, by layer
 """
 from __future__ import annotations
 
@@ -87,9 +65,7 @@ DECL_RE = re.compile(
 CANONICAL = "CANONICAL"
 
 # ── THE BASELINE ────────────────────────────────────────────────────────────────────────
-# Each site is a program-IR declaration that EXISTS today (2026-10-10; user counts from the
-# duplication inventory of that day).  This is a debt register, not an endorsement.  Deleting one
-# MUST delete its line here (tooth 2).
+# Each site is a program-IR declaration of the tree.  Deleting one deletes its line here.
 BASELINE: dict[str, dict[str, str]] = {
     ".prog": {
         "FormalRV.QParam.GateLang.CircAndGadgets::Circ": CANONICAL + ": the `.prog` syntax",

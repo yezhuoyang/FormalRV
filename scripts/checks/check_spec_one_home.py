@@ -1,30 +1,22 @@
 #!/usr/bin/env python3
-"""check_spec_one_home — the spec LANGUAGE has one home; refuse a second of anything.
+"""One home for the specification language: refuses a second definition of any piece of it.
 
-`check_one_grammar.py` pins the readers and printers of the PROGRAM surface.  This is the same
-guard for the SPEC surface, and it exists because the failure mode is silent: a lane that adds
-its own `SProp2`, its own `holdsAt`, or its own little `parseResource` still BUILDS, and nothing
-in the logic objects to a second definition.  Only a check over the SOURCE TEXT can say "there
-must be exactly one".
-
-Every Lean file under FormalRV/ is scanned, so the four spec folders (`QParamSpec`,
-`QParamSpecPPM`, `QParamSpecQEC`, `QParamSpecSys`) and every other folder are covered.  For each
-PIECE of the spec language below, the definition sites are a baseline that may only shrink:
+A second proposition type, a second interpreter or a second `resource` parser still builds, so only a
+check over the source text can say that there is one.  Every Lean file under FormalRV/ is scanned.
+For each piece below the definition sites are a baseline that only shrinks:
 
   * the proposition AST, the comparison operator, the expression AST;
   * the interpreter (`SProp… → Prop`) and the scope check;
   * the spec parser, the `resource` parser, the spec printer;
   * the reflection command (`…spec_def`), and the resource check (`spec…CostOK`).
 
-The home of the language is `QParamSpec/QParamExpr.lean`, `QParamAst.lean`, `QParamParser.lean`
-(one expression language, one `SpecBlock`, one reader): the audits and 448 to 591 Lean files use
-them.  The older AST in `QParamSpec/Core/SpecAst.lean` (3 user files; it still reads `requires`)
-and each lower layer's own `resource` parser are in the baseline as copies to retire.  (Until
-2026-10-10 this check scanned `QParamSpec` and `Examples` only and named `Core/SpecAst.lean` as
-the home, so it refused the AST that is in use.)
+The home of the language is `QParamExpr.lean`, `QParamAst.lean` and `QParamParser.lean` in
+`FormalRV/QParamSpec/QParam`: one expression language, one `SpecBlock`, one reader.  The AST in
+`QParamSpec/Core/SpecAst.lean`, which also reads `requires`, and the `resource` parsers of the lower
+layers are in the baseline as copies to retire.
 
-Self-tests every detector on a synthetic sample first, so a broken detector cannot pass silently.
-Exit 0 = no site outside the baseline.  Exit 1 = a new site, or a baseline line that names nothing.
+Each detector is first tried on a synthetic sample, so a broken one cannot pass silently.
+Exit 0: no site outside the baseline.  Exit 1: a new site, or a baseline line that names nothing.
 
     python3 scripts/checks/check_spec_one_home.py            # the gate
     python3 scripts/checks/check_spec_one_home.py --list     # every site, by piece
@@ -45,7 +37,7 @@ def piece(label, pattern, sample, sites):
 
 
 # A piece: what it is, the regex that finds a definition of it (group 1 is the name), a sample the
-# regex must fire on, and the sites that exist TODAY (2026-10-10) with their role.  HOME marks the
+# regex must fire on, and its sites with their role.  HOME marks the
 # one to extend; every other line is a copy, and deleting it MUST delete its line.
 PIECES = [
     piece("proposition AST", r"inductive\s+(SProp[\w']*)", "inductive SProp2 where\n", {

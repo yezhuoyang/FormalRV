@@ -1,33 +1,20 @@
 #!/usr/bin/env python3
-"""
-ONE GRAMMAR.  `FormalRV/QParamSpec/Parser.lean` is the ONLY concrete syntax for `Circ`, and the legacy
-dialect it replaced has no production left.  This script refuses a reintroduction, and it refuses a
-new reader or printer of any of the four program languages.
+"""One reader and one printer per program language.
 
-WHY A SCRIPT AND NOT A THEOREM.  The things it checks are statements ABOUT THE SOURCE TEXT, and no
-Lean theorem can express them: "no `.prog` file contains the token `..<`" and "no second parser
-module exists" are both propositions about files, not about terms.  A second parser would simply be
-a second constant, and nothing inside the logic objects to that.  Same reasoning as
-`scripts/checks/check_semantics_rails.py` and `scripts/checks/check_prog_sole_source.py`.
+These are statements about source text, which no Lean theorem can make: a second parser is just
+a second constant.  The script checks that
 
-WHAT IS CHECKED, and each is a thing that has actually gone wrong in this repo:
+  1. no `.prog` program under `FormalRV/` uses a spelling outside the grammar of
+     `FormalRV/QParamSpec/Parser.lean` (read through `scripts/program_sources.py`, so a stage
+     folder is one program);
+  2. no `.qprog` file exists, a suffix no reader accepts;
+  3. for each language (`.prog`, `.qppm`, `.qec`, `.sysprog`) the Lean files that define a reader
+     (a function of one `String` whose result holds the language's file type) or a printer
+     (`render…`/`pretty…` of a program or file type to text) are the ones listed below.  One file
+     per language and kind is marked CANONICAL; every other line is a second grammar to retire.
 
-  1. NO LEGACY SPELLING in any `.prog` program under `FormalRV/` (read through
-     `scripts/program_sources.py`, so a stage folder is one program).  The old grammar was the
-     inverse of the FROZEN debug printer `Circ.render`, which is why the surface never modernised.
-  2. NO `.qprog` FILE SURVIVES.  A stale file left beside the live one is how a reader ends up
-     reviewing the wrong program.
-  3. NO NEW READER OR PRINTER.  For each language (`.prog`, `.qppm`, `.qec`, `.sysprog`) the Lean
-     files that define a reader (a function of one `String` whose result holds the language's file
-     type) or a printer (`render…`/`pretty…` of a program or file type to text) are a baseline
-     that may only shrink.  One of each per language is the target and is marked CANONICAL; a
-     second `String -> Circ` or `Circ -> String` is a second grammar even if it is never called.
-
-EXIT 0 = no legacy spelling, no stale file, no reader or printer outside the baseline.
-EXIT 1 = one of those, or a baseline line that names a file without a reader or printer.
-
-SELF-TEST FIRST: a detector that silently matches nothing is worse than no detector, so the
-patterns are proved to FIRE on a synthetic sample before the real tree is allowed to pass.
+Exit 0: all three hold.  Exit 1: one fails, or a listed file no longer has a reader or printer.
+Each pattern is first tried on a synthetic sample, so a broken pattern cannot pass silently.
 """
 import os
 import re
@@ -77,8 +64,7 @@ PRINTER_NAME = re.compile(r"^(?:\w+\.)*(?:render\w*|pretty\w*|print\w*|show\w*|t
 PRINTER_RESULT = re.compile(r"(?:String|List\s+String)\b")
 CANONICAL = "CANONICAL"
 
-# The files that define a reader or a printer TODAY (2026-10-10), as `<language> <path>`.  A debt
-# register: one CANONICAL file per language and kind is the target; every other line is a second
+# The files that define a reader or a printer, as `<language> <path>`: one CANONICAL file per language and kind is the target; every other line is a second
 # grammar to retire.  Deleting one MUST delete its line.
 READERS = {
     ".prog FormalRV/QParamSpec/Parser/FileAndChecks.lean": CANONICAL + ": `parseFile` (and `parseChecked`, which calls it)",

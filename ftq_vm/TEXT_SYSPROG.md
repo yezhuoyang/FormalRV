@@ -1,368 +1,92 @@
-# Current text-driven resource audit
+# The comparison VM
 
-**Role.** This document describes the Python VM `sysprog.py`. It is a test oracle, not the evaluator
-of record: the OCaml VM (`ocaml/resource_vm.ml`, [SYMBOLIC_OCAML.md](SYMBOLIC_OCAML.md)) admits, and
-the Python VM is to be retired once the rules only it checks are ported there (owner decisions of
-2026-10-10 and 2026-10-11).
+[VM overview](README.md) · [The resource VM](SYMBOLIC_OCAML.md) ·
+[Lean certificates](../FormalRV/QParamSpecSys/README.md) · [Machine fields](../MachineSpectable.md)
 
-Named program and gadget resource clauses accept scalar natural expressions with explicit
-units, for example `runtime: 3000 + 800*n ns`. The program uses its witness; each gadget call
-uses its own formal arguments over the file globals. An undeclared resource parameter fails
-parsing even in an unused scope. Units remain mandatory, and machine/factory inputs remain
-numeric. The existing expression evaluator supplies truncated subtraction, natural division
-and remainder, and right-associative powers. The compiler refuses arithmetic overflow.
+`sysprog.py` is a second, independent interpreter of `.sysprog` listings, used to test the resource VM on
+small programs. It writes out every loop and call and simulates the result operation by operation. It is not
+the evaluator of record: its `PASS` is a comparison and never an admission. No rule is added to it, and
+it is retired when every rule that only it checks has an OCaml counterpart
+([the rules and where they stand](../docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md)). It imports no
+compiler, Lean or resource VM code, and needs only Python's standard library.
 
-Retained self calls may execute when one fixed natural scalar argument strictly
-decreases throughout the active call chain. Mutual recursion, switching rank
-coordinates, and more than 256 active calls refuse. Expansion limits, declared
-call spans, record checks and allocation ownership remain enforced.
-
-`FormalRV/Examples/CompiledTextGuards/*.symbolic.sysprog` contains machine-specific upper and
-lower formulas for all loop counts. VM testing changes only `witness n=...`.
-The VM still checks each realized upper budget and its independent lower-bound evidence.
-Per-call services and private-qubit reservations use that call's evaluated specification.
-
-From `C:\Users\yezhu\Documents\FormalRV`:
-
-```powershell
-python3 -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog --json
-python3 -m unittest ftq_vm.test_sysprog
+```sh
+python3 -m ftq_vm run-sysprog FormalRV/Examples/SystemAudit/factory.sysprog
 ```
 
-The first command reports 4 peak physical qubits and 6000 ns completion. Omitting `run-sysprog`
-also works when the first argument ends in `.sysprog`. Python's standard library is sufficient.
+```
+PASS FormalRV/Examples/SystemAudit/factory.sysprog: final_time=6000 ns, peak_qubits=4, reserved_peak_qubits=4, operations=5
+```
 
-There are two independent sources of evidence:
-
-1. Hand calculations in `FormalRV/Examples/SystemAudit/expected.json` and the source comments.
-2. `sysprog.py`: its own parser, natural arithmetic, loop/call expansion, physical ownership ledger,
-   record/route checks, and chronological service sweep. It imports no compiler, Lean evaluator,
-   legacy VM cost model, or expected results.
-
-`sys_certify_resources from "path.sysprog"` retains the materialized order.
-`sys_certify_scheduled_resources from "path.sysprog"` additionally proposes chronological event
-ordering with original IDs as the tie-breaker. The existing `IndexedSchedule`/`ScheduledResources`
-certificates check every ID occurs once, preserve each named quantum and record stream, and rerun
-the same full admission. Sorting itself is not trusted as a proof. The concurrent private-call
-example uses this form; simply concatenating its two bodies would move time backward.
+The exit status is 0 for a pass, 1 for a refusal and 2 when the run could not be made. A refusal has a stable code,
+the source line, the time and the call stack. `--json` prints the full result, and `--max-ops` (default 1,000,000)
+bounds the expansion.
 
 ## Machine, time, and bandwidth
 
-Every machine parameter needs an explicit unit. Required fields are `qubits`, `factories`,
-`max_parallel_gates`, `decoders` in `total`; `classical_data_bandwidth` in `bits/us`;
-`qubit_routing_bandwidth` and `ancilla_bandwidth` in `qubits/us`; and `gate1q_ns`, `gate2q_ns`,
-`measure_ns`, `reset_ns`, `route_latency_ns`, `decoder_latency_ns`, `magic_state_latency_ns`,
-`pauli_frame_update_ns` in `ns`. All eight durations must be positive. Capacity may be zero if unused.
-`factory_tiles` and independent `cycle_ns` declarations are refused. Existing timing headers, when
-present, must agree with the machine. The canonical Lean certificate also requires those headers.
+Every machine field carries its unit, and the eight durations must be positive
+([field list](../MachineSpectable.md)). A timing header in the listing must agree with the machine.
 
-A request for N ancillas occupies `ceil(1000*N/reset_ns)` qubits/us throughout its preparation
-interval. Concurrent requests add. Routing and explicit record traffic use the same reservation
-rule with their respective durations and units. This is a conservative service reservation model:
-fractional rates round upward, and arbitrarily bursty delivery inside the reserved interval is not
-modeled. Releases cost zero time and no preparation bandwidth. Factory workspace is charged when
-acquired over its production interval; outputs already prepared by an allocation are not charged
-twice. Factory internal gate, decoder, classical, and routing reservations add to printed traffic.
+Execution windows are half-open: an operation that ends at `t` frees its service for one that starts at `t`. An
+explicit release at the same time comes first when it is listed first.
 
-An atomic decoder may spell out parametric input time, for example
-`c[7:9] -> decode_syndrome rounds=27 input_ns=1500 ns`. The explicit input interval must be
-positive; total duration is input time plus `decoder_latency_ns`. Its classical reservation
-is `ceil(1000*N/input_ns)`, and one decoder slot and that rate are reserved throughout the full
-job. The result becomes decoded at the full completion time. Compute time cannot hide an
-undersized input interval. Omitting `input_ns` retains the existing fixed-duration decoder form.
-See `FormalRV/Examples/SizedDecode` for different machine profiles, overlapping jobs, compiled
-parallel schedules, independent lower bounds, and malformed/over-capacity rejection controls.
+A request for `N` ancillas occupies `ceil(1000*N/reset_ns)` qubits/µs for the whole preparation. Routing and
+record traffic are reserved in the same way over their own durations. Rates round up, and bursts inside a reserved
+interval are not modelled. A release costs no time. Factory workspace is charged over its production interval, and
+the gates, decoders and traffic inside a factory add to the printed ones.
 
-Execution windows are half-open. An operation ending at t frees its service before an operation
-starting at t. An explicit release at the boundary precedes the next allocation in source order.
-Quantum identities and record dependencies cannot move backward in their source stream.
+A decode with an input time, `c[7:9] -> decode_syndrome rounds=27 input_ns=1500 ns`, lasts the input time plus
+`decoder_latency_ns`. It holds one decoder and the rate `ceil(1000*N/input_ns)` for the whole job, and the
+result is decoded at its end. Without `input_ns` the decode lasts `decoder_latency_ns`.
 
-## Runtime checks and diagnostics
+## Runtime checks
 
-The VM checks initial data storage, every allocation, factory workspace, physical aliasing,
-preparation completion, exclusive qubit use, explicit release, register bounds, and all six shared
-service axes. Two-qubit gates require a completed route; measurements must produce records;
-decoding needs completed records; syndrome consumers and frame updates require completed decoding.
-A complete program may not leave pending syndromes or live ancillas/workspace.
+- **Storage.** Initial data, every allocation and factory workspace are counted in one ledger. A released name is
+  never allocated again (`SSA_REALLOCATION`). At the end no ancilla and no workspace may be live.
+- **Qubits.** An operation holds its qubits exclusively, after their preparation has completed (`QUBIT_BUSY`). A
+  two-qubit gate needs a completed route (`ROUTE_REQUIRED`).
+- **Records.** A measurement must write a record, a decode needs completed records, and frame updates and parities need
+  decoded values. No syndrome may be left undecoded (`PENDING_SYNDROME`), and no record is written twice
+  (`RECORD_OVERWRITE`).
+- **Services.** The six service axes are swept over all reservations in time order (`SERVICE_CAPACITY`).
+- **Budgets.** The program and every called gadget need budgets for qubits and runtime, and a called gadget needs all
+  six services (`GADGET_PROFILE`).
 
-Named program and gadget budgets are mandatory. A gadget's private allocations must be released
-or explicitly declared with `returned_ancilla_qubits`. Borrowed caller qubits cannot be released by
-the callee. Gadget width declarations bound footprint cardinality after base relocation; program
-widths bound absolute addresses. Calls reserve exclusive access to their entire physical footprint
-throughout the declared span, including inactive gaps. Disjoint calls can overlap. Nested bodies
-must stay within their parent's span; parent primitives cannot touch a child's borrowed footprint
-during its call. Program and gadget runtime budgets also bound declared call spans.
+**Calls.** A call holds its whole footprint of borrowed qubits for its declared span, idle gaps included, and its
+private storage at its peak for the same span. The caller may not use them during the call. Private allocations
+must be released, or handed over and declared with `returned_ancilla_qubits`. The callee may not release a
+borrowed qubit. A gadget may call itself when one argument, always the same one, strictly decreases. Mutual recursion
+and more than 256 active calls are refused.
 
-Allocation identities follow SSA across the whole execution. Releasing an ancilla or factory
-workspace frees physical capacity but retires its virtual name permanently. A later allocation
-of that name fails with `SSA_REALLOCATION`, including the original allocation line. Fresh virtual
-names can share released physical capacity; their total count does not determine peak qubits.
+The result therefore has two times and two peaks:
 
-Results distinguish `final_time_ns` (last primitive completion, also the Lean observation) from
-`reserved_until_ns` (including call spans). `peak_qubits` is the actual allocation-ledger peak.
-Errors include a stable code, source line, simulation time, and call stack when applicable.
-The primitive Lean budget theorem bounds `final_time_ns`. Both certificate commands now also
-produce `source_completion`, whose `all_events_finish` theorem bounds source call returns by the
-program budget, including empty callees and nested calls. The VM independently checks
-`reserved_until_ns` and parent/child call containment. Keep both certificates: primitive completion
-alone must not be presented as the encapsulated program's return-time proof.
-Capacity errors include the required capacity and contributing source lines. For example, moving
-the gate in `prepare_release.sysprog` to 999 ns produces `QUBIT_BUSY`, with readiness at 1000 ns.
-Exit status is 0 for success, 1 for rejected execution, and 2 for CLI/input execution failures.
+| Field | Meaning |
+|---|---|
+| `final_time_ns`, `peak_qubits` | The last operation's end, and the peak of the physical allocation ledger |
+| `reserved_until_ns`, `reserved_peak_qubits` | The end of the last call's span, and the peak with each call's private storage held for its whole span |
 
-## Supported scope and open proof obligations
+Admission uses the reserved peak, so a program can be refused although its physical peak fits. The hand-calculated
+listings of [CallMemory](../FormalRV/Examples/CallMemory/README.md) show both.
 
-The implemented physical instructions are H/S/X/Z/Sdg, CNOT/CZ/CY, X/Z measurement, allocation,
-release, routing, decoding, T/CCZ production, and frame updates. Finite loops, nonzero loop bounds,
-nested calls, natural expression arithmetic, explicit witnesses, and ns/µs/ms/s timestamps execute.
-`us` is an additional VM spelling; authored examples use the canonical Lean spelling `µs`.
-Operation and expression limits fail explicitly. Unknown instructions/callees and recursive calls
-are refused. Runtime record guards, unresolved arrays, `ppm_rotate`, and positive opaque
-`idle_extract` require further implementation and are refused rather than assigned zero cost.
+## What it does not run
 
-Both Lean certificate commands now require `source_completion`, `source_ownership`, and
-`source_services` companions alongside the canonical physical trace certificate. These bind
-source return events, exclusive full-call quantum footprints, and complete service reservations
-to the actual text. `SourceServices.Layout` preserves every nested call and loop occurrence;
-`ReservationAdmission` proves the finite start-event check bounds all six services at every time.
-Each callee's children must fit its authored profile. The caller charges that profile throughout
-the full call interval, including idle gaps. Nested admission replaces children with their parent
-reservation, preventing double charging.
+Guards on measured records, `case`, open tables, `idle_extract` and `ppm_rotate` are refused rather than given a cost
+of zero. A lower-bound claim is accepted only with evidence that does not depend on the schedule: a mandatory
+latency, a measure and decode dependency, or a service's total work.
 
-All called gadgets require gates, factories, decoders, classical data bandwidth, routing bandwidth,
-and ancilla bandwidth, with explicit units. The VM rejects missing or partial profiles with
-`GADGET_PROFILE`; Lean admission and concrete OCaml scheduling also reject them. Two-field
-qubits/runtime specifications can still be parsed for unused declarations, but cannot admit calls.
+Three small audits cover guards on their own:
 
-The existing compiler scheduler honors an explicit profile even when its declared reservation
-exceeds the measured implementation peak. It refuses under-declared profiles. Physical qubit peaks come from the expanded allocation ledger. Admission additionally checks
-full-call private-memory reservations, described below. Canonical protocol framing, chronological
-interleaving, sequential composition, and finite iteration rules now construct global executions
-from local contracts. Automatic mixed source-plan synthesis and quantum correctness remain open.
+| Command | What it checks |
+|---|---|
+| `python3 -m ftq_vm.guard_paths PATH.sysprog` | Runs the interpreter on every combination of guard outcomes, at most `--max-paths` (256) |
+| `python3 -m ftq_vm.guard_dependencies PATH.sysprog` | Every guard is preceded by its selector, and its body starts after the selector completes |
+| `python3 -m ftq_vm.potential_ssa PATH.sysprog` | No allocation or record name is used twice, over all guard bodies and without enumerating outcomes |
 
-`SourceCompletion` supplies the separate concrete source-return proof. It checks every loop trip,
-argument-dependent callee spans, named runtime budgets, and parent containment. It does not turn a
-declared runtime upper budget into an unavoidable-work lower bound.
+The last one admits no resources: it reports `ssa_checked: true` and `resource_admitted: false`.
 
-These are physical resource/protocol simulations and proofs, not quantum-state simulation,
-stabilizer/lattice-surgery correctness, magic-state consumption provenance, or an error-rate proof.
-Explicit positive maintenance is admitted when implemented using those physical instructions;
-the four `IdleMaintenance` cases exercise repeated and nested decoded XXXX/ZZZZ checks. Arbitrary
-complete DJ/Shor programs and compiler-wide automatic idle coverage remain work to do.
-The new small machine and factory numbers are artificial test assumptions, not published estimates.
+## What a pass means
 
-`python3 -m unittest ftq_vm.test_idle_maintenance` runs these maintenance examples and seven invalid
-controls. See
-`FormalRV/Examples/IdleMaintenance/README.md` for hand calculations and the precise proof boundary.
-
-## Compiler scheduling audit
-
-The additional 26 OCaml-emitted fixtures under `FormalRV/Examples/SystemScheduling`, including
-concrete parallel schedules and capacity-limited variants, are cases of the resource VM's test
-(`ftq_vm/ocaml/test/cases/scheduling_audit.cases`). See that
-folder's README for the hand calculations and the exact remaining gadget-composition boundary.
-
-`FormalRV/Examples/GadgetServices` holds five additional hand-authored files:
-overlapping disjoint calls, repeated borrowed-qubit calls, nested contracts, private preparations,
-and magic factory workspace. The cases of `ftq_vm/ocaml/test/cases/gadget_services.cases` also hold refusals
-for all six service axes, partial and unitless profiles, and capacity hidden by primitive idle gaps.
-See `FormalRV/Examples/GadgetServices/README.md` for the distinction between primitive completion
-and the end of a call's reserved interval.
-
-### Source-call quantum ownership certificates
-
-Both Lean resource proof commands now require `SourceOwnership.Certificate` in addition to
-primitive admission and source-completion bounds. This closes the case where primitive gates
-on a shared borrowed qubit are disjoint but their enclosing call spans overlap. The source
-certificate retains all bounded loop trips and checks nested calls in their own scopes, using
-canonical call expansion for footprints. The independent
-VM already enforced this exclusion; its output is never a Lean premise.
-
-`CallLifetimeContract` now accompanies every source-call service layout. It binds the local
-canonical allocation ledger to the named qubit/runtime budget and returned_ancilla_qubits,
-forbids releasing borrowed inputs, and requires leases to be ready at return. The CallStorage
-suite covers explicit ancilla and magic-output transfers, nested transfers, foreign caller
-frames, and borrowed-release/reallocation rejection. VM call reports include the actual number
-of returned_ancilla_qubits. Full protocol composition and universal quantum correctness remain
-separate obligations.
-
-### Full-call private-memory admission
-
-`CallMemory` reuses the canonical lifetime step for direct operations and replaces each immediate
-child call by entry/return events. Demand is caller-visible live qubits plus private slots for
-active child calls. Borrowed inputs stay caller-owned and are counted once. A child reserves its
-private capacity for its entire span, even if it releases physical ancillas internally earlier.
-Returned private outputs become caller-owned at return and remain charged until explicit release.
-Positive-duration returns precede new entries at the same timestamp; zero-duration calls preserve
-entry-before-return order.
-
-`SourceServices.Layout` now includes a local memory certificate for every callee. The exported
-private slot count is the recursively proved local reservation peak minus borrowed input count;
-it may refine a loose authored qubit upper bound. The caller consumes this summary without using
-internal idle gaps. Nested demand must fit the named parent budget, and root demand must fit both
-machine and program budgets. This is a separate admission condition alongside canonical physical
-lifetime and protocol checking; a complete refinement theorem between the two interpretations
-remains to be proved.
-
-The VM reports `peak_qubits` for physical allocation and `reserved_peak_qubits` for full-call
-admission. Call reports include `private_reservation_qubits`. Rejections identify
-`CALL_QUBIT_CAPACITY`, `PROGRAM_MEMORY_BUDGET`, or `GADGET_MEMORY_BUDGET`, with the event time,
-required capacity, and limit. `FormalRV/Examples/CallMemory` holds nine
-hand-calculated files. The overlap case uses two physical
-qubits but reserves four; a two-qubit machine must reject it. These tests are important because
-the previous VM and Lean checker both accepted that incorrect policy.
-
-`CallMemoryRefinement` now relates opaque private slots to canonical local allocation prefixes.
-Strict source admission requires the physical local peak to fit the exported reservation peak;
-the VM independently checks the same dominance condition. Its snapshot rule counts any finite
-collection of active private allocations plus caller-owned inputs. Its two-call rule constructs
-canonical executions for arbitrary chronological weaves of disjoint local prefixes, using the
-existing lifetime interleaving theorem. Dynamic entry/return/protocol refinement remains open.
-The paired `borrowed_private` and `borrowed_private_reverse` files demonstrate physical peaks
-three and four under different same-time event orders, while both reserve four qubits.
-
-The scheduler also distinguishes private identity footprint from private capacity. A call keeps
-all its private names exclusive until return, but holds the recursively computed peak number of
-slots. The recycling fixtures improve 4000 to 2000 ns and nested 8000 to 4000 ns on two-qubit
-machines; a one-qubit fixture remains sequential. Returned outputs remain charged after return.
-These new schedules have certified upper bounds; no new universal optimality claim is made.
-
-
-### Returning a completed gadget
-
-`CallMemoryReturn.ReadySnapshot` strengthens the physical key partition with actual leases and
-conservative caller readiness. Its generic `leave` rule handles any position in a finite list
-of active calls: an accepted abstract return transfers exactly the completed callee's outputs,
-keeps the same physical ledger and all other local states, and cannot increase reserved demand.
-It preserves the historical peak when the incoming state satisfies its peak invariant. Declared
-outputs are physically available at return; abstract caller availability implies physical
-availability under unique caller keys.
-
-The rule requires a proved completed callee contract, including exact output leases. The
-CallStorage factory control rejects return while workspace is still live. CallReturn tests both
-return orders of overlapping calls, immediately permits caller use of the returned data, and
-rejects use of the other call's data until its own return. Both files are cases of
-`ftq_vm/ocaml/test/cases/call_return.cases`. This closes the completed-return case, not the full dynamic entry/internal-step/nested
-protocol simulation.
-
-
-### Entry readiness and caller history
-
-`LifetimeReadiness` proves a relation between canonical lifetime executions whose initial leases
-have the same identities but different readiness histories before call entry. It preserves exact
-peaks and normalized final states for operations starting no earlier than entry. The callee-facing
-`CallEntryReadiness` module adds `CallLifetimeContract.Certificate.run_ready` and `ready_prefix`:
-callee windows and budgets are proved once, while the caller supplies its actual owned ready
-inputs, clock, and previous peak. Every actual prefix is constructed, rather than assumed to run.
-
-The generic entry rule also preserves ReadySnapshot without changing physical leases or other
-active local states. An admitted opaque entry implies physical readiness of its borrowed inputs.
-The five CallReadiness files test zero/nonzero entry, different readiness histories, a larger
-historical peak, and two active calls. An early-entry mutation is rejected independently by the
-VM. Full internal-step/nested/protocol refinement is still required.
-
-
-### Exact private lease refinement
-
-The ready-input rule now also supports permutation of the caller's local input list.
-`LifetimeLeaseRefinement` transfers canonical execution and historical peaks under this relation.
-Its private-step and run rules preserve exact private lease lists despite different borrowed
-histories. `CallLeaseRefinement` uses those actual leases in the existing LocalSnapshot, keeping
-its callee-local peak distinct from the global historical peak. It transports Finished and
-constructs a bounded actual frame at every local prefix.
-
-The six LeaseTransfer files cover reversed borrowed order, a nonempty private prefix, returned
-ancillas and magic outputs, an earlier larger peak, and nested transfer. VM mutation tests require
-wrong declared outputs, missing factory workspace release, and use before return to fail.
-This extends the entry/return framework; it does not complete the global internal-step/nested
-and protocol simulation. The VM remains independent and its output is not a proof premise.
-
-
-### Active call separation and internal steps
-
-The Python VM admits a flattened four-qubit, 1300 ns primitive schedule while rejecting its
-overlapping shared-input gadget version (`CALL_OWNERSHIP`); the resource VM validates both
-(`ftq_vm/ocaml/test/cases/call_readiness.cases`, a rule listed in
-`docs/maintenance/VM_RULES_PYTHON_ONLY_2026-10-11.md`). Both VMs reject reuse of
-a private ancilla identity that has been internally released but whose gadget has not returned.
-This intentionally enforces the full gadget boundary rather than exploiting internal idle gaps.
-
-
-The current audit also requires CallBorrowedLocks and CallInternalSnapshot: exact abstract
-return-time locks, updates of actual borrowed readiness, preservation of every other call's view,
-and the physical peak bound max(previous peak, current opaque demand). Source helper proofs obtain
-allocation scope, no-borrowed-release, and windows from the existing callee certificate. The
-independent VM additionally rejects caller use after a physical gate completes but before the
-owning gadget returns.
-
-A later increment supersedes the older open-composition notes above. It adds automatic actual-record interfaces and
-an interval sweep for VM call ownership, checked against an independent all-pairs predicate.
-Register declarations for ancillas and records bound SSA addresses; they do not preallocate all
-those identities. `--max-ops` still bounds operation/operand expansion and persistent input-data
-materialization. A VM pass is independent
-evidence; it is not a Lean resource certificate or a QEC quantum-correctness theorem.
-
-The current text dialect rejects legacy `adaptive` flags with `LEGACY_ADAPTIVE`, matching the
-Lean/compiler reader. Explicit record-dependent frames use
-`c[0] -> pauli_frame_update X data[0]`. Retained block guards still produce `UNSUPPORTED_CONTROL`;
-the VM does not silently flatten or choose a branch. The small
-[record scheduling audit](../FormalRV/Examples/RecordScheduling/README.md) checks record-dependent
-feedback on two machines, including the decoder and classical-bandwidth preconditions.
-
-The separate [guarded instrument audit](../FormalRV/Examples/GuardedInstrument/README.md) tests
-ideal quantum/control execution of nested guards, loops and gadget calls. The ordinary executor
-keeps its `UNSUPPORTED_CONTROL` rule. `ftq_vm.guard_paths` provides separate bounded resource
-admission, checking explicit selector services, completion dependencies and fixed call interfaces
-on every potential path; the ideal quantum audit alone does not admit resource bounds.
-
-The compiler now preserves empty symbolic record bands at base zero. Inclusive endpoints use
-`[base+(1-count):base+count-1]` with natural subtraction, so an empty source band cannot become
-the singleton `c[0:0]`. Ordinary operand parsing still rejects empty ranges. Guard predicates use
-empty-band parity semantics in the ideal, dependency and path audits. The
-[source-linked selector audit](../FormalRV/Examples/SelectorTransport/README.md) tests the actual compiler output against its QEC input.
-
-## Static SSA audit for retained guards
-
-Run `python3 -m ftq_vm.potential_ssa PATH.sysprog` to check all potential allocation/workspace and
-record-write identities without enumerating guard assignments. The audit reuses the strict text
-parser, checked arithmetic and lexical loop/call expansion. It visits every guard body, including
-statically false ones, and never forgets retired names. Diagnostics identify both the repeated
-identity and its original source line/call context. `--max-ops` bounds the inventory size.
-
-This command reports `ssa_checked=true` and `resource_admitted=false` on success. It checks name
-uniqueness only: missing decoder readiness, machine capacity or overlapping call ownership still
-require resource admission. Use `python3 -m ftq_vm.guard_paths PATH.sysprog` for the separate,
-bounded all-path resource audit of small retained-guard examples. In particular, a potential
-history is not a schedule obtained by executing incompatible branch states together.
-
-`FormalRV/Examples/GuardedInstrument/nested_ssa.sysprog` exercises loops inside calls inside a
-loop. The static audit checks 100,000 operations with 25,000 guard sites without exploring their
-2^25000 choices.
-
-The nested example now also has explicit `qubits_min` and `runtime_min` clauses.
-At n=3, the authored runtime interval is 6000–12000 ns. This does not replace the independent
-opaque call-interface and service checks in the VM.
-
-`ftq_vm.guard_paths` admits a guarded lower claim only after checking schedule-independent
-evidence for every dynamic syntactic path and every reached gadget call. It reports the minimum
-of those per-path evidence bounds in `lower_bound_evidence`. These are operation-latency,
-measure/decode dependency and service-work floors, never simulated finish times. Failure on
-an empty/skipped path rejects the claim; exceeding the path limit returns an error, not a partial
-certificate. Single-path execution retains its refusal to certify a guarded lower claim.
-The all-path audit is deliberately bounded.
-
-The additional `GuardedInstrument/closed_private_calls.sysprog` is an unguarded release control
-with an independent VM audit. Four calls borrow
-one data qubit and each prepare/release two ancillas. The machine uses 137 ns gates, 900 ns
-preparation, and an ancilla capacity of 3 qubits/us. Expected physical and reserved peaks are
-both 3, physical finish is 6554 ns, and the final call returns at 7217 ns. Its explicit 900 ns
-lower claim comes from mandatory preparation latency.
-`ftq_vm/ocaml/test/cases/closed_private_calls.cases` checks counts 0/1/4/31 and negative controls for bandwidth
-volume, missing releases, release readiness, borrowed-port locks and whole-call overlap.
-
-`GuardedInstrument/multiport_private_calls.sysprog` varies the borrowed pair and private request
-size on each occurrence while retaining all four caller data qubits. With 211 ns gates,
-1100 ns preparation, two gate slots and 3 qubits/us ancilla bandwidth, its n=4 witness peaks
-at seven qubits, finishes physical work at 7328 ns and returns its last call at 8017 ns.
-`ftq_vm/ocaml/test/cases/multiport_private_calls.cases` adds eighteen cases, including an untouched data port that
-may execute during call slack only when a third whole-window gate-service slot is available.
+The interpreter simulates resources and protocol order. It does not simulate quantum states, and it shows neither the
+correctness of a code or a surgery nor an error rate. Agreement with the resource VM is evidence that both follow the
+rules, not a proof that either does. The Lean certificates over the same listings are separate, and no output of
+either VM is a premise of them.

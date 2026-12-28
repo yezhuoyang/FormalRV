@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The duplication guards, all of them: one line per category, exit 1 if any fails.
 
-The owner's rule is one syntax, one semantics, one Hoare logic, one resource evaluator, one
+The rule is one syntax, one semantics, one Hoare logic, one resource evaluator, one
 specification language and one lemma per concept.  Each category has a guard that is a ratchet
 (`scripts/checks/ratchet.py`): it fails on a NEW copy that is not in its baseline, and on a
 baseline entry that no longer exists, so a baseline can only shrink.  This script runs them and

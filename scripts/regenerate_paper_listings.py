@@ -1,29 +1,24 @@
 #!/usr/bin/env python3
-"""regenerate_paper_listings.py: one command that regenerates the three paper `.sysprog`
-listings with the staged `.qec -> .sysprog` compiler (docs/design/QEC_TO_SYS_PASSES.md).
+"""Compile the installed `.qec` stages of three audits to fresh `.sysprog` listings.
 
   python scripts/regenerate_paper_listings.py [--out DIR] [--papers GE2021,Gidney2025,CainXu2026]
                                               [--exe PATH] [--dump]
 
-Each paper's installed `.qec` stage folder is compiled with the machine, system spec,
-maintenance mode and optional passes listed in PAPERS below. Every check of the chain runs inside
-the compile, and a refusal fails that paper: C2, C4, K4-K6, C6 capacity, and the listing checks
-L1-L3. Each paper writes into DIR/<paper>/:
+The staged compiler (docs/design/QEC_TO_SYS_PASSES.md) runs on each stage with the machine, system
+contracts, parameter point and options of PAPERS below, which are those of the installed listing.  All
+checks of the compiler run inside the compile, and a refusal fails that paper.  Each paper writes into
+DIR/<paper>/:
   - `<paper>.sysprog`, the listing, as one file;
   - `out.txt` and `err.txt`, the checker report and the phase timings;
-  - with `--dump`, `<paper>.dump` for `compiler/tools/sysc_listing_replay` (the C6 dependence and
-    span checks and the mutation controls run from it).
+  - with `--dump`, `<paper>.dump`, the input of `compiler/tools/sysc_listing_replay`.
 
-Nothing is installed. Replacing an artifact under FormalRV/Audit needs the owner's agreement, and a
-program stage is written as a folder through `scripts/program_sources.py`, never by this script.
+A fresh listing is a candidate, not a result: nothing is installed, and a figure is quoted only from a
+listing that the resource VM has validated.  A program stage is written as a folder through
+`scripts/program_sources.py`.
 
-The compiler runs with SYSC_CLEAN_MEMO=1. That memo of exact simplification is byte-identical on
-the corpus and on the GE2021 listing, and makes Gidney2025's P6 about four times faster.
-On Windows the compiler is copied with a 4 GiB stack reserve: CainXu2026's LP24 encoder exceeds
-the default 32 MB, and Windows offers no other knob for a native stack.
-
-The inputs and options are the lanes' current choices (2026-10-02); change PAPERS when a lane changes
-them, so the command stays the one that produced the reported figures.
+The compiler runs with SYSC_CLEAN_MEMO=1, a cache of exact simplifications that changes no byte of the
+output.  On Windows it runs as a copy with a 4 GiB stack reserve, because the LP24 encoder of CainXu2026
+exceeds the default of 32 MB.
 """
 from __future__ import annotations
 
@@ -39,45 +34,42 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 DEFAULT_EXE = REPO / "compiler" / "_build" / "default" / "bin" / "qec_sys_staged.exe"
 
+# The options shared by GE2021 and CainXu2026.
 GE_OPTS = ("pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,"
            "trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items")
 
+AUDIT = "FormalRV/Audit/"
+
+# `spec` gives authored system contracts; a recipe with the option `derive-contracts` has none.
 PAPERS = {
     "GE2021": {
-        "qec": "FormalRV/Audit/GidneyEkera2021/GE2021.qec",
-        # the paper point (Resource/Reports/PaperPoint, owner decisions 2026-10-07 and 2026-10-15): the
-        # title-estimate machine, contracts derived from it (no system spec), the 23 options of the gap
-        # study plus distance-loops and call-ranges (F74, F81), without which the VM cannot walk the
-        # inverse QFT; the listing at the paper root is this recipe's (md5 recorded in PaperPoint)
-        # the machine of the seven-audit standard (owner, 2026-11-10): the title-estimate machine with the
-        # standard's decoder latency (Resource/Inputs/Standard/README.md)
-        "machine": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/Standard/GE2021.machine",
+        "qec": AUDIT + "GidneyEkera2021/GE2021.qec",
+        "machine": AUDIT + "GidneyEkera2021/Resource/Inputs/Standard/GE2021.machine",
         "maintenance": "background",
-        # reserve-maintenance (F42): user decision 2026-10-05; min-arms: F41; derive-decoders: F44, needs
-        # decoder_window_rounds in the machine file (user decision 2026-10-06: 10)
         "opts": GE_OPTS + ",adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,"
                 "derive-decoders,local-rounds,derive-contracts,distance-loops,call-ranges",
-        "point": "FormalRV/Audit/GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
+        "point": AUDIT + "GidneyEkera2021/Resource/Inputs/RuntimeGap/execution.inputs",
     },
     "Gidney2025": {
-        "qec": "FormalRV/Audit/Gidney2025/Gidney2025.qec",
-        "machine": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/paper.machine",
-        "spec": "FormalRV/Audit/Gidney2025/Resource/Inputs/Paper/gadgets.sysspec",
+        "qec": AUDIT + "Gidney2025/Resource/Inputs/Strict_q1054k_shares/Gidney2025.qec",
+        "machine": AUDIT + "Gidney2025/Resource/Inputs/Standard/Gidney2025.machine",
         "maintenance": "background",
-        "opts": "pack-calls,unroll-small,pipeline-loops,peel-first,presence-split,dyadic-clocks,min-arms,fan-ladders,derive-decoders,reserve-maintenance,local-rounds",  # local-rounds: the Gidney2025 owner's user decision 2026-10-06 (Python VM exemption and Lean judgement open); reserve-maintenance (F42, F57): the Gidney2025 owner's user decision 2026-10-06; S3 passes, min-arms (F41), fan-ladders: user decisions 2026-10-05; derive-decoders (F44): 2026-10-06, window 10
+        "opts": ("pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,"
+                 "route-rounds,trip-clocks,round-major,actual-services,layered-rounds,pack-loops,late-items,"
+                 "min-arms,presence-split,dyadic-clocks,fan-ladders,derive-decoders,reserve-maintenance,"
+                 "local-rounds,peel-first,program-room,stream-decodes,prompt-releases,frame-order,"
+                 "heavy-route,cell-decode,late-prep,wide-loops,guard-windows,derive-contracts,"
+                 "maintenance-routing=8000,maintenance-classical=20000"),
+        "point": AUDIT + "Gidney2025/Resource/Inputs/Instance/rsa2048.inputs",
     },
     "CainXu2026": {
-        "qec": "FormalRV/Audit/CainXu2026/CainXu2026.qec",
-        # the machine and system contracts of the seven-audit standard (owner, 2026-11-10;
-        # Resource/System/Standard/README.md); System/Full holds those before it
-        "machine": "FormalRV/Audit/CainXu2026/Resource/System/Standard/CainXu2026.machine",
-        "spec": "FormalRV/Audit/CainXu2026/Resource/System/Standard/CainXu2026.sysspec",
+        "qec": AUDIT + "CainXu2026/CainXu2026.qec",
+        "machine": AUDIT + "CainXu2026/Resource/System/Standard/CainXu2026.machine",
+        "spec": AUDIT + "CainXu2026/Resource/System/Standard/CainXu2026.sysspec",
         "maintenance": "background",
-        # owner decisions: GE2021's optional pass set (2026-10-03), plus the two scheduler
-        # passes GE2021 now uses (2026-10-04)
-        # fan-ladders: S4; presence-split, dyadic-clocks: S3; min-arms: F41 (all 2026-10-05)
-        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,reserve-maintenance,factory-holds,distance-loops,call-ranges",  # reserve-maintenance (F42, F57): user decision 2026-10-06; distance-loops, call-ranges: the inverse transform by distance and its caller's loop as ranges (2026-10-12)
-        "point": "FormalRV/Audit/CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
+        "opts": GE_OPTS + ",adaptive-pitch,independent-trips,fan-ladders,presence-split,dyadic-clocks,min-arms,"
+                "reserve-maintenance,factory-holds,distance-loops,call-ranges",
+        "point": AUDIT + "CainXu2026/Resource/System/Full/CainXu2026.paper_point.inputs",
     },
 }
 
@@ -123,15 +115,13 @@ def main() -> int:
         d = out / name
         d.mkdir(exist_ok=True)
         cmd = [str(run_exe), cfg["qec"], "--machine", cfg["machine"]]
-        if cfg.get("spec"):  # a recipe with `derive-contracts` has none
+        if cfg.get("spec"):
             cmd += ["--system-spec", cfg["spec"]]
         cmd += ["-o", str(d / f"{name}.sysprog"), "--maintenance", cfg["maintenance"]]
         if cfg["opts"]:
             cmd += ["--opt", cfg["opts"]]
-        # the paper point: decides what a symbolic check leaves open (the data register
-        # against the machine's qubits, F31); Gidney2025 has no inputs file yet
-        if cfg.get("point"):
-            cmd += ["--point", cfg["point"]]
+        # the point decides what a symbolic check leaves open, such as the data register's width
+        cmd += ["--point", cfg["point"]]
         env = {**os.environ, "SYSC_CLEAN_MEMO": "1", "SYSC_PROFILE": "1"}
         if args.dump:
             env["SYSC_DUMP_LISTING"] = str(d / f"{name}.dump")

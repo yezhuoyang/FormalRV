@@ -1,60 +1,37 @@
 #!/usr/bin/env python3
-"""ONE-SEMANTICS GUARD for the program IRs  (FormalRV/QParam/NORM.md).
+"""One meaning per program language: refuses a new semantics of `Circ` or `QParamPPMAST`.
 
-WHY THIS EXISTS
----------------
-`Circ` accumulated SIXTEEN semantic interpretations.  None of them arrived by a bad
-decision: each was a locally reasonable shortcut by someone who needed a property the
-existing path could not reach (`dSem` exists because `Circ.denote` erases `H`; `toEGate`
-exists because `dSem` did not fit; ...).  Two of them are now PROVED to disagree
-(`FormalRV/Audit/Gidney2025/Semantic/Composition/TwoSemanticsBridge.lean`, `dSem_denote_diverge_at_cif`).  The
-consequence is that "the program is correct" became unfalsifiable: there is always some
-rail on which it is.  ("Sixteen" is a family-level count; the declarations are listed in the
-allowlist.)
+The canonical meanings are described in `FormalRV/QParam/NORM.md`.  Two meanings of one program
+type can disagree (`dSem_denote_diverge_at_cif` in
+`FormalRV/Audit/Gidney2025/Semantic/Composition/TwoSemanticsBridge.lean` proves it of a pair), and
+then "the program is correct" depends on the one that is meant.  So a new function from programs to
+quantum objects fails this check, unless it is on the allowlist of its carrier.  The detector runs
+once per carrier type (`CARRIERS`).
 
-The failure mode this script exists to stop is a SEVENTEENTH: a fresh agent, needing a
-property the canonical path does not reach, quietly defining a new `Circ -> <something
-quantum>` function.  `Circ.callsWellFormed` is advisory and was ignored precisely because
-it is advisory, so this check FAILS the build (exit 1) rather than warning.
+What it detects: a declaration that takes a program as data and returns a semantic object (a state,
+a matrix, a distribution, a probability, or a target such as `BaseCom`, `BaseUCom`, `Gate`,
+`EGate`, `Instr`, `PPMProg`, `QecProgS`) and is not on the allowlist:
 
-The same happened one layer down: the `.qppm` AST `QParamPPMAST` has several functions to
-`BaseCom` (`groundDenote`, `ppmDenote`, `denote`, `denoteExact`, ...) and no theorem that
-equates them.  So the detector is parametrised by the CARRIER type and runs once per entry of
-`CARRIERS`, each with its own allowlist.
+  A. a `def`, `abbrev` or `instance` whose signature has a carrier-typed argument and a semantic
+     result type;
+  B. the same shape as a structure field (`run : Circ -> Matrix ...`);
+  C. an untyped alias of an allowlisted one (`def mySem := Circ.denote`).  The alias is compared on
+     the qualified name: `X.lower` is an alias of the listed `FormalRV.QParamPPM.lower` only if `X`
+     is a suffix of that namespace.
 
-WHAT IT DETECTS
----------------
-A declaration that TAKES A PROGRAM AS DATA and RETURNS A SEMANTIC OBJECT -- a state, a
-matrix, a distribution, a probability, or a rival target IR (`BaseCom`, `BaseUCom`,
-`Gate`, `EGate`, `Instr`, `PPMProg`, `QecProgS`, ...) -- and is not on the allowlist:
+What it does not detect:
 
-  A. `def` / `abbrev` / `instance` whose signature has a carrier-typed argument and a
-     semantic result type.
-  B. the same shape as a STRUCTURE FIELD (`run : Circ -> Matrix ...`), so a rail cannot be
-     smuggled in as a record field.
-  C. an untyped ALIAS of an allowlisted rail (`def mySem := Circ.denote`) -- a new NAME for
-     an old rail is exactly the `dSem`-style private naming the norm forbids.  The alias is
-     compared on the rail's QUALIFIED name (its namespace and its declared name): `X.lower`
-     is an alias of the listed `FormalRV.QParamPPM.lower` only if `X` is a suffix of that
-     namespace.  (Until 2026-10-10 the comparison was on the last name component, and 28
-     `.qppm` -> `.qec` lowerings named `...lower` were reported as aliases of the listed one.)
+  * static analyses (`cost?`, `wires`, `footprint`, `freeVars`, ...), whose results are `Bool`,
+    `Nat`, lists or `Cost`; cost functions are guarded by `check_one_semantics.py`;
+  * transformations whose result is the carrier itself (`instantiate`, `expand`, `reverse`, ...);
+  * specifications, that is any `def ... : Prop`;
+  * the unrelated `Circ` of `FormalRV/QEC/FrontendAlgebraic.lean`, a circulant index list: a file is
+    in scope only if it transitively imports the module that defines the carrier;
+  * the `.qppm` -> `.qec` compiler (`QParamPPMAST -> Prog`), which is a pass chain and not a meaning.
 
-WHAT IT DELIBERATELY DOES NOT DETECT  (tuned; see FormalRV/QParam/NORM.md "Calibration")
-  * STATIC ANALYSES of the syntax: `cost?`, `wires`, `footprint`, `freeVars`, `hasCall`,
-    `callsWellFormed`, `wireBound`, ... -- results are `Bool` / `Nat` / `List Nat` /
-    `List String` / `Cost`, none of which is a semantic target.  (Cost functions have their
-    own ratchet in `check_one_semantics.py`.)
-  * TRANSFORMATIONS: `instantiate`, `expand`, `substE`, `reverse`, `pushEmbed`, ... --
-    result type is the carrier itself.
-  * SPECIFICATIONS: any `def ... : Prop`.
-  * The QEC layer's UNRELATED `Circ` (`FormalRV/QEC/FrontendAlgebraic.lean:129`,
-    `abbrev Circ := List Nat`, a circulant index list).  Killed by the import filter: a
-    file is in scope only if it transitively imports the module that defines the carrier.
-  * The `.qppm` -> `.qec` compiler (`QParamPPMAST -> Prog`): a pass chain, not a meaning.
+    python3 scripts/checks/check_semantics_rails.py          # exit 1 on a new meaning
+    python3 scripts/checks/check_semantics_rails.py --list   # every hit, allowlisted ones too
 
-USAGE
-    python3 scripts/checks/check_semantics_rails.py          # exit 1 on any new rail
-    python3 scripts/checks/check_semantics_rails.py --list   # dump every hit (allowlisted too)
 Exit codes: 0 clean, 1 violation, 2 the script's own self-test failed.
 """
 from __future__ import annotations
@@ -117,16 +94,11 @@ class Carrier:
 
 
 CARRIERS = [
-    # `.prog`.  Budget history: 42 -> 39 on 2026-08-13 (`Circ.elab` and `Circ.toGate!` deleted).
-    # 2026-10-10: 39 -> 47.  The list had 12 stale lines (rails deleted or moved without their
-    # line): 27 lines were live.  The tree had 11 rule-A rails that were never listed, and with
-    # `QParamPPMAST` and `PSt` added to the result heads the `.prog` -> `.qppm` lowerings are seen
-    # too (9 more).  Those 20 are recorded as UNREVIEWED; every entry is a rail that exists today.
     Carrier("Circ", "FormalRV.QParam.GateLang.CircAndGadgets", "FormalRV/QParam/SEMANTICS_ALLOWLIST.txt",
             budget=47, extra_heads={"QParamPPMAST"}),
-    # `.qppm`.  First recorded 2026-10-10.  `Circ` is a head here: translating a `.qppm` program
-    # back to a circuit says what it means.  `State` is not: under `FormalRV/Compile` it is the
-    # name of compiler contexts, and a matrix-valued state is caught by its `ℂ` anyway.
+    # `Circ` is a head here: translating a `.qppm` program back to a circuit says what it means.
+    # `State` is not: under `FormalRV/Compile` it is the name of compiler contexts, and a
+    # matrix-valued state is caught by its `ℂ` anyway.
     Carrier("QParamPPMAST", "FormalRV.QParamPPM.Ast", "FormalRV/QParamPPM/SEMANTICS_ALLOWLIST.txt",
             budget=29, extra_heads={"Circ"}, not_heads={"State"}),
 ]

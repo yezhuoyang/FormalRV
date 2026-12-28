@@ -1369,9 +1369,9 @@
   },
   {
     "name": "Docs outside docs/",
-    "paths": "notes/**, compiler/{FORMALIZATION_REFACTOR,README,RECURSION_CORRECTNESS_TARGET,RESOURCE_PROTOCOL_AUDIT}.md, ftq_vm/{README.md,SYMBOLIC_OCAML.md,TEXT_SYSPROG.md,claims.yaml,latexNotes,report,site,writeup}",
+    "paths": "compiler/README.md, ftq_vm/{README.md,SYMBOLIC_OCAML.md,TEXT_SYSPROG.md}",
     "status": "unknown",
-    "purpose": "compiler/README.md is the compiler guide, ftq_vm/README.md the VM guide (statuses, resource model, trust boundary), claims.yaml the paper-claim ledger that scripts/checks/check_claims.py checks.",
+    "purpose": "compiler/README.md is the compiler guide, ftq_vm/README.md the VM guide (statuses, resource model, trust boundary).",
     "add_here": "",
     "entry_points": "",
     "level": "component"

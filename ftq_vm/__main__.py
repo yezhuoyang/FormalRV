@@ -16,7 +16,7 @@ elif len(sys.argv) > 1 and (sys.argv[1] == 'run-sysprog' or sys.argv[1].endswith
         del sys.argv[1]
 else:
     def main():
-        """Print the usage. No other command exists: the YAML device-program engine was retired on 2026-10-11."""
+        """Print the usage: no other command exists."""
         asked = sys.argv[1:] in (['-h'], ['--help'])
         print(__doc__.strip(), file=sys.stdout if asked else sys.stderr)
         return 0 if asked else 2

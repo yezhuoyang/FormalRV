@@ -8,9 +8,8 @@
       python3 scripts/check_duplicate_theorems.py --name foldl_max_le   # one name, verbatim
       python3 scripts/check_duplicate_theorems.py --check    # the ratchet: exit 1 on a new copy
 
-  `proj_conjTranspose` was proved EIGHT times in this tree, identically, in eight files that each
-  needed `(BaseUCom.proj q dim b)^H = BaseUCom.proj q dim b` and none of which looked for it first.
-  Every copy was the same three lines.  Nothing detected it, because a duplicate COMPILES.
+  Lean accepts two proofs of one statement in two namespaces, so a duplicate builds and nothing in the
+  logic reports it.  This script does.
 
   ## THE NAME IS THE WEAK SIGNAL; THE STATEMENT IS THE STRONG ONE
 
@@ -24,8 +23,7 @@
       IDENTICAL   same name, same normalised statement in N files.  Duplication unless the
                   surrounding objects differ in a way the text hides.  Fix these.
       SIMILAR     same name, same constants, statements differing only in binder order or naming.
-                  Usually duplication with drift -- exactly the `(q dim b)` vs `(dim w b)` shape
-                  that `proj_conjTranspose` had.
+                  Usually duplication with drift, such as `(q dim b)` against `(dim w b)`.
       DISTINCT    same name, genuinely different statements.  Namespacing doing its job; leave.
 
   WARNING: NORMALISATION IS SYNTACTIC.  Two statements about different `dim`s, or about objects that
@@ -45,7 +43,7 @@
       fewer files, or no copies any more               -> the baseline is STALE: lower or delete
                                                           the line (exit 1), so it only shrinks
 
-  PER-EXAMPLE BOILERPLATE IS NOT EXEMPT (owner decision, 2026-10-10).  Each folder under
+  PER-EXAMPLE BOILERPLATE IS NOT EXEMPT.  Each folder under
   `FormalRV/Examples/` states the same certificate text about its own definitions (`machine_agrees`
   in 16 of them); each repeated shape is to become one lemma over the example's data that the
   examples call.  Until then those copies are baseline lines like any other, and a new example that
@@ -55,9 +53,8 @@
 
       FormalRV/Shor/Witness/RSA2048Residue/Chunk00.lean … Chunk10.lean
 
-  Each chunk is written by a generator (`gen_residue_certs.py`, from the instance's `instance.json`)
-  and holds about 2,000 Lucas certificates and one theorem, `chunk_ok`, that checks that chunk's own
-  table.  The eleven statements are the same text about eleven different tables, the number of
+  Each chunk is generated from the instance and holds about 2,000 Lucas certificates and one theorem,
+  `chunk_ok`, that checks that chunk's own table.  The eleven statements are the same text about eleven different tables, the number of
   chunks follows the size of the instance and not a decision of the author, and a table cannot be
   shared between chunks: there is nothing to consolidate, and a count in the baseline would only
   fail when the data is regenerated.  A name whose copies ALL lie in those files is counted in the

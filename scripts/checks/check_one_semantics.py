@@ -1,17 +1,13 @@
 #!/usr/bin/env python3
-"""check_one_semantics.py -- THE CONSOLIDATION GATE.
+"""One home per shared concept: refuses a new copy of a consolidated definition.
 
-A refactor that removes a duplication is worth nothing if the NEXT session adds it back.  Lean
-theorems can pin the duplicates that exist TODAY (`FormalRV/QParamSpec/QParam/QParamBridge.lean` does exactly
-that); they cannot notice a SECOND definition appearing tomorrow.  This script does.
-
-For each concept it lists the DEFINITION SITES in the tree (every Lean file under FormalRV/, and
-for the listing evaluators the sources under ftq_vm/) and compares them with the baseline
+For each concept below the script lists the definition sites in the tree (every Lean file under
+FormalRV/, and for the listing evaluators the sources under ftq_vm/) and compares them with
 `scripts/checks/one_semantics_baseline.txt`:
 
-  * a site that is not in the baseline is a NEW COPY: exit 1;
-  * a baseline line whose site no longer exists is STALE: exit 1, so the baseline only shrinks;
-  * a concept's PIN theorems (the alias theorems that tie its copies to the home) must exist.
+  * a site that is not in the baseline is a new copy: exit 1;
+  * a baseline line whose site no longer exists is stale: exit 1, so the baseline only shrinks;
+  * the alias theorems that tie the remaining copies to their home (the pins) must exist.
 
   concept                 home, or what a site is
   ----------------------- ---------------------------------------------------------------
@@ -19,24 +15,20 @@ for the listing evaluators the sources under ftq_vm/) and compares them with the
   |+>/|-> projector       FormalRV/QParamSpec/QParam/QParamMeaning.lean  `pmProj` / `pmMat`
   Born read-off           FormalRV/QParamSpec/QParam/QParamMeaning.lean  `bandReadsProb`
   band -> wires           FormalRV/QParamSpec/QParam/QParamAst.lean      `Band.wires`
-  Hoare triple            FormalRV/QParamSpec/Hoare.lean          `Triple`, the ONLY home; a site is a
-                          triple-like definition that is NOT defined from it
+  Hoare triple            FormalRV/QParamSpec/Hoare.lean  `Triple`; a site is a triple-like
+                          definition that is not defined from it
   cost of <IR>            one cost function beside each syntax; a site is a `def` named
                           `…cost…`/`…count…`/`…depth…` that takes the IR and returns a quantity
-  listing evaluator       ftq_vm/ocaml/resource_vm.ml, the evaluator of RECORD; a site is anything that
-                          runs or admits a `.sysprog`/`.qec` listing (a Lean `run`/`exec`/`admits` over
-                          the listing types, an entry point of a source under ftq_vm/), and its baseline
-                          line must say which it is: record, oracle, model, interpreter or driver
+  listing evaluator       ftq_vm/ocaml/resource_vm.ml, the evaluator of record; a site is anything
+                          that runs or admits a `.sysprog`/`.qec` listing (a Lean `run`/`exec`/
+                          `admits` over the listing types, an entry point of a source under
+                          ftq_vm/), and its baseline line says which it is: record, oracle,
+                          model, interpreter or driver
 
-(Until 2026-10-10 a concept passed as soon as ONE pin theorem existed, whatever the number of
-extra sites, so a new copy was not refused; the scan covered `QParamSpec` and `Examples` only.  The
-spec interpreters, once reported here, are a piece of `check_spec_one_home.py`.)
+Exit 0: every site is in the baseline and every pin exists.
 
-EXIT 0 = every site is in the baseline and every pin exists.  EXIT 1 = a new copy, a stale line, or
-a vanished pin.
-
-Run:  python scripts/checks/check_one_semantics.py            # the gate
-      python scripts/checks/check_one_semantics.py --list     # every site, by concept
+    python scripts/checks/check_one_semantics.py            # the gate
+    python scripts/checks/check_one_semantics.py --list     # every site, by concept
 """
 from __future__ import annotations
 
@@ -128,9 +120,8 @@ def text_sites(concept) -> dict[str, str]:
 #   (shaped) a `def … : Prop` whose body quantifies a state and applies an evaluator to it.
 # A definition whose body applies `Triple` is an instance of the one logic and is not a site.
 # The shape cannot tell a triple from a relation between two commands; the baseline says which is which.
-# Owner decision of 2026-10-10: `Hoare.Triple` is the only triple.  The call-memory `Triple` is a
-# different judgment and will be renamed; until then it is a baseline line, and `triple_home_ok`
-# refuses a second line marked HOME.
+# The call-memory `Triple` is a different judgment and has a baseline line; `triple_home_ok` refuses a
+# second line marked HOME.
 HOARE_HOME = "FormalRV.QParamSpec.Hoare::Triple"
 ANY_DECL = re.compile(
     r"^(?:@\[[^\]]*\]\s*)*" + ratchet.MODIFIERS + r"(def|abbrev|structure|inductive)\s+([^\s(:{\[⦃]+)", re.M)
@@ -248,10 +239,8 @@ def cost_sites() -> dict[str, dict[str, str]]:
 # Lean is a top-level entry point of that name in a source under ftq_vm/ (tests and fixtures
 # excluded).
 #
-# Owner decision of 2026-10-10: the OCaml VM is the evaluator of record; the Python evaluators are
-# test-only oracles; `System/VM.lean` is a model, kept only if tied to the interpreters the proofs
-# use.  So every baseline line of this concept begins with its ROLE, and a line without one is
-# refused: a new evaluator cannot be recorded without saying what it is.
+# The OCaml VM is the evaluator of record; the Python evaluators are used by tests only.  Every baseline
+# line of this concept begins with its role, so that a new evaluator cannot be recorded without one.
 EVALUATOR_OF_RECORD = "ftq_vm/ocaml/resource_vm.ml::interpret"
 EVALUATOR_ROLES = {
     "record": "the evaluator of record: the paper verdicts are its output.  Exactly one.",

@@ -1,21 +1,12 @@
 #!/usr/bin/env python3
-"""
-THE FIVE PARAMETRIC PROGRAMS MAY BE DEFINED ONLY BY THEIR `.prog` FILES.
+"""The parametric example programs are defined only by their `.prog` files.
 
-Owner's rule: `Exercise/programs/<P>.prog` is the ONE definition of program `<P>`; Lean may only
-PARSE it.  `FormalRV/QParamSpec/Programs.lean` therefore declares each program with `prog_def`, and this
-script is what stops a hand-written Lean term from creeping back in.
+`FormalRV/QParamSpec/Programs.lean` declares each program with `prog_def`, which reads the file.
+This script refuses a hand-written Lean definition of one of them.  That no such definition exists
+is a statement about source text, so it is checked here and not in Lean.
 
-WHY A SCRIPT AND NOT A THEOREM.  "No Lean definition of `dj` exists" is a statement ABOUT THE
-SOURCE TEXT, not about any term, so no Lean theorem can express it: a second definition would
-simply be a second constant, and nothing inside the logic objects to that.  The check has to live
-outside the logic.  Same reasoning as `scripts/checks/check_semantics_rails.py`.
-
-⚠ SELF-TEST FIRST.  A detector that silently matches nothing is worse than no detector, so the
-script proves on a synthetic sample that it FIRES before it is allowed to pass on the real tree —
-the pattern this repo already uses for its other guards.
-
-EXIT 0 = the `.prog` files are the sole source.  EXIT 1 = a program is defined in Lean.
+The detector is first tried on a synthetic sample, so a broken one cannot pass silently.
+Exit 0: the `.prog` files are the only source.  Exit 1: a program is defined in Lean.
 """
 import re
 import sys

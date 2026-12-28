@@ -1,6 +1,6 @@
 """Case generators. Each takes a `random.Random` and yields `model.Case` objects.
 
-known_bugs   the three holes of 2026-10-05/06 (non-affine argument, two strides, reuse by translation);
+known_bugs   three programs a VM must refuse (non-affine argument, two strides, reuse by translation);
 smoke        pipelined loops with and without a split region: the harness's own sanity check;
 records      G1 (first version): record cells written, decoded and read at addresses and times that
              are sometimes too early, in a loop, across trips, in the caller, or inside a gadget.
