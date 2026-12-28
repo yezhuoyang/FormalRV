@@ -173,7 +173,7 @@ result. A figure without a label below takes the label of its row or of the base
   contract (`spec maintenance`, naming its round body `surfaceRound`), its decoder count and decode batch are
   derived from the machine's decode rule and `decoder_window_rounds`, and its load is deducted from every
   capacity before the program is scheduled. A machine below the reservation is refused at compile time.
-  Interface: `docs/design/SYSPROG_MAINTENANCE_INTERFACE.md`.
+  Interface: `docs/design/SYSPROG_GENERATED_CONTRACTS.md`, "The maintenance contract".
 - `presence-split`, `dyadic-clocks`, `min-arms`: precision passes that stop charging work that never runs (a
   loop cut at a presence breakpoint; a telescoping step for a trip span that halves per trip; a minimum
   charged as its smaller arm). Design: `docs/design/QEC_TO_SYS_PASSES.md`.

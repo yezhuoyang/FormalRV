@@ -1,90 +1,128 @@
-# VM rule proposal: a program's round of a block is that block's maintenance round
+# VM: two switches of the maintenance contract
 
-[Documentation guide](../README.md) · [Code map](../codemap/README.md)
+[Documentation guide](../README.md) · [Resource VM](../../ftq_vm/SYMBOLIC_OCAML.md) ·
+[Code map](../codemap/README.md)
 
-Status: **installed for data blocks on the owner's approval ("Approve all", 2 November 2026), as one VM edit with rules 3b, 4 and the record case; patches are not credited (below).** No stored verdict uses it. The compiler side is the opt-in System option `merge-maintenance` (`Sysc_schedule.call_services`, `compiler/test/merge_maintenance.ml`); a listing compiled with it is refused by today's VM.
+`spec maintenance` declares what one encoded block needs while the program does nothing with it: the measure
+qubits, gates, bandwidths and decoders of its syndrome rounds. The VM charges this load for every block over
+the whole run. Two optional fields describe machines that need less. `round_credit` says that a round run by
+the program replaces a background round of the same block. `check_bases` says that the X checks and the Z
+checks take turns on one set of measure qubits. Without the fields nothing changes.
 
-## Why
+## A program round replaces a background round: `round_credit`
 
-The VM charges every maintained block its `spec maintenance` load: each data block over the whole run, each `patch` allocation while it is live. A program that runs a block's own round, for instance the extraction rounds of a merge (`seam-rounds`) or a patch's rounds before its readout, is charged that round as well. So for the duration of the round the block's checks are paid for twice, once by the reservation and once by the program.
+A program that runs the syndrome round of a block itself is charged for the round, and the background load of
+that block is charged beside it. With `round_credit: 1 total` on `spec maintenance`, the block's background load
+is taken off while the program's round runs.
 
-Pinnacle's `jonesFourT` with `seam-rounds`: each merge's trip runs four blocks' rounds at once. With the double charge no start fits: 2,032 of the 3,872 qubits/µs of routing and 5,080 of the 6,635 qubits/µs of ancilla bandwidth that the reservation of 158 blocks leaves. With `merge-maintenance` the compiler places it (contract 21,799,740 ns, against 22,478,240 ns without `seam-rounds`). The VM then refuses it with `CAPACITY_NOT_ADMITTED`: an ancilla bandwidth reservation of 208,420 against 207,295 qubits/µs. This is the guide's Pinnacle F20, the parallel extraction of the merged code.
+### When a call is credited
 
-## The rule (rule 4, opt-in)
+`round_body rb(0)` in the maintenance contract names the gadget `rb` whose body is one round. A call `rb(a)` is
+credited when all of these hold:
 
-Field `round_credit: 1 total` on `spec maintenance` (or on each `maintenance@<Code>` contract). Without the field, nothing changes.
+- `a` is the number j · `block_qubits`, for a block j of the data register;
+- the data qubits that the call touches are exactly that block;
+- the calling frame stands at exact times: no base has moved and no period is charged at its upper end.
 
-With it, take each call of the contract's `round_body` gadget g (for a phase, that phase's round body) whose block argument names exactly one maintained block B:
+The credit covers the window in which the call holds the first qubit of the block and its services are
+charged. For gates, classical bandwidth, routing bandwidth and ancilla bandwidth it is the smaller of the
+block's load and the call's own charge. Decoders, factories and qubits are never credited.
 
-- B is either a data block j, the argument literally `j * block_qubits` at the point, or a live `patch` allocation of the patch contract whose base the argument names exactly.
-- Over the call's window [t, t + span(g)), B's maintenance load is not charged in the rates of a round: gates, classical data bandwidth, qubit routing bandwidth and ancilla bandwidth.
-- B's decoders, factories, routes, block qubits and measure qubits stay charged.
+| Refusal | Cause |
+|---|---|
+| `MAINTENANCE` | the value is not 1; the contract has phases or belongs to one of several codes; there is no `round_body`; the round body does not have exactly one formal, or has a data operand that does not name it; the blocks do not tile the data register |
+| `SPEC_FIELD` | the field stands on another kind of contract |
 
-A block is credited at most once at any instant, however many such calls overlap on it. These calls get no credit:
+### Example
 
-- a call of any other gadget;
-- a call whose block argument is symbolic over more than one block, or does not start a block;
-- a call on a patch outside its allocation's live interval.
+From `ftq_vm/ocaml/test/cases/round_credit.cases`. The machine has an ancilla bandwidth of 4 qubits/µs, and the
+data register holds 4 blocks of 2 qubits. Each block needs 1 qubit/µs.
 
-## Soundness
+```text
+spec maintenance:
+  resource { block_qubits: 2 total, measure_qubits: 1 total, gates: 1 total, decoders: 1 total, classical_data_bandwidth: 40 bits/us, ancilla_bandwidth: 1 qubits/us, qubit_routing_bandwidth: 1 qubits/us, round: 200 ns, decode_batch_rounds: 1 total, round_credit: 1 total }
+  round_body rb(0)
+program[data: 8, ancilla: 0, c: 2, syndrome: 1]:
+  @0 ns  call rb(0)
+```
 
-The reservation keeps every maintained block's checks measured once per round, at its declared load. A call of the round body over B measures every check of B: the VM measures the round body against the contract, so the body is that round. Over the call's window B's checks are therefore measured by the program, and a background round of B there would measure the same checks again. B needs none, so B's maintenance in the rates of a round is not needed over that window.
+The call needs 1 qubit/µs as well. With the field, the listing is validated at 4 qubits/µs and 5 decoders.
+Without it the sum is 5 qubits/µs, and the listing is refused with `CAPACITY_NOT_ADMITTED`.
 
-The call's own use of every service is still charged, in the program's profile. At every instant the use is at most:
+### Why it is sound
 
-> the program's use, plus the load of each maintained block that no credited call covers at that instant.
+The VM measures the round body against the contract, so a call of that gadget over a whole block measures every
+check of the block. A background round of the block in the same window would measure the same checks again.
 
-That bound is what the rule charges. So no service peak the rule admits is below what the run uses.
+A block is credited at most once at any instant. The credit covers only the time in which the call holds the
+block's first qubit, and the VM refuses two operations or calls that hold one qubit at the same time.
 
-What is not credited, and why:
+The credit is never more than the call's own charge. The charged demand is therefore at least the demand without
+the call, and for the credited block it is at least the larger of the background load and the call's use.
 
-- **Decoders.** The block's last background batch, from rounds before t, may still be decoding into the window. The program's decodes are charged as the program's.
-- **Qubits.** The background round's measure qubits are reserved per block for the whole run, and the program's round uses ancillas of its own. Nothing claims they are shared.
-- **A different code or phase.** It measures other checks, so it is not B's round.
+Decoders stay charged because the last background batch of the block can still be decoding. Qubits stay charged
+because nothing says that the program's round uses the measure qubits of the background round.
 
-## Cases to add with the rule (expected outcomes)
+**The premise.** The VM charges background maintenance as a rate, not as a schedule of rounds, so it does not
+see a background round in progress. The field declares that the controller runs no background round of a block
+while a program round holds the block's first qubit, and that a round in progress has ended or stops at that
+moment. The VM does not check this.
 
-Each case is a listing as in `test/cases/idle_cadence.cases`: blocks of 2 data qubits, round 200 ns, `round_body rb(0)`, with the machine's ancilla bandwidth set one block's load below what double charging needs.
+## One check basis at a time: `check_bases`
 
-| Case | Listing | Expected |
-|---|---|---|
-| `credit_off` | the program calls `rb(0)` while block 0 is maintained, no `round_credit` | `CAPACITY_NOT_ADMITTED` (today's verdict) |
-| `credit_on` | the same with `round_credit: 1 total` | `RESOURCE_VALIDATED`; the ancilla peak is one block's load lower |
-| `credit_other_gadget` | the program calls a gadget other than `rb` with the same body over block 0 | `CAPACITY_NOT_ADMITTED` |
-| `credit_symbolic_block` | `rb(2*k)` inside `for k < 2`, with k unbound at the call's window | `CAPACITY_NOT_ADMITTED` |
-| `credit_unaligned` | `rb(1)`, which straddles blocks 0 and 1 | `CAPACITY_NOT_ADMITTED` |
-| `credit_once` | two overlapping `rb(0)` calls | credited once: `CAPACITY_NOT_ADMITTED` where two credits would admit |
-| `credit_decoders_kept` | decoders set one below what double charging needs | `CAPACITY_NOT_ADMITTED` (decoders are not credited) |
-| `credit_qubits_kept` | qubits set one below the peak | `CAPACITY_NOT_ADMITTED` |
-| `credit_patch_live` | a `patch` allocation, then `rb(base)` inside its live interval | `RESOURCE_VALIDATED` with the credit |
-| `credit_patch_released` | `rb(base)` after the patch's release | refused as today (`USE_AFTER_RELEASE`); no credit |
-| `credit_phase` | a phase contract's round body called for the base contract | no credit for the base contract |
+A CSS code can measure its X checks in one round and its Z checks in the next, with the same measure qubits. The
+listing then has two contracts: `spec maintenance` for the first round and one phase, such as
+`spec maintenance.z`, for the second. By default the VM adds the loads of a contract and its phases. With
+`check_bases: 1 total` on `spec maintenance` the two rounds alternate:
 
-## Cost
+| Quantity of a block | Charge with `check_bases: 1 total` |
+|---|---|
+| Measure qubits | the larger of the two contracts |
+| Gates, classical, ancilla and routing bandwidth | the larger of the two contracts |
+| Decoders | the sum of the two contracts |
+| Rounds completed (`location.block_rounds`) | one for each `period` of the phase |
 
-Like every VM edit, it changes `resource_vm.ml`, whose hash is pinned in every stored verdict, so every machine point goes through the VM again (about a CPU day). It is opt-in per listing, so no stored row changes unless its listing declares `round_credit`.
+`check_bases: 2 total` is the same as no field.
 
-## As installed (2 November 2026)
+| Refusal | Cause |
+|---|---|
+| `MAINTENANCE_BASES` | the value is not 1 or 2; the base contract has no `round`; the code does not have exactly one phase |
+| `MAINTENANCE_PERIOD` | the `period` of the phase is shorter than both rounds together |
+| `MAINTENANCE_DECODE` | with `decode_batch_rounds`: the two contracts use different batch sizes, or one batch of each stream takes more time than the decoders of both contracts have in that many periods |
+| `SPEC_FIELD` | the field stands on the phase |
 
-- `round_credit: 1 total` on `spec maintenance` of one code without phases, whose blocks tile the data register; anything else is refused (`MAINTENANCE`; on another contract `SPEC_FIELD`). It is a switch the VM applies, not a model input.
-- A call of the contract's `round_body` gadget whose one argument is the number j·block_qubits, j a data block, at a frame with no moved base and no charged period, is credited over its window on data[j·block_qubits] (the block's first qubit), not its whole span: that qubit is the call's alone over the window (the qubit checker), so a block is credited at most once at any instant, also between calls in different frames. A call that does not hold that qubit gets nothing.
-- The credit of each of gates, classical data, routing and ancilla bandwidth is min(the block's load, the call's own charge), taken off the calling frame's profile over the window. The call's charge is held flat over its span, so the frame's demand never falls below what it was without the call, and the run is charged at least max(load, the call's use) for the block.
-- Not credited: decoders, factories, qubits; a symbolic, unaligned or out-of-register block; another gadget; patches.
-- **Patches are not credited**, so Pinnacle's fused merges (`seam-rounds` + `merge-maintenance`) are still refused: their patch rounds call `surfaceRoundLogicalAncilla__PinnacleGB254`, not the contract's round body, on symbolic bases, and Pinnacle's patches are maintained by `maintenance@PinnacleGB254`. Crediting them soundly needs claims carried up through summaries to the frame whose patch allocation contains them, a larger design, not built. Pinnacle F20 stays blocked.
-- Cases: `ftq_vm/ocaml/test/cases/round_credit.cases` (credit on and off, another gadget, a symbolic and an unaligned block, a loop on one block, overlapping calls refused, two blocks at once, a guarded call, decoders and qubits kept, the cap by the call's charge, the field's own refusals).
+In the listing `one_basis` of `one_basis.cases`, 4 blocks of 2 data qubits have 1 measure qubit in each
+contract. The peak is 8 + 4 = 12 qubits with the field, and 8 + 8 = 16 without it.
 
-## After the first independent review (2 November 2026)
+### Why it is sound
 
-- With `round_credit`, every data operand of every line of the round body must name its one formal; a round body that names a fixed data address is refused (`MAINTENANCE`), since a call would then not be the round of the block its argument names (`rv_round_body_fixed_address`).
-- At a credited call, the call's data sites, merged, are exactly [j·block_qubits, (j+1)·block_qubits).
+At every instant a block runs one of the two rounds, so its use is at most the larger of the two loads. The
+condition on `period` makes sure that both rounds fit. Decoders are different: a batch of the first round can
+still be decoding while the second round runs, so both contracts keep their decoders, and the batch condition
+says that these decoders keep up with both streams.
 
-## Patch rounds (Pinnacle F20): what is missing
+That the controller alternates the rounds is a premise. With `--require-specs` the field must be restated in
+`spec inputs.maintenance` of the machine file, like the other model inputs of the contract.
 
-Pinnacle maintains its patches by `maintenance@PinnacleGB254` (`logical_ancilla: 1 total`), whose round body is the data round `surfaceRound__PinnacleGB254`; the program's patch rounds call `surfaceRoundLogicalAncilla__PinnacleGB254(dbase, abase, cbase)` on bases symbolic in the merge trips' indices, inside gadgets below the frame that requests the patch. A sound credit needs: (1) a declared patch round gadget measured against the patch contract, as the round body is against the data contract, so that a call is known to measure every check of the patch; (2) a claim, like rule 4's, carried up through calls and loops from the call (its site in the ancilla register, its window on the patch's first qubit, the load) to the frame whose `request_ancilla ... patch` allocation contains the site for every value of the indices (`contains_site` over the bounds), and applied there as the negative events, only while the allocation is live; (3) rule 4b's code for `maintenance@<Code>` contracts with patches. None of the three is built, so Pinnacle F20 stays blocked.
+## The compiler
 
-## The machine premise (second independent review, 2 November 2026)
+- The option `merge-maintenance` lets the scheduler place a round helper without the background load of its
+  block (`Sysc_schedule.call_services`, test `compiler/test/merge_maintenance.ml`). The verdict is the VM's.
+- A machine file whose `spec inputs.maintenance` holds `check_bases: 1 total` makes the compiler split the
+  checks into the phases `x` and `z` (`Code.with_basis_phases`) and print the two contracts.
 
-The VM charges background maintenance as a constant rate per block, not as a schedule of rounds, so it cannot see a background round in flight. A credited call relies on a premise of the machine's maintenance controller, which `round_credit` declares and the VM does not check: the controller runs no background round of a block while a program round holds the block's first qubit, and a background round in flight when that window opens is stopped or done by then. Without that premise, a background round started just before the program's round would overlap it for up to one round, at one block's load more than the credited profile.
+## How it is checked
 
-The tightening that needs no premise, starting each credit one round after the window opens, makes the rule inert: the only credited call is the round body itself, whose window is at most one round. It was tried and withdrawn. A rule that credits a run of consecutive program rounds on one block, less its first round, would need the run's rounds seen together across frames, and is not built.
+| Cases in `ftq_vm/ocaml/test/cases` | What they cover |
+|---|---|
+| `round_credit.cases` | the field on and off, another gadget, symbolic and unaligned blocks, loops, overlapping calls, two blocks, a guarded call, decoders and qubits, the limit by the call's charge, each refusal |
+| `one_basis.cases` | the field on, off and equal to 2, a short period, no phase, two phases, the field on a phase |
+| `review_r5.cases`, `review_r5b.cases` | a round body with a fixed data address; the sum of the decoders and the count of rounds |
 
+## Limits
+
+- `round_credit` covers data blocks only. A round on a `patch` allocation is not credited, although the
+  scheduler counts on it with `merge-maintenance`, so the VM can refuse such a listing.
+- A call whose block is a symbolic expression is not credited, also when every value is a whole block.
+- `check_bases` covers a base contract with one phase.
+- Neither rule has a Lean proof.

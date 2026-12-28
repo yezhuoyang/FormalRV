@@ -25,7 +25,7 @@
         "arguments": [
           "progc",
           "--out",
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013",
+          "scalability",
           "FormalRV/Audit/Vanilla/Vanilla.prog"
         ],
         "wall_seconds": 0.9207525,
@@ -37,7 +37,7 @@
         "executable": "compiler\\_build_scalability_20261013\\default\\bin\\prepare_qec.exe",
         "executable_sha256": "1d219a56be8a6c7c0da827f4418f71982dd24d30fa899ba8d9109b321d2c1417",
         "arguments": [
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qppm",
+          "scalability/Vanilla.qppm",
           "--code",
           "surface",
           "--distance",
@@ -68,7 +68,7 @@
           "--opt",
           "autoccz",
           "-o",
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qec"
+          "scalability/Vanilla.qec"
         ],
         "wall_seconds": 0.2718816,
         "sampled_peak_working_set_bytes": 2711552,
@@ -79,17 +79,17 @@
         "executable": "compiler\\_build_scalability_20261013\\default\\bin\\qec_sys_staged.exe",
         "executable_sha256": "976d53eec914a32a2c1ae5390859cb0f9b3d5fffbcfa4fdb7d43e376a844fd4f",
         "arguments": [
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.qec",
+          "scalability/Vanilla.qec",
           "--machine",
           "FormalRV/Audit/Vanilla/Resource/Inputs/register_tiles.machine",
           "-o",
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+          "scalability/Vanilla.sysprog",
           "--maintenance",
           "background",
           "--point",
           "FormalRV/Audit/Vanilla/Resource/Inputs/rsa2048.inputs",
           "--report",
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.compile.json",
+          "scalability/Vanilla.compile.json",
           "--opt",
           "pack-calls,unroll-small,pipeline-loops,colour-rounds,parallel-decode,cat-checks,route-rounds,trip-clocks,round-major,peel-first,actual-services,layered-rounds,pack-loops,late-items,adaptive-pitch,independent-trips,presence-split,dyadic-clocks,min-arms,reserve-maintenance,derive-decoders,local-rounds,derive-contracts,distance-loops"
         ],
@@ -102,7 +102,7 @@
         "executable": "ftq_vm\\ocaml\\_build_scalability_20261013\\default\\resource_vm.exe",
         "executable_sha256": "b93dca5b59c4bc9aaba57d35cab69718196c0e443ee57521475efe56b4b6e1f3",
         "arguments": [
-          "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+          "scalability/Vanilla.sysprog",
           "--json",
           "--validate-resources",
           "--require-specs",
@@ -818,7 +818,7 @@
     "mode": "resource-only-upper-bound",
     "full_resource_validation": true,
     "allocation_lifetimes": "checked_compositionally",
-    "source": "C:\\Users\\yezhu\\GitRepos\\FormalRV\\compiler\\_scratch\\scalability-20261013/Vanilla.sysprog",
+    "source": "scalability/Vanilla.sysprog",
     "initial_data_qubits": 11949039,
     "machine": {
       "qubits": {

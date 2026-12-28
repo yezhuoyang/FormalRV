@@ -1,55 +1,90 @@
-# Draft VM rule: the record case
+# VM: a case on measured records
 
-[Documentation guide](../README.md) · [Frame table and factory supply](VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md) · [Feature closure](../maintenance/FEATURE_CLOSURE_2026-11-01.md)
+[Documentation guide](../README.md) · [Resource VM](../../ftq_vm/SYMBOLIC_OCAML.md) ·
+[When a record may be read](VM_RECORD_READINESS.md) · [Code map](../codemap/README.md)
 
-**Status: installed on the owner's approval ("Approve all", 2 November 2026), as one VM edit with rules 3b, 4 and 4b. Opt-in by its syntax (`case record`); no stored row uses it.** It is an edit of `ftq_vm/ocaml/resource_vm.ml`, which every stored verdict pins by hash.
-
-## Why
-
-A semiclassical readout's rotation per bit depends on earlier outcomes (Beverland2022 F09, Zhou2025 F08). `case-rotations` writes it as a case over the last m outcomes. The VM's `case` selects only on classical index values (constants, bounded tables, abstract arguments), never on a record. So the case is written as a tree of `when b:` and `when ¬b:` guards, and the VM charges a guard as taken: two complementary guards cost the sum of their bodies, though exactly one runs. On a four-rotation row at d = 13 the tree is priced at 839.5 ms against 105.2 ms for the guarded rotations it replaces.
+An ordinary `case` of a listing selects on a value that is fixed before the run, such as a loop index or a table
+entry. Some programs select on measured outcomes: in a semiclassical readout the rotation of one bit depends on
+the bits read before it. Written as guards, `when b:` and `when ¬b:`, every body is reserved as taken, so the
+charge is the sum of the bodies although one of them runs. `case record` states that one arm runs, and the VM
+charges the arms as alternatives.
 
 ## The rule
 
-```
+```text
 case record b0, b1, ..., b(k-1):
   v:
     <arm>
   ...
 ```
 
-The selector is the run-time value v = Σᵢ parity(bᵢ)·2ⁱ of k record bands, 1 ≤ k ≤ 16. Its arms are labelled with distinct values below 2^k. The VM charges the case as it charges a bounded-table case: the arms are alternatives, walked as closed frames from one base and joined. The join has one window and, at each instant, the largest arm's footprint, services and tail. Every record that any arm writes counts as written after the case. The selector's bands are read as a guard's bands are: from the case's start to its first operation, decoded and complete there. With the frame table, the case also comes after every earlier table update. A case with one arm is a guard and is refused, as is a label of 2^k or more and a duplicate label.
+- The selector is the number v = Σ parity(bᵢ) · 2ⁱ over k record bands, 1 ≤ k ≤ 16.
+- Each arm has a label below 2ᵏ, and the labels are distinct. There are at least two arms.
+- The arm labeled v runs. If no arm has that label, nothing runs.
+- The arms start from one base and are joined: the case takes the longest arm's time and, at each instant, the
+  largest use of any arm.
+- A record that any arm writes counts as written after the case, at the latest completion of its write.
+- The selector is read like the selector of a guard: from the start of the case to its first operation. Every
+  bit is written and decoded by then. With `software_frames` in the machine block, every earlier update of the
+  [frame table](VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md#rule-1-the-frame-table) is complete as well.
 
-## Soundness
+| Refusal | Cause |
+|---|---|
+| `CASE` | no band or more than 16, a single arm (that is a guard), a label that the bands cannot take, two arms with one label |
+| `RECORD_NOT_READY`, `RECORD_UNDECODED` | the selector is read before its bits are written or decoded |
+| `CASE_RETURNS_STORAGE` | an arm returns or takes over storage |
 
-1. **Exactly one arm runs per execution of the case, or none.** The bands' values at the case's start fix v, and the labels are distinct, so at most the arm labelled v runs. No arm runs when no label equals v; the join's `first_off` is then unknown, and the read is held to the case's end.
-2. **The reservation covers any arm.** The join is the alternatives join of the bounded case. Its peak, services and windows are maxima over the arms, its record reads and writes the union of theirs, and its span the hull of theirs. Every run of any one arm is therefore inside what the join reserves. This is the argument that already makes the bounded-table case sound, where the selector's value is unknown statically; here it is unknown until run time.
-3. **Record writes as for alternatives.** An arm's writes are counted as the case's writes, so a later reader waits for each of them. A later reader of a record written only by an arm that did not run reads a record the program never wrote. The protocol finding `read_unwritten` reports it, as under a guard.
-4. **The selector is ready.** Its bands are read at the case's start under the guard's record rules: each band's write and decode must be complete by then (`RECORD_NOT_READY`, `RECORD_UNDECODED`). With the frame table, every earlier table update must also be complete.
-5. **Nothing older changes.** A listing opts in only by writing `case record`, which no earlier VM parsed. Every other `case` takes the path it took before. `FORMALRV_VM_NO_RECORD_CASE=1` removes the rule.
+## Example
 
-## Tests
+The listing `rc` of `ftq_vm/ocaml/test/cases/record_case.cases`:
 
-`ftq_vm/ocaml/test/cases/record_case.cases`, 13 cases:
+```text
+  @0 ns  measure  basis=Z  data[0]  -> c[0]
+  @0 ns  measure  basis=Z  data[1]  -> c[1]
+  @100 ns  c[0] -> decode_syndrome  rounds=1
+  @100 ns  c[1] -> decode_syndrome  rounds=1
+  case record c[0], c[1]:
+    0:
+      @200 ns  H  data[2]
+    1:
+      @200 ns  H  data[3]
+      @300 ns  H  data[3]
+    2:
+      @200 ns  H  data[2]
+    3:
+      @200 ns  H  data[2]
+      @300 ns  H  data[3]
+```
 
-- **Accepted:** the arms as alternatives (window 400 ns, three arms using `data[2]` at one instant); one band; a record written in an arm and read after the case; a case inside a loop; a selector read after a completed table update.
-- **Refused:** a selector decoded too late (`RECORD_UNDECODED`); a duplicate label and a label beyond the bands (`CASE`); a single arm (`CASE`); an arm's write read before it completes (`RECORD_UNDECODED`); a selector before a table update completes (`RECORD_NOT_READY`); trips whose arms overlap (`LOOP_BORROW_OVERLAP`).
-- **Reported, not refused:** an arm reading a record nothing writes (`read_unwritten` = 1), as under a guard.
+It is validated with a runtime of 400 ns, the end of the longest arm. Three arms use `data[2]` at 200 ns,
+which is no conflict because only one of them runs.
 
-The whole VM suite passes with the rule: 3,559 rows and cases, 0 failures.
+## Why it is sound
 
-## The compiler side
+1. The bits have one value at the start of the case and the labels are distinct, so at most one arm runs.
+2. The join is at least every arm: its time, storage and services are maxima over the arms, and its records are
+   the union of theirs. This is the join that the VM uses for a `case` whose selector is known only by bounds.
+3. A later reader waits for the writes of all arms, so for those of the arm that runs. If that arm does not
+   write the bit, the reader sees a value that this run did not write. The VM does not report this, as for a
+   guard.
+4. The selector's bits stay live, for the count of classical memory, until the arms decide.
 
-The System option `record-cases` (`Sysc_record_cases`, off by default) makes a guard and the negated guard on one band, each after the read of its band as the expansion writes it, one case with the two guards as its arms 1 and 0. Each arm keeps its guard, so the band is read and ordered as before.
+## The compiler
 
-- **Scheduling:** the scheduler lays the arms from one start (`case_at`).
-- **Printing:** the listing prints the case as `case record <band>:` (`Sys_ast.record_case`).
-- **Checks:** the scope check takes the band for the selector, and the listing-demand census (L2) counts the arms as taken, as the source's census counts its guards.
-- **Test:** `compiler/test/record_cases.ml`.
+The option `record-cases` (`Sysc_record_cases`) turns a guard and the negated guard on the same band into one
+case with the arms 1 and 0. The scheduler places both arms from one start, and the listing prints
+`case record <band>:`. Each arm keeps its own guard. The test is `compiler/test/record_cases.ml`.
 
-## Open
+## How it is checked
 
-On the readout row the compiled cases are printed and laid as alternatives. The VM, with or without this rule, still refuses that listing: the outermost selector of `c[206:207]` is read "at 0 ns" against a decode completing at 306,160 ns, where the listing places it at 316,160 ns. The plain `when`/`when ¬` tree is refused the same way, so the refusal is older than the rule. Small hand-written nests of guards and of record cases validate. The cause is not found; it may be the VM's timing base after statements whose spans read tables (the synthesised words). So no runtime under the rule is measured yet.
+`record_case.cases` has cases for the arms as alternatives, one band, a case inside a loop, a selector read
+too early, the frame table, a record written in an arm and read later, and each `CASE` refusal except the number
+of bands. `rv_record_case_liveness` in `review_r5.cases` compares the classical memory with that of the two
+guards.
 
-## After the first independent review (2 November 2026)
+## Limits
 
-The selector's bits stay live, for the classical-memory count, until the arms decide, as a guard's do (`review_r5.cases`, `rv_record_case_liveness`: a record case had counted fewer bits than the guard pair it replaces).
+- A read inside an arm of a record that nothing writes is counted in `protocol_findings`, not refused.
+- The VM does not use the values of the bits outside the case: two cases on the same bits are joined one by one.
+- `FORMALRV_VM_NO_RECORD_CASE=1` turns the rule off.
+- The rule has no Lean proof.

@@ -36,7 +36,7 @@ This has not been attributed yet. It is either an over-approximation of the VM o
 change of the staged compiler between the two compiles (`c0eb276e` → `432e1c2d`). Until it is explained,
 1,602,223 is the reported bound.
 
-**Attributed 2026-10-08, fixed 2026-10-09** ([ledger](../../Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): the installed VM gives fan7 its old figures exactly, so the staged compiler did not move the bound. The rise is the VM closing each two-arm guard (`1:` block, `0: skip`) into a frame. A VM rule that walks such an arm in place, installed as `9dabe3ba` (design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, addendum 2026-10-09), validates this same listing at 1,116,399 peak qubits, with runtime and services unchanged. fan7 gives the same 1,116,399 under it.
+**Attributed 2026-10-08, fixed 2026-10-09** ([ledger](../../Reports/FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): the installed VM gives fan7 its old figures exactly, so the staged compiler did not move the bound. The rise is the VM closing each two-arm guard (`1:` block, `0: skip`) into a frame. A VM rule that walks such an arm in place, installed as `9dabe3ba` (design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, "Arms of a `case`"), validates this same listing at 1,116,399 peak qubits, with runtime and services unchanged. fan7 gives the same 1,116,399 under it.
 
 ## Status of the figures
 

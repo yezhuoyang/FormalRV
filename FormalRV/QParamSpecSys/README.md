@@ -69,8 +69,8 @@ namespace can differ from the folder after the move into subject folders
 | `Commands/` | `sys_certify_resources` and `sys_certify_scheduled_resources` (`ResourceCertificateCommand`), `VMResources`, and `sys_def_shared` (`SharedSource`) | A new certification command or authored-text reader |
 | `Tests/` | Controls (`ControlTests`), machine-unit parser regressions, named-clause syntax controls | New regressions and controls |
 
-[VM_CERTIFICATES.md](VM_CERTIFICATES.md) describes what `vm_certificate` bundles and the example
-families it was checked on. Per-folder purposes are also in `docs/codemap/areas.json`; the
+[VM_CERTIFICATES.md](VM_CERTIFICATES.md) describes what `vm_certificate` contains and lists the
+example listings with calls that the resource VM checks. Per-folder purposes are also in `docs/codemap/areas.json`; the
 machine's fields are in [MachineSpectable.md](../../MachineSpectable.md).
 
 ## Entry points

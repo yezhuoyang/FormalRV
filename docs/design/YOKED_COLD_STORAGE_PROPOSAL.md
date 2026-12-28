@@ -1,170 +1,204 @@
-# Yoked cold storage: what the existing languages cannot express, and a general proposal
+# Cold storage: codes with check phases, their maintenance, and streamed reads
 
-Status: **approved by the owner 2026-10-02 (P1–P4); implementation staged, see §5.** Proposed
-2026-10-01. Until the extension is installed, Gidney2025's cold storage is reported as an explicit gap.
+[Documentation guide](../README.md) · [Layouts of several codes](MULTICODE_LAYOUT.md) ·
+[Gidney 2025 audit](../../FormalRV/Audit/Gidney2025/README.md) ·
+[Machine reference](../../MachineSpectable.md)
 
-Paper: Gidney 2025, `Library/2505.15917/source/main.tex` l.1135–1220.
+Gidney 2025 (arXiv:2505.15917) keeps the exponent register of a factoring program in cold storage. Small
+surface-code patches hold it, and an outer parity-check code over the patches protects it; such storage is
+called yoked. The checks of the patches are measured in every round and the outer checks once in thousands of
+rounds, so the storage is dense only if the two sets of checks have different periods. A computation reads a
+stored qubit through a copy in a hot patch. This document describes the four general features that such a
+memory needs. None of them is specific to one paper.
 
-## 1. What the paper's QEC layer needs
+## 3. The four parts
 
-| Idea | Paper | Expressible today? |
+| Part | What it adds | Where |
 |---|---|---|
-| Hot storage and compute: d = 25 surface patches, 1352 qubits each | l.1161–1162 | **Yes.** `prepare_qec --code surface --distance 25` gives `Surface [[625,1,25]]`; the machine charges 2(d+1)² per patch. |
-| Magic states: cultivation to 10⁻⁷, then 8T→CCZ, under 10⁻¹² per CCZ, 150 rounds, six factories of 3 × 4 patches | l.1166, 1181–1190 | **Yes, as contracts.** `.machine` `spec factory_ccz` (latency 150 µs, workspace 16,224 qubits, output 3 blocks) and `spec factory` (one cultivation patch, 23 rounds). The `.qec` consumes `magic \|CCZ>` after `fuse-toffoli`. The factory interior is not compiled. That is the agreed system-call model, the same as for GE2021 and CainXu. |
-| Cold storage: surface codes yoked by a 2D parity-check code, 430 qubits per logical, for the m = 1280 exponent qubits | l.1135–1149, 1163 | **No.** |
-| Streaming: Z-split copies of cold exponent qubits to hot lookup addresses during loop 1, interleaved with yoke checks | l.1176–1180 (left to future work by the paper) | **Logically yes, physically no.** `Ppm_transfer.split_z` and `erase_z_branch` compose it from existing PPM (MULTICODE_LAYOUT.md). The geometric split, the interleaving with yoke checks and its timing cannot be expressed. |
+| P1 | named check phases on a code, each with a period | `.qec` |
+| P2 | layouts with symbolic wire ranges, and `.sysprog` stages with several codes | `prepare_qec --layout`, `qec_sys_staged` |
+| P3 | one maintenance contract for each phase | `.sysprog`, resource VM |
+| P4 | reads of a cold qubit through a hot copy | `prepare_qec --opt stream-z` |
 
-## 2. What was tried with the existing language
+### P1. Check phases on a code declaration
 
-1. **One code family (the current artifact).** `Gidney2025.qec` is `Surface [[625,1,25]]` for
-   every logical qubit. This is faithful for hot storage and compute. It is not faithful for the
-   exponent register: 1280 qubits at 1352 physical each, instead of 430.
-2. **`--layout` (fixed multiple code families).** `prepare_qec … --layout` with any mapping is
-   refused: `layout: program logical width must equal the fixed mapping's complete wire range`.
-   The Gidney program's width is the symbolic parameter `top`, and `--layout` needs a literal
-   width. It also refuses shifted call placements, which Gidney2025 uses 14 times. It runs only
-   in R1, outside the verified chain (MULTICODE_LAYOUT.md). Even at a literal width (`--specialize`)
-   it could only assign an *existing* code family. The registry (surface, steane, lp*, fivequbit)
-   has no yoked code. Assigning, say, a smaller-distance surface patch to the exponent register
-   would be a flattering substitute, which the audit rules forbid.
-3. **Flattening the yoked code into one `CodeBlock`.** A finite concatenated stabilizer code can be
-   written as one flat block if its checks and logicals are supplied. But the yoke's point is two
-   check sets on the same data, run at different rates: the inner surface checks every round, the
-   outer parity checks rarely, with their own decoder context. A flat block extracts all its checks
-   every round. That misstates both the qubit count (430 per logical relies on a large group of
-   n·m patches sharing workspace) and the maintenance load.
-4. **Compiled maintenance gadgets from existing PPM** (QEC_STORAGE_SURGERY_CAPABILITIES.md §4).
-   This means inner patches as ordinary blocks, and outer checks as generated multi-patch Pauli
-   product measurements in loops. It is expressible, but:
-   - the existing `.qec` maintenance is implicit (`--maintenance background`: the VM's service
-     charges every live block every round). A block cannot opt out of per-round full-check
-     maintenance, so the outer cadence and the lower per-round cost of yoked storage cannot be
-     stated;
-   - the outer checks' timing would be the PPM's, not the paper's yoke schedule;
-   - the 430-qubit footprint comes from smaller inner patches (inner distance below 25) protected by
-     the outer code. A block of inner distance < 25 is today simply a weaker block, and the
-     resource layer has no way to know an outer code protects it.
-
-**Conclusion.** The existing languages cannot state a code block whose protection comes from two
-check sets maintained at different cadences, and the VM cannot charge it. Everything else in the
-paper's QEC layer is expressible.
-
-## 3. Proposal (general, not paper-specific)
-
-The extension is general: concatenated and yoked storage appears in other papers as well (block
-codes in memory, outer codes over patches).
-
-### P1. `.qec`: check phases on a code declaration
-
-Let a `codes:` entry declare named check sets and a cadence for each:
+A code in the `codes:` section can divide its checks into phases. From
+`compiler/test/fixtures/yoked/YokedSurface2D_d3_w4.qec`, a code of 16 patches of distance 3:
 
 ```text
-code YokedSurface2D(d_in, n, m):
-  inner  = Surface(d_in) on each of n·m patches        every 1 round
-  outer  = ParityCheck2D(n, m) on the patches' logicals every r rounds
+    phase inner every 1 checks [0,128)
+    phase outer every 312 checks [128,142)
 ```
 
-`r` is a parameter the program states, not a constant of the language. Extraction statements gain
-an optional phase selector (`extract B phase=outer …`). With one phase, a declaration means what it
-means today. The Lean mirror (`QParamQEC.Syntax`) gets the same field. The verified `.qppm→.qec`
-chain is unchanged: a phase is a property of a code, not of a PPM.
+The period counts rounds and can be an expression over the program's parameters. The phases must tile the
+declared checks in order (`Code.check_wf`). An extraction selects one phase:
 
-### P2. Layout: symbolic family ranges in the verified chain
+```text
+  extract LogicData[0][0] phase=outer rounds=rounds using ancilla[128*rounds,142*rounds)
+    -> syndrome[128*rounds,142*rounds)
+```
 
-Let `--layout` take ranges given by expressions over the program's parameters (`[expBase,
-expBase+m)`), checked by the existing interval analysis, and admit shifted placements whose range
-stays inside one family. This removes the literal-width restriction and the R1-only status. It is a
-verified-pass change, so it needs a simulation lemma like the other chain passes.
+Without `phase=` an extraction measures every declared check. A code without phases means the same as before.
+A phase that the code does not declare is an error, and the message names the declared ones.
 
-### P3. Sys layer and VM: per-phase maintenance
+A phase says which checks are measured and how often. It adds no claim about the distance of the code at that
+period.
 
-`spec maintenance` gains one load per phase: rounds per period, measure qubits, syndrome bits, and
-decoder context. A block of a phased code is charged its inner phase every round and its outer
-phase every `r` rounds. This is a VM change.
+### P2. Layouts with symbolic ranges
 
-### P4. Streaming as a general pass
+The registers of a paper program have symbolic widths, so a layout takes expressions over the program's
+parameters. This is a layout of the Gidney 2025 audit
+(`FormalRV/Audit/Gidney2025/Resource/Inputs/PaperMachine_q1M/gidney2025.layout`):
 
-A pass that turns "read a cold logical as a control" into `split_z`, the hot use, then
-`erase_z_branch`, interleaved with the outer phase's schedule. The logical part already exists
-(`Ppm_transfer`). The pass adds only placement and timing.
+```text
+Hot1 surface d=25 wires=[0, expBase)
+Cold YokedSurface2D_d11_w16 d=44 wires=[expBase, expBase + m) stream-to=Hot2[accBase - 6, accBase)
+Hot2 surface d=25 wires=[expBase + m, top)
+```
 
-### Not proposed
+The syntax and the refusals are in [MULTICODE_LAYOUT.md](MULTICODE_LAYOUT.md). A gadget must lie in one family
+for every call. `Data_footprint` computes the wires that each gadget can touch and gives it a family.
 
-- No `cold_storage` statement and no Gidney-specific syntax.
-- No fault-tolerance claim for the yoked code. The 430-qubit figure and its 10⁻¹⁵ rate stay the
-  paper's fitted numbers (fig. `yoked-costs`). The location-noise bound takes them as stated
-  hypotheses with break-even values, never as facts.
+In the staged compiler to `.sysprog`, each family has its own region of physical qubits, and each code has its
+own round helpers and maintenance contracts (`compiler/lib/qec_to_sys/sysc_admit.ml`).
 
-## 4. Until the owner decides
+### P3. Maintenance per phase
 
-- The exponent register is compiled hot. Reports give two figures:
-  - the paper board (1,000,000 qubits), where a qubit-capacity refusal is charged to this
-    language gap, not to the paper;
-  - a hot-equivalent machine for runtime.
-- The faithfulness ledger (`FormalRV/Audit/Gidney2025/Resource/Reports/FAITHFULNESS_LEDGER.md`)
-  records cold storage as gap **G-cold** (ours: language), and streaming as the paper's own open
-  item (l.1176–1180).
+Idle blocks are kept alive by a maintenance service that the resource VM charges. A `.sysprog` file states its
+price in contracts:
 
-## 5. Approved 2026-10-02: the paper's parameters and the staging
+| Contract | Charged |
+|---|---|
+| `spec maintenance` | in every round, one round of the first phase of period 1, or of all checks if the code has no phases |
+| `spec maintenance.PHASE` | one round of the phase, of length `round`, in every `period` |
+| `spec maintenance@CODE`, `spec maintenance@CODE.PHASE` | the same for one code of a file with several; `blocks` is the number of its blocks, and `logical_ancilla: 1` marks the code of the encoded ancillas |
 
-### The code the paper uses (no parameter is guessed)
+Phases can fall into the same round. The capacity checks therefore take, for each block, the sum of the
+measure qubits and service loads of the base contract and of every phase. This is an upper bound. The VM
+charges every contract with such a name or refuses the file; none is ignored. The refusal codes are
+`MAINTENANCE`, `SPEC_FIELD` and `MISSING_SPEC`.
+
+The staged compiler derives each contract from the compiled round of that phase. It refuses background
+maintenance of a phased code that has no phase of period 1, and it refuses the machine field `idle_period`
+together with phases or with several codes.
+
+### P4. Streaming
+
+A table lookup uses its address qubits only as controls in the Z basis. Such a read does not need the stored
+qubit itself. The option `--opt stream-z` (`compiler/lib/qppm_passes/stream_z.ml`) rewrites it into
+
+```text
+split_z c -> h ;  the read with Z_c replaced by Z_h ;  erase_z_branch c <- h
+```
+
+where `c` is the cold wire and `h` a wire of a scratch range. `split_z` makes a Z-correlated copy and
+`erase_z_branch` removes it; see [Correlated logical
+streaming](MULTICODE_LAYOUT.md#correlated-logical-streaming). The cold block then takes part in two joint
+measurements and in none of the operations of the read.
+
+The attribute `stream-to=T` of a layout line marks a family as cold and names the scratch range: a family, or
+a range of wires of one family. It can be repeated for several hot families. The pass handles two kinds of
+read:
+
+- **a run of statements** in one sequence that uses one cold wire, only as Z, and at least one hot wire;
+- **a gadget call** whose cold wires follow one pattern and are read only as Z. The call is relocated so that
+  all its wires lie in the hot family.
+
+Each cold wire takes three fresh records. The pass keeps the original read, and reports the reason, when the
+cold wire is written or read in another basis, when the pattern is not a single one, and when the read is in a
+loop whose binder ends in `__par`, because its parallel trips would share the scratch wire. The program must
+not touch the scratch range anywhere else. A bound that the pass cannot prove becomes a `requires` condition
+of the program or gadget.
+
+`stream_sound` (`FormalRV/Compile/Passes/StreamZ/OnePair.lean`) proves the first kind: with the three fresh
+records traced out, the rewritten window equals the original window followed by a reset of `h` to `|+>`, for
+every state. The reason is that every statement of the window commutes with the product of `Z_c` and `Z_h`,
+which `split_z` fixes to +1. `stream_sound_call` proves the second kind from a contract of the callee, and
+`stream_sound_loop` and `stream_sound_call_loop` (`WindowsAndLoops.lean`) lift both through loops.
+
+## 5. The yoked code of Gidney 2025, moves, and what Lean covers
+
+**The code.** `scripts/generators/make_yoked_code.py D_IN W OUT.qec` writes the declaration, with its checks,
+logical operators and phases, for an odd inner distance and a width divisible by 4.
 
 | Item | Value | Source |
 |---|---|---|
-| Inner code | surface code, d = 11 | Gidney 2025 fig. `yoked-costs` (asset `footprint_cold_yoked_uniform_two_sig_figs.pdf`): the dimension = 2 curve at 10⁻¹⁵ per logical-qubit round is labelled `d=11,m=1,n=256` (≈ 430 qubits per logical) |
-| Patches per instance | n = 256, a 16 × 16 array | same label; caption: "the number of used surface code patches per yoked code instance (n)" |
-| Instances sharing workspace | m = 1 | same label |
-| Outer code | 2D quantum parity-check code [[w², w² − 4w + 2, 4]], w = 16: [[256, 194, 4]] | Gidney et al., *Yoked surface codes*, arXiv 2312.04522, `Library/2312.04522/source/main.tex` l.215–251 and `squareberg-table.tex` |
-| Outer checks | X col (w), X row (w), Z bi-col (w), Z bi-row (w) on the patch logicals; Z supports permuted (`e_i ⊗ f_j ↦ e_i ⊗ f_jᵀ`) so they commute with X; two checks redundant | same, l.222–243 |
-| Outer cycle | 25·d·w + 4d rounds = 4444 rounds at d = 11, w = 16; outer checks measured sequentially by "an extra row and column of workspace surface code patches" | 2312.04522 l.355–371 (fig. `2d_full_cycle`) |
-| Concatenated distance | d_in · d_out = 11 · 4 = 44 | product of distances of a concatenated CSS code |
+| Inner code | rotated surface code, d = 11 | Gidney 2025, figure of the yoked storage costs |
+| Patches in a block | 256, a 16 × 16 array | the same |
+| Outer code | two-dimensional parity-check code `[[w², w² − 4w + 2, 4]]`, here `[[256, 194, 4]]` | arXiv:2312.04522 |
+| Outer checks | X on each column and row, Z on pairs of columns and rows with permuted supports, 4w − 2 independent | the same |
+| Outer period | 25·d·w + 4d = 4444 rounds | the same |
+| Distance | 11 · 4 = 44, the product of the two | concatenation of CSS codes |
 
-The 430 qubits per logical is the paper's fitted figure. The audit derives its own footprint from the
-declared block (data, inner measure qubits, outer workspace) and the compiled phase helpers. It
-compares that footprint with 430 and never takes 430 as an input. The yoked logical error rate of
-10⁻¹⁵ stays a hypothesis of the location-noise bound, with a break-even value.
+With `--workspace` the block also holds the extra row and column of patches through which the outer checks are
+measured; the name of the code then ends in `_ws`. The audit uses this form. The paper gives 430 physical
+qubits for each stored logical qubit and a logical error rate of 1e-15 per round. Both are fitted figures of
+the paper. The audit computes its own footprint from the declared block and uses the error rate only as a
+stated hypothesis.
 
-### Staging (from the implementation survey of 2026-10-02)
+**Moves.** A cold qubit that a span of statements uses in several bases cannot be read through a copy. For it
+`stream-z` moves the qubit to the scratch wire, runs the span there and moves it back, with three records for
+each move. If the span ends by measuring the qubit in the Z basis and nothing later touches it, there is no
+move back. The compiler does not see the callers of a gadget, so it reports the condition that no caller reads
+the qubit again. `FormalRV/Compile/Passes/MoveSound.lean` proves `move_out_sound`, `move_back_sound`, and for
+a whole span `move_span_consumed` and `move_span_back`.
 
-1. **P1, OCaml:** add `phases` to `Code.block` and `ephase` to extract sites. When neither is used,
-   the printed output is unchanged.
-2. **P3 for single-code phased programs:**
-   - the staged compiler emits `spec maintenance.<phase>`;
-   - the VM charges each phase at its period;
-   - this lands after the bounded-table trip change (docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md), on the same file.
-3. **P1, Lean:** `CodeBlock.phases` (default `[]`), the reader and printer, and one `rfl` pin
-   (`codeModel` ignores phases). This step needs a full rebuild slot on the shared cache.
-4. **P2, OCaml, plus the L4 Lean proof:** symbolic family ranges, family-monomorphic shifted calls,
-   and layouts routed through the verified chain.
-5. **P2-sys:** multi-code staged compiler and per-code maintenance specs.
-6. **P2 L5:** multi-family `Lays`/`Encoding`. This is the long pole. Until it lands, multi-family
-   output is "L4-verified, L5 single-code only" and is never called verified end to end.
-   **P4:** the `stream-z` QPPM pass and its `stream_sound` proof.
+**Copies per family.** A gadget that is called on registers of two families gets one copy for each
+(`clone_by_family.ml`), since a placed gadget names one family.
 
-Every step leaves the existing corpus byte-identical (`r1_corpus_oracle --chain --against BASE`,
-`check_staged_corpus.py`, VM JSON snapshots), and all fixtures live in `compiler/test` or
-`compiler/examples`.
+**Blocks that are not full.** The 1280 exponent qubits do not fill the last block.
+`FormalRV/Compile/Passes/PadK.lean` treats the unused logical qubits as `|0>`: the padding is an isometry
+(`PK_isometry`) that commutes with every Pauli operator on a used wire (`PK_axis`).
 
-## 6. 2026-10-12: a merge's extraction may select a phase (owner decision)
+**The compilation theorem.** `LayoutM.compile_soundMP` covers the lowering from `.qppm` to `.qec` over a table
+of families; see [Why the compiled program is right](MULTICODE_LAYOUT.md#why-the-compiled-program-is-right).
 
-Until this date a merge's extraction measured every check of every parent block in each of its
-rounds, by rule ("a phase belongs to one declared code block, not to a merged one"): every round of
-a copy between a yoked block and a hot patch ran the block's outer checks too, which the block's own
-declaration schedules once in 4,444 rounds. The paper has the streaming "interleaved with the
-required yoke checks" (Gidney 2025 l.1178–1179), and P4 above has a streamed copy run beside the outer
-phase's schedule. The owner's decision: take what is consistent with the paper.
+**What Lean does not cover:**
 
-- **The rule** (`Code.parent_phase`). `extract MERGE[0][0] phase=NAME rounds=R ...`: a parent whose
-  code declares check phases is extracted in the phase NAME, a parent whose code declares none in
-  full. A phased code that does not declare NAME is an error, and so is a phase on a merge none of
-  whose parents' codes declares phases.
-- **The lowering** (`prepare_qec --opt merge-phase`, off unless named). Under a layout, a merge whose
-  phased parents agree on their phase of period one (`Code.round_phase`) extracts it; its ancilla and
-  syndrome bands count that phase's checks.
-- **What runs the other phases.** The maintenance service, at their periods, as for an idle block
-  (P3); a merge does not suspend it.
-- **Not stated in Lean.** The Lean `.qec` syntax has a code block's phases and no phase selector on
-  an extraction.
-- **Gidney2025.** The 13 merges with a cold block run 44 rounds of 34,680 inner checks (2,425 ns a
-  round) instead of all 34,775 (11,775 ns with `heavy-route`); the VM of record validates the listing
-  at 8.19 d against 8.46 d.
+- `stream_sound_call` assumes that the callee reads the cold wire only as Z (`hspec`). The two theorems about
+  spans assume that the relocated span is the original one with the wire renamed (`hspan`). The OCaml pass
+  establishes both facts by its own analysis, and no certificate carries them to Lean.
+- Lean reads and prints the phases of a code (`CodePhase` in `FormalRV/QParamQEC/Syntax.lean`), but its syntax
+  has no `phase=` on an extraction. The reader rejects such a file, and the exporter refuses to write one.
+- That the outer code protects the patches between two outer rounds is a hypothesis taken from the paper.
+
+## 6. A merge that extracts one phase
+
+A copy between a cold block and a hot patch is a merge of the two, and the merge measures the checks of both
+blocks for many rounds. Without a selector it would measure the outer checks of the cold block in each of
+these rounds, although the code schedules them once in 4444. A merge can therefore select a phase:
+
+```text
+extract LogicDataMerged1[0][0] phase=inner rounds=44 using ...
+```
+
+A parent whose code declares phases is extracted in the named phase, and a parent whose code declares none in
+full (`Code.parent_phase`). It is an error if a phased parent does not declare the name, or if no parent has
+phases.
+
+The option `--opt merge-phase` makes the compiler write this form under a layout, when the phased parents of a
+merge agree on their phase of period 1. The maintenance service runs the other phases at their periods, as for
+an idle block; a merge does not suspend them. Measuring the inner checks in each round and the outer checks at
+their period is what the code declares for a block that is not in a merge. That the merged code keeps its
+distance under this schedule is not proved.
+
+## How it is checked
+
+| Test in `compiler/test` | What it checks |
+|---|---|
+| `code_phases.ml` | phases on a declaration, `phase=` on an extraction, and the refusals |
+| `phased_maintenance.ml` | the contract of each phase against its compiled round |
+| `merge_phase.ml` | merges that extract one phase, and the refusals |
+| `multicode_layout.ml`, `multicode_sys.ml` | symbolic layouts, and files with several codes down to `.sysprog` |
+| `stream_z.ml` | windows, calls and moves that are rewritten, and reads that are kept with their reason |
+
+`FormalRV/Examples/CodePhases/ReaderPrinter.lean` checks the Lean reader and printer on codes with and without
+phases.
+
+## Limits
+
+- The outer checks are extracted with one ancilla each. The surgery through the row and column of workspace
+  patches is not compiled; its patches are counted and maintained.
+- The compiler places a streamed copy where the program reads it. It does not choose a time relative to the
+  outer phase.
+- The scratch range is chosen by the author of the layout.

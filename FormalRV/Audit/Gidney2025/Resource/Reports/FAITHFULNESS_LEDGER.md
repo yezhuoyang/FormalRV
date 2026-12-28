@@ -392,7 +392,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   57.17 d, **1,116,399 peak qubits**, every service unchanged.
   - The listing as compiled for 1,500,000 qubits is now validated on that machine. The first verdict
     refused it on qubits at 1,602,223.
-  - Gate and design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, addendum 2026-10-09.
+  - Gate and design: `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, "Arms of a `case`".
   - Verdicts: `../Inputs/Counterfactual_q2M/vm_fan8_{q1500k,q2M}_9dabe3ba.json`.
 - **The S-CCX switch is confirmed in Lean.** `lake build FormalRV.Targets.Gidney2025` plus
   `Semantic.Compilation.SpecText` ran green: 5,410 jobs, 402 rebuilt, 7,996 verifier acceptances, no

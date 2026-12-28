@@ -1,20 +1,33 @@
 # The premise layer
 
-[Documentation guide](../README.md) · [Feature closure](../maintenance/FEATURE_CLOSURE_2026-11-01.md) · [VM rules](VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md)
+[Documentation guide](../README.md) · [Machine reference](../../MachineSpectable.md) · [Factory supply and
+frame tables in the VM](VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md)
 
-Owner decision (2 November 2026): a construction a paper relies on and does not demonstrate is priced at the paper's own claim as an explicit, opt-in **premise**, so the audit can say how much of a gap that claim accounts for. A premise is never a figure of record: every verdict that uses one lists it with the line of the paper it rests on, and the audited figure stays the one compiled without premises. The difference between the two is the authors' share; what remains with every premise granted is ours or the paper's own counting.
+Some papers rely on a construction that they do not demonstrate, for example a measurement across any two
+blocks of a code in one cycle. The compiler cannot lower to a construction that is not given. It can, however,
+replace its own construction by one operation that costs what the paper says. Such an operation is a premise.
+It answers the question how much of the distance between a published figure and the audited one rests on that
+claim. Premises are off unless they are named. A verdict that used one says so and quotes the line of the
+paper, and the audited figure is always the one without premises.
 
 ## Declaring a premise
 
-A machine file declares each premise as a contract and the claim it rests on:
+The machine file declares each premise as a contract, with the claim it rests on. From
+`FormalRV/Audit/Zhou2025/Resource/Inputs/Closure_premise/paper_premise.machine` (the source line is shortened
+here):
 
 ```text
-spec premise.NAME:
-  resource { latency: L ns, workspace_qubits: W total, gates: G total, decoders: D total, classical_data_bandwidth: C bits/us, qubit_routing_bandwidth: R qubits/us, ancilla_bandwidth: A qubits/us }
-  source "<paper, section or line: the claim>"
+spec premise.one_round_prep:
+  resource { latency: 1004000 ns, workspace_qubits: 0 total, gates: 0 total, decoders: 0 total,
+             classical_data_bandwidth: 0 bits/us, qubit_routing_bandwidth: 0 qubits/us,
+             ancilla_bandwidth: 0 qubits/us }
+  source "arXiv:2505.15907 main.tex:507-509 (Zhou 2025): |0>/|+> input states are prepared by ..."
 ```
 
-`Premise_decl` (`compiler/lib/inputs/premise_decl.ml`) reads it; a missing or empty `source` line is refused. The staged compiler prints the declaration back in the listing, after the factory contracts (`Sysc.machine_specs`), so a canonical machine file under `derive-contracts` keeps it in that place. A value the paper does not state (a service count the paper is silent on, a round time) is declared and named as ours in the input's README; the premise is the paper's claim, not our value.
+A premise without a source line, or with an empty one, is refused. The compiler prints the declaration into
+the listing after the factory contracts. If the paper does not state one of the values, such as the length of
+a round or the number of services, the value is declared all the same, and the README of the input says that
+it is not the paper's.
 
 ## Attributing a gap
 
@@ -35,66 +48,95 @@ unspecified construction is not replaced by another one.
 
 ## Lowering to a premise
 
-`qec_sys_staged --opt premise=NAME` (repeatable) lowers the construction NAME names to one listing operation, `premise  name=NAME  <the blocks it acts on>  -> <the records it writes>`, priced by the machine's `spec premise.NAME`. An option naming a premise the machine does not declare, or a name no lowering knows, is refused. The kinds (`Sysc_expand.premise_kinds`):
+`qec_sys_staged --opt premise=NAME`, which can be repeated, lowers the construction to one operation of the
+listing:
 
-| Kind | Replaces | Writes | For |
+```text
+premise  name=NAME  <the blocks it acts on>  -> <the records it writes>
+```
+
+A name that no lowering knows is refused, and so is a premise that the machine file does not declare.
+
+| Kind | Replaces | Writes | Used for |
 |---|---|---|---|
-| `bridged_measure` | a merge of factors on two or more blocks, its extraction, its syndrome decode and its split | the merge's records | Pinnacle F19: any-support measurement across bridged blocks in one cycle |
-| `in_block_measure` | a surgery on one block, its extraction, its syndrome decode and its split | the surgery's outcome and the split's readout | Pinnacle F18: the in-block gadget system measures any logical Pauli of a block in a cycle |
-| `one_round_prep` | a \|0⟩ or \|+⟩ preparation of a fresh block, or of an existing one (a reset) | nothing | Zhou2025 F18: one SE round, on correlated decoding |
-| `pipelined_round` | each block's one SE round after a transversal gate (`transversal G A B` then the run `extract A[a][0] rounds=1`, `extract B[b][0] rounds=1`; one code, no phase or member range) | nothing: our readout of the round's measure qubits follows it and writes the round's syndrome bits | Zhou2025: the round's gates pipelined with the next move. The premise runs on the block's data qubits and a fresh group of its measure qubits; the group stays held through our readout, so the block's next route may run beside the readout. The decode stays ours |
-| `expected_fixup`, `expected_fixup2` | a run of record-guarded surgery corrections after a CCZ injection (consecutive `when c[r]:` guards, each body a correction that merges): three are `expected_fixup`, two `expected_fixup2` (both declared; one option `premise=expected_fixup`); a run of four or more is refused | the records the bodies write (their merges' outcomes and logical readouts) | Jacinto2026: the fix-ups at their expected cost (1.5 `T_CX` per Toffoli). The premise runs on the data blocks the merges name, after the classical read of every record its guards read, so it still waits for the injection's decode |
-| `call` (`premise=NAME:GADGET`) | each call of GADGET or of a copy of it (a unit named GADGET or GADGET__…) in the units the run reaches; the callee's body is not run there | every c-register band the callee writes, at its end | Gidney2025's operation times (addition, lookup, phaseup). NAME is the premise's own name, not a kind's |
+| `bridged_measure` | a merge of factors on two or more blocks, with its extraction, syndrome decode and split | the records of the merge | Pinnacle: a measurement of any support across bridged blocks in one cycle |
+| `in_block_measure` | a surgery on one block, with its extraction, syndrome decode and split | the outcome and the readout of the split | Pinnacle: any logical Pauli product of a block in one cycle |
+| `one_round_prep` | the preparation of a block in `\|0>` or `\|+>`, fresh or reset | nothing | Zhou 2025: one round suffices with correlated decoding |
+| `pipelined_round` | the one round of each block after a transversal gate | nothing; the readout of the round stays and writes its syndrome | Zhou 2025: the gates of a round run while the next blocks move |
+| `expected_fixup`, `expected_fixup2` | three, or two, consecutive guarded corrections after a CCZ injection | the records that the corrections write | Jacinto 2026: corrections at their expected cost |
+| `clifford_frame` | nothing: without the premise the statement `frame clifford` is refused | nothing | IonQ: [run-time block frames](CAT_STATE_BLOCKS_PROPOSAL.md#run-time-block-frames) |
+| `NAME:GADGET` | each call of the gadget, or of a copy of it | every record that the gadget writes, at its end | Gidney 2025: the stated times of an addition and a lookup |
 
+Some details decide what a premise covers:
 
-A merge's blocks are decided as its own lowering decides them (`Qec_ast.distinct_block_slots`): two factors on one block are one operand, and a measurement left on one block is `in_block_measure`'s kind, not `bridged_measure`'s. When the call's values decide whether two factors share a block (`LogicData[jA]`, `LogicData[jB]`), the lowering is a `case` on that equality, one arm for each outcome; an arm whose kind is not selected is our construction. When both arms are premises they write the same record, so the outcome's decode follows the `case` once instead of closing each arm. A merge with two or more such undecided factors is left to ours.
+- **Undecided blocks.** Two factors on one block are one operand, so a measurement on one block is
+  `in_block_measure`. If only the call's values decide whether two factors share a block, the lowering is a
+  `case` on that equality, and an arm whose premise is not selected keeps the compiler's construction. A merge
+  with two or more such pairs is not replaced.
+- **What stays.** The decode of the outcome of a measurement and of the readout of a split is emitted as
+  without the premise. For `pipelined_round` the readout and the decode of the round stay.
+- **Corrections.** `premise=expected_fixup` selects both sizes, and both must be declared. The operation waits
+  for each record that the guards would have read. A run of four or more corrections is refused.
+- **One code only.** `premise=NAME@CODE` replaces only constructions whose blocks all have the code `CODE`.
+  The audit of Gidney 2025 uses `bridged_measure@Surface`, because the paper prices surgery on hot patches and
+  not on cold storage.
 
-**`premise=NAME@CODE`** lowers only the constructions whose blocks are all of code CODE. Each kind checks its own blocks: a merge's factors, a surgery's block, a prepared block, a round's code. CODE must be a code of the program's `codes:` section, or the option is refused. Gidney2025 grants its 25 µs surgery step to hot surface patches only (`bridged_measure@Surface`), not to the yoked cold blocks, whose access the paper does not price.
+### A premise for a whole gadget
 
-**The `call` kind's sites.** The operation holds every data qubit the callee's body touches, its callees' included, so nothing can use them while it runs. A round helper of a data block stands for that block. Each address is taken as a hull over the loops around it:
-- The address must grow or shrink with each loop index.
-- A loop's bounds are taken at their least start and largest end over the loops around it. A presence loop is taken at its bound's shape (`1 - (…)`, `x % 2`), whether it reads an enclosing index or a value of the caller.
-- The hull must have a literal width at the call. Otherwise the call is refused, naming the address or the loop. A generic gadget called with symbolic widths is such a case: lower its copies instead.
-- A width is read with every truncated difference taken as a true one (multi-family data addresses `(rv_database + k - 1280)*625`). Monus is 1-Lipschitz, so that width bounds the true one, and the hull starts at the true least address.
-- A listing table read (`rvCatLayers[w]`) is its entry at a literal index, and at most the table's largest entry otherwise.
-- GADGET names the source gadget: a program that has only its copies (`GADGET__…`) is accepted.
+With `premise=NAME:GADGET` the body of the gadget is not run. The operation holds every data qubit that the
+body, and the gadgets it calls, can touch. For each address the compiler takes the hull over the loops around
+it. The address must grow or shrink with each loop index, and the hull must have a literal width at the call;
+otherwise the option is refused with the name of the address or loop. The hull may be larger than the set of
+qubits that are touched, never smaller. The ancillas, magic states and decodes of the body are what the
+premise replaces, and its workspace is the declared one.
 
-The operation writes every c-register band the callee writes (a superset of those read outside it). The callee's ancillas, factory states, syndrome and decodes are what it replaces, and its workspace is the declared one. A gadget that is itself a premise, or that only a premise's body calls, keeps its body, and nothing runs it. L2 takes no call demand from a premised call (`call:NAME`).
+## The rule of the resource VM
 
-What the premise does not cover stays ours: the outcome decode of a measurement, and the split's readout decode, are emitted as without the premise. L2 (the listing's demand census) takes no rounds or syndrome decodes from what a premise replaced (`Sysc_expand.premised`), L3 counts a premise's records written at its end, and K6 keys a premise by name, register, width and records (the VM checks its sites).
+1. **Declared or refused.** An operation that names an undeclared premise is refused (`PREMISE_UNDECLARED`).
+   With `--machine`, each premise of the listing must stand in the machine file with the same fields and the
+   same source line (`MACHINE_MISMATCH`). Names consist of letters, digits and `_`, and a listing declares at
+   most eight premises (`PREMISE`).
+2. **Charged as declared.** The operation lasts its `latency`. It holds its blocks for that time, so that any
+   other use is refused (`QUBIT_BUSY`). Its workspace counts against the qubits of the machine, and its five
+   services against the capacities.
+3. **Records at its end.** A read before the end is refused (`RECORD_NOT_READY`), as for a measurement.
+4. **Listed.** The verdict holds `premises_used`, with the source, the number of executions and the charge of
+   each, and `conditional_on_premises`, which is true if any was executed. A listing without premises has
+   neither field.
+5. **Not in a maintenance round.** A round body that runs a premise is refused (`PREMISE`), because
+   maintenance is charged for every block in every round and would not appear in the number of executions.
 
-## The VM's premise rule (draft for the owner's approval)
+**Why this is sound.** The VM does not derive the cost of a premise; it takes the declared one. A verdict with
+premises is therefore valid exactly if the premises hold, and it is reported in that form. Everything around
+the operation is checked as usual: its blocks, its records, its workspace and its services. Without a declared
+premise no verdict changes.
 
-The resource VM reads `spec premise.NAME` (fields as above, then the `source` line) and the operation `premise name=NAME <sites> -> <records>`:
+With `derive-contracts` the compiler charges a premise in the contract of a gadget as the VM does: its
+workspace over its latency, its services, and the classical traffic of the records it writes.
 
-1. **Declared or refused.** A premise's name is letters, digits and `_`, in its declaration and in the operation (`PREMISE`). An operation naming a premise the listing does not declare is refused (`PREMISE_UNDECLARED`). Under `--machine`, every premise of the listing must be in the machine file, with the same fields and the same `source` line (`MACHINE_MISMATCH`).
-2. **Charged exactly.** The operation lasts the declared `latency`; it holds its sites for that time, as a gate holds its qubits (`QUBIT_BUSY` for any other use); `workspace_qubits` more qubits are live over that time and count against the machine's qubits; the five declared services are reserved over that time and count against the machine's capacities.
-3. **Records at its end.** Its records are written when it ends: a read before that is refused (`RECORD_NOT_READY`), as for a measurement.
-4. **Listed.** The verdict carries `premises_used`, every premise the listing declares with its `source`, how often the run executed it (counted as opcodes are: per trip, the larger of alternatives) and what one execution is charged (`charged`: the declared latency, workspace and five services, each with its unit), and `conditional_on_premises`, true when any count is nonzero. Every string the verdict prints is escaped. A listing without premises carries neither field. At most 8 premises per listing.
-5. **Not in a maintenance round.** A maintenance round body (`round_body`, `maintenance explicit`) that runs a premise, itself or through a call, is refused (`PREMISE`): a round body is charged for every block in every round, outside the run's counts, so a premise there would price maintenance at a claim the verdict lists as unused.
+## The attribution table
 
-**Soundness.** The rule admits nothing the paper's claim would not: the operation's cost is what the machine declares, not something the VM derives, so a verdict that used a premise is exactly as valid as the premise. It is therefore always reported as conditional on it, with the claim's source, and never stands as the audited figure. Everything around the operation is checked as before: its sites cannot be used by anything else while it runs, its records cannot be read early, its workspace and services count against the machine. With no premise declared, no verdict changes. Cases: `ftq_vm/ocaml/test/cases/premise.cases` (15) and, after the third independent review, `review_r5c.cases`: a premise in a round body (P1), a name that carried JSON into the verdict and a name with a `-` (P2), the charge listed (P3).
+`compiler/bin/premise_attribution.exe` compares verdicts of the VM:
 
-**The compiler's contracts under a premise** (`derive-contracts`).
-- **Workspace and latency.** The qubit walk charges a premise's declared `workspace_qubits` from its start to its end, and takes its `latency` as its duration (`Sysc.op_hold`), as the VM's rule 2 charges them.
-- **Record traffic.** A premise's demand is its declared services plus the classical traffic of the records it writes over its latency (`Sysc_schedule.facts`), as the VM charges any operation that writes records.
-- **Issue #35.** A loop of zero or one trip over the loops around it (a presence loop `x/2^k%2` of an enclosing index `k`) is charged its trip at every index, as the VM's compressed walk of the enclosing loop charges it. Before the fix, a trip walked at its own index read the bit 0 there and charged nothing. Gidney2025's `prepMaskedP__s5` then printed 15,198 qubits against the VM's 17,694, once `bridged_measure` removed the merge that had hidden the gap. The fix also applies with every premise off: Gidney2025's small point changes one printed contract, 17,797 → 17,695, the VM's own measure; its figures are unchanged.
+```text
+premise_attribution --base VM.json [--with NAME=VM.json]... [--all VM.json] [--paper NS]
+```
 
-## Reporting
+It prints the runtime and qubits without a premise, with each one alone, and with all together. With `--paper`
+it adds the share of the gap that each one closes. It refuses a verdict that is not `RESOURCE_VALIDATED`, a
+base that used a premise, and a `--with` verdict that did not use its premise.
 
-`compiler/bin/premise_attribution.exe --base VM.json [--with NAME=VM.json]... [--all VM.json] [--paper NS]` prints the table: the audited figure (no premise), each premise alone, all together, and with `--paper` each one's share of the gap (ours less the paper's) that granting it closes. It refuses a verdict that is not `RESOURCE_VALIDATED`, a base that used a premise, or a `--with` verdict that does not list its premise as used. Savings of several premises need not add, so the table gives each alone and all together.
+## How it is checked
 
-## First figures (2 November 2026, small points, `RESOURCE_VALIDATED --require-specs`)
+- `compiler/test/premise_layer.ml` compiles small programs with and without a premise of each kind except
+  `clifford_frame`, which `compiler/test/cat_measure_pass.ml` covers. It checks that nothing else changes, and
+  that undeclared and unknown names are refused.
+- `ftq_vm/ocaml/test/cases/premise.cases` and `review_r5c.cases` hold the VM cases, among them an undeclared
+  premise, a record read before the premise ends, and a premise in a round body.
 
-Pinnacle `jonesFourT` (the stored stage's reduction, the round-3 baseline recipe plus `patch-loads`, machine `Pinnacle/Resource/Inputs/Assumed/Closure_premise/`):
+## Limits
 
-| Figure | Premises granted | Runtime | Peak qubits | Executions |
-|---|---|---:|---:|---:|
-| ours, audited | none | 22.596 ms | 86,023 | |
-| ours | `bridged_measure` (F19) | 19.952 ms | 85,999 | 35 |
-| ours | `in_block_measure` (F18) | 4.568 ms | 86,012 | 37 |
-| ours | both | 1.923 ms | 85,910 | 72 |
-
-The premise machine without the option gives the audited figure exactly (22.596 ms, 86,023). The paper states no per-gadget time, so the gap share is not computed at this piece.
-
-Zhou2025 `gLaRunwayAt`, bits = 8, d = 27 (the stored recipe, machine `Zhou2025/Resource/Inputs/Closure_premise/`): 22,112.8 ms audited; 20,978.9 ms with `one_round_prep` (4 sites, 42 executions); 386,869 qubits both.
+- A premise says nothing about the error rate or the distance of the construction it stands for.
+- The compiler does not check that the source line supports the declared values. The line is there for a
+  reader to compare.
+- The direct compiler `qec_sys` refuses a premise.

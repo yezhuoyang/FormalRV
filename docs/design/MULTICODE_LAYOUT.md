@@ -1,240 +1,165 @@
-# Fixed multiple-code compilation from PPM
+# Several codes in one program: layouts, transfer and correlated streaming
 
-Implemented 2026-09-20 in the OCaml compiler. No PPM instruction or QEC statement
-constructor was added. The optional `--layout FILE` compilation setting assigns
-logical wire ranges to existing stabilizer-code types:
+[Documentation guide](../README.md) · [Code phases and cold storage](YOKED_COLD_STORAGE_PROPOSAL.md) ·
+[Cat-state measurement](CAT_STATE_BLOCKS_PROPOSAL.md) ·
+[Examples](../../compiler/examples/multicode/README.md)
+
+A `.qppm` program names logical wires and Pauli products; it does not say which code holds a wire. A layout
+file gives each range of wires a stabilizer code, so that one program can use, for example, a dense memory
+code and a surface-code processor. The layout is an input of the compilation. It adds no statement to `.qppm`,
+and the `.qec` stage that comes out names a code for each family of blocks.
+
+## The layout file
+
+One line for each family (`compiler/examples/multicode/transfer.layout`):
 
 ```text
 Memory steane d=3 wires=[0,2)
 Processor surface d=5 wires=[2,3)
 ```
 
-Ranges must be nonempty, ordered, disjoint, contiguous from zero, and cover the
-literal source program width exactly. Each family packs its own wires into
-blocks of its code's `k` logical qubits. Different families retain separate
-storage even when they use the same code. Code names must identify consistent
-definitions; distinct distances of a registry type that shares one name require
-explicit, distinctly named code declarations. The selected source code remains
-the encoded-ancilla type. Conflicting definitions are rejected.
+The full form of a line is `FAMILY CODE d=D wires=[LO,HI) [per=N] [lane=L slot=S] [stream-to=T]`.
 
-The source remains PPM (`.qppm` in this repository). Both `prepare_qec --layout`
-and `main qec --layout` use the same mapping. Generated QEC binds every typed
-family and uses the existing canonical-product declaration with
-`base=operand_codes`, meaning each factor uses its own declared code. The other
-construction fields are unchanged. `qec_sys` needs no separate layout file:
-typed QEC contains that information.
+| Field | Meaning |
+|---|---|
+| `FAMILY` | the name of the block family in the `.qec` stage |
+| `CODE d=D` | a code of the registry, or one that the program or `--codes-from` declares, at distance `D` |
+| `wires=[LO,HI)` | the logical wires; an endpoint is an integer or an expression over the program's parameters |
+| `per=N` | the wires that one block holds, if fewer than the `k` logical qubits of the code |
+| `lane=L slot=S` | the family shares the blocks of `L`, its wires starting at logical qubit `S` of each block |
+| `stream-to=T` | the scratch family of the [streaming pass](YOKED_COLD_STORAGE_PROPOSAL.md#p4-streaming) |
 
-## Executable scope
+The file is given to `prepare_qec --layout FILE` or to `qppmc qec --layout FILE`. Later stages need no layout
+file: the `.qec` text declares each code and each family with its code. The code that `--code` selects is
+still the code of the encoded ancillas.
 
-* Literal operands and bounded loop indices must provably stay in one family.
-  A witness value cannot choose a family for an otherwise unbounded expression.
-* Measurements, conditional frames, fixed-global retained calls and encoded
-  Y preparation lower through QEC into SysProg. Packed logicals are supported;
-  parent extraction deduplicates blocks and weights workspace by their actual
-  check counts. Signed/mixed-Pauli code support comes from existing code circuits.
-* Physical data offsets sum each earlier family's `block_count * n`. Addressed
-  and idle extraction select each family's own helper and check width.
-* Canonical heterogeneous measurements use the maximum participating declared
-  distance as their explicit round policy. Their one-ancilla ideal parity
-  construction has **no claimed surgery distance or fault-tolerance guarantee**.
-* The generated physical schedule remains subject to explicit machine/gadget
-  contracts and independent VM admission. Magic production can use its existing
-  VM service contract and must match the declared encoded-ancilla type.
+With symbolic endpoints, the conditions that make the ranges nonempty and ordered are written as obligations
+into the notes of the stage, and the facts of a gadget's `requires` line are used to decide in which family a
+wire lies.
 
-Mapped wire indices dependent on unrestricted scalar call parameters, shifted
-call placements, dynamic remapping, opaque rotations, destructive logical
-readout, contracted extraction/maintenance and preparation outlining are not
-supported by this initial path. Unsupported cases refuse explicitly. The
-native-plan exporter refuses mapped compilation; existing single-code Lean
-certificates do not certify this extension.
+## What is refused
 
-This implements the first step of the
-[PPM-first storage/surgery design](QEC_STORAGE_SURGERY_CAPABILITIES.md).
-It does not implement independent yoke-check phases or paper graph/bridge
-surgery. A logical transfer composition is now available as described below;
-automatic placement and transfer insertion remain compiler work. Any new
-QParamQEC primitive requires the user's approval before implementation.
-Full-paper resource validation remains 0/3.
+`Code_layout` (`compiler/lib/qec_admission/code_layout.ml`) refuses a layout, with a message that starts with
+`layout:`, in these cases:
+
+- the ranges are not contiguous from zero, ordered and disjoint, or a literal range is empty;
+- the last endpoint differs from the logical width of the program;
+- an endpoint names something that is not a declared parameter;
+- a family name is repeated or reserved, or one code name stands for two different codes;
+- the families of one lane have different codes, or share logical qubits;
+- a wire expression crosses a family boundary, or no single family can be established for it. A value that the
+  program chooses at run time cannot select a code; a bounded loop index can, if its whole range lies in one
+  family.
+
+The lowering adds two conditions. A gadget whose wires shift with the call must be placed in one family for
+all its calls. When its calls lie in several families, `clone_by_family.ml` copies the gadget, one copy
+`g__F1`, `g__F2` for each family; a call that no copy can serve is refused. The option `batch` ([joint
+measurement batches](SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md#addition-b-joint-measurement-batches)) is
+refused together with a layout.
+
+## A measurement across two codes
+
+A Pauli product with factors in two families lowers to the canonical merge with `base=operand_codes`: each
+factor uses the checks and the logical representative of its own code. The number of rounds is the largest
+number of rounds among the codes of the operands (`Qec_families.rounds`). The checks of a parent block are
+counted once, also when several factors lie in that block.
+
+The merge measures the right parity. It is not by itself a fault-tolerant connection between two codes: the
+canonical construction has one surgery ancilla, and the choice of the largest distance as the number of rounds
+is not a distance theorem. For lifted-product blocks, the options `surgery-windows` and `lp-windows` give a
+construction with ancilla checks and a certificate; see [CANONICAL_LP_SURGERY.md](CANONICAL_LP_SURGERY.md).
 
 ## Transfer using existing PPM
 
-[`Ppm_transfer.move_and_reset`](../../compiler/lib/qppm_passes/ppm_transfer.mli) composes
-ordinary PPM measurements and conditional Pauli frames. The
-[authored example](../../compiler/examples/multicode/transfer.qppm) contains the
-same sequence as retained gadgets: transfer memory to processor, apply logical
-X, and transfer back. Both subsequent stages are generated by the OCaml compiler.
-Neither the PPM nor QEC grammar changes.
+A logical state moves between two codes with ordinary measurements and Pauli frames.
+`Ppm_transfer.move_and_reset` (`compiler/lib/qppm_passes/ppm_transfer.mli`) builds the sequence;
+`compiler/examples/multicode/transfer.qppm` writes it out for source wire 0 and destination wire 2:
 
-For source S and destination D, the sequence measures Z(D), corrects D to logical
-zero, measures X(S)X(D), measures Z(S), then applies the outcome-dependent Z/X
-corrections on D and an X correction to reset S. It consumes three record slots.
-The destination's previous state and correlations are discarded; the source's
-state and external entanglement move to D. Other logicals in either block remain
-unchanged in the ideal channel. Both blocks must already be encoded: this is
-logical reset within a code space, not initialization of raw physical data.
-Packed spectator storage stays resident, and the fixed wire mapping does not
-change. The distinct correlated streaming composition below also retains the
-fixed layout; neither construction implements geometric patch deformation.
+```text
+  measure Z data[2] -> c[0]
+  when c[0]:
+    frame X data[2]
+  measure X data[0] X data[2] -> c[1]
+  measure Z data[0] -> c[2]
+  when c[1]:
+    frame Z data[2]
+  when c[2]:
+    frame X data[2]
+  when c[2]:
+    frame X data[0]
+```
 
-The full compiled physical circuit passes nine independent encoded-channel
-checks with source, destination and spectator each entangled with a reference.
-Cases cover both transfer directions, same-block packed transfers, a retained
-call, inline and separate-gadget process-and-return, and signed code definitions. Four omitted-correction
-mutations fail. This small statevector oracle is an executable semantic check,
-not a Lean proof, a large-code simulation or a fault-tolerance argument.
+The first measurement and its frame set the destination to logical zero. The joint X measurement and the Z
+measurement of the source then teleport the state, and the frames correct it. The source ends in logical zero.
 
-`transfer_protocol.ml` also checks five compiler configurations and five invalid
-interfaces. All seven isolated-build Python methods pass, covering nine complete
-public-stage comparisons, native resource admission,
-literal VM bounds comparisons, and rejection controls. In particular, the
-transfer cases include repeated retained calls and a packed spectator.
-
-The actual-code run exposed a compiler restriction in idle maintenance: it
-rejected a complete syndrome wider than the decoder could receive during its
-compute latency. The corrected path preserves each whole round, emits the
-existing `DecodeSyndromeInput` with an explicit input interval, and includes both
-input and computation in the clock. It schedules one complete round per job and
-keeps the machine bandwidth unchanged. Existing batching is unchanged where a
-whole round already fits. Zero bandwidth and arithmetic overflow still refuse.
-`maintenance_input.ml` checks twelve round counts, complete record coverage,
-bandwidth and completion times; VM cases cover zero, one, repeated and symbolic
-round counts and reject a shortened input interval. These are system-lowering
-changes only, with no new QParamQEC or SysProg primitive.
-
-The 26 existing decoder/maintenance VM methods and the focused native batching,
-maintenance-scope, sized/atomic-decode, surgery and protocol-capability checks
-also pass after this fix. The complete native suite and 892-method VM result
-below predate the maintenance change; they are not claimed as fresh whole-suite
-results for this revision. QEC AST, text syntax and Lean syntax hashes are
-unchanged from the start of the transfer implementation.
-
-The optional [actual-code check](../../compiler/examples/multicode/check_actual_codes.py)
-instantiates this generic composition with the existing LP24/BB18 declarations
-and keeps all output under `compiler/_scratch`. It is separate from paper audit
-artifacts and cannot establish the paper's bridge costs or error properties.
-The default retains the transfer gadgets; `--inline` expands them in PPM.
-The retained-call form previously exceeded a 600-second system-compilation
-limit. Profiling isolated the remaining slowdown to optional scheduler
-collection, after R2 lowering and gadget release-horizon analysis completed.
-The collector reset its traversal budget for each distinct concrete callee,
-allowing far more expansion than its nominal 200,000-node bound. It now shares
-that budget across fresh callees, caches each fixed exported gadget body, and
-uses counted allocation tables instead of repeatedly scanning live lists.
-Allocation multiplicities, release checks and complete input schedules are
-preserved. Reaching the optimization limit retains the original schedule for
-independent VM admission; it is not itself an admission result.
-
-The fresh retained-call compilation finishes within the 180-second stage limit
-and passes native admission under the unchanged component machine: 5,526
-resident data qubits, an 8,530-qubit peak bound and a 539,716,011,000 ns reservation
-horizon.
-`scheduler_expansion.ml` checks shared and nested budgets, cached-call reuse,
-distinct physical frames and complete fallback preservation. The 26 native
-hand-calculated schedule cases, 100,000-instruction scaling cases, guarded
-scheduling cases, transfer protocol and encoded-channel checks, and all seven
-isolated-build PPM/VM methods pass after this scheduler change.
-All three full-size controls are rejected on the retained-call run too:
-`REGISTER_BOUNDS` for missing data storage, `QUBIT_CAPACITY` for insufficient
-physical qubits, and `CAPACITY_NOT_ADMITTED` for zero decoder capacity. Its final
-status is `GENERIC_TRANSFER_COMPONENT_VALIDATED`, with source/compiler hashes
-unchanged throughout the run. Thirty independent scheduling, guarded-path and
-native-resource mutation VM methods also pass. These are fresh focused checks;
-the historical whole-suite result below has not been rerun for this revision.
-
-The earlier expanded run remains separate evidence:
-The expanded LP24/BB18 transfer/process/return has passed native resource admission
-under the unchanged 11,033-qubit, 1-bit/us component machine: 5,526 resident data
-qubits, an 8,665-qubit peak bound and a 539,716,011,000 ns reservation horizon.
-These bounds describe the generic canonical construction and its explicit
-maintenance, not the paper's bridge or complete workload. Full-size quantum
-statevector simulation and a formal proof are not claimed. The status of the
-hash-bound run report separately records whether negative controls have completed. The first
-no-decoder control exceeded the runner's former 120-second limit; that timeout
-is not evidence of rejection. Large explicit runs can now select their runner
-timeout without changing VM admission rules.
-The completed rerun reports `GENERIC_TRANSFER_COMPONENT_VALIDATED` and rejects
-all three full-size mutations: insufficient data-register width, insufficient
-physical qubits, and zero decoder capacity. The last control completed with
-the explicit 300-second allowance. No timeout is counted as a rejection.
+- The state and its entanglement with other systems move to the destination. The previous state of the
+  destination is lost.
+- Other logical qubits in both blocks are unchanged.
+- Three fresh records are used.
+- Both blocks must already hold encoded states. The sequence is a logical reset inside a code space, not the
+  preparation of a block from bare qubits.
+- The layout does not change: later statements must name the destination wire.
 
 ## Correlated logical streaming
 
-`Ppm_transfer.split_z` composes an X measurement and conditional Z on the
-destination with a joint ZZ measurement and conditional X on the destination.
-Its ideal action is the isometry `|b> -> |b,b>`, discarding the destination's old
-state and correlations. The joint pair retains the source's external
-entanglement; packed spectators remain unchanged. Both encoded blocks and
-their physical storage remain allocated.
-It uses two fresh records and adds no language constructor.
+A lookup reads its address only in the Z basis. For such a use the state does not have to move: a Z-correlated
+copy is enough.
 
-`Ppm_transfer.erase_z_branch` measures X on the destination and conditionally
-applies Z to both operands. On the ZZ=+1 correlated subspace, it restores the
-source logical and resets the destination to encoded `|+>`. It uses one fresh
-record. This also transfers phase kickback from an intervening operation that
-preserves that subspace; it is not an inverse on arbitrary two-wire states.
-The [authored streaming example](../../compiler/examples/multicode/streaming.qppm)
-uses retained gadgets with a Z phase between split and erasure. Its layout and
-machine are shared with the transfer example; its service contracts are in the
-adjacent `streaming.sysspec`. QEC and SysProg remain compiler-generated.
+| Function of `Ppm_transfer` | Sequence | Effect | Records |
+|---|---|---|---|
+| `split_z` | measure X on the destination and correct with Z; measure ZZ and correct with X | `\|b> -> \|b,b>` | 2 |
+| `erase_z_branch` | measure X on the destination, correct both wires with Z | removes the copy, leaves the destination in `\|+>` | 1 |
 
-This implements a logical component useful for a future streaming protocol.
-It does not select the paper's yoke checks, maintenance/decoder phases, physical
-geometry, surgery distance, or error model. Both code blocks must already be
-encoded. No paper resource result or formal proof follows from this composition.
+The copy is correlated, not independent: this is an isometry on the Z basis and not a cloning operation.
+`erase_z_branch` undoes `split_z` on the subspace with ZZ = +1. An operation between the two that keeps this
+subspace, such as a phase on the copy or a lookup controlled by it, acts on the source as if it had read the
+source itself. On an arbitrary state of two wires the erasure is not an inverse. The example is
+`compiler/examples/multicode/streaming.qppm`.
 
-The full compiled circuits pass twelve independent encoded-channel checks,
-including both directions, same-block packed logicals, signed codes, retained
-calls and phase kickback. Source, destination and spectator each start entangled
-with a reference. Four missing-correction mutations fail. Five generated-stage
-cases and ten invalid-interface refusals pass in `transfer_protocol.ml`.
-The authored example independently passes resource admission at 39 resident
-data qubits, an 85-qubit peak and a 487,300 ns reservation horizon under its
-explicit test machine. No paper-named program is substituted.
-All nine isolated-build PPM/VM integration methods now pass, covering fourteen
-complete public-stage comparisons across mapping, transfer and streaming,
-plus reduced-capacity rejection controls and wide-syndrome maintenance.
-The original 42 surgery channels and nine transfer channels also pass again.
-This is fresh focused evidence; no fresh whole-suite or Lean result is claimed.
+The pass `stream-z` inserts these sequences by itself, and has Lean theorems; see
+[Streaming](YOKED_COLD_STORAGE_PROPOSAL.md#p4-streaming).
 
-## Reproduction and verification
+## Why the compiled program is right
 
-The [authored example](../../compiler/examples/multicode/README.md) includes
-machine and system-specification inputs and complete commands. Regression
-coverage is in [multicode_layout.ml](../../compiler/test/multicode_layout.ml),
-[surgery_semantics.ml](../../compiler/test/surgery_semantics.ml), and
-[test_multicode_layout.py](../../ftq_vm/test_multicode_layout.py).
+The chain of Lean passes covers a program with several families. `LayoutM.compile_soundMP`
+(`FormalRV/Compile/Passes/EndToEnd/EndToEndPassesM.lean`) states that the `.qec` program, run on an encoded
+state, implements the `.qppm` source, over a table that gives each data family its own code. The table is
+`FamTable` in `FormalRV/Compile/Passes/FamilyTable.lean`. The theorem assumes that every operand lies in the
+family that the layout chose (`InFamilies`), and that the operands and records are in range (`LeavesOK`,
+`QOK`, `FanOK`). `compile_soundM_multiPad` is the form for blocks whose unused logical qubits are held in
+`|0>` (`per=N`), and `compile_sound_certifiedM` the form in which the codes come with certificates. The copies
+per family are proved in `FormalRV/Compile/Passes/ClonePass.lean`.
 
-From `compiler`, run `dune runtest --build-dir _build_resource_continuation -j 2`.
-From the root, run `python3 -m unittest ftq_vm.test_multicode_layout -v`.
-The latter generates QEC/SysProg from authored PPM in temporary storage, compares
-the separate public compiler stages, and checks both the native resource VM and
-the literal Python VM. It includes reduced-capacity rejection controls. The
-semantic regression compares nine small heterogeneous parity instruments with
-an independent entangled-reference model and rejects family-alias mutations.
-These are executable checks, not Lean proofs or paper resource results.
+These are theorems about the passes as written in Lean. A stage that the OCaml compiler writes with a layout
+is not validated against them: the exporter that writes a Lean proof for a stage refuses a layout, and
+`prepare_qec` writes the note `multi-family layout: L4/L5 Lean proof pending, not verified end to end` into
+the stage's report. The transfer and streaming sequences in `Ppm_transfer` are checked by tests.
 
-The current focused run passes five mapping configurations and 15 refusal
-controls, the 16 protocol-boundary controls, and 42 Choi-channel cases including
-the nine new heterogeneous cases. Four VM integration methods pass, covering
-four complete generated-stage cases. The existing 892 root VM test methods
-also pass. The initial combined discovery encountered a build-directory lock
-in the new class setup; its successful separate rerun is recorded separately,
-and the test now uses a temporary OCaml build directory to avoid that collision.
-The isolated-build rerun also passes all four methods.
-The full native compiler `dune runtest` also exits successfully. It ran against the exporter
-snapshot built for this check. Concurrent compact-proof-export refactoring and
-its Lean certificates are validated separately by the ongoing compiler-proof
-task; this result does not cover later exporter edits.
+## How it is checked
 
-The authored mixed-code example is independently admitted at 39 resident data
-qubits, 81 peak qubits and 415,100 ns under its explicit test machine. These are
-example-specific resource ceilings, not paper estimates. No generated paper stages were
-changed by this implementation.
-The authored transfer/process/return example separately admits at 39 resident
-data qubits, 92 peak qubits and 847,300 ns.
+| Test in `compiler/test` | What it checks |
+|---|---|
+| `multicode_layout.ml` | the layout reader and its refusals, compiled stages of the examples, symbolic ranges, copies per family |
+| `transfer_protocol.ml` | the transfer and streaming sequences through all stages, and invalid interfaces |
+| `surgery_semantics.ml` | the compiled physical circuit of a small merge, transfer or split as a quantum channel, with every operand entangled with a reference qubit; a circuit with a correction left out must fail |
+| `qec_protocol_capabilities.ml` | what the `.qec` language accepts and refuses for merges, splits and extractions |
+| `multicode_sys.ml` | a `.qec` stage with several codes in the staged compiler to `.sysprog` |
 
-Two implementation defects encountered during this work were corrected:
-retained-call record bases are resolved by formal name instead of counting
-trailing family arguments; mapped direct compilation and text-stage compilation
-use the same conservative record-bound inference. Neither correction promotes
-the output to a formal certificate.
+`dune test` in `compiler/` runs them with the other tests. The
+[examples](../../compiler/examples/multicode/README.md) give the commands that compile a two-code program to
+`.sysprog` and run it in the resource VM.
+
+## Limits
+
+- Wires do not change their code during a program. A program that moves a state names both wires.
+- The compiler does not choose the layout and does not insert transfers, except for the reads that `stream-z`
+  handles.
+- A surgery that connects two different codes with its own ancilla graph and bridge cannot be derived from the
+  two check matrices alone. The compiler has such a construction only for lifted-product codes. The canonical
+  merge measures the ideal parity and claims no distance.
+- `split` in `.qec` closes a merge and returns its operands. It does not deform a code and does not create a
+  block.
+- A block is prepared from bare qubits only for the ancilla states that the `.qec` language has. The data
+  blocks of the program are encoded from the start.
+- Positions of patches and routing between them belong to the machine, not to the layout; see
+  [MachineSpectable.md](../../MachineSpectable.md).

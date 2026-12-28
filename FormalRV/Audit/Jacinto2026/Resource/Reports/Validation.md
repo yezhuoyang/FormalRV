@@ -152,8 +152,8 @@ arms the VM charges as alternatives.
 
 Before 2026-10-18 the VM refused the small-point listing twice. Both were widenings made by the
 VM's summaries, not defects of the listing; both are fixed in `ftq_vm/ocaml/resource_vm.ml`
-(addendum of 2026-10-18 in `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`: the argument, the
-fixtures and the gates, among them GidneyEkera2021's 61 stored verdicts re-executed unchanged).
+(`docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`, "Record ports", "Arms of a `case`" and "Tests").
+GidneyEkera2021's 61 stored verdicts were re-executed unchanged.
 
 - `RECORD_NOT_READY` at line 56,046 (in `jcScCtrlAddConst`), "a record bit is read at 836615 ns;
   its write completes at 848255 ns". A coset round's record reads were summarised as one interval

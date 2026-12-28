@@ -95,5 +95,5 @@ executable regression checks, distinct from the kernel-checked resource statemen
 
 ## Recheck
 
-The remaining compiler correctness work continues in `FormalRV/Compile/RESOURCE_CONTRACT.md`.
+The theorems about one listing, and their limits, are in `FormalRV/Compile/RESOURCE_CONTRACT.md`.
 The larger checked compiler artifacts are under `FormalRV/Examples/CompilerExport`.

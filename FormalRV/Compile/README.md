@@ -5,18 +5,18 @@
 The OCaml compiler lowers `.qppm` to `.qec` (`compiler/lib/qppm_to_qec`) and `.qec` to `.sysprog`
 (`compiler/lib/qec_to_sys`). This folder holds the Lean side of both: rules for each pass with
 soundness theorems that compose end to end, and translation validation that checks one emitted file
-against its source. Two generations sit side by side.
+against its source. There are two groups of proofs.
 
-- The current one is [Passes/](Passes/README.md), the `.qppm` → `.qec` pass chain proved pass by pass
-  (twin of `compiler/lib/qppm_to_qec/lower_*.ml`), and [SysPasses/](SysPasses/), the soundness of the
-  checkers of the staged `.qec` → `.sysprog` compiler (twin of `compiler/lib/qec_to_sys/sysc_*.ml`).
+- The proofs of the default compiler: [Passes/](Passes/README.md), the `.qppm` → `.qec` pass chain proved
+  pass by pass (twin of `compiler/lib/qppm_to_qec/lower_*.ml`), and [SysPasses/](SysPasses/), the soundness
+  of the checkers of the staged `.qec` → `.sysprog` compiler (twin of `compiler/lib/qec_to_sys/sysc_*.ml`).
   New pass proofs go to one of these two folders.
-- The earlier one validates, file by file, the output of the original back ends R1
-  (`compiler/lib/qppm_to_qec/rules1.ml`) and R2 (`compiler/lib/legacy_r2/rules2.ml`). R1 is still the
-  fallback for the optional passes the pass chain does not implement (listed in the
-  [compiler README](../../compiler/README.md)). Its reader (`Artifact/`) and native-plan (`NativePlan/`)
-  folders are in use; the R2 certificates (`System/`) and the scope-aware mirror of the R1 walk
-  (`Lowering/Scoped/`, `Lowering/RecordCompiler/`) are not extended.
+- The certificates of single files that the back ends R1 (`compiler/lib/qppm_to_qec/rules1.ml`) and R2
+  (`compiler/lib/legacy_r2/rules2.ml`) print. R1 is the fallback for the optional passes that the pass chain
+  does not implement (listed in the [compiler README](../../compiler/README.md)). R2 is kept for tests
+  and tools. The reader (`Artifact/`) and the native-plan checks (`NativePlan/`) are in use. The R2
+  certificates (`System/`) and the scope-aware mirror of the R1 walk (`Lowering/Scoped/`,
+  `Lowering/RecordCompiler/`) are not extended.
 
 All quantum results are ideal: projective measurements, no noise, no decoder accuracy, no claim of
 fault-tolerant distance. Whether a listing fits its machine is checked separately, by
@@ -35,8 +35,8 @@ gadget mz(q0, cb):
 
 Pass L4 selects the lattice-surgery template for the measurement and L5 lays it out; the result is the
 eight-statement block `alloc`, `prepare |+>`, `alloc`, `merge`, `extract`, `decode`, `decode`, `split`
-shown in the [`.qec` example](../QParamQEC/README.md#example), followed by the `frame`. Three separate
-facts make that output trustworthy:
+shown in the [`.qec` example](../QParamQEC/README.md#example), followed by the `frame`. The output is
+correct for three reasons, each proved in Lean:
 
 1. The rule is sound. `surgeryBlock_measures` in [Passes/SurgeryTemplate.lean](Passes/SurgeryTemplate.lean)
    proves from the per-statement semantics `QecSemantics`, for a state in the codespace of every parent
@@ -60,8 +60,8 @@ disjoint. The links that rest on the OCaml (reading a listing unit as the model)
 
 | Folder | What it holds |
 |---|---|
-| [Passes/](Passes/README.md) | Current `.qppm` → `.qec` chain: hygiene, desugaring, selection, the optional fusion and readout passes, layout (resolution and allocation), per-statement `.qec` semantics (`QecSemantics`), the end-to-end, validation and certification theorems. |
-| [SysPasses/](SysPasses/) | Current `.qec` → `.sysprog` checkers: the system-call judgement (`Syscall`), scheduling (`Reorder`, `SyscallOrder`, `Capacity`), allocation (`Layout`, `Allocation`), records (`Records`), census, keep, order, spans, trips and monotone trip ends, controlled ladders (`Ladder`), certificates of the symbolic prover (`Certificate`, `ProverFacts`), and `Chain`. `All.lean` imports every module; each module's header names its OCaml checker, and §7 of the design lists the results. |
+| [Passes/](Passes/README.md) | The `.qppm` → `.qec` chain: hygiene, desugaring, selection, the optional fusion and readout passes, layout (resolution and allocation), per-statement `.qec` semantics (`QecSemantics`), the end-to-end, validation and certification theorems. |
+| [SysPasses/](SysPasses/) | The `.qec` → `.sysprog` checkers: the system-call judgement (`Syscall`), scheduling (`Reorder`, `SyscallOrder`, `Capacity`), allocation (`Layout`, `Allocation`), records (`Records`), census, keep, order, spans, trips and monotone trip ends, controlled ladders (`Ladder`), certificates of the symbolic prover (`Certificate`, `ProverFacts`), and `Chain`. `All.lean` imports every module; each module's header names its OCaml checker, and §7 of the design lists the results. |
 | `Code/` | Signed and addressed Pauli matrices, the stabilizer code declaration, GF(2) rank certificates, exact encoders. |
 | `CodeBlock/` | Certified code blocks and their encoders (`CertifiedCodeBlock`), logical encoder search. |
 | `Preparation/` | Ideal Kraus models of T, Y and CCZ magic-state preparation and delivery. |
@@ -75,23 +75,24 @@ disjoint. The links that rest on the OCaml (reading a listing unit as the model)
 | `Source/`, `Target/` | The source side (`.qppm` scope, fuel, renaming, composition) and the target side (`.qec` composition, continuation, sparse replay). |
 | `SyntaxComparison/`, `FileCertificate/`, `Index/` | Structural comparison of a lowering result with emitted syntax, whole-file certificates, natural-number index normal forms. |
 | `Extraction/` | Syndrome extraction and maintenance checks: direct, scheduled, signed and contracted extraction, storage bands, decoder resources. |
-| [Lowering/](Lowering/README.md) | Earlier generation: the Lean reference of the R1 lowering walk (`Walk/`, `Calls/`, `Loops/`), record and resource facts that `NativePlan/` also uses (`Records/`, `Resources/`), and the scope-aware mirror (`Scoped/`) with its record-compiler receipts (`RecordCompiler/`), whose expansion is paused. New pass proofs go to `Passes/`. |
+| [Lowering/](Lowering/README.md) | The Lean reference of the R1 lowering walk (`Walk/`, `Calls/`, `Loops/`), record and resource facts that `NativePlan/` also uses (`Records/`, `Resources/`), and the scope-aware mirror (`Scoped/`) with its record-compiler receipts (`RecordCompiler/`), which is not extended. New pass proofs go to `Passes/`. |
 | `System/` | Not extended: R2 protocol-block certificates (`Protocol/`) and physical execution certificates (`Physical/`); new system-layer proofs go to `SysPasses/`. |
 
-`Code/`, `CodeBlock/`, `Preparation/`, `Register/` and `Execution/` are shared by both generations:
+`Code/`, `CodeBlock/`, `Preparation/`, `Register/` and `Execution/` serve both groups:
 `Passes/` imports from each of them.
 
 Do not add files at the top of this folder; a new module goes in the subject folder that
 `python3 scripts/codemap/codemap.py where "<subject>"` names. A declaration namespace keeps its name when a
 file moves, so it need not match its folder.
 
-The documents at this root: [PASS_ARCHITECTURE.md](PASS_ARCHITECTURE.md) (the R1 back end and its
-validators), [SOURCE_COVERAGE.md](SOURCE_COVERAGE.md) (the checks R1 needs for each source constructor),
-[LOCAL_PROTOCOL_CONTRACTS.md](LOCAL_PROTOCOL_CONTRACTS.md) (local protocol contracts of the native plan),
-[ARTIFACT_CERTIFICATES.md](ARTIFACT_CERTIFICATES.md) (checked association of emitted R1 artifacts),
-[ROTATION_CONTRACT.md](ROTATION_CONTRACT.md) (the exact symbolic rotation contract and its checker),
-[RESOURCE_CONTRACT.md](RESOURCE_CONTRACT.md) (R2 and the VM resource contract) and
-[SERVICE_PORT_DESIGN.md](SERVICE_PORT_DESIGN.md) (shared service ports in the compiler inputs).
+The documents in this folder:
+
+| Page | Subject |
+|---|---|
+| [PASS_ARCHITECTURE.md](PASS_ARCHITECTURE.md) | The R1 back end and the checks of its output: stages, source constructors, local protocol contracts, resources |
+| [ARTIFACT_CERTIFICATES.md](ARTIFACT_CERTIFICATES.md) | Certificates that relate the text of a `.qppm` file and the text of its `.qec` output |
+| [ROTATION_CONTRACT.md](ROTATION_CONTRACT.md) | The exact contract of a symbolic rotation and its checker |
+| [RESOURCE_CONTRACT.md](RESOURCE_CONTRACT.md) | What a system lowering has to print for the resource model, the service ports, and the theorems about one listing |
 
 ## Entry points
 
@@ -111,9 +112,10 @@ LEAN_NUM_THREADS=2 lake build FormalRV.Compile.Passes.EndToEnd.EndToEnd FormalRV
 LEAN_NUM_THREADS=2 lake build FormalRV.Compile.SysPasses.All
 ```
 
-Both are part of the default target. Most of the earlier generation is built by the default target or by
-`FormalRV.Targets.All` through the compiler-export fixtures ([Examples/CompilerExport](../Examples/CompilerExport/README.md));
-a few modules of `System/Physical`, `Extraction` and `Lowering` are outside every target
+Both are part of the default target. Most of the certificates of single files are built by the default target
+or by `FormalRV.Targets.All` through the compiler-export fixtures
+([Examples/CompilerExport](../Examples/CompilerExport/README.md)); a few modules of `System/Physical`,
+`Extraction` and `Lowering` are outside every target
 ([outside_targets.txt](../../docs/codemap/outside_targets.txt)). To validate an emitted pair, follow
 [compiler/examples/README.md](../../compiler/examples/README.md): `export_lean.exe` writes the parsed source,
 target and certificate obligation as a Lean file, which `lake env lean` checks. The OCaml checkers that

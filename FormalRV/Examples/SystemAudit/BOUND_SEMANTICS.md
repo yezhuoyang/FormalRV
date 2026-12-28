@@ -1,103 +1,73 @@
-# Upper and lower bounds: proof contract
+# Upper and lower bounds on the runtime
 
-The upper bound is backed by a concrete legal schedule chosen to exploit allowed parallelism.
-The lower bound is a theorem about every legal schedule of the same parametric program under the
-same machine and gadget contracts. Checking one schedule, or retiming a restrictive abstraction
-of that schedule, does not establish the latter theorem.
+A runtime stated for a system program can mean two things. An upper bound $`U`$ says that some legal schedule
+finishes within $`U`$. A lower bound $`L`$ says that no legal schedule finishes before $`L`$. This page states
+what each kind of claim needs, and which Lean modules of [QParamSpecSys](../../QParamSpecSys/README.md) prove
+one.
 
-For a legal parameter valuation p and machine M, the intended statements are:
+## The two statements
 
+For a program $`P`$, a machine $`M`$ and parameter values $`p`$:
+
+| Bound | Statement | Evidence |
+|---|---|---|
+| Upper | There is a legal schedule $`\sigma`$ with completion time at most $`U`$ | One listing that the checker accepts |
+| Lower | Every legal schedule $`\sigma`$ has completion time at least $`L`$ | A theorem about all schedules |
+
+The best completion time lies between $`L`$ and $`U`$. If the two are equal, the schedule is optimal, provided
+that both speak about the same program, machine, gadget contracts and parameters. A check of one listing never
+gives a lower bound. Nor does the fact that no single operation can start earlier, because moving several
+operations can still help.
+
+For example, $`n`$ gates of 100 ns that depend on each other need at least $`100\,n`$ ns, and placing them one
+after the other reaches this time. Two independent gates on a machine with two gate slots finish in 100 ns.
+Their order in the file does not give a lower bound of 200 ns.
+
+## What the modules prove
+
+| Module or command | Kind | Statement |
+|---|---|---|
+| `sys_certify_resources` | Upper | The listing is legal at its printed start times. No start time is changed |
+| `sys_certify_scheduled_resources` | Upper | The same after the operations are sorted by time. Start times and dependencies are kept |
+| [TextResourceAudit](../../QParamSpecSys/Certificate/TextResourceAudit.lean) | Exact | The peak and the completion time of the certified schedule (`ScheduledMatches`) |
+| `TextResourceAudit` | Lower | For all schedules of the same instructions: the longest operation bounds the time (`retiming_duration_floor`), and the largest single allocation bounds the qubits (`retiming_opening_floor`) |
+| [ProgramResourceBounds](../../QParamSpecSys/Certificate/ProgramResourceBounds.lean) | Lower | The total work on each service is at most capacity times completion time (`every_schedule_work_floor`) |
+| [Bounds](../../QParamSpecSys/Core/Bounds.lean), [BoundsProofs](../../QParamSpecSys/Core/BoundsProofs.lean) | Lower | The longest chain of dependent tasks, and work divided by capacity, bound every feasible schedule of the same tasks (`lowerBound_le_achieved`, `lowerBound_retime`) |
+
+The lower bounds of `TextResourceAudit` and `ProgramResourceBounds` hold for every listing with the same
+instructions at other start times. They use no dependencies, so they can be far below the best time.
+`BoundsProofs.optimal_certificate` says that a schedule that reaches `lowerBound` is the shortest one for its
+tasks.
+
+## Loops, branches and gadgets
+
+A lower bound for a program with loops, branches and calls has to respect these rules:
+
+| Construct | Rule |
+|---|---|
+| Loop | It runs `max(hi - lo, 0)` times. Only a dependency from one trip to the next justifies adding up the trips. The printed period of a loop is a choice of the schedule |
+| Branch | A bound for all executions has to hold when the body is skipped. The longest branch gives the worst case, which is another statement |
+| Gadget | A runtime budget is an upper bound. It is not a minimum duration of the call |
+| Reservation | A cautious reservation is safe for an upper bound. In a lower bound it counts only if every schedule has to make it |
+
+`Schedule.Task` ([Schedule.lean](../../QParamSpecSys/Core/Schedule.lean)) does not follow these rules, because
+it describes a given listing. `loopTask` takes the number of trips (at least one) times the printed period,
+`callTask` takes the declared duration of the call, and `guardTask` reserves the body as if it ran. The theorems
+of `BoundsProofs` are therefore about schedules of these fixed tasks.
+
+## How it is checked
+
+```sh
+lake env lean FormalRV/QParamSpecSys/Core/BoundsProofs.lean
+lake build FormalRV.QParamSpecSys.Certificate.TextResourceAudit
 ```
-sigma := compile_and_schedule(M, P, p)
-Legal(M, P, p, sigma) and completion(sigma) <= U(M, P, p)
 
-for every sigma:
-    Legal(M, P, p, sigma) implies L(M, P, p) <= completion(sigma)
-```
+The [listings of this folder](README.md) have peaks and completion times worked out by hand.
 
-Thus L <= optimal completion <= U when a legal schedule exists. Feasibility proves the upper-bound
-claim; exploiting parallelism improves its quality. A maximal or locally left-justified schedule
-does not prove global optimality. Equality L = U proves optimality only when both bounds concern
-the same program, machine, gadget contracts, parameters, and execution-path quantifiers.
+## Limits
 
-## What the current implementation actually proves
-
-* `sys_certify_resources` checks the supplied timestamps. It does not optimize a schedule.
-* `sys_certify_scheduled_resources` changes event-list order to chronological order, preserving
-  timestamps and every named dependency stream. It also does not optimize start times.
-* `TextResourceAudit` gives exact observations of admitted concrete executions. The current
-  examples establish witness instances, not resource formulas for every parameter valuation.
-* `ProgramResourceBounds` and `TextResourceAudit` prove useful duration, work/capacity, and batch
-  qubit floors over all independently admitted schedules preserving the instruction multiset.
-  This larger scheduling class yields valid but potentially weak lower bounds. These theorems
-  do not derive parametric CFG critical paths or loop-carried recurrences.
-* `Bounds`/`BoundsProofs` contain reusable critical-path arithmetic over `Schedule.Task`.
-  However, their source projection is not interchangeable with the canonical physical execution:
-  `loopTask` charges `max trips 1 * printed_period`; `callTask` uses the declared span and a peak
-  reservation profile; `guardTask` reserves the enabled body. Their theorems concern legal schedules
-  of those fixed tasks. They do not yet prove that every legal CFG schedule maps to such tasks.
-  The older scheduling layer also uses resource axes different from `MachineContract`.
-
-## Required CFG proof connection
-
-The graph must be derived from the source program and machine/gadget semantics before choosing
-start times. Preserve instruction occurrence IDs, call boundaries, parameter binders, loop counts,
-and runtime guards. Scheduling choices such as printed `@t` and loop placement periods must not
-become mandatory lower-bound latencies. Genuine timed semantic requirements must be represented
-separately and retained.
-
-For every legal source execution, prove an occurrence mapping that preserves actual primitive
-durations, required work, and each mandatory predecessor relation. Then apply the existing path
-and capacity arguments. The graph may omit constraints to obtain a weaker lower bound; adding
-an unproved dependency can incorrectly strengthen it. A conservative reservation that is safe
-for constructing an upper schedule is not automatically safe for proving a lower bound.
-
-Mandatory constraints include quantum data dependencies and whole-call exclusion required by the
-gadget ABI; allocation/preparation before use; route completion before the licensed two-qubit gate;
-measurement before decoding and decoding before its actual consumer; and factory production before
-the corresponding consumption. Derive these edges from the canonical ownership/protocol semantics.
-Do not add an unrelated decoder edge or count a service latency twice merely to serialize a schedule.
-
-Use the canonical `MachineContract` axes and accounting for capacity arguments, including ancilla
-preparation, classical traffic, routing, and factory workspace/services. Peak reservation times
-duration is necessary work only when that reservation is itself mandatory for every allowed schedule.
-
-## Parametric loops, branches, and gadgets
-
-For a loop, count `max(hi - lo, 0)` actual iterations. A loop-carried dependency can justify a
-recurrence such as T(n+1) >= T(n) + delta, and induction can establish a bound without unrolling.
-Iteration independence must not be replaced by the emitter's chosen sequential loop period.
-
-For example, n mandatory 100 ns gates in a dependency chain require at least 100*n ns; placing
-them consecutively supplies a matching concrete upper schedule. Two independent such gates on
-a two-gate machine can finish in 100 ns. Resource capacity, rather than an invented source-order
-edge, limits how much independent work can overlap. These are examples of the intended argument;
-the arbitrary-n source-to-CFG connection is still to be implemented.
-
-A statement for every runtime path must hold on every feasible path. Taking the longest branch
-does not give such a lower bound: a shorter or skipped branch may execute. Worst-case completion
-is a different quantifier order and must be identified explicitly. Never count an enabled guarded
-body as unconditional work.
-
-A gadget upper-time budget is not a proven minimum duration. Its contract must distinguish a
-proved lower runtime/work summary from a feasible upper implementation. If the ABI mandates an
-exact whole-call reservation duration, that separate semantic rule can justify a caller-level
-duration floor. The inequality "runtime <= budget" alone cannot. Keep exclusive borrowed footprints
-and private storage/service reservations at the call boundary in both legal-schedule definitions.
-
-## Remaining implementation order
-
-1. Establish one source-derived occurrence/dependency relation over the canonical materialization
-   semantics, with a proof that every legal scheduling preserves mandatory edges. Start with a
-   straight-line extraction/decode/consumer chain and preserve call boundaries explicitly.
-2. Reuse critical-path arithmetic through that connection and canonical service-work floors.
-   Test against padded timestamps, different loop periods, empty loops, disjoint parallel gates,
-   and branch bypasses so a schedule choice cannot inflate the lower bound.
-3. Lift to parametric loop recurrences and separate gadget lower/upper contracts. Avoid treating
-   individual witnessed expansions as universal parameter proofs.
-4. Construct a schedule using ready operations and actual finite capacities, then run existing
-   canonical admission and the independent VM to certify its upper bound. Sorting alone is not
-   this construction. Report the lower/upper gap without calling it a measured optimality gap.
-
-No legacy theorem or certificate is silently reinterpreted by this document. The existing concrete
-certificates remain valid in their stated scope; the missing source-to-CFG connection is explicit.
+- No theorem says that every legal schedule of a program with loops, guards and calls corresponds to a schedule
+  of its tasks. For such a program `lowerBound` is a bound for the task model, not for the program.
+- `Schedule` counts five resources: gates, routes, decoders, factories and one bandwidth. The certificates count
+  six services, with classical data, routing and ancilla preparation apart.
+- The lower bounds are for one listing at one parameter point. There is no lower bound with free parameters.

@@ -53,8 +53,8 @@ records what the runs have established so far, so the attribution starts from me
     peak of about 12k qubits/µs.
   - The VM held a call's routing reservation over the call's whole span. A loop of 33 trips, each
     29.2 ms wide but routing only in its last 739 µs, was therefore charged 33 times.
-  - With the owner-approved service-busy windows (`docs/design/VM_BOUNDED_TABLE_TRIPS_PROPOSAL.md`,
-    2026-10-04 addendum), `gidneyCompare` alone charges 74,940 qubits/µs, which is admitted, and the
+  - With the owner-approved service-busy windows (`docs/design/VM_GE2021_REFINEMENTS.md`,
+    "Service windows"), `gidneyCompare` alone charges 74,940 qubits/µs, which is admitted, and the
     full hot run passes line 35792.
   - The change is installed with the merged VM after the CainXu regression run.
 - **GE2021's refusal of the same class is a different VM over-count (corrected 2026-10-04).** An

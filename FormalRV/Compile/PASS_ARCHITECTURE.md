@@ -1,140 +1,131 @@
-# Resource-first QPPM → QEC passes
+# The R1 back end and the checks of its output
 
-This document covers the R1 back end (`compiler/lib/qppm_to_qec/rules1.ml`) and the flat Lean validators in
-this directory. The verified `.qppm` -> `.qec` pass chain (`compiler/lib/qppm_to_qec/lower_*.ml`) is
-described in [Passes/README.md](Passes/README.md) and
-[QPPM_TO_QEC_PASSES.md](../../docs/design/QPPM_TO_QEC_PASSES.md).
+[Compiler proofs](README.md) · [Native plans](NativePlan/README.md) ·
+[The pass chain](../../docs/design/QPPM_TO_QEC_PASSES.md)
 
-This document describes existing boundaries and their history, not a mandate to refactor
-every stage before finishing. Extract a production boundary only when it removes duplicated
-resource calculations, an invariant bypass, or a named endpoint premise. Independent output
-validation is the verification strategy; universal compiler/generator acceptance is excluded.
+R1 (`compiler/lib/qppm_to_qec/rules1.ml`) lowers a `.qppm` file to `.qec` in one walk over the source.
+`prepare_qec` uses the [proved pass chain](Passes/README.md) instead and falls back to R1 for the optional
+passes that only R1 implements (`r1_only` in `compiler/lib/qppm_to_qec/qec_lowering.ml`). R1 is not proved
+correct. It is checked file by file: it exports the plan that it followed, and Lean checks that plan against
+the source text and the printed `.qec` text. This page describes the stages of R1, what each source
+constructor becomes, and what an accepted plan proves.
 
-The public compiler should consume the result of one pass at a time. A pass establishes a
-specific invariant about its exact immutable input/output; a later pass may rely on it.
-Printing a valid local surgery is not a substitute for establishing that it implements every
-required source operation. These boundaries organize the existing resource-first deliverables;
-they are not additional proof-only milestones.
+## Stages
 
-## Dependency order
+Each stage consumes the result of the stage before it. Loops and gadget calls are kept throughout: no stage
+expands a loop or inlines a call.
 
-| Pass | Work and output guarantee | Existing code and implementation status |
-| --- | --- | --- |
-| 1. Source interfaces | Unique global parameters, gadget names and formal names; reserved identifiers excluded. Register kinds already reside in the source AST. | `Qppm_admission.check_names` now returns opaque `named`. This is interface admission, not a claim that all symbolic indices are in bounds. |
-| 2. Scope normalization | Reject implicit caller-local capture; separate mutable gadget formals from global dimensions; rename shadowed loop binders; check resulting scope. Retain parametric bodies and calls. | `Qppm_admission.normalize : named -> scoped` owns `Qppm_call_scope`, `Qppm_hygiene`, `Qppm_scope`. `SourceFormalRenaming` checks whole formal-renamed bodies and proves numeric preservation; `NativeScopedArtifact` composes this pass with actual-file and resource admission. General loop renaming remains separate. |
-| 3. Dependency and state effects | Discover callee dependencies and recursive components; conservatively describe overwritten records/prepared ports. Track definite producers and branch-sensitive availability separately from reserved capacity. | Source-bound effect analysis is extracted as `analyze : scoped -> analyzed`; the effect table is computed from the stored normalized source. `Qppm_effects` already has a sound Lean reference analysis. Dependency ordering and detailed producer resolution still live partly in R1. |
-| 4. Local protocol planning | Using the checked code and resolved logical operands, select surgery/preparation/rotation templates. Every required local instruction and its resource manifest is explicit; logical port identities remain symbolic. | `Local_plan.measurement_protocol` now derives measurement requirements before allocation; `place_measurement` consumes that opaque plan and its four-space resource projection. `NativePlanMeasurements` validates the actual emitted measurement plan; `NativeLocalContracts` derives its local contract. A complete structured plan including preparation/rotation and control flow remains open. Source/use-def analysis must precede resolving a prepared operand; code admission must precede deriving code widths. |
-| 5. Resource summaries | Compose local manifests through sequence, branches, loops and calls. Produce separate symbolic widths for physical/logical ancillas and each record register, with interval/domain obligations. Solve supported recursive recurrences in dependency order. | `Call_summary` now owns each callee's checked signature and four widths; its opaque invocation supplies bindings, emitted arguments and cursor advancement. Summary derivation still uses R1's allocation/probing. Existing `Resource_frame`, `Recursive_contract`, `Resource_expr`, `tablemax` and pitch checks remain in use. |
-| 6. Symbolic allocation | Give each reserved resource a band, relocate logical ports and record identities, prove containment and required nonoverlap. Keep branch-active ports separate from reserved bands. | Existing resource-frame and relocation code/certificates. Refactor to consume immutable summaries, avoiding re-lowering a body to discover its size. |
-| 7. QEC emission and independent validation | Serialize the allocated plan, derive declarations from its same code/resource data, check coverage and artifact consistency. No new allocation or protocol choice during printing. | `export_plan` now requires independent source parsing, complete rendered-QEC agreement and saved-file freshness in `NativePlanArtifact.Certificate`. Whole-program resource composition and certification of all production paths remain open. |
+| Stage | What it guarantees | OCaml |
+|---|---|---|
+| 1. Names | Parameters, codes, gadgets and the formals of a gadget are unique. No name uses the reserved prefix `rv_` | `Qppm_admission.check_names` |
+| 2. Scope | A callee does not read a local variable of its caller. Shadowed loop binders are renamed | `Qppm_admission.normalize` |
+| 3. Effects | For each gadget, a conservative set of the records and prepared ports that it may write | `Qppm_admission.analyze` |
+| 4. Code | The supplied code is the one the source selects, with its signs. Its declaration is well formed | `Qppm_admission.select`, `Code.check_wf` |
+| 5. Protocols | Each leaf gets a local plan: the protocol and its demand in four spaces (physical ancillas, logical ancillas, syndrome bits, records), before any address is chosen | `Local_plan` |
+| 6. Summaries | A callee is summarized by its signature and four widths. A width must not depend on the addresses at which the call is placed | `Call_summary` |
+| 7. Allocation | Every resource gets a band. A loop gets a pitch per space, so that its trips do not overlap | `Resource_frame`, `Rules1` |
+| 8. Final file | The data width agrees with the declarations. No call or loop binder changes a global register size. Every index has a declared variable | `Qec_data_capacity.admit`, `Qec_global_capacity.validate`, `Qec_scalar_scope.validate` |
 
-Code admission is a parallel input to pass 4: algebraic code validity and the supported logical
-layout must be established before code-dependent protocol/resource calculations. It need not
-block pure source naming. For recursive gadgets, termination/recurrence-shape analysis precedes
-summary construction; parent/child reserved widths must be solved before allocation. Physical
-time scheduling and machine/service capacity admission remain downstream QEC→system passes.
+The types `named`, `scoped`, `analyzed` and `selected` of `Qppm_admission` are opaque. The effect table
+therefore always belongs to the source that is lowered, and a sign change in the code cannot go unnoticed.
 
-No pass proves an arbitrary symbolic inequality merely by failing to disprove it. Unknown
-index order, synthesis-table bounds and other parameter requirements remain explicit obligations
-until independently checked or stated as theorem premises. Unsupported cases are refused.
+Two mistakes show why stages 1 and 8 exist. A gadget `choose(x, x)` with a repeated formal has resource
+formulas without a single meaning. A call that binds a name used by a global register size can make the
+register look smaller, so that later passes maintain fewer code blocks than are live.
 
-## Admission types in R1
+## Source constructors
 
-`compiler/lib/qppm_to_qec/qppm_admission.ml/.mli` exposes distinct opaque `named`, `scoped` and `analyzed`
-types. The only way to obtain analysis is through the ordered constructors. The analyzed value
-contains both the normalized source and the effect table derived from it. Returning immutable
-projections does not let a caller replace its source while retaining old analysis.
+`NativePlanCoverage.checkFile` checks every node of the plan. Its theorem `source_children` gives the
+complete list of source children of a node, and `emission` gives the checked form of its output. So no part
+of the source is dropped without a trace. Further checks strengthen the same plan.
 
-`Rules1.compile` is now the composition of admission/normalization/analysis and
-`Rules1.compile_analyzed`. The latter does not repeat source-name/scope checks or infer effects.
-The code check still precedes creating a lowering context. Existing low-level R1 functions
-remain test/internal entry points; they are not advertised as the admitted whole-file pipeline.
-The standalone gadget-environment entry also uses the shared interface checker, so it cannot
-bypass duplicate-formal refusal. It does not establish the full normalized-source contract.
-No intermediate pass expands loops or inlines gadget calls.
+| Constructor | Output | Further checks |
+|---|---|---|
+| `Nop` | `Skip`, with the state unchanged | |
+| `App` | The two parts in order. A `Skip` may disappear | equal states at the seam |
+| `ForRange`, `ForRangeH` | One ascending loop, body once | `NativePlanReservations.loopCheck` with `pitch_bound`, `NativePlanRecords.loopCheck` |
+| `ForRangeDown` | An ascending counter and a one-trip loop that binds the descending index | both bounds and the counter expression |
+| `Ite` | The selected branch when the predicate is constant, else two loops of zero or one trip | the predicate and its complement |
+| `Cond` | A guard around the complete body, or a conditional frame | `NativePlanRecords.readCheck` for the selector |
+| `Embed` | The body, with the data offset added to every operand | `NativePlanOperands.placementCheck` |
+| `Call` | One call with the source arguments and seven hidden arguments | `NativePlanCalls.localCheck` with `hidden_values`, `checked_cursor`, `checked_widths` |
+| `MeasP`, `Meas` | The complete surgery protocol | `NativePlanMeasurements.bodyCheck` |
+| `PrepMagic` (T, CCZ, Y+) | Allocation of the logical ports, then the delivery or the preparation | `NativePlanReservations.preparationCheck` |
+| `PpmRot` | One retained rotation with its bands ([rotation contract](ROTATION_CONTRACT.md)) | `NativePlanMeasurements.rotationCheck` |
+| `FrameP` | One frame instruction | `NativePlanOperands.operandsCheck` |
+| `FrameC` | Refused by R1: the constructor does not carry its signed angle | |
+| `Gate`, `Rot` | Refused by R1: these are lowered from `.prog` to `.qppm` first | |
 
-This separation exposed a real bug: the former public parser/compiler accepted `choose(x, x)`
-and emitted both formals, including when called with different actual values. Resource formulas
-then have no unambiguous formal-position interpretation. Source admission now rejects duplicate
-formals and global parameters before any lowering-plan callback. Frozen actual old source/QEC
-files are in `Examples/SourcePasses/Before`; they are not regenerated.
+R1 also lowers `CondNot` (`when !c[k]:`), `ParityC` (a parity of records) and the preparation of an AutoCCZ
+state. The plan check has no rule for these three, so a program that uses one has no accepted plan.
 
-Native regressions exercise the public and staged pipelines and check that their
-complete results agree, that analysis is reusable, and that different sources get different
-effect tables. Existing scope/effect/surgery tests remain the regression gate.
-Six selected native suites passed.
+When a scope or a binder was renamed in stage 2, Lean checks the renaming too:
+`SourceFormalRenaming.checkFile` for formals, `SourceNormalization.checkFile` for formals and loop binders.
+`SourceLoopNormalization.index_value` proves that every index keeps its value.
 
-## Rule for subsequent extraction
+## Local protocol contracts
 
-Every new boundary must remove an actual dependency or duplicated calculation from the next
-stage. Give its output an opaque constructor and a source-indexed Lean invariant, and move the
-production consumer to that output. Preserve the original source/protocol identity through
-transformations; if a transformation changes an invariant, prove preservation or revalidate the
-affected invariant before consumption. A record of unchecked booleans is not a pass certificate.
+`NativeLocalContracts.ofChecks` turns the accepted checks into one contract per plan node and one per file.
+Each conclusion holds for every value of the parameters.
 
-The measurement leaf now has an allocation-independent resource manifest. Extend that boundary to structured
-plans, then separate summary composition from allocation. Reuse the existing local certificates and
-stop adding history lemmas that do not discharge one of these actual production boundaries.
+| Protocol | What the contract states | Theorem |
+|---|---|---|
+| Measurement, plain or guarded | The body reads as the eight-instruction surgery protocol (`SurgeryEmission`): one helper prepared in \|+⟩, the merge, the extraction, both decodes and the split, on bands that match | `NodeContract.measurement_body`, `NodeContract.guarded_measurement`; `Certificate.cursor_bounds` for the reserved widths |
+| T, Y+, CCZ | The allocation is followed by the delivery of the same species, on 1, 1 and 3 logical ports | `NodeContract.preparation`, `NodeContract.preparation_demand` |
+| Rotation | The four band endpoints are those of the source, shifted to the allocated base | `NodeContract.rotation` |
+| Frame, plain or conditional | The four resource cursors do not move | `NodeContract.frame` |
+| Extraction | Workspace and records have width (distinct parent blocks) · d · (number of checks) | `Contract.extraction_demand` |
 
-Before any protocol sizing, `Qppm_admission.select` now binds the full signed code to the
-admitted source in an opaque `selected` value. Both R1 entry points consume this pass. Code
-names/dimensions alone are insufficient: replacing a logical sign changes the operation.
-The independent selected-file certificate checks the same association. Headerless library callers retain
-their explicit code choice; standalone export resolves its documented default.
+A logical port occupies a full code block, so its cost in physical qubits is the code's `n`. The merged
+codes that a measurement declares have unique names, different from the base code
+(`CodeSelection.merged_unique`), and they are canonical products of one helper with the parents. The contract
+claims no geometry and no distance for them.
 
-The final R1 artifact and the public R2 input now share `Qec_global_capacity.validate`.
-Source scope admission alone cannot establish this invariant: compiler-generated family extents
-and maintenance loops introduce implicit reads of global register dimensions. The new pass checks
-those actual dimensions against every scalar call/loop binding before R1 returns the file or R2
-inserts maintenance. Its Lean counterpart derives preservation for arbitrary parameter values,
-and `capacity_files_checked` makes it part of the saved-artifact gate.
+## From the file to its resources
 
-`Qec_data_capacity.admit` now resolves an opaque data-register interface from the completed
-declarations. It checks redundant header agreement and supplies the same block count to R2's
-maintenance and physical totals. A typed declaration supplies an omitted duplicate header;
-unknown untyped library widths remain explicit and are excluded by `data_files_checked`.
-This separates declaration
-consistency from the preceding call-binding preservation check, so neither pass has to guess
-which of two inconsistent dimensions the following compiler stage will use.
+`NativeFamilyArtifact.Certificate` is the endpoint. It joins, for one source text and one `.qec` text:
 
-The call-summary boundary isolates the retained-call consumer
-first. It removes mixed user/generated formals and separately editable resource-width fields,
-fixes three actual interface collisions, and preserves the established exported plan format.
-Recursive sizing probes are not yet eliminated; this boundary must not be reported as that
-larger separation being complete.
+- the source text parses to the source (`Certificate.source_parsed`), and every significant line of the
+  `.qec` text is the line that the Lean renderer prints for the target (`Certificate.target_lines`);
+- the code is the selected one (`Certificate.selected_code`), and the local contracts hold
+  (`Certificate.local_contracts`);
+- for every parameter environment, the expansion of the program allocates inside the declared widths, with
+  disjoint bands (`Certificate.resources`), and the logical and physical bands fit one physical register
+  without overlap (`Certificate.physical_storage`).
 
-R2's preallocation record scan now includes retained calls through the opaque
-`Qec_call_records` interface. Scalar/family argument admission is reused before substituting
-the declaration's record window; the loop-bound pass closes the resulting endpoint before
-scratch allocation. Calls are preserved. This fixes an actual cross-call record collision;
-the declaration/body proof obligation remains separate.
+`NativeResourceAudit` gives the last point in a simpler way, at one parameter environment only: it expands
+the calls and loops and checks the four widths. The quantum meaning of a pair of files is a separate
+certificate, described in [ARTIFACT_CERTIFICATES.md](ARTIFACT_CERTIFICATES.md).
 
-The whole-file resource admission boundary now consumes the completed emitted artifact and an
-explicit parameter environment. `NativeResourceAudit` composes the existing independent target
-expander with the existing reservation producer, then checks the four final capacities. Its
-opaque evidence is the existing typed reservation derivation, not unchecked summary booleans.
-The combined artifact certificate keeps source/code/plan admission and global allocation on
-identical file objects. This closes automatic instance certification; deriving universal
-acceptance from the symbolic native plan is still separate.
+## Check a file
 
-`NativePlanWindows` now turns the existing accepted leaf checks into four-space windows for
-arbitrary environments and call frames. `NativePlanLoopWindows` composes them using the
-existing symbolic pitch checker and scheduler. `NativeResourceAudit.complete` links a composed
-derivation to actual checker acceptance. The saved variable-workspace loop has a complete
-emitted-file certificate for every parameter value; generic native-plan induction remains
-open. No additional OCaml pass or parallel resource semantics was introduced for these proofs.
+From the repository root, with the compiler built:
 
-Call summaries now enforce placement independence at their opaque constructor: widths may
-depend on source parameters and tables, but not hidden scalar bases installed on entry. The
-mandatory Lean call check independently verifies the condition, then proves that caller-side
-substitution and callee-side width evaluation coincide. The ordinary-call window rule and
-actual emitted helper-call Example use that theorem. Full native-plan induction
-and recursive reachability composition are still separate obligations.
+```sh
+compiler/_build/default/bin/export_plan.exe INPUT.qppm OUTPUT.lean LEAN.NAMESPACE
+lake env lean OUTPUT.lean
+```
 
-The final R1 artifact now crosses the existing `Qec_scalar_scope` boundary before it is
-returned, matching R2's scalar admission. The mandatory Lean native coverage gate independently
-checks the same whole-file scope, parameter-list identity and reserved source namespace.
-This closes an undeclared-service-input defect and an accepted mutation that captured a branch
-parameter and changed five requested magic states to zero. The existing scope invariant supplies
-loop-entry preservation of resource expressions; no second scope pass or resource model was
-added.
+`export_plan` compiles the source with R1 and refuses a result with an unresolved producer or a lost
+operation. It writes the `.qec` text and a Lean file with the plan and its proof obligations. The export
+proves nothing by itself: the certificate exists when Lean accepts the file. `--compact` as a fourth argument
+writes the same plan with shared subterms.
+
+[Examples/LocalProtocols](../Examples/LocalProtocols) holds two exports, one for the lifted-product code LP2,
+and `Audit.lean` derives their contracts. It also checks refusals: an ambiguous merged type, a changed sign
+or support, a wrong magic species and a shortened output band.
+[Examples/CompilerExport](../Examples/CompilerExport/README.md) holds the controls of the single checks
+(`NativePlanCoverageControls`, `NativePlanOperandControls`, `NativePlanMeasurementControls`).
+
+The OCaml tests of these stages run with `dune build @test/runtest-NAME` in `compiler/`. The names are
+`source_passes`, `code_selection`, `measurement_manifest`, `call_summary_pass`, `lowering_plan`,
+`compact_plan`, `global_capacity`, `embedded_scope` and `surgery_semantics`.
+
+## Limits
+
+- There is no theorem about R1 for all inputs. Each statement is about one accepted file.
+- The plan certificate is structural and about resources. It is not a proof of quantum equivalence.
+- An index order that the checker cannot decide stays an obligation, or the file is refused.
+- A plan is exported for one code only: R1 refuses to export a plan for a layout with several codes.
+- The widths in a `.qec` file bound addresses. They say nothing about time, gates, decoders or factories:
+  those are counted in the `.sysprog` stage.

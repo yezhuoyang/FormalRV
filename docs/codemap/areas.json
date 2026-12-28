@@ -1144,7 +1144,7 @@
   },
   {
     "name": "OCaml symbolic resource VM (production)",
-    "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,vm_progress.ml,gen_source_id.ml,sha1.ml,verdict_json.ml,dune,dune-project}, ftq_vm/ocaml/test/**, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md, docs/design/{VM_NEUTRAL_CACHE,VM_REACTIVE_EXPECTED_TIME,VM_RECORD_CASE_DRAFT,VM_IDLE_TRIPS_DRAFT,VM_MERGE_MAINTENANCE_PROPOSAL,VM_ONE_BASIS_DRAFT,VM_TABLE_CERT_DRAFT}.md",
+    "paths": "ftq_vm/ocaml/{resource_vm.ml,symsum.ml,vm_progress.ml,gen_source_id.ml,sha1.ml,verdict_json.ml,dune,dune-project}, ftq_vm/ocaml/test/**, ftq_vm/symbolic.py, ftq_vm/SYMBOLIC_OCAML.md, docs/design/{VM_NEUTRAL_CACHE,VM_REACTIVE_EXPECTED_TIME,VM_RECORD_CASE_DRAFT,VM_FRAME_TABLE_AND_FACTORY_SUPPLY,VM_MERGE_MAINTENANCE_PROPOSAL,VM_TABLE_CERT_DRAFT}.md",
     "status": "core",
     "purpose": "The evaluator of record: paper verdicts and point folders take its output only. A standalone exact big-integer resource VM for .sysprog that summarises loops and calls symbolically; it loads no Lean and no compiler library. sha1.ml and verdict_json.ml are shared with ftq_vm/ocaml/points. SYMBOLIC_OCAML.md describes the model, the decoder latency and the statuses.",
     "add_here": "A new VM test is OCaml, not Python: a fixture listing in ftq_vm/ocaml/test/fixtures (no `#` line) and a row of ftq_vm/ocaml/test/expected.tsv.",
@@ -1278,10 +1278,10 @@
     "level": "component"
   },
   {
-    "name": "Design docs, older or historical",
-    "paths": "docs/design/{QEC_STORAGE_SURGERY_CAPABILITIES,SYMBOLIC_ARITHMETIC_PLAN}.md",
-    "status": "legacy",
-    "purpose": "Design notes of earlier stages, kept for the reasoning they record; the current designs are the per-stage documents.",
+    "name": "Design doc of the shared expression language",
+    "paths": "docs/design/SYMBOLIC_ARITHMETIC_PLAN.md",
+    "status": "current",
+    "purpose": "The one expression language of the four program languages, its verified normal form, and the inventory of what computes with it.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -1317,7 +1317,7 @@
     "name": "Compile lane docs (M5 QPPM to QEC resource verification)",
     "paths": "FormalRV/Compile/*.md (49 files), FormalRV/Compile/Passes/README.md",
     "status": "active",
-    "purpose": "README.md, PASS_ARCHITECTURE.md, VERIFIED_WORKFLOW.md, SOURCE_COVERAGE.md, LOCAL_PROTOCOL_CONTRACTS.md, ROTATION_CONTRACT.md, ARTIFACT_CERTIFICATES.md, RESOURCE_CONTRACT.md and Passes/README.md describe the verified .qppm -> .qec compilation; Passes/README.md names the headline theorem EndToEnd.compile_sound.",
+    "purpose": "README.md, PASS_ARCHITECTURE.md, ROTATION_CONTRACT.md, ARTIFACT_CERTIFICATES.md, RESOURCE_CONTRACT.md and Passes/README.md describe the verified .qppm -> .qec compilation; Passes/README.md names the headline theorem EndToEnd.compile_sound.",
     "add_here": "",
     "entry_points": "Passes/README.md is a good model of a folder guide: headline theorem, OCaml twin, design-doc link. SysPasses has none.",
     "level": "component"

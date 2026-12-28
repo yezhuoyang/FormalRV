@@ -1,69 +1,75 @@
-# Exact symbolic rotation contract
+# The contract of a retained rotation
 
-The QPPM and QEC primitives retain an exact abstract rotation. For a resolved ordered
-Pauli product `P`, Boolean sign `negative`, and natural exponent `e`, define
+[Compiler proofs](README.md) · [Injection proofs](Injection/README.md) ·
+[Checks of the R1 output](PASS_ARCHITECTURE.md)
+
+A `.qppm` file may keep a rotation about a Pauli product as one instruction, `ppmrot`, and the lowering to
+`.qec` keeps it too. This page states what the instruction means, how a source rotation is matched with the
+emitted one, and which theorems connect the two. The instruction is a specification of a service. How the
+service is built from magic states is a separate question.
+
+## Meaning
 
 ```
-θ = if negative then -(π / 2^e) else π / 2^e
-U = cos(θ) I - i sin(θ) P
-ρ ↦ U ρ U†
+ppmrot(pi/2^5) Z q[0] with 5 magic states anc[0,2) c[0,4)
 ```
 
-The operation has one output branch and preserves the complete incoming classical store.
-Its product order and repeated factors are retained. Equal addressed logical ports must
-have the same Pauli kind; different logical indices of one code block are different ports.
-The common checker recomputes this condition after evaluation. `commuting=required` is
-accepted when the evaluated condition holds, and a forged `commuting=proved` is insufficient.
+For an ordered Pauli product $`P`$, a sign and a natural exponent $`e`$, the angle and the operation are
 
-## Proof interfaces
+```math
+\theta = \pm\,\pi/2^{e}, \qquad U = \cos\theta\, I - i \sin\theta\, P, \qquad \rho \mapsto U \rho\, U^\dagger .
+```
 
-- `RotationMatching.accepted_iff` characterizes local checker acceptance: the entire grounded
-  axis, sign, exponent, magic count and both bands agree with the independently evaluated
-  source; rounds equal the positive declared code distance; bands are ordered; the nonempty
-  axis satisfies the factorwise commutation contract. `metadata` also preserves record bindings.
-- `RotationPrimitive.intertwines`, `unitary`, `trace`, and `preserves` transport the exact
-  unitary through an encoder and prove trace and codespace preservation for every real angle.
-- `CanonicalRotation.correct` gives the source instrument for every source context and fuel.
-- `DynamicFileQuantum.certify` uses these laws in the same structural, layout, preparation,
-  cursor, observation and probability pipeline as measurements and injection. Whole-file scope
-  checks bound and separate the explicitly reserved rotation bands from other protocol bands.
-- `CertifiedRotationInstrument.correct` connects actual certified QEC execution to that exact
-  source instrument. `SelectedRotationInstrument.correct` projects it to any selected data
-  subsystem, including inputs entangled with unselected spectators.
-- `RotationCertificate.generated` covers actual positive/negative XYZ and cancelling YY
-  compiler exports for **every natural exponent**, without enumerating exponent samples.
-  `RotationInstrumentControls.qec_instrument` applies the result to arbitrary three-qubit inputs.
-- `RotationPortControls` checks actual unresolved-alias and high-rate LP2 exports.
-  `RotationMutationControls.no_quantum_receipt` excludes nine corrupted actual exports at the
-  audit environment, for every proposed width, capacity, placement and inventory. The generic
-  matcher theorem, separately, applies to all environments.
+There is one output branch, and the classical records do not change. The product keeps its order and its
+repeated factors. The number of magic states, the workspace band `anc[..)` and the record band `c[..)` are
+resource data of the service. They do not enter $`U`$.
 
-## Service and implementation boundary
+## Matching source and target
 
-This is an exact service specification, not a finite magic-state synthesis theorem. The
-specified workspace is internal to that service; its implementation must initialize, use and
-return/discard workspace so that the data channel above holds. The source magic count and
-workspace bands are checked resource metadata, not a proof that an arbitrary angle can be
-synthesized using that many finite magic states. A later approximate implementation must state
-and prove its error bound. Geometry, noise thresholds and factory fidelity are outside M4.
+`RotationMatching.accepted_iff` says exactly when the checker accepts an emitted rotation for a source
+rotation. After evaluation at the parameter environment:
 
-The proof connects independently expanded source/target ASTs. Universal loop/call resource
-rebasing and producer coverage remain open, as do raw-parser/ordinary-command certification and
-the OCaml implementation refinement. Legacy flat file certification remains narrower;
-use the common dynamic producer for exact `ppmrot`.
+- the axis is the source axis, factor by factor, and it is not empty;
+- the factors commute one by one: two factors on the same logical qubit have the same Pauli kind. Different
+  logical qubits of one code block count as different;
+- the sign, the exponent and the number of magic states are the source's;
+- both bands are the source's bands, shifted to the allocated base, with ordered endpoints;
+- the number of rounds is the code distance, and it is positive.
 
-## Bugs found by regeneration
+The emitted text also says `commuting=proved` or `commuting=required`. The checker ignores that word and
+tests the factors itself (`flag_independent`, `noncommuting_refused`).
 
-R1 previously retained rotation bands while omitting them from allocation cursors/header
-bounds. Both physical and record rebasing walks also omitted rotation bands. These are now
-accounted for; later generated allocations start after the service reservations. QEC totals
-also retain the rotation's addressed code blocks and service workspace. The corpus regeneration
-helper now uses the existing guarded atomic replacement instead of truncating an open artifact.
+## Theorems
 
-The corrected accounting exposes three pre-existing missing loop bounds in
-`Shor/Shor.qppm` and `Shor/ShorLegacy.qppm` (and the since-removed `Shor_LP2.qppm`): their
-`qftInv` rotation workspace depends on `synthAnc[i-s+2]` (or `i-t+2`). No proved dominating
-pitch is supplied for those table reads. They are explicitly refused instead of allocating
-zero workspace. Their previous QEC files were not regenerated or certified by this review.
-A sound symbolic resource bound/summary with a proof of its rebasing/freshness is required;
-restoring these examples must not reinstate the omitted accounting or guess a table maximum.
+| Theorem | Statement |
+|---|---|
+| `RotationPrimitive.intertwines`, `unitary`, `trace`, `preserves` | For every real angle, $`U`$ commutes with an encoder that maps the logical product to the physical one. It is unitary, keeps the trace and keeps the code space |
+| `CanonicalRotation.correct` | The source semantics of the instruction is $`\rho \mapsto U\rho U^\dagger`$, in every context |
+| `CertifiedRotationInstrument.correct` | For a certified `.qec` file with one rotation, the execution on the encoded state, seen on the source registers, is that map |
+| `SelectedRotationInstrument.correct` | The same on any selected data qubits, which may be entangled with the others |
+| `RotationMatching.resource_manifest` | An accepted rotation has as many rounds as the code distance, ordered bands, and the syndrome demand magic · d · (number of checks) of the source |
+
+## How it is checked
+
+The controls in [Examples/CompilerExport](../Examples/CompilerExport/README.md) use rotations that the
+compiler emitted:
+
+- `RotationCertificate.generated`: the outputs for ±XYZ and for an axis with a cancelling YY pair have a
+  certificate for every natural exponent. `RotationInstrumentControls.qec_instrument` applies it to arbitrary
+  three-qubit inputs.
+- `RotationPortControls`: two symbolic qubits of one axis are accepted when they are different and refused
+  when they coincide, also with a forged `commuting=proved`. Two logical qubits of one block are accepted.
+- `RotationMutationControls.no_quantum_receipt`: nine changed outputs (sign, exponent, magic count, either
+  band, rounds, axis, logical index, lost instruction) have no certificate.
+
+The OCaml tests are `rotation_admission` (a wrong number of rounds or a reversed band is refused) and
+`rotation_resources` (the bands count in the declared widths and move with a call).
+
+## Limits
+
+- The contract says nothing about how many magic states an angle needs. `prepare_qec --opt synth-rotations`
+  replaces retained rotations by certified Clifford+T words.
+- An implementation has to prepare, use and return its workspace so that the map above holds on the data. An
+  approximate one has to state its error.
+- The resource VM refuses a listing with `ppm_rotate`, because the instruction has no physical implementation.
+- Fidelity of the magic states, geometry and noise are outside the contract.

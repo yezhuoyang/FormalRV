@@ -14,7 +14,7 @@ The admissible figure is **2.068 × 10¹⁵ ns ≈ 23.94 d**. The configuration 
 one-zone source, AutoCCZ, 100 ns routes, `layered-rounds`, `pack-loops`, `late-items` and carried
 preconditions, on the paper system machine at the A.2 point. That is about 4.08 s per lookup
 addition, against the paper's 37 ms. It was 127.3 d on 2026-09-29. Each step is a general pass,
-listed in `docs/design/QEC_TO_SYS_PASSES.md` §4.6b–§4.6d. Without `late-items` the figure is
+listed in `docs/design/QEC_TO_SYS_PASSES.md` §4.6a. Without `late-items` the figure is
 24.74 d. C2 certifies every template (0 unverified), C4 every
 system call, and C6 every segment. The corpus stands at 65 of 66 programs passing both VMs
 (2026-10-01). The one left is refused by the OCaml VM's footprint hull, not by the compiler.
@@ -133,7 +133,7 @@ with the VM currently frozen.
 | 2026-09-30 | 24.74 d | `pack-loops`, carried preconditions, exact recursion span, quotient reasoning, VM-conformance rules |
 | 2026-09-30 evening | 23.94 d | `late-items` |
 
-The passes are described in `docs/design/QEC_TO_SYS_PASSES.md` §4.6a–§4.6c.
+The passes are described in `docs/design/QEC_TO_SYS_PASSES.md` §4.6 and §4.6a.
 
 ## Completeness
 
@@ -145,8 +145,7 @@ The passes are described in `docs/design/QEC_TO_SYS_PASSES.md` §4.6a–§4.6c.
   0 unverified. C4 checks 67 units and C6 1,097 scheduled segments. Side conditions reported:
   distinct family members, and distinct blocks in extraction bands.
 - **VM: not admitted** (see Result). Both remaining refusals come from VM abstractions.
-- **Corpus (2026-10-01): 65 of 66 programs pass both VMs.** Every failure was traced to its cause
-  (`docs/design/QEC_TO_SYS_PASSES.md` §4.6e):
+- **Corpus (2026-10-01): 65 of 66 programs pass both VMs.** Every failure was traced to its cause:
   - Ours, fixed. Idle blocks were not maintained (6 cases); `--maintenance explicit` now emits R2's
     rule with R2's decode-job sizes. `cPrepMasked`'s rounds ignored its authored
     `private_qubits: 629`. `GE2021Preparation`'s decodes could not overlap its rounds; the new pass

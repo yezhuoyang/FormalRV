@@ -1,122 +1,89 @@
-# Checked artifact association
+# From a printed file to a statement about it
 
-`ArtifactGuardedRead` proves exact
-reader equations for the real sixth compiler artifact pair. The target reader handles `when`
-blocks, parses selector-list commas separately from record-band commas, and preserves loop
-binding depth inside guards. The parsed target's independent execution tree is proved equal
-to the checked production tree, including its full measurement protocol and conditional Y
-delivery. Output observation is branch dependent. This concrete endpoint does not extend the
-old flat complete-file certificate producer to general compound guards.
+[Compiler proofs](README.md) · [Checks of the R1 output](PASS_ARCHITECTURE.md) ·
+[File certificates](FileCertificate/)
 
-`CheckedArtifact.Certificate.correct` connects the checked QPPM/QEC ASTs to the actual artifact
-surface and then invokes `CheckedExecution.Certificate.correct`. The certificate contains
-kernel-checked text equalities, source identifier checks, deterministic checks of printer-erased
-QEC metadata, and the existing quantum compilation certificate. It contains no assumed parser
-equation or quantum equality.
+A Lean theorem is about a syntax tree, and the compiler writes text. This page describes how Lean connects
+the two for a pair of `.qppm` and `.qec` files, and what a certificate of such a pair states. The OCaml
+parser and printer are not trusted: Lean reads and prints the same surface with its own total functions, and
+its kernel compares the results.
 
-`ArtifactSurface` is total. It independently renders the QEC instructions, code supports,
-canonical merged-code declarations, preparation states, selectors, allocation bands, calls,
-loops, headers and resource footer. Its source renderer supports a conservative arithmetic,
-measurement/frame/preparation, loop/call and placement fragment; unsupported forms refuse.
-Only comments, blank lines and trailing whitespace are ignored. Indentation is retained.
-The `*_bytes_fresh` controls separately compare the complete raw UTF-8 strings to the
-OCaml export, including comments and whitespace.
+## Four certificates
 
-`ArtifactMetadata` checks the fields missing from `.qec` text: factor binding depths must be
-zero, selector depths must match lexical loop scope, extraction parents and capacity must
-match the preceding named merge and its factor count. This is conservative for inherited
-selectors and dynamically prepared ancilla bindings. Mutating the hidden parent list or
-capacity leaves the printed text unchanged and is still rejected by the metadata gate.
-Identifiers cannot introduce whitespace, comments or new surface syntax. File-level
-`ftotals` are not the printed program header: three generic theorems prove that changing
-them affects neither validation, quantum acceptance, nor actual target execution expansion.
-The association is therefore not an injective serialization of the entire implementation
-record; omitted fields are either reconstructed or proved irrelevant to these semantics.
+Each row adds a condition to the row above it. All four live in [FileCertificate](FileCertificate/). Each has a
+function `certify`, which builds the certificate or names the check that failed.
 
-`ArtifactText.artifact_text_def` loads raw bytes, refuses invalid UTF-8 and embeds a string
-as its exact decoded character list. Its I/O does not claim correctness: Lean's kernel checks
-the subsequent association and quantum proof. Directly recheck the containing `.lean` file after changing artifacts;
-Lake does not track external file reads as dependency edges.
+| Certificate | Where the syntax trees come from | What `Certificate.correct` adds |
+|---|---|---|
+| `CheckedArtifact` | Given, for example by the OCaml exporter. They must print to the two texts | The target executes to the same branches and records as the source, for a state in the code space |
+| `EncodedArtifact` | Given | The code's rank and signs are right and the encoder is an isometry. The input is any logical density matrix: no assumption on the physical state |
+| `DecodedArtifact` | Read from the two texts by `ArtifactRead`. No exported tree is used | The same, for the trees that the texts determine (`Certificate.ast_unique`) |
+| `CanonicalDecodedArtifact` | Read from the two texts | The numbering of the source registers is fixed, and every declared data input is covered, also an unused one |
 
-The focused examples start with actual `compiler/examples/checked_measurement.qppm` and
-`checked_loop.qppm`, use `Qppm_parse.parse_file`, `Rules1.compile` and `Qec_print.render`,
-and export those exact source and target ASTs. The loop remains parametric in both artifacts;
-the quantum acceptance certificate is checked at its declared witness `n=3`.
+The comparison is at one parameter environment: the loops of both files are expanded there.
 
-`checked_encoded_artifact.qppm` adds a distance-one, one-data-qubit loop. Its exact identity
-encoding is small enough to check all Gaussian-integer equations in Lean's kernel.
-`EncodedArtifact.Certificate.correct` combines both actual surface associations, code rank,
-dependency-sign consistency, isometry and logical-source/physical-target branch and record
-equality. The concrete endpoint takes arbitrary logical input without a physical codespace
-premise, at the file's witness `n=2`.
+## Embedding the text
 
-From `compiler/`, with its OCaml environment active:
+`artifact_text_def NAME from "PATH"` ([ArtifactText](Artifact/ArtifactText.lean)) reads a file and defines
+`NAME` as the list of its characters. It refuses invalid UTF-8. The path may be a
+[program folder](../../docs/design/PROGRAM_STAGE_FOLDERS.md). `artifact_string_def` and
+`artifact_chunked_text_def` do the same for large files, with terms that are cheaper for the kernel. The
+commands make no claim. The theorem that follows them is what the kernel checks.
 
-```text
-dune exec ./tools/artifact_export_tests.exe -- --write <repository root>
-dune exec ./tools/artifact_export_tests.exe -- --check <repository root>
+```
+artifact_text_def measurementSource from "compiler/test/fixtures/translation/ArtifactMeasurement.qppm"
+artifact_text_def measurementTarget from "compiler/test/fixtures/translation/ArtifactMeasurement.qec"
 ```
 
-The write command changes only `ArtifactFixtures.lean` and
-`Artifact{Measurement,Loop,Encoded,RepeatPreparation,GuardedPreparation}.{qppm,qec}` under
-`compiler/test/fixtures/translation`.
-The generated Lean AST module remains under `FormalRV/Examples/CompilerExport`.
-After building the new module imports, run from the repository root:
+Lake does not track these reads. After a change of the text, check the Lean file again with `lake env lean`.
 
-```text
-lake env lean -M3000 compiler/test/generate_parsed_artifacts.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactParsedFixtures.lean
-lake env lean -M8000 FormalRV/Examples/CompilerExport/ArtifactControls.lean
+## Comparing text and tree
+
+**Rendering.** `ArtifactSurface.sourceLines` and `targetLines` print a tree in the compiler's format.
+`checkSource` and `checkTarget` compare them with the significant lines of the text. Only comments, blank
+lines and trailing spaces are ignored. Indentation counts, and so does the resource footer. A line without a
+matching rule is a refusal, so an extra instruction cannot pass.
+
+**What the text does not show.** Some fields of the tree are not printed, for instance the parents of an
+extraction or the loop depth of a selector. `ArtifactMetadata` accepts only a tree in which these fields are
+the ones that the text implies: the parents are the factors of the preceding named merge, and a selector has
+the depth of its loop. A tree with another parent list prints the same text and is refused. The field `ftotals`
+of the file is the exception: `validation_ignores_file_totals`, `expansion_ignores_file_totals` and
+`quantum_check_ignores_file_totals` prove that no check and no execution reads it.
+
+**Index expressions.** The printer folds constants, and `foldIndex_correct` proves that folding keeps the
+value. `ArtifactIndexParse.check` tests that an expression is read back from its own print. Two expressions
+that pass and print the same have the same value everywhere (`same_render_same_value`).
+
+**Reading.** `ArtifactRead.source` and `ArtifactRead.target` build the trees from the text. The grammar is
+the part of the language that the compiler prints. It covers code declarations with merged codes, headers,
+loops, gadgets and calls, measurements, frames, preparations, retained rotations, guards with one or several
+selectors, and the noise block. Other syntax gives `none`.
+
+## How it is checked
+
+[ArtifactControls](../Examples/CompilerExport/ArtifactControls.lean) certifies two pairs that the OCaml
+compiler wrote, a joint measurement and a loop at `n = 3`. It also refuses changes one at a time: another
+preparation, a changed selector or source operator, an extra instruction, a changed indentation or footer, a
+missing loop, and an unprinted parent list.
+[ArtifactGuardedRead](../Examples/CompilerExport/ArtifactGuardedRead.lean) reads a pair with a guard.
+
+```sh
+(cd compiler && dune exec ./tools/artifact_export_tests.exe -- --check ..)
+lake env lean FormalRV/Examples/CompilerExport/ArtifactControls.lean
 ```
 
-The parsed-fixture generator runs only when regenerating. It writes explicit AST candidates,
-using Lean's executable reader, to one fixed file. This execution is not a proof.
-`ExecutionCertification` proves that an explicit certificate is returned by the matching
-producer when it receives the certificate's exact rank and encoder witnesses. This reuses
-checked fields and does not assert acceptance for arbitrary inputs or witnesses.
-`ArtifactCertification` extends this completeness result through the surface and independent
-reader wrappers. Its dependent-match proof reuses the exact read equations, instead of
-re-running the entire decoder while comparing concrete certificate proof fields.
+The first command compiles seven sources of [compiler/examples](../../compiler/examples/README.md) again and
+compares the results with the stored files. `--write` replaces the stored files. `ArtifactControls` is
+outside the build targets ([list](../../docs/codemap/outside_targets.txt)), so the second command is its only
+check.
 
-`ArtifactIndexParse` checks the independent total index reader as a left inverse of printing
-for every accepted expression. `same_render_same_value` proves that two checked expressions
-with the same rendering have the same value at every scalar and array environment. This
-includes the semantic proof of the conservative constant/coefficient folder. Decimal lexing
-uses a character fold so these checks reduce in the kernel; the controls include nested
-natural subtraction, which must preserve parentheses.
+## Limits
 
-`ArtifactRead` independently constructs both ASTs from surface text, without receiving an
-OCaml-exported AST. Its deliberately restricted grammar supports code and complete canonical
-merged-code declarations, headers, ascending parameter loops, source measurements and frames,
-explicit source T/Y/CCZ preparation, and target allocation, plus and Y preparation, T/CCZ delivery,
-typed merges, extraction, decode, split and conditional frames. Named extraction parents and
-selector depths are reconstructed. It consumes
-the whole body and validates the resource footer. Unsupported syntax refuses.
-
-`DecodedArtifact` applies that reader, rechecks the complete canonical surface association,
-and certifies the resulting ASTs with `EncodedExecution`. Its theorem identifies both actual
-parser results and proves their logical/physical execution correspondence. The tiny retained
-loop has an endpoint equating independently interpreted logical source execution with decoded
-physical target execution for arbitrary logical density and initial public records.
-Its `CanonicalDecodedArtifact` receipt also fixes source register numbering independently of
-the encoder witness and checks coverage of every declared data input, including unused wires.
-
-`checked_repeated_preparation.qppm` rebinds one source ancilla from T to Y before measurement.
-Its target explicitly allocates and prepares distinct physical logical blocks. The direct reader
-supports every surface instruction in this pair, including its declared zero data registers.
-
-The concrete controls use kernel reduction and standard simplification lemmas. Structural
-mutual fuel recursion implements the precedence reader, retaining its large-expression runtime
-behavior; primitive recursors implement the character scans. Both avoid unnecessary proof-table
-expansion. The enclosing reader keeps
-its internal lines and substrings as character lists and uses the same index reader's
-`parseIdxChars` entry point; it creates Strings only for AST names. Raw text is embedded as
-`String.ofList` of its exact decoded characters, and `String.toList_ofList` removes a redundant
-UTF8 roundtrip in proofs. No custom evaluator or native-evaluation axiom is used.
-
-The rendered-only API remains an artifact relation; the decoded API removes the exported-AST
-trust for its accepted grammar. Neither API proves the OCaml executable correct for every
-input or proves agreement of the entire OCaml grammar with the restricted Lean reader. The
-QEC printer performs more normalizations than the conservative renderer, so some equivalent
-spellings refuse. Dynamic preparation, synthesis and all-parameter acceptance retain the
-underlying quantum certificate's stated boundaries.
+- The statements are about the two given texts. They do not prove the OCaml compiler correct for other inputs,
+  and they do not prove that the OCaml parser and `ArtifactRead` agree on every text.
+- The compiler's printer simplifies more than the Lean one. An equivalent spelling can be refused.
+- Reading the file from the disk is trusted. The kernel checks what follows from the characters.
+- The repository applies `CheckedArtifact` to the two pairs above. The other three certificates have their
+  general theorems and no stored instance.
+- `CheckedExecution` compares branches and records of ideal operations. Noise and decoding are outside it.

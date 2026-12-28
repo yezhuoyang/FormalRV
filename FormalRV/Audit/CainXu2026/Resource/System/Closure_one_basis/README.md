@@ -4,7 +4,7 @@
 
 `CainXu2026.machine` is the committed machine `../Full/CainXu2026.machine` with one addition, a `spec inputs.maintenance` block that declares `check_bases: 1 total`. The staged compiler reads it as the one-basis model: one ancilla set measures LP24's 1,911 X checks in one round and its 1,911 Z checks in the next, so a full syndrome takes two rounds (`Code.with_basis_phases`, `Sysc_machine.check_bases`). No stored row reads this file.
 
-The resource VM does not accept the field yet. The rule that charges the two rounds' shared measure qubits once is a draft awaiting the owner's approval (`docs/design/VM_ONE_BASIS_DRAFT.md`, round-5 VM patch), so a listing compiled on this machine has no verdict of record.
+The resource VM reads the field and charges the two rounds' shared measure qubits once (`docs/design/VM_MERGE_MAINTENANCE_PROPOSAL.md`, `check_bases`). No listing compiled on this machine has a stored verdict.
 
 | Value | Source | Status |
 |---|---|---|
