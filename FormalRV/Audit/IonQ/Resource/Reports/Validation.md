@@ -2,10 +2,8 @@
 
 [Paper guide](../../README.md) · [Resource](../README.md)
 
-Run on 2026-11-15 at commit `685212c48`, on macOS (OCaml switch `qccd-release`, Lean 4.29.1); the sections
-dated 2026-11-16 on branch `audit/ionq` (based on `187a03540`, uncommitted). No resource verdict of the paper
-is here: its program has no listing. The VM verdicts below are of component checks of the cat-state
-measurement.
+Run in November 2026 with Lean 4.29.1. The program has no `.sysprog` listing, so there is no resource verdict
+of the paper. The VM verdicts below are of component checks of the cat-state measurement.
 
 ## Source regression
 
