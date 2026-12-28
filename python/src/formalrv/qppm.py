@@ -47,6 +47,7 @@ class Qppm(Source):
     """One `.qppm` source file: joint Pauli measurements, Pauli frames and resource states."""
 
     layer = "qppm"
+    needs_requires = True
     resources = ("meas", "frame", "magicT", "synthEps", "bound")
     at_most, at_least = "<=", ">="
 

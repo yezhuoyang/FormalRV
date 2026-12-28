@@ -438,6 +438,42 @@ def minus(wires) -> Ket:
     return Ket(f"|−⟩_{_wires(wires)}")
 
 
-def pr(event) -> Num:
+class Claim(Prop):
+    """A statement about the probability of an event."""
+
+    __slots__ = ()
+
+
+class Probability(Term):
+    """The probability of an event; compared with a number it is a `Claim`."""
+
+    __slots__ = ()
+
+    # The language writes the probability on the left of every comparison.
+    def _claim(self, relation: str, bound: Any) -> Claim:
+        return Claim(f"{self.text} {relation} {num(bound).within(TENSOR)}", COMPARE)
+
+    def __eq__(self, bound):
+        return self._claim("=", bound)
+
+    def __ne__(self, bound):
+        return self._claim("≠", bound)
+
+    def __lt__(self, bound):
+        return self._claim("<", bound)
+
+    def __le__(self, bound):
+        return self._claim("≤", bound)
+
+    def __gt__(self, bound):
+        return self._claim(">", bound)
+
+    def __ge__(self, bound):
+        return self._claim("≥", bound)
+
+    __hash__ = object.__hash__
+
+
+def pr(event) -> Probability:
     """The probability of an event about the records."""
-    return Num(f"Pr[ {prop(event).text} ]")
+    return Probability(f"Pr[{prop(event).within(COMPARE)}]")

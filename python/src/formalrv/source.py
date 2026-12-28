@@ -16,7 +16,20 @@ from pathlib import Path
 from typing import Any
 
 from .document import Document
-from .expr import TENSOR, Array, Assertion, Band, Function, Ket, Num, Prop, num, prop, variable_of
+from .expr import (
+    TENSOR,
+    Array,
+    Assertion,
+    Band,
+    Claim,
+    Function,
+    Ket,
+    Num,
+    Prop,
+    num,
+    prop,
+    variable_of,
+)
 from .names import Names, check_name
 
 INDENT = "  "
@@ -76,6 +89,7 @@ class Source(Document):
     """One source file, built statement by statement."""
 
     resources: tuple[str, ...]
+    needs_requires = False
     at_most = "≤"
     at_least = "≥"
 
@@ -313,6 +327,8 @@ class Source(Document):
                 function(*(Num(v) for v in wanted))
             finally:
                 self._unit = None
+            if self.needs_requires and not any("requires " in line for line in unit.spec):
+                raise SyntaxError(f"the specification of {unit.name} needs requires(...)")
             return unit
 
         return record
@@ -336,20 +352,28 @@ class Source(Document):
         """What the parameters and earlier records must satisfy."""
         self._claim("requires " + _conjunction(conditions))
 
-    def assumes(self, state: Ket | None) -> None:
-        """The quantum state before the unit; `None` leaves it open."""
+    def assumes(self, state: Ket | Assertion) -> None:
+        """The quantum state before the unit."""
         self._claim("assumes " + _assertion(state))
 
-    def ensures(self, state: Ket | Assertion | None) -> None:
-        """The quantum state after the unit; `None` claims nothing."""
-        self._claim("ensures " + _assertion(state))
+    def ensures(self, state: Ket | Assertion, *, within=None) -> None:
+        """The quantum state after the unit, up to an error of `within` in trace norm."""
+        budget = "" if within is None else f" within ||.|| <= {num(within).text}"
+        self._claim("ensures " + _assertion(state) + budget)
 
     def given(self, record: Prop) -> None:
-        """Restrict `ensures` to the outcomes with this record."""
+        """Restrict the exact `ensures` just written to the outcomes with this record."""
+        claims = self._unit.spec if self._unit is not None and self._unit.spec else [""]
+        last = claims[-1].strip()
+        if not last.startswith("ensures ") or " within ||.|| " in last:
+            raise SyntaxError("given() directly follows an ensures() without an error budget")
         self._claim("given " + prop(record).text)
 
-    def outcomes(self, *claims: Prop) -> None:
-        """What the measurement outcomes satisfy; no argument claims nothing."""
+    def outcomes(self, *claims: Claim) -> None:
+        """What the measurement outcomes satisfy, such as `pr(c[0] == 0) >= 1/2`."""
+        for claim in claims:
+            if not isinstance(claim, Claim):
+                raise TypeError(f"{claim!r} is not an outcome claim; compare pr(event) to a number")
         self._claim("outcomes " + (_conjunction(claims) if claims else "none"))
 
     def resource(self, **counts) -> None:
@@ -437,8 +461,6 @@ def _conjunction(parts: tuple) -> str:
 
 
 def _assertion(state: Any) -> str:
-    if state is None:
-        return "none"
     if not isinstance(state, (Ket, Assertion)):
         raise TypeError(f"{state!r} is not a quantum state; write ket(value, q[0:n])")
     return f"{{{{ {state.text} }}}}"

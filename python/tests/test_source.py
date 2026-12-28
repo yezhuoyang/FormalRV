@@ -6,7 +6,24 @@ from pathlib import Path
 import pytest
 from programs import deutsch_jozsa, joint_measurement, reset
 
-from formalrv import Prog, every, iff, implies, ket, max_, num, omega, plus, product, q, sqrt, total
+from formalrv import (
+    Prog,
+    c,
+    dim,
+    every,
+    iff,
+    implies,
+    ket,
+    max_,
+    num,
+    omega,
+    plus,
+    pr,
+    product,
+    q,
+    sqrt,
+    total,
+)
 
 EXAMPLES = Path(__file__).parents[2] / "FormalRV" / "Examples"
 
@@ -132,3 +149,48 @@ def test_statements_need_a_unit():
         @prog.gadget
         def bad(q):
             prog.wires(q=1)
+
+
+def specified(claims):
+    """The lines of a specification of a one-qubit program that measures."""
+    prog = Prog()
+
+    @prog.program
+    def coin():
+        prog.wires(q=1, c=2)
+        prog.h(0)
+        prog.measure(0, into=c[0])
+
+    @prog.spec(coin)
+    def _():
+        claims(prog)
+
+    return [line.strip() for line in str(prog).split("spec coin:\n")[1].splitlines()]
+
+
+def test_optional_clauses():
+    def claims(prog):
+        prog.requires(dim >= 1)
+        prog.ensures(ket(0, q[0]), within=Fraction(1, 8))
+        prog.outcomes(pr((c[0] == 0) | (c[1] == 0)) >= Fraction(1, 2))
+
+    assert specified(claims) == [
+        "requires 1 ≤ dim",
+        "ensures {{ |0⟩_q[0] }} within ||.|| <= 1 / 8",
+        "outcomes Pr[(c[0] = 0 ∨ c[1] = 0)] ≥ 1 / 2",
+    ]
+
+
+@pytest.mark.parametrize(
+    "claims, message",
+    [
+        (lambda p: p.ensures(ket(0, q[0])), "needs requires"),
+        (lambda p: (p.requires(dim >= 1), p.given(c[0] == 0)), "follows an ensures"),
+        (lambda p: (p.ensures(ket(0, q[0]), within=1), p.given(c[0] == 0)), "error budget"),
+        (lambda p: p.assumes(None), "not a quantum state"),
+        (lambda p: p.outcomes(c[0] == 0), "not an outcome claim"),
+    ],
+)
+def test_specifications_the_reader_would_refuse(claims, message):
+    with pytest.raises((SyntaxError, TypeError), match=message):
+        specified(claims)

@@ -20,6 +20,7 @@ class Prog(Source):
     """One `.prog` source file: quantum circuits on wires, with records and classical control."""
 
     layer = "prog"
+    needs_requires = True
     resources = (
         "toffoli",
         "t",
