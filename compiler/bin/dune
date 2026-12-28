@@ -1,3 +1,11 @@
+; The installed commands: `formalrv` and one program per stage (`formalrv-qppm`, `formalrv-qec`,
+; `formalrv-sys`), which `formalrv STAGE` runs.  The other executables are tools of the repository.
+(executable
+ (name formalrv)
+ (public_name formalrv)
+ (modules formalrv)
+ (libraries unix))
+
 (executable
  (name qec_sys)
  (modules qec_sys)
@@ -10,11 +18,13 @@
 
 (executable
  (name prepare_qec)
+ (public_name formalrv-qec)
  (modules prepare_qec)
  (libraries formalrv_compile))
 
 (executable
  (name prepare_qppm)
+ (public_name formalrv-qppm)
  (modules prepare_qppm)
  (libraries formalrv_compile))
 
@@ -47,6 +57,7 @@
 
 (executable
  (name qec_sys_staged)
+ (public_name formalrv-sys)
  (modules qec_sys_staged)
  ; a 2 GiB stack reserve (flexlink's largest): scheduling a large code's encoder (CainXu2026's
  ; LP24) needs more than Windows' default 32 MB

@@ -1,5 +1,6 @@
 (executable
  (name resource_vm)
+ (public_name formalrv-vm)
  (modules resource_vm symsum vm_progress vm_source_id)
  (libraries str zarith)
  (flags (:standard -w -a)))
