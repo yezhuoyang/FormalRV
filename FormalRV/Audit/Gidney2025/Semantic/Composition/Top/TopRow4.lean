@@ -156,7 +156,7 @@ theorem top_outcomes_iff (hr : SProp'.holds gDefs (topFuel F u) c trow.requires)
   obtain ⟨hra, -, hrowA⟩ := approx_at F c T u aenv env tb hu hrb ht hb hTab hPmA hPm1A hT hv hr 0
   obtain ⟨F3, hF3⟩ : ∃ F3, topFuel F u = F3 + 3 :=
     ⟨topFuel F u - 3, by have := topFuel_three F u; omega⟩
-  rw [top_output u N, hF3]
+  rw [top_output u N (aCmd T (uA u) aenv tb), hF3]
   exact top_outcome_iff (F + 1) c T u hu hTab N _ _ _ _ _ hra hrowA 0 (cM c u) (cM_values c u hu)
     (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
     (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))

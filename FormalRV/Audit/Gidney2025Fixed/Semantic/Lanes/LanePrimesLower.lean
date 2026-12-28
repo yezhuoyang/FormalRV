@@ -887,13 +887,14 @@ theorem restCmdsR_eval (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (tb : 
       c_eval (((Concrete.trips u).trip (Concrete.rest u) t).restCmds (Concrete.rest u) t TB aenv tb n) ρ
   | 0, ρ => rfl
   | n + 1, ρ => by
-    rw [LaneSys.restCmds_succ]
-    simp only [restCmdsR, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
-      c_eval_useq]
-    rw [show (List.range n).foldl (fun C k ↦ (Com.useq C (restBodyR TB ((Concrete.lanes u).vr
-      (Concrete.rest u) k t) aenv tb : BaseCom (u "dim")))) Com.cskip = restCmdsR u TB aenv tb t n
-      from rfl, restCmdsR_eval u TB aenv tb t n ρ]
-    exact restBodyR_eval TB _ aenv tb _
+    have hs : c_eval (restCmdsR u TB aenv tb t (n + 1)) ρ =
+        c_eval (restBodyR TB ((Concrete.lanes u).vr (Concrete.rest u) n t) aenv tb :
+          BaseCom (u "dim")) (c_eval (restCmdsR u TB aenv tb t n) ρ) := by
+      simp only [restCmdsR, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
+      rfl
+    exact hs.trans ((congrArg (fun σ ↦ c_eval (restBodyR TB ((Concrete.lanes u).vr
+      (Concrete.rest u) n t) aenv tb : BaseCom (u "dim")) σ) (restCmdsR_eval u TB aenv tb t n ρ)).trans
+        ((restBodyR_eval TB _ aenv tb _).trans (LaneSys.restCmds_succ _ _ _ _ _ _ _ _).symm))
 
 /-- trips `0 .. m` are trip `0`, then trips `1 .. m` -/
 theorem trips_shift (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (tb : Nat → Nat) (buf : Nat) :
@@ -901,13 +902,11 @@ theorem trips_shift (u : String → Nat) (TB : Tables) (aenv : ArrEnv) (tb : Nat
       c_eval ((Concrete.trips u).trips (Concrete.rest u) TB buf aenv tb (m + 1)) ρ =
         c_eval (ExE.comAsc (fun k ↦ (Concrete.trips u).tripRest (Concrete.rest u) TB buf aenv tb (1 + k)) m)
           (c_eval ((Concrete.trips u).tripRest (Concrete.rest u) TB buf aenv tb 0) ρ)
-  | 0, ρ => by
-    rw [LaneTrips.trips_succ]
-    simp only [LaneTrips.trips, List.range_zero, List.foldl_nil, ExE.comAsc]
-    rfl
+  | 0, ρ => LaneTrips.trips_succ (Concrete.trips u) (Concrete.rest u) TB buf aenv tb 0 ρ
   | m + 1, ρ => by
-    rw [LaneTrips.trips_succ, trips_shift u TB aenv tb buf m ρ]
-    simp only [ExE.comAsc, c_eval_useq]
+    refine (LaneTrips.trips_succ (Concrete.trips u) (Concrete.rest u) TB buf aenv tb (m + 1) ρ).trans
+      ((congrArg _ (trips_shift u TB aenv tb buf m ρ)).trans ?_)
+    change _ = c_eval ((Concrete.trips u).tripRest (Concrete.rest u) TB buf aenv tb (1 + m)) _
     rw [Nat.add_comm 1 m]
 
 /-- the lane prime loop in the parsed order evaluates as the lane prime loop -/
@@ -918,11 +917,6 @@ theorem primesCmdR_eval (u : String → Nat) (hu : Concrete.LaneFacts u) (TB : T
   have hLp := Concrete.Lp_pos hu
   obtain ⟨m, hm⟩ : ∃ m, u "P" / u "K" = m + 1 := ⟨u "P" / u "K" - 1, by omega⟩
   have hR : (Concrete.rest u).Lp = m + 1 := hm
-  unfold primesCmdR LaneTrips.primesCmd
-  rw [hR]
-  simp only [c_eval_useq]
-  rw [trips_shift u TB aenv tb (u "bufBase") m ρ, show u "P" / u "K" - 1 = m by omega]
-  congr 1
   have hcells : ∀ n (σ : DensityMat (u "dim")),
       c_eval (ExE.comAsc (fun k ↦ (Com.useq
           (((Concrete.trips u).trip (Concrete.rest u) (1 + k)).tripCmd (u "bufBase") aenv (u "W1"))
@@ -934,14 +928,24 @@ theorem primesCmdR_eval (u : String → Nat) (hu : Concrete.LaneFacts u) (TB : T
     | zero => intro σ; rfl
     | succ n ih =>
       intro σ
-      simp only [ExE.comAsc, c_eval_useq, ih]
-      rw [restCmdsR_eval]
-      rfl
-  rw [hcells]
-  unfold LaneTrips.tripRest
-  simp only [c_eval_useq]
-  rw [restCmdsR_eval]
-  rfl
+      exact (congrArg (fun τ ↦ c_eval (restCmdsR u TB aenv tb (1 + n) (u "K"))
+        (c_eval (((Concrete.trips u).trip (Concrete.rest u) (1 + n)).tripCmd (u "bufBase") aenv
+          (u "W1")) τ)) (ih σ)).trans (restCmdsR_eval u TB aenv tb (1 + n) (u "K") _)
+  have hfirst : c_eval (restCmdsR u TB aenv tb 0 (u "K"))
+      (c_eval (((Concrete.trips u).trip (Concrete.rest u) 0).tripCmd (u "bufBase") aenv (u "W1")) ρ) =
+      c_eval ((Concrete.trips u).tripRest (Concrete.rest u) TB (u "bufBase") aenv tb 0) ρ :=
+    restCmdsR_eval u TB aenv tb 0 (u "K") _
+  have hloop : c_eval (ExE.comAsc (fun k ↦ (Com.useq
+          (((Concrete.trips u).trip (Concrete.rest u) (1 + k)).tripCmd (u "bufBase") aenv (u "W1"))
+          (restCmdsR u TB aenv tb (1 + k) (u "K")) : BaseCom (u "dim"))) (u "P" / u "K" - 1))
+        (c_eval (restCmdsR u TB aenv tb 0 (u "K")) (c_eval (((Concrete.trips u).trip
+          (Concrete.rest u) 0).tripCmd (u "bufBase") aenv (u "W1")) ρ)) =
+      c_eval ((Concrete.trips u).trips (Concrete.rest u) TB (u "bufBase") aenv tb
+        (Concrete.rest u).Lp) ρ := by
+    rw [hR, trips_shift u TB aenv tb (u "bufBase") m ρ, show u "P" / u "K" - 1 = m by omega,
+      hcells, hfirst]
+  exact congrArg (fun τ ↦ c_eval ((Concrete.trips u).tail.tripCmd (u "bufBase") aenv (u "W1")) τ)
+    hloop
 
 section lower
 variable (u : String → Nat) (hu : Concrete.LaneFacts u) (TB : Tables) (aenv : ArrEnv) (env : VarEnv)

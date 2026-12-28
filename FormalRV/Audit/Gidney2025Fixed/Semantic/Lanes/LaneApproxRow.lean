@@ -284,9 +284,13 @@ theorem a_blockAtL : BlockAt arowL gDefs (aFuel F u) c (u "dim") (aCmdL TB u aen
     (a_restL F c u hu hr w hw).2
   rw [a_out_densityL F c TB u hu hT hr, ← forgetRest_absorb_subset _ _ _ hsub hfit,
     ← forgetRest_absorb_subset _ _ _ hsub hfit (superOf _ _ _ _), hin]
-  simp only [aCmdL, c_eval_useq]
-  rw [primesCmdR_eval u (a_lfL F c u hu hr) TB aenv tb]
-  exact congrArg _ (approx_runL F c TB u aenv tb hu ht hb hT hr)
+  have hprimes (σ : DensityMat (u "dim")) : c_eval (aCmdL TB u aenv tb) σ =
+      c_eval (HoareTailRow.command (tv u) aenv tb : BaseCom (u "dim"))
+        (c_eval ((Concrete.trips u).primesCmd (Concrete.rest u) TB (u "bufBase") aenv tb)
+          (c_eval (hBandComW (u "dim") (wire (u "accBase")) (u "maskBits")) σ)) :=
+    congrArg (fun τ ↦ c_eval (HoareTailRow.command (tv u) aenv tb : BaseCom (u "dim")) τ)
+      (primesCmdR_eval u (a_lfL F c u hu hr) TB aenv tb _)
+  exact congrArg _ ((congrArg _ (hprimes _)).trans (approx_runL F c TB u aenv tb hu ht hb hT hr))
 
 end row
 

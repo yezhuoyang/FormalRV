@@ -179,7 +179,8 @@ theorem source_ccx_clean (F : Nat) (c : Ctx) (u : String → Nat) (aenv : ArrEnv
     have h8 := N.resHelp
     have h9 := N.helpAddr
     have h10 := N.addrPP
-    simp only [Lay.W, Lay.Z, cleanLay, Bool.or_eq_true, decide_eq_true_eq] at hw
+    simp only [Lay.W, Lay.Z, Bool.or_eq_true, decide_eq_true_eq] at hw
+    simp only [cleanLay] at hw
     have hw' : w < u "dim" := by
       generalize u "P" * ((u "W3a" - 2) * u "W3b" + 2) = p₀ at h3
       omega

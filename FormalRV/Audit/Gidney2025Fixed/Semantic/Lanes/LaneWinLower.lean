@@ -218,8 +218,9 @@ theorem cores_lower (G : Nat) (venv : VarEnv) (j tB tS cS cb : Nat) (hD1 : 1 ≤
   have hKn : (GExpr.var "K").eval (("j", j) :: env) aenv - (GExpr.lit 0).eval (("j", j) :: env) aenv
       = L.K := by
     rw [hvj L aenv env hv j "K" (by simp [winNames]), hK]; rfl
-  rw [hKn, LaneSys.laneCores, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
-  refine ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ L.K (fun k hk ↦ ?_)
+  rw [hKn, LaneSys.laneCores]
+  refine (ExE.toBaseCom_unrollAsc_lt aenv venv 0 _ _ L.K (fun k hk ↦ ?_)).trans
+    (congrArg some (FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl _ _))
   set E := ("k", (GExpr.lit 0).eval (("j", j) :: env) aenv + k) :: ("j", j) :: env with hE
   have hF (s : String) (hs : s ∈ winNames) : (GExpr.var s).eval E aenv = L.v s := by
     rw [hE, var_cons _ _ _ _ _ (by intro h; subst h; simp [winNames] at hs)]
@@ -299,11 +300,13 @@ theorem win_call_lower (G : Nat) (args : List GExpr) (tB tS cS cb : Nat)
     elab_forRange]
   have hW : (GExpr.var "W1").eval env aenv - (GExpr.lit 0).eval env aenv = L.v "W1" := by
     rw [hv "W1" (by simp [winNames])]; rfl
-  rw [hW, LaneSys.tripCmd, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
-  refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (L.v "W1") (fun j _ ↦ ?_)
+  rw [hW, LaneSys.tripCmd]
+  refine (ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (L.v "W1") (fun j _ ↦ ?_)).trans
+    (congrArg some (FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl _ _))
   have h := win_cell_lower L aenv env hv hK G env ((GExpr.lit 0).eval env aenv + j) tB tS cS cb hD1
     hdl had hpp htO hrc
-  rwa [show (GExpr.lit 0).eval env aenv + j = j from Nat.zero_add j] at h ⊢
+  rw [show (GExpr.lit 0).eval env aenv + j = j from Nat.zero_add j] at h ⊢
+  exact h
 
 end win
 

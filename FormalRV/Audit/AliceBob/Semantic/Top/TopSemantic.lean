@@ -149,7 +149,7 @@ theorem ab_top_outcomes_iff :
   obtain ⟨F3, hF3⟩ : ∃ F3, topFuel F u = F3 + 3 :=
     ⟨topFuel F u - 3, by have := topFuel_three F u; omega⟩
   have hm := (ab_analytic_top _ c u hu hr).1
-  rw [top_output u N, hF3]
+  rw [top_output u N (abACmd T (uA u) aenv tb), hF3]
   exact ab_outcome_iff_of c T u hu N _ _ _ _ _ 0 (cM c u) (cM_values c u hu)
     (mz_block 0 c u hu) 0 (cP c u) (cP_vals c u hu)
     (GradientPrepFramed.block 0 (u "dim") (u "gradBase") (u "gradBits") (cP c u) (cP_vals c u hu))

@@ -1081,7 +1081,8 @@ noncomputable def restBodyR (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (
 theorem restBodyR_eval (TB : Tables) (v : String → Nat) (aenv : ArrEnv) (tb : Nat → Nat)
     (ρ : DensityMat (v "dim")) :
     c_eval (restBodyR TB v aenv tb) ρ = c_eval (OnePrimeFramed.restBody TB v aenv tb) ρ := by
-  simp only [restBodyR, OnePrimeFramed.restBody, c_eval_useq]
+  unfold restBodyR OnePrimeFramed.restBody
+  rfl
 
 /-- `gRestLane`'s body at literal arguments -/
 def restCellσ (k t cb : Nat) : Circ :=
@@ -1323,8 +1324,9 @@ theorem rest_call_lower (G : Nat) (args : List GExpr) (t cbR : Nat)
   rw [elab_call_idM lGadgets aenv (G + 61) env rest_find args rfl, hlit, rest_subst, elab_forRange]
   have hK : (GExpr.var "K").eval env aenv - (GExpr.lit 0).eval env aenv = u "K" := by
     rw [hv "K" (by decide)]; rfl
-  rw [hK, restCmdsR, ← FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl]
-  refine ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (u "K") (fun k hk ↦ ?_)
+  rw [hK, restCmdsR]
+  refine (ExE.toBaseCom_unrollAsc_lt aenv env 0 _ _ (u "K") (fun k hk ↦ ?_)).trans
+    (congrArg some (FormalRV.QParamSpec.BasisMxLCFold.comAsc_eq_foldl _ _))
   rw [show (GExpr.lit 0).eval env aenv + k = k from Nat.zero_add k]
   have hg : isGround (elabAt lGadgets aenv (G + 60) (("k", k) :: env)
       (.call "gRestLane" [.var "k", .lit t, laneCb.subst (restσ t cbR)] .idM)) = true := by
