@@ -12,7 +12,7 @@ paper's own `Resource/` folder, reached from the [audit index](../README.md).
 | [`PaperInputs/`](PaperInputs/README.md) | The catalog: the architecture each paper point preserves and why its machine inputs must be explicit; [`profiles.json`](PaperInputs/profiles.json) (source-backed roles and parameters, not machine certificates) and [`readiness.json`](PaperInputs/readiness.json) |
 | [`PaperInputs/components/`](PaperInputs/components/README.md) | Extraction components on declared machines: GE2021's distance-27 surface block, Gidney2025's distance-25 hot block, Cain–Xu's distance-7 surface block, each with `.qec`, `.machine`, `.sysspec` and the scheduled `.sysprog` |
 | [`PaperInputs/components/CainXu2026Codes/`](PaperInputs/components/CainXu2026Codes/README.md) | The LP24 and BB18 code constructions and their logical representatives, read by the CainXu2026 audit and its two fixed studies |
-| [`PaperInputs/GE2021/`](PaperInputs/GE2021/README.md) | Dated investigations of GE2021's preparation, capacity and execution inputs |
+| [`PaperInputs/GE2021/`](PaperInputs/GE2021/README.md) | Distance-27 parts of GE2021 that are checked on their own |
 
 Resource evidence has three scales, and only the last is a whole-program result:
 

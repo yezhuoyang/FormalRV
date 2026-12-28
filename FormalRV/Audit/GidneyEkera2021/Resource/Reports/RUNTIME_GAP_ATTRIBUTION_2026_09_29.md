@@ -2,8 +2,7 @@
 
 This report asks how much of the distance between our GE2021 schedules and the paper's runtime
 comes from our compilers, how much from our machine model or the audit program, and how much is
-left for the paper. It builds on the [faithfulness ledger](FAITHFULNESS_LEDGER.md), which
-classifies the program and machine choices. Last updated 2026-09-30; the history is in git.
+left for the paper. It describes the listing of 2026-09-30.
 
 Every figure is at the paper point: RSA-2048, d = 27, w_exp = w_mul = 5, 606 exponent windows,
 418 multiplication windows, c_sep = 1024. That gives 2 · 418 · 606 = 506,616 lookup additions.

@@ -6,8 +6,7 @@ review, updated 2026-10-04, and rewritten on 2026-10-07 for two changes: the bas
 resource figures behind the paper's title estimate (section 3), and the listing is compiled with generated
 per-gadget contracts and checked by the independent VM in its strict default mode (section 2). Figures of
 earlier listings appear only as comparisons and are labelled as such. It builds on
-[the runtime attribution](RUNTIME_GAP_ATTRIBUTION_2026_09_29.md) and
-[the faithfulness ledger](FAITHFULNESS_LEDGER.md), and corrects them in places (section 8).
+[the runtime attribution](RUNTIME_GAP_ATTRIBUTION_2026_09_29.md) and corrects it in places (section 8).
 
 **Scope.** This report is about time and machine resources, and about logical error as the project accounts
 for it at the `.qppm` layer: the printed noise term L, a located sum of stated rates times counted locations
@@ -286,7 +285,7 @@ baseline unless marked "previous listing" (16.30 d, 2026-10-04, section-2 machin
 | T11 | Coset and runway preparation: "negligible" | P for the omission; S for the construction | compiled 0.88 h; 17.7 M Toffolis (0.65%) | `tex:1007-1008`; `main` (two calls of `G:gePrepareRunways`) |
 | T12 | Integer windows: the script uses one global ceiling for the lookup-addition count | P | 506,616 against 505,965 (+0.13%) | `py:171-172` |
 | T13 | Our round is 1,075 ns, not 1,000 ns: our split of the 1 µs cycle (reset 250, one-qubit layer 25, five two-qubit layers of 50, measure 550 ns) sums to 1,075 ns. The previous listing's 1,175 ns added a 100 ns route to every round | M | 1.075 on cycle-bound terms | `spec surfaceRound` |
-| T14 | Route latency (100 ns), decoder bandwidth (728 bits/µs), frame-update time (40 ns) and the split of the 1 µs cycle into primitive times are our numbers. So is the reading of the paper's board as rates: decoders, gates in flight, classical and ancilla bandwidth are per-tile figures × the 12,276 tiles; routing bandwidth is the six routing rows. The board derivation of 2026-09-26 gave a 1,000 ns route; 100 ns was chosen later | M | section 6. On this listing 30 ns (13.62 d) and 100 ns (13.62 d) tie as the fastest route points; shorter routes are slower because of the compiler's routing charge (U12) | ledger 1079-1099 |
+| T14 | Route latency (100 ns), decoder bandwidth (728 bits/µs), frame-update time (40 ns) and the split of the 1 µs cycle into primitive times are our numbers. So is the reading of the paper's board as rates: decoders, gates in flight, classical and ancilla bandwidth are per-tile figures × the 12,276 tiles; routing bandwidth is the six routing rows. The board derivation of 2026-09-26 gave a 1,000 ns route; 100 ns was chosen later | M | section 6. On this listing 30 ns (13.62 d) and 100 ns (13.62 d) tie as the fastest route points; shorter routes are slower because of the compiler's routing charge (U12) | [machine](../Inputs/Standard/README.md) |
 | T15 | Compiler pitch artifacts in the leaf (previous listing): every cat layer charged 2,047 ns of stagger, a 3 ns fan-out stagger from the scheduler's 512-trip search cap, 1 ns and 5 ns staggers. **Fixed by `adaptive-pitch`** (section 6.8) | C, fixed | removed 0.917 s per lookup addition on the previous listing | `G:unaryQROMSegCoh`; e3dda447 |
 | T16 | The magic state is requested inside the step that uses it. The adder chains' pitches and each node's term wait for its arrival | C (encapsulation rule) | measured: a 13.5 µs latency saves 0.260 s per lookup addition (nodes -0.124 s, adder -0.121 s, unlookup -0.015 s); a 270 µs latency adds +0.441 s. Previous listing: 0.249 s and 0.441 s | `G:spacelikeTrip_cuccaroMAJ`, `G:relocMajChain`, `G:relocUmaChainRev`; sweep |
 | T17 | A recursion step cannot overlap its children | C, admitted | the design document books the whole node term to it: 41% of a lookup addition | `docs/design/QEC_TO_SYS_PASSES.md` §4.6c |
@@ -960,7 +959,6 @@ Not exhaustive.
 | Attribution report, lower-bound reaction "10.1 µs" | the compiler charges a small record exactly 10,000 ns |
 | Attribution report, source "staged and not yet installed" | the installed `GE2021.qppm` gives the installed `GE2021.qec`, and the installed listing is compiled from it (section 2) |
 | Consolidation note: "IQFT alone 3.58 h" | 4.41 h in this listing (4.56 h in the previous one); no record explains the 3.58 h |
-| Ledger: "about 15 expected failures per run" | that used the old 1.138 × 10¹⁵ ns R2 measurement and another cell count; 10.6 at this listing's bound (E1) |
 | `Semantic/Compilation/README.md` success row `1/16 − E − L` | superseded by the recoverable bound (E3) |
 
 ## 9. Reproducing

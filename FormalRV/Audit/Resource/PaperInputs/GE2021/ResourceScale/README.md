@@ -2,7 +2,7 @@
 
 This is a readout-only experiment at RSA register width. The saved bound excludes the rest of Shor's algorithm and must not be quoted as full-paper time or space.
 
-[Current GE2021 findings](../../../../GidneyEkera2021/Resource/README.md) · [Input history](../README.md)
+[Current GE2021 findings](../../../../GidneyEkera2021/Resource/README.md) · [Component inputs](../README.md)
 
 <details>
 <summary>Recorded experiment and reproduction details</summary>

@@ -111,6 +111,4 @@ This compiles the listing of record again (about 25 minutes, 9 GB); its md5 is t
 | Supporting material | Scope |
 |---|---|
 | [Logical gadget counts](Logical/Gadgets/README.md), [runways](Logical/Runway/README.md), [readout](Logical/Readout/README.md), [summary](Logical/Summary/README.md) | Source-bound proof indexes |
-| [Earlier input catalog](../../Resource/PaperInputs/GE2021/README.md) | Component tests and earlier compilation barriers |
-| [Workspace reuse](Reports/WORKSPACE_REUSE.md), [exponent boundaries](Reports/EXPONENT_BOUNDARIES.md) | Historical repairs and their evidence |
-| [Faithfulness ledger](Reports/FAITHFULNESS_LEDGER.md) | Detailed reconstruction choices |
+| [Component inputs](../../Resource/PaperInputs/GE2021/README.md) | Distance-27 components with their own machine and VM verdicts |

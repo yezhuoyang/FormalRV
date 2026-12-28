@@ -21,7 +21,7 @@ For example, two components may each fit a machine separately but exceed its dec
 |---|---|
 | [Physical components](components/README.md) | Extraction circuits, machines and recorded VM checks |
 | [LP24 / BB18](components/CainXu2026Codes/README.md) | Actual code constructions and their protection limits |
-| [GE2021 input history](GE2021/README.md) | Dated preparation, capacity and execution-input investigations |
+| [GE2021 components](GE2021/README.md) | Distance-27 parts checked on their own |
 | [Architecture profiles](profiles.json) | Source-backed roles and parameters, not complete machine certificates |
 
 ## Reproduce a catalog check
