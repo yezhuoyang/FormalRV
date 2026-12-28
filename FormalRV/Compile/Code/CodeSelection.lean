@@ -1,6 +1,7 @@
 import FormalRV.Compile.Validation.ValidationTraversal
 import FormalRV.Compile.Code.CodeInterpretation
 import FormalRV.QEC.Codes.Surface.RotatedSurface
+import FormalRV.QEC.Instances
 import FormalRV.QEC.Codes.LiftedProduct.LP20BasisImport
 import FormalRV.QEC.Codes.LiftedProduct.LPProcBasisImport
 
