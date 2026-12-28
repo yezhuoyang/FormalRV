@@ -236,8 +236,9 @@ import FormalRV.QEC.Codes.LiftedProduct.LPCheckCount
 
 -- Pauli-product measurement syntax and semantics backing the `.qppm` layer.
 
--- System-level scheduling and physical lowering backing the `.sysprog` layer.
-import FormalRV.System.PhysicalLowering
+-- System-level syntax and schedules backing the `.sysprog` layer.
+import FormalRV.System.Schedule
+import FormalRV.System.SysProg
 
 -- Shor program adapters and the frozen-program semantics rails.
 import FormalRV.Shor.Program.AuditManifest

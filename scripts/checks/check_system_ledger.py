@@ -29,7 +29,6 @@ LEDGER = ROOT / "scripts" / "checks" / "system_ledger.tsv"
 AUDITED_ROOTS = [
     "FormalRV.System.SysProg",
     "FormalRV.System.Schedule",
-    "FormalRV.System.Compile",
     "FormalRV.System.Machine",
     "FormalRV.System.VM",
 ]

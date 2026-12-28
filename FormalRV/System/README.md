@@ -6,9 +6,8 @@ This is the older Lean system layer. Two of its modules are still the definition
 uses: [SysProg.lean](SysProg.lean), the syntax of a `.sysprog` listing that
 [QParamSys](../QParamSys/README.md) reads into and that `compiler/lib/syntax/sys_ast.ml` mirrors, and
 [Machine.lean](Machine.lean), one machine record with presets. The other modules come from before the
-staged `.qec` → `.sysprog` compiler and the OCaml resource VM: a scheduler from the legacy `QecProgS`
-programs of [QEC/Parametric](../QEC/README.md), an ownership model of the VM, and the arguments that a
-listing must declare its times. The checks of current listings are the OCaml VM (`ftq_vm/ocaml`), the
+staged `.qec` → `.sysprog` compiler and the OCaml resource VM: an ownership model of the VM, and the
+arguments that a listing must declare its times. The checks of current listings are the OCaml VM (`ftq_vm/ocaml`), the
 certificates of [QParamSpecSys](../QParamSpecSys/README.md) and the checker proofs in
 [Compile/SysPasses](../Compile/SysPasses/). New proofs and checks go there; this folder changes only
 with the `.sysprog` syntax or the machine record.
@@ -40,8 +39,6 @@ must fix these start times: laying operations back to back would make every trac
 | [Machine.lean](Machine.lean) | `Machine` and `MachineOK`, its device, hardware, system-call and factory projections (`projections_agree`), and the presets `ge2021_d27`, `surface_d3` and `surface_d3_bank`. |
 | [VM.lean](VM.lean) | The ownership model: `Occ`, `traceOK`, the board check `admits`, and `loop_safe_of_body_safe` for loops of any trip count. |
 | [Schedule.lean](Schedule.lean) | Parametric schedules, the period obligation `bodyFitsPeriod` and `body_fits_no_cross_trip_conflict`. |
-| [Compile.lean](Compile.lean) | Legacy: the scheduler `sched` from `QecProgS` to `SysProg`, with `sched_draws`, `sched_matches_compiled` and `sched_period_dominates`. |
-| [PhysicalLowering.lean](PhysicalLowering.lean) | Legacy: syndrome extraction as physical system calls in a parametric loop (`extractionLoop`), pinned on the distance-3 surface code. |
 | [PPMBridge.lean](PPMBridge.lean) | What the VM can and cannot check about a layer of Pauli-product measurements: it refuses every layer the PPM compatibility check refuses (`vm_refuses_what_ppmCompat_refuses`), but cannot tell commuting from anticommuting products on the same wires (`good_and_bad_emit_the_same_trace`). Used by the Textbook audit. |
 
 ## Entry points
@@ -53,7 +50,7 @@ must fix these start times: laying operations back to back would make every trac
 ## Check
 
 ```
-LEAN_NUM_THREADS=2 lake build FormalRV.System.PhysicalLowering FormalRV.System.Machine
+LEAN_NUM_THREADS=2 lake build FormalRV.System.Schedule FormalRV.System.Machine
 LEAN_NUM_THREADS=2 lake build FormalRV.Targets.Textbook
 ```
 

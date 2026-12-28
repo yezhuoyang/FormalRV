@@ -426,7 +426,7 @@
     "name": "System (older Lean system layer: SysProg IR, machine, VM, listings)",
     "paths": "FormalRV/System/*.lean",
     "status": "active",
-    "purpose": "SysProg.lean and Machine.lean are referenced by scripts and compiler/lib/syntax/sys_ast.ml and machine_decl.ml. ShorSchedule, PhysicalLowering and SurfacePPMListing are terminal modules.",
+    "purpose": "SysProg.lean and Machine.lean are referenced by scripts and compiler/lib/syntax/sys_ast.ml and machine_decl.ml. PPMBridge is used by the Textbook audit.",
     "add_here": "",
     "entry_points": "System/SysProg.lean (6 importers), System/Machine.lean, System/VM.lean, System/Schedule.lean",
     "level": "component"
