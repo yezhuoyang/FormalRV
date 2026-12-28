@@ -249,7 +249,7 @@ let build ?kc ?(external_ : int list = []) ~(name : string) ~(layers : int) ~(co
   { part; system; vertices = nv; core = ne; aug = na; layers = m; copies; extra
   ; info_vertex = Hashtbl.fold (fun sx q acc -> (sx, qpos.(q)) :: acc) info_of []; ext_faces }
 
-(* ---- a product of a data block's label with a port block's label, for several ports at once ---- *)
+(* A product of a data block's label with a port block's label, for several ports at once *)
 type star = {
   parts : surgery_part list;             (* the data part, then one part per distinct port factor *)
   ssystem : surgery_system;              (* slot 0 the data block, slot j + 1 the port block of product j *)
@@ -400,7 +400,7 @@ let joint (codes : Code.block array) (st : star) : Code.block * surgery_part =
   (code, { pname = st.ssystem.sname; pcode = "joint"; psites = 0; pancilla = a; pcokernel = 0
          ; prows = (PrInit (0, a) :: news) @ deforms @ fluxes @ gives @ [ PrRead (0, a) ]; pfamily = None })
 
-(* ---- the obligations of one part ---- *)
+(* The obligations of one part *)
 type obligation = { oname : string; holds : bool; detail : string }
 
 type report = {

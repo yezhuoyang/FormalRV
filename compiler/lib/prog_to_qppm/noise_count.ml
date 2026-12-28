@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   the logical-error counts of A .qppm, as specification defines.
+(* The logical-error counts of a .qppm, as specification defines.
 
    Mirrors FormalRV/Descent/Passes/Noise/NoiseRender.lean: `sidx` (index arithmetic),
    `renderPred`, `renderLoop`, `renderLin` and `Lin.toExpr`, tree for tree.  The
@@ -12,15 +11,14 @@
    magic states, charged pT.  A synthesis request of depth d is charged the
    program's own declarations, synthBits[d] and tSynth[d].  N_I is the number of idle
    locations (one logical carrier for one round), charged pI; a `.qppm` has no time,
-   so it is the free quantity V, which the schedule bounds.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   so it is the free quantity V, which the schedule bounds. *)
 
 open Gexpr
 open Qppm_ast
 
 exception Refused of string
 
-(* ── The specification expressions the counts use. ─────────────────────────── *)
+(* The specification expressions the counts use. *)
 
 type cmp = Eq | Ne | Lt
 
@@ -69,7 +67,7 @@ let rec pp (s : sx) : string =
 
 and at (l : int) (s : sx) : string = if level s <= l then pp s else "(" ^ pp s ^ ")"
 
-(* ── Index arithmetic: `NoiseRender.sidx`. ─────────────────────────────────── *)
+(* Index arithmetic: `NoiseRender.sidx`. *)
 
 let rec sidx (e : gexpr) : sx =
   match e with
@@ -89,7 +87,7 @@ let rec sidx (e : gexpr) : sx =
   | RecBand _ -> raise (Refused "a record band has no index image in a count")
   | Sum _ -> raise (Refused "a bounded sum has no index image in a count")
 
-(* ── The counts: `NoiseRender.renderLin`. ──────────────────────────────────── *)
+(* The counts: `NoiseRender.renderLin`. *)
 
 type kind = L | T
 
@@ -166,7 +164,7 @@ let rec render_lin (k : kind) (p : ast) : lin =
   | Rot _ -> raise (Refused "a rotation leaf has no count")
   | FrameC _ -> raise (Refused "a Clifford frame has no count")
 
-(* ── What the artifact prints: the global noise specification. ───────────── *)
+(* What the artifact prints: the global noise specification. *)
 
 (** The indent of the noise block's continuation lines.  They must not begin with `define`:
     the program reader takes any line that does as a file-level `define`. *)

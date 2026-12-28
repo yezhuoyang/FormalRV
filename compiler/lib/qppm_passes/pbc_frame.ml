@@ -14,7 +14,7 @@ open Qppm_ast
 exception Refused of string
 let refuse message = raise (Refused message)
 
-(* `frame-contracts` (C-frame, 2 November 2026): a quarter a callee exports and a caller imports has no capsule in
+(* `frame-contracts` (C-frame): a quarter a callee exports and a caller imports has no capsule in
    the caller's scope; its [original] is this marker, and materializing it raises [Import_failed] with the callee,
    which then keeps its own exit flush. *)
 exception Import_failed of string
@@ -26,7 +26,7 @@ let imported_from = function
       Some (String.sub n (String.length import_prefix) (String.length n - String.length import_prefix))
   | _ -> None
 
-(* `frame-families` (C-frame, round 6, 2 November 2026).  A frame element is a quarter alone ([Plain]), one quarter of
+(* `frame-families` (C-frame).  A frame element is a quarter alone ([Plain]), one quarter of
    a family over a loop index ([Fam]: the product over [fv] in [[flo, fhi)) of the family's quarters at [fv], whose
    trips commute: their wires are disjoint, or every axis is Z), or one quarter of an arm of a classically selected
    frame ([Sel]: the quarters of arm [true] apply when the selector holds, those of arm [false] when it does not).
@@ -468,7 +468,7 @@ let rec holds_quarter = function
   | Ite(_,a,b) -> holds_quarter a || holds_quarter b
   | _ -> false
 
-(* [unroll] > 0 (frame-unroll, C-frame of the feature closure, 2 November 2026): a loop of literal bounds
+(* [unroll] > 0 (frame-unroll, C-frame of the feature closure): a loop of literal bounds
    whose trip count is at most [unroll] and whose body holds a quarter is written out trip by trip, each
    trip its body with the index a number (Grid_layers.subst_ast), so the frame crosses the trips: each
    trip's quarters join the frame, and every later trip's measurements are read through the quarters
@@ -777,7 +777,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
           let materialized=flush distinct bounds why frame in
           run [] (nested distinct bounds (rest::acc@outside) in_loop a::materialized::acc) rest
     in run (if top then initial else init) [] (Passes.flat p)
-  (* `frame-families` (C-frame, round 6).  A loop whose trip leaves a Clifford C(v) on wires b + v of the data register
+  (* `frame-families` (C-frame).  A loop whose trip leaves a Clifford C(v) on wires b + v of the data register
      (affine in the index, coefficient one), whose trips commute (their wires are disjoint, or every axis is Z) and
      whose other operations commute with the trips before them, carries the product of its trips as one family; the
      loop keeps its other operations.  A join whose arms leave different frames carries them as a selected frame on
@@ -881,7 +881,7 @@ let apply_generated ?(distinct=[]) ?(bounds=[]) ?rotation_calls ?call_transport 
     | Exit -> report:=saved; None
     | (Refused _ | Import_failed _ | Grid_layers.Unsupported _) as e ->
         note ("family: " ^ Printexc.to_string e); report:=saved; None
-  (* `frame-loops` (C-frame, 2 November 2026).  A loop whose body leaves the frame C (its trailing quarters, which do
+  (* `frame-loops` (C-frame).  A loop whose body leaves the frame C (its trailing quarters, which do
      not read the index) of order m modulo nothing (C^m the identity, signed; m <= 8, found by composing) carries the
      frame C^k.F into trip k: the body becomes a choice on (v - lo) mod m, arm r the body conjugated by C^r.F, each
      arm checked to leave C^(r+1).F.  The frame after the loop is C^(n mod m).F when the trip count n is a number,
@@ -971,7 +971,7 @@ let data_quarters ?(include_mixed=false) body =
       | _ -> 0
   in count body
 
-(* ── Frames across gadgets (`frame-contracts`, `frame-entries`), one implementation for every user of this pass ──
+(* Frames across gadgets (`frame-contracts`, `frame-entries`), one implementation for every user of this pass
 
    [frame-contracts]: every gadget tries to export the frame it leaves; a caller reads it after the call, through the
    call's arguments, instead of the gadget materializing it at its exit.  A callee whose frame a caller would have to

@@ -1,4 +1,4 @@
-(* `record-cases` (System, optional; needs the VM's record case, a draft awaiting the owner's approval): a guard on a
+(* `record-cases` (System, optional; needs the VM's record case, which is a draft): a guard on a
    band followed at once by the negated guard on the same band is one record case, its arms the two guards.
 
      when b: A ; when ¬b: B      becomes      case record b:  1: when b: A   0: when ¬b: B

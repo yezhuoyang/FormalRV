@@ -13,7 +13,7 @@ let rec drop_correction = function
 
 let () =
   (* Every Kraus column on all three data qubits, in both outcomes, has the
-     SAME scalar. This checks coherence, not just computational probabilities. *)
+     same scalar. This checks coherence, not just computational probabilities. *)
   let scale={Complex.re=sqrt 0.5;im=0.} in
   for outcome=0 to 1 do for input=0 to 7 do
     let expected=if input land 3=3 then input lxor 4 else input in

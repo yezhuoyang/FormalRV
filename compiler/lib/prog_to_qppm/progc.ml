@@ -1,25 +1,23 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   progc.ml — **the file assembly and the driver.**
+(* progc.ml — **the file assembly and the driver.**
 
    Mirrors  scripts/emitters/EmitQppmExamples.lean       (what the artifact contains)
             FormalRV/QParamSpecPPM/Surface/SourceSpecs.lean  (srcOf / dstOf / the slicers)
             FormalRV/QParamSpec/Core/SourceLoad.lean (`use` expansion)
 
-   THE `resource` line is derived, never transcribed.  Every key is counted off
+   The `resource` line is derived, never transcribed.  Every key is counted off
    the parametric program with calls resolved through the gadget memo, so the
    file states what it actually costs rather than what someone believed.
 
    The semantic clauses are inherited verbatim, and that is correctness, not
-   laziness: the compiler compiles the SAME circuit, so the states a gadget
+   laziness: the compiler compiles the same circuit, so the states a gadget
    assumes and ensures are unchanged by lowering it.  Re-deriving them here
-   would be a second statement of the same thing.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   would be a second statement of the same thing. *)
 
 open Gexpr
 open Prog
 open Ppmc
 
-(* ── §1.  `use` expansion — `SourceLoad.expandUses`. ─────────────────────── *)
+(* §1.  `use` expansion — `SourceLoad.expandUses`. *)
 
 let read_file (p : string) : string =
   (* a program stage may be a source folder: its listed members joined (Program_source) *)
@@ -59,7 +57,7 @@ let split_file (ls : string list) : string list * string list =
   go [] ls
 
 (** Paths resolve relative to the using file's directory first, then the repo
-    root.  A cycle or a runaway chain is REFUSED, never silently truncated. *)
+    root.  A cycle or a runaway chain is refused, never silently truncated. *)
 let rec expand_uses (fuel : int) (seen : string list) (p : string) : string =
   if fuel = 0 then err "`use` chain too deep at `%s` — cycle, or more than 8 files deep" p;
   if List.mem p seen then err "`use` cycle: `%s` is already in scope" p;
@@ -88,27 +86,21 @@ let rec expand_uses (fuel : int) (seen : string list) (p : string) : string =
 
 let load_prog (p : string) : string = expand_uses 8 [] p
 
-(* ── §2.  The location table — `SourceSpecs.srcOf` / `dstOf`.
+(* §2.  The location table — `SourceSpecs.srcOf` / `dstOf`.
 
-   They are duals and must stay duals.  Restoring only `dstOf` (as happened
-   once) leaves the emitter able to WRITE to the right place and unable to READ.
-   ─────────────────────────────────────────────────────────────────────────── *)
+   They are duals and must stay duals.  With only `dstOf` right, the emitter is
+   able to write to the right place and unable to read. *)
 
-(** {b the examples subject folder} — the ONE place that knows which
+(** {b the examples subject folder} — the one place that knows which
     [FormalRV/Examples/<Subject>/] folder a unit belongs to.
 
-    [!!!] the table below was stale for the whole corpus.  It fell back to
-      [FormalRV/QParamSpec/Corpus/<Subject>/<nm>.prog] and
-      [FormalRV/PPM/Examples/<nm>.qppm]; neither directory exists any more --
-      [FormalRV/Examples/README.md] moved every example into its own folder.
-      Measured 2026-09-02: [progc --check] reported "3 byte-identical, 3 differ,
-      16 refused", and 15 of the 16 refusals were this table, not the compiler.
-      A stale entry does NOT fail loudly: it reads as a missing source, which the
+    Every example has its own folder ([FormalRV/Examples/README.md]).
+      A stale entry does not fail loudly: it reads as a missing source, which the
       emitter reports and skips, so the artifact silently keeps its old contents.
 
-    [!!] [src_of], [dst_of], [qec_of] and [sysprog_of] are now all derived from
-      this one function, so the four layers cannot drift apart the way [srcOf]
-      and [dstOf] did.  Adding an example means adding ONE line here. *)
+    [src_of], [dst_of], [qec_of] and [sysprog_of] are all derived from
+      this one function, so the four layers cannot drift apart.
+      Adding an example means adding one line here. *)
 let subject_of (nm : string) : string =
   if ends_with "Legacy" nm then drp_r 6 nm
   else
@@ -134,7 +126,7 @@ let subject_of (nm : string) : string =
     | _ -> err "no `Examples/` folder is known for `%s` -- add it to `subject_of`" nm
 
 (** The three paper units live under [FormalRV/Audit/<Paper>/] beside the proofs
-    that audit them, NOT under [Examples/].  [Examples/README.md]: "FormalRV/Audit/
+    that audit them, not under [Examples/].  [Examples/README.md]: "FormalRV/Audit/
     is a separate lane and is not part of this tree." *)
 let is_paper (nm : string) : bool =
   nm = "GE2021" || nm = "Gidney2025" || nm = "CainXu2026"
@@ -144,7 +136,7 @@ let is_paper (nm : string) : bool =
     ([uses_tof] and [uses_ccz] have no entry for it), and its artifacts are named beside it. *)
 let is_path (nm : string) : bool = ends_with ".prog" nm
 
-(** [!!] four units' sources live beside their Lean proofs, not in [Examples/].
+(** Four units' sources live beside their Lean proofs, not in [Examples/].
     [cuccaro], [gidney] and [modmult] are bound by [prog_env ... from "..."] in
     [FormalRV/Arithmetic/Corpus/CorpusArith*.lean], and [Shor] by the whole
     [FormalRV/Audit/Textbook/] lane -- the path string is part of those proofs, so
@@ -161,7 +153,7 @@ let src_of (nm : string) : string =
   | "Gidney2025" -> "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   | "CainXu2026" -> "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   | _ ->
-      (* [!] an exercise is named for its older source: `DJLegacy` compiles
+      (* An exercise is named for its older source: `DJLegacy` compiles
          `Examples/DJ/DJLegacy.prog` and writes `Examples/DJ/DJLegacy.qppm`, beside the
          `DJ` pipeline of the same subject. *)
       "FormalRV/Examples/" ^ subject_of nm ^ "/" ^ nm ^ ".prog"
@@ -178,10 +170,9 @@ let stage_of (ext : string) (nm : string) : string =
 
 let dst_of : string -> string = stage_of ".qppm"
 
-(** [!!] the two lower layers had no table at all.  [.qec] and [.sysprog] were
-    only ever written through an explicit [-o] on the command line, which is why
-    ten [Examples/] folders have a [.qppm] and no [.qec]: nothing named where the
-    file was supposed to go, so nobody ran the compiler for them. *)
+(** The table of the two lower layers.  Without it [.qec] and [.sysprog] are
+    written only through an explicit [-o] on the command line, and nothing names
+    where the file is to go. *)
 let qec_of : string -> string = stage_of ".qec"
 let sysprog_of : string -> string = stage_of ".sysprog"
 
@@ -192,12 +183,11 @@ let corpus_units =
   ; "LookupLegacy"; "MeasAdderLegacy"; "ShorLegacy"; "Pauli"; "PauliSeq"; "PauliLoop"
   ; "PauliCond"; "PauliCall" ]
 
-(* ── §3.  §9.6 surface → physical: `resolveRecArgs`. ─────────────────────── *)
+(* §3.  §9.6 surface → physical: `resolveRecArgs`. *)
 
-(* The record-base formal of a gadget is P1's sort `rec`.  It replaced a bounded
-   fixpoint that guessed the formal and fell back, silently, to "no record base"
-   when a gadget's record indices disagreed; on the 22 corpus units the two tables
-   were equal (2026-10-02). *)
+(* The record-base formal of a gadget is P1's sort `rec`.  It is not guessed here,
+   and there is no silent fallback to "no record base" when a gadget's record
+   indices disagree. *)
 
 let base_var_of = Prog_check.base_var_of
 let rec_writes = Prog_check.rec_writes
@@ -223,7 +213,7 @@ let rebase_rec_args (rb : string -> int option) (base : gexpr) (c : circ) : circ
             args)
     c
 
-(* ── §4.  `#rec` — the record base, resolved per unit. ───────────────────── *)
+(* §4.  `#rec` — the record base, resolved per unit. *)
 
 let drop_rec_base_e (e : gexpr) : gexpr =
   match e with Add (Var v, x) when v = rec_base_var -> x | _ -> e
@@ -350,9 +340,9 @@ let materialize_reverses (f : prog_file) : prog_file =
   in
   {f with fgadgets = gs @ close (List.length gs + 1) []}
 
-(** Each program resolves its own base; a GADGET's `c[k]` is `k` in its own
+(** Each program resolves its own base; a gadget's `c[k]` is `k` in its own
     0-based namespace, so the base is not `0` — it is absent.  Substituting
-    `0` would leave `0 + e`, a DIFFERENT `GExpr` and so a different circuit. *)
+    `0` would leave `0 + e`, a different `GExpr` and so a different circuit. *)
 let resolve_bases (f : prog_file) : prog_file =
   { f with
     fprograms =
@@ -374,7 +364,7 @@ let resolve_rec_args (f : prog_file) : prog_file =
     fprograms =
       List.map (fun d -> { d with pbody = rebase_rec_args rb d.pqubits d.pbody }) f.fprograms }
 
-(* ── §5.  The memo, to a fixpoint — `buildMemo`. ─────────────────────────── *)
+(* §5.  The memo, to a fixpoint — `buildMemo`. *)
 
 type ppm_gadget = { qname : string; qparams : string list; qbody : Qppm_ast.ast }
 
@@ -387,7 +377,7 @@ let memo_pass (gs : ppm_gadget list) (seed : memo) : memo =
 
 (** One pass in declaration order is not enough, and the failure is silent.
     `Lookup` declares `unaryQROMCoh` before the `unaryQROMSegCoh` it calls, so
-    a single forward pass scored that call `0` and the file's magic count read
+    a single forward pass scores that call `0` and the file's magic count reads
     `0` — a plausible number, not an error. *)
 let build_memo (gs : ppm_gadget list) : memo =
   let n = min (List.length gs) 8 in
@@ -395,9 +385,9 @@ let build_memo (gs : ppm_gadget list) : memo =
   go n []
 
 let rec callees_of : Qppm_ast.ast -> string list = function
-  (* Through `callee_of`, like every other by-name lookup.  A reversed call
-     named a gadget the closure could not find, so `recursive_gadgets` and the
-     `bound:` label were computed against an incomplete graph.  Byte-neutral on
+  (* Through `callee_of`, like every other by-name lookup.  Otherwise a reversed call
+     names a gadget the closure cannot find, and `recursive_gadgets` and the
+     `bound:` label are computed against an incomplete graph.  Byte-neutral on
      this corpus — `mcz` already reaches `andChain` through its forward call — and
      wrong the moment a gadget is only ever reached backwards. *)
   | Call (nm, _, _) -> [ nm ]
@@ -427,10 +417,10 @@ let recursive_gadgets (gs : ppm_gadget list) : string list =
   let closed = go (min (List.length gs) 8) direct in
   List.filter_map (fun (n, cs) -> if List.mem n cs then Some n else None) closed
 
-(* ── §6.  The artifact. ────────────────────────────────────────────────── *)
+(* §6.  The artifact. *)
 
-(** Parenthesise a compound error BUDGET: `·` binds tighter than `+`, so
-    `7+(n-2-1)·7·epsT` reads as `7 + ((n-3)·7·epsT)` — NOT the budget. *)
+(** Parenthesise a compound error budget: `·` binds tighter than `+`, so
+    `7+(n-2-1)·7·epsT` reads as `7 + ((n-3)·7·epsT)` — not the budget. *)
 let paren_e (e : gexpr) : string =
   let f = fold_e e in
   match f with Lit _ | Var _ -> pretty f | _ -> "(" ^ pretty f ^ ")"
@@ -445,7 +435,7 @@ let probability_suffix = "  within probability <= "
     (`Descent/Passes/TraceNormSpec.lean`, `TraceNorm.dClose_iff_traceNormLe`).  A row compiled
     through that chain says so: `within ||Tr_anc(.)||_1 <= E`, and its outcome bounds relaxed by
     `E` (`≥ q` to `≥ q - E`, `≤ q` to `≤ q + E`), with no `2^(2*dim)` readout factor.
-    The operator-norm reading of `within ||.||` is NOT what that chain proves: it compares whole
+    The operator-norm reading of `within ||.||` is not what that chain proves: it compares whole
     states, fresh-resource junk included.  The paper units are compiled through the chain; the
     other units keep the spelling their existing proofs read. *)
 let trace_norm_metric = ref false
@@ -517,9 +507,9 @@ let widen_outcomes (e : string) (outcome : string) : string =
 
 (** A budget is printed in the spec surface, not the body surface.  A body index reads `/` as
     floor division (`GExpr`); the spec reader (`QParamParser`) reads `/` as exact division over ℂ
-    and `//` as floor.  `nA·((m·wExp)/nA)` in a `within` bound therefore meant `m·wExp` — the
-    budget of `GE2021` and `CainXu2026` undercounted the synthesis requests of every
-    window not aligned to `nA`.  Everything else is `Prog.pretty_p`'s spelling. *)
+    and `//` as floor.  In the body surface, `nA·((m·wExp)/nA)` in a `within` bound means
+    `m·wExp`, and the budget of `GE2021` and `CainXu2026` undercounts the synthesis requests of
+    every window not aligned to `nA`.  Everything else is `Prog.pretty_p`'s spelling. *)
 let rec spec_pretty_p (paren : bool) (e : gexpr) : string =
   let wrap s = if paren then "(" ^ s ^ ")" else s in
   match e with
@@ -641,7 +631,7 @@ let balanced_budget s =
 (* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`: every derived
    expression — a resource column, an error budget, a declared width — is spelled through the
    shared normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7); `Canon_emit.enable`
-   installs it unconditionally since 2026-09-24.  Never applied to authored spec text. *)
+   installs it unconditionally.  Never applied to authored spec text. *)
 let render_normalizer : (gexpr -> gexpr) option ref = ref None
 let norm_e (e : gexpr) : gexpr =
   match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e
@@ -792,18 +782,16 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   let c = fold_counts (counts_with m prog) in
   let rec_ = recursive_gadgets gs in
   let is_lib = render_body 2 prog = [] in
-  (* **The label follows the counting rule, not the call graph.** [2026-09-04]
+  (* **The label follows the counting rule, not the call graph.**
 
-     It was `exact` for every non-recursive unit, and recursion is not the
-       only thing that stops a count being exact.  `counts_with` returns a ceiling
-       for `Ite` (both branches summed), for `Cond` (a guarded body charged
-       unconditionally) and for a loop column closed at its dominating endpoint —
+     Recursion is not the only thing that stops a count being exact.  `counts_with`
+       returns a ceiling for `Ite` (both branches summed), for `Cond` (a guarded body
+       charged unconditionally) and for a loop column closed at its dominating endpoint —
        and an undercount for a call whose callee is not in the memo.
-       `PauliCond` declared `frame: n, bound: exact` for a body that runs one
-       frame update per set bit of `cst`: zero at `n=4, cst=0`, against a contract
-       claiming exactly four.  The transformation was right and its stated
-       resource was false.
-     Four-way, in one commit.  Fixing only the `exact` half would leave the
+       Labelled `exact` as a non-recursive unit, `PauliCond` declares
+       `frame: n, bound: exact` for a body that runs one frame update per set bit of
+       `cst`: zero at `n=4, cst=0`, against a contract claiming exactly four.
+     The label is four-way.  Correcting only the `exact` half would leave the
        other direction knowingly wrong: a recursive unit whose count also took a
        ceiling arm is neither a lower bound nor an upper one, and says so. *)
   let bound =
@@ -860,7 +848,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
       Noise_count.noise_block ~faults (simplified prog)
         (List.map (fun g -> (g.qname, g.qparams, simplified g.qbody)) gs) @ [ "" ]
     else [] in
-  (* [!] the source's `code` / `witness` declarations lead the artifact, verbatim
+  (* The source's `code` / `witness` declarations lead the artifact, verbatim
      and before `params`, which is where all 16 shipped artifacts carry them. *)
   let hdr =
     f.fpreamble
@@ -896,7 +884,7 @@ let assemble (f : prog_file) (src_lines : string list) (gs : ppm_gadget list)
   in
   Artifact_io.without_comments (String.concat "\n" (hdr @ gs_txt @ prog_txt @ spec_txt) ^ "\n")
 
-(* ── §7.  The compiler, end to end. ────────────────────────────────────── *)
+(* §7.  The compiler, end to end. *)
 
 (** P2 — the source-to-source elaboration: record bases, record arguments, control
     elimination (`Shor.prog` wraps its modexp stage in `ctrl j:`, which has no PPM
@@ -910,8 +898,8 @@ let compile_path (path : string) : string =
   let src = load_prog path in
   let src_lines = List.map (fun l -> replace "\r" "" l) (split_on "\n" src) in
   let f = parse_file src in
-  (* [!!] the preamble is the root file's, not the `use`-expanded text's.  `src`
-     above is the expanded source, in which a used library's header sits ABOVE
+  (* The preamble is the root file's, not the `use`-expanded text's.  `src`
+     above is the expanded source, in which a used library's header sits above
      this file's -- so reading the preamble from it would give `DJ` the `code`
      line of `primer` (which `DJ.qppm` must not carry) and give `modmult`
      both `cuccaro`'s and its own.  Re-read from the root file alone. *)
@@ -944,12 +932,12 @@ let compile_path (path : string) : string =
 let uses_ccz (_nm : string) : bool = false
 
 (** The Toffoli form (`Pass_select.tof_form`) of each unit, every one taking the open window too
-    (owner decisions 2026-10-20: each Toffoli through one CCZ-type state, as the papers count
-    them, though a CX on its target after it merged the window's closing quarter):
+    (each Toffoli goes through one CCZ-type state, as the papers count
+    them, even where a CX on its target after it has merged the window's closing quarter):
     `TofPlainOpen` (S-CCX and S-CCX-OPEN, the whole Toffoli through one plain |CCZ>) for
     CainXu2026, whose pins are `compileKW false .plainOpen`; `TofAutoOpen` (S-ACCX and
-    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (owner decision 2026-10-09:
-    Gidney2025's corrections by AutoCCZ, the method its paper cites), whose pins are
+    S-ACCX-OPEN, the 9-site |AutoCCZ>) for GE2021 and Gidney2025 (Gidney2025's corrections
+    are by AutoCCZ, the method its paper cites), whose pins are
     `compileKW false .autoOpen`; `TofOff` for every other unit. *)
 let uses_tof (nm : string) : Pass_select.tof_form =
   if nm = "CainXu2026" then Pass_select.TofPlainOpen

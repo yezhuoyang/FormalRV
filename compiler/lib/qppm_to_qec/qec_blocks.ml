@@ -104,7 +104,7 @@ let coefficient v e =
 (* Whether the trips of a loop over [v] whose body calls [callee] with [args]
    touch pairwise disjoint data blocks.  Sufficient condition, checked over
    every patch address a trip reaches (callees included, with their loops):
-   each address is base + c·v + δ with ONE literal stride c <> 0 and ONE base,
+   each address is base + c·v + δ with one literal stride c <> 0 and one base,
    δ literal, a callee-loop binder over a literal range widening δ to an
    interval; and one trip's offsets span less than |c|.  Trip j's blocks then
    lie in [base + c·j + min, base + c·j + max], which no other trip's window

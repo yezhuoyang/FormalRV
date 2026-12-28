@@ -1090,7 +1090,6 @@ let body_scopes lp inst_scopes (p:Layer_walk.execution_plan) =
   if List.length l > 1 then fail "a call's body touches the frames of two gadgets";
   l
 
-(* ------------------------------------------------------------------------ *)
 (* A gadget that calls itself, walked through its calls.
 
    A call starts its gadget's frame afresh ([enter_scope]), also a call the
@@ -1341,9 +1340,8 @@ let walk lp (plan:Layer_walk.execution_plan) =
      These tables are a cache: past [contents_budget] words in all
      (FORMALRV_HRS_CONTENTS_INTS) both start again, and a node's contents are
      computed afresh, the same. A stage whose shared calls are many and found
-     again rarely kept every call's contents otherwise (Jacinto2026's PPM
-     stage after the planner fix of 17 November 2026: about 6 KB per unit
-     applied, 17 GB after 16 minutes). *)
+     again rarely keeps every call's contents otherwise (Jacinto2026's PPM
+     stage: about 6 KB per unit applied, 17 GB after 16 minutes). *)
   let contents_budget=match Sys.getenv_opt "FORMALRV_HRS_CONTENTS_INTS" with
     | Some v -> int_of_string v | None -> 200_000_000 in
   let contents (p:Layer_walk.execution_plan) =
@@ -1373,8 +1371,8 @@ let walk lp (plan:Layer_walk.execution_plan) =
      result. Past the budget the tables of the deepest calls go first, down to
      half of it: the textbook program's multiplications (4,096 calls of one
      gadget) make 10^4 distinct inner calls each, keyed by 6·10^4 entries, and
-     restarting every table lost the multiplication's own entry before its
-     next call, so no call was ever found again (2026-10-23). *)
+     restarting every table would lose the multiplication's own entry before its
+     next call, so that no call would ever be found again. *)
   let shared_cap=32 in
   let shared_budget=match Sys.getenv_opt "FORMALRV_HRS_SHARED_MEMO_INTS" with
     | Some v -> int_of_string v | None -> 100_000_000 in

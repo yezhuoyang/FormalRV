@@ -295,7 +295,7 @@ let bit_gadget (f : qppm_file) name (l : ladder) (r : readout) =
 let bit_call (g : gadget) ~bit ~wire =
   Call (g.gname, bit :: wire :: List.map (fun x -> Var x) (List.tl (List.tl g.gparams)), MapId)
 
-(* ── Recycling. ─────────────────────────────────────────────────────────── *)
+(* Recycling. *)
 
 let rec mentions v = function
   | Var x -> String.equal x v

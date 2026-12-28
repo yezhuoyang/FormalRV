@@ -85,7 +85,7 @@ type prog =
   | For of string * idx * idx * prog
   | Guard of band list * prog
   | GuardNot of band list * prog
-      (* the body runs when every band's parity is 0: an outcome-0 branch (user decision, 2026-10-19) *)
+      (* the body runs when every band's parity is 0: an outcome-0 branch *)
   | Call of string * idx list
   | Cases of idx * (int * prog) list
       (* at most one alternative runs: the one whose literal equals the selector *)
@@ -124,7 +124,7 @@ type unit_ =
   ; ubody : prog
   ; uprogram : bool }
 
-(* ---- traversal helpers ---- *)
+(* Traversal helpers *)
 
 (* Sequences are left-nested and can hold tens of thousands of statements (an encoder
    of a large code): every traversal walks a sequence's statements iteratively. *)
@@ -190,7 +190,7 @@ let op_reads : op -> band list = function
 
 let group_of = function QG (g, _) -> Some g | QD _ | QA _ | QP _ -> None
 
-(* ---- printing (diagnostics and stage dumps) ---- *)
+(* Printing (diagnostics and stage dumps) *)
 
 let ckind_pretty = function Syn -> "syndrome" | Rec -> "c"
 

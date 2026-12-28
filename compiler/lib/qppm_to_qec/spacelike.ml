@@ -1,4 +1,4 @@
-(* Scratch (owner go-ahead 2026-09-27): the spacelike carry of AutoCCZ s.5, as a
+(* Scratch: the spacelike carry of AutoCCZ s.5, as a
    program rewrite of a straight-line `.qec` segment.  No IR semantics change:
    the rewritten program equals the original under program-order semantics, by
    two identities.
@@ -14,7 +14,7 @@
 
    A frame's condition may be a conjunction (the AutoCCZ fixups fire on choice
    AND outcome); its correction is then a record AND, computed with the
-   owner-approved conjunctive record parity (2026-09-27).
+   conjunctive record parity.
 
    [rewrite]:
    1. moves each hoisted quantum unit to just after the last unit it shares a
@@ -36,7 +36,7 @@ open Qec_ast
 exception Unsupported of string
 let unsupported fmt = Printf.ksprintf (fun s -> raise (Unsupported s)) fmt
 
-(* ── Keys: what a statement touches. ─────────────────────────────────────── *)
+(* Keys: what a statement touches. *)
 
 let lit e = match fold e with Lit n -> Some n | _ -> None
 let key_idx e = pp (fold e)
@@ -132,7 +132,7 @@ let rec prog_keys = function
   | Guard (sels, b) -> List.concat_map sel_keys sels @ prog_keys b
   | ForRange _ | Call _ -> unsupported "loop or call inside a spacelike segment"
 
-(* ── Units. ──────────────────────────────────────────────────────────────── *)
+(* Units. *)
 
 type kind =
   | Quantum of (ltarget * band * bool) option   (* measured operator, outcome band, destructive *)
@@ -230,7 +230,7 @@ let units_of ~(hoisted : prog -> bool) (p : prog) : unit_ list =
   flush ();
   List.rev !out
 
-(* ── Pauli algebra and record values. ────────────────────────────────────── *)
+(* Pauli algebra and record values. *)
 
 (* A Pauli frame conjugated by a transversal Clifford gate (U P U†, up to sign): the gate acts on every
    logical of its blocks at once (docs/design/TRANSVERSAL_GATES.md), so logical i of one block maps with
@@ -297,7 +297,7 @@ let rec flat_xor = function
   | VXor vs -> List.concat_map flat_xor vs
   | v -> [ v ]
 
-(* ── The rewrite. ────────────────────────────────────────────────────────── *)
+(* The rewrite. *)
 
 (* [export]: frames on these blocks are not emitted; their corrected condition
    bits are computed at the end and returned with the exported targets. *)
@@ -403,7 +403,7 @@ let rewrite_exporting ~(hoisted : prog -> bool) ~(fresh_bits : int) ?(binder = "
           let conds = List.map true_value sels in
           let block_deps = List.map block_key tg in
           let at = ref (position (List.concat_map value_keys conds)) in
-          (* With [defer_frames], after EVERY unit touching its blocks: a frame then
+          (* With [defer_frames], after every unit touching its blocks: a frame then
              never holds back a quantum operation (the control system's frame is
              virtual); its effect reaches later measurements as corrections.  An
              unconditional frame waits for no bit, so it is never deferred (its

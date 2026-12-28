@@ -20,7 +20,7 @@ let rec find_source dir =
   let parent = Filename.dirname dir in
   if parent = dir then failwith "cannot find Jacinto2026.prog" else find_source parent
 
-(* ── Expressions, with the lookup table and the coset round constants. ──── *)
+(* Expressions, with the lookup table and the coset round constants. *)
 
 let table : int array ref = ref [||]
 (* KC.(r) = 2^r·N mod 2^jL and KCbar.(r) = 2^jL − KC.(r), the coset initialiser's constants *)
@@ -48,7 +48,7 @@ let pred env = function
   | PNonzero e -> ev env e <> 0
   | PTestBit (x, k) -> (ev env x lsr ev env k) land 1 = 1
 
-(* ── The sparse state and one branch. ────────────────────────────────────── *)
+(* The sparse state and one branch. *)
 
 type st = { mutable amps : (int * Complex.t) list; records : (int, int) Hashtbl.t;
             mutable measured : int; outcome : int -> int }

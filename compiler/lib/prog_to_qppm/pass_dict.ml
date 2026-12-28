@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   pass_dict.ml — P3, the gate dictionary:  core `.prog` circuit -> rotation IR.
+(* pass_dict.ml — P3, the gate dictionary:  core `.prog` circuit -> rotation IR.
 
    Judgement  ⊢ c ⇒D R  (docs/design/PROG_TO_QPPM_PASSES.md §P3).  One rule per
    `Prog.circ` constructor; the only non-structural content is the leaf table,
@@ -24,8 +23,7 @@
      `Π dict g = g` (up to global phase) already proved for the Lean twin of the
      table (`Descent/CoherentPPM.lean` `gateRotsSym`, `DictBridge`).  The distinctness
      list `dist g` is the leaf's own operand-distinctness precondition, carried as
-     data for P4; P3 itself uses nothing from it.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     data for P4; P3 itself uses nothing from it. *)
 
 open Gexpr
 open Prog
@@ -75,7 +73,7 @@ let rec run (c : circ) : rot_ir =
           raise (Ppmc.Refuse "a quantum control over anything but `Rz` has no PPM image")
       | CX_ _ | CCXg _ | CCCX _ | CH _ | CRz _ -> assert false)
 
-(* ── Printing ─────────────────────────────────────────────────────────────── *)
+(* Printing *)
 
 let render_run (i : int) (r : run) : string list =
   List.map (fun x -> Pass_ir.ind i ^ Ppmc.rot_of x) r.rots

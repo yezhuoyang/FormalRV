@@ -32,7 +32,7 @@ let rec list_of = function
   | Nop -> []
   | x -> [ x ]
 
-(* ── One quarter rotation or one frame of a CNOT block ──────────────────────── *)
+(* One quarter rotation or one frame of a CNOT block *)
 
 type rot = { p : pfactor list; anc : gexpr; r : csite; r' : csite }
 
@@ -67,7 +67,7 @@ let items_of_rot { p; anc; r; r' } =
 
 let items_of = function R x -> items_of_rot x | F fs -> [ FrameP fs ] | O x -> [ x ]
 
-(* ── A CNOT block: CX(c -> t) for t in T, as quarter rotations of Z_c X_t, Z_c, X_t and frames ─── *)
+(* A CNOT block: CX(c -> t) for t in T, as quarter rotations of Z_c X_t, Z_c, X_t and frames *)
 
 (* Does this token belong to the block of control [c], and which target does it name? *)
 let in_block (c : gexpr) (t : token) : [ `Target of gexpr | `Control | `No ] =
@@ -171,7 +171,7 @@ let without (c : gexpr) (block : token list) (drop : gexpr) : token list =
        | _ -> skip "the reverse block's rotations are not one per target")
   | _ -> skip "a reverse block of other than two CNOTs"
 
-(* ── The adder's shape ─────────────────────────────────────────────────────── *)
+(* The adder's shape *)
 
 let call_of = function
   | Call (g, args, MapId) -> Some (g, args)
@@ -256,7 +256,7 @@ let family_of (f : qppm_file) (g : gadget) : family option =
        | None -> None)
   | _ -> None
 
-(* ── The copies ────────────────────────────────────────────────────────────── *)
+(* The copies *)
 
 let param (g : gadget) = match g.gparams with
   | i :: _ -> i

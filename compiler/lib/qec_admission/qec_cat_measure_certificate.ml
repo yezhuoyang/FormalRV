@@ -22,7 +22,7 @@
      A-T4  `stitch=K` is written exactly when a product is on both blocks;
      A-T5  the bit of a product on both blocks is read, later in the statement's sequence, by a frame
            update of the product's part on the first block (the stitches' known flip).
-   A run-time Clifford frame (`frame clifford on F[b] [-]P`, owner decision 2026-11-24):
+   A run-time Clifford frame (`frame clifford on F[b] [-]P`):
      A-F1  P has a factor, every factor on one block of a data family (not a logical ancilla), none
            under a record selector, no logical qubit named twice.
    What depends on the point (a symbolic logical qubit, the code of the block's family in a file of

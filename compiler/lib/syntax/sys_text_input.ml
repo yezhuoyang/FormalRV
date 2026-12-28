@@ -35,7 +35,7 @@ type t =
 let current_line = ref 0
 let fail fmt = Printf.ksprintf (fun s -> raise (Parse_error (!current_line, s))) fmt
 
-(* ── Strings. ─────────────────────────────────────────────────────────────── *)
+(* Strings. *)
 
 let trim = String.trim
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
@@ -87,7 +87,7 @@ let matching s i =
   in
   go i 0
 
-(* ── Expressions: the grammar `Gexpr.pp_prec` prints. ────────────────────── *)
+(* Expressions: the grammar `Gexpr.pp_prec` prints. *)
 
 let sigma = "\xce\xa3 "
 
@@ -173,7 +173,7 @@ and sum s =
       | None -> fail "malformed sum `%s`" s
       | Some j -> Sum (w, expr (String.sub rest 0 j), expr (drop (j + 3) rest)))
 
-(* ── Sites and record bands. ──────────────────────────────────────────────── *)
+(* Sites and record bands. *)
 
 let bracketed s =
   match String.index_opt s '[' with
@@ -316,7 +316,7 @@ let band s =
 
 let bands s = if trim s = "" then [] else List.map band (split_top ", " s)
 
-(* ── One instruction line. ────────────────────────────────────────────────── *)
+(* One instruction line. *)
 
 let two_qubit = [ "CNOT"; "CX"; "CZ"; "CY"; "SWAP"; "ISWAP"; "XCX" ]
 
@@ -451,7 +451,7 @@ let parse_op (line : string) : prog =
           | _ -> sts in
         Op (mk ~at ~sites:sts ~writes:!writes ~reads ~work:!work kind)
 
-(* ── Blocks. ──────────────────────────────────────────────────────────────── *)
+(* Blocks. *)
 
 type line = { no : int; ind : int; text : string; raw : string }
 
@@ -541,7 +541,7 @@ and stmt l tl =
     (if negated then GuardNot (bds, body) else Guard (bds, body)), tl
   else fail "unknown statement `%s`" t
 
-(* ── Headers. ─────────────────────────────────────────────────────────────── *)
+(* Headers. *)
 
 let zero_totals = { t_data = Lit 0; t_anc = Lit 0; t_c = Lit 0; t_syn = Lit 0 }
 
@@ -587,7 +587,7 @@ let key_values inner =
     | Some i -> Some (trim (String.sub f 0 i), trim (drop (i + 1) f))
     | None -> None) (split_top ", " inner)
 
-(* ── The file. ────────────────────────────────────────────────────────────── *)
+(* The file. *)
 
 let strip_comment s = match String.index_opt s '#' with Some i -> String.sub s 0 i | None -> s
 

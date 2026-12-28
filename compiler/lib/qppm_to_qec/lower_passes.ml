@@ -13,9 +13,9 @@
    allocated; a self-recursive gadget is allocated twice, first against a zero-width stub of
    itself to measure one level, then against its solved recurrence.
 
-   Production since 2026-09-30 (the owner's decision): `Qec_lowering` compiles every program
+   This is the production path: `Qec_lowering` compiles every program
    this chain covers with it, and falls back to `Rules1.compile` only for an optional pass the
-   chain does not implement yet.  A multi-code layout runs here since 2026-10-02, its gadgets
+   chain does not implement yet.  A multi-code layout runs here too, its gadgets
    placed by `Data_footprint`; its Lean L4/L5 proofs are pending (`Qec_lowering.layout_status`).
    On every covered input the chain produces the same file as R1 (tools/r1_corpus_oracle.ml
    --chain). *)
@@ -27,7 +27,7 @@ module V = Lower_ir
 
 let refuse = R.refuse
 
-(* ── S3 + S4: every unit to VQEC ─────────────────────────────────────────────────────── *)
+(* S3 + S4: every unit to VQEC *)
 
 (* Under a layout, a gadget placed in one family (Data_footprint) reads its data wires from
    its data base like a gadget without a layout; every other gadget keeps the absolute global
@@ -59,7 +59,7 @@ let select_gadget ?(placements = fun _ -> Data_footprint.Global) (c : R.ctx)
       Code_layout.with_facts (Code_layout.facts_of_unit (Some g.gname)) (fun () ->
         Lower_select.select env (Lower_desugar.desugar g.gbody))) }
 
-(* ── The lowered gadgets ─────────────────────────────────────────────────────────────── *)
+(* The lowered gadgets *)
 
 (** A lowered gadget: its printed body and both halves of its summary, what resolution needs
     (the outcomes and ports it exports, as definitions) and what allocation needs (its widths,
@@ -106,7 +106,7 @@ let alloc_start (c : R.ctx) ~find : Lower_alloc.state =
   Lower_alloc.start ~code:c.code ~layout:c.layout ~data_family:c.q_band.fam
     ~logical_family:c.lanc_band.fam ~find
 
-(* ── S6 + S7 per gadget ──────────────────────────────────────────────────────────────── *)
+(* S6 + S7 per gadget *)
 
 (** Lower one gadget against the gadgets already lowered: resolve it once, then allocate it.
     A self-recursive gadget is first allocated against a zero-width stub of itself;
@@ -174,7 +174,7 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
   | R.Refuse1 e -> R.note_failure src.gname e; a
   | Gexpr.Refused e -> R.note_failure src.gname e; a
 
-(* ── S5: the stratified dependency order ─────────────────────────────────────────────── *)
+(* S5: the stratified dependency order *)
 
 (** Lower every gadget exactly once, in dependency order.
 
@@ -204,7 +204,7 @@ let lower_body (c : R.ctx) (declared : string list) (lg : lenv) (body : V.prog) 
   let p, d, _ = Lower_alloc.lower st 0 r in
   (p, d, Lower_alloc.cursors st)
 
-(* ── S8: assembly ────────────────────────────────────────────────────────────────────── *)
+(* S8: assembly *)
 
 (* Only the immutable prelude result is retained across source-register retries.
    The site-fact hook still refers to Site_facts' current table: this value is local to
@@ -517,7 +517,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
   in
   let result = Compile_profile.stage "qec assemble"
       (fun () -> assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals) in
-  (* Unreachable gadgets under a LAYOUT.  A gadget no call chain from the program body reaches never
+  (* Unreachable gadgets under a layout.  A gadget no call chain from the program body reaches never
      runs.  Under a multi-family layout one whose operands cannot be placed (its wires are over its
      own formals, bounded by no caller) is dropped from the output, with its reason on stderr,
      instead of failing the program; it is not part of what the program executes.  Without a

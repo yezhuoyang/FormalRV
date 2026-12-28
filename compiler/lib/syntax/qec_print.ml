@@ -1,23 +1,21 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   THE .qec printer.  Term in, artifact TEXT out.
+(* The .qec printer.  Term in, artifact text out.
 
-   The text is the first-class citizen — owner's standing rule.  So this
+   The text is the first-class citizen.  So this
    printer's output must be exactly what FormalRV/QParamQEC/ParserProgram.lean
    reads back: the round-trip (A0b) is what makes every theorem about the term
-   a theorem about the FILE.
+   a theorem about the file.
 
    The printed size is O(nodes) and independent of every parameter.  A form you
-   cannot print in a few hundred lines is not parametric, merely compressed.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   cannot print in a few hundred lines is not parametric, merely compressed. *)
 
 open Gexpr
 
-(* [!] the printer's fold, and only the printer's.  `Gexpr.norm` collapses an
-   `Add` spine's literals; it is NOT in `Gexpr.fold` because `Ppmc` prints
+(* The printer's fold, and only the printer's.  `Gexpr.norm` collapses an
+   `Add` spine's literals; it is not in `Gexpr.fold` because `Ppmc` prints
    through that one and `progc --check` is 20/22 byte-identical against the
-   Lean emitter.  Value-preserving, so a number this changes was already the
-   same number - only its spelling was hundreds of terms long. *)
-(* The same hook `Sys_ast.render_normalizer` gives the .sysprog printer: `None` is today's
+   Lean emitter.  Value-preserving, so a number this changes is still the
+   same number - only its spelling, hundreds of terms long, gets shorter. *)
+(* The same hook `Sys_ast.render_normalizer` gives the .sysprog printer: `None` is
    `norm`, and `Canon_emit.enable` installs the shared normal form's re-spelling behind the
    `--canon` flag (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).  Default output is unchanged. *)
 let render_normalizer : (idx -> idx) option ref = ref None
@@ -43,8 +41,8 @@ let fmt_region : region -> string = function
 let fmt_band (b : band) : string = "[" ^ pp (fold_pr b.lo) ^ "," ^ pp (fold_pr b.hi) ^ ")"
 
 (** What a guard is conditioned on — `c[0,3)`, `syndrome[0,72)`, or `seam`.
-    The register is named, exactly as `decode` names its own.  It printed `c[<idx>]` for every
-      selector, which named a bit in a register the guard had nothing to do with; see
+    The register is named, exactly as `decode` names its own.  Printing `c[<idx>]` for every
+      selector would name a bit in a register the guard has nothing to do with; see
       `Qec_ast.csel`. *)
 let fmt_csel (sel : Qec_ast.csel list) : string =
   let rec one = function
@@ -78,9 +76,9 @@ let pstate_pretty = function PSZero -> "|0>" | PSPlus -> "|+>" | PSYPlus -> "|Y+
 
 let magic_pretty = function MTState -> "|T>" | MCczState -> "|CCZ>" | MAutoCczState -> "|AutoCCZ>"
 
-(* ── Statements.  One line each, in the corpus's own spelling. ────────────── *)
+(* Statements.  One line each, in the corpus's own spelling. *)
 
-(* ---- high-rate surgery declarations and statements (Qec_ast.surgery_decl) ---- *)
+(* High-rate surgery declarations and statements (Qec_ast.surgery_decl) *)
 let surgery_letter = Qppm_ast.pkind_pretty
 let part_row_line = function
   | PrInit (lo, hi) -> Printf.sprintf "init |0> a[%d,%d)" lo hi
@@ -278,8 +276,8 @@ let stmt_lines (fam : string) (s : stmt) : string list =
   | CondFrame (sel, t) ->
       (* The selector names its register, exactly as `decode` above already does.  `frame on
          c[0,3)` is the XOR-parity of a declared band; `frame on seam` is the open merge's parity,
-         whose bits belong to R2.  It printed `frame on c[<idx>]` for both, which named a bit in a
-         register the guard had nothing to do with — see `Qec_ast.csel`. *)
+         whose bits belong to R2.  Printing `frame on c[<idx>]` for both would name a bit in a
+         register the guard has nothing to do with — see `Qec_ast.csel`. *)
       [ Printf.sprintf "frame on %s %s" (fmt_csel sel) (fmt_target fam t) ]
 
 let rec prog_lines (fam : string) (ind : int) (p : prog) : string list =
@@ -290,8 +288,8 @@ let rec prog_lines (fam : string) (ind : int) (p : prog) : string list =
   | ForRange (v, lo, hi, b) ->
       (indent ind ^ Printf.sprintf "for %s <= %s < %s:" (pp (fold_pr lo)) v (pp (fold_pr hi)))
       :: prog_lines fam (ind + 1) b
-  (* The guard is a BLOCK, in the same spelling the `.qppm` uses one layer up —
-     `when <selector>:` and an indented body.  The selector prints its REGISTER,
+  (* The guard is a block, in the same spelling the `.qppm` uses one layer up —
+     `when <selector>:` and an indented body.  The selector prints its register,
      exactly as `frame on c[0,3)` already does. *)
   | Guard (sel, b) ->
       (indent ind ^ Printf.sprintf "when %s:" (fmt_csel sel)) :: prog_lines fam (ind + 1) b
@@ -302,7 +300,7 @@ let rec prog_lines (fam : string) (ind : int) (p : prog) : string list =
         ^ Qec_ast.call_pretty nm
             (String.concat ", " (List.map (fun e -> pp (fold_pr e)) args)) ]
 
-(* ── The file. ────────────────────────────────────────────────────────────── *)
+(* The file. *)
 
 let code_lines (c : Code.block) : string list =
   let head = Printf.sprintf "  %s [[%d,%d,%d]]:" c.Code.name c.Code.n c.Code.k c.Code.d in
@@ -352,12 +350,11 @@ let render (f : qec_file) : string =
   List.iter
     (fun (g : gadget) ->
       add "";
-      (* THE `.prog` shape, and a gadget declares its totals too.
+      (* The `.prog` shape, and a gadget declares its totals too.
          `Grover.prog` writes `gadget groverIterate[q: anc + n - 2](n, s, anc):` -
-         a bracket before the formals.  The `.qec` program header already had it; its
-         gadgets had nothing, and what I had added was a `uses ...` suffix, which is a
-         different language and is what the reader silently swallowed into the formal
-         list. *)
+         a bracket before the formals.  The `.qec` program header has it, and so do its
+         gadgets; a `uses ...` suffix would be a different language, which the reader
+         silently swallows into the formal list. *)
       add
         (Printf.sprintf "gadget %s[LogicData: %s, c: %s, ancilla: %s](%s)%s:" g.gname
            (pp (fold_pr g.gtotals.t_qubits)) (pp (fold_pr g.gtotals.t_bits))
@@ -372,16 +369,15 @@ let render (f : qec_file) : string =
   let hdr =
     let part name = function None -> None | Some e -> Some (name ^ ": " ^ pp (fold_pr e)) in
     List.filter_map (fun x -> x)
-      (* The field is named after the register it counts.  It said `q:` while the
-         register it bounds is called `data` - the last place where one resource had
-         two names.  `.prog` writes `q:`, and the readers still accept it. *)
+      (* The field is named after the register it counts.
+         `.prog` writes `q:`, and the readers still accept it. *)
       (* At the QEC layer this field counts code blocks, so it is named after them.
          `data:` would name the system layer's physical register, which this number is
          not about. *)
       [ part "LogicData" f.prog_q; part "c" f.prog_c; part "ancilla" f.prog_anc ]
   in
-  (* The program header already carried the bracket; the `uses ...` suffix it also
-     carried is gone - one declaration, in one place, in one shape. *)
+  (* The program header carries the bracket and no `uses ...` suffix -
+     one declaration, in one place, in one shape. *)
   add
     (Printf.sprintf "program[%s] (%s):"
        (String.concat ", " hdr)
@@ -396,7 +392,7 @@ let render (f : qec_file) : string =
 type counts = { merges : int; extracts : int; decodes : int; allocs : int; magic : int
               ; frames : int; calls : int; loops : int; rots : int; logmeas : int
               (* Guarded blocks the artifact keeps.  Its companion is
-                 `drops.cond_flattened`, which counts the ones it could NOT keep;
+                 `drops.cond_flattened`, which counts the ones it could not keep;
                  with `QECProg.guard` that number is 0 and this one is the census. *)
               ; guards : int
               (* logical stabiliser-state preparations — `|Y+>` today *)
@@ -423,7 +419,7 @@ let rec count (a : counts) (p : prog) : counts =
       | MeasLogical _ -> { a with logmeas = a.logmeas + 1 }
       | Decode _ -> { a with decodes = a.decodes + 1 }
       | Alloc _ -> { a with allocs = a.allocs + 1 }
-      (* NOT `magic`.  A stabiliser state costs no distilled resource, and
+      (* Not `magic`.  A stabiliser state costs no distilled resource, and
          folding it into that column is exactly the fivefold T inflation R1.12
          refuses. *)
       | PrepState _ -> { a with preps = a.preps + 1 }

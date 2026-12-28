@@ -1,18 +1,15 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   the code is the user's input.                                    [req. 1]
+(* The code is the user's input.                                    [req. 1]
 
-   Owner's rule 1: *the code blocks are specified by the User; the compiler just
-   handles the compilation once the code is fixed.*
+   The code blocks are specified by the user; the compiler handles the
+   compilation once the code is fixed.
 
-   So EVERY code-derived number the compiler emits — the extraction round count,
+   So every code-derived number the compiler emits — the extraction round count,
    the syndrome band width, the merge ancilla size, the merged block's [[n,k,d]]
    — is a function of this record.  Nothing below is a constant.
 
-   This is the obligation A6b.  The Lean emitter it replaces had `d` as a
-     per-job numeral at five sites (scripts/EmitQecFromQppm.lean) and
-     `checkCount = d*d - 1` hardcoded.  A distance change there moved five
-     derived columns and nothing said so.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   This is the obligation A6b.  With `d` as a per-job numeral at several sites
+     and `checkCount = d*d - 1` hardcoded, a distance change moves the derived
+     columns and nothing says so. *)
 
 type pauli = PX | PY | PZ
 
@@ -24,7 +21,7 @@ let pauli_of_char = function 'X' -> Some PX | 'Y' -> Some PY | 'Z' -> Some PZ | 
     representative, written `-X[0]Z[1]Y[2]`.  `sites` lists `(data qubit, letter)`
     in the written order; `negative` is the row's sign.  A CSS row is the special
     case in which every letter agrees (`uniform`); nothing below assumes it.  The
-    sign is part of the CODE: the codespace is the `-1` eigenspace of a negative
+    sign is part of the code: the codespace is the `-1` eigenspace of a negative
     row, and its extraction prepares the syndrome ancilla in the opposite
     eigenstate so that the measured observable is the signed row (`Rules2`). *)
 type oper = { negative : bool; sites : (int * pauli) list }
@@ -90,7 +87,7 @@ let oper_of_word ?(negative = false) (w : string) : oper =
     `[[n,k,d]]` is the code, not the footprint.  The papers quote 2(d+1)^2 —
       1568 for GE2021, 1352 for Gidney 2025 — which is a patch's physical
       footprint including syndrome ancillas and inter-patch spacing.  `n` here is
-      the DATA qubit count of the rotated patch, d^2: 729 and 625.  Writing the
+      the data qubit count of the rotated patch, d^2: 729 and 625.  Writing the
       footprint into [[n,...]] would claim `rotatedSurface 27` has 1568 data
       qubits.  Both numbers are true and they are about different things. *)
 (** A named check phase of a code block (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md, P1): the
@@ -121,8 +118,8 @@ type block =
   ; stabs : oper list             (* the checks — X-type and Z-type *)
   ; log_x : oper list             (* logical X representatives, one per k *)
   ; log_z : oper list
-    (* The declared check phases, in order.  `[]` is the single phase every block had before
-       phases existed: every check, every round.  Declared phases tile `[0, |stabs|)`
+    (* The declared check phases, in order.  `[]` is the single phase of a block that
+       declares none: every check, every round.  Declared phases tile `[0, |stabs|)`
        (`check_wf`). *)
   ; phases : phase list
     (* The declared single-block transversal gates (`gate` rows); `[]` for a code that declares
@@ -193,7 +190,7 @@ let merged_type_name (code : block) arity =
 
 (** How many logical qubits one block of this family holds.  The A5 addressing
     rule turns on this being 1: at k = 1 the inverse of the flat map is the
-    identity and no division is needed.  At k > 1 it is REFUSED by name — see
+    identity and no division is needed.  At k > 1 it is refused by name — see
     `Rules1.band_resolve`. *)
 let logical_per_block (b : block) : int = b.k
 
@@ -253,7 +250,7 @@ let syndrome_width (b : block) : int = Gexpr.checked_mul (rounds b) (check_count
     `chainAncTiles d k = k*d - 1` — the seam between k patches at distance d. *)
 let chain_anc_tiles (d : int) (k : int) : int = (k * d) - 1
 
-(* ── §2.  The rotated surface code — the default the corpus uses. ─────────── *)
+(* §2.  The rotated surface code — the default the corpus uses. *)
 
 (** Rotated surface patch of odd distance [d]: d^2 data qubits, one logical,
     d^2 - 1 checks.  Supplied as a constructor, not baked in: a user who
@@ -261,17 +258,17 @@ let chain_anc_tiles (d : int) (k : int) : int = (k * d) - 1
 let rotated_surface (d : int) : block =
   (* An exact port of `FormalRV/QEC/Codes/Surface/RotatedSurface.lean`.
 
-     It must be exact, and my own generator was a different code.  Mine had
+     It must be exact.  Another generator can have
        X-boundary checks {2,5},{3,6} and logX = the top row; Lean's has {1,2},{6,7}
-       and logX = COLUMN 0.  Both are valid rotated surface codes — and that is
-       precisely the danger: the compiler would have been emitting circuits for
-       one code while the Lean side verified the lattice surgery of another, with
+       and logX = column 0.  Both are valid rotated surface codes — and that is
+       precisely the danger: the compiler would be emitting circuits for
+       one code while the Lean side verifies the lattice surgery of another, with
        every check green on both sides.
 
      ⇒ the Lean definition is the authority.  This is `faceSupp` / `faceActive` /
        `colourFaces` / `colourChecks` transcribed, so
        `Compile/SurgeryVerified.lean` verifies the surgery of the code this
-       compiler actually uses.  Owner: *"don't reinvent it, reuse it."*
+       compiler actually uses.
 
      The convention (`ridx` to `rotatedSurface` in `FormalRV/QEC/Codes/Surface/RotatedSurface.lean`): data qubit (r,c) has index
      r*d + c.  A dual face (a,b), for a,b in [0,d], carries a stabiliser on its
@@ -313,8 +310,8 @@ let rotated_surface (d : int) : block =
   ; d
   ; stabs = colour_checks PX true @ colour_checks PZ false
     (* And the logicals are Lean's too (`logicalXSupp` to `logicalZ` in `FormalRV/QEC/Codes/Surface/RotatedLogical.lean`):
-         logicalX = COLUMN 0, logicalZ = row 0.  Mine had them the other way
-         round, which on its own would have made every merge measure the
+         logicalX = column 0, logicalZ = row 0.  The other way
+         round would on its own make every merge measure the
          conjugate operator. *)
   ; log_x = [ uniform (PX) (List.init d (fun r -> ridx r 0)) ]
   ; log_z = [ uniform (PZ) (List.init d (fun c -> ridx 0 c)) ]
@@ -374,7 +371,7 @@ let two_qubit_surface (d : int) : block =
              uniform PZ (List.init (d + 1) (fun x -> at x (d - 1)))]
   ; phases = []; tgates = [] }
 
-(* ── §3.  A6c — the declared code is CHECKED, not assumed. ───────────────── *)
+(* §3.  A6c — the declared code is checked, not assumed. *)
 
 type wf_report = { wf_ok : bool; wf_notes : string list }
 
@@ -437,7 +434,7 @@ let support_rank (n : int) (ops : oper list) : int =
   symplectic_rank n (List.map (fun o -> uniform PX (support o)) ops)
 
 (** Symplectic commutation of two rows: they commute iff the number of sites on
-    which BOTH act with DIFFERENT letters is even.  This is the general test;
+    which both act with different letters is even.  This is the general test;
     "same type, therefore fine" is its CSS corollary, not its definition. *)
 let commutes (a : oper) (b : oper) : bool =
   let clashes =
@@ -505,11 +502,10 @@ let commutes_packed (ax,az) (bx,bz) =
     equal to `n - rank` of the symplectic check matrix, the declared logicals
     commuting with every check, and the logicals forming a symplectic basis —
     `X̄ᵢ` anticommuting with `Z̄ᵢ` and commuting with every other `Z̄ⱼ`.  The last
-    one is what makes `k` declared pairs into `k` independent qubits, and `LP2`
-    shipped without it.
+    one is what makes `k` declared pairs into `k` independent qubits.
     No CSS clause.  A mixed or signed row is a row; a code that is CSS is one
       whose rows happen to be uniform.  The consumers that need CSS ask `is_css`.
-    Reported, never repaired.  A code that fails this is the USER's to fix —
+    Reported, never repaired.  A code that fails this is the user's to fix —
       the compiler does not adjust it. *)
 let check_wf (b : block) : wf_report =
   let notes = ref [] in
@@ -590,11 +586,11 @@ let check_wf (b : block) : wf_report =
   if List.length b.log_x <> b.k || List.length b.log_z <> b.k then
     note "declares k=%d but %d logX and %d logZ representatives" b.k
       (List.length b.log_x) (List.length b.log_z);
-  (* (5) **the logicals pair — A list of logicals is not a basis.** [2026-09-04]
-     `X̄ᵢ` must ANTICOMMUTE with `Z̄ᵢ` and COMMUTE with `Z̄ⱼ` for `j <> i` — the
-     symplectic form must be the identity.  `LP2` shipped with the all-zero
-     matrix, `check_wf` accepted it, and `Shor_LP2.qec` shipped a `codes:`
-     block with no faithful reading as two independent qubits.  Guarded on (4). *)
+  (* (5) **the logicals pair — a list of logicals is not a basis.**
+     `X̄ᵢ` must anticommute with `Z̄ᵢ` and commute with `Z̄ⱼ` for `j <> i` — the
+     symplectic form must be the identity.  A block with the all-zero
+     matrix passes clauses (1)-(4), and its `codes:` block has no faithful
+     reading as independent qubits.  Guarded on (4). *)
   if List.length b.log_x = b.k && List.length b.log_z = b.k then begin
     let same_axis label ops =
       let uniform = match ops with
@@ -648,37 +644,37 @@ let logical_support (b : block) (k : pauli) (j : int) : int list =
 
 (** The declared representative row — sign and per-site letters — of logical
     [j] on the X or Z side.  A general code's representative need not be
-    uniform, so a consumer that emits a circuit reads THIS, not `logical_support`. *)
+    uniform, so a consumer that emits a circuit reads this, not `logical_support`. *)
 let logical_row (b : block) (k : pauli) (j : int) : oper option =
   List.nth_opt (match k with PX -> b.log_x | PZ -> b.log_z | PY -> b.log_z) j
 
 (** The basis a transversal measurement of this logical uses: 0 = Z, 1 = X.
     A `Y` logical has no single-basis transversal reading on a CSS code — it is
-      `X·Z` up to phase — so it is REFUSED by the caller rather than silently
+      `X·Z` up to phase — so it is refused by the caller rather than silently
       measured in Z, which would return the wrong bit with no error anywhere. *)
 let logical_basis (k : pauli) : pauli option =
   match k with PZ -> Some PZ | PX -> Some PX | PY -> None
 
-(* ── §6.  A non-surface code, so "GENERAL qLDPC" is demonstrated, not claimed.
+(* §6.  A non-surface code, so "general qLDPC" is demonstrated, not claimed.
 
-   Owner, 2026-08-31: *"this should work for general qLDPC Code, not just Surface
-   code."*  The seam construction reads only the stabiliser list, the logical
+   The seam construction is meant for a general qLDPC code, not just the surface
+   code.  It reads only the stabiliser list, the logical
    representatives and `n` — nothing geometric — so it should carry over.  A
    claim like that is worth exactly what tests it, so here is a code with a
-   different length, a different check weight and a different logical support. ── *)
+   different length, a different check weight and a different logical support. *)
 
-(** The [[7,1,3]] Steane code.  NOT a surface patch: 7 data qubits (not a
+(** The [[7,1,3]] Steane code.  Not a surface patch: 7 data qubits (not a
     square), 6 checks of weight 4 (not a mix of 4 and 2), and logicals of weight
     3 supported on {0,1,2} rather than a lattice row. *)
 let steane : block =
-  (* The Hamming [7,4,3] parity checks, and I first wrote them wrong.
-     My initial guess `{0,1,2,3} {1,2,4,5} {2,3,5,6}` is not a parity-check matrix
+  (* The Hamming [7,4,3] parity checks.
+     The plausible `{0,1,2,3} {1,2,4,5} {2,3,5,6}` is not a parity-check matrix
      of the Hamming code, and `Z[0]Z[1]Z[2]` overlaps `X[0]X[1]X[2]X[3]` in three
      qubits — odd, so they anticommute and the declared "logical" is not logical.
-     Two checks caught it independently: `check_wf` reported `wf=BAD` (A6c: the
-       logicals must commute with every stabiliser) and the seam's P1 reported the
-       consequence.  The defect was in the code declaration, which is exactly the
-       thing A6c exists to refuse — and exactly what owner's rule 1 makes the
+     Two checks catch it independently: `check_wf` reports `wf=BAD` (A6c: the
+       logicals must commute with every stabiliser) and the seam's P1 reports the
+       consequence.  Such a defect is in the code declaration, which is exactly the
+       thing A6c exists to refuse — and the declaration is the
        user's responsibility rather than the compiler's to paper over.
      The real checks are the Hamming columns: {3,4,5,6} {1,2,5,6} {0,2,4,6}. *)
   let x = [ [ 3; 4; 5; 6 ]; [ 1; 2; 5; 6 ]; [ 0; 2; 4; 6 ] ] in
@@ -704,23 +700,22 @@ let two_logical : block =
   ; d = 2
   ; stabs = [ uniform (PX) (x1); uniform (PX) (x2)
             ; uniform (PZ) (x1); uniform (PZ) (x2) ]
-  (* **A symplectic basis, and the old one was not.**            [2026-09-04]
+  (* **A symplectic basis.**
 
-     It was `logX = X{0,1}, X{4,5}` AND `logZ = Z{0,1}, Z{4,5}` — every X/Z
-       pair meeting in two positions, so the symplectic matrix was `[[0,0],[0,0]]`
+     `logX = X{0,1}, X{4,5}` and `logZ = Z{0,1}, Z{4,5}` is not one: every X/Z
+       pair meets in two positions, so the symplectic matrix is `[[0,0],[0,0]]`
        where two independent qubits need `[[1,0],[0,1]]`.  Each logical X
-       commuted with its own logical Z; and `X{0,1}·X{4,5} = {0,1,4,5}` is the
-       product of the two X stabilisers, so the two representatives named ONE
-       encoded qubit.  Nothing checked it — see `check_wf` clause (5), added with
-       this repair.
+       commutes with its own logical Z; and `X{0,1}·X{4,5} = {0,1,4,5}` is the
+       product of the two X stabilisers, so the two representatives name one
+       encoded qubit.  `check_wf` clause (5) checks the pairing.
 
-     The replacement is the cheapest one that pairs.  Symplectic matrix
+     The basis below is the cheapest one that pairs.  Symplectic matrix
        `[[1,0],[0,1]]`; all four commute with all four checks; no representative
        and no product of them lies in the stabiliser group
-       `{∅, {0,1,2,3}, {2,3,4,5}, {0,1,4,5}}`; minimum nontrivial weight is still
-       2, so `d = 2` stands.
+       `{∅, {0,1,2,3}, {2,3,4,5}, {0,1,4,5}}`; minimum nontrivial weight is
+       2, so `d = 2`.
      One of the four has to grow.  The only weight-2 elements of the normaliser
-       are `{0,1}`, `{2,3}` and `{4,5}`, and they are all in ONE class — so no
+       are `{0,1}`, `{2,3}` and `{4,5}`, and they are all in one class — so no
        basis of this block holds both index-0 representatives at weight 2.  The Z
        side is the cheaper one to grow: `logical_support … PX 0` keeps weight 2,
        which is what the emitted `measure X[…] -> c[i*6, i*6+2)` bands are sized
@@ -730,8 +725,8 @@ let two_logical : block =
   ; log_z = [ uniform (PZ) ([ 0; 2; 4 ])
             ; uniform (PZ) ([ 0; 1 ]) ]; phases = []; tgates = [] }
 
-(** THE [[5,1,3]] code — the smallest perfect code, and not CSS.  Its four
-    generators `XZZXI` and cyclic shifts each carry BOTH letters, so nothing about
+(** The [[5,1,3]] code — the smallest perfect code, and not CSS.  Its four
+    generators `XZZXI` and cyclic shifts each carry both letters, so nothing about
     it can be expressed as an `Hx`/`Hz` pair.  It is here as the built-in control
     that the general row representation, the symplectic `check_wf`, the general
     extraction schedule and the Lean readers all accept a non-CSS declaration —
@@ -746,10 +741,10 @@ let five_qubit : block =
   ; log_x = [ oper_of_word "XXXXX" ]
   ; log_z = [ oper_of_word "ZZZZZ" ]; phases = []; tgates = [] }
 
-(* ── §3b.  The two Cain–Xu lifted-product codes.               [brief §3.2] ──
+(* §3b.  The two Cain–Xu lifted-product codes.               [brief §3.2]
 
-   `Code_lp` carries their check matrices and logical basis as DATA (see that
-   module's header for where every number comes from and how it was cross-checked).
+   `Code_lp` carries their check matrices and logical basis as data (see that
+   module's header for where every number comes from and how it is cross-checked).
    Here they become `block`s: the checks are already data-qubit supports, and a
    logical is decoded from its hex bitset exactly as `FormalRV.QEC.bitsToVec`
    decodes it — bit `i` set means the operator acts on data qubit `i`.
@@ -814,21 +809,19 @@ let lpproc : block Lazy.t =
     (lp_block ~name:"LPProc" ~n:1122 ~k:148 ~d:20 ~hx:Code_lp.lpproc_hx
        ~hz:Code_lp.lpproc_hz ~lx:Code_lp.lpproc_lx_hex ~lz:Code_lp.lpproc_lz_hex)
 
-(* ── the code registry.                                             [owner] ──
+(* The code registry.
 
-   Owner: *"The compiler should be aware of the code first before compile.  For this
-   project, you first add default Surface code / LP code.  In the future, user can
-   define their own code and ask compiler to automatically compile."*
+   The compiler knows the code before it compiles.
 
-   The code was a command-line flag, which is the wrong place for it.  A program is
+   A command-line flag is the wrong place for the code.  A program is
      compiled against a code - every round count, every check weight, every logical
      support and every ancilla footprint is a function of it - so which code a source
-     targets is a property of the SOURCE, not of the invocation.  Two runs of the same
-     file with different flags produced two different programs and neither artifact
-     recorded which.
+     targets is a property of the source, not of the invocation.  With a flag, two runs
+     of the same file produce two different programs and neither artifact
+     records which.
 
    The registry is the extension point.  A name resolves to a builder; the defaults
-     are the surface code and the LP code the owner named, plus Steane.  A
+     are the surface code and the LP code, plus Steane.  A
      user-defined code becomes one more entry - and, when the `.qppm` learns to carry
      a full `codes:` block the way the `.qec` already does, one more source of
      builders with no change to anything downstream. *)
@@ -861,7 +854,7 @@ let of_name (nm : string) (d : int) : block =
         (Printf.sprintf "unknown code `%s` — the registry holds: %s" nm (registry_names ()))
 
 
-(** Resolve the code a SOURCE selects.  A `codes:` block written in the
+(** Resolve the code a source selects.  A `codes:` block written in the
     `.qppm` is the user's own declaration and wins over the registry: the same
     text the `.qec` prints, parsed by the same grammar (`oper_parse`).  The
     selection's `d=` must agree with the declared triple — a distance is not a
@@ -878,7 +871,7 @@ let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
       b
   | None -> of_name nm d
 
-(* ── Planar geometry read from a declaration (faces of tiles, logical directions). ── *)
+(* Planar geometry read from a declaration (faces of tiles, logical directions). *)
 
 (* Are [checks], on a block of [n] data qubits, faces of w x w planar patches
    tiling the block?  Read from the declared `[[n,k,d]]` and `stab` rows only:
@@ -893,7 +886,7 @@ let resolve ?(declared : block list = []) (nm : string) (d : int) : block =
    `local-rounds` (Sysc_expand.local_round), hook-safe ladders and lattice surgery read it.  Such a
    round's two-qubit gates are each between a measure qubit and a data qubit of its own
    face (C2 holds every gate of a round helper to its check's template): the native
-   nearest-neighbour couplers of one patch, which the owner's decision does not route.  A check
+   nearest-neighbour couplers of one patch, which by design are not routed.  A check
    over several tiles, a long-range check or two checks on one face is not one, and the rounds
    that measure it keep their routes.  No code is named: the test is the same function of the
    declaration for every code. *)

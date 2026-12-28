@@ -1,4 +1,4 @@
-(* Whole-orbit surgery windows (`--opt surgery-windows`, CainXu O6 step 5, variant A; owner decision 2026-10-08).
+(* Whole-orbit surgery windows (`--opt surgery-windows`, CainXu O6 step 5, variant A).
 
    A code with a declared shift symmetry of order [ell] whose logical labels come in [nfree] free orbits
    (`symmetry NAME of CODE shift=ell labels=nfree`, the LP24 orbit basis: label l = nfree * s + o, s < ell, o <
@@ -109,7 +109,7 @@ let block_runs (o : orbits) ~c ~a ~lo ~hi : (int * int * int) list =
 (** The number of products of the progression that whole-orbit windows measure. *)
 let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + products o w) 0 (windows ?complete o ~c ~a ~lo ~hi)
 
-(* ── Census of a gadget at literal arguments (the cross-check of variant A against an enumeration) ───────────
+(* Census of a gadget at literal arguments (the cross-check of variant A against an enumeration)
 
    Products are measurements that name exactly one data qubit (`q[...]`) and possibly ancillas; a loop of them
    whose address is affine in the loop variable, c + a * r with c and a literal, contributes (hi - lo) products
@@ -123,7 +123,7 @@ let window_products ?complete o ~c ~a ~lo ~hi = List.fold_left (fun n w -> n + p
 open Gexpr
 open Qppm_ast
 
-(* The letters of the data factor a window measures: Z and X (owner, 2026-10-09: compile as the paper assumes,
+(* The letters of the data factor a window measures: Z and X (compiled as the paper assumes,
    parallel ZZ and ZX layers; the orbit basis is shift-covariant on both sides, Y5). *)
 let window_letters = [ Z; X ]
 

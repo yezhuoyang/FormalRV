@@ -1,6 +1,6 @@
 (* canon_service.ml — the compiler's door to the one expression system.
 
-   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6 (revised 2026-09-21).  The compiler keeps no
+   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6.  The compiler keeps no
    normaliser of its own.  Every canonical form comes from the verified Lean normaliser
    (`FormalRV/Core/Symbolic/Poly.lean`, theorems `norm_eval`, `canon_eval`, `le_of_norm_le`),
    compiled by `lake build nexpr_canon` into `.lake/build/bin/nexpr_canon` and run here as a
@@ -10,16 +10,16 @@
    pins (`FormalRV/QParamQEC/NExprBridgePins.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`) hold
    those printers to the same bytes as Lean's.
 
-   [!] The service is started lazily by `Canon_emit.enable` and every answer is memoised by
+   The service is started lazily by `Canon_emit.enable` and every answer is memoised by
    request text, because a `.sysprog` printer asks for the same index thousands of times.
-   [!] If the executable is missing, `--canon` fails loudly with the build command; it never
+   If the executable is missing, `--canon` fails loudly with the build command; it never
    falls back to an unverified computation. *)
 
 open Gexpr
 
 exception Unavailable of string
 
-(* ── locating the executable ──────────────────────────────────────────────── *)
+(* Locating the executable *)
 
 let rec find_root (dir : string) : string option =
   if Sys.file_exists (Filename.concat dir "lakefile.toml") then Some dir
@@ -36,7 +36,7 @@ let exe_path () : string =
       if Sys.file_exists p then p
       else raise (Unavailable ("the verified normaliser is not built: run `lake build nexpr_canon` (expected " ^ p ^ ")"))
 
-(* ── the child process ────────────────────────────────────────────────────── *)
+(* The child process *)
 
 type link = { ic : in_channel; oc : out_channel; ec : in_channel }
 
@@ -78,7 +78,7 @@ let ok (answer : string) : string =
     String.sub answer 3 (String.length answer - 3)
   else raise (Refused ("nexpr_canon: " ^ answer))
 
-(* ── the structural protocol ──────────────────────────────────────────────── *)
+(* The structural protocol *)
 
 (* A name crosses the pipe as one token, so it must be one: the identifier alphabet of both
    grammars.  Anything else (a parser leniency that kept raw text as a variable, say) is
@@ -106,7 +106,7 @@ let rec enc : expr -> string = function
   | TableMax (n, b) -> "(tmax " ^ name n ^ " " ^ enc b ^ ")"
   | IfLt (x, y, a, b) -> "(if " ^ enc x ^ " " ^ enc y ^ " " ^ enc a ^ " " ^ enc b ^ ")"
   (* A bounded sum never crosses the pipe: `canon` abstracts it as an opaque atom first (below),
-     which is exactly what the normaliser did with it — a `Σ` is a resource-column atom, not an
+     which is exactly what the normaliser does with it — a `Σ` is a resource-column atom, not an
      index — and the one Lean carrier has no binder (plan §9). *)
   | Sum _ -> raise (Refused "a bounded sum is abstracted before encoding")
   | RecBand _ -> raise (Refused "a record band has no index image")
@@ -203,7 +203,7 @@ let decode (answer : string) : expr =
   | t, [] -> t
   | _, tok :: _ -> bad ("trailing token " ^ tok)
 
-(* ── the API ──────────────────────────────────────────────────────────────── *)
+(* The API *)
 
 module Canon_memo = Hashtbl.Make (struct
   type t = expr
@@ -215,9 +215,9 @@ let canon_memo_limit = 1 lsl 20
 
 (** The canonical re-spelling — `IdxExpr.canon` / `GExpr.canon`; an expression with no index
     image (a record band) comes back unchanged. *)
-(* A bounded sum is an opaque atom.  The normaliser never rewrote inside a `Σ` (it was an atom
+(* A bounded sum is an opaque atom.  The normaliser does not rewrite inside a `Σ` (it is an atom
    of the normal form, with its bound and body normalised); the one Lean carrier has no binder,
-   so the abstraction moves here: each sum becomes a fresh placeholder variable `#sumK` — `#`
+   so the abstraction is made here: each sum becomes a fresh placeholder variable `#sumK` — `#`
    cannot occur in a surface identifier, so no name in the expression collides — its bound and
    body are canonicalised on their own, and the placeholder is put back as a tree after decoding.
    Value preservation is the atom argument of the normal form itself: the answer is valid for
@@ -262,8 +262,8 @@ let rec canon_uncached (e : expr) : expr =
 
 (* `canon` is a function of its argument's value: the answers are memoised by request text, the
    sums are numbered in order, and the decoder rebuilds the same tree from the same answer.  A
-   printer asks for the same index millions of times, and each request was encoded, looked up by
-   its text and its answer decoded again; the value is now looked up first.  Equality is exact
+   printer asks for the same index millions of times, so the value is looked up first, before a
+   request is encoded, looked up by its text and its answer decoded.  Equality is exact
    syntax (`compare`, which stops at physically shared subterms). *)
 and canon (e : expr) : expr =
   match Canon_memo.find_opt canon_memo e with

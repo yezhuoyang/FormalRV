@@ -85,7 +85,7 @@ let down_loop_nonzero = function
 
 let at s e args = List.map (subst_idx [ (s, e) ]) args
 
-(* ---- `pair-levels`: the two levels of a trip as one gadget ---- *)
+(* `pair-levels`: the two levels of a trip as one gadget *)
 
 let pairing () = !(Optional_passes.pair_levels.cell)
 

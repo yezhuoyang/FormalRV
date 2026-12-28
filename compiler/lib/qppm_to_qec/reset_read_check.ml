@@ -1,4 +1,4 @@
-(* `reset-read`: its side condition, proved for every application (review of 2026-10-13).
+(* `reset-read`: its side condition, proved for every application.
 
    The rule (`Lower_fuse.match_reset`) rewrites
 

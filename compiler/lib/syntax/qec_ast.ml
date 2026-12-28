@@ -1,17 +1,15 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   the executable .qec AST. The faithful Lean counterpart is
+(* The executable .qec AST. The faithful Lean counterpart is
    FormalRV/QParamQEC/Syntax.lean; QEC/Kernel/Syntax.lean is a resource projection.
 
    Programs retain skip, statement, sequence, forRange, call, and runtime guard
    nodes. A call remains one node regardless of the callee's size. Preparations,
-   logical indices, record selectors, and code specifications are executable data.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   logical indices, record selectors, and code specifications are executable data. *)
 
 open Gexpr
 
-(* ── §1.  Addressing.  `family[block][logical]` — three components. ──────── *)
+(* §1.  Addressing.  `family[block][logical]` — three components. *)
 
-(** Which classical register a band lives in.                     [owner 3,4]
+(** Which classical register a band lives in.
     `syndrome[i]` is what the decoder consumes; `c[i]` holds algorithm outcomes.
     Two registers, two index spaces — and `c` is the upper layer's own spelling
     (`.qppm` writes `-> c[0]`). *)
@@ -23,15 +21,15 @@ let creg_pretty = function CSyn -> "syndrome" | CRec -> "c"
 (** A half-open band `[lo, hi)`. *)
 type band = { lo : idx; hi : idx }
 
-(** **What a conditional frame is conditioned on.**          [owner, 2026-09-04]
+(** **What a conditional frame is conditioned on.**
 
-    It used to be a bare `idx`, and the index came from the wrong language.  The `.qppm` has
+    Not a bare `idx`: that index would come from the wrong language.  The `.qppm` has
       two classical registers (`qppm_ast.ml`, `type creg = C | M`): `m[k]` is a measurement
-      outcome and `c[k]` the program's own record.  `rules1.ml`'s `of_csite` was
-      `let of_csite s = of_gexpr s.cidx` — the index passed through VERBATIM and the register was
-      dropped — while the measurement's destination was allocated from a fresh cursor.  So a gadget
-      wrote `-> c[bits*84, bits*84+3)` and its own `frame on c[0]` read bit 0.  Measured: 6,878
-      guards in the corpus, of which 6,870 name a slot some measurement in the same unit wrote, and
+      outcome and `c[k]` the program's own record.  With `rules1.ml`'s `of_csite` as
+      `let of_csite s = of_gexpr s.cidx` — the index passed through verbatim and the register
+      dropped — while the measurement's destination is allocated from a fresh cursor, a gadget
+      writes `-> c[bits*84, bits*84+3)` and its own `frame on c[0]` reads bit 0.  The corpus has
+      6,878 guards, of which 6,870 name a slot some measurement in the same unit wrote, and
       6,122 slots are rewritten within one unit — so the map is a last-writer map, which is SSA
       renaming and not a table that can be built once.
 
@@ -40,25 +38,25 @@ type band = { lo : idx; hi : idx }
       so naming the band says exactly what the guard depends on, and `check_bits` can find the
       writer.  3,457 of the corpus's guards are this shape.
 
-    `SelSeam` exists because the `.qec` cannot name A merge's outcome, and must not pretend to.
+    `SelSeam` exists because the `.qec` cannot name a merge's outcome, and must not pretend to.
       3,413 guards condition on a k>=2 merge, whose answer is the final round's pair of the seam —
       bits R2 allocates while emitting the rounds and that appear in no `.qec` text.  R1 could
       declare a band for them only by inventing a third bit for an answer the check outcomes
-      already carry, which is exactly the `obit` defect `rules2.ml` records: *"you cannot measure
-      one operator twice … inventing a third bit for the answer claims a measurement that never
-      happened."*  So the `.qec` names the seam, and R2 — which owns those bits — resolves it. *)
+      already carry: one operator cannot be measured twice, and
+      inventing a third bit for the answer claims a measurement that never
+      happens.  So the `.qec` names the seam, and R2 — which owns those bits — resolves it. *)
 type csel =
   (** The XOR-parity of a declared band, and the loop depth the writer was bound at.
 
       The depth is not bookkeeping — without it the loop rule shifts a reference.  A selector
-        NAMES a band; it does not declare one.  When a guard inside a loop resolves to a slot whose
+        names a band; it does not declare one.  When a guard inside a loop resolves to a slot whose
         measurement is outside it, the band it holds is already absolute, and `shift_rec`'s per-trip
-        base must not touch it.  Shifting it anyway moved the guard onto bits nothing wrote — or,
-        worse, onto a DIFFERENT measurement's band, which no check can see.  Reproduced: one source
-        guard `when m[1]` emitted `c[0,3)` above a loop and `c[i*3 + 3,i*3 + 6)` inside it.
-      Exactly `lfactor.bound_depth`, one register over, and for the same reason — that field's
-        own note is *"the loop rule SHIFTED THE ALLOCATION AND NOT THE USE"*, this is its mirror:
-        the use is shifted and the allocation is not.
+        base must not touch it.  Shifting it anyway moves the guard onto bits nothing wrote — or,
+        worse, onto a different measurement's band, which no check can see: one source
+        guard `when m[1]` would emit `c[0,3)` above a loop and `c[i*3 + 3,i*3 + 6)` inside it.
+      Exactly `lfactor.bound_depth`, one register over, and for the same reason — there
+        the loop rule would shift the allocation and not the use; this is its mirror:
+        the use would be shifted and the allocation not.
       Not printed.  It is how R1 decides what to move, not something the `.qec` text states. *)
   | SelBits of creg * band * int
   (** The parity of the currently-open seam.  Resolved by R2 against its own `last_out`; a
@@ -71,8 +69,8 @@ type csel =
       every measurement into that register.  Source indices are global, so no frame relocates
       it. *)
   | SelSrc of Qppm_ast.creg * idx
-  (** The negation of a selector: true when its parity is 0 (owner-approved,
-      2026-09-27).  A guard list is a conjunction, so `[s; SelNot t]` reads
+  (** The negation of a selector: true when its parity is 0.
+      A guard list is a conjunction, so `[s; SelNot t]` reads
       "s and not t", and a runtime if/else is a pair of guards on `s` and
       `SelNot s`.  Never nested (see [negate]). *)
   | SelNot of csel
@@ -84,7 +82,7 @@ let negate = function SelNot s -> s | s -> SelNot s
     `logical` is always written, as `Lit 0` in the surface case, never omitted:
       the logical index selects a different cost inside one block. *)
 type lfactor =
-  { lfam : string          (* Which family.  Without this an `anc` factor printed
+  { lfam : string          (* Which family.  Without this an `anc` factor prints
                               as `Q[...]` — two disjoint registers rendered into
                               one address space, which is A5b failing silently. *)
   ; patch : idx
@@ -94,19 +92,18 @@ type lfactor =
      1 for a patch a `prepare` inside one loop body brought online, and so on.
      Meaningful for a `LogicalAncilla` factor only; a data factor carries 0.
 
-     Without it the loop rule shifted the allocation and not the use.
-       `shift_lanc` moved `alloc LogicalAncilla[…)` and the magic destination
-       per trip — bands, which are always the body's own — and left every
-       FACTOR alone, because a factor may name a patch bound outside the loop
+     Without it the loop rule shifts the allocation and not the use.
+       `shift_lanc` moves `alloc LogicalAncilla[…)` and the magic destination
+       per trip — bands, which are always the body's own — and leaves every
+       factor alone, because a factor may name a patch bound outside the loop
        and a value cannot tell the two apart (`Lit 0` is the first patch of the
-       body and of the gadget alike).  So Shor's `nparH` allocated
-       `LogicalAncilla[i*3, i*3 + 1)` and merged against `LogicalAncilla[0]` on
-       every trip; R2's `patch_base` lookup then missed on every trip but the
-       first and fell back to the raw patch index as a physical address, and the
-       second port of the body was addressed as `ancilla[1], [4], [7]` — inside
-       the first port's nine qubits — while its own `request_ancilla` sat at
-       `ancilla[109]`.  17 of the 36 artifacts carried the same mismatch (693
-       factors in CainXu2026 alone).
+       body and of the gadget alike).  Shor's `nparH` then allocates
+       `LogicalAncilla[i*3, i*3 + 1)` and merges against `LogicalAncilla[0]` on
+       every trip; R2's `patch_base` lookup misses on every trip but the
+       first and falls back to the raw patch index as a physical address, and the
+       second port of the body is addressed as `ancilla[1], [4], [7]` — inside
+       the first port's nine qubits — while its own `request_ancilla` sits at
+       `ancilla[109]`.
 
      The depth is what the value cannot say: a use is shifted by exactly the
        loops it was bound inside, which is exactly the loops that shifted its
@@ -114,7 +111,7 @@ type lfactor =
   ; bound_depth : int
   (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition A): a record-selected
      factor, printed `Z[F[b][l]]^c[lo,hi)`.  Present exactly when the selector's parity is 1; on one
-     logical, present factors combine by XOR of their letters (X + Z = Y), sign +.  [None] is the old
+     logical, present factors combine by XOR of their letters (X + Z = Y), sign +.  [None] is the
      unconditional factor. *)
   ; lsel : csel option }
 
@@ -125,21 +122,21 @@ let patches (t : ltarget) : idx list = List.map (fun f -> f.patch) t
 (** A symbolic address `family[block][logical]` — the `T0[0][0]` an extract names. *)
 type saddr = { fam : string; blk : idx; log : idx }
 
-(** The block a merge binds.  `n` is CHECKED against the operands (A7c) — a
+(** The block a merge binds.  `n` is checked against the operands (A7c) — a
     merge preserves data — so it is a claim, not a label. *)
-(* ── two ancilla registers at the QEC layer, simultaneously.        [owner] ──
+(* Two ancilla registers at the QEC layer, simultaneously.
 
-   Owner: *"there are two types of ancilla at .qec program simultaneously:
-   LogicalAncilla, that is used just to facilitate logical level computation (T
-   injection), and physical ancilla used for Lattice Surgery / store syndrome data for
-   decoding."*
+   There are two types of ancilla in a `.qec` program at the same time:
+   `LogicalAncilla`, used to facilitate logical-level computation (T
+   injection), and the physical ancilla used for lattice surgery and for the syndrome
+   data of decoding.
 
    They are not two spellings of one thing - they are two registers with two index
    spaces, two allocators, and two units:
 
      LogicalAncilla   an encoded ancilla: a whole code block, with a declared QEC
                       type, holding a logical state.  A magic-state port is one.
-                      It is a REGISTER, declared in the program header beside
+                      It is a register, declared in the program header beside
                       `LogicData`, because a reader has to know what code the
                       factory emits into.
 
@@ -147,11 +144,11 @@ type saddr = { fam : string; blk : idx; log : idx }
                       qubits a syndrome round consumes.  It carries no logical
                       state and has no code type - it is raw space.
 
-   I had collapsed them, and the collapse was invisible because a merge's chain
-     and a T-port were both handed out by ONE allocator from ONE cursor.  So
-     `merge … with LogicalAncilla[1,6)` claimed the surgery corridor was an encoded
-     block, and `merge_anc_band` priced the corridor with the DATA code's distance
-     while the port had no declared code at all. *)
+   Collapsing them is invisible when a merge's chain
+     and a T-port are both handed out by one allocator from one cursor.  Then
+     `merge … with LogicalAncilla[1,6)` claims the surgery corridor is an encoded
+     block, and `merge_anc_band` prices the corridor with the data code's distance
+     while the port has no declared code at all. *)
 type areg =
   | ALogical                    (* `LogicalAncilla` — an encoded ancilla block *)
   | APhys                       (* `ancilla` — physical routing / syndrome space *)
@@ -173,8 +170,8 @@ let is_lanc (fam : string) = String.equal fam lanc || lanc_code fam <> None
 
 let areg_pretty = function ALogical -> lanc | APhys -> "ancilla" | ALogicalOf code -> lanc_of code
 
-(* `manc` is always physical.  It is the lattice-surgery corridor, which is exactly
-   what the owner classifies as physical ancilla. *)
+(* `manc` is always physical.  It is the lattice-surgery corridor, which is
+   physical ancilla by the classification above. *)
 (* A canonical product merge is a dependent code construction, not a code with
    parameters determined by the number of factors. Several logical factors can
    belong to one block. Its checks are the distinct parent blocks' checks plus
@@ -182,10 +179,10 @@ let areg_pretty = function ALogical -> lanc | APhys -> "ancilla" | ALogicalOf co
    These are check observables. Their signed eigenvalue branch comes from the
    decoded mout outcomes (new checks) and extraction outcomes (base checks),
    rather than asserting a +1 code sector independent of the measurement. *)
-(** A parametric family of factors (owner-approved, 2026-09-27: a family in a
-    merge target): for fbinder in [flo, fhi) with fmask = 1, the factor
+(** A parametric family of factors in a
+    merge target: for fbinder in [flo, fhi) with fmask = 1, the factor
     ffactor, which may mention fbinder. *)
-(* `finput` (`mask=input`, owner decision 2026-10-06, option A): the members' selection bits are
+(* `finput` (`mask=input`): the members' selection bits are
    host-input classical bits read at run time, one per member per execution of the merge, not a
    value folded at compile time.  R1 sets it exactly when the mask reads an array (a parameter
    table such as `T`); below the `.qec` each execution reads its own single-assignment band of
@@ -220,8 +217,8 @@ type merged_blk =
   ; mfan : fan option }
 
 (** What a split yields.  Symmetric to the merge, deliberately: "a split must
-    yield exactly what was merged" is a property no reader could even STATE
-    before this carried its operands. *)
+    yield exactly what was merged" is a property no reader can even state
+    unless this carries its operands. *)
 type split_site = { sblk : string; yields : ltarget }
 
 (** Parent-check extraction. eparents identifies the addressed blocks and
@@ -232,17 +229,17 @@ type extract_site =
   ; eanc : band option
   ; eparents : ltarget option
     (* The check phase extracted (`phase=NAME`, YOKED_COLD_STORAGE_PROPOSAL.md P1): `None` is
-       every declared check, as before phases existed. *)
+       every declared check. *)
   ; ephase : string option
-    (* `over FAM[PLO,PHI)` on a family merge's extraction (owner decision 2026-10-06): the members
-       of the merge's `* PROD` family are extracted per BLOCK of the half-open block range
+    (* `over FAM[PLO,PHI)` on a family merge's extraction: the members
+       of the merge's `* PROD` family are extracted per block of the half-open block range
        [PLO, PHI) of family FAM, not per member: one round of every block in the range per round,
        so the band is (fixed parents + PHI - PLO) x rounds x checks.  A block of the range that no
        member names, or whose members are all unselected, is extracted too (a stated over-count).
        R1 prints it only for codes with k > 1 and computes the range by natural-number interval
        arithmetic, so every member's block lies in it by construction (a producer-side guarantee);
        the authoritative check that every member's block is in the range is the staged compiler's
-       P2 refusal.  `None` is the per-member band, as before. *)
+       P2 refusal.  `None` is the per-member band. *)
   ; erange : (string * band) option }
 
 (** Exact 0/1 equality over natural-number indices, using truncated subtraction. *)
@@ -277,22 +274,22 @@ type region = RCells of (idx * idx) list | RRect of idx * idx * idx
 
 type magic_kind = MTState | MCczState | MAutoCczState
 
-(** **A logical state that is prepared, not distilled.**          [2026-09-04]
+(** **A logical state that is prepared, not distilled.**
 
-    `|Y+>` was lowered to a bare `alloc` and the state was erased.  R1.12's
+    Lowering `|Y+>` to a bare `alloc` erases the state.  R1.12's
       own note is right that `|Y+>` is a stabiliser state and must not go to a T
       factory — and `alloc LogicalAncilla[k,k+1)` says only that a block exists.
-      `CainXu2026`'s quarter-rotation gadget needs the Y eigenstate; the
-      emitted `.qec` allocated a patch, the `.sysprog` requested nine ordinary
-      ancillas, and the merge that consumes the port measured against a block in
-      no particular state.  Its preparation cost was unstated for the same reason.
+      `CainXu2026`'s quarter-rotation gadget needs the Y eigenstate; with a bare `alloc` the
+      emitted `.qec` allocates a patch, the `.sysprog` requests nine ordinary
+      ancillas, and the merge that consumes the port measures against a block in
+      no particular state.  Its preparation cost is unstated for the same reason.
 
     The state has a code-dependent preparation contract. Rules2 uses the CSS
     Clifford encoder in css_prep.ml, starting with fresh physical |0> qubits,
     followed by the declared parent checks. A physical seed followed only by
     syndrome projection is not a general encoded-Y preparation.
 
-    Owner-approved generalisation (2026-09-27): the +1 eigenstate of logical
+    The general form: the +1 eigenstate of logical
     Z, X or Y ([PSZero], [PSPlus], [PSYPlus]), on a freshly allocated logical
     ancilla block or on an existing logical qubit.  Preparing an existing
     qubit discards its state, so a destructive read followed by a preparation
@@ -314,11 +311,11 @@ let pstate_pauli = function PSZero -> Qppm_ast.Z | PSPlus -> Qppm_ast.X | PSYPlu
     set from the state. *)
 let prep_factor (s : pstate) (f : lfactor) : pdest = PLogical { f with lkind = pstate_pauli s }
 
-(* ── §2.  The statement. ──────────────────────────────────────────────────── *)
+(* §2.  The statement. *)
 
-(* ---- High-rate (parallel) surgery stated at the .qec layer ------------------------------------------
-   Owner decisions 2026-10-06 ("support expressing high-rate surgery syntactically at the qec layer"; fault
-   tolerance out of scope). A `part` is the ancilla system of one block, every row explicit; a `system` instantiates parts
+(* High-rate (parallel) surgery stated at the .qec layer.
+   High-rate surgery is expressed syntactically at the qec layer; fault tolerance is out of scope.
+   A `part` is the ancilla system of one block, every row explicit; a `system` instantiates parts
    on slots and adds bridge rows. Literal indices only (option O1). Letters are Qppm_ast.pkind. *)
 type part_row =
   | PrInit of int * int                                     (* init |0> a[lo,hi) *)
@@ -359,8 +356,8 @@ type surgery_system = { sname : string; smeasures : int; sbridges : int; srows :
    checks it exactly: each check maps to the check of the shifted index, each orbit row to the row of the shifted
    label, as operators. *)
 type code_symmetry = { yname : string; ycode : string; yorder : int; ystride : int }
-(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised; owner
-   decision 2026-10-07). Placement is a renaming of the
+(* `placement FAMILY:` with rows `region [LO, HI) at block B` (adoption design O6, step 4 revised).
+   Placement is a renaming of the
    family's flat qubit indices onto (block, label), chosen by the compiler; the program does not see it. An index
    p in region i lives at block B_i + (p - LO_i) / u, label (p - LO_i) mod u, with u = the code's orbit labels per
    block (the 16 x 91 = 1456 of LP24; the fixed labels of a placed block stay unused); every other index is packed
@@ -467,29 +464,26 @@ type stmt =
   | Alloc of areg * band
   (** Physical surgery data ancilla, explicitly in the +1 X eigenstate. *)
   | PrepPlus of band
-  (* [!!!] `Free` is gone (2026-09-04).  It was nullary — it could not say which patch it
-     retired — and nothing in the compiler ever constructed it: only this type, the
-     printer, and R2's consumer mentioned it.  Measured across the three Audit papers:
-     688 / 424 / 304 `alloc` statements and **0 / 0 / 0** `free`.
-     [!!] and the other implementation of this language refuses the keyword outright.
+  (* There is no `Free` arm.  A nullary `free` cannot say which patch it
+     retires, and nothing in the compiler constructs one.
+     The other implementation of this language refuses the keyword outright.
        `readStmt` in `FormalRV/QParamQEC/File/Reader.lean`: *"`free` is not part of this language — `alloc`
        is a flat declaration and the `anc:` header states the total.  Remove it."*  So a
-       `free` this printer emitted would have been rejected by the Lean reader; the two
-       halves of one dialect disagreed, and the half nobody exercised was this one.
-     [!] why R1 never emitted one, which is the real content and is NOT a defect:
-       `rules1.ml` — *"its `free` is not emitted by default, deliberately.  A |Y+> must
+       `free` printed here would be rejected by the Lean reader.
+     Why R1 emits none, which is the real content and is not a defect:
+       a |Y+> must
        stay live until the gadget consuming it measures it, and the artifact does not say
        when that is.  Freeing immediately would under-state peak tiles, which is the
        forbidden direction; leaving it allocated over-states liveness, which is the safe
-       one."*  The `.qec` layer does not know when a qubit dies.  That is why
-       `release_ancilla` at the SYSTEM layer cannot be injected from here, and why it is
+       one.  The `.qec` layer does not know when a qubit dies.  That is why
+       `release_ancilla` at the system layer cannot be injected from here, and why it is
        declared by hand until a liveness pass exists. *)
   | Request of region                                   (* Syscall *)
   | MergeOp of ltarget * merged_blk option
   | CondMerge of csel list * ltarget * ltarget          (* selective destruction *)
   (* Scratch (docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, addition B): commuting products measured
-     in ONE shared set of rounds, product i with its own helper ancilla (manc slot i), 2*rounds check qubits
-     and 2*rounds outcome bits (mcheck_anc / mout slice i).  Without a descriptor it is the legacy refused
+     in one shared set of rounds, product i with its own helper ancilla (manc slot i), 2*rounds check qubits
+     and 2*rounds outcome bits (mcheck_anc / mout slice i).  Without a descriptor it is the refused
      form. *)
   | MergeBatch of ltarget list * merged_blk option
   | Extract of idx * extract_site option
@@ -525,12 +519,12 @@ type stmt =
                   ; cmblocks : (string * idx) list; cmstitch : int
                   ; cmanc : band; cmrounds : idx; cmout : band; cmcommuting : bool; cmdisjoint : bool
                   ; cmvia : bool }
-  (** `catmeasure ... via frame` (owner decision 2026-11-24, docs/design/CAT_STATE_BLOCKS_PROPOSAL.md,
+  (** `catmeasure ... via frame` (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md,
       "Run-time block frames"): the products are measured through the blocks' run-time Clifford frames
       (`frame clifford`), each part as its block's frame conjugates it.  Its representative is chosen at
       run time and is not in the text: the statement is charged at its cats' declared weight, the bound a
       representative of every conjugated product is assumed to meet (a premise), and a classical read of
-      the frames precedes it.  Without `via frame`, the representatives of the catalog, as before.
+      the frames precedes it.  Without `via frame`, the representatives of the catalog.
 
       `frame clifford on F[b] [-]P`: the quarter rotation exp(-i pi/4 P) on the product P of logical qubits
       of the one block F[b] (exp(+i pi/4 P) with `-`), the rotation the source's `|Y+>` gadget on P applies
@@ -541,7 +535,7 @@ type stmt =
   | Release                                             (* Syscall *)
   (* A decode names its register as well as its range.  A logical
      measurement's decode reads `c`; a seam's reads `syndrome`.  Hardcoding one
-     made a decode claim to read a band the writer never wrote. *)
+     makes a decode claim to read a band the writer never wrote. *)
   | Decode of idx * (creg * band) option                (* Syscall *)
   | Magic of magic_kind * idx * band option             (* Syscall *)
   (** `prepare |Y+> -> LogicalAncilla[lo,hi)` — the state, on the block that was
@@ -550,51 +544,50 @@ type stmt =
       no resource column charges it a distilled state, and separate from `Alloc`,
       so nothing reads "a block exists" as "a block holds a known state". *)
   | PrepState of pstate * pdest
-  (* The new arm.                                                     [A4a] *)
+  (* The frame arm.                                                   [A4a] *)
   | Frame of ltarget
   (** A frame update conditioned on the XOR-parity of earlier outcome slots —
       the image of `.qppm`'s `when c[e]: frame P`.  Classical, zero physical
-      operations, but NOT zero information: without it the outcome sign in A4c
+      operations, but not zero information: without it the outcome sign in A4c
       is unrecoverable. *)
   | CondFrame of csel list * ltarget
   (** A parametric rotation — `ppmrot` kept as an instruction, not decomposed.
 
-      Owner, 2026-08-31: *"In qppm program, there is a special instruction
-      ppmrot ... There should be corresponding instruction at both QEC Layer and
-      system Layer, where the Resource is calculated from the Code parameters."*
+      The `.qppm` instruction `ppmrot` has a corresponding instruction at both
+      the QEC layer and the system layer, where the resource is calculated from
+      the code parameters.
 
-      It was decomposed to `alloc; magic; free` and the angle was dropped.
-        `Drops.rot_detail` counted it, which made the loss visible and did not
+      Decomposing it to `alloc; magic; free` drops the angle.
+        `Drops.rot_detail` counts that, which makes the loss visible and does not
         make it survivable: a rotation at symbolic depth pi/2^exp has no fixed
         Clifford+T sequence, so the exponent is the instruction.  Decomposing it
-        threw away the one thing that distinguishes this rotation from any other.
+        throws away the one thing that distinguishes this rotation from any other.
 
       The fields are the source's own: the angle (`neg`, `exp`), the axis it
       turns about, the magic count, and the two bands it declares.  What this
       layer adds is that `rounds` and the syndrome width are computed from the
       declared code, not assumed. *)
-  (** A logical Pauli measurement — destructive, and **not** A syndrome round.
+  (** A logical Pauli measurement — destructive, and **not** a syndrome round.
 
-      Owner, 2026-08-31: *"Make sure you correctly compile Logical Pauli
-      Measurements / Syndrome Extraction with respect to the Code type."*
+      Logical Pauli measurement and syndrome extraction are each compiled with
+      respect to the code type.
 
-      A one-factor `measure` used to lower to `extract; decode`, which is a
+      Lowering a one-factor `measure` to `extract; decode` gives a
         different operation.  A syndrome extraction measures the stabilisers and
         leaves the logical state alone; a logical measurement measures the
         logical operator and collapses it.  Emitting the first where the second
-        was meant produces a program that runs, costs about the right amount, and
-        never reads the answer — and because `QECStmt.extract` carried no axis,
-        the Pauli kind was dropped too (`Drops.axis_erased`, 60 sites in
-        primer alone).
+        is meant produces a program that runs, costs about the right amount, and
+        never reads the answer — and because `QECStmt.extract` carries no axis,
+        the Pauli kind is dropped too (`Drops.axis_erased`).
 
-      `tgt` carries the patch, the logical index AND the kind; `dst` is the
+      `tgt` carries the patch, the logical index and the kind; `dst` is the
       one-bit band the outcome lands in.  The system layer reads the kind to pick
       the measurement basis, and the code's declared logical representative to
       pick the support. *)
   | MeasLogical of lfactor * band
   (** Record parity: write to the band the XOR over binder < count of (the
       selectors' parities AND the 0/1 mask).  Selectors and mask may mention
-      the binder; the mask reads no record.  Owner-approved (2026-09-27): the
+      the binder; the mask reads no record.  The
       selector list is a conjunction (non-empty); a singleton is the one-selector
       form. *)
   | ParityRec of string * idx * idx * csel list * band
@@ -639,7 +632,7 @@ type stmt =
       0/1 parameter expression, as a merge family's ([fan]), without an input or record mask. *)
   | TransversalFan of { ugate : string; ucover : lfactor; ufan : fan }
 
-(* ── §3. The program: symbolic structure and runtime guards. ─────────────── *)
+(* §3. The program: symbolic structure and runtime guards. *)
 
 (** QPPM and QEC calls resolve by their exact declaration name. The upstream circuit
     pass materializes an inverse as a separate [!rev!g] definition before PPM
@@ -675,7 +668,7 @@ let transversal_form (operands : ltarget) : transversal_form =
 let rev_prefix = Prog.rev_prefix
 let is_reversed = Prog.is_reversed
 
-(** How a call is written in a `.qec` / `.sysprog` listing.  [!] the surface
+(** How a call is written in a `.qec` / `.sysprog` listing.  The surface
     keyword is `uncompute`, the same one `.prog` uses - the internal `!rev!`
     marker is an AST convention and has no business in an artifact a person
     reads. *)
@@ -689,22 +682,21 @@ type prog =
   | Seq of prog * prog
   | ForRange of string * idx * idx * prog
   | Call of string * idx list
-  (** **A runtime-guarded block — `when <selector>: <body>`.**   [2026-09-04]
+  (** **A runtime-guarded block — `when <selector>: <body>`.**
 
-      **It did not exist, and its absence made every compound correction
-        unconditional.**  R1.8 had exact rows for the two guarded bodies the `.qec`
-        could already say — a frame (`CondFrame`) and a merge (`CondMerge`) — and a
-        third arm that emitted anything else with its guard stripped, counting the
-        loss as `cond_flattened`.  Measured: 111 flattened blocks in
-        `MeasAdder` alone, and in `GE2021`'s `gExpAllMeasure` the `.qppm`
-        guards a CNOT and a final `X(expWire+g)` with `when c[cb+g]` while the
-        `.qec` emitted `frame X[LogicData[expWire+g][0]]` unconditionally.  For an
+      **Without it every compound correction is unconditional.**  R1.8 has
+        exact rows for the two guarded bodies the `.qec`
+        can say without it — a frame (`CondFrame`) and a merge (`CondMerge`) — and
+        anything else would be emitted with its guard stripped, counting the
+        loss as `cond_flattened`.  In `GE2021`'s `gExpAllMeasure` the `.qppm`
+        guards a CNOT and a final `X(expWire+g)` with `when c[cb+g]`, and the
+        `.qec` would emit `frame X[LogicData[expWire+g][0]]` unconditionally.  For an
         exponent qubit that starts at zero the source skips the correction and the
         target applies it — the cleaned exponent comes out as one.
 
-      An over-charged resource bound is a legitimate artifact; A different
-        program is not.  "Costs at least as much" was the only defence the
-        flattening ever had, and a `.qec` is read as what the machine runs.
+      An over-charged resource bound is a legitimate artifact; a different
+        program is not.  "Costs at least as much" is the only defence
+        flattening has, and a `.qec` is read as what the machine runs.
 
       The selector list is a conjunction.  Nested `when`s in the source compose
         by appending, which is what `CondFrame`/`CondMerge` already mean by
@@ -712,7 +704,7 @@ type prog =
   | Guard of csel list * prog
 
 (** Syntax nodes — the size of the printed program, independent of every
-    parameter.  A `Call` is ONE node whatever the callee contains. *)
+    parameter.  A `Call` is one node whatever the callee contains. *)
 let rec nodes : prog -> int = function
   | Skip -> 1
   | Stmt _ -> 1
@@ -725,7 +717,7 @@ let rec nodes : prog -> int = function
     A cost walk has no gadget environment, so it cannot price a Call — the body
     is deliberately not in the node.  Every column therefore charges an
     unresolved call zero, and zero is what a dropped gadget, an undeclared
-    callee and a silently-skipped constructor ALL look like.  Quote this beside
+    callee and a silently-skipped constructor all look like.  Quote this beside
     any number you report. *)
 let rec has_call : prog -> bool = function
   | Skip | Stmt _ -> false
@@ -774,25 +766,25 @@ let mk_seq (a : prog) (b : prog) : prog =
 
 let seq_all (ps : prog list) : prog = List.fold_left mk_seq Skip ps
 
-(* ── §4.  The file. ───────────────────────────────────────────────────────── *)
+(* §4.  The file. *)
 
 (** A gadget's formal: either a plain index name, or a code-family binding
     `Surface[2] Q` — which is how a gadget names the patches it operates on. *)
-(* A register formal's first slot is the code *type*, not the family NAME.
+(* A register formal's first slot is the code *type*, not the family name.
 
-   It was `FFam (fam, 1, fam)`, printing `Q[1] Q`, and the readers resolve that slot against the
-   `codes:` type table - which lists `Surface` and `merged2`.  There is no type called `Q`, so the
-   program header named a code that does not exist.  The live corpus writes `Surface[2*n] P`.
+   `FFam (fam, 1, fam)` prints `Q[1] Q`, and the readers resolve that slot against the
+   `codes:` type table - which lists `Surface` and `merged2`.  There is no type called `Q`, so such a
+   program header names a code that does not exist.  The live corpus writes `Surface[2*n] P`.
 
    And the count is symbolic.  `gadget_call.qec` declares `Surface[2*n] P` against
    `program[q: 2*n, ...]`: the number of blocks is the program's logical width, which is an
-   expression.  An `int` cannot hold it, and rounding it to 1 declared a one-block register for a
+   expression.  An `int` cannot hold it, and rounding it to 1 declares a one-block register for a
    program addressing `2*n` of them. *)
 type formal = FIdx of string | FFam of string * idx * string
 
 (* A declared width in a gadget or program header is derived (`Rules1` sums the blocks), so
    it is spelled through the shared normal form like every other emitted index; the hook is
-   installed by `Canon_emit.enable` (2026-09-24: `Surface[n*3 + 3 + n*3 + n*3]` was the gap). *)
+   installed by `Canon_emit.enable` (without it a width prints as `Surface[n*3 + 3 + n*3 + n*3]`). *)
 let width_normalizer : (idx -> idx) option ref = ref None
 let formal_pretty = function
   | FIdx v -> v
@@ -800,30 +792,30 @@ let formal_pretty = function
       let w = match !width_normalizer with Some f -> f (fold cnt) | None -> fold cnt in
       Printf.sprintf "%s[%s] %s" ty (pp w) v
 
-(** What a `.qec` declaration must state.                        [owner 0]
+(** What a `.qec` declaration must state.
     The same totals the `.sysprog` declares: classical bits, ancilla qubits and
     data qubits this gadget uses.  A reviewer can then check the SSA bounds and
     the resource claims without reading the body.
-    COMPUTED, never asserted. *)
+    Computed, never asserted. *)
 type totals = { t_bits : idx; t_anc : idx; t_qubits : idx }
 
 type gadget =
   { gname : string; gformals : formal list; gbody : prog; gtotals : totals
   ; grequires : Requires.t     (* the `.qppm` spec's precondition, when carried (`requires`) *)
-    (* `magic_in |K> -> LogicalAncilla[lo,hi)` header clauses (owner decision 2026-10-07, the
+    (* `magic_in |K> -> LogicalAncilla[lo,hi)` header clauses (the
        `prefetch-magic` pass): on entry the gadget's own frame blocks [lo, hi) of LogicalAncilla
        hold one delivered state of kind K, written by the caller (Qec_magic_in checks every call).
-       R1 never prints one; `[]` is the gadget as before. *)
+       R1 never prints one; `[]` is the gadget without one. *)
   ; gmagic_in : (magic_kind * band) list }
 
 type qec_file =
-  { (* [!!!] the parameter NAMES, and they were dropped at this boundary.  A `.qppm`
-       declares `params  n, a, rec`; this record had no field for them, so every emitted
-       `.qec` and every `.sysprog` below it was unparameterised - and a parametric listing
+  { (* The parameter names.  A `.qppm`
+       declares `params  n, a, rec`; without a field for them here, every emitted
+       `.qec` and every `.sysprog` below it is unparameterised - and a parametric listing
        with no parameter point cannot be priced at all.  `QParamSys/Parser.lean` refuses a
        `witness` that binds a name no `params` line declares, which is the control that
-       makes the pair mean something; with neither emitted, that control had nothing to
-       check and every listing passed it vacuously. *)
+       makes the pair mean something; with neither emitted, that control has nothing to
+       check and every listing passes it vacuously. *)
     params : string list                (* `params  n, a, rec` *)
   ; witness : (string * int) list       (* `witness n=4, a=5` *)
   ; codes : Code.block list             (* the `codes:` section — the user's    *)
@@ -841,15 +833,14 @@ type qec_file =
 let file_source_reads (f : qec_file) : (Qppm_ast.creg * idx) list =
   source_reads f.body @ List.concat_map (fun g -> source_reads g.gbody) f.gadgets
 
-(* ── §5.  The drop ledger.                                             [C2]
+(* §5.  The drop ledger.                                             [C2]
 
    A drop that is not counted is the defect.  Every rule either produces a
    statement, or raises a named error, or increments a named field here.  There
    is no fourth outcome and no catch-all arm anywhere in the walk.
 
    The loss fields must be zero. Historical handled-case counters remain for
-   diagnostics and are distinguished by [drops_lost]; they are not losses.
-   ────────────────────────────────────────────────────────────────────────── *)
+   diagnostics and are distinguished by [drops_lost]; they are not losses. *)
 
 type drops =
   { mixed_axis : int          (* handled mixed-axis merges; all factors retained *)
@@ -858,17 +849,17 @@ type drops =
   ; cond_merged : int         (* a `when` encoded exactly as a condMerge *)
   ; cond_flattened : int      (* A9a — emitted unconditionally *)
   ; magic_site_erased : int   (* `magic` carries no destination *)
-  (* A merge factor naming an ancilla slot no `prepare` brought online.  NOT a
-     dropped detail like the others - a defect in the SOURCE, surfaced here
+  (* A merge factor naming an ancilla slot no `prepare` brought online.  Not a
+     dropped detail like the others - a defect in the source, surfaced here
      because this is the record every run already prints. *)
   ; anc_unprepared : int
   ; y_prep_unfreed : int      (* a |Y+> alloc with no matching free *)
-  (* Must be 0 once `PrepState` lands — the arm that dropped the species of a
+  (* Must be 0 with `PrepState` — counts an arm that drops the species of a
      logical preparation.  Kept as a column for the same reason `frame_p` is: a
      drop that stops being counted is a drop nobody notices coming back. *)
   ; prep_state_erased : int
   ; rot_detail : int          (* a ppmRot's angle, axis and synthesis band *)
-  ; frame_p : int             (* A4d — must be 0 once the Frame arm lands *)
+  ; frame_p : int             (* A4d — must be 0 with the Frame arm *)
   ; frame_c : int }
 
 let drops_zero =
@@ -908,18 +899,18 @@ let drops_report (d : drops) : string =
     d.rot_detail d.frame_p d.frame_c
     (drops_lost d)
 
-(* ── §6.  Band shifting — the machinery SSA needs.                  [A8d]
+(* §6.  Band shifting — the machinery SSA needs.                  [A8d]
 
    A gadget body is lowered with its cursors starting at zero, so its bands read
    `c[0,72) c[72,96) ...` — pure offsets.  It is then shifted by a symbolic base,
    and the base is a formal the call site supplies.  A call inside a loop passes
    `base + (v - lo) * W`, so trip `v` writes a band no other trip writes.
 
-   Without this a gadget called twice writes the same bits.  Measured on
-     MeasAdder: `gidneyInterior(i)` is called inside `for i` and its body held
-     absolute bands, so every trip decoded the same `c[9912,9936)`.  Single
+   Without this a gadget called twice writes the same bits.  In
+     MeasAdder, `gidneyInterior(i)` is called inside `for i`; with absolute bands
+     in its body every trip would decode the same `c[9912,9936)`.  Single
      assignment is not a style rule here — two trips' syndromes landing in one
-     band is a decoder reading one trip's data as another's. ─────────────────── *)
+     band is a decoder reading one trip's data as another's. *)
 
 (** Apply [f] to the last element of [xs].  The call argument convention is
     positional and it is stated here once: every emitted call ends with
@@ -962,10 +953,10 @@ let map_factor_sels (g : csel list -> csel list) (s : stmt) : stmt =
 
 let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
   let b (x : band) : band = { lo = Add (base, x.lo); hi = Add (base, x.hi) } in
-  (* A guard's selector is a band now, so it moves with the band it names.  [owner, 2026-09-04]
-     missed here, A guard reads bits nobody wrote — the exact defect this pair of walks was
-       already fixed for once: the measurement's band shifted per trip and the guard's did not, so
-       `check_bits` reported `c[9396] READ UNWRITTEN` inside a loop whose writer was two lines up.
+  (* A guard's selector is a band, so it moves with the band it names.
+     Missed here, a guard reads bits nobody wrote:
+       the measurement's band shifts per trip and the guard's does not, so
+       `check_bits` reports `c[9396] READ UNWRITTEN` inside a loop whose writer is two lines up.
      Only its own register.  A `CRec` selector moves with the `c` base and a `CSyn` one with the
        syndrome base; `SelSeam` names bits R2 owns and moves with neither. *)
   let selm (want : creg) (l : csel list) : csel list =
@@ -982,25 +973,23 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
     | CondMerge (l, tt, te) -> CondMerge (selm CSyn l, tt, te)
     | Extract (r, Some si) -> Extract (r, Some { si with edst = b si.edst })
     | ExtractSurgery (w, r, checks, syn) -> ExtractSurgery (w, r, checks, b syn)
-    (* A `c`-register decode was shifted twice.  This arm matched EVERY decode
-       — `Some (rg, bd)` for any register — and `shift_rec` matches the `CRec`
-       ones too, so a logical readout's decode moved by the syndrome base AND the
+    (* A `c`-register decode must not be shifted twice.  If this arm matched every decode
+       — `Some (rg, bd)` for any register — then, as `shift_rec` matches the `CRec`
+       ones too, a logical readout's decode would move by the syndrome base and the
        `c` base: `measure X[…] -> c[i*9, i*9+3)` followed by
-       `decode rounds=3 c[i*9 + i*144, …)`, reading bits nobody wrote, in every
-       gadget of every artifact (the `nparH` body of Shor shows all three).
+       `decode rounds=3 c[i*9 + i*144, …)`, reading bits nobody wrote.
        The syndrome base has no business in the `c` index space — this walk
        moves the syndrome register only, exactly as the note below says of
        `MeasLogical`. *)
     | Decode (r, Some (CSyn, bd)) -> Decode (r, Some (CSyn, b bd))
     | StoreSrc (r, i, s) -> StoreSrc (r, i, List.hd (selm CSyn [ s ]))
-    (* A measurement record shifts too, and forgetting it cost a collision
-       the same day.  `MeasLogical` was added and this walk was not updated, so
-       every gadget's outcome bit stayed at its zero-relative offset: two
-       gadgets called at different bases both wrote bit 48.  The SSA checker
-       caught it — which is the whole reason it grounds the program instead of
+    (* A measurement record shifts too.  If no walk moves `MeasLogical`,
+       every gadget's outcome bit stays at its zero-relative offset: two
+       gadgets called at different bases both write bit 48.  The SSA checker
+       catches it — which is the whole reason it grounds the program instead of
        trusting the by-construction argument. *)
     (* `shift_syn` moves the syndrome register only.  A logical measurement's
-       outcome lives in `c`, a DIFFERENT index space with its own base — see
+       outcome lives in `c`, a different index space with its own base — see
        `shift_c`.  Shifting it here would move it by the wrong base. *)
     | x -> x
   in
@@ -1009,22 +998,21 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
   | Stmt x -> Stmt (map_factor_sels (selm CSyn) (st x))
   | Seq (a, c) -> Seq (shift_syn base above a, shift_syn base above c)
   | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_syn base above body)
-  (* A guard is a scope, not a STATEMENT: its selector moves with the register
+  (* A guard is a scope, not a statement: its selector moves with the register
      the guard reads, exactly as `CondFrame`'s does, and its body is shifted like
      any other block. *)
   | Guard (sel, body) -> Guard (selm CSyn sel, shift_syn base above body)
   (* A call's base argument must shift too, and forgetting it is invisible.
-     The last two arguments of every emitted call are `#ab, #cb` — the bases the
-     callee's own bands are written relative to.  Returning the call unchanged
-     left `gidneyInterior(i, 0, 0)` on EVERY trip of its loop: the gadget was
-     correctly parameterised, the loop correctly advanced its cursor, and the two
-     never met.  The text parses, the widths are right, and every trip decodes
+     Every emitted call ends with the bases the
+     callee's own bands are written relative to, then the registers.  Returning the call
+     unchanged leaves `gidneyInterior(i, 0, 0)` on every trip of its loop: the gadget is
+     correctly parameterised, the loop correctly advances its cursor, and the two
+     never meet.  The text parses, the widths are right, and every trip decodes
      the same bits. *)
-  (* The register argument is appended last, so every from-the-end index moved by one.
+  (* The register arguments are appended last.
      The reader partitions a gadget's formals into index formals and register declarations and
      rebuilds the binding order as `indexFormals ++ registerBases` - so wherever the declaration
-     sits in the signature, the CALL must pass the register last.  The convention is therefore
-     `..., rv_ancbase, rv_synbase, rv_recbase, <register>`. *)
+     sits in the signature, the call must pass the register last. *)
   (* The convention, with two ancilla registers and two register arguments:
        …, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase,
           <LogicData>, <LogicalAncilla>
@@ -1032,7 +1020,7 @@ let rec shift_syn (base : idx) (above : int) (p : prog) : prog =
   | Call (nm, args) -> Call (nm, shift_nth_from_end 3 args (fun e -> Add (base, e)))
 
 (** Add [base] to every physical ancilla band — corridors and the merge chain.
-    Two registers, two shifts: a logical-ancilla band must NOT move with a
+    Two registers, two shifts: a logical-ancilla band must not move with a
       corridor, or a gadget's T-port lands wherever its routing happens to. *)
 let rec shift_anc (base : idx) (p : prog) : prog =
   let b (x : band) : band = { lo = Add (base, x.lo); hi = Add (base, x.hi) } in
@@ -1057,18 +1045,18 @@ let rec shift_anc (base : idx) (p : prog) : prog =
   | Seq (a, c) -> Seq (shift_anc base a, shift_anc base c)
   | ForRange (v, lo, hi, body) -> ForRange (v, lo, hi, shift_anc base body)
   | Guard (sel, body) -> Guard (sel, shift_anc base body)
-  (* Positional convention: `..., #ab, #cb, #cr` — ancilla base is third from
-     the end, syndrome second, `c` last. *)
+  (* Positional convention (stated in `shift_syn`): the physical ancilla base
+     is 5 from the end. *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 5 args (fun e -> Add (base, e)))
 
 (** Add [base] to every logical ancilla band — encoded ancilla blocks and the magic
-    destination that names one — AND to every `LogicalAncilla` factor whose patch
+    destination that names one — and to every `LogicalAncilla` factor whose patch
     was bound deeper than [above], i.e. inside the body being shifted.
 
-    The factors were not shifted, and the `.qec` contradicted itself: inside a
-      loop the `alloc` said `LogicalAncilla[i*3, i*3 + 1)` and the merge three lines
-      later said `LogicalAncilla[0]`, on every trip.  See `lfactor.bound_depth` for
-      what that did one layer down.  A patch bound outside the loop (depth <=
+    If the factors are not shifted the `.qec` contradicts itself: inside a
+      loop the `alloc` says `LogicalAncilla[i*3, i*3 + 1)` and the merge three lines
+      later says `LogicalAncilla[0]`, on every trip.  See `lfactor.bound_depth` for
+      what that does one layer down.  A patch bound outside the loop (depth <=
       [above]) is not the body's to move: its `alloc` was not shifted, so its uses
       must not be either. *)
 let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
@@ -1082,9 +1070,9 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
   let st : stmt -> stmt = function
     | Alloc (ALogical, bd) -> Alloc (ALogical, b bd)
     | Alloc (ALogicalOf code, bd) -> Alloc (ALogicalOf code, b bd)
-    (* [!!] it moves with its own alloc, or the pair comes apart.  A prepare that
-       stayed put while the alloc shifted named a block nothing had brought
-       online, and R2 refused the whole unit by name - which is the right failure
+    (* It moves with its own alloc, or the pair comes apart.  A prepare that
+       stays put while the alloc shifts names a block nothing has brought
+       online, and R2 refuses the whole unit by name - which is the right failure
        and the wrong cause. *)
     | PrepState (sp, PFresh bd) -> PrepState (sp, PFresh (b bd))
     | PrepState (sp, PFreshOf (code, bd)) -> PrepState (sp, PFreshOf (code, b bd))
@@ -1155,28 +1143,27 @@ let rec shift_lanc (base : idx) (above : int) (p : prog) : prog =
      `…, rv_ancillabase, rv_logicalancillabase, rv_synbase, rv_recbase, <registers>` *)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 4 args (fun e -> Add (base, e)))
 
-(** The two synthetic formals every gadget gains.  Named with a leading `#` so
-    no source line can write one: the `.qec` reader strips `#` to end of line, so
-    these are unforgeable exactly as the loop binders are. *)
-(** Generated names carry no special character.               [owner]
+(** The synthetic formals every gadget gains.  No source line can write one:
+    they carry the reserved prefix below. *)
+(** Generated names carry no special character.
 
-    They used `#`, AND `#` is the comment character.  `QParamQEC/Parser.lean`
+    `#` is the comment character.  `QParamQEC/Parser.lean`
       :56 is `((l.splitOn "#").headD "").trim`, so every emitted line containing
-      `#ab` was truncated on read:
+      a name such as `#ab` is truncated on read:
 
           alloc ancilla[#ab,#ab + 5)   ->   alloc ancilla[
 
-      The round-trip was broken for EVERY gadget, and the in-tree note I took the
-      convention from says why it looked safe — "clean strips everything from `#`
-      to end of line, so no source line can name one".  That makes the names
-      unforgeable in SOURCE and unreadable in the ARTIFACT, which is the wrong
+      The round-trip breaks for every gadget.  A `#` name looks safe because
+      the reader strips everything from `#`
+      to end of line, so no source line can name one.  That makes the names
+      unforgeable in source and unreadable in the artifact, which is the wrong
       half of the trade.
 
-    Unforgeability is now enforced, not lexical: the reserved prefix `rv_` is
-      a perfectly ordinary identifier, and `Qppm_parse` REFUSES it in source. *)
+    Unforgeability is enforced, not lexical: the reserved prefix `rv_` is
+      a perfectly ordinary identifier, and `Qppm_parse` refuses it in source. *)
 let reserved_prefix : string = "rv_"
 
-(* Spelled out.  Owner: *"Please use ancilla directly, not anc!"* - and the rule is
+(* Spelled out.  The name is `ancilla`, not `anc`, and the rule is
    not only about registers: a formal named `rv_ancbase` is an abbreviation a reader
    has to expand, in a file whose whole purpose is being read. *)
 let anc_base_formal : string = "rv_ancillabase"
@@ -1187,29 +1174,28 @@ let anc_base_formal : string = "rv_ancillabase"
 let lanc_base_formal : string = "rv_logicalancillabase"
 let syn_base_formal : string = "rv_synbase"
 
-(** THE `c` register's base.                                     [owner 4]
-    it was missing, and the checker caught it the moment `c` became its own
-      Register: `gidFirstRevPatched` and its callee `gidFirstRev` both wrote
-      `c[0..2]`.  While syndrome and answers shared one register they shared one
-      base and one cursor; splitting the registers without splitting the bases
-      would have been a silent regression. *)
+(** The `c` register's base.
+    Without it `gidFirstRevPatched` and its callee `gidFirstRev` both write
+      `c[0..2]`, which the checker catches.  If syndrome and answers shared one
+      register they would share one base and one cursor; splitting the registers
+      without splitting the bases would be a silent regression. *)
 let rec_base_formal : string = "rv_recbase"
 
-(** The SOURCE frame base (owner decision 2026-10-07, option A for S1 phase 2a): a gadget whose body (or a
+(** The source frame base (S1 phase 2a, option A): a gadget whose body (or a
     callee's) reads host-input selection bits (`mask=input`) gets this formal, right after its source
     formals; its cells are `rv_srcbase + k`, absolute, so nothing below the .qec relocates them. *)
 let src_base_formal : string = "rv_srcbase"
 
 (** **The data register's base — the view an enclosing `@ shift(e)` gives the
-    callee.**                                                   [2026-09-04]
+    callee.**
 
-    It was dropped at every call.  R1.17 applies `@ shift(e)` to the SOURCE's
-      flat index through `ctx.wire_off`, and `of_factor` reads it — but the call
-      constructor did not pass it, so a gadget invoked under a shift was compiled
+    Without it the shift is dropped at every call.  R1.17 applies `@ shift(e)` to the source's
+      flat index through `ctx.wire_off`, and `of_factor` reads it — but if the call
+      constructor does not pass it, a gadget invoked under a shift is compiled
       as if there were none.  `Gidney2025` calls `gidneyAddNoCarry` inside
       `@ shift(dlogBase):`; following its callees reaches `gidneyFirst` acting on
-      `LogicData[2]` where the source says `dlogBase + 2`.  At the shipped
-      `dlogBase = 1356` the emitted program touches block 2 and the source's
+      `LogicData[2]` where the source says `dlogBase + 2`.  At
+      `dlogBase = 1356` the emitted program would touch block 2 and the source's
       block 1358 — two different qubits, no diagnostic anywhere.
 
     It is a formal, not a rewrite.  A gadget body is compiled once with its data
@@ -1226,10 +1212,10 @@ let data_base_formal : string = "rv_database"
     decodes that read them. *)
 let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
   let b (x : band) : band = { lo = Add (base, x.lo); hi = Add (base, x.hi) } in
-  (* A guard's selector is a band now, so it moves with the band it names.  [owner, 2026-09-04]
-     missed here, A guard reads bits nobody wrote — the exact defect this pair of walks was
-       already fixed for once: the measurement's band shifted per trip and the guard's did not, so
-       `check_bits` reported `c[9396] READ UNWRITTEN` inside a loop whose writer was two lines up.
+  (* A guard's selector is a band, so it moves with the band it names.
+     Missed here, a guard reads bits nobody wrote:
+       the measurement's band shifts per trip and the guard's does not, so
+       `check_bits` reports `c[9396] READ UNWRITTEN` inside a loop whose writer is two lines up.
      Only its own register.  A `CRec` selector moves with the `c` base and a `CSyn` one with the
        syndrome base; `SelSeam` names bits R2 owns and moves with neither. *)
   let selm (want : creg) (l : csel list) : csel list =
@@ -1266,7 +1252,7 @@ let rec shift_rec (base : idx) (above : int) (p : prog) : prog =
   | Guard (sel, body) -> Guard (selm CRec sel, shift_rec base above body)
   | Call (nm, args) -> Call (nm, shift_nth_from_end 2 args (fun e -> Add (base, e)))
 
-(** Add [base] to every SOURCE-frame address the program names: a `mask=input` family's cell base, and the
+(** Add [base] to every source-frame address the program names: a `mask=input` family's cell base, and the
     `rv_srcbase` argument of a call to a gadget that has one ([has_source]).  That argument stands right
     after the callee's source formals, so it is the 8th from the end (the seven frame roles follow it).
     Nothing else moves: source cells written or read by `source c[..]` statements keep their absolute
@@ -1285,7 +1271,7 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
   | Call (nm, args) when has_source nm -> Call (nm, shift_nth_from_end 7 args (fun e -> Add (base, e)))
   | Call _ -> p
 
-(** THE `.qec` declaration totals, computed from the body.        [owner 0]
+(** The `.qec` declaration totals, computed from the body.
 
     `bits`   the highest classical bit written, +1 (extracts and logical reads)
     `anc`    ancilla tiles allocated
@@ -1295,24 +1281,24 @@ let rec shift_src ~(has_source : string -> bool) (base : idx) (p : prog) : prog 
       are symbolic — `3*n` is the honest answer, and inventing a numeral for it
       would be the fabricated-figure defect these declarations exist to expose. *)
 (** A call contributes its callee's totals.  Without this a program made of
-    calls declared `anc: 0, q: 1` — a number that is arithmetically the walk's
+    calls declares `anc: 0, q: 1` — a number that is arithmetically the walk's
     own answer and useless as a review aid, which is the whole point of these
     declarations.
 
     Bits are assigned, not maxed, and that is sound because the band cursor is
-      Monotone: bands are handed out in increasing order, so the last write in
+      monotone: bands are handed out in increasing order, so the last write in
       program order is the highest.  A symbolic `max` is not available and
       guessing one would be worse than relying on the discipline that is
       actually enforced (the SSA checker). *)
 (** A conservative upper bound on two non-negative indices.
 
-    `t_bits` was `bits := fold b.hi` — an assignment, so the declared total was
-    whichever band happened to come last in the body.  `probe` declares
-    `uses c: 3` and its body writes `syndrome[0,72)`: the header understated the
+    With `t_bits` as `bits := fold b.hi` — an assignment — the declared total is
+    whichever band happens to come last in the body.  `probe` then declares
+    `uses c: 3` while its body writes `syndrome[0,72)`: the header understates the
     gadget's classical footprint by a factor of 24, and a declaration that exists
-    to bound indices bounded nothing.
+    to bound indices bounds nothing.
 
-    It is also a bound over BOTH registers at once.  `syndrome[]` and `c[]` are
+    It is also a bound over both registers at once.  `syndrome[]` and `c[]` are
       separate index spaces, so their union is an over-count — the safe
       direction for a bound, and the direction R2 needs: it seeds its own bit
       cursor above this number, and an under-count there puts an invented band
@@ -1334,23 +1320,23 @@ let is_guard_binder (v : string) : bool =
   && String.sub v 0 pl = reserved_prefix
   && (v.[pl] = 'g' || v.[pl] = 'e')
 
-(* The totals leaked every loop binder and every callee formal.
+(* The totals must not leak a loop binder or a callee formal.
 
-   This walk carried two accumulators through the whole body and folded each
-   band's `hi` into them VERBATIM.  Inside `for 0 <= i < n` a band is
-   `syndrome[i*144, i*144+48)`, so the gadget header said `c: i*144 + 48 + …`
+   A walk that carries two accumulators through the whole body and folds each
+   band's `hi` into them verbatim leaks both.  Inside `for 0 <= i < n` a band is
+   `syndrome[i*144, i*144+48)`, so the gadget header says `c: i*144 + 48 + …`
    — `i` is bound by nothing at the header.  A call `qubitSwap(…, r*27, …)`
-   inside `for 0 <= r < n` put `c: r*27 + 504` on `revRegSwap`.  And a call
-   contributed its callee's totals in the callee's formal names: `nparH`'s
-   `ancilla: n*5 + …` was added to the caller's total as `n*…` when the call
-   passed `m`.  The grounded checkers evaluate what the header says, and 25 of
-   the 36 corpus artifacts stopped at the first unbound name — "parameter `i`
+   inside `for 0 <= r < n` puts `c: r*27 + 504` on `revRegSwap`.  And a call
+   contributes its callee's totals in the callee's formal names: `nparH`'s
+   `ancilla: n*5 + …` is added to the caller's total as `n*…` when the call
+   passes `m`.  The grounded checkers evaluate what the header says, and
+   stop at the first unbound name — "parameter `i`
    has no witness value" — collecting nothing and reporting `0 bits written`.
-   Adding `i`/`n`/`rv_d0` to a witness would have grounded the leak at an
+   Adding `i`/`n`/`rv_d0` to a witness would ground the leak at an
    arbitrary number, which is a header that is wrong instead of one that is
    unreadable.
 
-   The total is now well-scoped.  Each loop body is totalled on its own and the
+   The total is well-scoped.  Each loop body is totalled on its own and the
      binder is closed on exit — bits at the last trip `hi - 1` (every index R1
      emits inside a loop is `base + (v - lo)*W`, monotone in `v`, so the last trip
      is the bound), ancilla as `trips * width(hi - 1)` (the per-trip width can
@@ -1359,9 +1345,9 @@ let is_guard_binder (v : string) : bool =
      the same positional binding `Sys_ast.totals_env` and R2's `call_env` use.
    A guard loop is one trip at most.  R1.6 lowers `if p then x else y` as two
      loops bounded by the Iverson bracket of `p`, and multiplying by `hi - lo`
-     there multiplied by the bracket — an expression over the enclosing scope
+     there multiplies by the bracket — an expression over the enclosing scope
      (`2^w`, `j`, the caller's `bits`), which is how `ancilla:` on
-     `!ctl!condAdd` came to name `rv_d0`.  The branch bodies are lowered in the
+     `!ctl!condAdd` would come to name `rv_d0`.  The branch bodies are lowered in the
      caller's own context (no shift, no binder in their bands), so `1` is the
      trip bound and `hi - 1` closes nothing. *)
 let rec totals_env (gs : gadget list) (p : prog) : totals =
@@ -1413,11 +1399,11 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
         let bb, ab = go b in
         (* Close at the dominating trip, not blindly at the last.  A per-trip
            total that shrinks with the binder (80_CainXu `qclaCarry`: `for s < lg`
-           allocates `(n/2^s - 1)*5904` per trip) closed at `hi-1` declared the
+           allocates `(n/2^s - 1)*5904` per trip) closed at `hi-1` declares the
            narrowest trip times the trip count — an `ancilla:` header smaller
            than the register the body writes.  `Gexpr.bound_over` closes at
            whichever endpoint dominates; `hi-1` stays the fallback for a total
-           with no known direction, and a loop whose width had none was already
+           with no known direction, and a loop whose width has none is already
            refused by the loop rule (R1.3–R1.5, `slot_width`), so nothing reaches
            the fallback with a shrinking total. *)
         let last = fold (Sub (hi, Lit 1)) in
@@ -1452,7 +1438,7 @@ let rec totals_env (gs : gadget list) (p : prog) : totals =
             (Lit 0, Lit 0)
         | ParityRec (_, _, _, _, b) -> (b.hi, Lit 0)
         (* Only the physical register is counted here.  The declaration field
-           `ancilla:` bounds physical space; an encoded ancilla is a BLOCK and is
+           `ancilla:` bounds physical space; an encoded ancilla is a block and is
            declared by its typed register in the header, like `LogicData`. *)
         | Alloc (APhys, b) -> (Lit 0, fold (Sub (b.hi, b.lo)))
         | Alloc ((ALogical | ALogicalOf _), _) -> (Lit 0, Lit 0)

@@ -42,7 +42,7 @@ let logical (b : Code.block) (kind : kind) (i : int) : int list =
 let same (c : css) = function KX -> c.hx | KZ -> c.hz
 let other (c : css) = function KX -> c.hz | KZ -> c.hx
 
-(* ---- dense rows over n columns ---- *)
+(* Dense rows over n columns *)
 let dense n (r : int list) = let b = bv n in List.iter (fun q -> flip b q) r; b
 let weight b = popcount_and b b
 

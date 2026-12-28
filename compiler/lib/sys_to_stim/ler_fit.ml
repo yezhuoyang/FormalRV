@@ -37,7 +37,7 @@ type point = {
   lam : float;                       (* noise scale, 1 when absent *)
 }
 
-(* ── CSV and flat JSON ───────────────────────────────────────────────────── *)
+(* CSV and flat JSON *)
 
 (* the fields of one CSV line: commas outside quotes separate, "" inside quotes is a quote *)
 let csv_fields (line : string) : string list =
@@ -120,7 +120,7 @@ let read_sinter_csv (text : string) : point list =
         { meta; shots; errors; d = num "d"; rounds = num "r";
           lam = (match List.assoc_opt "lam" meta with Some v -> float_of_string v | None -> 1.) }) (List.rev !order)
 
-(* ── Statistics ──────────────────────────────────────────────────────────── *)
+(* Statistics *)
 
 (* P(X <= k) for X ~ Binomial(n, u), summed in log space term by term *)
 let binomial_cdf ~n ~k (u : float) : float =
@@ -164,7 +164,7 @@ let rate ~conf (p : point) : rated =
   { pt = p; eps = per_round ~rounds:p.rounds (float p.errors /. float p.shots);
     eps_upper = per_round ~rounds:p.rounds (clopper_pearson_upper ~n:p.shots ~k:p.errors ~conf) }
 
-(* ── Extrapolations ──────────────────────────────────────────────────────── *)
+(* Extrapolations *)
 
 type distance_fit = { lambda : float; prefactor : float; used : int; predict : int -> float }
 
@@ -203,7 +203,7 @@ let pinned_bound ~(circuit_distance : int) (pts : (float * float * float) list) 
   let rec nondecreasing = function a :: (b :: _ as tl) -> a <= b *. (1. +. 1e-9) && nondecreasing tl | _ -> true in
   { t; bound; from_lambda; monotone = nondecreasing g }
 
-(* ── Composition by context ──────────────────────────────────────────────── *)
+(* Composition by context *)
 
 (* a point's context: its metadata apart from d, r and lam (basis, interval, profile, ...) *)
 let context (p : point) : (string * string) list =

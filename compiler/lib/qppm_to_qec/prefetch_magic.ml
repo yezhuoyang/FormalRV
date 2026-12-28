@@ -1,4 +1,4 @@
-(* `prefetch-magic` (.qec -> .qec, optional; owner decision 2026-10-07, design in
+(* `prefetch-magic` (.qec -> .qec, optional; design in
    docs/design/QEC_TO_SYS_PASSES.md): a gadget whose body opens with its magic request receives the
    state from its caller instead, so the caller's request can start before the call.
 
@@ -70,7 +70,7 @@ let candidate (g : gadget) : (magic_kind * band * prog) option =
   if g.gmagic_in <> [] then None
   else match leading g with
     (* a leading request already overlaps what runs before the call: its data work starts a factory latency in,
-       which the pipeliner reads off the callee (measured: the delivery shape gives a longer pitch) *)
+       which the pipeliner reads off the callee (the delivery shape gives a longer pitch) *)
     | Some c -> if enabled () then Some c else None
     | None when requests () ->
         Option.map (fun (k, b, rest) -> (k, b, rebuild rest)) (split_request (flatten g.gbody))

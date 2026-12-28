@@ -28,7 +28,7 @@ open Surgery_algebra
 exception Refused of string
 let refuse fmt = Printf.ksprintf (fun m -> raise (Refused m)) fmt
 
-(* ---- the ring F2[x]/(x^l + 1): a polynomial is its sorted list of exponents ---- *)
+(* The ring F2[x]/(x^l + 1): a polynomial is its sorted list of exponents *)
 type poly = int list
 
 let pnorm l (es : int list) : poly =
@@ -90,7 +90,7 @@ let find_named (nm : string) : seed =
   | Some (_, s) -> s
   | None -> refuse "no seed named %s (known: %s)" nm (String.concat ", " (List.map fst named))
 
-(* ---- the code's index space ---- *)
+(* The code's index space *)
 let left_qubits (s : seed) = let n = cols_ s in n * n * s.l
 let qubits (s : seed) = let m = rows_ s and n = cols_ s in (n * n + m * m) * s.l
 let x_checks (s : seed) = rows_ s * cols_ s * s.l
@@ -116,7 +116,7 @@ let checks (s : seed) : int list array * int list array =
   (Array.init (m * n * l) (fun i -> x_check s (i / l / n) (i / l mod n) (i mod l)),
    Array.init (n * m * l) (fun i -> z_check s (i / l / m) (i / l mod m) (i mod l)))
 
-(* ---- dense GF(2) elimination on bit rows (in place) ---- *)
+(* Dense GF(2) elimination on bit rows (in place) *)
 (* Gauss-Jordan over the columns [0, ncols): the pivots (column, row), in column order. Rows may be wider than
    ncols; the extra columns ride along. *)
 let gauss ncols (rows : Bytes.t array) : (int * int) list =
@@ -163,7 +163,7 @@ let echelon ncols =
 
 let weight ncols v = List.length (ones ncols v)
 
-(* ---- the binarized seed and the canonical structure ---- *)
+(* The binarized seed and the canonical structure *)
 (* B(A[:, cols]): rows (c, pos), columns (index of the column in [cols], t): 1 iff A[c][col] holds x^(pos - t) *)
 let binarize (s : seed) (cols : int list) : Bytes.t list =
   let m = rows_ s and l = s.l in
@@ -286,7 +286,7 @@ let xbar (c : canonical) i j t : int list =
     (ql s ia (List.nth c.info j) t
      :: List.concat (List.mapi (fun pj p -> List.map (fun e -> ql s ia p (t + e)) c.w.(j).(pj)) c.pivots))
 
-(* ---- the residual sector ---- *)
+(* The residual sector *)
 let dense nq (supp : int list) = bits_of nq supp
 
 (* The residual pairs of a code with k > r^2 l: X-type and Z-type operators that commute with every check and
@@ -424,7 +424,7 @@ let residual (c : canonical) : (int list * int list) list =
     List.init extra (fun a -> (ones nq (if keep_x a then xs.(a) else uniform hx fx xs.(a)), ones nq (if keep_z a then zs.(a) else uniform hz fz zs.(a))))
   end
 
-(* ---- the declared code ---- *)
+(* The declared code *)
 (* The code as a declared block: X checks then Z checks; logical labels the canonical ones (one orbit of the shift
    per grid cell), then the residual pairs. [d] is the declaration's distance field, which this module does not
    establish. *)
@@ -443,8 +443,8 @@ let block ~(name : string) ~(d : int) (c : canonical) : Code.block =
 let symmetry ~(name : string) ~(code : string) (c : canonical) : Qec_ast.code_symmetry =
   { Qec_ast.yname = name; ycode = code; yorder = c.cseed.l; ystride = grid c * grid c }
 
-(* ---- soundness data of the column skeleton (Lemma unconditional-soundness-canonical-matrix, Lemma
-   monomial-expansion-compute) ---- *)
+(* Soundness data of the column skeleton (Lemma unconditional-soundness-canonical-matrix, Lemma
+   monomial-expansion-compute) *)
 type soundness = {
   gamma : int option;        (* the largest column weight of B(A')^-1, when B(A') is invertible *)
   lambda_lower : int;        (* a proved lower bound on the least nonzero syndrome weight of B(A) *)
@@ -483,7 +483,7 @@ let soundness (c : canonical) : soundness =
     done; !best in
   { gamma; lambda_lower; lambda_witness }
 
-(* ---- the relation of two logical bases of one code ---- *)
+(* The relation of two logical bases of one code *)
 (* The declared rows of [b] written in the declared rows of [a] modulo the checks: tz.(i) the labels j with
    <Zbar_b(i), Xbar_a(j)> = 1, tx.(i) those with <Xbar_b(i), Zbar_a(j)> = 1. The two codes must have the same
    checks; the caller checks that. *)

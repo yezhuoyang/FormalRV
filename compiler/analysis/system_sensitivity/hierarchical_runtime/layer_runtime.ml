@@ -51,14 +51,14 @@ let rec with_decomposition ?seen ?(decompose=[]) ?(split=[]) ~max_split attempt 
    events); the runs of statements are numbered anew, so they are dropped. *)
 (* A registered unit's key: the unit and its argument slots, with a hash of all of it in front.
    The polymorphic hash reads only the first few values, and the slots of one segment's calls
-   agree there (the program's parameters come first, the loop's values later), so every call of
-   a loop fell in one bucket and each lookup compared it with every earlier call: Pinnacle's QEC
-   planning was quadratic in its 10^5 segment calls. The keys and their equality are unchanged. *)
+   agree there (the program's parameters come first, the loop's values later), so under it every
+   call of a loop falls in one bucket and each lookup compares it with every earlier call: Pinnacle's
+   QEC planning is then quadratic in its 10^5 segment calls. The hash in front changes neither the
+   keys nor their equality. *)
 let unit_key k = (Hashtbl.hash_param 256 1024 k,k)
 let keep_gadget_units (registered : (int * ('k * 'a), int) Hashtbl.t) ~(is_run : 'k -> bool) =
   Hashtbl.filter_map_inplace (fun (_,(k,_)) v -> if is_run k then None else Some v) registered
 
-(* ------------------------------------------------------------------------ *)
 (* Source cells. A cell of the program's record register is one record
    wherever it is named. A unit is extracted once, with the variables that
    only place its cells at one base (Source_events.placed), and each cell of

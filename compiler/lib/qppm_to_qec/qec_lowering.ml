@@ -3,7 +3,7 @@
    The pass chain (`Lower_passes`), whose passes are proved in Lean and whose output the Lean
    validator checks, compiles every program it covers: only optional passes it implements.
    A multi-code layout (`--layout`, symbolic ranges and family-monomorphic placed gadgets,
-   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2) also runs in the chain since 2026-10-02,
+   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2) also runs in the chain,
    but its Lean side (the L4 operand map, the L5 multi-family layout) is not proved yet:
    [describe] says so on every such run, and it is never called verified end to end.
    R1 (`Rules1`) compiles the rest until those passes join the chain; [lowering_of] says which
@@ -33,13 +33,13 @@ let lowering_of ~(layout : 'a option) : lowering =
 let layout_status =
   "multi-family layout: L4/L5 Lean proof pending, not verified end to end"
 
-(** `reset-read` in the chain (2026-10-12; `Lower_fuse.match_reset`, the readout leaf's `reset`):
+(** `reset-read` in the chain (`Lower_fuse.match_reset`, the readout leaf's `reset`):
     R1's rule and bytes, but no Lean pass covers it yet, so a program lowered with it is not
     verified end to end. *)
 let reset_read_status =
   "`reset-read`: lowered by the chain, Lean pass pending, not verified end to end"
 
-(** `record-fanout` in the chain (2026-11-03, #30; `Lower_fuse.match_row`, the record row): R1's rule
+(** `record-fanout` in the chain (#30; `Lower_fuse.match_row`, the record row): R1's rule
     and bytes, but no Lean pass covers it yet, so a program lowered with it is not verified end to
     end.  In the chain it also lowers under a multi-family layout, where R1 refuses shifted calls. *)
 let record_fanout_status =

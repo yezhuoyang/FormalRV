@@ -1,15 +1,12 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   spec_decl — the authored proof obligations, read and never computed.
+(* spec_decl — the authored proof obligations, read and never computed.
 
-   The owner's rule, verbatim: "All proof obligation must be explicit Written
-     in QParamSpecSys.  All Machine System parameters used in the proof also
-     explicitly Written as well … You must then First parse all these Specs
-     before proving then (Bound to the actual system level program in the Same
-     file)."
+   The rule: every proof obligation is written explicitly in QParamSpecSys, and
+     so is every machine parameter the proof uses.  The specs are parsed before
+     proving, and are bound to the system-level program in the same file.
 
-   `Machine_decl` already does this for the MACHINE half — the hardware the
-   listing is scheduled on.  This does it for the OBLIGATION half: the bounds a
-   `.sysprog` is then CHECKED against.
+   `Machine_decl` does this for the machine half — the hardware the
+   listing is scheduled on.  This does it for the obligation half: the bounds a
+   `.sysprog` is then checked against.
 
        spec { runtime_ns_min: 135000, peak_qubits_max: 44 }
 
@@ -17,7 +14,7 @@
    the `.qppm`, read back off that text here, and printed into the `.sysprog`
    beside the `machine { … }` block.
 
-   [!!!] the whole point is that this compiler does not know the numbers.  A
+   The whole point is that this compiler does not know the numbers.  A
      compiler that computes the bound it is then checked against proves nothing:
      the check would be `x = x` wearing a proof's clothes.  So there is no
      rendering here and no defaulting here — the emitted text is the source text,
@@ -25,21 +22,19 @@
      (and `#sys_resource` then refuses it for declaring no obligations, which is
      the correct outcome for a listing nobody has stated a claim about).
 
-   [!] shape is validated, KEY names are not.  `key: value` with an integer
+   Shape is validated, key names are not.  `key: value` with an integer
      value, one `spec { … }` at most, top level only.  The key set lives in
      `FormalRV/QParamSpecSys/Spec.lean` (`specKeys`, and the 18 bound keys
      `<column>_min` / `<column>_max`) and it belongs there: a copy of it in
-     OCaml would be a second table to drift against the first, which is the
-     exact failure `the-four-layer-location-table-was-stale-in-both-compilers`
-     records.  An unknown key therefore reaches Lean, where the checker that
-     owns the name refuses it — it is never DROPPED, which is the property that
+     OCaml would be a second table to drift against the first.
+     An unknown key therefore reaches Lean, where the checker that
+     owns the name refuses it — it is never dropped, which is the property that
      matters (cf. the `.qppm` reader's strict top-level arm).
 
    Source form = emitted form, deliberately.  `machine` is authored with `=`
      and rendered with `:` through a rename table in `Rules2.machine_block`;
      that is shipped and works, but it is a table, and a table can drift.  This
-     one has none: the author writes the line the artifact carries.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     one has none: the author writes the line the artifact carries. *)
 
 exception Bad of string
 
@@ -58,11 +53,11 @@ let ends_with p s =
     spec blocks — `spec shor:` followed by indented propositions — and those are
     a different language read by a different reader (`Prog.spec_blocks`).  One
     character separates them: `spec {` opens a key/value obligation block, `spec
-    <name>:` opens a semantic one.  Every site that used to test `spec ` must
+    <name>:` opens a semantic one.  Every site that tests `spec ` must
     test this first, because `spec {` starts with `spec ` too. *)
 let is_spec_block (t : string) : bool = starts_with "spec {" (trim t)
 
-(** Parse ONE `spec { … }` line into its `key: value` pairs.  Raises [Bad] on a
+(** Parse one `spec { … }` line into its `key: value` pairs.  Raises [Bad] on a
     missing brace, a missing `:`, a non-integer value or a repeated key. *)
 let parse_line (line : string) : (string * int) list =
   let t = trim line in
@@ -107,10 +102,10 @@ let parse_line (line : string) : (string * int) list =
       and picking either is inventing.
     The pairs come back too, but only so a driver can say what it carried — the
     text is what is emitted. *)
-(** Superseded — an authored `spec { … }` belongs in the `.sysprog`, not here.
+(** An authored `spec { … }` belongs in the `.sysprog`, not here.
 
-    This module can carry an obligation block from the `.prog` preamble into the listing, and it
-    works; it is nevertheless the WRONG mechanism and it now REFUSES rather than compete.
+    Carrying an obligation block from the `.prog` preamble into the listing is the wrong
+    mechanism, and this refuses rather than compete.
 
     `bin/main.ml`'s `user_region` / `splice_region` preserves a hand-written
     block across regeneration, in the `.sysprog` itself.  That is the mechanism this tree uses for
@@ -118,17 +113,15 @@ let parse_line (line : string) : (string * int) list =
 
     * A machine is a property of the target, not of the program.  The same `.prog` compiles for
       different machines; carrying the machine in the source conflates the two.
-    * `witness` must be spliced AFTER `params`, because `QParamSys/Parser.lean` validates each
+    * `witness` must be spliced after `params`, because `QParamSys/Parser.lean` validates each
       binding against `st.params` as it reads.  A preamble carrier cannot express "after params" at
       all, so this route could never carry the one declaration that matters most.
-    * The owner's rule is that the machine parameters and the obligations "belong to QParamSpecSys"
+    * The machine parameters and the obligations belong to QParamSpecSys
       — i.e. they live in the artifact that layer reads.
 
     The real hazard is two producers, not one wrong one.  With both routes live, an author who
-    writes the block in the `.prog` AND in the `.sysprog` gets one of them silently and no error
-    anywhere — the exact shape (`code surface d=3` in sixteen artifacts and in no source; two
-    definitions of the magic bank differing by 89x) this compiler's comments already record twice.
-    So this refuses, by name, and points at the mechanism that should be used. *)
+    writes the block in the `.prog` and in the `.sysprog` gets one of them silently and no error
+    anywhere.  So this refuses, by name, and points at the mechanism that should be used. *)
 let of_lines (lines : string list) : (string * (string * int) list) option =
   let is_block l =
     let n = String.length l in

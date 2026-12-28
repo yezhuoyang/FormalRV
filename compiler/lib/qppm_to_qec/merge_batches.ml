@@ -44,7 +44,7 @@ let apart ~differ (a : lfactor) (b : lfactor) =
 let commute ~differ (x : ltarget) (y : ltarget) =
   List.for_all (fun a -> List.for_all (fun b -> a.lkind = b.lkind || apart ~differ a b) y) x
 
-(* `boundary-contacts` (feature closure, C-share, 2 November 2026): the products commute overall, though two of their
+(* `boundary-contacts` (feature closure, C-share): the products commute overall, though two of their
    factors on one block differ in kind.  Every pair of factors is either apart, of one kind, or the same logical of the
    same block (literally equal family, patch and logical: two Paulis of different kinds there anticommute), and the
    anticommuting pairs are even.  A pair whose relation is not decided refuses.  Their contacts with that block are its

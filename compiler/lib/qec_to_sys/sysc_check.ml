@@ -12,13 +12,13 @@ let violation fmt = Printf.ksprintf (fun s -> raise (Violation s)) fmt
 
 let key = Sysc_syscall.qubit_key
 
-(* ---------------- C4: ⊢wc ---------------- *)
+(* C4: ⊢wc *)
 
 (* The live routes, each with the keys of its qubits, indexed by key and by the group of a key
    (its text before the first `:`, a group element's key being `g:index`), so that a gate's
    covering route, and the routes a request, a release or a new route ends, are found without
    scanning every live route (a round helper of a yoked LP code keeps thousands live at once:
-   the list scans took 137 s of C4 per check of it, three checks per compile). *)
+   list scans take 137 s of C4 per check of it, three checks per compile). *)
 module IS = Set.Make (Int)
 module IM = Map.Make (Int)
 module SM = Map.Make (String)
@@ -181,7 +181,7 @@ let syscalls ?(local_rounds : Code.block option) (u : unit_) : unit =
   if final.live <> [] then
     violation "%s: groups never released: %s" where (String.concat ", " final.live)
 
-(* ---------------- C4c: record frames (staged option `frame-order`) ----------------
+(* C4c: record frames (staged option `frame-order`)
 
    What `Sysc_lin.frame_apart` rests on: in every run of a unit U of the `.qec` (a gadget, the
    program), with `.qec` frame Q and extent X (`Sysc_expand.qec_extents`, its presences decided by
@@ -322,7 +322,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
             | low -> fail where "%s (start %s) is not proved at or above the base of `%s`" what
                        (match low with Some l -> show l | None -> "(no bound over a loop)") g; false)
     | _ -> fail where "%s reads two invented groups" what; false in
-  (* ---- a unit the compiler added: its bands over its formals ---- *)
+  (* A unit the compiler added: its bands over its formals *)
   let hulls : (string, [ `Formal of ckind * string * int * int
                        | `Shape of ckind * Gexpr.idx * (Gexpr.idx * int) list ] list) Hashtbl.t = Hashtbl.create 16 in
   let active = Hashtbl.create 16 in
@@ -404,7 +404,7 @@ let record_frames ~(extents : (string * (Gexpr.idx * Gexpr.idx)) list)
         Hashtbl.remove active name;
         let h = List.map (fun (k, f, a, b) -> `Formal (k, f, a, b)) !formal @ List.rev_map snd !shapes in
         Hashtbl.replace hulls name h; h in
-  (* ---- a unit of the `.qec` ---- *)
+  (* A unit of the `.qec` *)
   let unit_ (u : unit_) =
     let where = if u.uprogram then "program" else u.uname in
     Hashtbl.reset memo;
@@ -520,7 +520,7 @@ let frame_cursors ~(formals : string -> string list option)
    | None -> go u.ubody);
   (!proved, !hosted, List.rev !unproved)
 
-(* ---------------- C4b: group bounds (obligation 3) ----------------
+(* C4b: group bounds (obligation 3)
 
    Every element `QG (g, e)` a unit uses lies inside its group: the maximum of `e` over
    every enclosing loop's range is below the group's width.  Proved symbolically:

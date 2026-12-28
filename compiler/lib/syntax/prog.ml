@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   prog.ml — **THE `.prog` surface, in OCaml.**
+(* prog.ml — **The `.prog` surface, in OCaml.**
 
    Mirrors  FormalRV/QParam/GateLang.lean        (GExpr, GPred, Circ, MapExpr)
         and FormalRV/QParamSpec/Parser.lean      (the reader)
@@ -22,8 +21,7 @@
    never land inside a multi-byte character.  The one non-ASCII operator, `·`
    (U+00B7 = C2 B7), is matched as its two-byte sequence and its lead byte sits
    at the true position.  Recorded because "it happened to work on the corpus"
-   is not the same claim.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   is not the same claim. *)
 
 open Gexpr
 
@@ -31,7 +29,7 @@ exception Perr of string
 
 let err fmt = Printf.ksprintf (fun s -> raise (Perr s)) fmt
 
-(* ── §0.  String helpers, matching Lean's `String` API where it matters. ──── *)
+(* §0.  String helpers, matching Lean's `String` API where it matters. *)
 
 let is_space c = c = ' ' || c = '\t' || c = '\n' || c = '\r'
 
@@ -78,7 +76,7 @@ let replace (a : string) (b : string) (s : string) : string =
 let contains_sub (sub : string) (s : string) : bool =
   List.length (split_on sub s) > 1
 
-(* ── §1.  `GExpr` printing — `GExpr.prettyP`, arm for arm. ────────────────── *)
+(* §1.  `GExpr` printing — `GExpr.prettyP`, arm for arm. *)
 
 let is_add_sub = function Add _ | Sub _ -> true | _ -> false
 
@@ -107,9 +105,9 @@ let rec pretty_p (paren : bool) (e : gexpr) : string =
       "c[" ^ pretty_p false lo ^ ", " ^ pretty_p false hi
       ^ (match st with Lit 1 -> "" | _ -> " : " ^ pretty_p false st)
       ^ ")"
-  (* The binder is part of the TEXT, which is the whole point: `(\xce\xa3 rv_s < i .
+  (* The binder is part of the text, which is the whole point: `(\xce\xa3 rv_s < i .
      tSynth[i-rv_s+2])` says which name is bound here, so no reader's quantifier can
-     capture it.  The shipped columns wrote the body alone and left `s` loose.
+     capture it.  A column that writes the body alone leaves `s` loose.
      Always parenthesised: a binder's body "extends maximally right" in the spec
        grammar, so an unbracketed sum inside a product would swallow the rest of
        the column.  The corpus's own `3*(\xce\xa3 i < W . czMasked(…))` is bracketed for
@@ -119,14 +117,14 @@ let rec pretty_p (paren : bool) (e : gexpr) : string =
 
 let pretty (e : gexpr) : string = pretty_p false e
 
-(** `GExpr.pred`'s surface, as `Render.predOf` spells it — NOT `GPred.pretty`,
+(** `GExpr.pred`'s surface, as `Render.predOf` spells it — not `GPred.pretty`,
     which prints a retired form the reader refuses. *)
 let pred_of = function
   | PTestBit (c, n) -> "(" ^ pretty c ^ " >> " ^ pretty n ^ ") % 2 = 1"
   | PIsZero e -> pretty e ^ " = 0"
   | PNonzero e -> pretty e ^ " != 0"
 
-(* ── §2.  `GExpr` evaluation and the closedness test. ─────────────────────── *)
+(* §2.  `GExpr` evaluation and the closedness test. *)
 
 (** Closed **under the binders in scope**.  A `sum(v, lo, hi, e)` binds `v`, so
     an occurrence of `v` inside `e` is not an open name and does not make the
@@ -164,7 +162,7 @@ let rec eval_e (env : (string * int) list) (e : gexpr) : int =
   | Arr _ -> 0
   | IfLt (x, y, a, b) -> if eval_e env x < eval_e env y then eval_e env a else eval_e env b
   (* Same convention as `Arr` above, and unreachable in practice: a `RecBand` is
-     built only by the SPEC dialect's `requires` reader, which lives on the Lean side;
+     built only by the spec dialect's `requires` reader, which lives on the Lean side;
      `progc` never puts one in a wire index.  `closed_e` says `false` for it, so no
      caller in this compiler asks for its value. *)
   | RecBand (_, _, _) -> 0
@@ -200,7 +198,7 @@ let rec subst_e (s : (string * gexpr) list) (e : gexpr) : gexpr =
       Sum (v, subst_e s bd, subst_e s' b)
 
 (** `foldE` — only for derived counts, never for a program term.  The Lean
-    file states the reason: folding a program index broke round-tripping, while
+    file states the reason: folding a program index breaks round-tripping, while
     an unfolded resource count reads `0+(0+(0+(1+…)))`. *)
 (* Preserve unchanged immutable nodes: every P6 record address can then share
    its existing symbolic prefix. The rules and printed constructors are the
@@ -227,16 +225,16 @@ let rec fold_e (e : gexpr) : gexpr =
       | x, y -> if x==a && y==b then e else Mul (x, y))
   | e -> e
 
-(* ── §2b.  Bounding a `GExpr` over its loop binder. ────────────────────
+(* §2b.  Bounding a `GExpr` over its loop binder.
 
    The mirror of `Gexpr.extremes`/`Gexpr.bound_over`, one index language up.  R2
-   already had this for `IdxExpr`; the `.qppm` producer did not, and that is
-   exactly what let the old loop rule price a body footprint with `eval0` — grounding the
+   has this for `IdxExpr`.  Without it in the `.qppm` producer, a loop rule
+   prices a body footprint with `eval0` — grounding the
    binder at zero and collapsing a parameter-dependent nested loop's footprint to
-   nothing, so two trips of an outer loop prepared the SAME ancilla.
+   nothing, so two trips of an outer loop prepare the same ancilla.
 
    The answer is a bound, never a guess.  A width this cannot dominate comes
-     back `None` and the caller REFUSES by name — a footprint laid out at a pitch
+     back `None` and the caller refuses by name — a footprint laid out at a pitch
      nobody proved is how trips come to overlap in silence. *)
 
 (** Does [v] occur free in [e]? *)
@@ -289,7 +287,7 @@ let rec extremes_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) :
         | Lit k when k >= 1 -> Option.map (fun (lb, hb) -> (Pow (a, lb), Pow (a, hb))) (go b)
         | _ -> None)
   (* A remainder is bounded by its modulus, not only by its dividend.  `x % 2`
-     is at most 1 however large `x` is — and the dividend bound is what made a
+     is at most 1 however large `x` is — and the dividend bound alone makes a
      PauliCond loop period read `cst*25 ns` where the truth is `25`. *)
   | Mod (a, b) ->
       if not (mentions_e v e) then Some (e, e)
@@ -322,7 +320,7 @@ let bound_over_e ~(v : string) ~(lo : gexpr) ~(hi : gexpr) (e : gexpr) : gexpr o
   else Option.map (fun (_, h) -> fold_e h) (extremes_e ~v ~lo ~hi e)
 
 
-(* ── §3.  The circuit.  `GateLang.Circ`, arm for arm. ──────────────────── *)
+(* §3.  The circuit.  `GateLang.Circ`, arm for arm. *)
 
 (** The reserved local index of a wire map — `GateLang.idxVar`. *)
 let idx_var = "#i"
@@ -354,23 +352,23 @@ type circ =
   | CCall of string * gexpr list * mapx
 
 (** There is no `callRev` constructor, and that is the design: a reversed call
-    is a call to `!rev!g`, so the direction rides on the NAME and survives
+    is a call to `!rev!g`, so the direction rides on the name and survives
     substitution, placement, `peval` and fuel exhaustion — the four places an
     `inv` node could be separated from the body it was meant to reverse. *)
 let rev_prefix = "!rev!"
 
 (** **The direction rides on the name, so every by-name lookup must strip it.**
 
-    This pair lived only in `Qec_ast`, one layer up, and `ppmc` could not
-      reach it.  `.qppm` is BELOW `.qec`, so the resource counter could not depend
-      on `Qec_ast` without inverting the layering — and it therefore keyed its
-      gadget memo on the raw name.  `!rev!andChain` is in no memo, the miss arm is
-      `zero_counts`, and the uncompute half of every compute/uncompute pair was
-      declared free: `GroverLegacy`'s `mcz` claimed 7 magic states for a body that
-      spends 14.
-    Defined here and delegated to from `Qec_ast`, so the standing rule quoted
-      there — "EVERY BY-NAME LOOKUP MUST GO THROUGH `callee_of`" — has ONE
-      implementation instead of three. *)
+    This pair is defined here and not in `Qec_ast`, one layer up, so that `ppmc` can
+      reach it: `.qppm` is below `.qec`, so the resource counter cannot depend
+      on `Qec_ast` without inverting the layering.  With a gadget memo keyed on
+      the raw name, `!rev!andChain` is in no memo, the miss arm is
+      `zero_counts`, and the uncompute half of every compute/uncompute pair is
+      declared free: `GroverLegacy`'s `mcz` would claim 7 magic states for a body
+      that spends 14.
+    `Qec_ast` delegates to it, so the rule stated
+      there — every by-name lookup must go through `callee_of` — has one
+      implementation. *)
 let is_reversed (nm : string) : bool =
   String.length nm > String.length rev_prefix
   && String.sub nm 0 (String.length rev_prefix) = rev_prefix
@@ -384,7 +382,7 @@ let callee_of (nm : string) : string =
 let call_rev (n : string) (args : gexpr list) (m : mapx) : circ =
   CCall (rev_prefix ^ n, args, m)
 
-(* ── §4.  The file. ───────────────────────────────────────────────────────── *)
+(* §4.  The file. *)
 
 type mapdef = { mname : string; mparams : string list; mbody : mapx }
 
@@ -400,15 +398,12 @@ type prog_decl =
 
 type prog_file =
   { fpreamble : string list
-    (* [!!!] the artifact carried a declaration its source did not.  16 of the 22
-       shipped `.qppm` open with a three-line comment and `code surface d=3`, and
-       no `.prog` declares it -- so the artifact could not be the compilation of
-       its source, and `progc --check` reported 16 DIFFERS whose whole divergence
-       was that five-line prologue.  `main.ml` states the rule the other way
-       round: "the source's own declaration wins ... `code surface d=3` in the
-       `.qppm` is a property of the program", and the artifact's own comment says
-       "Declared by the SOURCE, not by the invocation".  The source is now where
-       it is declared, and this field carries it through VERBATIM -- comment lines
+    (* The declarations that lead the artifact.  A `.qppm` that opens with
+       `code surface d=3` when no `.prog` declares it cannot be the compilation of
+       its source.  The rule (`main.ml`) is that the source's own declaration
+       wins: `code surface d=3` in the `.qppm` is a property of the program,
+       declared by the source, not by the invocation.  The source is where
+       it is declared, and this field carries it through verbatim -- comment lines
        included, because the `witness` block's prose cites the file and line that
        justifies the setting and no compiler could re-derive that. *)
   ; fparams : string list
@@ -422,7 +417,7 @@ let empty_prog_file =
   { fpreamble = []; fparams = []; famps = []; fdefines = []; fmaps = []; fgadgets = []
   ; fprograms = [] }
 
-(* ── §5.  The reader. ─────────────────────────────────────────────────────── *)
+(* §5.  The reader. *)
 
 let strip_comment (l : string) : string = List.hd (split_on "#" l)
 
@@ -451,7 +446,7 @@ let net_open (s : string) : int =
   String.iter (fun c -> if c = '(' || c = '[' then incr d else if c = ')' || c = ']' then decr d) s;
   !d
 
-(* ── §5a.  Expressions. ───────────────────────────────────────────────────── *)
+(* §5a.  Expressions. *)
 
 (** Split on the last top-level occurrence of any operator (left-assoc).
     `//` must be tried before `/`, and a `/` whose predecessor is `/` is
@@ -556,8 +551,8 @@ and atom (s : string) : gexpr =
         if nm = "max" then IfLt (a, b, b, a) else IfLt (a, b, a, b)
     | Some (nm, _) when nm = "max" || nm = "min" -> err "`%s` takes exactly two arguments: %s" nm s
     | Some (nm, _) ->
-        (* The program dialect refuses a `define` CALL — §9.3.  Refusing by name
-           is the point; "unparseable index expression" named nothing. *)
+        (* The program dialect refuses a `define` call — §9.3.  Refusing by name
+           is the point; "unparseable index expression" names nothing. *)
         err "`%s(…)`: a `define` is a SPEC function and may not appear in a program body \
              or a wire index (GRAMMAR.md §9.3)" nm
     | None ->
@@ -582,7 +577,7 @@ let parse_slot (s : string) : gexpr =
     err "expected a classical register slot `c[k]`, got `%s`" t;
   Add (Var rec_base_var, parse_expr (drp_r 1 (drp 2 t)))
 
-(* ── §5b.  Predicates. ────────────────────────────────────────────────────── *)
+(* §5b.  Predicates. *)
 
 let rec parse_pred (s : string) : gpred * bool =
   (* ~ ASCII escapes, not literal UTF-8.  A previous edit round-tripped these
@@ -594,9 +589,9 @@ let rec parse_pred (s : string) : gpred * bool =
     (p, not n)
   else
     (* `(e >> k) % 2 = 1` — the bit test, written as arithmetic.  `bit k of e`
-       was retired because it did not say which end `k` counts from.
-       THE `= 0` form is the same predicate with the polarity bit set, not a
-       different one — `GPred` has no negation, so `not` is realised by SWAPPING
+       is not accepted because it does not say which end `k` counts from.
+       The `= 0` form is the same predicate with the polarity bit set, not a
+       different one — `GPred` has no negation, so `not` is realised by swapping
        the branches of the `ite` it guards. *)
     let bit_test (body : string) (neg : bool) : gpred * bool =
       let inner =
@@ -633,7 +628,7 @@ let parse_parity_guard (s : string) (body : circ) : circ =
        | _ -> err "a record-parity term is `(c[e] \xe2\x88\xa7 P)`; got `%s`" term)
   | _ -> err "a record-parity guard is `\xe2\x8a\x95 i < n . (c[e] \xe2\x88\xa7 P)`; got `%s`" s
 
-(* ── §5c.  Maps. ──────────────────────────────────────────────────────────── *)
+(* §5c.  Maps. *)
 
 let parse_map_def (t : string) : mapdef =
   match split_on "=" (drp 4 t) with
@@ -686,9 +681,9 @@ let use_map (maps : mapdef list) (t : string) : mapx =
           | MGen e -> MGen (subst_e s e)
           | MTable es -> MTable (List.map (subst_e s) es) ))
 
-(* ── §5d.  Blocks. ────────────────────────────────────────────────────────── *)
+(* §5d.  Blocks. *)
 
-(* `spec {` is *not* A unit head.  It is the authored OBLIGATION block
+(* `spec {` is *not* a unit head.  It is the authored obligation block
    (`Spec_decl`), a single-line header declaration like `machine `; only the
    multi-line semantic `spec <name>:` opens a unit.  One character separates
    them, and `spec {` starts with `spec ` too, so the brace must be tested
@@ -806,10 +801,10 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
             if rev then (call_rev nm args m, rest)
             else
               (* `@ shift(a)` on a call is the call's placement and stays on the call.  The
-                 Lean reader refuses a placed BLOCK (`Parser.lean`: "a placed BLOCK is not
-                 syntax: `@ map` is a POSTFIX on a gadget call"), and so does the owner
-                 (2026-09-21); this arm used to desugar it into `CEmbed`, which the `.qppm`
-                 emitter then printed back as the illegal block form. *)
+                 Lean reader refuses a placed block (`Parser.lean`: "a placed BLOCK is not
+                 syntax: `@ map` is a POSTFIX on a gadget call"); desugaring it into
+                 `CEmbed` here would make the `.qppm` emitter print it back as the illegal
+                 block form. *)
               (CCall (nm, args, m), rest)
         | _ -> err "malformed placed call: %s" t )
     | _ ->
@@ -840,7 +835,7 @@ and parse_one (maps : mapdef list) (ind : int) (t : string) (rest : string list)
           | _ -> err "malformed invocation: %s" t
         else err "unparseable statement: %s" t
 
-(* ── §5e.  Headers and the file. ──────────────────────────────────────────── *)
+(* §5e.  Headers and the file. *)
 
 let last_index_of (c : char) (s : string) : int option =
   let r = ref None in
@@ -883,7 +878,7 @@ let parse_gadget_head (t : string) : string * string list * gexpr * gexpr =
 
 (** The `amps` line and the `define` table, as text.  Mirrors
     `SourceSpecs.headerTablesOf`: a `define` body may wrap, and taking only the
-    `define` line would truncate it into a DIFFERENT well-formed expression. *)
+    `define` line would truncate it into a different well-formed expression. *)
 let header_tables (lines : string list) : string list * string list =
   let amps = ref [] and defs = ref [] and in_def = ref false in
   List.iter
@@ -946,20 +941,19 @@ let take_indented (ind : int) (ls : string list) : string list * string list =
   in
   go [] ls
 
-(** The file reader.  `spec` blocks are skipped here and re-read as TEXT
+(** The file reader.  `spec` blocks are skipped here and re-read as text
     by `spec_blocks`: the emitter transfers them verbatim, so parsing them into
     an `Assertion` only to print them back would need a printer agreeing with
-    the reader exactly — the round-trip this corpus has been bitten by nine
-    times. *)
-(** {b THE `code` / `witness` preamble} - the declaration plus the comment block
+    the reader exactly. *)
+(** {b The `code` / `witness` preamble} - the declaration plus the comment block
     written directly above it, verbatim and in source order, each block followed
     by one blank line.  That is exactly the shape the shipped artifacts have.
 
-    [!!] taken from the ROOT `.prog` only, never from the `use`-expanded text.
+    Taken from the root `.prog` only, never from the `use`-expanded text.
       `expand_uses` splices a used file's header above the using file's, so a
       library's declaration would otherwise leak into its caller: `DJ.prog`
-      uses `primer.prog` and `DJ.qppm` must NOT carry a `code` line, while
-      `modmult.prog` uses `cuccaro.prog` and would have collected two.  The
+      uses `primer.prog` and `DJ.qppm` must not carry a `code` line, while
+      `modmult.prog` uses `cuccaro.prog` and would collect two.  The
       declaration is a property of the program being compiled, so the root file
       is the only one that may state it. *)
 let header_preamble (lines : string list) : string list =
@@ -975,13 +969,12 @@ let header_preamble (lines : string list) : string list =
         else if t = "" then pending := []
         else if starts_with "code " t || starts_with "witness " t
                 || starts_with "machine " t || Spec_decl.is_spec_block t then begin
-          (* The machine is authored data, like `code` AND `witness`.  The owner's
-             rule for this layer is "you fill in the Machine and spec; the
-             compiler doesn't know" - so the latencies a `.sysprog` header
-             declares must be READ from the source and CARRIED, never invented by
-             the emitter.  `Rules2` used to type "# cycle = 1000 ns" and
-             "factories=1" in as literals; carrying this line is what lets it
-             print the source's numbers instead.  Same treatment, same reason,
+          (* The machine is authored data, like `code` and `witness`.  The
+             rule for this layer is that the user fills in the machine and the spec; the
+             compiler does not know them - so the latencies a `.sysprog` header
+             declares must be read from the source and carried, never invented by
+             the emitter.  Carrying this line is what lets `Rules2`
+             print the source's numbers instead of literals.  Same treatment, same reason,
              same root-file-only rule as the other two. *)
           out := !out @ !pending @ [ t ] @ [ "" ];
           pending := []
@@ -996,7 +989,7 @@ let parse_file (src : string) : prog_file =
   let amps, defs = header_tables lines in
   let preamble = header_preamble lines in
   (* The obligation block is validated at the first layer that sees it.
-     `Spec_decl.of_lines` refuses a malformed `spec { … }` line AND a second one;
+     `Spec_decl.of_lines` refuses a malformed `spec { … }` line and a second one;
      without this the line would be carried into the `.qppm` unread and only
      refused two layers down, so the diagnostic would name the derived file
      rather than the file the author is editing.  A claim that cannot be read
@@ -1075,13 +1068,13 @@ let parse_file (src : string) : prog_file =
           ls := rem
         end
         else if Spec_decl.is_spec_block t then
-          (* NOT a UNIT.  The authored obligation block belongs to the header;
-             reaching it here means it was written BELOW the first `gadget`, where
+          (* Not a unit.  The authored obligation block belongs to the header;
+             reaching it here means it was written below the first `gadget`, where
              `header_preamble` has already stopped looking and would silently drop
              it.  Refuse rather than lose the author's claim. *)
           err "a `spec { … }` obligation block must sit in the header, above the first `gadget`/`program`: %s" t
         else if starts_with "spec " t then begin
-          (* Skipped — re-read as TEXT by `spec_blocks`.  See the docstring. *)
+          (* Skipped — re-read as text by `spec_blocks`.  See the docstring. *)
           let _, rem = take_indented 1 rest in
           ls := rem
         end
@@ -1090,13 +1083,13 @@ let parse_file (src : string) : prog_file =
   done;
   !f
 
-(* ── §6.  `resolveRecArgs` — §9.6 surface → physical.
+(* §6.  `resolveRecArgs` — §9.6 surface → physical.
 
    Not optional and not idempotent.  A top-level call passing a record base
-   compiles a DIFFERENT circuit without it:
+   compiles a different circuit without it:
        MeasAdder  `gidneyAddMeasured` arg `cb`:  0  should be  3*n
        Lookup     `unaryQROMCoh`      arg `cb`:  0  should be  ctlW + 1
-   Exactly one application per pipeline. ─────────────────────────────────── *)
+   Exactly one application per pipeline. *)
 
 let rec circ_map_call (fn : string -> gexpr list -> gexpr list) (c : circ) : circ =
   match c with

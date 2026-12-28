@@ -1,8 +1,8 @@
 (* VQEC: the intermediate language between instruction selection (L4, Lower_select) and
    layout (L5, Lower_layout).  docs/design/QPPM_TO_QEC_PASSES.md §2.1.
 
-   The control skeleton is the target's.  A leaf is a protocol REQUEST: which template, on
-   which logical operands, writing which SOURCE record slot.  Nothing here names a concrete
+   The control skeleton is the target's.  A leaf is a protocol request: which template, on
+   which logical operands, writing which source record slot.  Nothing here names a concrete
    resource.  Data operands are already mapped to `family[block][logical]`; ancilla operands
    and classical sites keep their source names, because resolving them is data flow (L5).
 
@@ -36,7 +36,7 @@ type leaf =
   | CondFrameNot of Qppm_ast.csite * operand list
   (* A measurement of one port factor read out destructively (`dead-port-read`, Lower_readout):
      its source meaning is the measurement's; [width] is the readout band's.
-     With [reset] (`reset-read`, Lower_fuse.match_reset): the operand is the X factor of a DATA
+     With [reset] (`reset-read`, Lower_fuse.match_reset): the operand is the X factor of a data
      qubit; the leaf stands for ppmc's `H` on it, `measure Z q -> dst` and the flip `frame X q`
      that ends the guard `when dst`, and is laid out as the transversal X readout of the qubit's
      block followed by its preparation in |0> (R1's reset read). *)
@@ -102,7 +102,7 @@ and prog =
   | Skip
   | Leaf of leaf
   | Seq of prog * prog
-  (* A loop keeps its desugared SOURCE body: loop entry invalidates the bindings that body
+  (* A loop keeps its desugared source body: loop entry invalidates the bindings that body
      may overwrite, and R1 reads those write effects off the source (Qppm_effects.body). *)
   | For of string * idx * idx * prog * Qppm_ast.ast
   | ForDown of string * idx * prog * Qppm_ast.ast

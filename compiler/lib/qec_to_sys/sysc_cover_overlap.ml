@@ -64,7 +64,7 @@
      from the same start and their two counts are the scheduler's for the width of those records at the
      machine's threshold, computed again here ([split_decode]); the counts exclude each other.  P6 puts
      nothing between the two and reorders nothing around them (the segment before is flushed and the pair
-     is one barrier); a pair that is not this one is two operations, and the walk refuses it as before.
+     is one barrier); a pair that is not this one is two operations, and the walk refuses it.
    - A unit's carried precondition holds at its calls, as P5, P6 and C6 take it.
    - The VM runs the printed schedule: no operation before its printed start, a readout for the
      machine's `measure_ns`.
@@ -87,7 +87,7 @@ let reset () =
   units_with_covers := 0;
   together := 0
 
-(* ---- the operations of a unit that belong to a cover (after P4: groups have names) ---- *)
+(* The operations of a unit that belong to a cover (after P4: groups have names) *)
 
 type role =
   | Request of int
@@ -224,7 +224,7 @@ let roles (units : unit_ list) : (string, roles) Hashtbl.t * (string, int array)
       end) units;
   (by_unit, helpers)
 
-(* ---- supports and lifetimes ---- *)
+(* Supports and lifetimes *)
 
 (* the qubits base + o of one register, the offsets in order *)
 type chunk = { anc : bool; base : idx; offs : int array }
@@ -394,7 +394,7 @@ let subst_support (env : (string * idx) list) : support -> support = function
   | Any _ as s -> s
   | Qubits cs -> Qubits (List.map (fun c -> { c with base = fold (subst_idx env c.base) }) cs)
 
-(* ---- the schedule of a unit ---- *)
+(* The schedule of a unit *)
 
 (* a cover while its unit is walked *)
 type state =

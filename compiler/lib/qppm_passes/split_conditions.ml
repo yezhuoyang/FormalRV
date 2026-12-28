@@ -180,7 +180,7 @@ let upper_of a b = match number a, number b with
   | Some m, Some n -> Lit (max m n)
   | _ -> if below a b then b else if below b a then a else IfLt (a, b, b, a)
 
-(* ── Conditions on a callee's formals, decided by the caller's loop ──────────────────────────── *)
+(* Conditions on a callee's formals, decided by the caller's loop *)
 
 (* a copy's spec is its source's (`Code_layout.clone_origin`), as for every other pass's copies *)
 let register copy source =
@@ -356,7 +356,7 @@ let rec walk (p : ast) : ast = match p with
   | Embed (off, b) -> Embed (off, walk b)
   | p -> p
 
-(* ── Remainders and quotients of multiples ───────────────────────────────────────────────────── *)
+(* Remainders and quotients of multiples *)
 
 (* e as Σ kᵢ·xᵢ + c, every kᵢ and c an integer, over names with literal bounds: [floors] the least
    values and [ceilings] the largest (the loops around it, the arms of `if v != 0`).  A subtraction
@@ -508,7 +508,7 @@ let apply (f : qppm_file) : qppm_file * string list =
     end in
   more f log [] 4
 
-(* ── Short loops with a remainder of their binder, unrolled ─────────────────────────────── *)
+(* Short loops with a remainder of their binder, unrolled *)
 
 let max_trips = 16
 
@@ -561,7 +561,7 @@ let rec unroll (p : ast) : ast = match p with
 let unroll_residues (f : qppm_file) : qppm_file * string list =
   each_unit unroll "unrolled (a remainder of the binder)" (simplify_all f)
 
-(* ── Loops split where a wire meets a family boundary ─────────────────────────────────────── *)
+(* Loops split where a wire meets a family boundary *)
 
 (* the data wires of a body's statements (an ancilla's index is in no family of the layout) *)
 let rec wires (p : ast) : expr list =

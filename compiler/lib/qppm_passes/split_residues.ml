@@ -1,5 +1,5 @@
-(* Specialisation by residue (`--opt split-residues`), a .qppm -> .qppm rewrite before lowering (owner
-   decisions of 2026-10-07: placement chosen by the compiler, at-the-point specialisation in R1).
+(* Specialisation by residue (`--opt split-residues`), a .qppm -> .qppm rewrite before lowering
+   (placement chosen by the compiler, at-the-point specialisation in R1).
 
    A gadget whose body computes `e mod k` (k a literal) on its formals makes a choice by residue: CainXu's
    `cxMultiplyAdd` adds into the register `pBase + (wBase - pBase)·((m + pass) mod 2)`. When the residue of
@@ -57,7 +57,7 @@ let add_pins n vs =
 let window_k = -1   (* the relevance mark of a formal that reaches a window product's address or its loop's bounds *)
 let max_unroll = 16
 (* budgets: a pass that copies and unrolls must not grow without bound on a paper program; beyond them it
-   refuses by name (lesson of 2026-10-08: a first run reached 27 GB) *)
+   refuses by name (without them a run reaches 27 GB) *)
 let budget name default = match Option.bind (Sys.getenv_opt name) int_of_string_opt with Some n -> n | None -> default
 let max_copies () = budget "FORMALRV_SPLIT_MAX_COPIES" 256
 let max_unrolled () = budget "FORMALRV_SPLIT_MAX_UNROLLED" 2048
@@ -79,7 +79,7 @@ let common_modulus (ks : int list) : int =
 (* fold, or the expression as it is when folding overflows (`2^bits` at a specialised point) *)
 let fold e = try Gexpr.fold e with Gexpr.Refused _ -> e
 
-(* ── expressions ─────────────────────────────────────────────────────────── *)
+(* Expressions *)
 
 (* the literal ranges [lo, hi] of the loops around the body being rewritten *)
 let loop_ranges : (string * (int * int)) list ref = ref []
@@ -244,7 +244,7 @@ let rec fan_bounds (b : ast) : expr list =
   | ForRange (_, _, _, x) | ForRangeH (_, _, _, x) | ForRangeDown (_, _, x) | Cond (_, x) | CondNot (_, x) | Embed (_, x) -> fan_bounds x
   | _ -> []
 
-(* ── relevance: (gadget, formal) -> moduli, a fixpoint over the call graph ────── *)
+(* Relevance: (gadget, formal) -> moduli, a fixpoint over the call graph *)
 let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t =
   let rel = Hashtbl.create 32 in
   let get g = Option.value ~default:[] (Hashtbl.find_opt rel g) in
@@ -307,7 +307,7 @@ let relevance (file : qppm_file) : (string, (string * int list) list) Hashtbl.t 
   done;
   rel
 
-(* ── the rewrite ─────────────────────────────────────────────────────────── *)
+(* The rewrite *)
 let apply (file : qppm_file) : qppm_file * string list =
   let rel = relevance file in
   if Hashtbl.length rel = 0 then (file, [])

@@ -1,7 +1,7 @@
 (* S-ACCX routing pairs in an emitted `.qec`, put in the shape the staged `.sysprog` compiler takes.
    Both `.qppm -> .qec` lowerings apply it: R1 (`Rules1`) to every lowered unit, the pass chain
-   (`Lower_passes.assemble`) to every gadget and the program body.  Moved here from `rules1.ml`
-   (2026-10-09) so that the two share one copy. *)
+   (`Lower_passes.assemble`) to every gadget and the program body.  It lives here
+   so that the two share one copy. *)
 
 open Qec_ast
 

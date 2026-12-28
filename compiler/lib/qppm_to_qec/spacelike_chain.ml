@@ -1,4 +1,4 @@
-(* Scratch (owner go-ahead 2026-09-27): one trip of the spacelike MAJ/UMA sweep
+(* Scratch: one trip of the spacelike MAJ/UMA sweep
    (AutoCCZ s.5), generated from the box gadget's own `.qec` body.
 
    A trip gadget has the box's formals (a, b, cin, the synthetic bases and the two
@@ -102,7 +102,7 @@ let shift_all ~bits ~la ~anc ~syn (p : prog) : prog =
 let rec flatten = function Skip -> [] | Seq (a, b) -> flatten a @ flatten b | p -> [ p ]
 let seq_of = Spacelike.seq_of
 
-(* ── Templates cloned from the box. ──────────────────────────────────────── *)
+(* Templates cloned from the box. *)
 
 (* The first two-factor merge group: corridor allocation, preparation, check
    allocation, merge, rounds, decodes, split. *)
@@ -165,7 +165,7 @@ let read_out (group : prog list) =
   match List.find_map (function Stmt (MeasLogical (_, b)) -> Some b | _ -> None) group with
   | Some b -> b | None -> unsupported "no read outcome"
 
-(* ── One trip. ───────────────────────────────────────────────────────────── *)
+(* One trip. *)
 
 type trip = {
   body : prog;            (* the rewritten trip, local bands *)

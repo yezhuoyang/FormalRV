@@ -1,5 +1,5 @@
-(* A gadget's precondition, carried from its `.qppm` spec into the `.qec` (owner decision
-   2026-09-30).  The staged compiler proves block disjointness from these facts instead of
+(* A gadget's precondition, carried from its `.qppm` spec into the `.qec`.
+   The staged compiler proves block disjointness from these facts instead of
    assuming blocks named by different parameters may alias.
 
    A spec's `requires` is a conjunction.  Each conjunct is read as a clause
@@ -55,7 +55,7 @@ let rec strip_parens (s : string) : string =
 
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
 
-(* ---- definitions: `define NAME(p1, …, pk) = body`, non-recursive, expanded textually ---- *)
+(* Definitions: `define NAME(p1, …, pk) = body`, non-recursive, expanded textually *)
 
 type define = { dparams : string list; dbody : string }
 
@@ -129,7 +129,7 @@ let defines_of_text (text : string) : (string * define) list =
     if ok && List.length (List.filter (fun (n, _, _) -> n = name) clauses) = 1 then Some (name, d)
     else None) clauses
 
-(* ---- clauses ---- *)
+(* Clauses *)
 
 let relations =
   [ ("\xe2\x89\xa4", Le, false); ("<=", Le, false); ("\xe2\x89\xa5", Le, true); (">=", Le, true)
@@ -203,7 +203,7 @@ let parse_with ?(on_drop = fun (_ : string) -> ()) (defs : (string * define) lis
 
 let parse (text : string) : t = parse_with [] text
 
-(* ---- printing (the `.qec` form, which `parse` reads back) ---- *)
+(* Printing (the `.qec` form, which `parse` reads back) *)
 
 let rel_text = function Lt -> "<" | Le -> "\xe2\x89\xa4" | Ne -> "\xe2\x89\xa0" | Eq -> "="
 let atom_text a = pp a.lhs ^ " " ^ rel_text a.rel ^ " " ^ pp a.rhs

@@ -1,12 +1,9 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   machine_decl — the authored machine, read and never invented.
+(* machine_decl — the authored machine, read and never invented.
 
-   The owner's rule: "You fill in the Machine And spec!  Compiler doesn't
-     know."  Every latency in a `.sysprog` header used to be a literal in
-     `rules2.ml` — `"# cycle = 1000 ns"` and `factories=1` were typed into the
-     emitter, so a reviewer reading a listing was reading the compiler's opinion
-     of a machine, not the paper's.  This module reads a machine the SOURCE
-     declares:
+   The user fills in the machine and the spec; the compiler does not know them.
+     A latency typed into the emitter as a literal would make a listing state the
+     compiler's opinion of a machine, not the paper's.  This module reads a machine
+     the source declares:
 
        machine { qubits: 9739 total, factories: 1 total,
                  max_parallel_gates: 1 total, decoders: 5 total,
@@ -25,12 +22,11 @@
    Production lowering calls require_complete: all timing, footprint and canonical
    capacity fields must be authored. A missing machine is a compilation error.
 
-   [!!] an unknown key is a refusal, not a SKIP.  `mesure=550` silently ignored
+   An unknown key is a refusal, not a skip.  `mesure=550` silently ignored
      would ship a listing at the default 550 while its source says something
      else, and the source is the thing a reviewer reads.  Same reasoning as the
      `.qppm` reader's strict top-level arm (`qppm_parse.ml:696`): a declaration
-     that is dropped in silence is worse than one that is refused.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     that is dropped in silence is worse than one that is refused. *)
 
 exception Bad of string
 
@@ -54,9 +50,9 @@ let starts_with p s =
 let supply_keys : string list =
   [ "qubits"; "decoders"; "bandwidth"; "routes"; "max_parallel_gates"
   ; "classical_data_bandwidth"; "qubit_routing_bandwidth"; "ancilla_bandwidth"
-  (* Scratch (owner-approved 2026-09-26): one decoding job's input rate. *)
+  (* Scratch: one decoding job's input rate. *)
   ; "decoder_bandwidth"
-  (* Optional (owner decision 2026-10-02): the capacity on live classical bits, and the
+  (* Optional: the capacity on live classical bits, and the
      rounds of syndrome history a decoder keeps per maintained block. *)
   ; "classical_memory"; "decoder_window_rounds" ]
 
@@ -127,7 +123,7 @@ let unique out =
     out;
   out
 
-(* `decoder_latency_model: F ns` (owner decision 2026-10-10): the decoder's latency as an expression
+(* `decoder_latency_model: F ns`: the decoder's latency as an expression
    in a job's input bits `n` (Decoder_latency).  Not an integer field: [parse_block] leaves it out
    and [latency_model_of_text] reads its text. *)
 let latency_model_key = "decoder_latency_model"
@@ -180,7 +176,7 @@ let parse_line line =
     unique (entries (words (String.map (fun c -> if c = ',' then ' ' else c) body)))
   end
 
-(** The declaration as it sits in a FILE — the root `.prog`'s preamble carries it
+(** The declaration as it sits in a file — the root `.prog`'s preamble carries it
     into the `.qppm`, and this reads it back out of the `.qppm` text.
 
     Top-level only (column 0), because an indented `machine` inside a block is
