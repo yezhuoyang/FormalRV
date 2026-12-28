@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 from programs import (
     bell,
+    bell_blocks,
     deutsch_jozsa,
     joint_measurement,
     move,
@@ -48,6 +49,13 @@ def test_a_gadget_on_blocks_costs_what_the_compiled_program_costs(machine):
     compiled = joint_measurement().compile(machine).verdict
     assert by_hand.valid and compiled.valid
     assert (by_hand.qubits, by_hand.seconds) == (compiled.qubits, compiled.seconds)
+
+
+def test_a_transversal_gate_must_preserve_the_code(machine):
+    verdict = bell_blocks("cx").compile(machine).verdict
+    assert (verdict.valid, verdict.qubits) == (True, 26)
+    with pytest.raises(CompileError, match="does not preserve the checks"):
+        bell_blocks("cz").compile(machine)
 
 
 def test_a_stored_record_controls_a_frame(machine):

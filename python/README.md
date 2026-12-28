@@ -44,7 +44,7 @@ done.verdict     # RESOURCE_VALIDATED: 18 qubits, 3.6875e-05 s
 |---|---|---|
 | `Prog` | `.prog`: circuits on wires | `x` `h` `cx` `ccx` `rz` `measure` `call` `loop` `when` `if_` |
 | `Qppm` | `.qppm`: Pauli-product measurements | `measure` `frame` `prepare` `rotate` `parity` `call` |
-| `Qec` | `.qec`: code blocks and lattice surgery | `alloc` `merge` `extract` `decode` `split` `store` `frame` `call` |
+| `Qec` | `.qec`: code blocks and lattice surgery | `alloc` `merge` `extract` `decode` `split` `cx` `store` `frame` `call` |
 | `Sys` | `.sysprog`: timed operations on a machine | `h` `cnot` `route` `measure_z` `request_magic` `decode` `call`, each with `at=` |
 
 Every statement is one method.  A decorated function names a gadget or a program, and its parameters are the

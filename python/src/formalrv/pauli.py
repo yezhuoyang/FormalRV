@@ -37,7 +37,13 @@ QUBITS = ("q", "anc", "data", "ancilla")
 class Logical:
     """One logical qubit of a code block."""
 
-    text: str
+    block: str
+    qubit: str
+
+    @property
+    def text(self) -> str:
+        """The logical qubit as it is written, such as `LogicData[0][0]`."""
+        return f"{self.block}[{self.qubit}]"
 
 
 class Blocks:
@@ -53,7 +59,7 @@ class Blocks:
         if isinstance(index, slice):
             return Band(self.name, index)
         block, qubit = index if isinstance(index, tuple) else (index, 0)
-        return Logical(f"{self.name}[{num(block).text}][{num(qubit).text}]")
+        return Logical(f"{self.name}[{num(block).text}]", num(qubit).text)
 
 
 logic = Blocks("LogicData")

@@ -15,8 +15,8 @@ def read_z():
     qec.split(seam)
     qec.frame(X(logic[0]), on=c[4:6])
 
-Not covered: transversal gates, several products in one merge, surgery systems of high-rate codes
-and cat-state measurements.
+Not covered: several products in one merge, surgery systems of high-rate codes, transversal gates on
+chosen logical qubits of a block, and cat-state measurements.
 """
 
 from __future__ import annotations
@@ -118,11 +118,37 @@ class Qec(Source):
         )
         return seam
 
-    def extract(self, seam: Seam, *, rounds, using: Band, into: Band) -> None:
-        """Measure the checks of the merged code for some rounds."""
+    def cx(self, control: Logical, target: Logical) -> None:
+        """CX on every logical qubit of two blocks, by a CX between each pair of their qubits."""
+        self._transversal("CX", control, target)
+
+    def cz(self, a: Logical, b: Logical) -> None:
+        """CZ on every logical qubit of two blocks, applied transversally."""
+        self._transversal("CZ", a, b)
+
+    def h(self, block: Logical) -> None:
+        """Hadamard on every logical qubit of a block, applied transversally."""
+        self._transversal("H", block)
+
+    def s(self, block: Logical) -> None:
+        """S on every logical qubit of a block, applied transversally."""
+        self._transversal("S", block)
+
+    def sdg(self, block: Logical) -> None:
+        """The inverse of S on every logical qubit of a block, applied transversally."""
+        self._transversal("Sdg", block)
+
+    def _transversal(self, gate: str, *blocks: Logical) -> None:
+        for block in blocks:
+            if not isinstance(block, Logical) or block.qubit != "0":
+                raise TypeError(f"{gate} acts on whole blocks; write logic[0], not {block!r}")
+        self._say(f"transversal {gate} {' '.join(block.block for block in blocks)}")
+
+    def extract(self, code: Seam | Logical, *, rounds, using: Band, into: Band) -> None:
+        """Measure the checks of a merged code, or of one block, for some rounds."""
+        place = code.text if isinstance(code, Logical) else f"{code.name}[0][0]"
         self._say(
-            f"extract {seam.name}[0][0] rounds={num(rounds).text} using {_band(using)} "
-            f"-> {_band(into)}"
+            f"extract {place} rounds={num(rounds).text} using {_band(using)} -> {_band(into)}"
         )
 
     def decode(self, records: Band, *, rounds) -> None:
@@ -233,9 +259,9 @@ def _moved(text: str) -> str:
 
     def move(match: re.Match) -> str:
         block = f"({match[1]})" if " - " in match[1] else match[1]
-        return f"LogicData[{PLACES['blocks']} + {block}]["
+        return f"LogicData[{PLACES['blocks']} + {block}]"
 
-    return re.sub(r"\bLogicData\[((?:[^\[\]]|\[[^\[\]]*\])*)\]\[", move, text)
+    return re.sub(r"\bLogicData\[((?:[^\[\],]|\[[^\[\]]*\])*)\]", move, text)
 
 
 def _band(band: Band) -> str:

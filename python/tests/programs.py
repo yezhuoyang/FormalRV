@@ -161,6 +161,32 @@ def read_z() -> Qec:
     return qec
 
 
+def bell_blocks(gate: str = "cx") -> Qec:
+    """Two blocks joined by a transversal gate, one round of checks each, then read in Z."""
+    qec = Qec(surface(d=3))
+
+    @qec.gadget
+    def link(a):
+        qec.registers(blocks=2, ancilla=16)
+        getattr(qec, gate)(logic[a], logic[a + 1])
+        for k in (0, 8):
+            block = logic[a + k // 8]
+            qec.extract(block, rounds=1, using=ancilla[k : k + 8], into=syndrome[k : k + 8])
+            qec.decode(syndrome[k : k + 8], rounds=1)
+
+    @qec.program
+    def main():
+        qec.registers(blocks=2, c=6, ancilla=16)
+        qec.prepare(PLUS, into=logic[0])
+        qec.prepare(ZERO, into=logic[1])
+        qec.call(link, 0)
+        for k in (0, 3):
+            qec.measure(Z(logic[k // 3]), into=c[k : k + 3])
+            qec.decode(c[k : k + 3], rounds=1)
+
+    return qec
+
+
 def two_t_states() -> Qec:
     """`joint_measurement` as the compiler writes it on blocks: a gadget that uses one T state."""
     qec = Qec(surface(d=3))
