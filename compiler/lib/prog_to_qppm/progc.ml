@@ -628,10 +628,10 @@ let balanced_budget s =
     | (')' | ']'), _ -> false
     | _, _ -> go stack (i+1) in
   trim s <> "" && go [] 0
-(* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`: every derived
-   expression — a resource column, an error budget, a declared width — is spelled through the
-   shared normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7); `Canon_emit.enable`
-   installs it unconditionally.  Never applied to authored spec text. *)
+(* The `.qppm` printer's hook, the twin of `Qec_print.render_normalizer`. A program that calls
+   `Canon_emit.enable` prints every derived expression (a resource column, an error budget, a
+   declared width) in the shared normal form (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7).
+   Authored specification text is never rewritten. *)
 let render_normalizer : (gexpr -> gexpr) option ref = ref None
 let norm_e (e : gexpr) : gexpr =
   match !render_normalizer with Some f -> f (fold_e e) | None -> fold_e e

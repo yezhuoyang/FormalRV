@@ -158,8 +158,8 @@ let maintenance_decoding (m : M.t) ~(checks : int) ~(round : int) : int * int =
    (P3) and of what `reserve-maintenance` reserves: gates, classical and ancilla rates from the
    round helper's measured peaks (`checks` syndrome bits per `round` at least), the decoders
    (1, or the derived count).  The routing of a round whose gates are routed is charged only
-   when the contract declares it (`maintenance_routing`; INTERFACE_maintenance.md): the
-   contract does not, and a listing with routed rounds is then not admissible in background. *)
+   when the contract declares it (`maintenance_routing`), as `derive-contracts` does. Without
+   the declaration a listing with routed rounds is not admissible in background. *)
 let maintenance_routing = ref false
 let maintenance_services (m : M.t) ~(checks : int) ~(round : int) (peaks : int array) : int array =
   let d = M.zero_services () in
@@ -1465,8 +1465,8 @@ let note_patch (v : int option) =
       | Some p, Some v -> Some (max p (!patch_offset + v)) | _ -> None)
 let printed_patch_peaks : (string, int option) Hashtbl.t = Hashtbl.create 16
 let contract_services : (string, int array) Hashtbl.t = Hashtbl.create 16
-(* Option `merge-maintenance` (opt-in; Pinnacle F20; needs the VM rule drafted in r4-fan-vm.patch,
-   not yet approved): a call of a block's round helper measures every check of that block, so while it
+(* Option `merge-maintenance` (off by default; the VM's rule is in
+   docs/design/VM_MERGE_MAINTENANCE_PROPOSAL.md): a call of a block's round helper measures every check of that block, so while it
    runs it is that block's maintenance round, and the block's maintenance, already held for it (a data
    block's for the whole run, `background_reserve`; a live patch's from its request to its release,
    `patch-loads`), is not charged again.  Its services are the contract's less one block's maintenance

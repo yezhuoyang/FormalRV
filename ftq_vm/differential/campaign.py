@@ -7,7 +7,7 @@ usage (repository root):
 For every case and configuration it runs the loop form, the flat_calls form and the flat_inline
 form on the VM, checks P1 and P2 of the loop form against both written-out forms, and compares
 the VM's flat_inline figures with the independent sweep. `--oracle-switch` adds a fourth oracle:
-the loop form with that environment switch set (for example FORMALRV_VM_TRIP_BY_TRIP=1); for it only
+the loop form with that environment switch set (for example FORMALRV_VM_NO_REUSE=1); for it only
 P1 is a violation.
 Listings of every violating case are written to DIR. Exit code 1 when there is a violation.
 """

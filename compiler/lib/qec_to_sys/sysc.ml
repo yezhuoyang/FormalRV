@@ -1,11 +1,11 @@
 (* The staged .qec -> .sysprog compiler (docs/design/QEC_TO_SYS_PASSES.md).
 
      P1 admit      Sysc_admit      invariants A1-A5 on the .qec
-     P2 expand     Sysc_expand     templates over virtual qubits            (C2: pending)
-     P3 maintain   -               idle maintenance policy                  (not yet a pass)
+     P2 expand     Sysc_expand     templates over virtual qubits            C2 Sysc_templates.check
+     P3 maintain   in P2 or P7     idle maintenance, explicit or background
      P4 syscalls   Sysc_syscall    requests, releases, routes               C4 Sysc_check.syscalls
-     P5 allocate   Sysc_alloc      ancilla indices, invented records        (C5: pending)
-     P6 schedule   Sysc_schedule   times, periods, machine services         (C6: capacity, dependences, spans)
+     P5 allocate   Sysc_alloc      ancilla indices, invented records        C5 Sysc_keep.c5
+     P6 schedule   Sysc_schedule   times, periods, machine services         C6 capacity, dependences, spans
      P7 assemble   this module     headers, spans, machine and spec blocks
 
    Every stage is a separate function over an explicit IR; a checker failure
@@ -1002,7 +1002,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
          else Printf.sprintf ", %d Z ladders with their alternatives conjugated" !Sysc_cat_gates.dispatched);
       ex end else ex in
   (* optional: a guard and the negated guard on one band, one after the other, as a record case
-     (Sysc_record_cases; the VM's record case is a draft) *)
+     (Sysc_record_cases) *)
   let ex = if List.mem "record-cases" opts then begin
       let ex = { ex with Sysc_expand.units = List.map (fun (u : unit_) ->
           { u with ubody = Sysc_record_cases.apply u.ubody }) ex.Sysc_expand.units } in

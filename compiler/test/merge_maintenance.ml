@@ -1,12 +1,11 @@
-(* `merge-maintenance` (Sysc_schedule.call_services; off by default; Pinnacle F20).
+(* `merge-maintenance` (Sysc_schedule.call_services; off by default).
 
    A call of a block's round helper measures every check of that block, so while it runs it is the block's
    maintenance round: the maintenance already held for the block (a data block's background reserve, a live
    patch's `patch-loads` charge) is not charged again.  Checked on the services the scheduler reserves for a
    call: a round helper's contract less one block's load in the rates of a round (gates, classical data,
    routing, ancilla bandwidth), never below 0; its decoders, factories and routes kept; any other gadget, the option off
-   or no maintained block load, unchanged.  The VM's own rule for this is a draft awaiting the owner
-   (r4-fan-vm.patch), so a listing compiled with the option is not yet admitted. *)
+   or no maintained block load, unchanged.  The VM's rule is in docs/design/VM_MERGE_MAINTENANCE_PROPOSAL.md. *)
 open Formalrv_compile
 
 let fails = ref 0

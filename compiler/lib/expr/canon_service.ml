@@ -1,19 +1,16 @@
-(* canon_service.ml — the compiler's door to the one expression system.
+(* The compiler's access to the one expression system (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6).
 
-   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6.  The compiler keeps no
+   The compiler keeps no
    normaliser of its own.  Every canonical form comes from the verified Lean normaliser
    (`FormalRV/Core/Symbolic/Poly.lean`, theorems `norm_eval`, `canon_eval`, `le_of_norm_le`),
    compiled by `lake build nexpr_canon` into `.lake/build/bin/nexpr_canon` and run here as a
    child process for the length of one compiler invocation.  Requests are the structural
    S-expressions of `FormalRV/Tools/NExprCanon.lean`, so no surface syntax crosses the pipe and
-   no parser is duplicated; the compiler's own printers spell the answer, and the round-trip
-   pins (`FormalRV/QParamQEC/NExprBridgePins.lean`, `scripts/lean_checks/CheckNatPolyAgreement.lean`) hold
-   those printers to the same bytes as Lean's.
+   no parser is duplicated; the compiler's own printers spell the answer.
 
    The service is started lazily by `Canon_emit.enable` and every answer is memoised by
    request text, because a `.sysprog` printer asks for the same index thousands of times.
-   If the executable is missing, `--canon` fails loudly with the build command; it never
-   falls back to an unverified computation. *)
+   If the executable is missing, enabling fails and names the build command. *)
 
 open Gexpr
 

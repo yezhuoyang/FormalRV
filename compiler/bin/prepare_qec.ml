@@ -22,7 +22,7 @@ let () = try
      register reads every record whose latest writer a static lookup cannot name, soundly and
      without a candidate bound or an assumed contract. *)
   let retired option = failwith (option ^
-    " was retired on 2026-09-28: a read whose latest writer is ambiguous or runtime-guarded \
+    " is no longer an option: a read whose latest writer is ambiguous or runtime-guarded \
      now reads the source record register, without an option") in
   let set name cell value = if Option.is_some !cell then failwith("duplicate option " ^ name)
     else cell:=Some value in

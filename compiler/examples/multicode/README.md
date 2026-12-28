@@ -22,7 +22,8 @@ From the repository root:
 python3 -m ftq_vm run-symbolic compiler/_scratch/readme-demo/measurement.sysprog --json
 ```
 
-The compiler reports that the multi-family layout's L4/L5 Lean proof is pending.
+The compiler reports that it does not check the hypotheses of the Lean theorem for a
+multi-family layout (`compile_soundMP`).
 A native VM pass admits the emitted resource upper bound under these inputs; it
 does not discharge those semantic obligations. The supplied budgets are loose
 test ceilings. The canonical measurement uses the maximum participating

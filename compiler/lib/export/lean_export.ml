@@ -140,6 +140,7 @@ let pkind = function Qppm_ast.X -> text ".x" | Y -> text ".y" | Z -> text ".z"
 let preg = function Qppm_ast.Q -> text ".q" | Anc -> text ".anc"
 let source_creg = function Qppm_ast.C -> text ".c" | M -> text ".m"
 let source_factor (f : Qppm_ast.pfactor) =
+  if f.sel <> None then refuse "a factor selected by a record has no Lean form yet";
   record ["qubit",gexpr f.qubit;"kind",pkind f.kind;"reg",preg f.reg]
 let source_site (s : Qppm_ast.csite) =
   record ["idx",gexpr s.cidx;"reg",source_creg s.creg]
@@ -192,7 +193,7 @@ let code_oper (o : Code.oper) =
   | _ -> record ["negative",boolean o.Code.negative;
                  "sites",list (fun (q,p) -> tuple [nat q;code_kind p]) o.Code.sites]
 let code_block (c : Code.block) =
-  if c.phases <> [] then failwith ("Lean export: code `" ^ c.name ^ "` declares check phases, which have no Lean form yet");
+  if c.phases <> [] then failwith ("Lean export: code `" ^ c.name ^ "` declares check phases, which the export does not write");
   record ["name",string c.name;"n",nat c.n;"k",nat c.k;"d",nat c.d;
     "stabs",list code_oper c.stabs;"logX",list code_oper c.log_x;"logZ",list code_oper c.log_z]
 let named_nat (s,n) = tuple [string s;nat n]
@@ -205,6 +206,7 @@ let source_file = source_file_with source_prog
 
 let band (b : Qec_ast.band) = record ["lo",idx b.lo;"hi",idx b.hi]
 let lfactor (f : Qec_ast.lfactor) =
+  if f.lsel <> None then refuse "a factor selected by a record has no Lean form yet";
   record ["lfam",string f.lfam;"patch",idx f.patch;"logical",idx f.logical;
     "lkind",pkind f.lkind;"boundDepth",nat f.bound_depth]
 let ltarget = list lfactor
@@ -227,8 +229,8 @@ let merged (m : Qec_ast.merged_blk) =
            "fmask",idx fn.fmask;"ffactor",lfactor fn.ffactor]]))
 let split (s : Qec_ast.split_site) = record ["sblk",string s.sblk;"yields",ltarget s.yields]
 let extract (s : Qec_ast.extract_site) =
-  (* The Lean mirror has no check phases yet (YOKED_COLD_STORAGE_PROPOSAL.md §5, step 3):
-     a phased extraction is refused rather than exported as an all-checks one. *)
+  (* The Lean statement has no phase, so a phased extraction is refused rather than exported as
+     one of all checks (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md). *)
   if s.ephase <> None then failwith "Lean export: an extraction with `phase=` has no Lean form yet";
   if s.erange <> None then failwith "Lean export: a per-block family extraction (`over FAM[PLO,PHI)`) has no Lean form yet";
   record ["eblk",saddr s.eblk;"edst",band s.edst;"eblocks",nat s.eblocks;
@@ -244,7 +246,8 @@ let stmt = function
   | Request r -> node "request" [region r]
   | MergeOp (t,m) -> node "mergeOp" [ltarget t;option merged m]
   | CondMerge (s,a,b) -> node "condMerge" [list csel s;ltarget a;ltarget b]
-  | MergeBatch (ts, _) -> node "mergeBatch" [list ltarget ts]
+  | MergeBatch (_, Some _) -> refuse "a `mergebatch` with its own ancilla has no Lean form yet"
+  | MergeBatch (ts, None) -> node "mergeBatch" [list ltarget ts]
   | Extract (r,s) -> node "extract" [idx r;option extract s]
   | Split s -> node "split" [option split s]
   | Surgery _ | ExtractSurgery _ | SplitSurgery _ ->

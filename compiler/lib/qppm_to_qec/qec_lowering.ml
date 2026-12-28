@@ -1,14 +1,12 @@
-(* The production `.qppm -> .qec` lowering (docs/design/QPPM_TO_QEC_PASSES.md §8.7, step 9).
+(* The production `.qppm -> .qec` lowering (docs/design/QPPM_TO_QEC_PASSES.md §8.7).
 
-   The pass chain (`Lower_passes`), whose passes are proved in Lean and whose output the Lean
-   validator checks, compiles every program it covers: only optional passes it implements.
-   A multi-code layout (`--layout`, symbolic ranges and family-monomorphic placed gadgets,
-   docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2) also runs in the chain,
-   but its Lean side (the L4 operand map, the L5 multi-family layout) is not proved yet:
-   [describe] says so on every such run, and it is never called verified end to end.
-   R1 (`Rules1`) compiles the rest until those passes join the chain; [lowering_of] says which
-   one runs and why.  On every covered input the two produce the same bytes (`tools/r1_corpus_oracle.exe --chain`, on the four
-   corpora, by default and with each chain pass). *)
+   The pass chain (`Lower_passes`) compiles every program that selects only optional passes the
+   chain implements. Its passes are proved in Lean, and the Lean validator can check its output.
+   A multi-code layout (`--layout`, symbolic ranges and placed gadgets of one family each) runs in
+   the chain too; its soundness theorem is `compile_soundMP`
+   (FormalRV/Compile/Passes/EndToEnd/EndToEndPassesM.lean), whose hypotheses a run does not check.
+   R1 (`Rules1`) compiles the rest; [lowering_of] says which one runs and why. On every input the
+   chain covers the two produce the same bytes (`tools/r1_corpus_oracle.exe --chain`). *)
 
 (** The optional passes only R1 implements. *)
 let r1_only =
@@ -31,7 +29,7 @@ let lowering_of ~(layout : 'a option) : lowering =
 
 (** The status of a multi-family layout compiled by the chain. *)
 let layout_status =
-  "multi-family layout: L4/L5 Lean proof pending, not verified end to end"
+  "multi-family layout: Lean theorem `compile_soundMP`, its hypotheses not checked by this run"
 
 (** `reset-read` in the chain (`Lower_fuse.match_reset`, the readout leaf's `reset`):
     R1's rule and bytes, but no Lean pass covers it yet, so a program lowered with it is not

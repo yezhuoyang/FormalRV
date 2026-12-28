@@ -1,5 +1,5 @@
 (* VQEC: the intermediate language between instruction selection (L4, Lower_select) and
-   layout (L5, Lower_layout).  docs/design/QPPM_TO_QEC_PASSES.md §2.1.
+   layout (L5, Lower_resolve and Lower_alloc).  docs/design/QPPM_TO_QEC_PASSES.md §2.1.
 
    The control skeleton is the target's.  A leaf is a protocol request: which template, on
    which logical operands, writing which source record slot.  Nothing here names a concrete

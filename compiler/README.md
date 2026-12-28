@@ -113,10 +113,11 @@ contract, decoder response and extra storage still count, and the VM judges the 
 
 `prepare_qec` lowers with the verified pass chain and prints which lowering ran. A few passes
 exist only in the older rule table R1 (`ccz-twist`, `autoccz`, `batch`, `parallel-toffoli`,
-`uniform-fixups`, `pipeline-carry` and the `transversal-*` passes; `r1_only` in
+`uniform-fixups`, `pipeline-carry` and the `transversal-*` passes other than `transversal-cx`; `r1_only` in
 [`lib/qppm_to_qec/qec_lowering.ml`](lib/qppm_to_qec/qec_lowering.ml)); selecting one makes it
 lower with R1. Some passes run in the chain without a Lean pass yet (`reset-read`,
-`record-fanout`, a multi-family layout), and the run says "not verified end to end". See
+`record-fanout`), and the run says "not verified end to end". For a multi-family layout the Lean
+theorem is `compile_soundMP`, and the run says that it does not check the hypotheses. See
 [pass coverage](../FormalRV/Compile/Passes/README.md).
 
 ## Machine inputs and contracts

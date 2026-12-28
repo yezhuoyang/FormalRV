@@ -14,8 +14,7 @@
      needs no commutation law: `alloc` is a no-op and the bands coincide (Lean `enter_logical`).
    The result is checked by the authoritative `Qec_magic_in.validate`; a candidate it refuses is
    left as it was, and the refusal is reported.  The argument above does not depend on the state's
-   kind; the Lean `.qec` semantics names |AutoCCZ> only once `MagicKind.autoCczState`
-   lands (shared AST rebuild, 2026-10). *)
+   kind. *)
 open Qec_ast
 open Gexpr
 

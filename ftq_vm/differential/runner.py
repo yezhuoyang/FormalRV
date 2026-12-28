@@ -12,7 +12,7 @@ CONFIGS = (('default', False, False), ('measured', True, False),
 WORK_FIELDS = ('cpu_seconds', 'summary_nodes_visited', 'cached_gadget_instances', 'summary_cache_hits',
                'source', 'source_sha256', 'vm_source_sha1', 'vm_symsum_sha1', 'inferred_gadget_specs')
 _SWITCHES = ('FORMALRV_VM_ACTUAL_SERVICES', 'FORMALRV_VM_ABSTRACT_TABLE_ARGS', 'FORMALRV_VM_DIAG', 'FORMALRV_VM_NO_REUSE',
-             'FORMALRV_VM_NO_PARAM', 'FORMALRV_VM_TRIP_BY_TRIP', 'FORMALRV_VM_STAIRCASE_GROUPS', 'FORMALRV_VM_CACHE_LIMIT')
+             'FORMALRV_VM_NO_PARAM', 'FORMALRV_VM_STAIRCASE_GROUPS', 'FORMALRV_VM_CACHE_LIMIT')
 
 
 def run(exe, text, config='default', inputs=None, switches=None, timeout=300, extra=()):

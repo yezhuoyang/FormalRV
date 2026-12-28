@@ -15,8 +15,8 @@
 
    This is the production path: `Qec_lowering` compiles every program
    this chain covers with it, and falls back to `Rules1.compile` only for an optional pass the
-   chain does not implement yet.  A multi-code layout runs here too, its gadgets
-   placed by `Data_footprint`; its Lean L4/L5 proofs are pending (`Qec_lowering.layout_status`).
+   chain does not implement.  A multi-code layout runs here too, its gadgets
+   placed by `Data_footprint`.
    On every covered input the chain produces the same file as R1 (tools/r1_corpus_oracle.ml
    --chain). *)
 

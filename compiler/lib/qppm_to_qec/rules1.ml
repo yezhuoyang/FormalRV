@@ -2202,8 +2202,8 @@ let lower_ccz ?(toffoli = false) (c : ctx) (za : pfactor) (zb : pfactor) (zc : p
   (* Scratch (FORMALRV_CCZ_TWIST=1; docs/design/SELECTIVE_MEASUREMENT_AND_JOINT_SURGERY.md, identity CCZ):
      the three corrections CZ_bc^ma, CZ_ac^mb, CZ_ab^mc (CX for the Toffoli target) are absorbed into
      twisted readouts of the CCZ blocks, X_x Z_y^mc Z_z^mb, X_y Z_x^mc Z_z^ma, X_z Z_x^mb Z_y^ma, which
-     commute and touch no data.  The residual frames below are unchanged.  Checked on all 64 branches
-     (compiler/_scratch/qopt/tests/ccz_twist_identity.py, toffoli_twist_identity.py). *)
+     commute and touch no data.  The residual frames below are unchanged.  No test
+     or proof in the repository covers this identity. *)
   let twist = !(Optional_passes.ccz_twist.cell) in
   let sel_port k kind s = { (port k kind) with lsel = Some s } in
   let batch = twist && !(Optional_passes.batch.cell) in

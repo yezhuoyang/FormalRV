@@ -675,7 +675,8 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
    caller reads c again is logged as the obligation of the move.  Otherwise c is moved back, and the
    span is exactly the original (the move pair preserves the state of c).
 
-   Soundness: `FormalRV/Compile/Passes/StreamZ.lean`, `move_sound` and `move_sound_consumed`. *)
+   Soundness: `FormalRV/Compile/Passes/MoveSound.lean`, `move_span_back` and
+   `move_span_consumed`. *)
 
 (* how an access relates to the cold wire [c]: provably the same wire, provably another, or unknown *)
 let rel_wire st loops (binders : (string * gexpr * gexpr) list) a c =

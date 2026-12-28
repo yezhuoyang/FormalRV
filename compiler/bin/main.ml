@@ -618,9 +618,9 @@ let () =
         | [] -> ()
       in
       args rest;
-      (* Every emitted index is spelled through the one verified normal form; there is no
-         switch (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7): an unsimplified artifact cannot
-         come out of this compiler. *)
+      (* This program prints every index in the verified normal form
+         (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.7). `prepare_qppm` and `prepare_qec` do not
+         enable it, so their output can hold an index such as `c[1+0]`. *)
       Canon_emit.enable ();
       let result = run_one ~codename:!codename ?machine_path:!machine_path
         ?system_spec_path:!system_spec_path ?layout_path:!layout_path !d path !out in
