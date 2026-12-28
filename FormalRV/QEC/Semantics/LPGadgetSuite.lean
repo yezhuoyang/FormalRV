@@ -112,7 +112,7 @@ theorem lpBatch2_verifies : lpBatch2.verify = true := by decide
 theorem lpBatch2_ledger : (1 : Nat) + lpBatch2.targets.length = 3 :=
   lpBatch2.k_ledger_verified 3 1 (by decide) (by decide) lpBatch2_verifies
 
-/-! ## §4. Z-type and mixed — the sectors the retired X-only checker could not express. -/
+/-! ## §4. Z-type and mixed operators. -/
 
 /-- Measure `Z̄₀ = Z₂Z₆`.  Dual construction: new Z-checks, and the X-check `{2,6,14}` deforms. -/
 def lpZ0 : SympGadget :=

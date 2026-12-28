@@ -233,16 +233,4 @@ theorem gidney2025_parsed_requires_is_false_at_the_cost_context :
     tauto
   norm_num [SProp'.holds, CmpOp.rel, SExpr.evalF, toI, gCost_ehLogD] at hd
 
-#print axioms gAdmTopReq_is_gTopReq
-#print axioms gAdmDefs_is_gDefs
-#print axioms gidney2025_requires_conjunct_count
-#print axioms gidney2025_requires_names_the_prime_arrays
-#print axioms gidney2025_mentions_detector_has_teeth
-#print axioms gidney2025_admissible_point_satisfies_its_parsed_requires
-#print axioms gAdmCtx_tables
-#print axioms gidney2025_column_is_satisfiable_at_the_admissible_point
-#print axioms gAdmCtx_extends_the_column_context
-#print axioms gidney2025_three_absent_callee_preconditions_hold_at_the_witness
-#print axioms gidney2025_parsed_requires_is_false_at_the_cost_context
-
 end FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible

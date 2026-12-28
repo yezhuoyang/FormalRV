@@ -1071,22 +1071,6 @@ theorem measAdder_A2_slot_map_is_not_the_identity :
     ∃ n i : Nat, 2 ≤ n ∧ i < n ∧ n - 1 - i ≠ i :=
   ⟨2, 0, by omega, by omega, by omega⟩
 
-
-/-! ## §V. The verifier gate -/
-
-#print axioms zeroAt_meas_fix_X
-#print axioms zeroAt_X_of_oneAt
-#print axioms zeroAt_release_cell
-#print axioms zeroAt_mzInto_cell
-#print axioms zeroAt_release_into
-#print axioms kz_gidneyForward
-#print axioms kz_finalCxCascade
-#print axioms cz_release_cell
-#print axioms cz_gidneyMeasReverse
-#print axioms cz_measAdderProg
-#print axioms measAdder_A2_holds
-#print axioms measAdder_A2_holds_band
-
 end FormalRV.Examples.MeasAdder.Ancilla
 
 #verify_clean FormalRV.Examples.MeasAdder.Ancilla.zeroAt_meas_fix_X

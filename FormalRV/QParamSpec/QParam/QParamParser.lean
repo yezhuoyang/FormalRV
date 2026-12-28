@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.QParam.QParamAst
 
 This module is layer 3 of the spec language: it parses the concrete syntax of `GRAMMAR.md` into the
 types of `QParamExpr` and `QParamAst`. It parses expressions by precedence, loosest first
-(`parseExpr`), propositions (`parseProp`), refusing banned tokens (`checkBanned`), then bands,
+(`parseExpr`), propositions (`parseProp`), then bands,
 writers and kets (`parseBand`, `parseWriter`, `parseKet`), the surface lines (`parseResource`,
 `parseAssertion`, `parseOutcomes`), multi-line logical lines, declarations, spec blocks and
 recursive `define` pairs, and whole files.
@@ -446,24 +446,6 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
 
 end
 
-/-! ## §3 Anti-vacuity — the parser must refuse what the grammar bans
-
-A parser that silently accepts a banned spelling is worse than one that cannot read it: the
-file then means something the author did not write.  These are the banned spellings this layer
-can see. -/
-
-/-- `GRAMMAR.md` bans the ASCII spellings outright. -/
-def bannedTokens : List (String × String) :=
-  [ ("<=", "ASCII <= (use ≤)"), (">=", "ASCII >= (use ≥)"), ("!=", "ASCII != (use ≠)")
-  , ("->", "ASCII -> (use ↦ in measure, → in logic)"),
-    ("•", "`•` is deleted — scalar-times-ket is `*`") ]
-
-def checkBanned (s : String) : Except String Unit := do
-  for (t, why) in bannedTokens do
-    if !(topOccurrences s t).isEmpty then throw s!"banned token `{t}`: {why}"
-  return ()
-
-
 /-! ## §4 Kets, bands and writers — `GRAMMAR.md` §6
 
 A band closes with `)` when it is an interval (`q[0, n)`) and with `]` when it is a single wire
@@ -514,13 +496,8 @@ def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
       let bandS := "⟩".intercalate rest
       let _ := bandS
       let b ← parseBand pc bandS
-      -- **A ket over a classical band is banned — §6:245 and §7:281.**  `GRAMMAR.md`:
-      --   *"Kets range over qubit bands only.  `|ψ⟩_c[…]` is illegal — it treats classical bits
-      --   as qubits."*  23 sites once did this and were repaired; the ban was never enforced, and
-      --   `Gidney2025`'s `ventCorrectAt` was still built on it with a green build, because
-      --   `Parser.lean` skipped `assumes` entirely and this reader accepted it.
-      --   ⇒ the check belongs here, at the one place every writer is built, so it covers
-      --   `assumes`, `ensures` and any future writer position at once.
+      -- A record is not a quantum state (`GRAMMAR.md` §6). The check stands where every writer is
+      -- built, so it covers `assumes` and `ensures`.
       match b with
       | .range .c _ _ | .strided .c _ _ _ | .one .c _ | .mapped .c _ _ _ =>
           throw s!"ket over a CLASSICAL band is illegal (§6/§7 — kets range over qubit bands \
@@ -685,7 +662,6 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
                 return .prPred (← parseProp pc ev) op (← parseExpr pc bnd)
           | none => return .prPred (← parseProp pc ev) op (← parseExpr pc bnd)
 
-
 /-! ## §6 Logical lines — the multi-line reader
 
 **Every surface line in the corpus can continue onto the next physical line**, and the five
@@ -844,7 +820,6 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
   | some r =>
       return { unit := unit, binders := binders, requires := r
              , assumes := asm, ensures := ens, outcomes := outc, resource := res, given := given }
-
 
 /-! ## §8b Folding a recursive `define` pair into one function
 

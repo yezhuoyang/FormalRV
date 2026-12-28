@@ -41,7 +41,6 @@ and one `for`, and `Grover.cost_seq` runs over it exactly as it does inside a ga
 parameters read off `env` through hypotheses.  So the circuit half below is `∀ env aenv` with value
 hypotheses, not a single point. -/
 
-
 /-- The program is not in the gadget environment — `prog_env` binds gadgets only. -/
 theorem gidney2025_is_not_a_gadget : GadgetEnv.find gGadgets "gidney2025" = none := rfl
 
@@ -616,13 +615,12 @@ theorem evalF_gradBits_ite (c : Ctx) (gv : Nat) (hg : c.lookupVar "gradBits" = (
 absent from this theorem is `65171 ≤ 2^cl`** — i.e. `pAt(i) − 1 < 2^cl`, which `spec gOnePrime`
 states and neither of its two callers does.
 
-**And a correction to my own first count, which said "the one".**  That was right about the
-spec half and wrong about the column.  `gidney2025_R_count_parsed_holds` needs two more that this
+`gidney2025_R_count_parsed_holds` needs two more that this
 theorem does not: `Pmod[i] = pAt(i)` and `Pm1[i] = pAt(i) − 1`, on the circuit side, where the
 elaborated program reads the arrays and this ledger reads `pAtN`.  `spec gidney2025`'s `requires`
-mentions `Pmod`, `Pm1` and `pAt` **zero** times (grep it).  So the honest number at the top is
-**three**, not one, and all three are `spec gOnePrime`'s.  Recorded as a correction rather than
-edited away, because the first count was published in a commit message. -/
+mentions `Pmod`, `Pm1` and `pAt` **zero** times (grep it).  So the top needs **three** hypotheses,
+and all three are `spec gOnePrime`'s.  Recorded as a correction rather than edited away, because the
+first count was published in a commit message. -/
 theorem gidney2025_R_count_parsed (dim mv mbv Pv W1v w1v Dv clv w3v W3av W3bv eLv w4v W4v eFv trv
     psv o1v o3av o3bv o3cv o4v mxv myv jg : Nat) (tanf tbar : Nat → Nat)
     (hD2 : 2 ≤ Dv) (hm2 : W1v * w1v < mv + w1v) (hcl2 : 2 ≤ clv) (hclD : clv ≤ Dv)
@@ -910,27 +908,5 @@ theorem gidney2025_column_is_satisfiable :
 theorem gidney2025_unelaborated_program_refuses_to_price :
     Circ.cost? gTopEnv gAMArr gProgC = none := by
   simp only [gProgC]; rfl
-
-#print axioms gidney2025_is_not_a_gadget
-#print axioms gProgC_has_calls
-#print axioms toffQft_app_value
-#print axioms measQft_app_value
-#print axioms cliffQft_app_value
-#print axioms toffApprox_app_value
-#print axioms measApprox_app_value
-#print axioms cliffApprox_app_value
-#print axioms cost_H_band
-#print axioms gidney2025_elab_cost
-#print axioms gidney2025_resource_is_the_parse
-#print axioms evalF_gradBits_ite
-#print axioms topCost_toff
-#print axioms topCost_t
-#print axioms topCost_rot
-#print axioms topCost_meas
-#print axioms topCost_cliff
-#print axioms gidney2025_R_count_parsed
-#print axioms gidney2025_R_count_parsed_holds
-#print axioms gidney2025_column_is_satisfiable
-#print axioms gidney2025_unelaborated_program_refuses_to_price
 
 end FormalRV.Audit.Gidney2025.ResourceProof

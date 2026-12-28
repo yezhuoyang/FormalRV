@@ -377,11 +377,8 @@ theorem pmMat_idem (b : Bool) : pmMat b * pmMat b = pmMat b := by
 /-- **A `|+⟩`/`|−⟩` band is a Hermitian idempotent** — the same toolbox as a
     computational-basis band, because both are `padBand`s.
 
-This was not true of an earlier `pmProj`.  When `pmProj` was an explicit rank-1 `v * vᴴ`, a
-two-wire `|−⟩` band was `v_q (v_qᴴ v_q') v_q'ᴴ = ½ · v_q v_q'ᴴ` — not Hermitian, not idempotent, and
-not even band-local, which silently re-created the over-strong global-state shape that §2's
-`specTripleTooStrong` exists to refute.  Adopting DJ's `H · P_b · H` spelling is what makes this
-theorem provable at all. -/
+`pmProj` is `H · P_b · H` and not the rank-1 `v * vᴴ`: with the latter a two-wire `|−⟩` band would
+be `v_q (v_qᴴ v_q') v_q'ᴴ = ½ · v_q v_q'ᴴ`, which is neither Hermitian nor idempotent. -/
 theorem pmBand_conjTranspose (dim : Nat) (ws : List Nat) (h : ws.Nodup) (minus : Bool) :
     (padBand dim ws (fun _ => pmMat minus))ᴴ = padBand dim ws (fun _ => pmMat minus) :=
   padBand_conjTranspose dim ws h _ (fun _ => pmMat_conjTranspose minus)
@@ -868,10 +865,9 @@ Do not build the `none` arm on this yet.**  Measured numerically: with `‖v‖ 
 does — so its `toVec` has no normalisation, and `α = 0` is a legal instantiation which no
 rescaling repairs.
 
-⇒ **the scale-free notion is the partial trace**, which is what the numerical test actually
-confirmed: `gadgetPaper`'s output and its target agree after tracing out the record band, at every
-`α`.  My earlier claim that this construction avoids partial-trace theory was wrong; it avoids it
-only in the normalised case, which is not the case the corpus needs.
+⇒ **the scale-free notion is the partial trace**, as a numerical test confirms: `gadgetPaper`'s
+output and its target agree after tracing out the record band, at every `α`.  The construction needs
+no partial trace only in the normalised case.
 
 Kept, not deleted, because `satisfiesKet_of_support` below is true of any `P` and will carry
 over unchanged once `P` is the right operator — and because the next reader deserves the measured
@@ -933,8 +929,7 @@ def Assertion.asWriter (a : Assertion) : Option Writer :=
     **A ket names a band, and a ket assertion constrains only that band.**  §6's whole point is
     that a writer writes a band; the meaning of `{{ w }}` must therefore be "the state is
     stabilised by the projector onto `w` on `w`'s wires", which is exactly the shape `dj_A`,
-    MeasAdder's `A2` and Grover's `A` are all already written in.  That is why the owner's
-    "the proof should be mostly the same" is right — but only against the stabilisation form. -/
+    MeasAdder's `A2` and Grover's `A` are all already written in.  -/
 noncomputable def specTripleTooStrong (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   match b.assumes, b.ensures with
@@ -1273,7 +1268,6 @@ theorem bandRead_toI_ne_zero_at_a_set_base_bit (de : DefEnv) (F : Nat) (c : Ctx)
     bandRead_value_at_a_set_base_bit de F c sp lo hi st a b s hlo hhi hst hs hab hreg
   rw [hV, toI_natCast]; omega
 
-
 /-- the reading that sets exactly the band's base bit and nothing else. -/
 def baseBitReading (a : Nat) : Nat := 2 ^ a
 
@@ -1504,7 +1498,6 @@ The rule this encodes: **the whole obligation must sit downstream of every colum
 that adding a column can never be silently optional.  `blockCtx` stays here, because the columns
 themselves evaluate at it. -/
 
-
 /-! ## §V Anti-vacuity -/
 
 /-- **The default is `False`, and this is the compiled proof of it.**  A missing `assumes` does
@@ -1529,7 +1522,6 @@ does not hold without `hb`.
 Shor) has `binders = []`.  For a binder-bearing block the anti-vacuity obligation is different in
 kind — it is the range being inhabited — and that belongs with the non-vacuity column
 (`N_false_at`), not here.  The narrowed hypothesis is deliberate, not an oversight. -/
-
 
 /-! ## §5 The indexed tensor `⊗ v < e . ket` — its soundness, machine-checked
 

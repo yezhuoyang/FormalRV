@@ -256,10 +256,8 @@ private theorem cast_sum_congr {m : Nat} {f : Nat → Nat} {z : Nat → ℤ}
 
 /-- **The loop rule — A cell whose cost moves with the trip.**
 
-`SpecCost.unrollAsc` (below) is this rule at a constant cell, not a second rail.  A per-paper
-agent proving Cain–Xu's QCLA columns reported the absence of exactly this as one of two blockers:
-*"an `unrollAsc` rule for a cell whose cost varies with the index — the round loop is not a constant
-cell, so `cost_unrollAsc_const` does not apply"*.
+`SpecCost.unrollAsc` (below) is this rule at a constant cell. This one is for a cell whose cost
+varies with the index, such as the rounds of Cain–Xu's QCLA.
 
 Three inputs, and only the third is the lane's:
 * `hcell` — trip `k` prices to `x k`.  Discharged by `Grover.cost_call_forRange_sum` or `rfl`.
@@ -850,10 +848,9 @@ theorem underBinders_mp1 (de : DefEnv) (fuel : Nat) :
 
 /-- **Two facts under the same binder prefix combine under it.**
 
-`specTriple` now applies the block's `∀` prefix (`underBinders`), so a composition rule can no
-longer unfold straight to the `assumes`/`ensures` match — the two hypotheses sit under their
-binders.  ∀ distributes over implication pointwise, which is all this says, and it is what lets the
-sequence rules below stay usable on the 60 of 75 corpus blocks that open with a binder.
+`specTriple` applies the block's `∀` prefix (`underBinders`), so the hypotheses of a composition
+rule sit under their binders. This says that ∀ distributes over implication pointwise, which the
+sequence rules below use on blocks that open with a binder.
 
 The three blocks must share the binder list; a rule that silently re-bound `u` from one block to
 `u` of another would be composing two different claims. -/

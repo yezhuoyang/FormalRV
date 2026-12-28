@@ -30,7 +30,7 @@ open ApproxFramed (arow aFuel)
 open FormalRV.Shor.EkeraHastad.EkeraHastad (EHGoodPair)
 
 /-- the parsed event on the two readout words `M % 2^mx` and `M / 2^mx`, as recorded: the
-Ekerå–Håstad good-pair test at the two measured frequencies, the first nonzero (finding S14: no
+Ekerå–Håstad good-pair test at the two measured frequencies, the first nonzero (no
 bit reversal of the record words) -/
 def goodM (u : String → Nat) (M : Nat) : Prop :=
   EHGoodPair (u "mx" - u "my") (u "my") (u "ehLogD") (M % 2 ^ u "mx") (M / 2 ^ u "mx") ∧

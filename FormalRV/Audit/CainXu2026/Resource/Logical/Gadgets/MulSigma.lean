@@ -1461,8 +1461,8 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim b cm nn ninv k : Nat) (env :
 `mulInPlaceConst`'s `requires` is `0 < bits ∧ cst·cstInv mod 2^bits = 1 ∧ cstInv < 2^bits ∧
 cst < 2^bits ∧ regBase + bits ≤ accBase ∧ accBase + bits ≤ addBase ∧ addBase + bits + 1 ≤ dim`.
 At `bits = 3, cst = 3, cstInv = 3, regBase = 0, accBase = 4, addBase = 8, dim = 64`:
-`0 < 3` ✓; `3·3 mod 8 = 1` ✓ (a genuine modular inverse, not a degenerate `cst = 1`);
-`3 < 8` ✓; `3 < 8` ✓; `0 + 3 = 3 ≤ 4` ✓; `4 + 3 = 7 ≤ 8` ✓; `8 + 3 + 1 = 12 ≤ 64` ✓. -/
+`0 < 3`; `3·3 mod 8 = 1` (a genuine modular inverse, not a degenerate `cst = 1`);
+`3 < 8`; `3 < 8`; `0 + 3 = 3 ≤ 4`; `4 + 3 = 7 ≤ 8`; `8 + 3 + 1 = 12 ≤ 64`. -/
 
 theorem mulInPlaceConst_column_is_satisfiable :
     SpecCost [("bits", 3), ("cst", 3), ("cstInv", 3)] []
@@ -1490,8 +1490,8 @@ theorem cosetPrepFromZero_column_is_satisfiable :
 
 /-- **Every `requires` conjunct of `mulFromLowConst`, checked numerically.**  At `bits = 3,
     low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 4, addBase = 8`, `dim = 64`:
-    `0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a genuine inverse pair, not `1·1`);
-    `3 < 8` ✓; `3 < 8` ✓; `0 + 3 = 3 ≤ 4` ✓; `4 + 3 = 7 ≤ 8` ✓; `8 + 3 + 1 = 12 ≤ 64` ✓.
+    `0 < 3`; `0 < 2`; `2 ≤ 3`; `3·3 % 8 = 9 % 8 = 1` (a genuine inverse pair, not `1·1`);
+    `3 < 8`; `3 < 8`; `0 + 3 = 3 ≤ 4`; `4 + 3 = 7 ≤ 8`; `8 + 3 + 1 = 12 ≤ 64`.
     And the `∀ x < 2^low` binder is inhabited — `2^2 = 4 > 0`, so `x = 0` is admissible. -/
 theorem mulFromLowConst_column_is_satisfiable :
     SpecCost [("bits", 3), ("low", 2), ("cst", 3), ("cstInv", 3)] []

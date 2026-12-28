@@ -306,8 +306,7 @@ structure Workload where
   deriving Repr
 
 /-- **The admission test.**  Space, decoder bandwidth, factory throughput and deadline,
-each against the corresponding `Device` field.  The two middle conjuncts are the ones no
-predicate in the repository previously took. -/
+each against the corresponding `Device` field.  -/
 def admit (M : Device) (W : Workload) (magicPerFactoryPerCycle deadlineCycles : Nat) : Bool :=
   decide (W.peakAncilla ≤ M.maxCells)
   && decide (W.peakChecksPerRound ≤ M.decoderChecksPerRound)

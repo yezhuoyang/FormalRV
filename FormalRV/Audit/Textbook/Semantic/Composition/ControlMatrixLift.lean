@@ -397,38 +397,5 @@ end FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift
 open FormalRV.SQIRPort.ControlChannel
--- §6 subsumption of Relabels
-#print axioms relabels_comMat
-#print axioms matrix_acts_ctrlRelabel
-#print axioms outerRelabel_control?_via_matrix
-#print axioms outerRelabel_control?_full_via_matrix
-#print axioms outerRelabel_control?_gate_via_matrix
--- §7 the two witnesses Relabels cannot reach
-#print axioms uc_eval_negI_eq_neg_one
-#print axioms cnegI_matrix
-#print axioms witness_negI_channel
-#print axioms witness_negI_nonvacuous
-#print axioms witness_negI_nonvacuous_bundle
-#print axioms cH_matrix
-#print axioms witness_H_channel
-#print axioms h_not_relabels_any
-#print axioms witness_H_nonvacuous
--- §8 the useq arm fires on a body Relabels cannot reach
-#print axioms witness_mixBody_channel
-#print axioms mixBody_not_relabels_any
--- §9 the witness on a lowering output
-#print axioms comMat_gateCom_CX
-#print axioms witness_gateCom_cCNOT_channel
--- remaining public lemmas of this file
-#print axioms uc_eval_Z0
-#print axioms uc_eval_X0
-#print axioms σx_σz_σx_σz
-#print axioms negI_leafWT
-#print axioms σz_eq_p0_sub_p1
-#print axioms padZ_on_f_to_vec
-#print axioms h_leafWT
-#print axioms two_term_not_basis
-#print axioms mixBody_leafWT
-#print axioms mixBody_control?
-#print axioms comMat_mixBody
+
 end FormalRV.QParamSpec.CorpusShorRow.ControlMatrixLift

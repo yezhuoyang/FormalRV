@@ -89,12 +89,8 @@ reader cannot parse does not fail: it yields `qWidth = none`, `rbase = 0`, and `
 wire `j` — the data band.  That is the DJ record-base bug (`§VI` below) arriving by a completely
 different route: not a guess this time, but a silent parse failure with a `0` default.
 
-**And it was live.**  `FormalRV/Examples/MeasAdder/MeasAdderLegacy.prog` declared
-`program[q: 3·n, c: n]` with U+00B7.  `FormalRV/QParamSpec/Parser.lean` accepts both `·` and `*`;
-`GRAMMAR.md` §1 spells multiplication `*` and `QParamParser` reads only that — so `measReq.qWidth`
-was `none` and MeasAdder's record base was `0` instead of `3n`.  Nothing was wrong yet, because no
-MeasAdder spec line mentions `c[…]`; the first `outcomes` line written would have been silently
-wrong by `3n` wires.  Fixed at source (the declaration now reads `3*n`, which both readers accept).
+Multiplication in a declaration is written `*`: `FormalRV/QParamSpec/Parser.lean` accepts `·` too,
+and `QParamParser` does not.
 
 This theorem is the gate.  A lane whose declaration line drifts back out of the spec grammar
 takes it red instead of quietly defaulting to `0`. -/
@@ -127,9 +123,8 @@ noncomputable def ctxOf (b : SpecBlock) (dim : Nat) (e : List (String × Nat)) :
 noncomputable def preAt (b : SpecBlock) (dim : Nat) (e : List (String × Nat)) : Prop :=
   b.pre [] 64 { vars := ("dim", ((dim : ℕ) : ℂ)) :: natEnv e }
 
-/-! The four-lemma unfolding set every consumer needs.  It exists because the new route goes
-    ℕ → ℂ → ℤ while the legacy `GExpr.eval (.lit n)` was the ℕ literal; that is the whole cost of
-    the migration, and naming it once is what keeps it from being rediscovered per lane. -/
+/-! The four unfolding lemmas for literals: `SExpr` evaluates in ℂ and is read back in ℤ, while
+`GExpr.eval (.lit n)` is the ℕ literal. -/
 attribute [local simp] SProp'.holds CmpOp.rel SExpr.evalF Ctx.lookupVar
 
 /-! ## §1 Deutsch–Jozsa
@@ -279,7 +274,3 @@ theorem lookup_strided_span_clause_is_live :
   norm_num at h6
 
 end FormalRV.QParamSpec.QParamSpec.Binding
-
-#print axioms FormalRV.QParamSpec.QParamSpec.Binding.dj_W_inhabited'
-#print axioms FormalRV.QParamSpec.QParamSpec.Binding.grover_W_inhabited'
-#print axioms FormalRV.QParamSpec.QParamSpec.Binding.shor_W_inhabited'

@@ -206,11 +206,7 @@ theorem singleton_merge_refused :
     exec tinyBoard (qpeEnv 1 3) (.forRange "j" (.lit 0) (.var "k") qpeBodyBad)
       (bootState 0) = none := by decide
 
-/-! ## §5. Printability — the test of parametricity (`#eval`, corroboration only). -/
-
-#eval IO.println (qpeProg.pretty 0)
-
-/-! ## §6. The gate. -/
+/-! ## §5. The gate. -/
 
 #verify_clean iterate_preserves
 #verify_clean exec_preserves

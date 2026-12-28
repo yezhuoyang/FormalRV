@@ -12,11 +12,8 @@ a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
 
-All three rows are established. The QEC bound was checked again on 4 December 2026 after the
-planner fix of 17 November 2026 (a cut of a stage into units could drop a dependency), with
-`walk wide-inputs` (its `.runtime`), which only adds dependencies; the row is unchanged
-(`README.md`).
--/
+All three rows are established. The QEC stage is walked with `walk wide-inputs` (its `.runtime`),
+which only adds dependencies (`README.md`). -/
 
 set_option autoImplicit false
 

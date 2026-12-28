@@ -131,10 +131,4 @@ theorem measAdder_circuit_refutes_the_declared_clifford (F : Nat) (c : Ctx) (M :
     accident of the data. -/
 theorem measAdder_gap_is_two_per_n (M : Nat) : (14*M+22) - (12*(M+2) - 6) = 2*(M+2) := by omega
 
-#print axioms measAdder_body_is_the_parse
-#print axioms measAdder_cost
-#print axioms measAdder_specCostOK
-#print axioms measAdder_refutes_a_wrong_clifford
-#print axioms measAdder_circuit_refutes_the_declared_clifford
-
 end FormalRV.QParamSpec.CorpusArithResourceMeasProgram

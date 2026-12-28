@@ -1,4 +1,3 @@
-import Batteries.Tactic.OpenPrivate
 import FormalRV.Audit.AliceBob.Semantic.Success.TopClauses
 import FormalRV.Audit.Gidney2025.Semantic.Primes.HoareResidueWindowWord
 
@@ -33,7 +32,7 @@ open HoareResidueWindowWord (wordX)
 open FormalRV.Shor.Witness (winProd winWord winWord_lt winWord_mod_of_lt)
 open scoped BigOperators
 
-open private residue_product from FormalRV.Audit.Gidney2025.Semantic.Primes.HoareDlogAdmission
+open HoareDlogAdmission (residue_product)
 
 /-- The parsed residue is the product, modulo the prime, of the window products the exponent word
 selects: one entry of the window table per window. -/

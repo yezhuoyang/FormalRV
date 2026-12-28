@@ -261,10 +261,8 @@ The two blocks are byte-identical — gadget body and spec — in `CainXu2026.pr
 `GadgetEnv`, and each paper pays three `rfl` pins.  Proving it twice would be the
 `composed-columns-were-about-hand-built-circuits` mistake, in its cheapest form.
 
-The `requires` of both blocks was false as written until `02893ce9`: neither mentioned `cb`, so
-`cb = expWire` was admitted, the record write reset the wire it had just measured, and the `when`'s
-`CX` never fired — the record band came back `|0⟩` for every `e ≠ 0`.  `hEC` and `hRC` below are
-the repaired conjuncts, and the row is not provable without them. -/
+`hEC` and `hRC` below keep `cb` apart from the wires, and the row needs them: at `cb = expWire` the
+record write would reset the wire just measured, and the `when`'s `CX` would never fire. -/
 
 def emNE : SExpr := (SExpr.var "numMults").mul (.var "wExp")
 def emExpBand : Band := .range .q (.var "expWire") ((SExpr.var "expWire").add emNE)

@@ -95,8 +95,7 @@ build.  Making the line faithful is the one-line edit `toffRelocAdder(n) = 2*n -
 
 * make §11's column false (which is the point — it would become a real discriminator); and
 * move four other `define`s that call `toffRelocAdder` — `toffMulAccConst`, `toffCosetPrep`,
-  `toffLookupAdd` and (through it) `toffLaChain` — i.e. a five-column blast radius, three of whose
-  columns are not yet proved and so cannot be re-measured against the change.
+  `toffLookupAdd` and (through it) `toffLaChain` — five columns in all.
 
 A resource pass that silently made that edit would be changing four unproved lines under cover of
 one proved one. -/
@@ -395,12 +394,11 @@ already paid for.
 
 ## What makes this column different from §5's four
 
-Every column before this one had a `resource` line built out of `.lit`s and `.var`s.  `gRunwayAdd`'s
-is `.app "toffRunwayAdd" [bits, gSep, pieceLen]`, which unfolds through `pieceCount` to `ceilDiv`,
-i.e. through the same integer division §9 opened for `readout` — but now multiplied by a second
-`.app`.  §11c does the two-level unfold once, parametrically in the callee's name and its
-coefficient, so `toffoli` and `clifford` are two instantiations of one proof rather than two
-proofs. -/
+The `resource` line of `gRunwayAdd` is `.app "toffRunwayAdd" [bits, gSep, pieceLen]`, which unfolds
+through `pieceCount` to `ceilDiv`, i.e. through the same integer division §9 opened for `readout` —
+but now multiplied by a second `.app`.  §11c does the two-level unfold once, parametrically in the
+callee's name and its coefficient, so `toffoli` and `clifford` are two instantiations of one proof
+rather than two proofs. -/
 
 /-! ### §11a The `define` pins the old tripwire could not provide
 
@@ -855,8 +853,8 @@ theorem gRunwayAdd_R_count_parsed_holds (dim b g p : Nat) (hbg : 1 ≤ b + g) (e
 
 `requires 0 < gSep ∧ 0 < bits ∧ 0 < pieceLen ∧ runBase + pieceCount·pieceLen ≤ outBase ∧
 outBase + outWidth ≤ dim`.  At `bits = 11, gSep = 4, pieceLen = 3, runBase = 0, outBase = 9,
-dim = 200`: `0 < 4` ✓, `0 < 11` ✓, `0 < 3` ✓, `0 + ⌈11/4⌉·3 = 9 ≤ 9` ✓, and
-`outWidth = 3·(3+1) = 12`, so `9 + 12 = 21 ≤ 200` ✓.
+dim = 200`: `0 < 4`, `0 < 11`, `0 < 3`, `0 + ⌈11/4⌉·3 = 9 ≤ 9`, and
+`outWidth = 3·(3+1) = 12`, so `9 + 12 = 21 ≤ 200`.
 
 `bits = 11` rather than `8` for the same reason §9's witness does: `⌈8/4⌉ = 2 = 8/4` either way,
 so a reader could not tell the ceiling from a floor.  `(11+4−1)/4 = 3` while `11/4 = 2`. -/

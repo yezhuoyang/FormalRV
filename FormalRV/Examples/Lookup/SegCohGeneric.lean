@@ -308,17 +308,6 @@ theorem block_run_g (dim an ct ad tg r : Nat)
   rw [FormalRV.Framework.BaseCom.c_eval_skip, bodyComg_pure, Matrix.mul_smul, hbody]
   rw [outer_smul, outer_smul, SegCohD2Run.hh_star, SegCohD2Run.hh_sq, add_comm]
 
-#print axioms vUg_basis
-#print axioms bodyMg_basis
-#print axioms branch0g
-#print axioms branch1g
-#print axioms recC1g
-#print axioms recC2g
-#print axioms recC3g
-#print axioms recC4g
-#print axioms bodyComg_pure
-#print axioms block_run_g
-
 /-! ## §1b a record wire's `|0⟩` projector commutes with the data gates, and the block is
 covariant -/
 
@@ -361,10 +350,6 @@ theorem XCov_blockComg (dim an ct ad r w : Nat)
   refine XCov_useq dim w _ _ (XCov_H dim w ad h3) ?_
   refine XCov_useq dim w _ _ (XCov_CNOT dim w ct ad hw hct had hcd h2 h3) ?_
   exact XCov_useq dim w _ _ (XCov_H dim w ad h3) (XCov_X dim w an h1)
-
-#print axioms PR_CNOTg
-#print axioms PR_CCXg
-#print axioms XCov_blockComg
 
 /-! ## §3 The depth recursion -/
 
@@ -651,11 +636,6 @@ theorem recBand_length : ∀ (cb d : Nat), (recBand cb d).length = 2 ^ d - 1
       simp only [List.length_cons, List.length_nil]
       omega
 
-#print axioms recBand_bounds
-#print axioms recBand_length
-#print axioms XCov_segChan
-#print axioms segChan_run
-
 /-! ## §4 The control — at the `d = 2` point `segChan` is the real lowering
 
 `segChan` would be worthless if it were a lookalike.  §4a shows the generic channel
@@ -730,9 +710,6 @@ theorem seg_run_of_generic (v : Matrix (Fin (2 ^ 10)) (Fin 1) ℂ)
   rw [recBand_7_2, show ((2 : ℂ) ^ (2 ^ 2 - 1))⁻¹ = (8 : ℂ)⁻¹ from by norm_num]
   rfl
 
-#print axioms segChan_c_eval_eq_lkSegC
-#print axioms seg_run_of_generic
-
 /-- **The whole hypothesis bundle of `segChan_run` has a model** — a concrete `(dim, layout, d,
     v)` satisfying EVERY conjunct, with `v * vᴴ ≠ 0` so the conclusion is not about the zero
     channel.  (`FormalRV.Examples.Lookup.SegCohD2Run.unaryQROMSegCoh_row_at_d2` is the stronger
@@ -784,7 +761,7 @@ def segChan_is_the_lowering (dim addrB ancB tg d ct cb : Nat) (env : VarEnv) : P
     (elabAt lkGadgets aenvT (6 * d + 7) env lkSegBody).toBaseCom aenvT dim env 0 = some C
       ∧ ∀ ρ : DensityMat dim, c_eval C ρ = c_eval (segChan dim addrB ancB tg d ct cb) ρ
 
-/-- ✅ …and residual 1 is satisfiable — it holds at the one point where both sides are numerals,
+/-- …and residual 1 is satisfiable — it holds at the one point where both sides are numerals,
     against the real lowering.  So `segChan` is not a lookalike: at `d = 2` it is the channel the
     elaborator produces. -/
 theorem segChan_is_the_lowering_at_d2 : segChan_is_the_lowering 10 0 2 4 2 6 7 env2 :=
@@ -801,7 +778,7 @@ def lkSeg_spec_side_generic (c : Ctx) (dim cb d ct tg : Nat) : Prop :=
         = uc_eval (BaseUCom.CNOT ct tg : BaseUCom dim)
             * Assertion.toVec lkDefs 64 c dim lkSegPre
 
-/-- ✅ …and residual 2 is satisfiable at the `d = 2` point, at every instance of the block's own
+/-- …and residual 2 is satisfiable at the `d = 2` point, at every instance of the block's own
     `∀ y < 2^W . ∀ u < 2 . ∀α` prefix.  So neither residual hides an unsatisfiable side
     condition. -/
 theorem lkSeg_spec_side_generic_at_d2 (jy ju : Nat) (hjy : jy < 4) (hju : ju < 2) (g : ℕ → ℂ) :
@@ -831,10 +808,5 @@ def aenvT2 : ArrEnv := [("T", fun k => if k = 0 then 1 else 2)]
 theorem lkSeg_leaves_differ_at_a_nonconstant_table :
     cxLits (elabAt lkGadgets aenvT 19 env2 lkSegBody)
       ≠ cxLits (elabAt lkGadgets aenvT2 19 env2 lkSegBody) := by decide
-
-#print axioms segChan_run_hypotheses_are_satisfiable
-#print axioms segChan_is_the_lowering_at_d2
-#print axioms lkSeg_spec_side_generic_at_d2
-#print axioms lkSeg_leaves_differ_at_a_nonconstant_table
 
 end FormalRV.Examples.Lookup.SegCohGeneric

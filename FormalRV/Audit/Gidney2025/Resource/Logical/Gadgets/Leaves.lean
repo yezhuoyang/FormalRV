@@ -135,9 +135,7 @@ whatever a composing caller's own peels leave.  The budget per gadget is forced 
 
 open FormalRV.QParam (elabAt)
 
-/-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`
-
-Each body was `#eval`'d off the parse before it was written down.  **`scatterBand` takes no
+/-! ### §6a The `*_defines` pins — `rfl` against `gGadgets`  **`scatterBand` takes no
 parameters** — `maskBits` and `accBase` are file-level params, free in the body, so they are
 resolved against the elaboration environment, not by substitution. That is why its pricing lemma
 below is hypothesised on `(GExpr.var "maskBits").eval eenv aenv` and not on an argument.

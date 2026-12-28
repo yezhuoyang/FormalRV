@@ -106,8 +106,7 @@ def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
       | _ => .error s!"expected `Type[count] Name` in `{t}`"
   | _ => .error s!"expected `Type[count] Name` in `{t}`"
 
-/-- A merge binding names a type `codes:` declares.  Owner: *"you should declare code type
-`mergedSurface[[18,1,3]]` in the code declaration"*.  This reader gets the same rule as
+/-- A merge binding names a type `codes:` declares.  This reader gets the same rule as
 `File.lean`'s, or the two rails disagree about what a merge line means.
 `n` is still verified against the operands by `mergeAt`; the declaration moved, the obligation
 did not. -/
@@ -119,10 +118,8 @@ def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
 
 /-- Strip a trailing `uses c: N, anc: M, q: K` declaration.
 
-The owner requires every gadget and program header to declare its totals — *"this is helpful for
-reviewing/checking our SSA convention/index bounding, also helpful for our resource verification"*.
-It is a suffix, so every production that looked at the end of a header line saw it instead of what
-it was looking for. -/
+Every gadget and program header declares its totals, in a suffix that is removed before the rest of
+the line is read. -/
 def dropUses (t : String) : String :=
   match t.splitOn " uses " with
   | head :: _ :: _ => head.trimAscii.copy
@@ -159,7 +156,7 @@ def parseHeader (l : String) : Option Header :=
   --   every program that allocates no ancilla patches at the top level.  `q` and `c` stay
   --   mandatory: a program declaring no logical register has nothing to run on.
   -- `ancilla:` is the spelling; `anc:` is accepted only so the shipped corpus keeps
-  --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
+  --   parsing.
   -- `data:` is the field name, after the register it counts; `q:` is accepted so
   --   the shipped corpus and `.prog` keep parsing.
   -- At the QEC layer the field counts code blocks, so `LogicData:` is its name;
@@ -197,10 +194,7 @@ range parser, not two. -/
 def parseAncRange (s : String) : Option CRange :=
   let t := s.trimAscii.copy
   -- The long spelling first, AND the order is load-bearing.  `"ancilla[0,5)"` does start with
-  --   `"anc"`, so the old body took it, dropped exactly three characters, and asked `parseCRange`
-  --   for `"cilla[0,5)"` — which fails on `startsWith "c["`.  The emitted `.qec` therefore died at
-  --   its first `alloc ancilla[0,5)` with `expected `alloc anc[lo,hi)``: a message naming the one
-  --   spelling the owner had banned.
+  --   `"anc"`, so testing the short spelling first would leave `"cilla[0,5)"` for `parseCRange`.
   -- Longest first, and `LogicalAncilla[` leads: every shorter spelling is a prefix
   -- hazard of the same kind that made `ancilla[0,5)` parse as `cilla[0,5)`.
   if t.startsWith "LogicalAncilla[" then parseCRange ("c[" ++ (t.drop 15).toString)

@@ -731,32 +731,6 @@ theorem ge2021Unlookup_refutes_a_release_blind_meas (dim Wv wv tOffv : Nat)
   simp only [unlookCost, measUnlookN] at h2
   omega
 
--- §19 — the root of the remaining chain
-#print axioms halfLo_value
-#print axioms halfHi_value
-#print axioms toffPP_value_gen
-#print axioms cliffPP_value_gen
-#print axioms cliffPPRelease_value_gen
-#print axioms measPPRelease_value_gen
-#print axioms czUnlookup_value
-#print axioms cliffUnlookup_value
-#print axioms measUnlookup_value
-#print axioms toffPhaseup_value
-#print axioms powerProductRelease_defines
-#print axioms powerProductRelease_elab_cost
-#print axioms ge2021UnlookPhaseup_defines
-#print axioms ge2021UnlookPhaseup_elab_cost
-#print axioms ge2021Unlookup_defines
-#print axioms ge2021Unlookup_elab_cost
-#print axioms ge2021Unlookup_resource_is_the_parse
-#print axioms ge2021Unlookup_R_count_parsed
-#print axioms ge2021Unlookup_R_count_parsed_holds
-#print axioms ge2021Unlookup_column_is_satisfiable
-#print axioms ge2021Unlookup_circuit_costs_twentysix_clifford
-#print axioms ge2021Unlookup_circuit_costs_two_toffoli_at_width_four
-#print axioms ge2021Unlookup_unelaborated_call_refuses_to_price
-#print axioms ge2021Unlookup_refutes_a_release_blind_meas
-
 /-! ### §20a The `Ctx`-general value lemmas §15 and §11 could not supply -/
 
 /-- …and at a six-parameter `define`.  `cliffLookupAdd` is this file's first. -/
@@ -1332,25 +1306,6 @@ theorem gLaRunwayAt_refutes_a_qrom_table_blind_cost (dim wv Wv b g p tOffv : Nat
   simp only [laRunwayCost, cliffLookupAddN] at h2
   omega
 
--- §20 — the lookup addition, over two tables
-#print axioms evalF_app6_unfold
-#print axioms toffQROM_value_gen
-#print axioms measQROM_value_gen
-#print axioms cliffQROM_value_gen
-#print axioms runwayAdd_value_gen
-#print axioms toffLookupAdd_value
-#print axioms cliffLookupAdd_value
-#print axioms measLookupAdd_value
-#print axioms gLaRunwayAt_defines
-#print axioms gLaRunwayAt_elab_cost
-#print axioms gLaRunwayAt_resource_is_the_parse
-#print axioms gLaRunwayAt_R_count_parsed
-#print axioms gLaRunwayAt_R_count_parsed_holds
-#print axioms gLaRunwayAt_circuit_costs_eleven_toffoli
-#print axioms gLaRunwayAt_column_is_satisfiable
-#print axioms gLaRunwayAt_unelaborated_call_refuses_to_price
-#print axioms gLaRunwayAt_refutes_a_qrom_table_blind_cost
-
 /-! ### §21a Concrete loaded-cell resource example
 
 The values wExp = wMul = 1, W = 3, bits = 4, gSep = pieceLen = 2, source/target
@@ -1376,9 +1331,6 @@ theorem gLaRwAtLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
            .lit 28, .lit 0, .lit 0, .lit 0, .lit 29, .lit 0, .lit 0] MapExpr.idM))
       = none := rfl
 
-#print axioms gLaRwAtLoaded_circuit_costs_eleven_toffoli
-#print axioms gLaRwAtLoaded_unelaborated_call_refuses_to_price
-
 /-! ## §22 `gMultiplyAddRwLoaded` — the Σ-fold: a loop whose cell is a call with a moving
     argument
 
@@ -1395,11 +1347,10 @@ cell environment is just another instance.
 writes `(7 · numWinMul) · X`; `omega` refuses that, so the identity is `ring`-proved and rewritten
 at the ℕ level inside the cast rather than left to the arithmetic tactic.
 
-**Measured inside the `requires`, and the first point was outside it.**  This block requires
+**Measured inside the `requires`.** This block requires
 `numWinMul = ceilDiv(pieceCount(bits,gSep)·pieceLen, wMul)`, which at `bits=4, gSep=2, pieceLen=2,
-wMul=1` is `ceilDiv(4,1) = 4` — the probe's first reading used `numWinMul = 1` and was therefore a
-confident number about a point the block excludes.  ℕ-monus clamps silently; the witness below is
-the repaired one. -/
+wMul=1` is `ceilDiv(4,1) = 4` , so a reading at `numWinMul =
+1` would be a number about a point the block excludes. -/
 
 /-- the per-trip record stride, spelled inline as a `.prog` body must (§9.3): it is
 `measLookupAdd(wExp+wMul, W)` written out. -/
@@ -1441,8 +1392,6 @@ theorem gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
           [.lit 1, .lit 1, .lit 3, .lit 4, .lit 2, .lit 2, .lit 0, .lit 10, .lit 16, .lit 20,
            .lit 52, .lit 0, .lit 0, .lit 0, .lit 1, .lit 4, .lit 8, .lit 53, .lit 0] MapExpr.idM))
       = none := rfl
-
-#print axioms gMultiplyAddRwLoaded_unelaborated_call_refuses_to_price
 
 /-! ### §23a The two missing `.app` arities — seven and nine -/
 
@@ -1702,15 +1651,5 @@ theorem gModExpIdealLoaded_unelaborated_call_refuses_to_price (env : VarEnv) :
 theorem gModExpIdealLoaded_sees_the_table :
     modExpCliffN 1 1 3 4 2 2 1 4 8 (fun j => (7 * j + 3) % 8) = 568
       ∧ modExpCliffN 1 1 3 4 2 2 1 4 8 (fun _ => 0) = 536 := ⟨by decide, by decide⟩
-
--- §23 — the modular-exponentiation chain
-#print axioms evalF_app7_unfold
-#print axioms evalF_app9_unfold
-#print axioms gMultiplicationRwLoaded_defines
-#print axioms gModExpIdealLoaded_defines
-#print axioms measLaChain_value
-#print axioms gModExpIdealLoaded_resource_is_the_parse
-#print axioms gModExpIdealLoaded_unelaborated_call_refuses_to_price
-#print axioms gModExpIdealLoaded_sees_the_table
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

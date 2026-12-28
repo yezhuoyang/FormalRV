@@ -466,9 +466,8 @@ The rung the vent needs.  `Circ.cif c b` lowers to `Com.meas (off+c) b' Com.cski
 wire.  When the body is a phase network both branches are the identity, so the two rails agree —
 whichever way the branch falls, and therefore without any claim about what the wire holds.
 
-Since §7c this is no longer the only `cif` the fragment admits: `dSem` has a genuine conditional
-arm, so a body that moves amplitude is admitted too, via `cif_channel_pureOf`.  This lemma remains
-the cheap route for the phase-bodied case (`ventPhaseup`) and is kept for that.
+This lemma is for a body that acts as a phase (`ventPhaseup`). `dSem` (§7c) has a conditional arm,
+so a body that moves amplitude is admitted too, by `cif_channel_pureOf`.
 
 What this does not say.  The vent (`ventPhaseup`) exists to apply a phase correction conditioned
 on a measurement outcome.  This theorem says that correction moves no probability mass, which is why

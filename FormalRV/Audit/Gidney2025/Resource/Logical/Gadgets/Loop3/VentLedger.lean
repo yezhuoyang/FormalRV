@@ -357,7 +357,7 @@ theorem gLoop4Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     -- The four extra spine links, paid as a side condition rather than as depth.
     -- The deepest cell (`cmpBlock_elab_cost`) needs fuel ≥ 24 and the lengthened spine hands it
     -- `f + 20`, so `4 ≤ f` is exactly what makes that sufficient.  Raising the theorem's fuel to
-    -- `f + 36` instead would also work and is what I tried first — but it deepens elaboration for
+    -- `f + 36` would also work, but it deepens elaboration for
     -- every caller, and the concrete instantiations downstream then failed to converge at four
     -- million heartbeats.  A bound costs nothing at elaboration time.
     (hf : 4 ≤ f) :

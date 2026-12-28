@@ -36,9 +36,8 @@ Measured on the frozen program, `gLoop4Step` (`Gidney2025Direct.lean:984`) and `
 (`:1035`) each carry a top-level `Circ.cif <slot> (lookupPP ⨾ embed _ gidneyCompare ⨾ mxDescending)`
 whose body moves amplitude.  They were the last two gadgets outside the fragment.
 
-**The obvious diagnosis was wrong, and the correction is the point.**  It is not that the density
-rail cannot see such a conditional: `CircMeasuredRailBridge.cif_channel_pureOf` (:330) already gives
-its channel, for a body that is universally quantified —
+`CircMeasuredRailBridge.cif_channel_pureOf` gives the channel of such a conditional, for a body that
+is universally quantified —
 
     c_eval C (pureOf dim f) = pureOf dim (if f (off + c) then f' else f)
 
@@ -52,11 +51,9 @@ body.
 translation with `dSem`, a function, whose conditional arm is exactly `cif_channel_pureOf`'s
 conclusion.  Both gadgets are now in (measured: `Direct/DensityFragment.lean` §3).
 
-What that cost, stated rather than hidden: the fragment's semantics is no longer a measured-gate
-syntax.  A consumer that needs a `Gate`/`EGate` term — for cost counting, or to weld against
-`Gate.applyNat` — must restrict to the conditional-free sub-fragment.  Nothing in the repo needs
-that today (`toEGate` is untouched and still available), but it is a real narrowing of what this
-column hands upward. -/
+The fragment's semantics is a function and not a measured-gate syntax. A consumer that needs a
+`Gate`/`EGate` term — for cost counting, or to weld against `Gate.applyNat` — must restrict to the
+conditional-free sub-fragment.  -/
 
 /-- The density-safe measured fragment. -/
 def dFrag : Circ → Bool
@@ -729,11 +726,8 @@ for every `f`, so no `Circ → EGate` translation can be sound there — this mo
 The obstruction was never on the density rail: `CircMeasuredRailBridge.cif_channel_pureOf` (:330)
 already gives that conditional's channel for a universally quantified body.  It was the target.
 
-⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — which is all
-`EGate.applyNat` ever was.  It is the previous `dEGate`'s action arm for arm, plus one honest
-conditional arm.  The proof got shorter: the `embed` and loop arms no longer need
-`shiftEGate_comp` / `shiftEGate_foldl` / `CircEGateBridge.applyNat_foldl_eseq`, because `dSem`
-threads the offset directly instead of shifting a term.
+⇒ `dSem` is the target, as a function `(Nat → Bool) → (Nat → Bool)` — like `EGate.applyNat`, with a
+conditional arm. `dSem` threads the offset directly instead of shifting a term.
 
 What is lost, stated rather than hidden: a function is not a syntax.  A consumer needing a
 `Gate`/`EGate` term — to count cost, or to weld against `Gate.applyNat` — must restrict to the

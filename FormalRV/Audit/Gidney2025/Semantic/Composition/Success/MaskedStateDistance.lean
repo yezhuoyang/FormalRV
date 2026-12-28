@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Basis.Probability.PermutationOverlap
 /-!
 # Masked state against the ideal masked state (theorem T5)
 
-This module proves theorem T5 of finding S2, stage 6: the masked state the program holds after the
+This module proves theorem T5: the masked state the program holds after the
 approximate modexp is close to the ideal masked state. `wordKet u e` is that state when the
 accumulator holds the word `e`: the uniform superposition over the exponent `y < 2^m` and the mask
 value `s < 2^maskBits` of the labels `|y⟩|e (y, s)⟩` (`TopStart.start_inv` is this family at
@@ -27,8 +27,7 @@ the modulus to fit the accumulator rail.
 
 `wordDist_eA_eI_le` reads the parsed `requires` and carries the reconstruction law `CrtUnits` as a
 hypothesis, as `eA_near_eI_of_crtUnits` does. `wordDist_eA_eI_le_of_top` has no hypothesis besides
-the parsed `requires`: the law is its 65th conjunct (finding S12,
-`AccumulatorDeviation.crtUnits_of_top`).
+the parsed `requires`: the law is its 65th conjunct (`AccumulatorDeviation.crtUnits_of_top`).
 -/
 
 set_option autoImplicit false
@@ -270,7 +269,7 @@ theorem wordDist_eA_eI_le (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   rw [hI]
   exact key
 
-/-- **T5, from the parsed `requires` alone** (finding S12). The masked state the program
+/-- **T5, from the parsed `requires` alone**. The masked state the program
 holds after the approximate modexp (word `eA`) and the ideal masked state (word `eI`) are at
 squared distance at most `2δ/W`, `δ = accDelta u`, `W = 2^maskBits`. -/
 theorem wordDist_eA_eI_le_of_top (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL) :

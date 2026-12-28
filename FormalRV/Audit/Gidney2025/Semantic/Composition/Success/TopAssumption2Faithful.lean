@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 /-!
 # Faithfulness of the ideal masked mass (theorem T8)
 
-This module proves theorem T8 of finding S2, stage 6. `maskedIdealMass u` (`TopAssumption2`) is
+This module proves theorem T8. `maskedIdealMass u` (`TopAssumption2`) is
 defined on the instance's values only; with no mask (`maskBits = 0`) and no truncation (`shT = 0`)
 it is the Ekerå–Håstad good-pair probability `idealMass u`:
 

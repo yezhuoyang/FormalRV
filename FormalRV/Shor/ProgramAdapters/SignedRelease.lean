@@ -77,11 +77,9 @@ theorem release_branch_basis (dim q : Nat) (hq : q < dim) (b : Bool) (f : Nat �
 
 /-! ## §2. The sign is real — two statements, and the difference between them matters
 
-A first attempt here took the two branches to be `f[q:=0]` and `f[q:=1]` — the same state apart
-from the released wire — and claimed the release "maps their sum to their difference".  It does
-not: that input is a `|+⟩` eigenstate on wire `q`, the two images coincide, and the `b = true`
-amplitude is exactly zero.  That is `release_on_a_plus_eigenstate` below, and it is a sanity check
-on §1, not a demonstration of a sign.
+With branches that differ only on the released wire, `f[q:=0]` and `f[q:=1]`, the input is a `|+⟩`
+eigenstate on wire `q`, the two images coincide, and the `b = true` amplitude is zero
+(`release_on_a_plus_eigenstate` below).
 
 To exhibit a sign you need the released wire entangled with the rest: two branches whose remaining
 wires differ and whose released wire differs.  Then the images are distinct basis states and the

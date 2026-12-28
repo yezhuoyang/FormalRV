@@ -42,6 +42,10 @@ noncomputable def ConditionalPost (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Na
   ExactAssertion post ∧ ClassicalOnWires dim (condition.1.wires de fuel c) rho ∧
     StateAssertionHolds de fuel c dim post (selectedRecord de fuel c dim condition rho)
 
+/-- Every density matrix is classical on no wires. -/
+theorem classicalOnWires_nil (dim : Nat) (rho : DensityMat dim) : ClassicalOnWires dim [] rho := by
+  simp [ClassicalOnWires, bandProj]
+
 theorem classicalOnWires_stride (dim base width : Nat) (rho : DensityMat dim) :
     ClassicalOnWires dim (strideWires base 1 width) rho ↔
       RecordPartition.ClassicalOn dim base width rho := by
@@ -76,6 +80,7 @@ theorem conditionalPost_range (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
   simp only [RecordPlacement.range_record_wires de fuel c lo hi a (a + width) ha hb,
     Nat.add_sub_cancel_left, classicalOnWires_stride]
 
+#verify_clean classicalOnWires_nil
 #verify_clean classicalOnWires_stride
 #verify_clean selectedRecord_range
 #verify_clean conditionalPost_range

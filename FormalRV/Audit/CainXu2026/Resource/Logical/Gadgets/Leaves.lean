@@ -135,9 +135,7 @@ elaborate is fully ground, and `off` is free — which is what lets these lemmas
 `FormalRV/Examples/MeasAdder/Resource.lean`'s `*_elab_cost` lemmas have, and the reason a fuel
 triple such as `(10, 3, 16)` is diagnosable as impossible.
 
-**`3` is not the minimum at which the cost walk succeeds — and the minimum is `1`, not `2`.**
-An audit measured the sweep on this file's own subject term and an earlier draft of this paragraph
-was still wrong:
+The least fuel at which the cost walk succeeds is `1`. The sweep on this file's own subject term:
 
     fuel=0  cost? = none                    ground=false  leaves=1
     fuel=1  cost? = some {t:=35, toff:=5}   ground=false  leaves=1   ← already the right number
@@ -160,9 +158,7 @@ re-derived here. -/
 
 open FormalRV.QParam (elabAt)
 
-/-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`
-
-Each body below was `#eval`'d off the parse before it was written down.  `qz + k + 1` really does
+/-! ### §6a The `*_defines` pins — `rfl` against `cxGadgets`  `qz + k + 1` really does
 parse left-associated as `(qz + k) + 1`, and a hand-written `qz + (k + 1)` would not close by `rfl`
 — which is the point of measuring first. -/
 
@@ -302,10 +298,9 @@ theorem hadamards_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
 The `∃` in `SpecCost` is load-bearing and it is discharged, not assumed: `Circ.cost?` is `none`
 on any surviving `.call`, so a `some` here says **no `.call` survived the elaboration**.
 
-And that is all it says — an earlier draft of this line claimed it witnessed complete inlining,
-which is false: at fuel `1` the walk already returns the right cost while the body is still an
-un-unrolled `forRange` (§6a's sweep).  Complete inlining at `off + 3` is true and measured, but it
-is not what the `∃` witnesses. -/
+It does not witness complete inlining: at fuel `1` the walk already returns the right cost while the
+body is still an un-unrolled `forRange` (§6a's sweep).  Complete inlining holds at `off + 3`, which
+the `∃` does not state. -/
 
 /-- **`qclaInitG`'s full resource column.**  The subject is the elaboration of the call
     `qclaInitG(nE, qaE, qbE, stE, qzE)` against the parse of `CainXu2026.prog`; the obligation is
@@ -436,7 +431,7 @@ Nothing new is derived.  Each is `Grover.cost_unrollAsc_const` at a different fr
 `xCtrlCost 0 = { cliff := 1 }` (X, `:1677`) and `xCtrlCost 2 = { t := 7, toff := 1 }` (CCX,
 `:1679`). -/
 
-/-! ### §7a The parse pins — `#eval`'d off the artifact -/
+/-! ### §7a The parse pins -/
 
 theorem qclaSumOut_resource_is_the_parse :
     cxSumOutReq.resource =
@@ -702,7 +697,7 @@ Why they are worth proving anyway.  `cuccaroMAJ`/`cuccaroUMA` are the first stra
 this file (`CX ⨾ CX ⨾ CCX`), so they exercise `elab_seq` rather than `elab_forRange`, and they are
 the leaves of `relocAdder` → `mulInPlaceConst` → `cosetPrepFromZero` → the program column. -/
 
-/-! ### §9a The parse pins — `#eval`'d off the artifact
+/-! ### §9a The parse pins
 
 `cuccaroMAJ`/`cuccaroUMA` write **ten** keys, not nine: they are the only blocks in the file
 carrying `toffdepth`.  A nine-long `rcases` chain would not close, and pinning the list is what

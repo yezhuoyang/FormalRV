@@ -285,10 +285,6 @@ theorem gidney_full_reverse_eq_first_rev_low
       · intro p' hp'
         exact gidney_last_bit_reverse_preserves_low (m + 1) (by omega) p' hp' f
 
-/- (Removed `gidney_classical_action_with_reverse_n2_target_1`: the n=2-only
-   j=1 case, superseded by the n-parametric `gidney_classical_action_with_reverse_target_1`
-   in `RippleCarryAdderPropagationReverse.lean`; it had no remaining consumers.) -/
-
 /-- **Headline j=0 case, parametric**. For any n ≥ 2 and valid a, b,
     the j=0 case of `gidney_classical_action_with_reverse` holds:
     target_0 after full forward + final-CX + reverse =

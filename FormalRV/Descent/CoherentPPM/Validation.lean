@@ -108,7 +108,7 @@ prices.  This is `ExactSynthesisImpossible.QFTinv_not_exactly_cliffordT` as a re
 
 /-! **The refused arms really refuse** — a `call`, a `prim`, an `inv`, and a quantum control over
 a non-`Rz` body all give `none` rather than a silently empty program. -/
--- Inverted by phase L0.  These two once asserted `.call` was refused; they now assert it is
+--  These two once asserted `.call` was refused; they now assert it is
 -- Preserved, which is the exit criterion for L0.  Rewritten rather than deleted: a phase that
 -- removes its own detector has removed the evidence it worked.
 #guard (Circ.toQParamPPMAST (.call "f" [] MapExpr.idM)) ==

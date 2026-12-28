@@ -85,8 +85,7 @@ theorem dagger_contains (ℓ : Nat) (p : Circ) (hp : ∀ e ∈ p, e < ℓ)
 
 /-- **The GF(2) transpose of a lifted circulant equals the lift of the ring conjugate**
     (`circulant ℓ (circDagger ℓ p) = transpose (circulant ℓ p) ℓ`), generically for reduced
-    `p`.  This is the cancellation fact behind the lifted-product CSS condition; previously
-    only `decide`-verified on instances. -/
+    `p`.  This is the cancellation fact behind the lifted-product CSS condition. -/
 theorem circulant_circDagger_eq_transpose (ℓ : Nat) (p : Circ) (hp : ∀ e ∈ p, e < ℓ) :
     circulant ℓ (circDagger ℓ p) = transpose (circulant ℓ p) ℓ := by
   unfold circulant transpose

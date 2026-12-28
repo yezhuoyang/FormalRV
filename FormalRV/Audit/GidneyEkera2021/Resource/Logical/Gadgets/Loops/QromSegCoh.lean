@@ -335,14 +335,6 @@ theorem unaryQROM_elab_cost {aenv : ArrEnv} (tb : Nat → Nat)
       simp only [qromCost, qromLeafSum_succ, Option.some_inj, Cost.mk.injEq, hpp]
       and_intros <;> first | trivial | omega
 
--- §15 — the recursive column, circuit half
-#print axioms unaryQROMSegCoh_defines
-#print axioms qrom_subst
-#print axioms qrom_leaf_cost
-#print axioms qrom_node_cost
-#print axioms qromLeafSum_succ
-#print axioms unaryQROM_elab_cost
-
 /-! ### §15a The spec half — `toffQROM` / `measQROM` / `cliffQROM`, and the array-Σ over `T`
 
 The context carries `arrs`, for the reason §13 spells out: `ctxOf` alone leaves `Ctx.arrs = []`,
@@ -636,18 +628,5 @@ theorem unaryQROMSegCoh_refutes_a_table_blind_cost (dim dv Wv base tOff : Nat) (
   rw [← h1] at h2
   simp only [qromCost] at h2
   omega
-
--- §15a/b/c — the recursive column, spec half and weld
-#print axioms evalF_app4_unfold
-#print axioms toffQROM_value
-#print axioms measQROM_value
-#print axioms cliffQROM_value
-#print axioms unaryQROMSegCoh_resource_is_the_parse
-#print axioms unaryQROMSegCoh_R_count_parsed
-#print axioms unaryQROMSegCoh_R_count_parsed_holds
-#print axioms unaryQROMSegCoh_column_is_satisfiable
-#print axioms unaryQROMSegCoh_circuit_costs_three_toffoli
-#print axioms unaryQROMSegCoh_unelaborated_call_refuses_to_price
-#print axioms unaryQROMSegCoh_refutes_a_table_blind_cost
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

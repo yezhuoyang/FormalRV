@@ -342,7 +342,6 @@ def unfitOps (P : SysParams) (bg : Res → Nat) (cap : Res → Option Nat)
   (ts.filter (fun b => !(decide (releaseOf P ts b ≤ b.start) &&
     fitsAtB bg cap bks ts b b.start))).map (fun b => (b.idx, releaseOf P ts b, b.start))
 
-
 /-! ## §7. Building the tasks — one region at a time. -/
 
 namespace Sched
@@ -407,11 +406,9 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
     --   Measured before the fix: 151 of `DJ`'s 162 call statements became wholly inert tasks
     --   (132/142 on `primer`, 218/234 on `Grover`).  Only the two hand-written listings were
     --   clean, because their callees are leaves — which is why this was invisible.
-    -- It was wrong in both directions.  `scheduleFeasible` went permissive (an inert task fits
-    --   anywhere, so unbounded concurrent extraction on one qubit would be accepted) and
-    --   `scheduleTight` went over-strict (`releaseOf = 0` against a correct `start`, refusing
-    --   serialisation the emitter had correctly imposed).  `loopTask` seventeen lines below always
-    --   used the fixed point; this file contradicted itself about the same question.
+    -- With a single pass such a call would be an inert task: `scheduleFeasible` would accept
+    -- unbounded concurrent extraction on one qubit, and `scheduleTight` would refuse serialisation
+    -- the emitter imposed.
     let bws := (windows P env (resolve G (resolveFuel G) (.call nm args ⟨.lit 0, .ns⟩))).filter
                  (fun w => !isIdleOp w.2.2)
     -- **The call's own arguments must be substituted into the span, and they were not.**
@@ -434,12 +431,11 @@ def callTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
 
 /-- **The earliest instant any instruction of this body runs.**
 
-**`windows` cannot answer this, AND using it here was a real defect I introduced today.**
-`Spec.windows` deliberately visits a nested `forRange` only at its last trip, offset by
-`(n-1) * period` — its own docstring says so, and that is exact for a maximum (the makespan) and
-wrong for a minimum.  When I gave `loopTask` a real start by taking `min` over the body's windows,
-a loop whose earliest statement is a call into a loop-bearing gadget got its start over-read by that
-callee's last-trip offset.
+**`windows` cannot answer this.** `Spec.windows` deliberately visits a nested `forRange` only at its
+last trip, offset by `(n-1) * period` — its own docstring says so, and that is exact for a maximum
+(the makespan) and wrong for a minimum.  When I gave `loopTask` a real start by taking `min` over
+the body's windows, a loop whose earliest statement is a call into a loop-bearing gadget got its
+start over-read by that callee's last-trip offset.
 
 Measured, and it is the whole of the residual: `DJLegacy.sysprog:249` is
 `@2703575 + i*29575 ns  call extractP1R3(…)`, and `extractP1R3` (`:134`) is
@@ -476,11 +472,8 @@ def loopTask (P : SysParams) (env : String → Nat) (G : List SysGadget)
   let bws := (windows P env (resolve G (resolveFuel G) b)).filter (fun w => !isIdleOp w.2.2)
   let sp  := (max n 1) * Time.toNs env period
   -- **A loop's start is its body's earliest window, not zero.**  `SysProg.forRange` carries no
-  --   start field, so this used to be handed a literal `0` — while the emitter folds the loop's
-  --   greedy placement into the printed body times (`@1958875 + i*186175 ns`).  Every loop task in
-  --   the corpus therefore claimed to start at 0: 13/13 on `DJ`, 10/10 on `primer`, all of
-  --   them.  `releaseOf ≤ b.start` then failed by construction and `scheduleFeasible` was false
-  --   Independent of any cap.
+  --   start field, and the emitter folds the loop's greedy placement into the printed body times
+  --   (`@1958875 + i*186175 ns`).
   -- That falsifies the diagnosis this file carried: `feasible=false` on `DJ`/`DJLegacy` was
   --   read as the idle-extraction background overrunning `surface_d3`'s decoders.  It was not a cap
   --   violation at all.  It was this zero.
@@ -545,9 +538,8 @@ as its own region, but the emitter folds the loop's placement into the printed b
 (`@1958875 + i*186175 ns`), so those tasks start deep in the program while the region's dependence
 releases start at 0.  Every region-local quantity computed on them is then wrong by the offset.
 
-Measured before this fix, on `DJ`: the `<program>:for i` region reported a lower bound of 186 175
-against an "achieved" makespan of **2 145 050** — an 11.5× gap that is entirely the loop's absolute
-base, not a schedule that is 11.5× too slow.  `patchRound` likewise: 16 525 against 262 000.
+On `DJ` the `<program>:for i` region would have a lower bound of 186 175 against a makespan of 2 145
+050, a gap that is only the loop's absolute base.
 
 Subtracting the minimum start is sound because every quantity this layer computes per region is
 translation-invariant: `depBetween` compares indices and sites, `releaseOf` and `chainStart` are
@@ -614,9 +606,8 @@ def badPeriods (P : SysParams) (env : String → Nat) (G : List SysGadget) :
 
 /-- **A loop body's site footprint must not depend on the trip**, or it cannot be one macro-node.
 
-True on this corpus for an accidental reason — the ancilla base carries a patch term and no round
-term while the record base carries the round — so a hand-written refusing control is required before
-this may be quoted as checked. -/
+It holds of the example listings because the ancilla base carries a patch term and no round term,
+while the record base carries the round. -/
 def loopSitesTripInvariant (env : String → Nat) (G : List SysGadget) : SysProg → Bool
   | .seq a b => loopSitesTripInvariant env G a && loopSitesTripInvariant env G b
   | .guard _ b => loopSitesTripInvariant env G b
@@ -660,11 +651,10 @@ structure SchedReport where
 
 /-- **One region's four verdicts, with `releaseOf` computed once per task.**
 
-Sharing `tasksOfRegion` was the wrong consolidation, and the measurement said so.  I predicted
-4x and measured none: the same 3 of 7 listings in ~880 s before and after.  Building the tasks is
-cheap next to analysing them — `releaseOf` is O(n) per task, so O(n²) per region, and it was being
-recomputed six times per task (`scheduleFeasible`, `scheduleTight`, then again inside `slackOps` and
-`unfitOps` — each of which calls it once in its filter and once in its map).
+Building the tasks is cheap next to analysing them: `releaseOf` is O(n) per task, so O(n²) per
+region, and computing the columns separately would recompute it six times per task
+(`scheduleFeasible`, `scheduleTight`, then again inside `slackOps` and `unfitOps` — each of which
+calls it once in its filter and once in its map).
 
 `rels` is computed once and every column reads it.  `breaks` likewise.
 The `getD 0` is sound only because `idx` is unique within a region — which is not an assumption:
@@ -710,7 +700,6 @@ def scheduleReport (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : S
   , tight     := vs.all (fun v => v.2.2.2.2.1)
   , slack     := vs.flatMap (fun v => v.2.2.2.2.2.1.map (fun t => (v.1, t.1, t.2.1, t.2.2)))
   , unfit     := vs.flatMap (fun v => v.2.2.2.2.2.2.map (fun t => (v.1, t.1, t.2.1, t.2.2))) }
-
 
 /-- **Is every region of this file tight?** -/
 def scheduleTightFile (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : Bool :=

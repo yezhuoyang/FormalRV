@@ -358,11 +358,6 @@ theorem gUnloop3Step_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
     simpa using! hwE
   · exact congrArg some (u3StepCost_of_parts w3v e mdv tv tanf tbar)
 
-#print axioms gUnloop3Step_defines
-#print axioms gUnloop3Step_elab_cost
-#print axioms toffVentN_two_mul
-
-
 /-! ### §29b The spec half — three `define`s, the last of them an eleven-summand chain
 
 Every leaf is already `Ctx`-general.  `cliffLk` (§20), `cliffAdd`/`cliffCmp` (§14/§26),
@@ -744,17 +739,5 @@ theorem gUnloop3Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tba
         [.lit 2, .lit 2, .lit 3, .lit 20480, .lit 4096, .lit 32768, .lit 36864, .lit 24576,
          .lit 2, .lit 0, .lit 69632, .lit 16384, .lit 4096] MapExpr.idM) = none :=
   rfl
-
-#print axioms gUnloop3Step_resource_is_the_parse
-#print axioms gUnloop3Step_R_count_parsed
-#print axioms gUnloop3Step_R_count_parsed_holds
-#print axioms gUnloop3Step_column_is_satisfiable
-#print axioms gUnloop3Step_witness_cost_is_nonzero
-#print axioms gUnloop3Step_column_reads_Tanf_not_Tbar
-#print axioms gUnloop3Step_unelaborated_call_refuses_to_price
-#print axioms gToffU3Step_lookup
-#print axioms gMeasU3Step_lookup
-#print axioms gCliffU3Step_lookup
-#print axioms cliffU3Step_app_value
 
 end FormalRV.Audit.Gidney2025.ResourceProof

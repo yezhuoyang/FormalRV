@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.QftReadPhaseKernel
 import FormalRV.QParamSpec.Basis.Readout.AdaptiveReadout
 
 /-!
-# The banded readout is close to the exact Fourier transform (Finding S2, stage 6: theorem T7)
+# The banded readout is close to the exact Fourier transform (theorem T7)
 
 `QftReadPhaseKernel` treats the readout at full precision (`w ≤ g`), where its phase is exactly the
 Fourier kernel of the record word. The paper point has `g = 32` gradient bits and data words of

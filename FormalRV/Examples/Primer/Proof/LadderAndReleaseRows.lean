@@ -500,12 +500,10 @@ theorem mz_row_is_satisfiable (de : DefEnv) (fuel : Nat) :
   rw [valN_var _ _ _ _ (1 : Nat) (by simp [Ctx.lookupVar])]
   simp [toN, toI]
 
-
 /-! ## §Z  `gadgetPaper` — the last corpus block that could not be *stated*.
 
-`specTriple <Req> …` needs a `Req`, and this block had no `qparmspec_def`.  It does now, so the
-row is statable.  It is not yet provable: `gp_none_arm` records that its `ensures` is a genuine
-superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and `specTriple`
+The row of this block is stated and not proved: `gp_none_arm` records that its `ensures` is a
+genuine superposition (`Σ x < 2^n . α(x) · (…)`), so `Assertion.asWriter` is `none` and `specTriple`
 dispatches to the full-`dim` density equality — which is false for this block, because it measures
 and leaves its record wire in a `[0.5, 0.5]` mixture while the data marginal is exact.
 A `Writer` cannot express a superposition, so the sound `some w` arm is unreachable for this
@@ -529,9 +527,5 @@ theorem gadgetPaper_assumes_eq_ensures : gadgetPaperReq.assumes = gadgetPaperReq
 
 theorem gadgetPaper_present :
     (gadgetPaperReq.assumes.isSome && gadgetPaperReq.ensures.isSome) = true := rfl
-
-#print axioms gadgetPaper_binders
-#print axioms gadgetPaper_is_on_the_none_arm
-#print axioms gadgetPaper_assumes_eq_ensures
 
 end FormalRV.QParamSpec.CorpusPrimer

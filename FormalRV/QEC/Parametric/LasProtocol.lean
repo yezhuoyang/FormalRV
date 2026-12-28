@@ -126,8 +126,8 @@ Each program below has *balanced counts* and is *rejected* by the protocol verif
 
 def dummyReq : HelperReq := ⟨none, 0, 1⟩
 
-/-- **Forgot the syscall.**  A merge with no outstanding request — the exact bug the owner names.
-Counts are irrelevant here; the protocol catches it. -/
+/-- A merge with no outstanding request: the system call is missing, and the protocol refuses it
+whatever the counts. -/
 theorem rejects_missing_request :
     lasWellFormed [LSPhase.merge PKind.z [.lit 0], .extract 3, .split] = false := by decide
 

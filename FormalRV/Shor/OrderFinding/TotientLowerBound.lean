@@ -214,7 +214,7 @@ theorem card_primeFactors_le_log2 (n : Nat) (hn : 0 < n) :
 
 /-- **Real-arithmetic tail bound**: `exp(-2)/L^4 ≤ 1/(L+1)` for all `L : ℕ`.
 
-- `L = 0`: RHS = 1, LHS = `exp(-2)/0` = 0 in ℝ. `1 ≥ 0`. ✓
+- `L = 0`: RHS = 1, LHS = `exp(-2)/0` = 0 in ℝ. `1 ≥ 0`.
 - `L ≥ 1`: rearrange to `(L+1) · exp(-2) ≤ L^4`, then case on `L`.
 
 Proof handles `L = 0` separately (division by zero in ℝ is `0`); for
@@ -247,8 +247,8 @@ theorem exp_neg_two_div_pow_four_le_one_div_succ (L : Nat) :
     have h_lhs_bound : Real.exp (-2) * ((L : ℝ) + 1) ≤ (1/2) * ((L : ℝ) + 1) := by
       apply mul_le_mul_of_nonneg_right h_exp_le (by linarith)
     -- Need: (1/2) * (L + 1) ≤ L^4 for L ≥ 1
-    -- For L = 1: (1/2)*2 = 1 ≤ 1 = L^4. ✓
-    -- For L ≥ 2: (L+1)/2 ≤ L ≤ L^4. ✓
+    -- For L = 1: (1/2)*2 = 1 ≤ 1 = L^4.
+    -- For L ≥ 2: (L+1)/2 ≤ L ≤ L^4.
     have h_half_bound : (1/2 : ℝ) * ((L : ℝ) + 1) ≤ (L : ℝ)^4 := by
       have h_pow_ge : (L : ℝ)^4 ≥ (L : ℝ) := by
         have h1 : (L : ℝ)^4 = (L : ℝ) * (L : ℝ)^3 := by ring

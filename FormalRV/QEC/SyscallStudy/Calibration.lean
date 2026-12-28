@@ -164,9 +164,7 @@ def rigCost (g : SurgeryGadget) : Cost :=
     rounds := g.tau_s }
 
 /-- **Column ②.**  The syscall model's prediction for a `k`-patch merge at distance `d`.
-Qubits use `CycleModel.boardQubits` — the current law; `PhysicalResource.physQubits`'s `d²` was
-superseded (`patchQubits` in `FormalRV/QEC/Parametric/CycleModel.lean`) but is still exported, and
-§8 shows what it costs. -/
+Qubits use `CycleModel.boardQubits`; §8 compares it with `PhysicalResource.physQubits`'s `d²`. -/
 def mdlCost (P : PhysSpec) (S : RoutingSpec) (k d : Nat) : Cost :=
   let c := P.checksPerRound k d
   { qubits := boardQubits k d + S.ancillaPerMerge k d

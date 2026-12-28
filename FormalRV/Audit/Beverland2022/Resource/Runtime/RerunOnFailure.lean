@@ -89,6 +89,5 @@ theorem expected_runs_at_assumed (fail : ℕ → ℝ) (h0 : ∀ i, 0 ≤ fail i)
 #verify_clean expected_runs_of_success
 #verify_clean expected_runs_at_paper
 #verify_clean expected_runs_at_assumed
-#print axioms expected_runs_at_assumed
 
 end FormalRV.Audit.Beverland2022.RerunOnFailure

@@ -49,12 +49,8 @@ def holdCycles (d : Nat) : Nat := d + 2
 
 /-! ### The system-call cost model.
 
-Defined but not yet emitted, and that is deliberate.  Wiring `schedStmt` to emit `allocAncilla`
-and `route` breaks the C1 flagship theorem: `schedStmt_syscalls` equates `progSyscalls` to
-`stmtDraws`, so two extra syscalls per magic block make it false, and `sched_matches_compiled`
-falls with it.  Restating C1 against a magic-specific walk (rather than the all-syscall one) is the
-prerequisite, and it moves the reported syscall figure, which `crosscheck_shor` compares against the
-VM.  That is a deliberate change to a headline number and is staged separately.
+`schedStmt` does not emit it: `schedStmt_syscalls` equates `progSyscalls` to `stmtDraws`, and
+`allocAncilla` and `route` would add two system calls per magic block.
 
 These two are the compiler's half of a seam, and the header will close it.  The VM computes a
 route's and a reset's duration as `base + per_qubit x n` from `SystemParams`; `opHold` is keyed on
@@ -567,12 +563,8 @@ def opHold (d : Nat) : SysOpKind → Nat
   | .measure _ => d
   | .gate2q _ => d
   | .gate1q _ => 1
-  -- [!!!] `allocHold`, not `1`.  The canonical `request_ancilla count=E` is the operation the
-  --   older dialect spelled `alloc_ancilla`: `Rules2` schedules it at `reset_ns` and
-  --   `Sys_ast.count` charges it to both `requests` and `allocs`.  Merging the two arms and
-  --   keeping the old `requestAncilla` cost of one cycle silently re-priced every reset in
-  --   every listing - and the reset is the most frequent operation in the machine, paid once
-  --   per check per round.  Caught by `criticalPathFast P3 srTasks`, which moved off 6525.
+  -- `allocHold`, not `1`: `request_ancilla count=E` includes the reset. `Rules2` schedules it at
+  -- `reset_ns`, and `Sys_ast.count` charges it to both `requests` and `allocs`.
   | .requestAncilla _ => allocHold d 1
   -- This older compiler's positive-interval model charges bookkeeping one cycle. Actual R2
   -- release events cost zero nanoseconds (`QParamSpecSys.opHoldNs`); no timing equality between
@@ -608,7 +600,7 @@ def opHold (d : Nat) : SysOpKind → Nat
   -- against the VM's `Machine.durations`, which had 1 all along — seam 2 catching a defect on its
   -- first use, in the Lean half.
   | .pauliFrameUpdate => 1
-  -- One syndrome round, in the legacy cycle unit this table speaks.
+  -- One syndrome round, in the cycle unit of this table.
   -- `schedStmt` never emits an `idleExtract` — it is inserted at the system layer,
   --   and `QParamSpecSys.opHoldNs` is what actually prices it, in nanoseconds.
   | .idleExtract _ _ => d + 1
@@ -645,7 +637,6 @@ theorem opHold_eq_opHoldA_at_compiler_arities (d : Nat) :
 /-- And they disagree away from them — so the arity is load-bearing, not decoration. -/
 theorem route_hold_grows_with_arity (d : Nat) :
     opHoldA d 5 .route = d + 15 /\ opHold d .route = d + 6 := ⟨rfl, rfl⟩
-
 
 /-- The latest cycle any emitted op releases its wires, at a given binding.
 
@@ -994,7 +985,7 @@ theorem compiled_body_no_cross_trip_conflict (d react F : Nat) (env : String →
 emitted, and the shipped listing is byte-identical.
 
 `spanCapAll [(v, hi)] = spanCapCore v hi` by definition, so `emitSpan [] = spanE` everywhere.  The
-two differ only under a non-empty context, which is exactly the case that was wrong. -/
+two differ only under a non-empty context. -/
 theorem emitSpan_nil (d react F : Nat) :
     ∀ p : QecProgS, emitSpan d react F [] p = spanE d react F p := by
   intro p
@@ -1035,7 +1026,6 @@ def initSpan (d : Nat) (W : IdxExpr) : IdxExpr := .mul W (.lit (allocHold d 1))
 `ShorIndexed.mBase = R + T + A`, the first index of the magic band. -/
 def schedInit (d react F : Nat) (W : IdxExpr) (p : QecProgS) : SysProg :=
   .seq (initPrologue d W) (shift (initSpan d W) (sched d react F p))
-
 
 /-! ## §3. The compiler preserves the magic count. -/
 
@@ -1127,8 +1117,8 @@ theorem srcDraws_eq (L : FormalRV.QEC.Kernel.Compile.Layout) (dE : IdxExpr) :
 /-- **The schedule draws exactly what the compiled lattice-surgery program draws.**
 
 ∀ program, ∀ layout, ∀ distance, ∀ parameters.  The FTQ-VM's count on the printed listing and
-`progMagic` on the compiled `QECProg` were previously two numbers that happened to agree at
-RSA-2048 — `297 700 515 840`.  They are now the same theorem. -/
+`progMagic` on the compiled `QECProg` agree for every program; at RSA-2048 both are
+`297 700 515 840`. -/
 theorem sched_matches_compiled (L : FormalRV.QEC.Kernel.Compile.Layout) (d react F : Nat)
     (dE : IdxExpr) :
     ∀ (p : QecProgS) (env : String → Nat),

@@ -103,8 +103,7 @@ A compiler with a hole emits `skip` for the case it does not handle.  These theo
 quantum statement does, and that the two classical constructors do — deliberately. -/
 
 /-- **`measSel` keeps both branches.**  The compiled statement names the then-target and the
-else-target, so no operator is discarded.  This is the gap that previously blocked any semantic
-argument about selective destruction. -/
+else-target, so no operator is discarded. -/
 theorem measSel_keeps_both_branches (L : Layout) (d : IdxExpr) (dst : IdxExpr)
     (sel : List IdxExpr) (opT opE : LogicalOp) :
     compileStmt L d (.measSel dst sel opT opE)

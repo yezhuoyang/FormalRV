@@ -73,10 +73,6 @@ theorem the_complement_is_tight :
       ∧ (∑ k ∈ Finset.range 4, (if Nat.testBit 15 k then 0 else 1)) = 0
       ∧ (∑ k ∈ Finset.range 4, (if Nat.testBit 0 k then 0 else 1)) = 4 := by decide
 
-#print axioms sum_bitmask_zeros
-#print axioms popcN_le
-
-
 /-! ## §2 `popc` as a value over `unarylookup.prog`'s own `DefEnv`
 
 `popc` and `bit` reach this file through `unarylookup.prog`'s `use ../Cuccaro/cuccaro.prog`, so
@@ -229,11 +225,6 @@ theorem ulAddrFlips_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((4 : ℕ) : ℂ)) (hv : c.lookupVar "v" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rAF ulD (F+2) c { cliff := 5 } :=
   ulAddrFlips_refutes_a_wrong_clifford F c 4 5 hw hv { cliff := 5 } (by decide)
-
-#print axioms ulAddrFlips_cost_G
-#print axioms ulAddrFlips_specCostOK
-#print axioms ulAddrFlips_refutes_a_wrong_clifford
-
 
 /-! ## §4 `ulWordCnots` — the same loop over an array-valued mask
 
@@ -415,11 +406,6 @@ theorem ulWordCnots_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     (hTc : c.lookupArr "T" (TO + V) = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rWC ulD (F+2) c { cliff := 5 } :=
   ulWordCnots_refutes_a_wrong_clifford F c 4 TO V 5 hwd hto hv hTc { cliff := 5 } (by decide)
-
-#print axioms ulWordCnots_cost_G
-#print axioms ulWordCnots_specCostOK
-#print axioms ulWordCnots_refutes_a_wrong_clifford
-
 
 /-! ## §5 `ulIteration` — five calls, and the ladder pays the Toffolis
 
@@ -606,11 +592,6 @@ theorem ulIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) (TO :
     ¬ specCostOK rIT ulD (F+2) c { cliff := 5 } :=
   ulIteration_refutes_a_wrong_clifford F c 2 4 TO 1 3 hw hwd hto hv hTc { cliff := 5 }
     (by decide)
-
-#print axioms ulIteration_cost
-#print axioms ulIteration_specCostOK
-#print axioms ulIteration_refutes_a_wrong_clifford
-
 
 /-! ## §5b `ulMultiIteration` — the Σ row, and it is the one windowed depends on
 
@@ -858,12 +839,6 @@ theorem ulMultiIteration_refutes_five_at_the_measured_point (F : Nat) (c : Ctx) 
 theorem the_measured_multi_iteration_sum :
     (∑ v ∈ Finset.range (2^2),
       (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD v 0) 4)) = 17 := by decide
-
-#print axioms ulMultiIteration_cost
-#print axioms ulMultiIteration_specCostOK
-#print axioms ulMultiIteration_refutes_a_wrong_clifford
-
-
 
 /-! ## §6 Anti-vacuity — the parametric theorems reproduce the measured walk
 

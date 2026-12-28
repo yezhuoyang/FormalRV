@@ -16,9 +16,8 @@ readouts) and checks their values (`cM_values`, `cP_vals`, `cQ1_row`, `cQ2_row`)
 * `top_outcomes_of_assumption2` (`TopRow4`): that bound, hence the `outcomes` column, under the
   paper's Assumption 2 on the instance's ideal masked state (`TopAssumption2.Assumption2`; the paper
   does not prove it, and this audit carries it as an explicit hypothesis: it is not a clause of the
-  program) and the instance's numeric margin `SuccessMargin`. The readout gap of theorem T7 of
-  finding S2 is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
-  `requires`.
+  program) and the instance's numeric margin `SuccessMargin`. The readout gap of theorem T7 is no
+  hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed `requires`.
 -/
 
 set_option autoImplicit false

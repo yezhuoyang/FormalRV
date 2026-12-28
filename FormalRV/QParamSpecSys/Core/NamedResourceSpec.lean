@@ -40,7 +40,7 @@ def resourceField (scope key : String) : Except String (String × String) := do
         return (scopePrefix ++ "reserved_" ++ key,
           if ["gates", "factories", "decoders"].contains key then "qubits" else key)
     | _ =>
-        -- Preserve previously authored exact reporting obligations in the two system demos.
+        -- The exact reporting obligations of the two system demos.
         unless scope == "program" && ["bandwidth_bits_us", "runtime_ns", "peak_qubits",
           "peak_width", "peak_decoders", "peak_factories", "peak_routes", "peak_gates",
           "overlap"].contains key do throw s!"spec {scope}: unknown resource `{key}`"

@@ -28,10 +28,7 @@ theorem grover_comReady_is_not_ground :
       ∧ isGround (elabAt groverGenv [] 15 (groverEnv 4 1 9 4 8) groverProg) = true :=
   ⟨rfl, rfl, rfl, rfl⟩
 
-/-- ✅ and the shipped fuel is above it. -/
+/-- The program's fuel is above it. -/
 theorem grover_shipped_fuel_is_ground : isGround (groverElab 4 1 9 4 8) = true := rfl
-
-#print axioms grover_comReady_is_not_ground
-#print axioms grover_shipped_fuel_is_ground
 
 end FormalRV.Examples.Grover.FuelPin

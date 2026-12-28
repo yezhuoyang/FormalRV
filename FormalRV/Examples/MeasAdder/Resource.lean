@@ -539,8 +539,7 @@ theorem measAdder_R_count_at_the_admitted_point :
       = some { t := 14, toff := 2, cliff := 22, rot := 0, meas := 2 } :=
   measAdder_peval_costN [("n", 2)] (Nat.le_refl 2)
 
-#print axioms measAdder_R_same_object_at_the_admitted_point
-#print axioms measAdder_R_count_at_the_admitted_point
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_same_object_at_the_admitted_point
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_count_at_the_admitted_point
 
@@ -563,14 +562,6 @@ theorem hR_discharged :
 /-- Type-level pin: this is exactly `measAdderSpec`'s `hRsame` hypothesis. -/
 theorem hRsame_discharged : measAdder_R_same_object := measAdder_R_same_object_holds
 
-#print axioms measAdderProg_elab_cost
-#print axioms measAdder_elab_costN
-#print axioms measAdder_costSym_eq
-#print axioms measAdder_peval_costN
-#print axioms measAdder_R_holds
-#print axioms measAdder_R_same_object_holds
-#print axioms hR_discharged
-#print axioms hRsame_discharged
 
 #verify_clean FormalRV.QParamSpec.BasisCostAlgebra.cost_unrollAsc_head_rest
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyFirst_elab_cost
@@ -610,7 +601,7 @@ noncomputable def measAdderSpec_resourceSlotsFilled
     GadgetSpec :=
   measAdderSpec h1 h2 h3 h4 measAdder_R_holds h6 h6b measAdder_R_same_object_holds h7
 
-#print axioms measAdderSpec_resourceSlotsFilled
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_resourceSlotsFilled
 
 /-! ## §R5b. The space line, split into its two columns
@@ -749,10 +740,7 @@ theorem measAdder_wires_merged_form_is_still_false :
   ∧ (Circ.wires [("n", 2)] [] (elabProg [("n", 2)])).all (fun w => Nat.blt w 8) = true :=
   ⟨rfl, rfl⟩
 
-#print axioms measAdder_R_space_split_measured
-#print axioms gadget_record_column_follows_cb
-#print axioms measAdder_record_column_is_derived_not_declared
-#print axioms measAdder_wires_merged_form_is_still_false
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_space_split_measured
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gadget_record_column_follows_cb
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_record_column_is_derived_not_declared
@@ -1035,10 +1023,6 @@ theorem measAdder_R_depth_of_depth_and_ops
   fun dim env hw =>
     ⟨measAdder_R_depth_supports dim env hw, hd dim env hw, ho dim env hw⟩
 
-#print axioms measAdderProg_elab_sups
-#print axioms measAdder_R_depth_supports
-#print axioms measAdder_R_depth_supports_is_not_free
-#print axioms measAdder_R_depth_of_depth_and_ops
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.release_elab_sups
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidneyForwardProp_elab_sups
@@ -1072,7 +1056,7 @@ noncomputable def measAdderSpec_fourSlotsFilled
   measAdderSpec measAdder_lowers_holds measAdder_loopsLive_holds hS hA
     measAdder_R_holds hRdepth hRspace measAdder_R_same_object_holds hNmoves
 
-#print axioms measAdderSpec_fourSlotsFilled
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_fourSlotsFilled
 
 /-! ## §R9. `hRdepth` conjunct 3 — the operation count `14n − 6`, discharged ∀-parametrically
@@ -1462,20 +1446,8 @@ noncomputable def measAdderSpec_ofDepthEq
     GadgetSpec :=
   measAdderSpec_fourSlotsFilled hS hA (measAdder_R_depth_of_depth hd) hRspace hNmoves
 
-#print axioms SupLen_seq
-#print axioms SupLen_unrollAsc_const
-#print axioms SupLen_unrollAsc_head_rest
-#print axioms release_elab_len
-#print axioms gidneyForwardProp_elab_len
-#print axioms gidneyMeasReverse_elab_len
-#print axioms measAdderProg_elab_len
-#print axioms measAdder_elab_supports_len
-#print axioms measAdder_R_depth_ops
-#print axioms ho_discharged
-#print axioms measAdder_R_depth_ops_at_the_admitted_point
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_depth_ops_at_the_admitted_point
-#print axioms measAdder_R_depth_of_depth
-#print axioms measAdderSpec_ofDepthEq
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.SupLen_seq
 #verify_clean FormalRV.Examples.MeasAdder.Spec.SupLen_unrollAsc_const

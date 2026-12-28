@@ -17,8 +17,7 @@ that the probability reader covers exactly the two output words and their interv
 
 ## The record words
 
-The event reads the two record words as recorded (finding S14 of
-docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): `c[cb, cb + mx)` and
+The event reads the two record words as recorded: `c[cb, cb + mx)` and
 `c[cb + mx + (mx-1)*(gradBits-1), … + my)` (`tBand1`, `tBand2`), with record `base + j` at bit `j`
 (`bitWord`). They are the two measured frequencies (`TopQftKernel.qφ_kernel`); no bit reversal is
 applied to them. The reversal `wordRev` belongs to the data wires, where the `ensures` of

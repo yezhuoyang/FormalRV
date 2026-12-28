@@ -366,18 +366,6 @@ theorem leafMatG_is_ctlMat (dim W posB posS segL segS ctl z : Nat)
   rw [leafMatG_is_cxFold dim W posB posS segL segS ctl z hctl hpos hne htgt,
     ctlMat_zero_is_cxFold dim ctl posB W z hctl hpos hne]
 
-#print axioms segLeafCell_elab_gen
-#print axioms segLeaf_elab_gen
-#print axioms leafComG_toBaseCom
-#print axioms leafComG_pure
-#print axioms segB_lowering_gen
-#print axioms segChanG_is_the_lowering_at_generic
-#print axioms leafMatG_basis
-#print axioms leafMatG_is_cxFold
-#print axioms leafMatG_is_ctlMat
-
-
-
 /-! ## §4 The run at a symbolic depth and an arbitrary table -/
 
 /-- the leaf family, indexed by the table as a function rather than by an `ArrEnv`. -/
@@ -481,11 +469,6 @@ theorem segChanG_run_packed (d W sl ss : Nat) (T : Nat → Nat)
   · intro j hj
     have h := hanc j hj
     rwa [show d + j = d + j from rfl] at h
-
-#print axioms QopG_is_ctlMat
-#print axioms hQopG_holds
-#print axioms XCov_leafComG
-#print axioms segChanG_run_packed
 
 /-! ## §5 The realiser at depth `d` moves term `k` by its own table row
 
@@ -654,14 +637,6 @@ theorem lkSeg_row_generic_of_residual (d W sl ss : Nat) (tf : ℕ → ℂ)
     have hc : ((2 ^ (2 ^ d - 1) : ℕ) : ℂ) = (2:ℂ) ^ (2 ^ d - 1) := by push_cast; ring
     rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul, hc, mul_inv_cancel₀ hne, one_smul]
 
-#print axioms wordMap_addrVal
-#print axioms addrVal_of_testBit
-#print axioms QopG_term
-#print axioms QopG_inVec_is_outVec
-#print axioms seg_ybound
-#print axioms inVecG_supp
-#print axioms lkSeg_row_generic_of_residual
-
 /-! ## §7 The three `Lookup.prog` rows, at a symbolic depth and an arbitrary table -/
 
 /-- the table, as an `ArrEnv`. -/
@@ -794,12 +769,6 @@ theorem lookup_row_generic_at_packed_layout (extra : VarEnv) (d W : Nat)
       (2*d + W + 2^d) (2*d + W) (segCtxG d W W 0 tf) C
       FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num) (by omega)
       (segCtxG_ctlW d W W 0 tf) (segCtxG_tOff d W W 0 tf) (segCtxG_base d W W 0 tf) hrow⟩
-
-#print axioms packed_lowering
-#print axioms lkSegResidualG_holds_packed
-#print axioms unaryQROMSegCoh_row_generic_at_packed_layout
-#print axioms unaryQROMCoh_row_generic_at_packed_layout
-#print axioms lookup_row_generic_at_packed_layout
 
 /-! ## §8 The ledger binding
 
@@ -944,16 +913,6 @@ theorem general_layout_implies_the_packed_rows
   exact h extra d W 0 d (2*d) W 0 (2*d + W) 0 0 (2*d + W + 1) (2*d + W + 2^d) tv tf htf hW hW1
     (by omega) (by omega) (by omega) (by omega) (by omega) (htgt_packed d W) C hC
 
-#print axioms lkSegReqHere_is_the_corpus_req
-#print axioms lkCohReqHere_is_the_corpus_req
-#print axioms lkLookupReqHere_is_the_corpus_req
-#print axioms tvNC_is_not_constant
-#print axioms nonconstant_elaboration_differs
-#print axioms all_three_rows_at_a_nonconstant_table
-#print axioms nonconstant_at_d3_really_unrolls
-#print axioms segCtxGen_is_segCtxG
-#print axioms general_layout_implies_the_packed_rows
-
 /-! ## §11 The caller's own elaboration — `unaryQROMCoh`'s body, at a symbolic depth
 
 §7b states the `unaryQROMCoh` row against the segment lowering, exactly as the shipped
@@ -987,9 +946,5 @@ theorem unaryQROMCoh_row_generic_against_its_own_lowering (extra : VarEnv) (d W 
         ∧ specTriple lkCohReq lkDefs 64 (segCtxG d W W 0 tf) (2*d + W + 2^d) C := by
   obtain ⟨C, hC, hrow⟩ := unaryQROMCoh_row_generic_at_packed_layout extra d W tf tv htf hW
   exact ⟨C, by rw [lkCoh_elab_is_lkSeg_elab_generic]; exact hC, hrow⟩
-
-#print axioms lkCohBody_elab_gen
-#print axioms lkCoh_elab_is_lkSeg_elab_generic
-#print axioms unaryQROMCoh_row_generic_against_its_own_lowering
 
 end FormalRV.Examples.Lookup.SegCohAssemble

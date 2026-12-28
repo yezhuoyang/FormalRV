@@ -230,6 +230,4 @@ the one that could not be finished.
 The cell machinery is §8's, unchanged.  `condAct`/`condflip_lt`/`condflip_ge` are reused
 verbatim — the body is rung 4's, so a second copy would be the duplication this repo forbids. -/
 
-#print axioms cond_correct
-
 end FormalRV.Examples.PauliCond

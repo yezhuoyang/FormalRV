@@ -69,8 +69,7 @@ structure Realization (g : SympGadget) where
   A width-`n` layer of such certificates extracted zero bits and claimed `n`. -/
   hne : rows ≠ []
   /-- **The gadget passes its own checker.**  `Realization.decodes` needs only `hiso`/`hwid`,
-  so nothing previously tied a realisation to a gadget that had been verified: one could certify a
-  "logical measurement" on a merged set that fails `verify` outright. -/
+  so without this field a realisation could name a merged set that fails `verify`. -/
   hverify : g.verify = true
   /-- **The target is not the identity.**  `hne` alone does not exclude a trivial target — a
   non-empty row set can still XOR to zero.  This rules that out.
@@ -103,8 +102,8 @@ theorem Realization.prod_rows {g : SympGadget} (R : Realization g) :
   · rw [General.prod_rowMat_xType g.mergedN R.rows hl ht, R.hsum]
   · rw [General.prod_rowMat_zType g.mergedN R.rows hl ht, R.hsum]
 
-/-- **A realisation extracts at least one bit.**  Direct from `hne` — and the reason `hne` was
-added: `Layer.width` previously counted certificates that decoded nothing. -/
+/-- **A realisation extracts at least one bit.**  Direct from `hne`, without which `Layer.width`
+would count certificates that decode nothing. -/
 theorem Realization.width_pos {g : SympGadget} (R : Realization g) : 0 < R.rows.length :=
   List.length_pos_of_ne_nil R.hne
 

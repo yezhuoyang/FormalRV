@@ -116,7 +116,7 @@ theorem relocate_gap (accBase addBase n p : Nat) (hv : accBase + n ≤ addBase)
   unfold relocate
   split_ifs <;> omega
 
-/-- the parsed fold and the relabelled legacy chain are the same map -/
+/-- the parsed fold and the relabelled library chain are the same map -/
 theorem majReloc_eq (n accBase addBase : Nat) (hv : accBase + n ≤ addBase) (f : BasisFn) :
     Gate.applyNat (ascGate (relocMajGt n accBase addBase) n) f
       = Gate.applyNat (relabelGate (relocate accBase addBase n) (cuccaro_maj_chain n accBase)) f :=

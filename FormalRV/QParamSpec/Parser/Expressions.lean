@@ -21,9 +21,8 @@ set_option relaxedAutoImplicit false
 
 /-! ## §1c `define`, as a macro — the expansion machinery
 
-`SpecTem/GRAMMAR.md` §5 gives `define f(x, …) = e`, a small total functional language.  The
-design ruling, and everything below is a consequence of it: **a non-recursive `define` is expanded
-by substitution at each call site, at parse time.**
+`GRAMMAR.md` §5 gives `define f(x, …) = e`, a small total functional language. A non-recursive
+`define` is expanded by substitution at each call, when the file is parsed:
 
   * `SProp` gains no constructor, so `SProp.holdsIn` — the one interpreter — is untouched, and so
     is `ToExpr SProp`.  `Exercise/Core/SpecAst.lean` §0.1 rules 1 and 3 hold trivially rather than
@@ -200,8 +199,7 @@ private def splitFirstTop (s : String) (ops : List String) :
     `a^(b)` and `x[i]` are the bracketed forms. -/
 
 /-- The one arithmetic parser, at a `define` context.  `ctx = none` is the program dialect,
-    where `GRAMMAR.md` §9.3 forbids a spec function outright ("a body is a circuit, and a value
-    that must be computed belongs in the `spec`") and nothing can therefore be recorded;
+    where `GRAMMAR.md` §9.3 forbids a spec function, so nothing is recorded;
     `ctx = some c` is the spec dialect, where `f(…)` expands.  `parseExpr` below is this function
     at `none`, and it is what every program-side call site still uses, unchanged. -/
 partial def parseExprIn (ctx : Option DefCtx) (s : String) : ExpM GExpr :=
@@ -310,9 +308,8 @@ where
       | some c =>
           let args ← argsS.mapM (fun a => addLevel a.trimAscii.copy)
           return ← expandCallE c nm args
-    -- `c[band]` as a value — `GRAMMAR.md` §7: *"`c[band]` is a value, and it may appear in
-    --   `requires` … in `requires` it is a precondition on records already written, which some
-    --   other unit's `measure` produced."*  All three §6 spellings, one node (`GExpr.recBand`):
+    -- `c[band]` as a value (`GRAMMAR.md` §1): in `requires` it speaks about records that another
+    -- unit has written. Its three forms are one node (`GExpr.recBand`):
     --     `c[lo, hi)`        contiguous, stride `1`
     --     `c[lo, hi : s)`    strided — `Gidney2025` writes `c[mBase, mBase+stride*w : stride)`
     --     `c[e]`             one slot, i.e. `lo = e`, `hi = e+1`, stride `1`
@@ -565,10 +562,8 @@ partial def parsePred (s : String) : Except String (GPred × Bool) := do
     return (p, !n)
   -- `(e >> k) % 2 = 1` — the bit test, written as arithmetic.
   --
-  -- This used to be spelled `bit k of e`, and that phrasing is ambiguous: it does not say which
-  -- end `k` counts from, and a reader has to know that `GPred.testBit` is `Nat.testBit`, which is
-  -- LSB-indexed.  The arithmetic form says it: `>>` is a right shift, `% 2` takes the low bit, so
-  -- `(5 >> 2) % 2 = 1` is the bit worth 4 in `0b101`.  There is nothing left to guess.
+  -- The arithmetic form says which end `k` counts from: `>>` is a right shift, `% 2` takes the low
+  -- bit, so `(5 >> 2) % 2 = 1` is the bit worth 4 in `0b101`.
   --
   -- The emitted term is unchanged.  This is not an approximation of `testBit`, it is it:
   -- `Nat.testBit e k = decide ((e / 2 ^ k) % 2 = 1)` is a Mathlib theorem

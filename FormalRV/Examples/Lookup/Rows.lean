@@ -97,9 +97,4 @@ theorem unaryQROMCoh_correct
     (lkSeg_row_at_an_arbitrary_ctx c extra d W addrB ancB posB posS sl ss ct base tOff cb dim tv tf
       hc htf hWf hps haa hap hpc hcc hcd htgt C hC)
 
-#print axioms lkSegReqRow_is_the_corpus_req
-#print axioms lkCohReqRow_is_the_corpus_req
-#print axioms lkLookupReqRow_is_the_corpus_req
-#print axioms unaryQROMCoh_correct
-
 end FormalRV.Examples.Lookup.Rows

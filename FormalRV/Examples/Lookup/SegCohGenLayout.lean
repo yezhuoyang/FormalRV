@@ -146,9 +146,6 @@ theorem g_ctl_wires :
 
 end Lookups
 
-#print axioms g_addr_wires
-#print axioms g_pos_wires
-
 /-! ## §2 The wires the `ensures` names, and target a's hypothesis
 
 At `posStride = 1` the four bands are contiguous but not adjacent at a general layout, so
@@ -225,9 +222,6 @@ theorem recBandSubRest_of_separated (d W addrB ancB posB sl ss ct base tOff cb d
     haa hap hpc w hm
   omega
 
-#print axioms g_segKet_mem_imp
-#print axioms recBandSubRest_of_separated
-
 /-! ## §3 The basis assignment a `wrapW e` writes, at the general layout
 
 the four writes are applied in the order `addr`, `pos`, `anc`, `ctl` — later wins — so the
@@ -284,8 +278,6 @@ theorem g_wrapW_basis (e : SExpr) (i : Nat) :
           ite_eq_right hadr]
 
 end Basis
-
-#print axioms g_wrapW_basis
 
 /-! ### §3a The band reads of `gBasisAt`, under the separation hypotheses -/
 
@@ -485,11 +477,6 @@ theorem g_inVec_supp (w : Nat) (hw : w < dim) (h1 : w ≠ ct)
 
 end Assembly
 
-#print axioms g_xorE_val
-#print axioms g_inVec_nf
-#print axioms g_outVec_is_dataFold
-#print axioms g_inVec_supp
-
 /-! ## §5 The circuit side at the general layout
 
 Nothing in `SegCohNonConst.segChan_run_gen`, `RealiserGeneric` or `SegCohAssemble` §3–§5 is
@@ -591,10 +578,6 @@ theorem g_segChanG_run
 
 end Circuit
 
-#print axioms g_QopG_term
-#print axioms g_QopG_inVec_is_outVec
-#print axioms g_segChanG_run
-
 /-! ## §6 The row at the general separated layout -/
 
 theorem g_ybound (d W addrB ancB posB sl ss ct base tOff cb dim : Nat) (tf : ℕ → ℂ) :
@@ -685,9 +668,6 @@ theorem gResidual_holds (d W addrB ancB posB sl ss ct base tOff cb dim : Nat)
       haa hap hpc (by omega) htgt jy ju hju g]
   rfl
 
-#print axioms g_row_of_residual
-#print axioms gResidual_holds
-
 /-! ## §7 Target B — `lkSeg_row_at_a_general_separated_layout`, proved. -/
 
 /-- **The segment row at a separated but otherwise arbitrary layout**, generic in the
@@ -715,8 +695,6 @@ theorem lkSeg_row_at_a_general_separated_layout_holds :
       haa hap hpc hcc hcd)
     (gResidual_holds d W addrB ancB posB sl ss ct base tOff cb dim tf tv htf hW
       haa hap hpc hcc hcd htgt C hCe')
-
-#print axioms lkSeg_row_at_a_general_separated_layout_holds
 
 /-! ## §8 The consequence — the three rows become generic
 
@@ -771,11 +749,6 @@ theorem row_at_a_gapped_layout_and_a_nonconstant_table :
   intro m hm
   interval_cases m <;> rfl
 
-#print axioms packed_row_via_general_layout
-#print axioms the_gapped_layout_is_not_the_packed_one
-#print axioms the_gapped_layout_reads_a_nonconstant_slice
-#print axioms row_at_a_gapped_layout_and_a_nonconstant_table
-
 /-! ## §9 All three `Lookup.prog` rows, at the general separated layout
 
 `SegToCoh.lkCoh_row_of_lkSeg_row_generic` and `SegToCoh.lookup_row_of_lkSeg_row_generic` are
@@ -815,7 +788,5 @@ theorem all_three_rows_at_a_general_separated_layout
   · exact FormalRV.Examples.Lookup.SegToCoh.lookup_row_of_lkSeg_row_generic lkDefs 64 dim
       ct _ C FormalRV.Examples.Lookup.SegToCoh.lkDefs_u_fresh (by norm_num) (by omega)
       (toN_natCast ct) Nat.cast_zero Nat.cast_zero hseg
-
-#print axioms all_three_rows_at_a_general_separated_layout
 
 end FormalRV.Examples.Lookup.SegCohGenLayout

@@ -88,7 +88,7 @@ def _root_.FormalRV.Framework.LDPC.SurgeryGadget.extractionCircuit
 
 /-! ## Stim bridge
 
-    The serialized IR object reproduces the legacy string emitter exactly.
+    The serialized IR object reproduces the string emitter exactly.
     Pinned on the smallest verified gadget (Steane [[7,1,3]] X̄ surgery:
     5 merged X-checks + 3 merged Z-checks over `merged_n = 8` data+surgery
     qubits, syndrome ancillas `8..15`); the surface3 pin lives in

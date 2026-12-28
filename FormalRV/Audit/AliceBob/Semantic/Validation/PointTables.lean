@@ -117,11 +117,6 @@ def layout : BlockTables.Layout where
   offL3b := 16960
   offL4 := 29568
 
-theorem layout_fits : layout.Fits := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    ?_, by simpa only [layout] using PaperPointTables.mtrunc_value⟩ <;>
-    norm_num [layout]
-
 /-- The point's `Tanf`. -/
 noncomputable def tanfR : Nat → Nat := layout.tanf TR
 
@@ -185,12 +180,13 @@ end vals
 
 /-! ## §3  The two table-law conjuncts -/
 
-theorem layout_vars : layout.Vars pctx := by constructor <;> rfl
-
 /-- The context carries the point, at every fuel above `3000`. -/
 theorem pctx_at (F : Nat) : layout.At TR tanfR pctx (F + 3000) where
-  fits := layout_fits
-  vars := layout_vars
+  fits := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_,
+      ?_, by simpa only [layout] using PaperPointTables.mtrunc_value⟩ <;>
+      norm_num [layout]
+  vars := by constructor <;> rfl
   good := goodAt_pointCtx params tanfR tbarR TR 1686
   holds := layout.tanf_holds TR
   prime i hi := ⟨(pr_bounds i hi).1, (pr_bounds i hi).2.2⟩

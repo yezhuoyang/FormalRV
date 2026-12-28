@@ -9,7 +9,7 @@ witness of `ResourceWitnessAdmissible` (`cl = 18`, disjoint table regions, const
 instance tables `admTables`) every section hypothesis of `TopRow4` holds and the parsed `gidney2025`
 `requires` holds at the row's own fuel, so `top_row`, `top_lowering` and `top_outcomes_iff` apply to
 an actual context. The `requires` has 65 conjuncts: the last one, that the primes are a residue
-system (finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md), holds at the witness because
+system, holds at the witness because
 its six primes are distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
 
 ## What the outcomes column states here
@@ -17,8 +17,7 @@ its six primes are distinct (`ResourceWitnessConjuncts.adm_crtUnits`).
 At this context `top_outcomes_iff` states that the parsed `outcomes` column is the bound
 `1/8 ≤ progMass`, the mass of the readout words `M` with
 `EHGoodPair (mx - my) my ehLogD (M % 2^mx) (M / 2^mx) ∧ M % 2^mx ≠ 0` (`TopDist.goodM`): the
-good-pair test at the two record words as recorded, which are the measured frequencies (finding
-S14).
+good-pair test at the two record words as recorded, which are the measured frequencies.
 
 ## Not covered
 

@@ -276,9 +276,8 @@ theorem maxOver_uniform (start n c : Nat) (f : Nat → Nat) (h : ∀ i, f i = c)
 same footprint every trip needs that footprint, not a billion of them, because each corridor is
 released before the next.
 
-The uniformity hypothesis is new and it is load-bearing: it was previously implicit in the type,
-because a footprint could not mention the loop variable.  `peak_grows_with_a_parametric_body` below
-exhibits a loop for which the old, unhypothesised statement is false. -/
+The uniformity hypothesis is needed: `peak_grows_with_a_parametric_body` below gives a loop for
+which the statement without it is false. -/
 theorem peak_is_loop_invariant_of_uniform (env : String → Nat) (v : String) (lo hi : IdxExpr)
     (b : QECProg) (c : Nat) (hpos : lo.eval env < hi.eval env)
     (h : ∀ i, progPeakTiles (Symbolic.Env.update env v i) b = c) :

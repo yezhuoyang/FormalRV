@@ -4,14 +4,15 @@ import FormalRV.QParamSpec.QParam.QParamEval
 /-!
 # Error-bound transformation of parsed specifications
 
-This module transforms parsed specifications for local compilation certificates: `combine`, `assertion`
-and `block` add the compiler budget and the continuity-scaled source error, and `sameClauses`,
-`declaration_preserved`, `error_value`, `wellFormed` and `assertion_of_source` prove the transformation
-sound; `TotalErrorMatches` relates a target to its source. The supplied compiler budget is an
-obligation, not a theorem inferred from a sum of synthesis requests, and an absent compiler bound denotes
-zero (`compilerOption`). Source approximation is scaled by the explicitly supplied continuity bound for
-the same resource map used by the local compilation certificate; `under_budget_rejected` shows that an
-under-budgeted handwritten replacement cannot discharge the emitted recurrence.
+This module transforms parsed specifications for local compilation certificates: `combine`,
+`assertion` and `block` add the compiler budget and the continuity-scaled source error, and
+`sameClauses`, `declaration_preserved`, `error_value`, `wellFormed` and `assertion_of_source` prove
+the transformation sound; `TotalErrorMatches` relates a target to its source. The supplied compiler
+budget is an obligation, not a theorem inferred from a sum of synthesis requests, and an absent
+compiler bound denotes zero (`compilerOption`). Source approximation is scaled by the explicitly
+supplied continuity bound for the same resource map used by the local compilation certificate;
+`under_budget_rejected` shows that an under-budgeted handwritten replacement cannot discharge the
+emitted recurrence.
 -/
 
 set_option autoImplicit false
@@ -71,8 +72,8 @@ theorem error_value (de : DefEnv) (fuel : Nat) (c : Ctx) (source : Assertion)
       Complex.mul_re, hreal]
 
 /-- The synthesis resource column continues to bound compilation alone. This additive binding
-relates that column to the total target assertion, including any inherited source error. The
-legacy `BoundContract.ErrorBoundMatches` equality is left unchanged for exact-source clients. -/
+relates that column to the total target assertion, including any inherited source error.
+`BoundContract.ErrorBoundMatches` is the equality for exact sources. -/
 def TotalErrorMatches (source : Assertion) (compiler continuity : SExpr)
     (target : Assertion) : Prop :=
   target.err = combine (compilerOption compiler) continuity source.err

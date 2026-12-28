@@ -37,7 +37,7 @@ private def targIdx (i : GExpr) : GExpr := add (add n2 (mul n2 i)) n1
 
 /-- The complete Shor gadget library. Order matters only for readability. -/
 def shorGadgets : GadgetEnv :=
-  [ -- ── elementary Cuccaro cells ──
+  [ -- elementary Cuccaro cells
     { name := "MAJ", params := ["a","b","c"], doc := "majority: CX c b ; CX c a ; CCX a b c",
       body := CX (v "c") (v "b") ⨾ CX (v "c") (v "a") ⨾ CCX (v "a") (v "b") (v "c") }
   , { name := "UMA", params := ["a","b","c"], doc := "unmajority-and-add: CCX a b c ; CX c a ; CX a b",
@@ -45,7 +45,7 @@ def shorGadgets : GadgetEnv :=
   , { name := "MAJinv", params := ["a","b","c"], doc := "inverse majority: CCX a b c ; CX c a ; CX c b",
       body := CCX (v "a") (v "b") (v "c") ⨾ CX (v "c") (v "a") ⨾ CX (v "c") (v "b") }
 
-    -- ── ripple chains ──
+    -- ripple chains
   , { name := "majChain", params := ["n","q"], doc := "MAJ on the triple at q+2k, ascending (HEAD-FIRST: matches cuccaro_maj_chain's seq association)",
       body := forRangeH "k" n0 (v "n")
                 (gcall "MAJ" [ add (v "q") (mul n2 (v "k"))
@@ -62,11 +62,11 @@ def shorGadgets : GadgetEnv :=
                              , add (add (v "q") (mul n2 (v "k"))) n1
                              , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
 
-    -- ── the adder ──
+    -- the adder
   , { name := "adder", params := ["n","q"], doc := "n-bit Cuccaro ripple-carry adder at q",
       body := gcall "majChain" [v "n", v "q"] ⨾ gcall "umaChainRev" [v "n", v "q"] }
 
-    -- ── constant reads ──
+    -- constant reads
   , { name := "prepConst", params := ["bits","q","c"], doc := "write constant c into the read register",
       body := forRange "b" n0 (v "bits")
                 (ite (GPred.testBit (v "c") (v "b"))
@@ -76,7 +76,7 @@ def shorGadgets : GadgetEnv :=
                 (ite (GPred.testBit (v "c") (v "b"))
                   (CX (v "flag") (add (add (v "q") (mul n2 (v "b"))) n2)) skip) }
 
-    -- ── add-constant family ──
+    -- add-constant family
   , { name := "addConst", params := ["bits","q","c"], doc := "target += c  (mod 2^bits)",
       body := gcall "prepConst" [v "bits", v "q", v "c"] ⨾ gcall "adder" [v "bits", v "q"]
                 ⨾ gcall "prepConst" [v "bits", v "q", v "c"] }
@@ -86,7 +86,7 @@ def shorGadgets : GadgetEnv :=
   , { name := "condSub", params := ["bits","q","N","flag"], doc := "target -= N iff flag (two's complement)",
       body := gcall "condAdd" [v "bits", v "q", sub (pow n2 (v "bits")) (v "N"), v "flag"] }
 
-    -- ── comparisons ──
+    -- comparisons
   , { name := "compareConst", params := ["bits","q","N","flag"], doc := "flag ^= carry(target + 2^bits - N)",
       body := gcall "prepConst" [v "bits", v "q", sub (pow n2 (v "bits")) (v "N")]
                 ⨾ gcall "majChain" [v "bits", v "q"]
@@ -100,7 +100,7 @@ def shorGadgets : GadgetEnv :=
                 ⨾ gcall "majChainInv" [v "bits", v "q"]
                 ⨾ gcall "prepMasked" [v "bits", v "q", sub (pow n2 (v "bits")) (v "c"), v "ctrl"] }
 
-    -- ── the mod-reduction core ──
+    -- the mod-reduction core
   , { name := "cAddModN", params := ["bits","q","N","c","ctrl","flag"],
       doc := "controlled modular add-constant: target += c mod N iff ctrl",
       body := ite (GPred.isZero (v "c")) skip
@@ -110,7 +110,7 @@ def shorGadgets : GadgetEnv :=
                   ⨾ gcall "ctrlCompare"  [v "bits", v "q", v "c", v "ctrl", v "flag"]
                   ⨾ CX (v "ctrl") (v "flag") ) }
 
-    -- ── swaps ──
+    -- swaps
   , { name := "qubitSwap", params := ["a","b"], doc := "SWAP via three CNOTs",
       body := CX (v "a") (v "b") ⨾ CX (v "b") (v "a") ⨾ CX (v "a") (v "b") }
   , { name := "swapAccMult", params := ["bits"], doc := "swap accumulator ↔ multiplier register",
@@ -123,7 +123,7 @@ def shorGadgets : GadgetEnv :=
   , { name := "encodeAdapter", params := ["bits"], doc := "data register ↔ multiplier register layout",
       body := gcall "revRegSwap" [ v "bits", n0, add (v "bits") (ctrlIdx (v "bits") n0) ] }
 
-    -- ── the modular multiplier ──
+    -- the modular multiplier
   , { name := "modMulConst", params := ["bits","N","a"],
       doc := "accumulator += a·x mod N  (shift-and-add over the multiplier bits)",
       body := forRange "w" n0 (v "bits")

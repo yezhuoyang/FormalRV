@@ -678,7 +678,7 @@ theorem gIdealIQFT_R_count_parsed_holds (dim nA nE : Nat) (env : VarEnv) (off : 
 /-! ### §18g Anti-vacuity — every `requires` conjunct checked numerically
 
 `gIdealIQFT` at `expWire = 0, nE = 8, nA = 4`, `dim = 64`:
-`0 < nA = 4` ✓; `0 < nE − nA = 4` ✓; `nE − nA = 4 ≤ nA = 4` ✓; `expWire + nE = 8 ≤ dim = 64` ✓.
+`0 < nA = 4`; `0 < nE − nA = 4`; `nE − nA = 4 ≤ nA = 4`; `expWire + nE = 8 ≤ dim = 64`.
 And the point is not vacuous either: at this witness the `rot` key is `12`, not `0`, so the
 column is about a circuit that genuinely contains synthesised rotations. -/
 
@@ -735,31 +735,5 @@ rejected. -/
 theorem gIdealIQFT_refutes_eleven_rotations :
     ¬ specCostOK geIQFTReq geDefs 64 (geCtxIQ 64 4 8) { rot := 11 } :=
   gIdealIQFT_refutes_a_wrong_rot 64 4 8 { rot := 11 } (by decide)
-
--- §18 — the two nested varying-cell loops, and the first `rot` column
-#print axioms evalF_min_one
-#print axioms evalF_max_sub_one
-#print axioms ladder_reflect
-#print axioms crz_t_sum
-#print axioms crz_rot_sum
-#print axioms crz_cliff_sum
-#print axioms gIdealIQFTRead_defines
-#print axioms gIdealIQFT_defines
-#print axioms gIdealIQFTRead_elab_cost
-#print axioms gIdealIQFT_elab_cost
-#print axioms ladderLen_value
-#print axioms ladderSum_value
-#print axioms tIdealRead_value
-#print axioms rotIdealRead_value
-#print axioms cliffIdealRead_value
-#print axioms gIdealIQFT_resource_is_the_parse
-#print axioms gIdealIQFT_R_count_parsed
-#print axioms gIdealIQFT_R_count_parsed_holds
-#print axioms gIdealIQFT_column_is_satisfiable
-#print axioms gIdealIQFT_circuit_costs_twelve_rotations
-#print axioms gIdealIQFT_circuit_costs_six_t_at_width_two
-#print axioms gIdealIQFT_unelaborated_call_refuses_to_price
-#print axioms gIdealIQFT_refutes_a_wrong_rot
-#print axioms gIdealIQFT_refutes_eleven_rotations
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

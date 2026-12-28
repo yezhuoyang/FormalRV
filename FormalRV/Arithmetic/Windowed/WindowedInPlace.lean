@@ -437,7 +437,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
   set s1 : Nat → Bool :=
     Gate.applyNat (windowedMulCircuitOf A w bits a numWin) f with hs1def
   set s2 : Nat → Bool := Gate.applyNat (accYSwap A w bits) s1 with hs2def
-  -- ── Pass 1: accumulator ← a·y mod 2^bits ──────────────────────────────
+  -- Pass 1: accumulator ← a·y mod 2^bits
   have hy1 : y < 2 ^ (w * numWin) := by rw [hpow]; exact hy
   have h1 := stepInv_full_pass A w bits a numWin y 0 hw hy1 f hf.toStepInv
   rw [Nat.zero_add] at h1
@@ -507,7 +507,7 @@ theorem windowedMulInPlace_correct (A : Adder) (w bits a ainv numWin y : Nat)
     · -- (V): the accumulator now holds the digits of y.
       exact decodeReg_eq_mod_of_testBit _ bits y s2
         (fun i hi => by rw [hsw_acc i hi, h1y i hi])
-  -- ── Pass 2: accumulator ← y + (2^bits − ainv)·(a·y mod 2^bits) ≡ 0 ────
+  -- Pass 2: accumulator ← y + (2^bits − ainv)·(a·y mod 2^bits) ≡ 0
   have hy2 : a * y % 2 ^ bits < 2 ^ (w * numWin) := by
     rw [hpow]
     exact Nat.mod_lt _ (Nat.two_pow_pos bits)

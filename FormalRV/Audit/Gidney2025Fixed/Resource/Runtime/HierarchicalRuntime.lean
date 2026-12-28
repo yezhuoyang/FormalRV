@@ -69,7 +69,7 @@ theorem bounds :
 def systemNs : ℚ := 2826285906761919
 
 /-- The full program's longest path: 17.765 h; the PPM program's: 182.33 h; the QEC program's:
-211.39 h (the planner of 17 November 2026); the System row: 32.71 d. -/
+211.39 h; the System row: 32.71 d. -/
 theorem hours : progBound / (3600 * 10 ^ 9) = 7105820883 / 400000000 ∧
     qppmBound / (3600 * 10 ^ 9) = 109395093921041 / 600000000000 ∧
     qecBound / (3600 * 10 ^ 9) = 380501807581129 / 1800000000000 ∧

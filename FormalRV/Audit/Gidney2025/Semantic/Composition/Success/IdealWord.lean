@@ -1,11 +1,12 @@
 /-!
 # Ideal accumulator word of the masked period finding
 
-This module defines the ideal accumulator word of the masked period finding (finding S2, the
-design's §4b), stated on the instance's values only; no program object appears here. `fExact u y` is
-the exact two-base modular exponentiation of the exponent word `y`, `tModN u` the truncated modulus
-`N >> t`, and `eI u (y, s)` the word the paper's ideal state `ψ₁` (main.tex l.486-494) holds for
-exponent `y` and mask value `s`, in the program's units (`T = N >> t`).
+This module defines the ideal accumulator word of the masked period finding
+(`docs/design/GIDNEY2025_S2_REPAIR.md` §4b), stated on the instance's values only; no program object
+appears here. `fExact u y` is the exact two-base modular exponentiation of the exponent word `y`,
+`tModN u` the truncated modulus `N >> t`, and `eI u (y, s)` the word the paper's ideal state `ψ₁`
+(main.tex l.486-494) holds for exponent `y` and mask value `s`, in the program's units
+(`T = N >> t`).
 -/
 
 set_option autoImplicit false

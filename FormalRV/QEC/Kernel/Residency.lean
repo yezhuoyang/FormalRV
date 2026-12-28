@@ -90,9 +90,8 @@ most the peak `rise`.
 The `Ledger` type admits junk, and this is where it is excluded.  `⟨0, 5, 0⟩` — "leaves five
 patches, never rose above entry" — is a well-typed value describing no possible block, and
 `comp_id_right` is false for it.  Rather than weaken the law, every ledger the walk can actually
-build is proved well-formed (`progLedger_wf`), and the laws that need it say so.  A candidate design
-for this module stated its master law without this invariant and it was refuted by a three-statement
-counterexample. -/
+build is proved well-formed (`progLedger_wf`), and the laws that need it say so.  Without this
+invariant the master law is false. -/
 def Ledger.Wf (x : Ledger) : Prop := x.give ≤ x.rise + x.need
 
 theorem id_wf : Ledger.Wf Ledger.id := by simp [Ledger.Wf, Ledger.id]
@@ -239,8 +238,7 @@ found it (`need = 0`, `give = 0`), the loop's ledger is the body's — at every 
 the space/time asymmetry that lets an unbounded computation run on a finite board.
 
 Note what is not assumed: nothing here requires the rise to be zero, so the law applies to the body
-a register-bearing compiler actually emits.  A candidate design stated this law with the body's
-volume pinned to zero, which excluded every physically meaningful balanced body. -/
+a register-bearing compiler actually emits.  -/
 theorem ledgerOver_balanced (start n r : Nat) (f : Nat → Ledger)
     (h : ∀ i, f i = ⟨0, 0, r⟩) :
     ledgerOver start (n + 1) f = ⟨0, 0, r⟩ := by

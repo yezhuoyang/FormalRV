@@ -307,7 +307,7 @@ def ourPhaseupCost (a : Nat) : Nat :=
       && ourPhaseupCost 8 == 22 && phaseupCost 8 == 16
       && ourPhaseupCost 12 == 114 && phaseupCost 12 == 64)
 
--- ...and the size of what was closed, against the gadget that was replaced.
+-- The same figures for a phaseup that splits its table without merging.
 #guard
   rep s!"phaseup was {oldSplitPhaseupCost 5}/{oldSplitPhaseupCost 6}, is now {ourPhaseupCost 5}/{ourPhaseupCost 6}"
     (oldSplitPhaseupCost 5 == 34 && oldSplitPhaseupCost 6 == 42

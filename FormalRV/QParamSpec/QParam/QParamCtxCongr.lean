@@ -831,31 +831,3 @@ end FormalRV.QParamSpec.QParamSpec
 
 /-! ## §A The axiom audit -/
 
-section AxiomAudit
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-#print axioms SExpr.recAll
-#print axioms evalF_congr_step
-#print axioms evalF_congr_off
-#print axioms evalF_ctx_congr
-#print axioms band_wires_congr
-#print axioms writer_wires_congr
-#print axioms writer_denote_congr
-#print axioms basisOf_congr
-#print axioms writer_proj_congr
-#print axioms ket_wires_congr
-#print axioms ket_denote_congr
-#print axioms ket_toVec_congr
-#print axioms assertion_toVec_congr
-#print axioms assertion_wires_congr
-#print axioms satisfiesKetStab_congr
-#print axioms satisfiesWriter_congr
-#print axioms holds_congr
-#print axioms underBinders_congr
-#print axioms specTriple_congr
-#print axioms specTriple_withVar_self
-#print axioms specPre_congr
-#print axioms defEnvFresh_is_refutable
-#print axioms lookupVar_off_keys
-#print axioms specTriple_of_agreeOn
-end AxiomAudit

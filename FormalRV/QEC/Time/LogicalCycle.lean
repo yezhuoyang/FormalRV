@@ -155,7 +155,7 @@ private theorem scheduleTotalRounds_cons (g : SurgeryGadget) (gs : List SurgeryG
   omega
 
 /-- **Bridge.**  The sequential cycle schedule's duration is exactly the
-    legacy `scheduleTotalRounds` (Σ `tau_s`) of `SurgerySchedule` — the
+    `scheduleTotalRounds` (Σ `tau_s`) of `SurgerySchedule` — the
     existing sequential semantics embeds as the all-`seq` corner of the new
     algebra. -/
 theorem seqGadgets_duration (base : Nat) (gs : List SurgeryGadget) :
@@ -199,9 +199,9 @@ theorem par_halves (a b : CycleSchedule) (h : duration a = duration b) :
 
     The verified surface3 X̄ surgery (merged footprint 28, `tau_s = 2`) and
     the [[13,1,3]] code block (extraction footprint 25), placed on disjoint
-    virtual ranges.  These are the demand-side schedules the user asked the
-    layer to be able to express: parallel PPM ≠ sequential PPM, parallel
-    extraction ≠ sequential extraction, with explicit cycle counts. -/
+    virtual ranges.  These are demand-side schedules with parallel and sequential forms: parallel
+    PPM ≠ sequential PPM, parallel extraction ≠ sequential extraction, with explicit cycle
+    counts. -/
 
 open FormalRV.LatticeSurgery.SurgeryDemoSurface
 

@@ -284,26 +284,4 @@ theorem c_eval_control?_eq {dim q : Nat} (hq : q < dim)
           * (pad_u dim q proj0 + pad_u dim q proj1 * comMat C)ᴴ :=
   channelDecomp_control? hq C C' h hwt ρ
 
-#print axioms leafWT_useq_iff
-#print axioms leafWT_embedU_iff
-#print axioms comMat_cskip
-#print axioms comMat_embedU
-#print axioms comMat_useq
-#print axioms channelDecomp_comMat
-#print axioms not_mem_leafWires_of_control?
-#print axioms measFree_src_of_control?
-#print axioms measFree_tgt_of_control?
-#print axioms pad_u_comm_comMat
-#print axioms padq_p0_add_p1
-#print axioms proj_decomp_mul
-#print axioms comMat_control?
-#print axioms channelDecomp_control?
-#print axioms c_eval_control?_eq
-#print axioms measFree_useq_iff
-#print axioms measFree_meas_iff
-#print axioms padq_p0_p0
-#print axioms padq_p1_p1
-#print axioms padq_p0_p1
-#print axioms padq_p1_p0
-
 end FormalRV.SQIRPort.ControlChannel

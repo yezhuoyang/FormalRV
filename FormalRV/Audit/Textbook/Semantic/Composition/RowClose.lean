@@ -952,33 +952,3 @@ theorem slEmbed_gateCom_fires_on_modMulMCP :
   cell_body_lowers 19 4 1 1 0 0 0 [] []
 
 end FormalRV.QParamSpec.CorpusShorRow.WireA
-
-/-! # `#print axioms` -/
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shorLoop_at_the_real_cells
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.foldl_gateCom_shift
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.foldr_gateCom_shift
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.slEmbed_toBaseCom_gateCom
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.control?_gateCom_gateShift
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shModLoop_eq
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.envJ_j
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.envJ_cst
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.envJ_cstinv
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.elab_shModCell
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.cell_body_lowers
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.cell_lowers
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.mcp_shift_wt
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.cell_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.toBaseCom_unrollAsc_bounded
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shModLoop_lowers
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shModLoop_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.kz_tail
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shProgC_elab_split
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shorWorkClean_proved
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shor_correct
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.sh_workClean_at_the_smallest_legal_setting
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.sh_loop_relabels_at_the_smallest_legal_setting
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.control?_gateCom_gateShift_needs_the_bound
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.sh_loop_is_not_the_identity
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.shor_hRv_from_the_rows_own_binder
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WireA.slEmbed_gateCom_fires_on_modMulMCP

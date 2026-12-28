@@ -49,9 +49,8 @@ controlled on wire `j` and multiplies by `a^(2^(m−1−j)) mod N` (`revIdx = m 
   on one wire.
 * §5, non-vacuity. Its one `#guard` (§5.1) is an untrusted evaluation, and nothing depends on it.
 
-`Circ.toGate?` occurs only in the §3.3 proofs; no other legacy rail (`Circ.denote`, `Circ.denote?`,
-`Circ.runAt`, ...) is used. No `sorry`, `admit`, `decide`, `native_decide` or new axiom.
--/
+`Circ.toGate?` occurs only in the §3.3 proofs; no other evaluator (`Circ.denote`, `Circ.denote?`,
+`Circ.runAt`, ...) is used. -/
 
 -- An auto-bound implicit in a theorem statement is a vacuity hazard: a mistyped identifier
 -- silently becomes a fresh universal variable.  Off, as in `FormalRV/QParam/Elab.lean`.

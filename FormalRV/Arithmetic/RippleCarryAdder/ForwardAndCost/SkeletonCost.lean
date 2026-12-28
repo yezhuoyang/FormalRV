@@ -127,11 +127,8 @@ example : tcount (gidney_adder_full 4) = 56 := by decide
     `tcount (gidney_adder_forward n) = 7 · n` implies the Toffoli count
     is exactly `n`. The theorem below states this connection. -/
 
-/-- **Bridge theorem**: the T-count of the Lean-encoded Gidney forward
-    cascade equals `7 ·` the paper-claim Toffoli count. This connects
-    the gate-derived value in `RippleCarryAdder.lean` to the data def
-    in `PaperClaims.lean`, formally certifying that the latter is no
-    longer paper-stated but Lean-gate-sequence-derived. -/
+/-- The T-count of Gidney's forward cascade equals `7 ·` the Toffoli count that the paper states
+(`PaperClaims.lean`). -/
 theorem gidney_adder_forward_tcount_matches_PaperClaims (n : Nat) :
     tcount (gidney_adder_forward n) = 7 * gidney_total_toffolis_n_bit_adder n := by
   rw [tcount_gidney_adder_forward]
@@ -183,10 +180,8 @@ example :
     ∧ 7 * gidney_total_toffolis_n_bit_adder 33 = 231 := by
   refine ⟨?_, ?_⟩ <;> decide
 
-/-- **Review-gap closure theorem**: the n-bit Gidney adder T-count
-    with measurement-based uncomputation equals `7n`, matching qianxu
-    Eq. E3's claim. This is the formal derivation of the previously
-    paper-stated count from the Lean-encoded Gidney-AND primitive. -/
+/-- The T-count of the `n`-bit Gidney adder with measurement-based uncomputation is `7n`, as Cain
+and Xu's Eq. E3 states. -/
 theorem gidney_adder_full_with_measurement_uncompute_tcount_eq (n : Nat) :
     gidney_adder_full_with_measurement_uncompute_tcount n = 7 * n := by
   unfold gidney_adder_full_with_measurement_uncompute_tcount

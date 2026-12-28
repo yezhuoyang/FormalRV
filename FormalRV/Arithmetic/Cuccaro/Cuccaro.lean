@@ -38,12 +38,12 @@ def paper_claim_UMA_tcount : Nat := 7
 
 /-! ## Verification: does our encoding meet the cost claim? -/
 
-/-- ✅ MAJ meets the paper claim (T-count = 7). -/
+/-- MAJ meets the paper claim (T-count = 7). -/
 theorem MAJ_meets_paper_claim (a b c : Nat) :
     tcount (cuccaro_MAJ a b c) = paper_claim_MAJ_tcount := by
   simp [cuccaro_MAJ, tcount, paper_claim_MAJ_tcount]
 
-/-- ✅ UMA meets the paper claim (T-count = 7). -/
+/-- UMA meets the paper claim (T-count = 7). -/
 theorem UMA_meets_paper_claim (a b c : Nat) :
     tcount (cuccaro_UMA a b c) = paper_claim_UMA_tcount := by
   simp [cuccaro_UMA, tcount, paper_claim_UMA_tcount]

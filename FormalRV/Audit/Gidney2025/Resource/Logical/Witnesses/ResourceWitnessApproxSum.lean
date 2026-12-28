@@ -43,9 +43,4 @@ theorem gApproxModexp_sum_is_not_a_product :
         FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
 
-#print axioms gApproxModexp_sum_is_not_a_product
-
-
-#print axioms gApproxModexp_sum_is_not_a_product
-
 end FormalRV.Audit.Gidney2025.ResourceProof

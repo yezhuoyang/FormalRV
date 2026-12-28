@@ -452,23 +452,4 @@ theorem the_offsets_move_the_ensures :
   revert h5
   decide
 
-#print axioms segcoh_rows_at_arbitrary_offsets
-#print axioms segcoh_rows_at_arbitrary_offsets_exists
-#print axioms lkDefs_posAt
-#print axioms lkDefs_posSeg
-#print axioms valN_posAt
-#print axioms valN_posSeg_zero_segStride
-#print axioms seg_requires_holds_at_the_free_offset_point
-#print axioms coh_requires_holds_at_the_free_offset_point
-#print axioms the_shipped_nonzero_offset_witnesses_break_the_table_clause
-#print axioms segcoh_rows_at_the_free_offset_point
-#print axioms segcoh_rows_at_posStride_two_and_nonzero_offsets
-#print axioms the_free_offset_point_is_new
-#print axioms the_free_offset_point_is_off_both_pins
-#print axioms the_free_offset_band_is_strided
-#print axioms the_free_offset_lowering_targets_the_strided_cells
-#print axioms the_free_offset_point_reads_a_shifted_nonconstant_slice
-#print axioms the_free_offset_elaboration_is_neither_shipped_one
-#print axioms the_offsets_move_the_ensures
-
 end FormalRV.Examples.Lookup.FreeOffsets

@@ -26,7 +26,7 @@ theorem dataInputs_unique (dataWidth : Nat) : Lifetimes.unique (dataInputs dataW
     List.Nodup.map (fun _ _ equality => (Prod.mk.inj equality).2) (List.nodup_range)
   simpa [Lifetimes.unique] using h
 
-/-- Opaque aggregates and legacy destruction fields need additional implementation contracts. -/
+/-- Opaque aggregates and destruction fields need additional implementation contracts. -/
 def supported (env : String → Nat) (op : SysOp) : Bool :=
   let physical := (op.qubits ++ op.work).all fun site =>
     site.reg == .data || site.reg == .anc

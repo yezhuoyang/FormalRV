@@ -306,10 +306,10 @@ Compare the three lowerings' treatment of the guard index `c`:
 
 | rail | `.measure q c` writes | `.cif c` reads | linked? |
 |---|---|---|---|
-| `Circ.denote` (`GateLang.lean:938-940`) | classical slot `c` | classical slot `c` | ✅ by construction |
-| `toBaseComFF` (`CircBaseComFF.lean:122-129`) | record wire `recBase + c` | record wire `recBase + c` | ✅ by construction |
-| `toBaseCom` before 09-29 | **nothing** (`c` dropped) | data wire `off + c` | ❌ only if `q = c` |
-| `toBaseCom` from 09-29 | record wire `c` (`X` on 1) | record wire `c` | ✅ by construction |
+| `Circ.denote` (`GateLang.lean:938-940`) | classical slot `c` | classical slot `c` | by construction |
+| `toBaseComFF` (`CircBaseComFF.lean:122-129`) | record wire `recBase + c` | record wire `recBase + c` | by construction |
+
+| `toBaseCom` | record wire `c` (`X` on 1) | record wire `c` | by construction |
 
 ⇒ **`toBaseComFF`'s guard convention is `denote`'s, transported onto wires.**  That is why the `mz`
 idiom agrees on the plain rail (there `q = c`, so the data wire briefly serves as the slot) and why

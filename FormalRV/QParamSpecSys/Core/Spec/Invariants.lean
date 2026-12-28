@@ -113,8 +113,8 @@ period is a `machine { distill_period: … }` key now, and this is the arm that 
 def magicSupplyOKAt (P : SysParams) (F period : Nat) (env : String → Nat) (p : SysProg) : Bool :=
   (costOf p).magic ≤ F * (makespan P env p / period)
 
-/-- The legacy arm, at the built-in period.  Kept so existing controls keep their meaning; every
-file-level path goes through `magicSupplyOKAt` with the listing's own `distill_period`. -/
+/-- The check at the built-in period; every file-level path goes through `magicSupplyOKAt` with the
+listing's own `distill_period`. -/
 def magicSupplyOK (P : SysParams) (F : Nat) (env : String → Nat) (p : SysProg) : Bool :=
   -- **`P.magicLatencyNs`, not `distillPeriod`.**  `distillPeriod := 135` is a count of
   --   Cycles and `makespan` is in nanoseconds, so this divided a nanosecond makespan by 135 and
@@ -416,9 +416,8 @@ def peakOf (w : SysOp → Nat) (ws : List Window) : Nat :=
 A `peak_decoders: 1` beside an `overlap: 0` is a statement about a single decode, not about a
 decoder farm.
 
-**A sweep, not the obvious `ws.filter (ws.any …)`.**  I wrote the quadratic form first, two lines
-under the comment on `peakOf` explaining why the quadratic form does not elaborate.  At 38 879
-windows it is 1.5 × 10⁹ interval tests and it hangs.
+**A sweep, not the obvious `ws.filter (ws.any …)`.**  At 38 879 windows the quadratic form is 1.5 ×
+10⁹ interval tests and does not finish.
 
 Sorted by start, one pass.  A window overlaps something earlier iff its start precedes the
 greatest end seen so far; it overlaps something later iff the next window's start precedes its own
@@ -531,10 +530,8 @@ Measured on `GE2021` at its witness:
     peak_qubits as computed before   =    1191
     peak_qubits honouring count/runs =   49696        41.7x
 
-AND ancillas are qubits.  They are counted toward the `qubits` supply, not tracked separately —
-the owner's ruling, and the only reading under which a board that runs out of ancilla space can be
-refused.  Across the three papers `request_ancilla` asks for 49,422 qubits in 3,588 instructions;
-the old walk saw 3,588.
+Ancillas are qubits: they are counted toward the `qubits` supply, so that a board that runs out of
+ancilla space is refused.
 
 **The dedup is gone and that is sound, not a shortcut.**  The previous form kept a live list and
 filtered `!acc.1.contains s` on every open — O(n²), and at 49,696 live sites it does not return.  It
@@ -590,20 +587,13 @@ def peakLiveTagged (env : String → Nat) (ws : List (Window × Bool)) : Nat :=
        | .requestAncilla n => (o.qubits.map (fun q => width q (n.eval env))).foldl (· + ·) 0
        | _ => 0)
       + (o.work.map (fun q => width q 1)).foldl (· + ·) 0
-    -- **A `measure` is what retires a qubit, and `consumes` is always empty.**
-    --   This term used to read `o.consumes`, and `consumes` left the grammar by the owner's
-    --   ruling — *"There is no need to add `consumes data[0]` … anywhere for any resource"* —
-    --   so `Parser.lean` hard-codes `consumes := []` on every parsed op.  The closing term was
-    --   therefore identically zero, `peakLive` never decremented, and what it returned was not a
-    --   peak at all: it was the total ever allocated.  On `GE2021` that is 49,696 against a
-    --   true peak that is far smaller, because an ancilla is live only between its request and
-    --   its measurement.
-    -- The closing event is derivable and needs no annotation, which is exactly why the owner
-    --   removed the annotation.  `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure`
+    -- A `measure` retires a qubit: an ancilla is live between its request and its measurement.
+    -- `consumes` is not in the grammar, and `Parser.lean` sets it to `[]` on every parsed
+    -- operation. `compiler/lib/syntax/sys_ast.ml` states the rule: *"`measure`
     --   consumes what it measures, and every virtual resource is single-assignment, so nothing is
     --   ever handed back."*  So a `measure` retires the sites it names, and the sweep closes there.
     -- `o.consumes` is still added, not dropped: it is empty on every parsed listing, but a
-    --   hand-built `SysOp` may carry one and silently ignoring it would be the same class of bug.
+    -- hand-built `SysOp` may carry one.
     let closed : Nat := if x.2 then 0 else
       (match o.kind with
        | .measure _ => (o.qubits.map (fun q => width q 1)).foldl (· + ·) 0

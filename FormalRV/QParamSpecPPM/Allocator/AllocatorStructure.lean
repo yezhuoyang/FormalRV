@@ -162,8 +162,4 @@ theorem ppmDenote_some_iff (genv : PPMGadgetEnv) (ifuel : Nat) (aenv : ArrEnv)
   · rintro ⟨c, next, cm, ha, hc⟩
     exact ⟨c, ⟨next, cm, ha⟩, hc⟩
 
-#print axioms alloc_app_some_iff
-#print axioms alloc_forRange_of
-#print axioms ppmDenote_some_iff
-
 end FormalRV.QParamSpecPPM.AllocatorStructure

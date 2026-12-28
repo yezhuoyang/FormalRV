@@ -35,10 +35,8 @@ open FormalRV.QParamSpec.BasisRail
 `qclaInPlace`, `qclaInPlaceStd`, `qclaPieceAdd`, `qclaPieceAddC`.
 
 **The one piece of real mathematics here is `lgM1`.**  `mod-2n-sec` runs the carry tree at
-width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a second log.  An earlier note in the
-`.prog` predicted that this forces a second log parameter threaded through `qclaPieceAdd` /
-`qclaRunwayAdd` and the `Std` placements; that prediction was wrong, and
-§17a is why: `2^lg ≤ n < 2·2^lg` determines `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
+width `n − 1`, so its count is in `w(n−1)` and `⌊log(n−1)⌋` — a second log.  It needs no second log
+parameter (§17a): `2^lg ≤ n < 2·2^lg` determines `⌊log(n−1)⌋`, and the `.prog` writes it in-line as
 `lg - 1 + ((n - 2^lg) - (n - 2^lg - 1))` — an indicator built from truncated subtraction, because
 `GExpr` (the circuit index language) has no `ilog2` and the `.prog` conditional is parsed at the
 wrong precedence.

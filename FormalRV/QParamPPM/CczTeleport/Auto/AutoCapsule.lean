@@ -53,8 +53,8 @@ theorem reset3 {u v w : Fin dim} {ru rv rw : Nat} (huv : (u : Nat) ≠ v) (huw :
     exact suppAt_c_eval_of_fresh hq _ (mzInto_fresh q3 q6) (suppAt_c_eval_of_fresh hq _
       (mzInto_fresh q2 q5) (suppAt_c_eval_of_fresh hq _ (mzInto_fresh q1 q4) hρq))
 
-theorem pairT_conj {z1 z2 x1 x2 : Nat} {U : Square dim} (hU : ∀ r ∈ [z1, z2, x1, x2], CommutesAt U r)
-    (c s1 s2 : Bool) (T : DensityMat dim) :
+theorem pairT_conj {z1 z2 x1 x2 : Nat} {U : Square dim}
+    (hU : ∀ r ∈ [z1, z2, x1, x2], CommutesAt U r) (c s1 s2 : Bool) (T : DensityMat dim) :
     conjBy U (pairT z1 z2 x1 x2 c s1 s2 T) = pairT z1 z2 x1 x2 c s1 s2 (conjBy U T) := by
   unfold pairT; split
   · rw [flip_comm (hU z2 (by simp)), flip_comm (hU z1 (by simp))]
@@ -62,12 +62,13 @@ theorem pairT_conj {z1 z2 x1 x2 : Nat} {U : Square dim} (hU : ∀ r ∈ [z1, z2,
 
 theorem allRecs_conj {m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat}
     {U : Square dim}
-    (hU : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂, xc₁, xc₂],
-      CommutesAt U r) (i : AIdx) (τ : DensityMat dim) :
+    (hU : ∀ r ∈ [m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁, xb₂, zc₁, zc₂,
+    xc₁, xc₂], CommutesAt U r) (i : AIdx) (τ : DensityMat dim) :
     conjBy U (allRecs m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ i τ) =
       allRecs m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ i (conjBy U τ) := by
   unfold allRecs
-  have m4 : ∀ {l : List Nat}, (∀ r ∈ l, r ∈ [m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁,
+  have m4 : ∀ {l : List Nat},
+    (∀ r ∈ l, r ∈ [m₁, m₂, m₃, s₁, s₂, s₃, za₁, za₂, xa₁, xa₂, zb₁, zb₂, xb₁,
       xb₂, zc₁, zc₂, xc₁, xc₂]) → ∀ r ∈ l, CommutesAt U r := fun hl r hr ↦ hU r (hl r hr)
   have hc : ∀ r ∈ [zc₁, zc₂, xc₁, xc₂], CommutesAt U r := m4 (by
     intro r hr
@@ -90,11 +91,13 @@ theorem allRecs_conj {m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb�
 section template
 
 variable (a b c x y z p1 q1 p2 q2 p3 q3 : Fin dim) (rx ry rz r₃ r₄ r₅ r₆ r₇ r₈ : Nat)
-  (M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat) (Fa Fb Fc : BaseCom dim)
+  (M m₁ m₂ m₃ s₁ s₂ s₃ za₁ za₂ xa₁ xa₂ zb₁ zb₂ xb₁ xb₂ zc₁ zc₂ xc₁ xc₂ : Nat)
+  (Fa Fb Fc : BaseCom dim)
 
 /-- Reset the nine sites. -/
 noncomputable def autoResetCom : BaseCom dim :=
-  Com.useq (resetCom x y z rx ry rz) (Com.useq (resetCom p1 q1 p2 r₃ r₄ r₅) (resetCom q2 p3 q3 r₆ r₇ r₈))
+  Com.useq (resetCom x y z rx ry rz)
+    (Com.useq (resetCom p1 q1 p2 r₃ r₄ r₅) (resetCom q2 p3 q3 r₆ r₇ r₈))
 
 /-- Set the nine reset records to `0` (the identity on admitted inputs). -/
 noncomputable def autoCleanCom : BaseCom dim :=
@@ -120,8 +123,8 @@ noncomputable def autoJunk (σ : DensityMat dim) : DensityMat dim :=
 
 
 theorem autoReset_conj {U : Square dim}
-    (hU : ∀ w ∈ [(x : Nat), y, z, rx, ry, rz, (p1 : Nat), q1, p2, r₃, r₄, r₅, (q2 : Nat), p3, q3, r₆, r₇,
-      r₈], CommutesAt U w) (ρ : DensityMat dim) :
+    (hU : ∀ w ∈ [(x : Nat), y, z, rx, ry, rz, (p1 : Nat), q1, p2, r₃, r₄, r₅, (q2 : Nat), p3,
+    q3, r₆, r₇, r₈], CommutesAt U w) (ρ : DensityMat dim) :
     conjBy U (c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) ρ) =
       c_eval (autoResetCom x y z p1 q1 p2 q2 p3 q3 rx ry rz r₃ r₄ r₅ r₆ r₇ r₈) (conjBy U ρ) := by
   unfold autoResetCom

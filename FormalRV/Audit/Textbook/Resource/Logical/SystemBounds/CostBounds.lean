@@ -57,8 +57,7 @@ namespace FormalRV.Shor.Program.GateLang
 /-! ## §0. The cost order, and the two per-field combinators
 
 `Cost` is a five-field record of `Nat`s.  Everything below is per field; nothing here ever unfolds
-`Cost.add` inside a `simp` set together with `crzCost`, which is a measured non-terminating loop
-(`scratchpad/design/probes/artifact-first_leaf_factor.out:75,78`).  The five projection lemmas
+`Cost.add` inside a `simp` set together with `crzCost`, which loops.  The five projection lemmas
 `cost_add_*` plus `omega` do the arithmetic instead. -/
 
 @[simp] private theorem cost_add_t (a b : Cost) : (a + b).t = a.t + b.t := rfl
@@ -669,19 +668,19 @@ def bracketProbe : CostExpr :=
 
 theorem bracketProbe_eval : (bracketProbe.eval [] []).t = 3 := by decide
 
-/-- [CTRL] The ceiling strictly exceeds the value — the `iteE` really is widened. -/
+/-- The ceiling strictly exceeds the value — the `iteE` really is widened. -/
 theorem bracketProbe_ceil_gt_eval :
     (bracketProbe.eval [] []).t < (bracketProbe.evalCeil [] []).t := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_ceil_gt_eval
 
-/-- [CTRL] The bracket has a non-empty interior: floor < ceiling. -/
+/-- The bracket has a non-empty interior: floor < ceiling. -/
 theorem bracketProbe_floor_lt_ceil :
     (bracketProbe.evalFloor [] []).t < (bracketProbe.evalCeil [] []).t := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_floor_lt_ceil
 
-/-- [CTRL] …and the bracket theorems are instantiable at that probe, so they are not vacuous. -/
+/-- …and the bracket theorems are instantiable at that probe, so they are not vacuous. -/
 theorem bracketProbe_sandwich :
     Cost.le (bracketProbe.evalFloor [] []) (bracketProbe.eval [] []) ∧
     Cost.le (bracketProbe.eval [] []) (bracketProbe.evalCeil [] []) :=
@@ -689,7 +688,7 @@ theorem bracketProbe_sandwich :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.bracketProbe_sandwich
 
-/-- [CTRL] `Cost.le` is not `True`: it refuses a pair that violates a single field. -/
+/-- `Cost.le` is not `True`: it refuses a pair that violates a single field. -/
 theorem cost_le_refuses : ¬ Cost.le { t := 5 } { t := 3 } := by decide
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.cost_le_refuses

@@ -413,30 +413,6 @@ theorem kz_iterations_is_not_vacuous :
   exact kz_groverIterationsC_at30 (dim := 16) (q := 4) 4 1 3 4 8 (groverEnv 4 1 3 4 8)
     (by omega) (by omega) (by omega) (by omega) (fun w hw => by omega) C hC
 
-#print axioms mcz_defines_C
-#print axioms groverOracle_defines_C
-#print axioms groverDiffusion_defines_C
-#print axioms groverIterate_defines_C
-#print axioms kz_of_lower
-#print axioms pz_of_conjBy_basisAct_id
-#print axioms pz_czCom
-#print axioms pz_mczFullCom
-#print axioms kz_mcz_call_C
-#print axioms kz_hBand_C
-#print axioms kz_xBand_C
-#print axioms kz_xMask_C
-#print axioms kz_groverOracle_call_C
-#print axioms kz_groverDiffusion_call_C
-#print axioms kz_groverIterate_call_C
-#print axioms kz_groverIterationsC
-#print axioms kz_groverIterationsC_at30
-#print axioms kz_iterations_lowering_exists
-#print axioms kz_recordBand_C
-#print axioms kz_groverProgC
-#print axioms grProgC_eq
-#print axioms kz_grProgC_at32
-#print axioms kz_iterations_is_not_vacuous
-
 /-! ## §11 The data band `[0, n)` — released by the readout
 
 Not preserved: the `H` band and the iterations write these wires.  They come back to `|0⟩` because
@@ -593,12 +569,5 @@ theorem groverProgram_row_is_satisfiable :
   ⟨_, rfl, by decide,
    fun q hq => grProgC_zeroAt_below_records 4 1 9 4 8 (by omega) (by omega) (by omega)
      (by omega) q hq _ rfl⟩
-
-#print axioms grProgC_zeroAt_inputs
-#print axioms grProgC_zeroAt_above_inputs
-#print axioms grProgC_zeroAt_below_records
-#print axioms groverProgram_correct
-#print axioms groverProgram_row_closed
-#print axioms groverProgram_row_is_satisfiable
 
 end FormalRV.Examples.Grover

@@ -56,7 +56,7 @@ def renderParityS (sel : List IdxExpr) : String :=
 
 /-! ## §2. The three lines of a statement.
 
-`surgeryLine` is where the owner's hard requirement becomes visible: it always prints the merge
+`surgeryLine` always prints the merge
 and its round count, so a reader can see that the `d` rounds exist for every logical operation. -/
 
 /-- The merge and its `d` rounds of syndrome extraction. -/

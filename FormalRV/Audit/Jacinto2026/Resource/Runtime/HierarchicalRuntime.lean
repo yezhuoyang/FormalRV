@@ -12,10 +12,7 @@ on a certificate of the exact stage (`export_hierarchy --hrs check`, report in
 `Resource/Reports/HierarchicalRuntime/`), not by the kernel. This module pins the assumptions
 and the exact arithmetic of the table.
 
-All three rows were computed again after the planner fix of 17 November 2026 (a cut of a stage
-into units could drop a dependency): the program row is unchanged, the PPM row 2.92 hours longer
-(walked with `walk one-record jcMultiplication`, `README.md`), the QEC row 17.04 ms longer.
--/
+The PPM row is walked with `walk one-record jcMultiplication` (`README.md`). -/
 
 set_option autoImplicit false
 
@@ -61,13 +58,12 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the monolithic
 point, checked by the checker of record
-(`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`), each after the planner fix of 17
-November 2026. The PPM stage is walked with `walk marks`: a unit's record marks join its wires as
-the reference of the lagging-wire rule; raising a wire only delays. It is also walked with
-`walk one-record jcMultiplication`: the source cells named under each multiplication are one record,
-which only adds dependencies; so the bound is still a checked upper bound.
-The QEC stage is walked with `walk loop-runs`: a loop whose body makes no call joins its run of
-statements as one unit, which changes the units, not the dependencies. -/
+(`Resource/Reports/HierarchicalRuntime/Jacinto2026.<stage>.json`). The PPM stage is walked with
+`walk marks`: a unit's record marks join its wires as the reference of the lagging-wire rule;
+raising a wire only delays. It is also walked with `walk one-record jcMultiplication`: the source
+cells named under each multiplication are one record, which only adds dependencies; so the bound is
+still a checked upper bound. The QEC stage is walked with `walk loop-runs`: a loop whose body makes
+no call joins its run of statements as one unit, which changes the units, not the dependencies. -/
 theorem bounds : progBound = 1745982675800000 ∧ qppmBound = 149859779258926000 ∧
     qecBound = 590480586293200 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

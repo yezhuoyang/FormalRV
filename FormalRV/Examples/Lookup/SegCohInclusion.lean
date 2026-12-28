@@ -560,36 +560,4 @@ theorem inclusion_is_false_without_the_ordered_pos_ctl_bound :
   rw [h1] at h6
   exact absurd h6 (by decide)
 
-#print axioms lookupVar_withVar_ne
-#print axioms mem_restWires
-#print axioms restWires_congr
-#print axioms gen_range_wires
-#print axioms gen_ctl_wires
-#print axioms gen_pos_wires
-#print axioms gen_pos_wires_zero
-#print axioms gen_pos_mem_lt
-#print axioms gen_wrapW_mem_le_ct
-#print axioms gen_segKet_wires_unfold
-#print axioms gen_segKet_mem_le_ct
-#print axioms lkSeg_recBand_subset_restWires
-#print axioms segCtxAtGen_is_segCtxAtG
-#print axioms lkSeg_recBand_subset_restWires_at_segCtxAtGen
-#print axioms packed_inclusion_agrees_with_the_shipped_equality
-#print axioms gap_segKet_wires
-#print axioms gap_restWires
-#print axioms inclusion_holds_and_equality_fails_at_posStride_two
-#print axioms the_gap_wires_are_the_difference
-#print axioms driver_hsub_at_a_general_layout
-#print axioms gen_ybound
-#print axioms gen_ubound
-#print axioms lkSeg_row_at_a_general_layout_of_residual
-#print axioms lkSegResidualGen_is_lkSegResidualG
-#print axioms lkSeg_requires_arity
-#print axioms lkSeg_pos_ctl_separation_is_pointwise
-#print axioms lkSeg_pos_order_bound_is_against_dim
-#print axioms lkCoh_supplies_the_ordered_pos_ctl_bound
-#print axioms bad_layout_satisfies_all_thirteen_requires_conjuncts
-#print axioms bad_segKet_wires
-#print axioms inclusion_is_false_without_the_ordered_pos_ctl_bound
-
 end FormalRV.Examples.Lookup.SegCohInclusion

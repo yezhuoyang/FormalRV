@@ -205,10 +205,8 @@ private theorem foldr_useq_isSome {dim : Nat} (cell : Nat → Option (BaseCom di
     ∀ `dim`, ∀ `env`, ∀ `off`.  Nothing is instantiated; the three loop arms are discharged by the
     fold lemmas at an abstract trip count.
 
-    This is the shared half of `GadgetSpec.lowers`.  Every lane needs "the elaborate lowers"
-    before `S` is about anything, and before this theorem each lane had to re-derive it — the
-    only "lowers" facts in `FormalRV/QParam/` were `EmbedIsAMap.{embRd,plcRd}_lowers`, two `rfl`s at
-    one concrete circuit at `dim = 8`, which is instantiation and not a rule.
+    This is the shared half of `GadgetSpec.lowers`.  A semantic statement `S` is about a program
+    only when its elaboration lowers, which this theorem gives in general.
 
     The `ctrlFree` hypothesis is not a weakening of convenience: `comReady_does_not_imply_lowering`
     shows the statement is false without it.  A lane whose program has a quantum control (`§2
@@ -407,7 +405,6 @@ theorem lower_call_never (n : String) (args : List GExpr) (m : MapExpr) (env : V
 theorem lower_prim_never (n : String) (args : List GExpr) (env : VarEnv) (off : Nat) :
     (Circ.prim n args).toBaseCom aenv dim env off = none := rfl
 
-
 /-- The equational form of sequencing — it names the resulting term, which the `isSome` form does
     not.  Needed wherever a lane must say something about the lowering (e.g. `0 < comOps`) and not
     merely that it exists. -/
@@ -429,7 +426,6 @@ theorem lower_unrollAsc {g : Nat → Circ} {env : VarEnv} {off : Nat}
   induction n with
   | zero => rfl
   | succ n ih => rw [FormalRV.QParam.unrollAsc_succ]; exact lower_seq aenv ih (hg n)
-
 
 /-- The elaborated head-first loop (`forRangeH`) lowers when every cell does.  ∀ trip count.
     Generalised over the cell family, because `unrollHead` re-indexes it at each peel. -/
@@ -643,7 +639,6 @@ theorem lower_ctrl_of_fresh {q : GExpr} {b : Circ} {env : VarEnv} {off : Nat}
     records as `CtrlArmStable`, and folding it into the general rule would hide that. -/
 theorem lower_ctrl_Rz (q t k : GExpr) (env : VarEnv) (off : Nat) :
     ((Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv dim env off).isSome = true := rfl
-
 
 end Domain
 

@@ -267,7 +267,7 @@ theorem ascGate_only_trip_is_satisfiable :
 theorem toBaseCom_unrollAsc_gate_is_satisfiable (dim : Nat) :
     ascGate (fun _ => Gate.X 0) 2 = Gate.seq (Gate.seq Gate.I (Gate.X 0)) (Gate.X 0) := rfl
 
-/-! ### §12b‴ The ascending-family meta-rule — *"a legacy `| 0 => I | k+1 => seq (aux k)
+/-! ### §12b‴ The ascending-family meta-rule — *"a library `| 0 => I | k+1 => seq (aux k)
 (cell k)` recursion is `ascGate cell`"*, proved once
 
 The instances (`prepareConstRead_eq_ascGate`, `prepareMaskedConstRead_eq_ascGate`,
@@ -276,30 +276,27 @@ multiplier and the three swap families) would each be the same four lines:
 
     intro n; induction n with
     | zero => rfl
-    | succ m ih => show Gate.seq (legacy m) _ = Gate.seq (ascGate _ m) _
+    | succ m ih => show Gate.seq (library m) _ = Gate.seq (ascGate _ m) _
                    rw [ih]
                    <cell tidy>
 
 The induction never varies.  Only the `<cell tidy>` does, and that is a fact about one cell, not
 about the fold — so it is a hypothesis, stated once and read once.
 
-Both hypotheses are `rfl` for every legacy recursion of this shape, because that shape is
+Both hypotheses are `rfl` for every library recursion of this shape, because that shape is
 `ascGate`'s.  So the typical instance is a one-liner, and a family whose cell is spelled
 differently (`cond`/`bif` against `if … = true`, `read_idx k` against `3*k`) pays for the
 difference once, at `hs`, instead of inside an induction. -/
 /-! ### §12b⁗ The two nestings compute the same function — `ascGate` ⇄ `headGate`
 
-**§12b shipped both nestings and no bridge between them, and that is a real obstruction, not
-an aesthetic one.**  `Gate.seq` is a constructor, so `((I;g₀);g₁);g₂` and `g₀;(g₁;(g₂;I))` are
-different terms — the exact defect `corpus-gates-are-not-term-equal-to-arithmetic-legacy` records,
-where five factors in the same order but a different nesting broke a whole chain.
+This section relates the two nestings of §12b. `Gate.seq` is a constructor, so `((I;g₀);g₁);g₂` and
+`g₀;(g₁;(g₂;I))` are different terms.
 
 Who needs it.  A `.prog` loop written `for lo ≤ k < hi` elaborates to `unrollAsc`, i.e. `ascGate`
-(left-nested).  Several legacy chains are right-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
-cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `Shor.prog` dodged this by writing its
-`majChain` with `forRangeH`; `CainXu2026.prog`'s `relocMajChain` and `GE2021.prog`'s do not —
-they are plain ascending `for` loops over the same legacy chain.  Without this bridge every such
-transplant is blocked on a re-association that cannot be `rfl`.
+(left-nested).  Several library chains are right-nested — `cuccaro_maj_chain (n+1) q = MAJ q ⨾
+cuccaro_maj_chain n (q+2)` is `headGate`'s shape.  `Shor.prog` writes its `majChain` with
+`forRangeH`; `CainXu2026.prog`'s `relocMajChain` and `GE2021.prog`'s do not — they are plain
+ascending `for` loops over the same library chain.  The re-association is not `rfl`.
 
 And the bridge is at the **`BasisFn`** level, where it is free: `Gate.applyNat (seq a b) f` is
 `applyNat b (applyNat a f)`, and function composition is associative even though `Gate.seq` is not.
@@ -333,7 +330,7 @@ theorem applyNat_ascGate_succ (gt : Nat → Gate) (m : Nat) (f : BasisFn) :
           (FormalRV.Arithmetic.Gate.applyNat (ascGate gt m) f) := rfl
 
 /-- **The bridge.**  The ascending and head-first trees over the same cells are the same
-    basis action.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested legacy
+    basis action.  This is what lets a plain `for` loop in a `.prog` reuse a right-nested library
     chain's correctness theorem. -/
 theorem applyNat_ascGate_eq_headGate (gt : Nat → Gate) :
     ∀ (n : Nat) (f : BasisFn),
@@ -528,14 +525,14 @@ theorem ascGate_wellTyped {dim : Nat} (gt : Nat → Gate) (h0 : 0 < dim) :
 /-! ### §12b‴ Peeling the last cell off a `downGate`
 
 Why this is needed.  `downGate` accumulates into a seed (`downGate gt (seq seed (gt n)) n`),
-but the legacy descending chains recurse on the suffix index instead —
+but the library descending chains recurse on the suffix index instead —
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)`
 (`cuccaro_maj_chain_inv` in `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`).  The two are the
-same tree and the induction cannot see it: the legacy's hypothesis is about a shifted cell map, the
+same tree and the induction cannot see it: the library's hypothesis is about a shifted cell map, the
 fold's is about a bigger seed.
 
 This lemma is the join: it re-expresses one `downGate` step as *the shifted map, then cell 0*,
-which is exactly the legacy's shape.  Proved by induction on `n` generalising the seed — with the
+which is exactly the library's shape.  Proved by induction on `n` generalising the seed — with the
 seed fixed the step does not go through, because the recursive call changes it. -/
 theorem downGate_peel (gt : Nat → Gate) :
     ∀ (n : Nat) (seed : Gate),
@@ -637,7 +634,6 @@ theorem specTriple_of_gate_transplant
   refine underBinders_mp1 de fuel b.binders c _ _ ?_ hrun
   intro c' h
   exact ⟨h.2, by rw [h.1]; exact c_eval_gateCom G hwt (enc c')⟩
-
 
 /-! ### §12d The locality of a `Gate` — what lets a composite row exist
 

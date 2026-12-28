@@ -33,7 +33,8 @@ def wire2 (n : Nat) (y x : Fin n) (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) 
 
 theorem filter_agree2 {y x : Fin n} (hyx : y ≠ x) (b : Bits n) :
     Finset.univ.filter (fun c : Bits n ↦ ∀ v, v ≠ y → v ≠ x → b v = c v) =
-      Finset.univ.image (fun p : Fin 2 × Fin 2 ↦ Function.update (Function.update b y p.1) x p.2) := by
+      Finset.univ.image (fun p : Fin 2 × Fin 2 ↦ Function.update (Function.update b y p.1) x
+      p.2) := by
   ext c
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image, Prod.exists]
   constructor
@@ -49,7 +50,8 @@ theorem filter_agree2 {y x : Fin n} (hyx : y ≠ x) (b : Bits n) :
     rw [Function.update_of_ne hvx, Function.update_of_ne hvy]
 
 theorem update2_injective {y x : Fin n} (hyx : y ≠ x) (b : Bits n) :
-    Function.Injective (fun p : Fin 2 × Fin 2 ↦ Function.update (Function.update b y p.1) x p.2) := by
+    Function.Injective (fun p : Fin 2 × Fin 2 ↦ Function.update (Function.update b y p.1) x
+    p.2) := by
   intro p q h
   have hx := congrFun h x
   have hy := congrFun h y
@@ -103,7 +105,8 @@ theorem wireOp_eq_wire2_left {y x : Fin n} (hyx : y ≠ x) (U : Matrix (Fin 2) (
   ext i j
   simp only [wireOp, wire2, Matrix.kroneckerMap_apply, Matrix.one_apply]
   by_cases h : ∀ v, v ≠ y → bits i v = bits j v
-  · rw [ite_eq_left h, ite_eq_left (fun v hvy _ ↦ h v hvy), ite_eq_left (h x (Ne.symm hyx)), mul_one]
+  · rw [ite_eq_left h, ite_eq_left (fun v hvy _ ↦ h v hvy), ite_eq_left (h x (Ne.symm hyx)),
+      mul_one]
   · rw [ite_eq_right h]
     by_cases h2 : ∀ v, v ≠ y → v ≠ x → bits i v = bits j v
     · rw [ite_eq_left h2]
@@ -157,8 +160,8 @@ theorem hgadget4 (a b c e : Bool) :
           (projHalf (k2 (FormalRV.BQCode.Pauli.X).toMatrix (FormalRV.BQCode.Pauli.X).toMatrix) c *
             ((if b then k2 (FormalRV.BQCode.Pauli.X).toMatrix 1 else 1) *
               (projHalf (k2 (FormalRV.BQCode.Pauli.Z).toMatrix 1) b *
-                (projHalf (k2 (FormalRV.BQCode.Pauli.X).toMatrix (FormalRV.BQCode.Pauli.Z).toMatrix) a *
-                  k2 1 (col 1 1))))))) =
+                (projHalf (k2 (FormalRV.BQCode.Pauli.X).toMatrix (FormalRV.BQCode.Pauli.Z).toMatrix)
+                a * k2 1 (col 1 1))))))) =
     (if c && xor a e then -1 / 4 else 1 / 4 : ℂ) • k2 hMat (ecol e) := by
   rw [pauliZ_eq, pauliX_eq]
   cases a <;> cases b <;> cases c <;> cases e <;>
@@ -179,7 +182,8 @@ theorem ite_wire2 {y x : Fin n} (hyx : y ≠ x) (M : Matrix (Fin 2 × Fin 2) (Fi
   · simp [one_eq_wire2 hyx]
   · simp
 
-theorem k2_mul_k2 (U V U' V' : Matrix (Fin 2) (Fin 2) ℂ) : k2 U V * k2 U' V' = k2 (U * U') (V * V') :=
+theorem k2_mul_k2 (U V U' V' : Matrix (Fin 2) (Fin 2) ℂ) :
+    k2 U V * k2 U' V' = k2 (U * U') (V * V') :=
   (Matrix.mul_kronecker_mul U U' V V').symm
 
 theorem wireOp_mul_wireOp_eq_wire2 {y x : Fin n} (hyx : y ≠ x) (U V : Matrix (Fin 2) (Fin 2) ℂ) :

@@ -646,11 +646,6 @@ theorem lookupW_at_d_zero_is_empty (tbl : List Nat) (dim : Nat) (env : VarEnv) :
 
 /-! ## §7. Verifier gate -/
 
-#print axioms segCohE_defines
-#print axioms seg_ConvC
-#print axioms segCE_eval
-#print axioms lookup_R_count_holds
-#print axioms lookup_R_count_at_every_d_holds
 
 #verify_clean FormalRV.Examples.Lookup.Spec.segCohE_defines
 #verify_clean FormalRV.Examples.Lookup.Spec.pevalAt_fix

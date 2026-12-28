@@ -129,8 +129,7 @@ theorem zeroToff_fails_a_toffoli_block (b : SpecBlock) (de : DefEnv) (fuel : Nat
   rw [hzero] at hk
   exact hpos (by exact_mod_cast hk.symm)
 
-/-! The former source-shape checks for an accumulator-free GE2021 postcondition
-were retired after the source repair. The current coherent arithmetic columns are
+/-! The coherent arithmetic columns are
 checked in `GidneyEkera2021.HoareLoadedStateSource`; their actual finite-state
 recurrence is proved in `HoareLoadedStateAction`. The complete canonical program
 contract is proved in `HoareSourceSemantic`. The quantum-only skip controls above

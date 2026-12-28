@@ -323,9 +323,6 @@ theorem ccAdder_two_bit_meets_its_spec (F : Nat) (c : Ctx)
     specTriple ccAdderReq ccDefs F c 5 (gateCom 5 (cuccaro_n_bit_adder_full 2 0)) :=
   ccAdder_meets_its_spec F c 5 2 0 hnc hbc (by omega) _ (ccAdder_lower 5 2 0)
 
-#print axioms ccAdder_two_bit_meets_its_spec
-
-
 /-! ## §5 The second row — `ccPrepareConstRead`, and what it cost
 
 The body is `Shor.prog`'s `prepConst` verbatim (a loop whose cell is a compile-time branch on
@@ -480,7 +477,7 @@ uniform ascending recursion, so §12b′'s `ascGate` covers it and the bridge is
 step is `rfl`.  Exactly as `prepareConstRead` and `prepareMaskedConstRead` were on the Gidney side;
 three gadgets across two layouts, one rail lemma.
 
-The legacy argument order is `(bits, q_start, N, flagPos)` and the `.prog`'s is
+The library argument order is `(bits, q_start, N, flagPos)` and the `.prog`'s is
 `(bits, base, cst, ctl)` — the same order, but `N` here is the constant, not the modulus.  Reading
 `N` as a modulus would be a different circuit. -/
 
@@ -490,11 +487,11 @@ def ccPmCellG (B C ctl k : Nat) : Gate :=
 theorem sqir_prepareMaskedConstRead_eq_ascGate (B C ctl : Nat) : ∀ n : Nat,
     sqir_prepareMaskedConstRead n B C ctl = ascGate (ccPmCellG B C ctl) n :=
   -- §12b‴ supplies the induction; what is left is the one thing that is special here.
-  -- The legacy uses `cond` (`bif`), this file uses `if … = true`.  Equal but not definitionally
+  -- The library uses `cond` (`bif`), this file uses `if … = true`.  Equal but not definitionally
   --   so: `by_cases` splits the proposition and leaves `bif (testBit C k)` unreduced, so both
   --   branches fail on `rfl`.  Splitting the BOOL itself reduces both spellings at once.
   -- `cases … <;> rfl` alone is not enough here, unlike the other families: the meta-rule's
-  --   hypothesis leaves the legacy side still folded at `k+1`, so the bool split rewrites only the
+  --   hypothesis leaves the library side still folded at `k+1`, so the bool split rewrites only the
   --   corpus cell.  Naming the split (`hb`) and letting `simp` unfold the recursion reduces both
   --   spellings at once.
   ascGate_of_recursion rfl (fun k => by
@@ -540,11 +537,11 @@ theorem ccPmCellG_is_not_trivial (B ctl : Nat) :
   unfold ccPmCellG
   rw [ite_eq_left (by decide)]
 
-/-! ## §M2 `ccCondAdd` / `ccCondSub` — and the legacy spine matches exactly
+/-! ## §M2 `ccCondAdd` / `ccCondSub` — and the library spine matches exactly
 
 `sqir_conditionalAddConstGate` (`FormalRV/Arithmetic/Cuccaro/CuccaroSQIRCondAdd.lean`) is
 `seq prep (seq adder prep)` — right-nested, the same shape a three-statement body parses to — so
-the parse is the legacy gate as a term, not merely as an action: `ccCondAdd_lower` lands on it.
+the parse is the library gate as a term, not merely as an action: `ccCondAdd_lower` lands on it.
 
 Fuel: outer `12`, call 1 + outer seq 1 ⇒ s₁ at `10`; inner seq 1 ⇒ s₂, s₃ at `9`.
 `ccPrepareMaskedConstRead` needs `F+8` (10 = 2+8, 9 = 1+8) and `ccAdder` needs `F+8` (9 = 1+8). -/
@@ -563,7 +560,7 @@ theorem ccCondAdd_lower (dim bits B C ctl F : Nat) (env venv : List (String × N
       (ccAdder_lower_G dim bits B (F+1) env venv)
       (ccPrepMasked_lower_G dim bits B C ctl (F+1) env venv))
 
-/-- `ccCondSub` is a one-line wrapper and the legacy is too:
+/-- `ccCondSub` is a one-line wrapper and the library is too:
 `sqir_conditionalSubConstGate bits q N flag = sqir_conditionalAddConstGate bits q (2^bits - N) flag`
 (`:200`).  So the row is `ccCondAdd_lower` at a shifted argument. -/
 theorem ccCondSub_lower (dim bits B N ctl F : Nat) (env venv : List (String × Nat)) :
@@ -576,7 +573,7 @@ theorem ccCondSub_lower (dim bits B N ctl F : Nat) (env venv : List (String × N
         [GExpr.lit bits, GExpr.lit B, GExpr.lit N, GExpr.lit ctl] rfl]
   exact ccCondAdd_lower dim bits B (2^bits - N) ctl F env venv
 
-/-! ## §M3 `ccCompareConstForward` — the comparator's forward half, pinned to the legacy term
+/-! ## §M3 `ccCompareConstForward` — the comparator's forward half, pinned to the library term
 
 `cuccaro_compareConstForwardGate` (`FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) is
 `seq (prepareConstRead bits q (2^bits - N)) (maj_chain bits q)` — the two-statement body, term for
@@ -597,7 +594,7 @@ theorem ccCompareConstForward_lower (dim bits B N F : Nat) (env venv : List (Str
     (ccMajChain_lower_G dim bits B F env venv)
 
 /- `ccSubConstReverseOnly` — the mirror half: `ccUmaChainRev` then the same const wall, the
-legacy `cuccaro_subConstReverseOnlyGate` as a term. -/
+library `cuccaro_subConstReverseOnlyGate` as a term. -/
 theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (String × Nat)) :
     (FormalRV.QParam.elabAt ccGadgets [] (F+10) env
         (Circ.call "ccSubConstReverseOnly" [GExpr.lit bits, GExpr.lit B, GExpr.lit N]
@@ -610,9 +607,9 @@ theorem ccSubConstReverseOnly_lower (dim bits B N F : Nat) (env venv : List (Str
     (ccUmaChainRev_lower_G dim bits B F env venv)
     (ccPrep_lower_G dim bits B (2^bits - N) F env venv)
 
-/-! ## §M4 `ccMajChainInv` — the descending loop, joined to the legacy by §12b‴
+/-! ## §M4 `ccMajChainInv` — the descending loop, joined to the library by §12b‴
 
-**The legacy recurses on the suffix, the fold on the seed.**
+**The library recurses on the suffix, the fold on the seed.**
 `cuccaro_maj_chain_inv (n+1) q = seq (cuccaro_maj_chain_inv n (q+2)) (MAJ_inv q …)` shifts the
 base index; `downGate gt seed (n+1) = downGate gt (seq seed (gt n)) n` grows the seed.  They build
 the same tree and a direct induction cannot see it — the hypotheses are about different things.
@@ -636,7 +633,7 @@ theorem cuccaro_maj_chain_inv_eq_downGate : ∀ (n B : Nat),
         show cuccaro_MAJ_inv (B + 2*(k+1)) _ _ = cuccaro_MAJ_inv ((B+2) + 2*k) _ _
         congr 1 <;> omega
       rw [hshift]
-      -- and cell 0 of the map at base `B` is the legacy's own head, `B + 2*0 = B`
+      -- and cell 0 of the map at base `B` is the library's own head, `B + 2*0 = B`
       simp [ccMajInvCellG]
 
 /-- the `ccMAJinv` cell, lowered.  Note the two `CX`s share the control `cw = a+2` and differ in
@@ -675,7 +672,7 @@ theorem ccMajChainInv_lower_G (dim N B F : Nat) (env venv : List (String × Nat)
       = some (gateCom dim (cuccaro_maj_chain_inv N B)) :=
   ccMajChainInv_unroll_lower dim N B (F+2) env venv
 
-/-! ## §M5 `ccCompareConst` — four statements, and no legacy composite to pin to
+/-! ## §M5 `ccCompareConst` — four statements, and no library composite to pin to
 
 There is no `cuccaro_compareConstGate` in the prior design — only the forward half
 (`cuccaro_compareConstForwardGate`, `:102`) and its top-carry theorem.  The full comparator
@@ -714,7 +711,8 @@ theorem ccCompareConst_lower (dim bits B N flag F : Nat) (env venv : List (Strin
 /-! ## §M6 `ccCtrlCompareConst` — five statements, the masked comparator
 
 Same skeleton as `ccCompareConst` with the const wall replaced by the masked one, so the whole
-comparison is conditioned on `ctl`; the parse is the legacy `sqir_controlledCompareConst` as a term.
+comparison is conditioned on `ctl`; the parse is the library `sqir_controlledCompareConst` as a
+term.
 
 Fuel: outer 13 ⇒ s₁ at 11, s₂ at 10, s₃ at 9, s₄ and s₅ at 8 — and every callee wants `F+8`
 (11 = 3+8, 10 = 2+8, 8 = 0+8). -/
@@ -766,10 +764,8 @@ def ccCtrlModAddConstG (bits B N C ctl flag : Nat) : Gate :=
 swapped** — `Circ.ite (GPred.isZero (var "cst")) Circ.skip <body>`.  `GPred` has only three
 constructors (`testBit`, `isZero`, `nonzero`, `GPred` in
 `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`): there is no `not` and no `eq` in the predicate
-language, so the parser normalises the negation into the branch order.  I guessed `GPred.nonzero`
-from the source text and was wrong; reading the parse is what settled it.  The gate below is
-unaffected — `if C = 0 then Gate.I else …` is what both spellings mean — but a proof written against
-the guessed predicate does not even elaborate.
+language, so the parser normalises the negation into the branch order.  The gate below is
+`if C = 0 then Gate.I else …`, which is what the source says.
 
 **The fuel must be `F + 19`, not the numeral 19.**  `elab_ite` is stated at `?f + 1`, and a
 numeral literal does not match that pattern syntactically (`19` is `OfNat.ofNat 19`, not `18 + 1`),

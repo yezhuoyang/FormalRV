@@ -54,7 +54,6 @@ nothing there.  At `n = 2` `mcz` has no chain and no ancilla, so there is nothin
 `A` carries content only from `n ≥ 3`, and any `#guard` pinned at `n = 2` would be vacuous.
 -/
 
-
 /-! ## §21.0 Audit findings (read before reusing anything below)
 
 **Finding 1 -- `proj_comm_uncompute` is circular; §21.3 is a restatement, not progress.**
@@ -86,9 +85,7 @@ proved by diagonality (`matrix_eq_of_f_to_vec`), and its docstring states it "co
 appearing as the control (`t = j`), target (`t = t'`), or neither" -- i.e. it needs no `q ≠ ct`
 hypothesis at all.  The new lemma's `hqt : q ≠ ct` is therefore not necessary in truth, only for
 its `pad_ctrl` proof route.  The two are incomparable in hypotheses (existing: three `< dim`
-bounds + `j ≠ t'`; new: none of those, but `q ≠ ct`), so this is not a strict duplicate, but
-whoever lands §21 should know the diagonality rail exists.  Not a name clash: I checked, that
-module is not in `FormalRV/Examples/Grover/GadgetSpec.lean`'s import closure.
+bounds + `j ≠ t'`; new: none of those, but `q ≠ ct`), so neither implies the other.
 Consequence: §16's blocker is refuted twice over, by two independent proofs.
 
 **§16'S blocker sentence is genuinely false -- confirmed against the source.**

@@ -31,7 +31,6 @@ Certificate.ready                  2
 Certificate.scaled_projector       2
 Certificate.valid                  2
 Equivalent.symm                    2
-Good.wv                            2
 Layout.family                      4
 LocalMap_xorStride                 2
 Lowered.allocated                  2
@@ -119,7 +118,6 @@ extCells_fit                       2
 extCells_rs                        2
 extraction_artifact_checked        6
 extraction_files_checked           6
-f3b_c1                             2
 factory_contract                   2
 family_density                     5
 family_mem                         2

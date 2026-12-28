@@ -318,10 +318,8 @@ def toCirc (ancBase mBase measAnc : GExpr) (p : QParamPPMAST) : Option Circ :=
 
 /-! ## §4b. Inlining, because `.call` is where the coverage actually stops.
 
-Measured before this existed (`scripts/lean_checks/CheckPPMToCircCoverage.lean`): **93 of 227 corpus
-units translated**, and the refusal census said `rot 0`, `frameC 0`, `cczState 0`, `ppmRot 13`,
-**`call 316`**.  So the arrow was almost entirely blocked by one leaf, and that leaf is a structural
-boundary rather than a physical one.
+`scripts/lean_checks/CheckPPMToCircCoverage.lean` counts the units that translate; without calls
+most units would not.
 
 A call is inlined by `substE` plus an `embed`, not by a new placement rule.  `@ shift(e)` becomes
 `QParamPPMAST.embed e`, which §4's `.embed` arm already handles correctly — it accumulates the
@@ -409,8 +407,8 @@ outcome is consumed by the `when`s immediately after it.  The ground rail handle
 correspondence in `cmap`, and `.cond` resolves a site to its most recent binding.  So the name is
 reused; the storage is not.
 
-⇒ **`alloc` does the freshening and `toCirc` does not.**  That is the whole gap, and it is mine —
-introduced with this file, not present in the corpus or the ground lowering.
+⇒ **`alloc` does the freshening and `toCirc` does not.**  That is the whole gap; the corpus and the
+ground lowering do not have it.
 
 **Measured** (`scripts/lean_checks/CheckMSlotSingleAssignment.lean`, at `n = 3`, `mBase` bound high
 so `m` and `c` cannot alias):
@@ -420,9 +418,7 @@ so `m` and `c` cannot alias):
     MeasAdder 264 m-writes into  6 slots   worst ×102     c: 3 writes, 3 slots, worst ×1
     total       1428 m-writes into 30 slots
 
-The `c` column is the control: the source program's own records are single-assignment, exactly as
-the owner's convention requires, which is what makes the `m` column a finding rather than a
-miscount.
+The `c` column is the control: the source program's own records are single-assignment.
 
 ⇒ **so the `199/227 UNITS TRANSLATE` figure is a syntactic reach, not a sound one.**  Correcting
 that is the point of `toCircChecked`: it refuses rather than returning a circuit whose feed-forward

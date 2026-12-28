@@ -349,8 +349,7 @@ theorem foldl_useq_conj (dim : Nat) (cell : Nat → BaseCom dim) (mat : Nat → 
 Not `pureOf → pureOf`: this holds for every `rho`.  The channel is a single Kraus operator, i.e. it
 has no measurement branch — in contrast to the `Com.meas` nodes the release cells lower to.
 
-**What this does not say, and an earlier docstring wrongly did.**  It does not say `M` is
-unitary, and therefore does not by itself say "coherence is fully carried".  There is no wire
+It does not say that `M` is unitary. There is no wire
 hypothesis here, and `uc_eval` is `0` on an out-of-range leaf (`pad_u`, and the `app3` arm is
 literally `0`), so at e.g. `Circ.X (GExpr.lit 99)` with `dim = 4` this theorem is discharged with
 `M = 0` — the zero map, which carries nothing.  `dRev_conjugation_can_be_degenerate` is the control.
@@ -478,12 +477,10 @@ theorem dRev_dFrag : ∀ c : Circ, dRev c = true → dFrag c = true := by
 /-- Where the boundary actually falls.  `dRev` refuses the three release cells — and every
 classical-feedback `.cif`, which `dFrag` accepts.
 
-Corrected: an earlier version of this claimed `dRev` refuses "the three release cells and
-nothing else that `dFrag` accepts", and concluded the diagonal-only scope enters at exactly those
-cells.  That was false.  `dRev` has no `.cif` arm, so it also excludes the compute-bodied
-conditionals of `gLoop4Step` / `gUnloop3Step` — which lower to `Com.meas` too.  The honest statement
-is: conjugation form holds on the measurement-free fragment; every `Com.meas` node is outside it,
-whether it comes from a release cell or from a feed-forward conditional. -/
+`dRev` has no `.cif` arm, so it excludes the release cells and also the conditionals of `gLoop4Step`
+and `gUnloop3Step`, which lower to `Com.meas` too. The conjugation form holds on the
+measurement-free fragment; every `Com.meas` node is outside it, whether it comes from a release cell
+or from a feed-forward conditional. -/
 theorem dRev_refuses_measurement_and_feedforward (q : GExpr) :
     dRev (Circ.mz q) = false
     ∧ dRev (Circ.seq (Circ.H q) (Circ.mz q)) = false

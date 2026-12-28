@@ -102,7 +102,7 @@ def width : Gate → Nat
 @[simp] theorem countI_CX (c t : Nat) : countI (Gate.CX c t) = 0 := rfl
 @[simp] theorem countI_CCX (a b c : Nat) : countI (Gate.CCX a b c) = 0 := rfl
 
-/-! ## §3. Bridges to the legacy `Core.Gate` counters (interoperability).
+/-! ## §3. Bridges to the `Core.Gate` counters.
 
 The arithmetic resource theorems are stated with `Gate.tcount` / `Gate.gcount`;
 these bridges show the canonical `Resource` counters are the same functions, so

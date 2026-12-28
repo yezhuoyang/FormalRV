@@ -150,9 +150,7 @@ def withinBound (g : Nat) : Bool :=
 
 -- ...with a wide margin, not scraping the bound. The worst case over the eight bases is a
 -- deviation numerator of 4,189,391 against an allowance of 210,325,198 — a factor of 50 of room.
--- (An earlier version of this guard claimed the approximation was exact at g = 2 and g = 3. It is
--- not: those cases have deviation numerators 8 and 27, which printed as `0.000000000` at nine
--- decimals in the search script. The build caught the over-claim.)
+-- At g = 2 and g = 3 the deviation numerators are 8 and 27.
 #guard
   let ds := ([2, 3, 5, 7, 11, 13, 17, 19] : List Nat).map fun g =>
     devNum N (approxModexp g e N f P) (powMod g e N)

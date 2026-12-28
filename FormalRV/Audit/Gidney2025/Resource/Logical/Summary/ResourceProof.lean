@@ -65,8 +65,8 @@ and `W3a > 2` keep the loop callees from running zero trips there.
 ## Section map
 
 - `Bindings` (§1-§4): the program and spec halves, the context, the parse pins, the cost witnesses.
-- `Leaves` (§5-§7): the five leaf columns welded, both negative controls, and §7's superseded table
-  of blocked columns.
+- `Leaves` (§5-§7): the five leaf columns welded, both negative controls, and §7's table of blocked
+  columns.
 - `Gradient` (§8-§11): `gGradientPrep`; §9, the `gidneyCompare` defect as a theorem; the adder-chain
   ledger; §11's re-measurement of what §7 listed.
 - `Adders` (§12-§16): the popcount pair, `gidneyModAddBack`, `gLoop2Step`/`gUnloop2Step`, §15's

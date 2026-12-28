@@ -11,7 +11,7 @@ one. It lowers each parse to a `Gate` term: the three-CNOT swap `mmSwapG` acts a
 `swapAct` (`mmSwapG_applyNat`), the swap loop `mmSwapAccMult` as `swapFold`
 (`mmSwapAccMultG_applyNat`), and `mmStep_lower`, `mmConstGate_lower` and `mmInPlace_lower` lower the
 multiply-accumulate chain, the last through the fuel lifts `mmConstGate_lower_ge` and
-`mmSwapAccMult_lower_ge`. The lowered gates are not term-equal to the legacy `Arithmetic/`
+`mmSwapAccMult_lower_ge`. The lowered gates are not term-equal to the library `Arithmetic/`
 definitions: `mmInPlaceG_ne_legacy` and its companions refute the equality at a non-degenerate
 witness and trace it to one re-association in `ccCompareConstG`, so
 `modmult_inplace_candidate_state_eq` cannot be quoted through a `gateCom` equality and the spec half
@@ -377,12 +377,12 @@ degeneracy an anti-vacuity witness has to dodge.
 `ccCompareConstG` (`CorpusArithCuccaro:705`) is `seq (compareConstForwardGate) (seq CX (seq
 majChainInv prepConstRead))` — four factors whose head is itself `seq prep majChain`
 (`cuccaro_compareConstForwardGate` in `FormalRV/Arithmetic/Cuccaro/CuccaroCompare.lean`) — while the
-legacy `sqir_style_compareConst_candidate` (`sqir_style_compareConst_candidate` in
+library `sqir_style_compareConst_candidate` (`sqir_style_compareConst_candidate` in
 `FormalRV/Arithmetic/Cuccaro/CuccaroSQIRStyle.lean`) is the same five factors nested to the right
 throughout.  Same circuit, different tree.  It propagates: `ccCtrlModAddConstG` → `mmStepG` →
 `mmConstGateG` → `mmInPlaceG`.
 
-The other three links are fine — the conditional adder and the masked comparator are the legacy
+The other three links are fine — the conditional adder and the masked comparator are the library
 `sqir_conditionalAddConstGate` and `sqir_controlledCompareConst`, and `mmSwapG` is term-equal to
 `qubit_swap` by `rfl` (proved below).  So exactly one re-association blocks the whole chain.
 

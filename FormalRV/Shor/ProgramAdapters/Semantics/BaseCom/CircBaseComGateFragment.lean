@@ -681,11 +681,9 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
 
 /-- **The limit — and it is on the GE2021 path.**
 
-`forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.  An
-earlier version of this docstring said a survey had verified none of them was on Step 11's path;
-**that was false for the two loop constructors** — see the module docstring.  `cuccaroMajChain` is a
-`forRangeH` and `cuccaroUmaChainRev` a `forRangeDown`, both under `gRunwayAdd → cuccaroAdder`, and
-`powerProductRelease` is a second `forRangeDown`.
+`forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.
+`cuccaroMajChain` is a `forRangeH` and `cuccaroUmaChainRev` a `forRangeDown`, both under
+`gRunwayAdd → cuccaroAdder`, and `powerProductRelease` is a second `forRangeDown`.
 
 So this theorem is not decoration: it is the machine-checked statement of exactly which shipped
 gadgets the collapse cannot reach. -/

@@ -362,10 +362,9 @@ theorem PhasePerfectPreserving_seq (dim : Nat) (A B : EGate) (f₁ f₂ : Nat �
     phase-coherent: both measurement outcomes land on the same cleaned state, so the off-diagonal
     survives even when the measured ancilla carries different values on the two branches.  This is
     the correct model for the Babbush lookup's `ctrl ∧ address` AND-ancilla when the address differs
-    across branches (structurally expected for the real QPE prefix states, since the work register
-    the address reads is entangled with the phase register — though the QPE-prefix ↔
-    address-difference bridge is not yet formalized), and for the controlled adder's carries.  Here
-    is the two-vector (off-diagonal) version of that phase-perfection. -/
+    across branches (as for the QPE prefix states, whose work register is entangled with the phase
+    register; this file does not prove that link), and for the controlled adder's carries.  Here is
+    the two-vector (off-diagonal) version of that phase-perfection. -/
 
 /-- Two-vector scaled outer product: `(k•u)(k•v)ᴴ = (k·k̄) • (u vᴴ)`. -/
 theorem smul_outer_product₂ {dim : Nat} (k : ℂ)
@@ -449,41 +448,41 @@ theorem measANDUncompute_outer {dim : Nat} (a b c : Nat)
 
 end FormalRV.Shor.MeasuredStageCoherence
 
--- ✅ two-vector unitary conjugation + a base gate preserves outer products (off-diagonal):
+-- two-vector unitary conjugation + a base gate preserves outer products (off-diagonal):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.embedU_toUCom_outer
--- ✅ the mz clean-measurement slice: measure-reset preserves |f₁⟩⟨f₂| when f₁ q = f₂ q (cross-branch
+-- the mz clean-measurement slice: measure-reset preserves |f₁⟩⟨f₂| when f₁ q = f₂ q (cross-branch
 --    coherence survives iff the measured wire agrees — not diagonal-only):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.measReset_outer
--- ✅ the off-diagonal whole-EGate lift (MeasCompatible ⟹ outer-product preservation) + the routing
+-- the off-diagonal whole-EGate lift (MeasCompatible ⟹ outer-product preservation) + the routing
 --    Shell (CNOT-in/CNOT-out wrapper reducing to the inner obligation):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.eGate_toCom_outer
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.eGate_toCom_outer_conj
--- ✅ the mzList clean-measurement slice: a whole measure-uncompute register (all wires agreeing on
+-- the mzList clean-measurement slice: a whole measure-uncompute register (all wires agreeing on
 --    both branches) preserves off-diagonal outer products:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.mzList_MeasCompatible
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.mzList_outer
--- ✅ shift transport for MeasCompatible: compatibility at the work-register offset m reduces to
+-- shift transport for MeasCompatible: compatibility at the work-register offset m reduces to
 --    compatibility of the un-shifted gate on the down-shifted branches (the routing wrapper):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_shiftEGate
--- ✅ MeasCompatible from footprint agreement: a boundedBy-B measured gadget is MeasCompatible when
+-- MeasCompatible from footprint agreement: a boundedBy-B measured gadget is MeasCompatible when
 --    the two branches agree on [0,B) (the generic route via EGate.applyNat_congr_lt):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_of_boundedBy
--- ✅ AvoidsWire ⟹ applyNat commutes with update at c (the gate neither reads nor writes c):
+-- AvoidsWire ⟹ applyNat commutes with update at c (the gate neither reads nor writes c):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.applyNat_update_comm_of_AvoidsWire
--- ✅ MeasCompatible from avoiding a branch bit: a subgadget that never touches c is MeasCompatible
+-- MeasCompatible from avoiding a branch bit: a subgadget that never touches c is MeasCompatible
 -- on
 --    any two branches differing only at c — even when c is inside the subgadget's dimension (the
 --    route boundedBy cannot take); + the agreement-except-at-c face:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_of_updateAt
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.MeasCompatible_of_agree_except
--- ✅ the phase-perfect frontier interface + the easy direction (MeasCompatible ⟹
+-- the phase-perfect frontier interface + the easy direction (MeasCompatible ⟹
 -- PhasePerfectPreserving);
 --    the residual obligation for branch-dependent measured wires (e.g. controlled-adder carries):
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.phasePerfect_of_MeasCompatible
--- ✅ PhasePerfectPreserving composes over seq (density composition; neither piece need be
+-- PhasePerfectPreserving composes over seq (density composition; neither piece need be
 --    MeasCompatible) — the glue to peel lookups off a lookup;adder;lookup step:
 #verify_clean FormalRV.Shor.MeasuredStageCoherence.PhasePerfectPreserving_seq
--- ✅ the off-diagonal phase-perfect measured-AND slice: measANDUncompute preserves |f₁⟩⟨f₂| even
+-- the off-diagonal phase-perfect measured-AND slice: measANDUncompute preserves |f₁⟩⟨f₂| even
 -- when
 --    the measured AND-ancilla carries different values on the two branches (f₁ c ≠ f₂ c) — the
 --    coherence measReset/MeasCompatible cannot supply; the correct model for a data-dependent

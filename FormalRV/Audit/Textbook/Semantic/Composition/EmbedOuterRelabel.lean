@@ -338,25 +338,4 @@ theorem fragment_is_broad_except_for_embed :
     ∧ straightLine (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3) (Circ.X (GExpr.var "i"))) = true
     ∧ straightLine (Circ.embed (GExpr.lit 1) (Circ.X (GExpr.lit 0))) = false := ⟨rfl, rfl, rfl⟩
 
-#print axioms modMulMCP_shape_is_never_straightLine
-#print axioms hfrag_is_false_at_the_modMulMCP_body
-#print axioms body_is_a_seq_not_an_embed
-#print axioms fragment_is_broad_except_for_embed
-
 end FormalRV.QParamSpec.CorpusShorRow.EmbedOuter
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.straightLine_c_eval_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.straightLine_c_eval_outerRelabel_zero
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_c_eval_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_channel_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_embed_c_eval_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.pureOf_of_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_seq_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_hypotheses_inhabited
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_transport_fires
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.outerRelabel_is_genuinely_off_diagonal
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.embed_still_refuses_H
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.dephase_pureOf
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.dephase_not_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.outer_ne_zero
-#print axioms FormalRV.QParamSpec.CorpusShorRow.EmbedOuter.outerRelabel_strictly_stronger_than_pureOf

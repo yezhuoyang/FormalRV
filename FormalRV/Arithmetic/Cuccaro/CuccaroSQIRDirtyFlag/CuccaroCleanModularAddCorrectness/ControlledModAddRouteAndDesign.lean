@@ -52,14 +52,14 @@ When `control = false`:
 - Stage 4 is identity (masked prepare ↔ K=0; compareConst on read=0
   gives top_carry = decide(target ≥ 2^bits) = false; no flag change).
 - Stage 5 (CX with control=false) is identity.
-- Net: target = x, flag = false, controlIdx preserved. ✓
+- Net: target = x, flag = false, controlIdx preserved.
 
 When `control = true`:
 - Stage 1 = `addConstGate(c)` (via `apply_true_fun`).
 - Stages 2-3 = unconditional dirtyFlag's compareConst(N) and conditionalSub(N).
 - Stage 4 = `compareConst(c)` (masked prepare with control=true = unmasked).
 - Stage 5 (CX with control=true) = `X(flagPos)`.
-- Net = `sqir_style_modAddConst_clean_candidate`'s chain: target = (x+c) % N, flag = false. ✓
+- Net = `sqir_style_modAddConst_clean_candidate`'s chain: target = (x+c) % N, flag = false.
 -/
 
 /-! ## Controlled add-mod-2^bits theorem (alias)

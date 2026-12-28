@@ -176,8 +176,7 @@ def Circ.groundIn (known : List String) (c : Circ) : Bool :=
 
     The first two are a pre-existing duplicate — the same predicate arm for arm (the arms are
     written in a different order and with different binder names, so a textual diff does not show
-    it; each also carries its own private `isLitE`).  Not deduplicated here — neither is mine and
-    both have consumers — but recorded so the next reader does not make it three.
+    it; each also carries its own private `isLitE`).  Both have consumers.
 
     This one is genuinely different and deliberately weaker: it accepts a loop whose bounds are
     closed, which is exactly the shape `elabAt`/`pevalAt` leave behind and exactly what `Circ.cost?`
@@ -269,18 +268,9 @@ def Circ.recReadOK : List GExpr → Circ → Bool
       Circ.recReadOK (wr ++ b.recWrites) b
   | _,  _ => true
 
-/-- **The classical-register discipline.**  Two clauses, and neither is the old one.
-
-    This used to be `| .measure q c => q == c` — "every measurement records into its own wire".
-    That was not a discipline, it was an alias, and it was forced: `Circ.toBaseCom` discarded the
-    record index (`| .measure q _ => Com.meas (off + q) …`) and `cif c` re-measured wire `c`, so an
-    outcome survived only while it sat on the qubit it came from.  A record at a genuinely
-    different address conditioned the reset on an unrelated wire — hence the alias.
-
-    The lowering now honours the second index (measure the qubit, flip the record wire), so a
-    record is a real, separate location and the question changes from "is the record the qubit?"
-    to the two things that can actually go wrong with a register that starts at 0 and has no
-    clear instruction:
+/-- The discipline of the classical register. A record is a location apart from the qubits: the
+lowering measures the qubit and flips the record wire. The two clauses rule out what can go wrong
+with a register that starts at 0 and has no clear instruction:
 
       Write-once   a write is `rec := rec XOR outcome`, so one write assigns and two cancel;
       read-after-write  records start at 0, so a `when` on an unwritten slot is a dead branch.

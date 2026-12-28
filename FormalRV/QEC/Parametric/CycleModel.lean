@@ -29,8 +29,8 @@ def dataQubits (d : Nat) : Nat := d * d
 /-- Syndrome ancillas of a distance-`d` rotated patch: one per stabilizer, `d² − 1` of them. -/
 def ancillaQubits (d : Nat) : Nat := d * d - 1
 
-/-- **The patch footprint**, `2(d+1)²` — GE2021's tile (RSA2048.lean:62).  This is now the only
-per-patch qubit figure; `PhysicalResource.physQubits`'s `d²` was data-only and is superseded. -/
+/-- **The patch footprint**, `2(d+1)²` — GE2021's tile (RSA2048.lean:62).
+`PhysicalResource.physQubits`'s `d²` counts the data qubits only. -/
 def patchQubits (d : Nat) : Nat := 2 * (d + 1) * (d + 1)
 
 /-- **The footprint covers data *AND* ancillas.**  This is the theorem the earlier model was

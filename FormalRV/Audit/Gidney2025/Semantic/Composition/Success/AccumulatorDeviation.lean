@@ -8,7 +8,7 @@ import FormalRV.Shor.EkeraHastad.SourceEvent
 /-!
 # Accumulator word against the ideal word (theorem T4)
 
-This module proves theorem T4 of finding S2, stage 6: the accumulator word stays near the ideal
+This module proves theorem T4: the accumulator word stays near the ideal
 word. After the approximate modexp the accumulator holds `eA = (s + Σ table entries) mod trunc`
 (`TopStart`), and the ideal masked state holds `eI = (s + f(y) >> t) mod (N >> t)` (`IdealWord`).
 Under the parsed `requires` of `gidney2025` the two words are within cyclic distance `accDelta`
@@ -19,7 +19,7 @@ the budget at the RSA-2048 point.
 ## The reconstruction law
 
 The statement is false without the reconstruction law `CrtUnits` (`HoareResidueReconstruction`). The
-program states it (finding S12 of docs/maintenance/SOUNDNESS_AUDIT_2026-10-10.md): the 65th and last
+program states it: the 65th and last
 conjunct of the parsed `requires` is `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (`c64`),
 and `crtUnits_of_top` reads `CrtUnits T (u "P")` off it. Two forms of each result are kept:
 
@@ -56,10 +56,10 @@ open FormalRV.Shor.EkeraHastad.SourceEvent (bmodAbsBody evalF_bmodAbs bmodAbs_na
 theorem trow_requires : trow.requires = gTopReq.requires := rfl
 
 /-- The 65th and last conjunct of the parsed `requires` is the residue-system clause
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12). -/
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`. -/
 theorem c64 : conj 64 trow.requires = crtClause := rfl
 
-/-- **The deviation budget of the instance**, in units of the truncated modulus: the design's
+/-- **The deviation budget of the instance**, in units of the truncated modulus:
 `δ = A·(1 + (T+1)/2^f) + 1`, rounded down, at `A = P·W4` table entries and `T = trunc`. -/
 def accDelta (u : String → Nat) : Nat := devDelta (u "P" * u "W4") (u "trunc") (u "f")
 
@@ -103,7 +103,7 @@ theorem deviation_of_top (hFL : 4 ≤ FL) (hN : 0 < u "modN") :
       (valN_pow _ _ _ _ _ 2 (u "f") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ (hu "f"))) hb)
     (valN_var _ _ _ _ _ (hu "modN")) (holds_conj _ _ _ 62 _ hr)
 
-/-- **The reconstruction law, from the parsed `requires`** (finding S12). The 65th conjunct
+/-- **The reconstruction law, from the parsed `requires`**. The 65th conjunct
 `∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1`, decoded at the instance's primes (each at
 least `2`, by the per-prime clause): every coefficient is `1` modulo its own prime. -/
 theorem crtUnits_of_top (hFL : 4 ≤ FL) : CrtUnits T (u "P") := by
@@ -191,7 +191,7 @@ theorem eA_near_eI_on_S2 (hFL : 2 * u "P" + u "W1" + u "w1" + 14 ≤ FL)
   eA_near_eI_of_crtUnits FL c T u hu hTab hr hFL hcrt x.1
     (mem_range.mp (mem_product.mp hx).1) x.2
 
-/-- **T4, from the parsed `requires` alone** (finding S12). For every exponent word
+/-- **T4, from the parsed `requires` alone**. For every exponent word
 `y < 2^m` and mask value `s`, the program's accumulator word `eA` is within cyclic distance
 `accDelta` (modulo `trunc = N >> t`) of the ideal word `eI`. No hypothesis on the tables is left:
 the reconstruction law is the 65th conjunct (`crtUnits_of_top`). -/

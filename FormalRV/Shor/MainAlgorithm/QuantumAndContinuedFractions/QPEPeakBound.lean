@@ -114,13 +114,9 @@ measurement (`prob_partial_meas` def), orthogonality of distinct
 diagonal component. The combined factor `(1/r) · (4/π²) = 4/(π²·r)`
 matches the conclusion.
 
-The combination proof requires Hilbert-space linear-algebra
-infrastructure not yet in `Framework.QuantumLib` (vector-space
-linearity of `uc_eval` over arbitrary sums, partial-measurement on
-sums of states, joint-eigenstate sum projection); each is multi-tick
-on its own. Once that infrastructure exists, this conditional can
-be restated with the three layer-hypotheses separately and proved
-by combining them. -/
+Combining the three layer hypotheses into this one needs linearity of `uc_eval` over sums, partial
+measurement of sums of states and the projection of joint-eigenstate sums, which
+`Framework.QuantumLib` does not have. -/
 theorem QPE_MMI_correct_conditional
     (a r N m n anc k : Nat) (f : Nat → BaseUCom (n + anc))
     (h_basic : BasicSetting a r N m n)

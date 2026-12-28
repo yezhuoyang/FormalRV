@@ -745,8 +745,8 @@ theorem prefix_and_cascade_uncompute_on_zero
 
 /-- **Concrete prefix-AND cascade action check** for a 2-step
     cascade on `inputF_lookup_ctrl_addr_10`. After two steps:
-    - and_0 (qubit 2) = ctrl ∧ address_0 = 1 ∧ 1 = 1 ✓
-    - and_1 (qubit 4) = and_0 ∧ address_1 = 1 ∧ 0 = 0 ✓
+    - and_0 (qubit 2) = ctrl ∧ address_0 = 1 ∧ 1 = 1
+    - and_1 (qubit 4) = and_0 ∧ address_1 = 1 ∧ 0 = 0
 
     `decide` reduces the nested `update` chain at each specific
     qubit index. Verifies the cascade correctly computes the

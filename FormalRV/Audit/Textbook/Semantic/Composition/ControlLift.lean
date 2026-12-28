@@ -314,9 +314,9 @@ theorem shorWorkClean_wire_of_controlled_body (dim m bits R q c : Nat)
 
 /-! # §6  The control that refutes the obvious signature — `OuterRelabel` is not enough
 
-The task sketch proposed `hrel : OuterRelabel dim C g` as the hypothesis.  **That theorem is
-false.**  `OuterRelabel` is a conjugation statement, so it is blind to a global phase; a control
-turns a global phase into a relative one, which `OuterRelabel` of the compiled term can see.
+With `hrel : OuterRelabel dim C g` as the hypothesis **the theorem is false.**  `OuterRelabel` is a
+conjugation statement, so it is blind to a global phase; a control turns a global phase into a
+relative one, which `OuterRelabel` of the compiled term can see.
 
 Witness: `negI := Z 0 ⨾ X 0 ⨾ Z 0 ⨾ X 0` on `dim = 2` — `-I` globally, inside the {R, CNOT}
 alphabet.  `OuterRelabel 2 (embedU negI) id` holds; `Com.control? 1` accepts it; and
@@ -443,7 +443,7 @@ private theorem cneg_off : uc_eval (control 1 negI) * f_to_vec 2 fF = f_to_vec 2
       Matrix.mul_neg, pad_u_proj1_on_f_to_vec 2 1 (by norm_num) fF, fF1, ite_eq_right (by simp)]
   simp
 
-/-- **The refutation.**  Every hypothesis of the task's proposed signature holds —
+/-- **The refutation.**  Every hypothesis of that signature holds —
     `1 < 2`, `Com.control? 1 C = some C'`, `Com.LeafWT C`, `OuterRelabel 2 C id`, and even
     `∀ f, id f 1 = f 1` — and the conclusion
     `OuterRelabel 2 C' (Shor.ProgramAdapters.CircPairRail.cifSem 1 id)` is false. -/
@@ -601,46 +601,8 @@ theorem h_in_domain :
       = some (Com.embedU (control 1 (BaseUCom.H 0))) :=
   Com.control?_embedU_of_not_mem 1 _ (by simp [BaseUCom.H])
 
-#print axioms negI_not_relabels_any
-#print axioms negI_in_domain
-#print axioms h_in_domain
-
 end FormalRV.QParamSpec.CorpusShorRow.ControlLift
 
 namespace FormalRV.QParamSpec.CorpusShorRow.ControlLift
--- §1 the two definitions' equation lemmas
-#print axioms relabels_cskip_iff
-#print axioms relabels_embedU_iff
-#print axioms relabels_useq_iff
-#print axioms relabels_meas_iff
--- §2 hfix is derived
-#print axioms uvec_fixes_wire
-#print axioms relabels_fixesWire
--- §3 arrow down to the shipped predicate
-#print axioms outerRelabel_of_relabels
--- §4 the lift
-#print axioms relabels_control_embedU
-#print axioms relabels_control?
-#print axioms outerRelabel_control?
--- §5 the Gate feed
-#print axioms relabels_gateCom
-#print axioms leafWT_gateCom
-#print axioms outerRelabel_control?_gate
-#print axioms shorWorkClean_wire_of_controlled_body
--- §6 the refutation of the OuterRelabel-only signature
-#print axioms negI_action
-#print axioms negI_wt
-#print axioms negI_supp
-#print axioms negI_outerRelabel
-#print axioms negI_not_relabels
-#print axioms negI_control?
-#print axioms outerRelabel_is_NOT_enough
--- §7 hfix load-bearing
-#print axioms ctrlRelabel_comp
-#print axioms hfix_is_load_bearing
--- §8 satisfiability witness
-#print axioms cx_wt
-#print axioms cx_control?
-#print axioms witness_cCNOT
-#print axioms witness_cCNOT_nonvacuous
+
 end FormalRV.QParamSpec.CorpusShorRow.ControlLift

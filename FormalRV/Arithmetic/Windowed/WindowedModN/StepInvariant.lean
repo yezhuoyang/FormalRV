@@ -216,7 +216,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg2_frame _ (fun k hk => by unfold addendIdx; omega)]
     exact hg1_y i hi
-  -- ── g₃ = the adder: acc ← s + t (no overflow: s + t < 2N ≤ 2^bits) ─────
+  -- g₃ = the adder: acc ← s + t (no overflow: s + t < 2N ≤ 2^bits)
   have hg3_frame : ∀ p, p < 1 + 2 * w ∨ 1 + 2 * w + 2 * bits + 1 ≤ p →
       g3 p = g2 p := by
     intro p hp
@@ -310,7 +310,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg4_frame _ (fun k hk => by unfold addendIdx; omega)]
     exact hg3_y i hi
-  -- ── g₅ = mod-N reduction: acc ← (s+t) mod N, flag ← [N ≤ s+t] ──────────
+  -- g₅ = mod-N reduction: acc ← (s+t) mod N, flag ← [N ≤ s+t]
   have hred := modNReduceFlag_state_general bits (1 + 2 * w) N
     (1 + 2 * w + (2 * bits + 1) + numWin * w)
     (s + WindowedArith.tableValue a N w j (WindowedArith.window w y j)) g4

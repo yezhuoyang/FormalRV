@@ -58,7 +58,7 @@ theorem mpf_cell_count (T u v i j : Nat) :
 
 /-! ## §6 The anti-vacuity witnesses -/
 
-/-- the probe table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that some `(u, v)`
+/-- The test table: row `0` is `3 = 11₂`, every other row empty.  Chosen so that some `(u, v)`
     gives an odd exponent — see `mpf_witness_sign_is_negative`. -/
 def mpfTbl : Nat → Nat := fun j => if j = 0 then 3 else 0
 

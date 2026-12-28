@@ -2,7 +2,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopAssumption2
 import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopQftKernel
 
 /-!
-# The readout gap: the top's two banded readouts against the exact Fourier transform (Finding S2, stage 6: theorem T7)
+# The readout gap: the top's two banded readouts against the exact Fourier transform (theorem T7)
 
 `TopAssumption2.ReadoutGap u` is `√(maskedIdealMass u) − readoutEta u ≤ √(wordMass u (eI u))`, with
 `readoutEta u = 2π(mx + my)/2^gradBits`: reading the ideal masked state with the program's two

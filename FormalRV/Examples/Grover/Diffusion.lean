@@ -906,30 +906,6 @@ theorem control_capstone_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
     (by show (0 : Nat) + 7 + 6 < 20; omega) (by show (5 : Nat) < 2 ^ 6; norm_num) α
   exact ⟨M, U, hM, hU⟩
 
-/-! ## §M8. The gate -/
-
-#print axioms conjUpto_eq_true_iff
-#print axioms conjUpto_band_iff
-#print axioms conjUpto_maskPerm_all_zero
-#print axioms midSpecOffBandZero_of_midSpec
-#print axioms midSpecOffBandZero_of_basisAct
-#print axioms mid_on_bandSpan_clean
-#print axioms diffusion_from_bandSpan_clean
-#print axioms diffusion_half_of_bandSpan_clean
-#print axioms grover_iterate_on_superOf_clean
-#print axioms mcz_gadget_basisAct
-#print axioms midSpecOffBandZero_mcz
-#print axioms midSpecOffBandZero_forall_n
-#print axioms superOf_congr
-#print axioms mcz_masked_marks_exactly_one
-#print axioms grover_iterate_mcz_forall_n
-#print axioms control_midSpec_chain_nonempty
-#print axioms control_midSpecOffBandZero_both_branches
-#print axioms midSpecOffBandZero_of_masked_gadget
-#print axioms control_restriction_is_strict
-#print axioms control_midSpecOffBandZero_not_identity
-#print axioms control_capstone_chain_setting
-
 end FormalRV.Examples.Grover.Mcz
 
 #verify_clean FormalRV.Examples.Grover.Mcz.conjUpto_eq_true_iff

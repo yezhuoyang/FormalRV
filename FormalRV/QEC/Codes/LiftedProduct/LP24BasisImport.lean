@@ -3,16 +3,14 @@
   scripts/generators/gen_lp24_orbit_basis.py (UNTRUSTED external GF(2) computation).  Vectors are
   stored as Nat bitset hex literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
 
-  THE ORBIT BASIS (owner decision 2026-10-07, option O6).  The lift shift
+  The orbit basis.  The lift shift
   sigma: q -> 91 (q / 91) + (q % 91 + 1) % 91 maps the checks to checks, and
     logZ[16 s + o] = sigma^s(zseed_o),  logX[16 s + o] = sigma^s(xseed_o)   (o < 16, s < 91),
     logZ[1456 + f], logX[1456 + f]                                            (f < 24, classes fixed by sigma).
   The Z seeds are in scripts/generators/lp24_orbit_zseeds.json; everything else is computed from the
   paper's checks.
 
-  ★★ OWNER'S RULING, 2026-08-25: *"We can find a basis for these 3 codes, no need to find the
-  optimal one, numerically find, and just accept that they are basis, no need to use Lean to
-  prove!!!!"*  So this file carries DATA and NO certificate theorem.
+  The basis was found numerically. This file holds data and no certificate theorem.
 
   WHAT WAS CHECKED, NUMERICALLY, BEFORE THIS FILE WAS WRITTEN (all passed):
     • the CSS condition — every `hx` row commutes with every `hz` row;

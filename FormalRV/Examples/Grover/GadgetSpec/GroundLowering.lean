@@ -630,7 +630,7 @@ theorem grover_W_holds : grover_W := by
   subst henv
   have hn : 0 < n := by have := hW.hn; omega
   refine ⟨?_, ?_⟩
-  · -- ── lowers ──
+  · -- lowers
     show ∃ C : BaseCom dim,
       (elabAt groverGenv [] 32 (groverEnv n k s anc rec) groverProg).toBaseCom [] dim
         (groverEnv n k s anc rec) 0 = some C ∧ 0 < comOps C
@@ -671,7 +671,7 @@ theorem grover_W_holds : grover_W := by
           (0 + ((GExpr.lit 0).eval (groverEnv n k s anc rec) [] + k_1))) : BaseCom dim))
         (fun _ => by simp [comOps]) n hn)
       (Nat.le_add_right _ _)
-  · -- ── loopsLive: a ground circuit has no loop to run ──
+  · -- loopsLive: a ground circuit has no loop to run
     exact FormalRV.QParamSpec.loopsRun_of_isGround _ (groverProg_elab_isGround _ 15) []
       (groverEnv n k s anc rec)
 

@@ -31,7 +31,6 @@ open FastEncodingCompleteness (Sparse)
 
 set_option Elab.async false
 set_option maxRecDepth 100000
-set_option maxHeartbeats 0
 
 /-- The declared block: four X checks, four Z checks, `X̄ = X₀X₃X₆`, `Z̄ = Z₀Z₁Z₂`. -/
 def code : CodeBlock :=

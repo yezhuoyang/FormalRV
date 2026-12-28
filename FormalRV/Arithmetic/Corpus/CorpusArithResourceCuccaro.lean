@@ -142,10 +142,6 @@ theorem popc_value_is_satisfiable (F : Nat) (c : Ctx) :
 
 example : popcN 5 4 = 2 := by decide
 
-#print axioms popc_value_gen
-#print axioms popc_value_is_satisfiable
-
-
 /-! ## §2 `ccUmaChainRev` — a descending loop of calls, priced on the ascending rail
 
 The cell is a whole gadget call (`ccUMA`), not a primitive: `elabAt` inlines it at the loop
@@ -246,10 +242,6 @@ theorem ccUmaChainRev_refutes_five_at_two (F : Nat) (c : Ctx)
     ¬ specCostOK rUmaRev cucGD F c { cliff := 5 } :=
   ccUmaChainRev_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
 
-#print axioms ccUmaChainRev_specCostOK
-#print axioms ccUmaChainRev_refutes_a_wrong_clifford
-
-
 /-! ## §3 `ccMajChainInv` — the same descending shape at the `ccMAJinv` leaf -/
 
 qparmspec_def rMajInv from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccMajChainInv"
@@ -323,9 +315,6 @@ theorem ccMajChainInv_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rMajInv cucGD F c { cliff := 5 } :=
   ccMajChainInv_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
-
-#print axioms ccMajChainInv_specCostOK
-
 
 /-! ## §4 `ccPrepareConstRead` — the bitmask loop, i.e. the `popc(bits, cst)` row
 
@@ -439,10 +428,6 @@ theorem ccPrepareConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rPrepC cucGD (F+2) c { cliff := 5 } :=
   ccPrepareConstRead_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 5 } (by decide)
 
-#print axioms ccPrepareConstRead_specCostOK
-#print axioms ccPrepareConstRead_refutes_a_wrong_clifford
-
-
 /-! ## §5 `ccPrepareMaskedConstRead` — the same bitmask loop with a `CX` cell
 
 This gadget's header is `[q: max(base + 2*bits + 1, ctl + 1)]`, and a `max` header is the shape
@@ -553,9 +538,6 @@ theorem ccPrepareMaskedConstRead_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hc : c.lookupVar "cst" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rPrepM cucGD (F+2) c { cliff := 5 } :=
   ccPrepareMaskedConstRead_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 5 } (by decide)
-
-#print axioms ccPrepareMaskedConstRead_specCostOK
-
 
 /-! ## §6 `ccSubConstReverseOnly` — the composite, and the ℕ-subtraction trap
 
@@ -682,10 +664,6 @@ theorem ccSubConstReverseOnly_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rSubRev cucGD (F+2) c { cliff := 5 } :=
   ccSubConstReverseOnly_refutes_a_wrong_clifford F c 4 5 hb hn (by decide) { cliff := 5 }
     (by decide)
-
-#print axioms ccSubConstReverseOnly_specCostOK
-#print axioms ccSubConstReverseOnly_refutes_a_wrong_clifford
-
 
 /-! ## §7 Anti-vacuity — the parametric theorems agree with the measured walk
 

@@ -1777,8 +1777,8 @@ theorem gUnloop2_R_count_parsed_holds (dim Dv clv mdv : Nat) (env : VarEnv) (off
 
 /-- Anti-vacuity, **inside the block's own `requires`.**  `gLoop2` requires
     `2 ≤ cl ∧ cl ≤ D ∧ 0 < modulus ∧ modulus < 2^cl ∧ cb + (D−cl)·(D+cl−2) ≤ dim`.
-    At `D = 5, cl = 3, modulus = 5, cb = 0, dim = 128`: `2 ≤ 3` ✓, `3 ≤ 5` ✓, `0 < 5` ✓,
-    `5 < 8` ✓, `0 + 2·6 = 12 ≤ 128` ✓ — **every conjunct**, checked numerically. -/
+    At `D = 5, cl = 3, modulus = 5, cb = 0, dim = 128`: `2 ≤ 3`, `3 ≤ 5`, `0 < 5`,
+    `5 < 8`, `0 + 2·6 = 12 ≤ 128` — **every conjunct**, checked numerically. -/
 theorem gLoop2_column_is_satisfiable :
     SpecCost [("D", 5)] []
       (elabAt gGadgets [] (0 + 25) [("D", 5)]
@@ -1789,7 +1789,7 @@ theorem gLoop2_column_is_satisfiable :
     (by norm_num) (by norm_num) (by norm_num)
 
 /-- Anti-vacuity for `gUnloop2`, whose `requires` drops the `0 < modulus` conjunct:
-    `2 ≤ 3` ✓, `3 ≤ 5` ✓, `5 < 8` ✓, `0 + 2·6 = 12 ≤ 128` ✓. -/
+    `2 ≤ 3`, `3 ≤ 5`, `5 < 8`, `0 + 2·6 = 12 ≤ 128`. -/
 theorem gUnloop2_column_is_satisfiable :
     SpecCost [("D", 5)] []
       (elabAt gGadgets [] (0 + 25) [("D", 5)]

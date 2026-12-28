@@ -276,10 +276,8 @@ the same circuit.  The recursion is exact for the `.CX`/`.CCX` lineage
 /-!
 ## §3. The two fold computations the `R` column will need
 
-**These are not a spec clause, and they are not a corrected `R_holds`.**  The first draft of
-this file wrapped them in a `shor_R_stagewise` stated over hand-written stage circuits; that has
-been deleted (it priced a circuit the program does not contain).  What is left is what was ever
-true: two closed-form evaluations of `CostExpr.sum` folds.  **Neither statement mentions a `Circ`.**
+**These are not a spec clause, and they are not a corrected `R_holds`.**  They are two closed-form
+evaluations of `CostExpr.sum` folds; neither statement mentions a `Circ`.
 
 Why they are still worth keeping.  `FormalRV.QParamSpec.shor_modexp_body_is_the_only_uncosted_stage`
 proves that three of vanilla Shor's four stages do have a symbolic cost — but only as `.isSome`.
@@ -623,11 +621,6 @@ theorem shorSpec_rdFilled_carries_the_circuit
 
 `shorSpec_rdnFilled` is therefore a function of the three open hypotheses `hBridge`, `hA` and
 `hR`. -/
-
-#print axioms ccx_has_a_symbolic_cost_under_any_control
-#print axioms controlled_toffoli_satisfies_CostTotalOnLowerable
-#print axioms shor_R_depth_of_flag_in_multiplier
-#print axioms shor_R_depth_holds
 
 #verify_clean FormalRV.Examples.Shor.R.ccx_has_a_symbolic_cost_under_any_control
 #verify_clean FormalRV.Examples.Shor.R.ccx_under_one_control_costs

@@ -1000,8 +1000,8 @@ theorem qclaCarryInv_R_count_parsed_holds (dim n lg : Nat) (env : VarEnv) (off :
 
 `qclaCarry`'s `requires` is `0 < n ∧ 0 < st ∧ 2^lg ≤ n ∧ n < 2·2^lg ∧ (disjointness) ∧
 qb + st*n ≤ dim ∧ qz + n + 1 ≤ dim ∧ qx + n ≤ dim`.  At `n = 5`, `lg = 2`, `st = 1`, `qb = 0`,
-`qz = 8`, `qx = 20`, `dim = 64`: `0 < 5` ✓, `0 < 1` ✓, `4 ≤ 5 < 8` ✓, the three bands
-`{0..4}`, `{9..13}`, `{20..24}` are pairwise disjoint ✓, `5 ≤ 64`, `14 ≤ 64`, `25 ≤ 64` ✓.
+`qz = 8`, `qx = 20`, `dim = 64`: `0 < 5`, `0 < 1`, `4 ≤ 5 < 8`, the three bands
+`{0..4}`, `{9..13}`, `{20..24}` are pairwise disjoint, `5 ≤ 64`, `14 ≤ 64`, `25 ≤ 64`.
 `n = 5` is not a power of two, so `w(5) = 2` and `⌊log 5⌋ = 2` are different numbers and the
 column is not reachable by a degenerate reading: `P = 5 − 2 − 2 = 1`, `G = 5 − 2 = 3`,
 `C = 5 − 2 − 1 = 2`, total `2·1 + 3 + 2 = 7`. -/

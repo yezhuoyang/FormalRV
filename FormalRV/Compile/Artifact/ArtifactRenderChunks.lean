@@ -88,6 +88,8 @@ def elabArtifactRenderChecked : CommandElab := fun stx => withEnableInfoTree fal
             all_goals decide +kernel)) rawProp
         Term.synthesizeSyntheticMVarsNoPostponing
         let proof ← instantiateMVars proof
+        -- The error of a line that differs is reported; the line gets no theorem.
+        if proof.hasSorry then throwAbortCommand
         Lean.addDecl (.thmDecl { name := leaf, levelParams := [], type := prop, value := proof })
         Meta.resetCache
         heads := heads.push (lhs, rhs, mkConst leaf)

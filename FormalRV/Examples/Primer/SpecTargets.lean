@@ -42,7 +42,6 @@ text; only `program` differs).  They are declared once, from the primer, deliber
 both would double-count one obligation as two. `primer_nparH_is_dj_nparH` below is the `rfl` that
 holds that claim to the artifacts instead of to this comment. -/
 
-
 qppm_source_row_def nparH from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "nparH"
 
@@ -57,7 +56,6 @@ qppm_source_row_def mz from "FormalRV/Examples/Primer/primer.qppm"
 Stated anyway, and that is not padding: a proposition that exists can be measured, pinned and
 attacked; a comment cannot.  Each one is `∃`-free, resolves every name, and its program lowers. -/
 
-
 qppm_source_row_def probe from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "probe"
 
@@ -67,7 +65,6 @@ qppm_source_row_def kickbackCX from "FormalRV/Examples/Primer/primer.qppm"
 qppm_source_row_def qubitSwap from "FormalRV/Examples/Primer/primer.qppm"
   source_prog "FormalRV/Examples/Primer/primer.prog" for "qubitSwap"
 
-
 /-- Both clauses present.  `specTriple` reads a missing `ensures` as `False`, not as satisfied, so
 a block with one clause is not an easy obligation — it is an unsatisfiable one. -/
 example : nparH.assumes.isSome && nparH.ensures.isSome := by decide
@@ -75,7 +72,6 @@ example : nparH.assumes.isSome && nparH.ensures.isSome := by decide
 example : hLayerCollapsed.assumes.isSome && hLayerCollapsed.ensures.isSome := by decide
 
 example : mz.assumes.isSome && mz.ensures.isSome := by decide
-
 
 /-- The unit name is the one asked for — a lookup returning the wrong block would otherwise be
 invisible. -/
@@ -146,10 +142,8 @@ theorem hLayerCollapsed_is_satisfiable :
 /-- `mz`'s `requires q0 < dim ∧ 0 < phaseDen ∧ cb + 1 ≤ dim ∧ q0 + 1 ≤ cb`, at
 `q0 = 0`, `cb = 1`, `phaseDen = 2`, `dim = 4`.
 
-The last two conjuncts are the owner's classical-slot convention showing up in a precondition:
-`q0 + 1 ≤ cb` says the record slot sits above the data band.  A witness that ignored it would be
-satisfying a different, weaker spec — which is the shape of the four measuring blocks that are
-false as written elsewhere in this corpus. -/
+The last two conjuncts are the convention for classical slots: `q0 + 1 ≤ cb` says that the record
+slot sits above the data band. -/
 
 theorem mz_is_satisfiable : ppmSpecSat_nonvacuous mz mz_defs 64 := by
   refine ⟨4, [("q0", 0), ("cb", 1), ("phaseDen", 2)],

@@ -82,8 +82,7 @@ theorem cnotCountU_control {dim : Nat} (q : Nat) (u : BaseUCom dim) :
   | app3 v _ _ _ => exact (nomatch v)
 
 /-- Total gate count of the compiled control: 6 per body `R`, 15 per body
-    CNOT.  (`+2 CNOT, +≤5 R` per `R`-arm from the task sheet is met with the
-    exact values `+2 CNOT, +3 R` net — 4 R emitted replacing the body's 1.) -/
+    CNOT.  (Per `R`-arm the net increase is `+2 CNOT, +3 R`: 4 R emitted replacing the body's 1.) -/
 theorem gateCountU_control {dim : Nat} (q : Nat) (u : BaseUCom dim) :
     gateCountU (control q u) = 6 * oneQCountU u + 15 * cnotCountU u := by
   have h := gateCountU_eq_oneQ_add_cnot (control q u)

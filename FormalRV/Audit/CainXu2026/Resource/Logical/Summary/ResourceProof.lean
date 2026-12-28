@@ -4,7 +4,7 @@ import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Composites
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Loops
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.MulSigma
 import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program
-import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Status
+import FormalRV.Audit.CainXu2026.Resource.Logical.Gadgets.Program.AdmissiblePoint
 
 /-!
 # Cain–Xu `resource` column, gadget by gadget
@@ -57,7 +57,12 @@ and `qubits` are `True`), so the lane does not prove the depth, width, ops or qu
   the `low`-wide family.
 - `Program` (§20-§21): the whole-program column `cainxu2026` and its controls;
   `Program/AdmissiblePoint`, the column at a point the program's parsed `requires` admits.
-- `Status` (§10): what remains and why, and the `#print axioms` block.
+The gadget columns hold for all arguments of the gadget. The whole-program column holds at one
+admissible point (`cainxu2026_column_is_satisfiable`), because `Circ.cost?` prices a program only
+after every call is inlined; its spec half holds in every context that satisfies the row's side
+conditions (`cainxu2026_R_count_at`). The nine gadgets inside the carry tree (`qclaPLevel`,
+`qclaGLevel`, `qclaCLevel` and the six families of rounds) have no spec block, so they have a cost
+lemma and no column.
 
 The anti-vacuity witnesses and negative controls stay beside the column each one guards:
 `specCostOK` is not conditioned on `requires`, so a column can be true and vacuous, and the only

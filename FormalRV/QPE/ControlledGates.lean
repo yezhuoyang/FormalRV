@@ -110,8 +110,7 @@ noncomputable def controlled_Rz {dim : Nat} (q t : Nat) (lam : ℝ) : BaseUCom d
         (UCom.seq (BaseUCom.CNOT q t)
           (BaseUCom.Rz (lam/2) t))))
 
-/-- **`controlled_Rz` basis-vector action correctness** (the
-arbitrary-dimensional theorem, per the user's "best outcome" target).
+/-- **`controlled_Rz` basis-vector action correctness** in arbitrary dimension.
 
 For any `dim`, `q < dim`, `t < dim`, `q ≠ t`, real angle `λ`, and
 Boolean function `f`, the 5-gate decomposition above acting on
@@ -232,7 +231,6 @@ theorem uc_eval_controlled_Rz_eq_pad_ctrl {dim : Nat}
   rw [controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam f]
   rw [pad_ctrl_Rz_acts_on_basis dim q t hq ht lam f]
 
-
 /-! ## Step 8: full controlled-R(θ,φ,λ) decomposition — pure 2×2 algebraic lemma
 
 The general single-qubit rotation `rotation θ φ λ` admits the "ABXBXC"
@@ -253,9 +251,7 @@ Verified manually:
   (so the circuit form does produce U when control is |1⟩, modulo the
   global phase that the control-side P(α) absorbs).
 
-This is **Task 2** (the critical checkpoint per the user's staged plan):
-the pure 2×2 matrix algebraic identity. If this closed, the
-decomposition is correct; the remaining work is the circuit-level lift. -/
+This is the 2×2 matrix identity; `pad_ctrl_circuit_collapse` lifts it to the circuit. -/
 
 /-- **2×2 ABXBXC decomposition of `rotation θ φ λ`** — the pure single-
 qubit matrix identity.
@@ -403,7 +399,7 @@ private theorem proj1_mul_rotation_phase (α : ℝ) :
     simp [Matrix.mul_apply, Matrix.smul_apply, Fin.sum_univ_two, Real.cos_zero,
           Real.sin_zero, Complex.exp_zero]
 
-/-- **Control-phase absorption** (Task 2 / L1 of the user's plan).
+/-- **Control-phase absorption.**
 
 When the control-side phase `pad_u q (rotation 0 0 α) = P(α)_q` is
 applied after (right-multiplied by) a `pad_ctrl q t M`, it gets absorbed
@@ -437,12 +433,11 @@ theorem pad_ctrl_mul_control_phase {dim : Nat} (q t : Nat) (hqt : q ≠ t)
   congr 1
   rw [pad_u_smul, Matrix.mul_smul]
 
-/-! ## Step 12: reusable helpers + `pad_ctrl_circuit_collapse`
+/-! ## `pad_ctrl_circuit_collapse` and its helpers
 
-Per the user's staged plan: build the 5-gate collapse lemma via
-reusable helper lemmas (per-branch term collapse, two-branch
-collapse, sandwich collapse, left/right absorption) so the result is
-generic across future controlled-circuit proofs. -/
+The 5-gate collapse lemma is built from helper lemmas (per-branch term collapse, two-branch
+collapse, sandwich collapse, left/right absorption) that hold for any controlled circuit of this
+shape. -/
 
 /-- **Per-branch term collapse.** A single `Pa_q * A_t * Pb_q * B_t`
 product (with target factors `A`, `B` and control projectors `Pa`,
@@ -565,7 +560,7 @@ sandwich `K_t · CNOT · N_t · CNOT · M_t` collapses to a single
     pad_u t K · pad_ctrl q t σx · pad_u t N · pad_ctrl q t σx · pad_u t M
       = pad_ctrl q t (K · σx · N · σx · M)
 
-This is Task 3 / L2 of the user's plan. Proof flow: reassociate to
+Proof: reassociate to
 group the inner sandwich, apply `cnot_sandwich_collapse` for the
 inner CNOT pair, then `absorb_left_branch` for the outer `K`,
 `absorb_right_branch` for the outer `M`, then `h_abc` collapses the
@@ -630,8 +625,7 @@ private theorem rotation_ABC_eq_one (θ φ lam : ℝ) :
          Complex.exp (((-↑lam - ↑φ) / 2 : ℂ) * Complex.I) *
          Complex.exp (((↑lam - ↑φ) / 2 : ℂ) * Complex.I)) * hsc + h_phase_cancel
 
-/-- **Matrix-equality theorem for `controlled_R`** (the L3 capstone
-of the user's plan): the matrix semantics of the `controlled_R q t
+/-- **Matrix form of `controlled_R`**: the matrix semantics of the `controlled_R q t
 θ φ λ` circuit equals the projector-decomposition form
 `pad_ctrl dim q t (rotation θ φ λ)`.
 

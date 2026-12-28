@@ -228,11 +228,6 @@ theorem bqLeafCopy_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     ¬ specCostOK rLC bqD (F+2) c { cliff := 5 } :=
   bqLeafCopy_refutes_a_wrong_clifford F c 4 TO V 5 hnw hto hv hTc { cliff := 5 } (by decide)
 
-#print axioms bqLeafCopy_cost_G
-#print axioms bqLeafCopy_specCostOK
-#print axioms bqLeafCopy_refutes_a_wrong_clifford
-
-
 /-! ## §4 `bqLeafCopyRev` — the same action, a different term, and it must be priced separately
 
 The CXs share one control and hit disjoint targets, so reversing the emission order cannot
@@ -324,11 +319,6 @@ theorem bqLeafCopyRev_refutes_five_at_four_five (F : Nat) (c : Ctx) (TO V : Nat)
     (hTc : c.lookupArr "T" (TO + V) = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rLCR bqD (F+2) c { cliff := 5 } :=
   bqLeafCopyRev_refutes_a_wrong_clifford F c 4 TO V 5 hnw hto hv hTc { cliff := 5 } (by decide)
-
-#print axioms bqLeafCopyRev_cost_G
-#print axioms bqLeafCopyRev_specCostOK
-#print axioms bqLeafCopyRev_refutes_a_wrong_clifford
-
 
 /-! ## §5 `bqTree` — the second Σ-leaf self-recursion, and `i` is not a free index
 
@@ -640,10 +630,6 @@ theorem bqTreeRev_cost (hTa : ∀ (a b : Nat) (e : VarEnv),
     (btr_h0 AB AS WB WS NB NS NW TO TVa aenv env hTa) (bt_hS_rev NB NS NW TO TVa)
     (btr_hs AB AS WB WS NB NS NW TO aenv env)
     (fun _ _ h => by simp only [btThrR] at h ⊢; omega) d f (base, sel, v) hf
-
-#print axioms bqTree_cost
-#print axioms bqTreeRev_cost
-
 
 /-! ## §6 The five columns — two trees, two reads, one lookup-add -/
 
@@ -1140,15 +1126,5 @@ theorem bqLookupAdd_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NAv NWv TOv AW
 theorem the_measured_bqLookupAdd :
     4*(2^2 - 1) + 2*(∑ k ∈ Finset.range (2^2), popcN ([5,3,9,14].getD (0 + k) 0) 4) + 4*3
       = 42 := by decide
-
-#print axioms bqRead_cost
-#print axioms bqReadRev_cost
-#print axioms bqLookupAdd_cost
-#print axioms bqTree_specCostOK
-#print axioms bqTreeRev_specCostOK
-#print axioms bqRead_specCostOK
-#print axioms bqReadRev_specCostOK
-#print axioms bqLookupAdd_specCostOK
-#print axioms bqLookupAdd_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceBabbushQROM

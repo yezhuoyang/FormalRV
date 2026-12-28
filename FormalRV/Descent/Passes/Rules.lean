@@ -128,9 +128,9 @@ inductive Dict : Circ → RotIR → Prop where
   | cif {k : GExpr} {b : Circ} {B : RotIR} : Dict b B → Dict (.cif k b) [.cond ⟨k, .c⟩ B]
   | embed {o : GExpr} {b : Circ} {B : RotIR} :
       Dict b B → (∀ g as, b ≠ .call g as .idM) → Dict (.embed o b) [.embed o B]
-  /-- **A placed call keeps its placement on the call** (owner's ruling: a placed block is not
-  artifact syntax).  The `.prog` reader spells `g(args) @ shift(o)` as `embed o (g(args) @ id)`;
-  the artifact spells it as the call with the shift map `#i ↦ o + #i`. -/
+  /-- A placed call keeps its placement on the call, since a placed block is not artifact syntax.
+  The `.prog` reader spells `g(args) @ shift(o)` as `embed o (g(args) @ id)`; the artifact spells it
+  as the call with the shift map `#i ↦ o + #i`. -/
   | placedCall (o : GExpr) (g : String) (as : List GExpr) :
       Dict (.embed o (.call g as .idM)) [.call g as (.gen (.add o (.var idxVar)))]
   | forRange {v : String} {lo hi : GExpr} {b : Circ} {B : RotIR} :
@@ -304,7 +304,6 @@ theorem dict_gate {c : Circ} {rs : List RotSym} (hr : Circ.runRots c = some rs)
           rfl
       | _ => simp [Circ.runRots] at hr
   | _ => simp [Circ.runRots] at hr
-
 
 /-! ## §3. P4 — the Clifford merge  `R ⇒M R'`
 

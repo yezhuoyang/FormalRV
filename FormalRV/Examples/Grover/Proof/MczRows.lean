@@ -688,13 +688,6 @@ theorem mcz_row_holds_at_the_witness :
       (Com.useq (mczChainCom 6 0 3) (Com.useq (czCom 6 (3+0) (0+2)) (mczRevCom 6 0 3))) :=
   mcz_row_is_satisfiable 0 mczWitCtx rfl rfl
 
-#print axioms mcz_lower_G
-#print axioms mcz_correct
-#print axioms mcz_meets_its_spec
-#print axioms mcz_row_is_satisfiable
-#print axioms mcz_requires_is_satisfiable
-#print axioms mcz_row_holds_at_the_witness
-
 /-! ## §M15 The other arm — `n = 2`, where the gadget's compile-time `if` takes the bare `CZ`
 
 `mcz`'s `requires` is `2 ≤ n`, and at `n = 2` the body is `CZ(0,1)` with no ancilla: the whole
@@ -842,15 +835,6 @@ theorem mcz_n2_row_holds_at_the_witness :
   mcz_meets_its_spec_n2 0 mczWitCtx2 4 2 rfl rfl (by omega) (by omega) 0 [] []
     _ (mcz_lower_G_n2 4 2 0 [] [])
 
-#print axioms mczMat_on_input_band
-#print axioms mczMat_is_not_the_identity
-#print axioms grvMcz_flips_the_marked_amplitude
-#print axioms mcz_lower_G_n2
-#print axioms mcz_correct_n2
-#print axioms mcz_meets_its_spec_n2
-#print axioms mcz_n2_requires_is_satisfiable
-#print axioms mcz_n2_row_holds_at_the_witness
-
 /-! ## §M16 A witness where the and-chain loop actually runs, and the `∀α` `requires`
 
 `mcz_row_holds_at_the_witness` above sits at `n = 3`, i.e. `m0 = 0`, where the AND-chain's
@@ -905,10 +889,5 @@ theorem mcz_n2_pre_holds_at_the_witness : grMczReq.pre grDefs (0+3) mczWitCtx2 :
          holds_le _ _ _ _ _ 4 4
            (evalF_add_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
-
-#print axioms mcz_row_holds_at_a_real_loop_cell
-#print axioms mcz_pre_holds_at_a_real_loop_cell
-#print axioms mcz_n2_row_holds_with_the_lowering
-#print axioms mcz_n2_pre_holds_at_the_witness
 
 end FormalRV.Examples.Grover

@@ -254,19 +254,16 @@ theorem ge2021_d27_ok : MachineOK ge2021_d27 :=
 
 /-! ### The atomic hardware parameters — and the cycle derived from them.
 
-**A surface-code cycle is not a system parameter.**  I had `cycle_ns` as a declared tunable, and
-that is backwards: a cycle is one round of syndrome extraction, so its duration is a consequence of
-how long the machine's gates, measurement and reset take.  Declaring it lets a listing assert a
-cycle duration its own gate times contradict, and nothing would catch that.
+**A surface-code cycle is not a system parameter.**  A cycle is one round of syndrome extraction, so
+its duration is a consequence of how long the machine's gates, measurement and reset take.
+Declaring it lets a listing assert a cycle duration its own gate times contradict, and nothing would
+catch that.
 
-The derivation already existed in this tree and I deleted it.  `System/Decoder/
-SyndromeMeasurementLatency.lean` — retired earlier in this session as a superseded module — carried
+The duration is derived:
 
     surfaceCycleTime tGate tMeasure tReset gateLayers = gateLayers * tGate + tMeasure + tReset
 
-with the note *"One syndrome round = `gateLayers` CNOT layers + a qubit measurement + an ancilla
-reset"*.  That is the right formula and it is restored here, in the record the checker actually
-reads, rather than in a module nothing imported.
+One syndrome round is `gateLayers` CNOT layers, a qubit measurement and an ancilla reset.
 
 `gateLayers = 4` is a property of the code, not of the machine — the standard surface syndrome
 round is four CNOT layers, one per corner of a weight-4 check.  It is therefore a constant here and

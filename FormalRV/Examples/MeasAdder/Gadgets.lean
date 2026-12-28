@@ -475,7 +475,7 @@ theorem program_cost_is_the_top_gadget (n : Nat) :
 
 /-- **The chain, end to end.**  Every level of the gadget tree, composed, is the program's
     parsed cost.  Stated over the gadget costs, which §3 pins to the parsed blocks and §4 pins to
-    the circuits — the two halves the owner's sentence needs. -/
+    the circuits. -/
 theorem program_cost_from_the_gadget_tree (n : Nat) (hn : 2 ≤ n) :
     FormalRV.Examples.MeasAdder.Parsed.maCost n
       = { t     := ((forwardPropCost (n - 1)).t + lastCost.t) + 0 + 0
@@ -702,15 +702,3 @@ right-hand side is a mixture over measurement outcomes, and `specTriple`'s gener
 demands a rank-one `v * vᴴ`; that is a language gap, not a proof gap. -/
 
 end FormalRV.Examples.MeasAdder.Gadgets
-
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.the_eleven_units_are_distinct
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.gadget_resources_are_fully_meant
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.forward_R_count_parsed_holds
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.measReverse_R_count_parsed_holds
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.addMeasured_is_forward_cascade_measReverse
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.program_cost_from_the_gadget_tree
-
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.forward_via_the_sequence_rule
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.forward_resourceSum
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.addMeasured_via_the_calculus
-#print axioms FormalRV.Examples.MeasAdder.Gadgets.addMeasured_resourceSame

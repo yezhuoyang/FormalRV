@@ -661,9 +661,8 @@ theorem nodup_eraseDupsBy_loop :
           intro hmem
           exact hq a hmem (by simp)
 
-/-- **The missing `Nodup` rule, part 1.** `List.eraseDups` really does deduplicate. Lean core
-    ships `List.mem_eraseDups` and no `Nodup` companion, so every length claim about a footprint
-    was previously unstatable. -/
+/-- `List.eraseDups` returns a list without duplicates; Lean core has `List.mem_eraseDups` and no
+such lemma. -/
 theorem nodup_eraseDups (l : List Nat) : l.eraseDups.Nodup :=
   nodup_eraseDupsBy_loop l [] List.nodup_nil
 

@@ -89,9 +89,4 @@ theorem gOnePrime_column_reads_Tanf_not_Tbar :
     · simp only [onePrimeCost, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq]
       decide
 
-
-#print axioms gOnePrime_witness_cost
-#print axioms gOnePrime_declared_band_is_meas_minus_persistent_fixups
-#print axioms gOnePrime_column_reads_Tanf_not_Tbar
-
 end FormalRV.Audit.Gidney2025.ResourceProof

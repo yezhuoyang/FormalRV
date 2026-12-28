@@ -128,7 +128,6 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
   · exact Or.inr h
   · exact absurd h grover_N_R_blind_is_false
 
-
 #verify_clean FormalRV.Examples.Grover.Spec.groverAngle_two
 #verify_clean FormalRV.Examples.Grover.Spec.groverProb_two_one
 #verify_clean FormalRV.Examples.Grover.Spec.groverProb_two_zero
@@ -137,8 +136,6 @@ theorem groverNfalse_reduces_to_the_two_circuit_disjuncts :
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_two_solution_is_false
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_R_blind_is_false
 #verify_clean FormalRV.Examples.Grover.Spec.groverNfalse_reduces_to_the_two_circuit_disjuncts
-
-
 
 /-! ## §15. `N` on the circuit — the reusable density-rail layer, and the reduction of `grover_N`.
 
@@ -291,7 +288,6 @@ theorem grover_N_of_k0_and_k1
       rw [h1] at hx
       norm_num at hx
 
-
 #verify_clean FormalRV.Examples.Grover.Spec.gN_pure_zero
 -- the two algebraic facts the migrated readout cell added
 #verify_clean FormalRV.Framework.proj_X_swap
@@ -302,7 +298,6 @@ theorem grover_N_of_k0_and_k1
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k1_exists
 #verify_clean FormalRV.Examples.Grover.Spec.gN_read_of_zeroAt
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k0_and_k1
-
 
 /-! ## §16. The `A` lane — a `ZeroAt` transport calculus.  `grover_A` is proved in
 `Grover/Ancilla.lean`.
@@ -340,12 +335,11 @@ nine lemmas below are at a single wire; §21.4 bridges the two shapes in both di
     `Rz(λ/2) cq ⨾ CNOT cq ct ⨾ Rz(-λ/2) ct ⨾ CNOT cq ct ⨾ Rz(λ/2) ct` — the two CNOTs are
     not cancelled here.  The collapse to a single controlled-diagonal is the separate semantic
     theorem `FormalRV.SQIRPort.uc_eval_controlled_Rz_eq_pad_ctrl`
-    (`FormalRV/QPE/ControlledGates.lean`), which does apply to `BaseUCom.controlled_Rz` through
-    defeq (verified) but carries three undischarged side conditions: `cq < dim`, `ct < dim`,
-    `cq ≠ ct`.  At the `mcz` instantiation those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`,
-    derivable from `GroverW` but not yet written.  And even with the collapse, `A` still needs a
-    proj-vs-`pad_ctrl` commutation on the control wire (`anc+n-3` is an ancilla), which no lemma in
-    the tree supplies. -/
+    (`FormalRV/QPE/ControlledGates.lean`), which applies to `BaseUCom.controlled_Rz` by definitional
+    equality under three side conditions: `cq < dim`, `ct < dim`, `cq ≠ ct`.  At the `mcz`
+    instantiation those are `anc+n-3 < dim`, `n-1 < dim`, `anc+n-3 ≠ n-1`, which `GroverW` implies.
+    With the collapse, `A` still needs a proj-vs-`pad_ctrl` commutation on the control wire
+    (`anc+n-3` is an ancilla), which no lemma in the tree supplies. -/
 theorem lower_ctrl_Rz_eq :
     ∀ (d : Nat) (aenv : ArrEnv) (env : VarEnv) (off : Nat) (q t k : GExpr),
       (Circ.ctrl q (Circ.Rz t k)).toBaseCom aenv d env off

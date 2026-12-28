@@ -534,8 +534,5 @@ theorem ldpc_printed_success_at_point (hA2 : Assumption2 uS)
 #verify_clean ldpc_expected_runs_at_point_rounds
 #verify_clean ldpc_point_success_printed
 #verify_clean ldpc_printed_success_at_point
-#print axioms success_at_point
-#print axioms printed_success_at_point
-#print axioms ldpc_success_at_point
 
 end FormalRV.Audit.AliceBob.Semantic.Validation

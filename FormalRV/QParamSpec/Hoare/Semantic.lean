@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 
-/-- This adapter admits exact assertions only; the legacy interpreter ignores error fields. -/
+/-- This adapter admits exact assertions only; `specTriple` ignores error fields. -/
 def ExactAssertion (a : Option Assertion) : Prop :=
   ∃ assertion, a = some assertion ∧ assertion.err = none
 

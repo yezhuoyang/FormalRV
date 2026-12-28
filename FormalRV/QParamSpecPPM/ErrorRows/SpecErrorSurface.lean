@@ -7,10 +7,11 @@ import FormalRV.QParamSpecPPM.Surface.SpecSyntaxEquality
 # Checked source-row error emission
 
 This module emits source rows with error budgets. The parsers read both ends (`readQuantum`, `read`,
-`ParsedRow`), and structural equality checks that the emitted row is exactly the parsed approximation
-transformation: an `Emission` carries `Emission.sameClauses`, `Emission.eight_obligations` and
-`Emission.totalErrorMatches`, and `checkRecurrence` and `annotate` produce one. These checks preserve
-clauses; they do not prove local compilation, continuity, resource counts or the error recurrence.
+`ParsedRow`), and structural equality checks that the emitted row is exactly the parsed
+approximation transformation: an `Emission` carries `Emission.sameClauses`,
+`Emission.eight_obligations` and `Emission.totalErrorMatches`, and `checkRecurrence` and `annotate`
+produce one. These checks preserve clauses; they do not prove local compilation, continuity,
+resource counts or the error recurrence.
 -/
 
 set_option autoImplicit false
@@ -125,7 +126,7 @@ theorem Emission.eight_obligations {pc : PCtx} {unit : String} {original : List 
   CompilationChecks.complete_covers e.checks_complete k
 
 /-- The resource synthesis bound and total postcondition remain separate, connected by the
-additive binding rather than the legacy exact-source equality. -/
+additive binding rather than the equality for exact sources. -/
 theorem Emission.totalErrorMatches {pc : PCtx} {unit : String} {original : List String}
     (e : Emission pc unit original) (source target : Assertion)
     (hs : e.source.block.ensures = some source) (ht : e.target.block.ensures = some target) :

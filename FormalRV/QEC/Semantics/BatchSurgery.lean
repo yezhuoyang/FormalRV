@@ -132,8 +132,7 @@ claim only once `ts` is known well-formed (pairwise logically disjoint, nonempty
 it reports a speedup that does not exist.
 
 **The high-rate speedup (conditional on well-formedness).**  Same logical operators measured,
-`k`-fold less time — ∀ target list, ∀ layout, ∀ distance, ∀ environment.  This is the statement the
-model previously could not make, and it is now a theorem rather than an aspiration. -/
+`k`-fold less time — ∀ target list, ∀ layout, ∀ distance, ∀ environment.  -/
 theorem high_rate_speedup (L : Layout) (d : IdxExpr) (env : String → Nat) (ts : List LTarget) :
     progPPMs env (surgeryBatchBlock L d ts) = progPPMs env (serialBlocks L d ts)
     ∧ progCycles env (serialBlocks L d ts)

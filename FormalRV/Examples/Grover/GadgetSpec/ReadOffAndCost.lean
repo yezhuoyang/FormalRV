@@ -309,7 +309,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
       (Circ.CZ (.lit 0) (.lit 1)))).costN? 0 env aenv = _
   rw [FormalRV.QParam.elab_ite]
   by_cases hb : (GPred.nonzero ((GExpr.lit (nE.eval env aenv)).sub (.lit 2))).eval env aenv = true
-  · -- ── `n ≥ 3`: the chain, the phase kick, and the uncompute ──
+  · -- `n ≥ 3`: the chain, the phase kick, and the uncompute
     have hn3 : 3 ≤ nE.eval env aenv := by
       have h0 : (nE.eval env aenv - 2) ≠ 0 := by
         simpa [GPred.eval, nexpr_eval] using hb
@@ -350,7 +350,7 @@ theorem mcz_cost (aenv : ArrEnv) (env : VarEnv) (f : Nat) (nE ancE : GExpr)
     rw [cost_seq hA (cost_seq hB hC)]
     simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
     exact ⟨by omega, by omega, trivial, trivial, trivial⟩
-  · -- ── `n = 2`: the `ite` erases the chain, and `2(n−2) = 0` ──
+  · -- `n = 2`: the `ite` erases the chain, and `2(n−2) = 0`
     have hn2 : nE.eval env aenv = 2 := by
       have h0 : (nE.eval env aenv - 2) = 0 := by
         simpa [GPred.eval, nexpr_eval] using hb

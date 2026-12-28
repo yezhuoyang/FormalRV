@@ -141,14 +141,6 @@ theorem the_measured_transport :
 theorem dropping_isOne_is_wrong_only_at_one :
     (0 : Nat) ≠ 1 ∧ (0 : Nat) = 0 ∧ (10 : Nat) = 8*2 - 6 := by decide
 
-#print axioms adGidneyAt_resource_is_the_parse
-#print axioms adGidneyAt_cost_at_zero
-#print axioms adGidneyAt_cost_at_one
-#print axioms adGidneyAt_cost_at_two
-#print axioms adGidneyAt_cost_at_three
-#print axioms adGidneyAt_cost_at_four
-
-
 /-! ## §5 `ge` and `isOne` as values — the `≤` compare the rail was missing
 
 `BasisRail` ships `valN_iteCmp_eq` and nothing for `≤`, which is why this row's keys had no
@@ -255,11 +247,5 @@ theorem adGidneyAt_refutes_two_bits_at_two (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = (((2 : ℕ)) : ℂ)) :
     ¬ specCostOK rad adD (F + 3) c { cliff := 4 } :=
   adGidneyAt_refutes_a_wrong_clifford F c 0 hb { cliff := 4 } (by decide)
-
-#print axioms valN_iteCmp_le
-#print axioms ge_app_eval
-#print axioms isOne_app_eval
-#print axioms adGidneyAt_specCostOK_at_two_or_more
-#print axioms adGidneyAt_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceTransport

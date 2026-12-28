@@ -274,8 +274,7 @@ which is **half** the `IQFT_matrix n y_l x_l` exponent
 `exp(-2π · I · x_l y_l / 2^n)`. This means the natural IQFT recursion
 is not a direct factoring `IQFT_(n+1) y x = ... · IQFT_n y_l x_l`.
 The textbook QFT recursion accounts for this discrepancy via the
-controlled-phase ladder that conjugates the inner IQFT_n on the
-control register (not yet formalized here). -/
+controlled-phase ladder that conjugates the inner IQFT_n on the control register. -/
 theorem IQFT_matrix_succ_entry_decomp
     (n : Nat) (hn : 1 ≤ n)
     (y x : Fin (2^(n+1))) :
@@ -364,6 +363,5 @@ theorem real_QPE_on_eigenstate_from_IQFT_correct
   rw [QPE_pre_QFT_on_eigenstate_fourier_form hmanc hm f ψ θ h_wt_all h_eig_data]
   exact real_QFTinv_on_fourier_weighted_kron_state_from_matrix_correct
     θ ψ h_wt_IQFT h_IQFT
-
 
 end FormalRV.SQIRPort

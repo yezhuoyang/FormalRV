@@ -96,17 +96,6 @@ def body : Circ := .forRange "k" (.lit 0) (.var "W")
 theorem actual_body : ∃ d : GadgetDef, GadgetEnv.find gadgets row.unit = some d ∧
     d.params = ["W", "base", "stride", "cb"] ∧ d.body = body := ⟨_, rfl, rfl, rfl⟩
 
-#print axioms binders
-#print axioms guard
-#print axioms old_guard
-#print axioms new_guard
-#print axioms input
-#print axioms output
-#print axioms condition
-#print axioms outcome
-#print axioms resources
-#print axioms actual_body
-
 end ReadoutGraphSourceCheck
 
 end FormalRV.Audit.Gidney2025

@@ -14,11 +14,7 @@ anti-vacuity witness and the check on its `requires`.
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -77,7 +73,7 @@ theorem mIntRev_ensures : maGidneyMeasInteriorRevReq.ensures
 
 /-! ### §14b The `define` table — `vMInt`, read
 
-`vMInt` is the `define` no shipped row had needed before this one; `relV` is read once in §12a,
+`vMInt` is a `define` that only this row uses; `relV` is read once in §12a,
 and the other four (`bit`/`flip`/`xorInto`/`cxV`) are already read by §5 and reused verbatim. -/
 
 abbrev vMIntBody : SExpr :=
@@ -528,7 +524,6 @@ theorem gidneyMeasInteriorRev_row_is_satisfiable (F : Nat) :
   refine gidneyMeasInteriorRev_meets_its_spec F { vars := [("i", ((1 : Nat) : ℂ))] } 9 1 8
     (by simp [Ctx.lookupVar]) (by omega) (by omega) (by omega) (by omega) _
     (mIntRev_lower 9 0 1 8)
-
 
 /-! ### §14j The `requires` of this block
 

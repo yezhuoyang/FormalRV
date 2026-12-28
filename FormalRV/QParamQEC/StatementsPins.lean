@@ -60,8 +60,8 @@ theorem d1_merge_ancillas :
 
 `P[0][0]` has X-weight 3, `S[0][0]` has X-weight 3 as well here, but the two live in different
 codes, and §5 of `QEC_SURFACE_DESIGN.md` records that a cross-code joint measurement needs two
-ancilla systems plus a bridge.  `mergeWt` below prices only the operator weight; the bridge is
-not yet modelled, and this theorem is therefore an under-count, stated so it is visible. -/
+ancilla systems plus a bridge.  `mergeWt` below prices only the operator weight; it does not model
+the bridge, so the count is a lower bound. -/
 
 theorem d1_cross_code_merge_weight :
     mergeWt d1 [⟨"P", 0, 0⟩, ⟨"S", 0, 0⟩] = some 6 := rfl

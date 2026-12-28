@@ -882,13 +882,13 @@ theorem gLookupPP_column_is_not_table_blind :
 /-- Anti-vacuity, **inside `lookupPP`'s own `requires`**, every conjunct checked numerically at
     `a = 3, W = 5, addrBase = 5, ppBase = 8, posBase = 0, posStride = 1, tOff = 0, cb = 0,
     dim = 128`:
-      `0 < a`                              → `0 < 3`            ✓
-      `0 < W`                              → `0 < 5`            ✓
-      `0 < posStride`                      → `0 < 1`            ✓
-      `posBase + posStride·W ≤ addrBase`   → `0 + 1·5 = 5 ≤ 5`  ✓
-      `addrBase + a ≤ ppBase`              → `5 + 3 = 8 ≤ 8`    ✓
-      `ppBase + 2^a ≤ dim`                 → `8 + 8 = 16 ≤ 128` ✓
-      `cb + 2^a − a − 1 ≤ dim`             → `0 + 4 = 4 ≤ 128`  ✓
+      `0 < a`                              → `0 < 3`
+      `0 < W`                              → `0 < 5`
+      `0 < posStride`                      → `0 < 1`
+      `posBase + posStride·W ≤ addrBase`   → `0 + 1·5 = 5 ≤ 5`
+      `addrBase + a ≤ ppBase`              → `5 + 3 = 8 ≤ 8`
+      `ppBase + 2^a ≤ dim`                 → `8 + 8 = 16 ≤ 128`
+      `cb + 2^a − a − 1 ≤ dim`             → `0 + 4 = 4 ≤ 128`
     and the cost is nonzero in four of the five keys — `gLookupPP_witness_cost_is_nonzero`. -/
 theorem gLookupPP_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i)]

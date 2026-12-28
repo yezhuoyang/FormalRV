@@ -141,12 +141,10 @@ inductive SysOpKind where
   | requestAncilla (count : IdxExpr)
   /-- **`release_ancilla count=E ancilla[b]` — the ancilla is dead from here.**
 
-  **It costs no quantum resource and it is not decoration.**  It draws on no supply, occupies
+  It costs no quantum resource. It draws on no supply, occupies
   no service axis and moves no data; it exists so the VM and the prover learn when an ancilla stops
-  being live.  Without it `peakLive` can only ever go up: `consumes` left the grammar by the owner's
-  ruling, so the only closing event this layer could infer was a `measure`, and measured on
-  `GE2021` that retires 27,422 of 95,756 allocated qubits — **71% of allocations were never
-  closed**, so `peak_qubits` was the total ever allocated wearing the name of a peak.
+  being live.  A `measure` alone closes only part of the allocations, and without the others
+  `peakLive` would never come down.
 
   A declaration is needed because this IR is SSA by decision: `compiler/lib/legacy_r2/rules2.ml` —
   *"every ancilla the listing touches gets a fresh index and none is ever reallocated: this layer
@@ -263,11 +261,8 @@ and the only reason it looked like a measurement is that nothing in the type sai
 give-away was in the resource line: `gate1q: 0, gate2q: 0` on every listing, while a genuine
 physical schedule is dominated by CNOTs.
 
-The precedent is the repo's own.  `Circ` merged qubit and classical-record indices, and that
-merge is recorded as a defect that produced false claims (`measAdder_R_space` was refuted once the
-record base moved).  The fix there was a declared separate space with its own accessors; PPM did
-the same with its two 0-based registers (`p` outcomes, `c` records).  This is that fix for the
-system layer.
+Qubits and classical records have separate index spaces, as the PPM layer separates outcomes `p`
+from records `c`.
 
 The two spaces are independent and both 0-based: logical patch `0` and physical qubit `0` are
 different objects.  An instruction's sites are read in its own space, which is why the tag sits on
@@ -293,8 +288,8 @@ inductive Reg where
 /-- **One site — a register and an index in it.**
 
 The register is on the site, not on the instruction, and it has to be: a `CNOT` acts on a
-syndrome ancilla and a data qubit in the same instruction, so an op-level tag cannot express it.
-An earlier version of this file tagged the op and was wrong for exactly that reason. -/
+syndrome ancilla and a data qubit in the same instruction, so a tag on the operation cannot express
+it. -/
 structure Site where
   reg : Reg
   idx : IdxExpr
@@ -322,15 +317,12 @@ def pauliCode : String → Option Nat
 
 /-- `data[3]`, `ancilla[0]`, `data[lo:hi]` — the register is spelled out on every line.
 
-No abbreviations: `q`/`d`/`a` would be three a reader has to decode.  The compiler's own note
-(`compiler/lib/syntax/sys_ast.ml`, `reg_pretty`) records the owner's ruling — *"one name per
-register, spelled out"* — and that the abbreviation `anc` is banned outright.
+Each register has one name, spelled out, as in the compiler (`compiler/lib/syntax/sys_ast.ml`,
+`reg_pretty`).
 
 A site may be a run.  `site_list_pretty` collapses a maximal consecutive run into
 `reg[first:last]`, and the second endpoint is the last index.
-A `RecordBand` stores its last index too (`RecordBand.hi`), by the owner's choice, so `[a:b]` is
-  `a .. b` everywhere and the same three characters never mean two different things one field
-  apart.
+A `RecordBand` stores its last index too (`RecordBand.hi`), so `[a:b]` is `a .. b` everywhere.
 
 `.patch` prints as `data` because the compiler has no logical-patch register
 (`sys_ast.ml`: *"`RPatch` has no construction site left … it prints as `data`"*).  Nothing
@@ -391,8 +383,7 @@ structure SysOp where
   Which operand dies is a property of the program, not of the opcode.  A lattice-surgery merge
   consumes its ancilla and leaves its data patches intact, and one `measure` does both at once — so
   a rule keyed on the opcode must either destroy the data (forcing a correct schedule to re-prepare
-  its own register mid-computation) or destroy nothing.  The VM's blanket
-  `ALLOC_CONSUMING = {"measure"}` was the first of those and is retired. -/
+  its own register mid-computation) or destroy nothing. -/
   consumes : List Site := []
   /-- **The workspace this instruction burns while it runs.**  A T factory consumes many ancilla
   qubits, and the syntax states them.  At `factoryTilesEach = 91` tiles of `code.n = 9` qubits
@@ -421,12 +412,9 @@ inductive SysProg where
 
   **The body is not in this node, and that is the whole point.**
 
-  The precedent is `QECProg.call` one layer up, and it is followed deliberately rather than
-  re-argued.  Its docstring carries the owner's ruling — *"Don't inline call!  This makes the proof
-  non-parametricable!"* — and the measurement behind it: with the callee spliced at the call site
-  **the size of the program depends on its parameters**, so there is no finite syntax to induct over
-  and nothing about the program can be stated once and for all.  `modmult`'s twenty-eight gadgets
-  expand to a megabyte at one parameter point.
+  As with `QECProg.call` one layer up, a call is not inlined: with the callee spliced at the call
+  site **the size of the program depends on its parameters**, so no statement could cover all
+  parameters. `modmult`'s twenty-eight gadgets expand to a megabyte at one parameter point.
 
   That failure is not hypothetical at this layer: a fully unrolled listing runs to thousands of
   lines, which is what `SysProg.pretty` prevents, and `sys_def` cannot bind an 18,699-node `seq`
@@ -601,9 +589,7 @@ needs no extra field to be readable. -/
 def SysOp.pretty (o : SysOp) : String :=
   "@" ++ o.startAt.pretty ++ " "
     ++ (if o.reads.isEmpty then "" else " " ++ fmtBands o.reads ++ " ->")
-    -- An instruction that burns a workspace puts its result on the left — the owner's form,
-    --   and the one that keeps "left is the source, right is the destination" readable while two
-    --   operand lists share a line.  Every other instruction is unchanged.
+    -- An instruction that uses up a workspace puts its result on the left.
     ++ (if o.work.isEmpty || o.qubits.isEmpty then "" else " " ++ fmtSites o.qubits)
     ++ " " ++ o.kind.pretty
     ++ (if o.qubits.isEmpty || !o.work.isEmpty then "" else "  " ++ fmtSites o.qubits)
@@ -623,10 +609,7 @@ def indent : Nat → String
 
 /-- **The listing**, at an indentation depth.
 
-The body is indented, and that is not cosmetic.  An earlier version printed a loop body at the
-same depth as its header, so where a body ended was unrecoverable and a nested loop was ambiguous:
-the listing could not be parsed back.  A printed form that cannot be read is not an audit artifact.
-Depth is the delimiter.
+The body is indented: depth is the delimiter, so the listing can be parsed back.
 
 The round-trip is checked in Lean: `#sys_roundtrip` (`FormalRV/QParamSys/FromSys.lean`) parses a
 listing and re-prints it character for character.  An independent parser would be better evidence
@@ -777,9 +760,7 @@ well-founded definition does not reduce definitionally, so rewriting it in place
 proof.  `prettySafe` is an addition, and the two are held equal by
 `QParamSys/RoundTrip.lean` on every program small enough for `prettyAt` to run at all.
 
-One stack-safe printer, here, so the emitter and the reader share it.  An earlier version of this
-work kept a private copy inside `QParamSys.Parser`, which is precisely the two-rails shape that
-drifts. -/
+One stack-safe printer, which the emitter and the reader share. -/
 
 /-- The listing's lines, produced with an explicit worklist.
 The measure is the stack's total `nodes`: splitting a `seq` into its two children strictly drops

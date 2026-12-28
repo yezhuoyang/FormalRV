@@ -3,7 +3,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Readout.Fourier.HoareQftMeasureState
 /-!
 # The readout phase at full precision is the Fourier kernel of the record word
 
-(Finding S2, stage 6: the exact part of theorem T7, and the evidence of finding S14.)
+(the exact part of theorem T7.)
 
 `gQftMeasure` reads a data word `x` of `w` bits into the record word `r`, stage `u` measuring
 data wire `w - 1 - u` into record `u`, with the parsed phase `qftReadPhase(w, g, r, x)`

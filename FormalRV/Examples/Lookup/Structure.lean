@@ -1123,17 +1123,6 @@ theorem lookupSpec_fourSlotsFilled_prog (d : Nat) (tbl : List Nat) (hS : _) (hR 
 
 /-! ## §A6. Verifier gate -/
 
-#print axioms segCall_OKb
-#print axioms lookupElab_OKb
-#print axioms lookup_lowers_holds
-#print axioms lookup_loopsLive_holds
-#print axioms lookup_N_moves_holds
-#print axioms lookup_N_holds
-#print axioms lookupA_pointwise
-#print axioms lookup_A_holds_of_S
-#print axioms lookupS_fails_at_the_shipped_lowering
-#print axioms lookupS_holds_is_refuted_at_demoTbl
-#print axioms lookupSpec_fourSlotsFilled
 
 #verify_clean FormalRV.Examples.Lookup.Spec.segCall_OKb
 #verify_clean FormalRV.Examples.Lookup.Spec.lookupElab_OKb

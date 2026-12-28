@@ -150,8 +150,7 @@ theorem antic_pauliOfBits (x₁ z₁ x₂ z₂ : Bool) :
 /-! ### The one-step law for `dotBit`.
 
 `sympBit` is phrased with `dotBit`, a parity of a `countP`; `anticParity` is an XOR recursion.  A
-single cons-law is the whole translation — an intermediate `xorFold` layer, which an earlier draft
-carried, is redundant and has been removed. -/
+single law for `cons` is the whole translation. -/
 
 open FormalRV.Framework.Boolean (parity_succ)
 

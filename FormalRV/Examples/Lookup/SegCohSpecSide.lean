@@ -515,10 +515,6 @@ theorem xorLow_body : ∀ (n F : Nat), n + 1 ≤ F → ∀ (c : Ctx) (x z : Nat)
           exact_mod_cast Nat.succ_ne_zero m), SExpr.evalF, hA, SExpr.evalF,
         hpow, SExpr.evalF, hbx, hbz, toN_natCast, toN_natCast, cast_mul, cast_add, xorLowN]
 
-#print axioms xorLowN_testBit
-#print axioms bit_app
-#print axioms xorLow_body
-
 /-! ### §3b The basis assignment a `wrapW e` writes, at a symbolic `d` and `W`
 
 the generic analogue of `SegCohD2Run.wrapW_at`, which is the same statement with `d = W = 2`
@@ -589,8 +585,6 @@ theorem wrapW_basis (e : SExpr) (i : Nat) :
             ite_eq_right (by omega : ¬ (i = 2*d + W))]
 
 end Basis
-
-#print axioms wrapW_basis
 
 /-! ### §3c The data operator — the fold of `CX`s the bits of `T` name
 
@@ -691,9 +685,6 @@ theorem cxFold_zero_table (dim ctl pb : Nat) : ∀ (m : Nat), cxFold dim ctl pb 
   | 0     => rfl
   | m + 1 => by
       rw [cxFold_succ, ite_eq_right (by simp), Matrix.one_mul, cxFold_zero_table dim ctl pb m]
-
-#print axioms cxFold_basis
-#print axioms cxFold_one_is_cnot
 
 /-! ### §3d The spec states, at a symbolic `d`, `W` and an arbitrary (Nat-valued) table -/
 
@@ -863,12 +854,6 @@ theorem outVec_is_cnot_generic (htf : ∀ k, tf k = ((tv k : Nat):ℂ))
 
 end Assembly
 
-#print axioms xorE_val
-#print axioms segTerm_is_cxFold
-#print axioms outVec_is_dataFold_generic
-#print axioms outVec_is_one_op_at_constant_table
-#print axioms outVec_is_cnot_generic
-
 /-! ## §4 The corrected residual 2, and the controls
 
 Naming: nothing here is `_correct`.  `lkSeg_spec_side_generic'_holds` is generic in `d`, `W`,
@@ -955,13 +940,6 @@ theorem lkSeg_spec_side_generic'_has_a_nonconstant_model :
   · exact lkSeg_spec_side_generic'_holds 1 2 2 0 _ _ 0 1 _ (fun _ => rfl) (by norm_num)
       (by norm_num)
 
-#print axioms lkSeg_spec_side_generic'_holds
-#print axioms outVec_is_cnot_via_generic
-#print axioms lkSeg_spec_side_generic_at_d2_via_generic
-#print axioms xorLowN_is_address_dependent
-#print axioms cxFold_targets_differ
-#print axioms lkSeg_spec_side_generic'_has_a_nonconstant_model
-
 /-! ### §4c The single `CNOT` carries one term and not the other — the spec-side twin of
 `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table`, by `decide` on the real basis
 assignments the `ensures` and the `assumes` write.
@@ -976,7 +954,7 @@ def cnotImage (d W av jyv cv : Nat) : BasisFn :=
   update (segBasisAt d W av jyv cv) (2*d)
     (xor (segBasisAt d W av jyv cv (2*d)) (segBasisAt d W av jyv cv (2*d + W)))
 
-/-- ✅ term `k = 0` (table entry `1`) is carried by the single `CNOT`, on both pos wires. -/
+/-- term `k = 0` (table entry `1`) is carried by the single `CNOT`, on both pos wires. -/
 theorem cnot_carries_term0_at_a_nonconstant_table :
     (segBasisAt 1 2 0 (xorLowN 2 0 (1 * 1)) 1 2 = cnotImage 1 2 0 0 1 2)
       ∧ (segBasisAt 1 2 0 (xorLowN 2 0 (1 * 1)) 1 3 = cnotImage 1 2 0 0 1 3) := by
@@ -997,10 +975,6 @@ theorem cnot_does_not_carry_term1_at_a_nonconstant_table :
   rw [(cnot_misses_term1_at_a_nonconstant_table).1,
     (cnot_misses_term1_at_a_nonconstant_table).2] at h3
   exact Bool.noConfusion h3
-
-#print axioms cnot_carries_term0_at_a_nonconstant_table
-#print axioms cnot_misses_term1_at_a_nonconstant_table
-#print axioms cnot_does_not_carry_term1_at_a_nonconstant_table
 
 /-! ## §5 Exactly what is generic here, and what remains pinned
 
@@ -1034,13 +1008,5 @@ the two at a general table needs `segChan`'s leaf replaced by `cxFold` (the oper
 after which `segChan_run` should carry verbatim — its induction never inspects the leaf beyond
 `vUg`'s five-gate cancellation, and that cancellation needs only that the two sub-blocks contribute
 the same involution, which at depth `d+1` they do once the leaf is address-indexed. -/
-
-#print axioms recBand_eq_bandOf
-#print axioms writeBits_bandOf_hit
-#print axioms writeBits_bandOf_miss
-#print axioms segCtxG_is_ctx2
-#print axioms segCtxAtG_is_ctxAt
-#print axioms cKG_is_cK
-#print axioms lkSeg_restWires_generic
 
 end FormalRV.Examples.Lookup.SegCohSpecSide

@@ -270,10 +270,6 @@ theorem the_split_separates :
     (∑ m ∈ Finset.range 2, (2*m)) = 2 ∧ (∑ m ∈ Finset.range 2, (2*m+1)) = 4
       ∧ (∑ k ∈ Finset.range 4, k) = 6 := by decide
 
-#print axioms scale_step_leaf
-#print axioms cost_selfrec_binary_leafsum_fueled
-#print axioms sum_range_two_mul_split
-
 /-! ## §3 The anti-vacuity controls
 
 A rule whose hypotheses cannot be met proves nothing, and `cost_selfrec_binary`'s `hs` is
@@ -324,14 +320,5 @@ a different table row per leaf, so the block reads
 `cost_selfrec_binary_leafsum_fueled` is that rule, with the index split `sum_range_two_mul_split`
 (§2c′); `CorpusArithResourceBabbushQROM.bqTree_cost` and
 `CorpusArithResourceGrayWalk.ulGrayWalk_cost` instantiate it. -/
-
-/-! ## §5 The axiom gate -/
-
-#print axioms scale_step
-#print axioms cost_selfrec_binary
-#print axioms cost_selfrec_binary_skip
-#print axioms selfrec_is_satisfiable
-#print axioms selfrec_closed_form_is_not_the_depth
-#print axioms selfrec_matches_the_phaseup_block
 
 end FormalRV.QParamSpec.CostSelfRec

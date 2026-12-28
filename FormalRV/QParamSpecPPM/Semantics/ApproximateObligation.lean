@@ -245,13 +245,4 @@ theorem missing_circuit_scalar_rejects (env : VarEnv) (aenv : ArrEnv) (c : Circ)
   have hmem := List.all_eq_true.mp h.1 name hread
   exact hmissing (by simpa using hmem)
 
-#print axioms approxCompilationAt_of_approx_lowering
-#print axioms approxCompilationWithPolicyAt_of_approx_lowering
-#print axioms source_failure_rejects
-#print axioms target_failure_rejects
-#print axioms policy_failure_rejects
-#print axioms missing_circuit_array_rejects
-#print axioms missing_target_array_rejects
-#print axioms missing_circuit_scalar_rejects
-
 end FormalRV.QParamSpecPPM.ApproximateObligation

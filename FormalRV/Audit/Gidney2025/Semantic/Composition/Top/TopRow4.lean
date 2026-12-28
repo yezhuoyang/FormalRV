@@ -20,7 +20,7 @@ The hypotheses of `top_outcomes_of_assumption2` besides the parsed `requires`, e
 * `SuccessMargin u`: a numeric inequality on the instance's parameters (the three losses fit under
   `√((1 − S)/6) − √(1/8)`), proved at the RSA-2048 point (`PaperPointEndToEnd`).
 
-The readout gap of theorem T7 of finding S2 (`ReadoutGap u`, the program's banded readout against
+The readout gap of theorem T7 (`ReadoutGap u`, the program's banded readout against
 the exact transform) is no hypothesis: `TopReadoutGap.readoutGap_of_top` proves it from the parsed
 `requires`.
 -/

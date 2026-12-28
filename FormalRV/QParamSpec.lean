@@ -21,7 +21,7 @@ import FormalRV.QParamSpec.ParserCheck
 -- `ProgramsQ` checks every `gadget` block against its canonical library entry.
 import FormalRV.QParamSpec.FromProg
 import FormalRV.QParamSpec.ProgramsQ
--- The check for `resolveProgPath`: a repository-root path and the legacy `Exercise/` path resolve
+-- The check for `resolveProgPath`: a repository-root path and the `Exercise/` path resolve
 -- to the same program.
 import FormalRV.QParamSpec.PathResolveCheck
 -- The lowering domain (`lower_*`, `toBaseCom_isSome_of_comReady_ctrlFree`), the cost walk's

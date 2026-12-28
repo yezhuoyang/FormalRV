@@ -808,40 +808,6 @@ theorem lkSegResidual_holds : lkSegResidual := by
 theorem unaryQROMSegCoh_row_at_d2 : specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC :=
   lkSeg_row_at_d2_of_residual lkSegResidual_holds
 
-#print axioms vU_basis
-#print axioms branch0
-#print axioms branch1
-#print axioms recC1
-#print axioms recC2
-#print axioms recC3
-#print axioms recC4
-#print axioms block_run
-#print axioms X_CNOT
-#print axioms X_CCX
-#print axioms X_X
-#print axioms PR_X
-#print axioms PR_CNOT
-#print axioms PR_CCX
-#print axioms xConj_pureV
-#print axioms segCom_pin
-#print axioms innerCom_pure
-#print axioms inner_run
-#print axioms X_vU
-#print axioms seg_run
-#print axioms toVec_sumBasis
-#print axioms inVec_nf
-#print axioms outVec_nf
-#print axioms wrapW_at
-#print axioms xorVal
-#print axioms posOut
-#print axioms basis_rel
-#print axioms outVec_is_cnot
-#print axioms proj_false_map
-#print axioms inVec_supp
-#print axioms lkSegResidual_holds
-#print axioms unaryQROMSegCoh_row_at_d2
-
-
 /-! ## And the sibling row falls out — `unaryQROMCoh` needs no further circuit work
 
 `unaryQROMCoh`'s gadget body is a single call to `unaryQROMSegCoh` at `u = 1`, so
@@ -851,7 +817,5 @@ Same naming discipline as above: `ctx2` pins `d = 2`, so this is `_row_at_d2`, n
 theorem unaryQROMCoh_row_at_d2 :
     specTriple lkCohReq lkDefs 64 ctx2 10 lkSegC :=
   FormalRV.Examples.Lookup.CohD2.lkCoh_row_at_d2_of_lkSeg_residual lkSegResidual_holds
-
-#print axioms unaryQROMCoh_row_at_d2
 
 end FormalRV.Examples.Lookup.SegCohD2Run

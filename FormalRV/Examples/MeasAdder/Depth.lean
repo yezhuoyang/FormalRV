@@ -1095,18 +1095,6 @@ theorem measAdder_depth_lt_ops (dim : Nat) (env : VarEnv) (hw : measAdder_W dim 
   have := ((measAdder_W_eq dim env).mp hw).1
   omega
 
-#print axioms sched_dwAll
-#print axioms measAdderProg_elab_sw
-#print axioms measAdder_elab_opWires
-#print axioms measAdder_asapDepth_dwAll
-#print axioms measAdder_R_depth_canonical
-#print axioms measAdder_R_depth_depth
-#print axioms measAdder_R_depth_unguarded_now_holds
-#print axioms measAdder_envAlias_is_excluded_by_the_new_W
-#print axioms hd_discharged
-#print axioms measAdder_R_depth_holds_sep
-#print axioms measAdderSpec_fiveSlotsFilled
-#print axioms measAdder_depth_lt_ops
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.stepAll_exact
 #verify_clean FormalRV.Examples.MeasAdder.Spec.chainStep

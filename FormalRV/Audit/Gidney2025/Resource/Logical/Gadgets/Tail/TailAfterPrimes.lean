@@ -726,19 +726,19 @@ theorem tailAfterPrimes_R_count_parsed_holds (dim W1v w1v mv Dv Pv psv : Nat)
     kept (`cb=0 P=3 m=3 D=2 w1=2 W1=2 recTop=8192 expBase=4096 dlogBase=12288 addrBase=16384
     ppBase=20480 primeStride=1`), with `dim = 45056`.  All twelve conjuncts, in source order:
 
-      `0 < w1 // 2`                     → `0 < 1`                              ✓
-      `0 < w1 - w1 // 2`                → `0 < 1`                              ✓
-      `2 ≤ D`                           → `2 ≤ 2`                              ✓
-      `0 < W1`                          → `0 < 2`                              ✓
-      `m ≤ W1*w1`                       → `3 ≤ 4`                              ✓
-      `W1*w1 < m + w1`                  → `4 < 5`                              ✓
-      `expBase + m ≤ dlogBase`          → `4099 ≤ 12288`                       ✓
-      `dlogBase + 3*D ≤ addrBase`       → `12294 ≤ 16384`                      ✓
-      `addrBase + w1 ≤ ppBase`          → `16386 ≤ 20480`                      ✓
-      `ppBase + 2^w1 ≤ dim`             → `20484 ≤ 45056`                      ✓
+      `0 < w1 // 2`                     → `0 < 1`
+      `0 < w1 - w1 // 2`                → `0 < 1`
+      `2 ≤ D`                           → `2 ≤ 2`
+      `0 < W1`                          → `0 < 2`
+      `m ≤ W1*w1`                       → `3 ≤ 4`
+      `W1*w1 < m + w1`                  → `4 < 5`
+      `expBase + m ≤ dlogBase`          → `4099 ≤ 12288`
+      `dlogBase + 3*D ≤ addrBase`       → `12294 ≤ 16384`
+      `addrBase + w1 ≤ ppBase`          → `16386 ≤ 20480`
+      `ppBase + 2^w1 ≤ dim`             → `20484 ≤ 45056`
       `cb + W1*(2^w1 - w1 + 2*D - 2) + D + W1*(2^(w1//2) + 2^(w1-w1//2) - w1 - 2) ≤ recTop`
-                                        → `0 + 8 + 2 + 0 = 10 ≤ 8192`          ✓
-      `recTop ≤ dim`                    → `8192 ≤ 45056`                       ✓
+                                        → `0 + 8 + 2 + 0 = 10 ≤ 8192`
+      `recTop ≤ dim`                    → `8192 ≤ 45056`
 
 And the tables are the pre-flight's own — `arrFn` is `fun j => (7*j + 3 + 5*k) % 8` with `k` the
 array's index in `arrays Tanf, Tbar, Pmod, Pm1`, so `Tanf = (7j+3)%8` and `Tbar = (7j+8)%8`.  The
@@ -794,22 +794,5 @@ theorem tailAfterPrimes_unelaborated_call_refuses_to_price (env : VarEnv) (tanf 
     Circ.cost? env [("Tanf", tanf), ("Tbar", tbar)]
       (Circ.call "tailAfterPrimes" [.lit 0] MapExpr.idM) = none :=
   rfl
-
-#print axioms tailAfterPrimes_resource_is_the_parse
-#print axioms tailAfterPrimes_R_count_parsed
-#print axioms tailAfterPrimes_R_count_parsed_holds
-#print axioms tailAfterPrimes_column_is_satisfiable
-#print axioms tailAfterPrimes_witness_cost_is_nonzero
-#print axioms tailAfterPrimes_column_reads_Tanf_not_Tbar
-#print axioms tailAfterPrimes_unelaborated_call_refuses_to_price
-#print axioms gTailAfterPrimes_defines
-#print axioms tailBody_substE
-#print axioms gToffTail_lookup
-#print axioms gMeasTail_lookup
-#print axioms gCliffTail_lookup
-#print axioms toffL1_app_value
-#print axioms measL1_app_value
-#print axioms cliffL1_app_value
-#print axioms tailAfterPrimes_elab_cost
 
 end FormalRV.Audit.Gidney2025.ResourceProof

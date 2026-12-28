@@ -360,11 +360,11 @@ An unsatisfiable `requires` passes every gate.  The witnesses below are checked 
 conjunct, numerically, with non-overlapping registers:
 
 `mulInPlaceConst` at `bits = 3, cst = 3, cstInv = 3, regBase = 0, accBase = 3, addBase = 6`:
-`0 < 3` ✓; `3·3 % 8 = 1` ✓ (a genuine inverse pair, not `1·1`); `3 < 8` ✓; `3 < 8` ✓;
-`0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ dim = 64` ✓.
+`0 < 3`; `3·3 % 8 = 1` (a genuine inverse pair, not `1·1`); `3 < 8`; `3 < 8`;
+`0 + 3 ≤ 3`; `3 + 3 ≤ 6`; `6 + 3 + 1 = 10 ≤ dim = 64`.
 
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1`:
-`0 < 2` ✓; `2 ≤ 3` ✓; `1 < 5` ✓; `5 % 2 = 1` ✓; `5·5 % 8 = 25 % 8 = 1` ✓; `5 < 8` ✓; `5 < 8` ✓;
+`0 < 2`; `2 ≤ 3`; `1 < 5`; `5 % 2 = 1`; `5·5 % 8 = 25 % 8 = 1`; `5 < 8`; `5 < 8`;
 and the same three register separations. -/
 
 theorem mulInPlaceConst_column_is_satisfiable :
@@ -463,33 +463,5 @@ circuit costs
 `lake` does not track `.prog` files, so an edit to the artifact does not invalidate this module's
 olean; the `rfl` pins against the parse (`*_defines`, `*_lookup`, `*_is_the_parse`) fail as soon
 as a re-parse is forced. -/
-
--- §14 — the popcount-Σ and the six-level descent
-#print axioms cPrepMasked_defines
-#print axioms cPrepConst_defines
-#print axioms cxCascade_defines
-#print axioms accYSwapG_defines
-#print axioms ctrlAddConst_defines
-#print axioms addConstInto_defines
-#print axioms mulAccConst_defines
-#print axioms mulInPlaceConst_defines
-#print axioms cPrepMasked_elab_cost
-#print axioms cxCascade_elab_cost
-#print axioms accYSwapG_elab_cost
-#print axioms ctrlAddConst_elab_cost
-#print axioms addConstInto_elab_cost
-#print axioms mulAccConst_elab_cost
-#print axioms mulInPlaceConst_elab_cost
-#print axioms popCount_value
-#print axioms popCount_value_is_satisfiable
-#print axioms cliffMulAccConst_value
-#print axioms cliffMulInPlace_value
-#print axioms mulInPlaceConst_R_count_parsed
-#print axioms mulInPlaceConst_R_count_parsed_holds
-#print axioms mulInPlaceConst_column_is_satisfiable
-#print axioms mulInPlaceConst_circuit_costs_thirtysix_toffoli
-#print axioms cosetPrepFromZero_circuit_costs_thirtysix_toffoli
-#print axioms mulInPlaceConst_refutes_a_wrong_clifford
-#print axioms mulInPlaceConst_refutes_ninetyeight
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

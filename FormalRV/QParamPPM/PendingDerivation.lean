@@ -202,9 +202,4 @@ theorem toQParamPPMAST_iff_derivation (c : Circ) (p : QParamPPMAST) :
   · rintro ⟨t, pending, hc, rfl⟩
     exact ⟨(t, pending), hc.sound, rfl⟩
 
-#print axioms PendingDerivation.sound
-#print axioms PendingDerivation.complete
-#print axioms toPPMPending_iff_derivation
-#print axioms toQParamPPMAST_iff_derivation
-
 end FormalRV.QParamPPM

@@ -3,8 +3,8 @@ import FormalRV.QParamSpec.FromProg
 /-!
 # Check for program path resolution
 
-This module checks `resolveProgPath`: a repository-root-relative path resolves, the legacy
-`Exercise/`-relative path still resolves, and the two name the same program
+This module checks `resolveProgPath`: a repository-root-relative path resolves, an
+`Exercise/`-relative path resolves, and the two name the same program
 (`repo_root_and_legacy_paths_agree`), which is not the empty circuit
 (`resolved_program_is_not_trivial`).
 -/
@@ -17,7 +17,7 @@ open FormalRV.Shor.Program.GateLang
 
 prog_def djByRepoRootPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 
-/-! ## §2 The legacy spelling — the five shipped call sites must not regress. -/
+/-! ## §2 The spelling relative to `Exercise/`, which five call sites use. -/
 
 prog_def djByLegacyPath from "FormalRV/Examples/DJ/DJLegacy.prog"
 

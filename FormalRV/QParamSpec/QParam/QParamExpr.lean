@@ -95,8 +95,7 @@ noncomputable def toI (z : ℂ) : ℤ := ⌊z.re⌋
 noncomputable def toN (z : ℂ) : ℕ := (toI z).toNat
 
 /-- **A literal survives the ℂ boundary.**  Without this `toI (evalF … (.lit 0))` is opaque, so
-    a parsed clause `0 < n` reaches `omega` as `⟨opaque⟩ < ⟨opaque⟩` and closes nothing.  The
-    legacy interpreter had no such step because `GExpr.eval (.lit n)` is the ℕ literal. -/
+    a parsed clause `0 < n` reaches `omega` as `⟨opaque⟩ < ⟨opaque⟩` and closes nothing.  -/
 @[simp] theorem toI_natCast (n : ℕ) : toI ((n : ℂ)) = (n : ℤ) := by
   simp [toI]
 
@@ -108,11 +107,9 @@ inductive CmpOp where
 
 /-- **A comparison is a `Prop`, and an integer one.**
 
-This is what lets the one interpreter replace the legacy `SProp.holdsIn` rather than sit beside
-it.  A `.cmp` arm that produced `someBool = true` over ℂ would be logically fine and practically
-useless: every lane's precondition is destructured and closed by `omega`, and `omega` cannot see
-through a `Bool` equation or through ℂ.  The legacy interpreter produced a genuine ℕ inequality,
-which is exactly why its pins are `Iff.rfl` and its consumers work.
+The `.cmp` arm gives an inequality over ℤ. An arm that produced `someBool = true` over ℂ would be
+logically fine and practically useless: every lane's precondition is destructured and closed by
+`omega`, and `omega` cannot see through a `Bool` equation or through ℂ.
 
 And it is not a second evaluator.  `evalF` remains the one expression semantics; `toI` is the
 same boundary projection already used for band indices, loop bounds and array subscripts.  §2's
@@ -280,7 +277,6 @@ where
   | .bandRead sp lo hi st => .bandRead sp (go fuel v r lo) (go fuel v r hi) (go fuel v r st)
   | .iteCmp op l rr a b =>
       .iteCmp op (go fuel v r l) (go fuel v r rr) (go fuel v r a) (go fuel v r b)
-
 
 /-! ## §3 Logic — `GRAMMAR.md` §2 -/
 
@@ -558,7 +554,6 @@ theorem sub_is_exact : SExpr.evalF [] 10 c0 (.sub (.lit 3) (.lit 5)) = -2 := by
     `GExpr` has one `div` and it floors; §1 says the two must not be the same operator. -/
 theorem div_is_exact : SExpr.evalF [] 10 c0 (.div (.lit 7) (.lit 2)) = (7 : ℂ) / (2 : ℂ) := by
   simp [SExpr.evalF]
-
 
 theorem fdiv_is_floor : SExpr.evalF [] 10 c0 (.fdiv (.lit 7) (.lit 2)) = 3 := by
   norm_num [SExpr.evalF, toI, show Int.fdiv 7 2 = 3 from rfl]

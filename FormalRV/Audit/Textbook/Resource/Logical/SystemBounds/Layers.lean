@@ -161,12 +161,8 @@ computation, not a kernel-checked theorem about the artifact). -/
 -- …and an odd program length does not round down: 5 statements at width 2 need 3 merges.
 #guard (5 + 2 - 1) / 2 == 3
 
--- §2 (W2-T12): the LP compatibility relation (`lpOpCompat`, `ppmCompatLP`, `lp_greedy_is_serial`,
--- `lp_layering_transports`, `lp_counterfactual_also_serial_at_witness`) is appended here by task
--- W2-T12.  Do not add §1 material below this marker.
-
-/-! ## §2 (W2-T12) the LP admissibility relation — and why the parallelism-maximising
-scheduler returns the serial layering on it.
+/-! ## §2 The LP admissibility relation, and why the parallelism-maximising scheduler returns the
+serial layering on it
 
   ## What §2 is
   §1 bounds the layer count from below for a schedule of a given width.  §2 fixes the width on the
@@ -174,9 +170,8 @@ scheduler returns the serial layering on it.
   consequence `lp_greedy_is_serial` is a theorem: run the tree's own width-2 greedy scheduler
   (`greedyLayers`, `FormalRV/QEC/Semantics/LayerSchedule.lean`, certified by `greedy_layering_ok`)
   with the LP-admissible relation and it returns `q.map (fun s => [s])` — the serial layering, for
-  every program.  So the user directive's "the upper bound must be attained by the tree's own
-  parallelism-maximising scheduler" is met on LP by *proving greedy and serial coincide there*,
-  never by silently substituting the serial schedule.
+  every program.  So the upper bound is attained by the greedy scheduler, because the greedy and the
+  serial schedule coincide on LP codes.
 
   ## Why `lpOpCompat` is `fun _ _ => false` — the architecture's own arithmetic
   Two facts of this tree, both `#verify_clean`-gated where they live, and neither re-proved here
@@ -204,7 +199,7 @@ scheduler returns the serial layering on it.
   `ppmCompatLP blockOf := differentBlock blockOf && sitesDisjoint` is the width-2 reading someone
   would write if they took `sitesDisjoint` over logical/SSA wires at face value.  It is kept here
   for exactly two reasons: it is the object the LP `width = 2` claim would need, and its behaviour
-  at the artifact's witness point is a required control (§2.5, CTRL-13).  It is strictly stronger
+  at the artifact's witness point is a required control (§2.5).  It is strictly stronger
   than `sitesDisjoint` alone — it additionally refuses two PPMs of one code block, which is what
   `T3d_same_block_parallel_rejected` demands and what a bare `sitesDisjoint` over logical wires
   cannot see.
@@ -217,7 +212,7 @@ scheduler returns the serial layering on it.
   * `QEC/Semantics/PPMLayerCompat.lean` — `ppmCompat` (:73).
   * `QEC/LogicalLayout/Labeling.lean` — `stmtQubits` (:38).
 
-  ## Anti-vacuity — CTRL-13
+  ## Anti-vacuity
   `lp_greedy_is_serial` is the anti-vacuity statement of the LP side: the parallelism-maximising
   scheduler on LP returns the serial layering, so no LP speed-up can be claimed by accident.  The
   danger runs the other way here — a relation that permits nothing makes every "collapse" theorem
@@ -279,7 +274,7 @@ layer.  Consequences, all of them stated rather than implied:
 * Nothing downstream may quote a width-2 LP layer count; §2.5 shows even the counterfactual
   relation collapses at this artifact's witness point.
 
-CTRL-13.  This theorem is the LP side's anti-vacuity control in the direction that matters: it
+This theorem is the LP side's anti-vacuity control in the direction that matters: it
 makes an accidental LP speed-up unstatable. -/
 theorem lp_greedy_is_serial (q : List PPMStmt) :
     greedyLayers lpOpCompat q = q.map (fun s => [s]) :=
@@ -387,9 +382,9 @@ theorem differentBlock_eq_false_of_one_block {blockOf : Nat → Nat} {blk : Nat}
     simp [hs x hx, ht y hy] at hleaf
   simpa using hfires
 
-/-- **CTRL-13 — at the witness point the counterfactual relation refuses every pair.**
+/-- **At the witness point the counterfactual relation refuses every pair.**
 
-The final-design form: with `blockOf ≡ 0` — which is what `blockOf w := w / lp20_k` becomes at this
+With `blockOf ≡ 0` — which is what `blockOf w := w / lp20_k` becomes at this
 artifact's witness, where the whole program's logical width (23 wires; 187 SSA wires) is far below
 `lp20_k = 1224`, so every wire lands in block 0 — the width-2 counterfactual is false for every pair
 of statements that actually touch a qubit. -/
@@ -404,14 +399,14 @@ theorem ppmCompatLP_refuses_every_same_block_pair :
 
 #verify_clean ppmCompatLP_refuses_every_same_block_pair
 
-/-- **CTRL-13, the scheduler form — even the width-2 counterfactual returns the serial
+/-- **The scheduler form: even the width-2 counterfactual returns the serial
 layering on a one-block program.**
 
 Stated over any `blockOf` that is constant on the program's wires, so it covers the witness
 instantiation (`blockOf w := w / lp20_k`, every wire below `lp20_k`) without importing the LP code
 registry.  The witness instance is **C** (computed): that all 187 SSA wires of the emitted witness
-program sit below `lp20_k = 1224` is a fact about the lowered `.qppm` artifact, checked by `#eval`
-in the LP task (W3-T15), not by this theorem.  What is verified here is the implication.
+program sit below `lp20_k = 1224` is a fact about the lowered `.qppm` artifact, not of this theorem.
+What is verified here is the implication.
 
 `hsupport` is not decoration: a statement with empty support (`record`) is compatible with anything
 under `differentBlock`, so a program containing two adjacent records really would be merged by
@@ -449,7 +444,7 @@ theorem lp_counterfactual_also_serial_at_witness {blockOf : Nat → Nat} {blk : 
 A relation that refuses everything makes every collapse theorem cheap, so §2.5 on its own proves
 nothing about the artifact: it must be shown that `ppmCompatLP` can fire, and that greedy can merge
 under it.  The probe scales the blocks down (`probeBlockOf w := w / 8`) so that two statements land
-in different blocks — the same device the LP task uses for its scaled-block probe (W3-T15c).
+in different blocks.
 
 This is a model probe, not an LP number.  `w / 8` is not `w / lp20_k`; nothing here licenses a
 width-2 LP layer count. -/

@@ -9,9 +9,8 @@ import FormalRV.Examples.EmittedExtraction.Nested
 This module checks D2 local protocol contracts on actual native artifacts: `collision_contract`,
 `lp2_contract` and `steane_contract`. Mutations are deliberate negative tests (changed signs and
 supports, wrong merged bases, wrong preparation species, basis and width), except the merged-type
-collision, which reproduces an earlier compiler output: `old_selection_missed_collision` shows that
-the old declarations (`oldDeclarations`) miss it, and `collision_refused` and
-`ambiguous_merged_type_refused` refuse it.
+collision: `old_selection_missed_collision` shows that declarations without the merged type
+(`oldDeclarations`) miss it, and `collision_refused` and `ambiguous_merged_type_refused` refuse it.
 -/
 
 namespace FormalRV.Examples.LocalProtocols.Audit

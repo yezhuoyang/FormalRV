@@ -62,10 +62,8 @@ so the relabelled MAJ of trip `k` lands on `(addBase+n, accBase, addBase)` at `k
     if k = 0: cuccaroMAJ(addBase + n, accBase, addBase)
     else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
 
-That correspondence is derived by hand above and **kernel-checked below**, because a hand
-derivation over a four-branch `if` with `%` and `/` is exactly the kind that is plausible and
-wrong.  `corpus-gates-are-not-term-equal-to-arithmetic-legacy` is this tree's record of a name
-match that was not a term match. -/
+That correspondence is derived by hand above and **kernel-checked below**, because it involves a
+four-branch `if` with `%` and `/`. -/
 
 /-- **The index correspondence, by kernel.**  `relocate` carries Cuccaro's interleaved trip
 `k` onto exactly the three wires `relocMajChain`/`relocUmaChainRev` name.
@@ -130,9 +128,7 @@ theorem relocUmaCell_eq (accBase addBase n k : Nat) (hk : k < n) (hv : accBase +
     else:     cuccaroMAJ(addBase + k - 1, accBase + k, addBase + k)
 
 and the two branches of `relocMajCell_eq`'s right-hand side are exactly those two triples.  At
-`accBase = 0, addBase = 4, n = 3` the four trips are pinned below.  A hand reading of a
-four-branch `if` over `%` and `/` is precisely what
-`corpus-gates-are-not-term-equal-to-arithmetic-legacy` records going wrong, so it is `decide`d. -/
+`accBase = 0, addBase = 4, n = 3` the four trips are pinned below.  -/
 theorem relocMajCell_matches_the_prog_text :
     (FormalRV.Arithmetic.relocate 0 4 3 0, FormalRV.Arithmetic.relocate 0 4 3 1,
      FormalRV.Arithmetic.relocate 0 4 3 2) = (4 + 3, 0, 4)
@@ -144,7 +140,7 @@ theorem relocMajCell_matches_the_prog_text :
 
 /-! ### §12b The two chain folds — and they need different nestings, which is the point
 
-Measured off the legacy definitions, not assumed:
+Measured off the library definitions, not assumed:
 
     cuccaro_maj_chain (n+1) q         = seq (MAJ q …) (cuccaro_maj_chain n (q+2))
     cuccaro_uma_chain_reverse (n+1) q = seq (cuccaro_uma_chain_reverse n (q+2)) (UMA q …)
@@ -153,18 +149,16 @@ The MAJ chain is right-nested with the cell first — `headGate`'s shape.  The U
 left-nested with the cell last and the indices descending — which is `ascGate`'s shape with the
 cell family reversed.  So:
 
-* the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the legacy is
+* the MAJ half needs §12b⁗'s nesting bridge (the `.prog` loop is ascending, the library is
   head-first);
-* the UMA half needs no bridge at all — `ascGate (fun k => cell (n-1-k)) n` is the legacy term.
+* the UMA half needs no bridge at all — `ascGate (fun k => cell (n-1-k)) n` is the library term.
 
 And the `.prog` already reverses its UMA indices: `relocUmaChainRev`'s trip `k` fires at Cuccaro
 index `n-1-k` (`if n - 1 - k = 0` … `addBase + n - 2 - k`, `accBase + n - 1 - k`).  Substituting
-`i := n-1-k` into §12a's cell turns those two branches into §12a's two branches exactly.  That the
-artifact reverses where the legacy reverses is the second independent sign it was authored against
-this layer. -/
+`i := n-1-k` into §12a's cell turns those two branches into §12a's two branches exactly.  -/
 
 /-- the MAJ chain, relabelled, is the head-first tree over §12a's cells.
-The induction generalises the base (`q ↦ q+2`), because the legacy recursion shifts it. -/
+The induction generalises the base (`q ↦ q+2`), because the library recursion shifts it. -/
 theorem relabel_majChain_eq_headGate (σ : Nat → Nat) :
     ∀ (n q : Nat) (gt : Nat → FormalRV.Framework.Gate),
       (∀ k, k < n → gt k = FormalRV.Arithmetic.relabelGate σ
@@ -260,10 +254,10 @@ def relocUmaGt (n accBase addBase : Nat) (k : Nat) : FormalRV.Framework.Gate :=
   else FormalRV.Arithmetic.cuccaro_UMA (addBase + n - 2 - k) (accBase + n - 1 - k)
          (addBase + n - 1 - k)
 
-/-! ### §12d The action bridge — the parse's `Gate` and the legacy `Gate` are the same map
+/-! ### §12d The action bridge — the parse's `Gate` and the library `Gate` are the same map
 
 They are **not** the same term, and this is the whole reason §12b⁷ exists.  The parse gives
-`Gate.seq (ascGate majGt n) (ascGate umaGt n)`; the legacy is
+`Gate.seq (ascGate majGt n) (ascGate umaGt n)`; the library is
 `relabelGate σ (cuccaro_n_bit_adder_full n accBase)`, whose MAJ half is right-nested.  As `Gate`s
 they differ (checked below).  As `BasisFn → BasisFn` they agree, because `applyNat (seq a b) f` is
 `applyNat b (applyNat a f)` and composition is associative.
@@ -335,7 +329,7 @@ theorem relocAdder_gate_ne_legacy_as_terms :
 
 The `assumes` assignment: two contiguous bands and a clean carry.  `RelocatedTransport`'s
 theorems take an arbitrary `f` with `f (addBase+n) = false`, so — unlike `Shor.prog`'s adder row,
-which had to match `cuccaro_input_F` wire for wire — there is no legacy encoding to hit.  The
+which had to match `cuccaro_input_F` wire for wire — there is no library encoding to hit.  The
 corpus's own assignment is the `f` those theorems are about. -/
 
 /-- the `assumes` assignment, named.  The trailing `|0⟩_q[addBase+n]` factor is a no-op on it —
@@ -490,7 +484,6 @@ theorem relocMajChain_lower_gen {aenv : ArrEnv}
     simp only [Nat.zero_add]
     rfl
 
-
 /-- the UMA half, over an arbitrary table.  Its predicate is `n - 1 - k = 0`, not `k = 0` —
 the `.prog` fires the boundary cell on the last trip, because the reversed chain's index is
 `n-1-k`.  That asymmetry is the `.prog`'s, and it survives the generalisation unchanged. -/
@@ -598,6 +591,5 @@ theorem relocAdder_lower_gen {aenv : ArrEnv}
                 (ascGate (relocUmaGt n accBase addBase) n))) := by
   rw [hseq]
   exact toBaseCom_seq aenv venv 0 _ _ _ _ hmaj huma
-
 
 end FormalRV.QParamSpec.BasisRelocAdder

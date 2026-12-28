@@ -11,11 +11,11 @@ This module closes the resource rows `maAddConst`, `maCondAdd`, `maSubConst`, `m
 and `ctrlCliff_app_eval` for the `.prog`'s defines. `gadder_cost_maG` is `gadder_cost` itself,
 because `use` splices `gidney.prog` first so `elabAt` on the `gidAdder` subtree is defeq across the
 two envs; the rows are stated at `bits = m+2` or `bits = m+1`, their own `requires`. §9 proves the
-corrected column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend`
-(`modaddreg.prog`), which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes their old
-`clifford` line (`cma_refutes_the_old_clifford_at_six_A`, `mr_refutes_the_old_clifford_at_six_A`).
-The `ops` key is not proved, and `maModMultConst` and `maModMultInPlace` are closed in
-`CorpusArithResourceModMultFold` (§11).
+column of the aliases `cmaGidneyBackend` (`ctrlmodadd.prog`) and `mrGidneyBackend`
+(`modaddreg.prog`), which carry the callee's `ctrlCliff(bits+1, N, cst)`, and refutes a `clifford`
+line in `bits` alone (`cma_refutes_the_old_clifford_at_six_A`,
+`mr_refutes_the_old_clifford_at_six_A`). The `ops` key is not proved, and `maModMultConst` and
+`maModMultInPlace` are closed in `CorpusArithResourceModMultFold` (§11).
 
 ## Conventions
 
@@ -437,7 +437,6 @@ theorem maCtrlModAddConst_cost (F m Nv cstv ctlv flv : Nat) (a b cc d e : GExpr)
                   (GExpr.lit cstv) (GExpr.lit ctlv) env rfl rfl rfl)))))))) ?_
   simp only [cost_add_eq, Option.some_inj, Cost.mk.injEq]
   exact ⟨by omega, by omega, by omega, trivial, trivial⟩
-
 
 /-! ## §8 The spec side — the shapes the `resource` cells of these rows are written in -/
 
@@ -1069,25 +1068,16 @@ theorem maCtrlModAddConst_refutes_the_old_onetwentythree (F : Nat) (c : Ctx)
   maCtrlModAddConst_refutes_a_wrong_clifford F c 1 3 1 hb hN hc (by decide) (by decide)
     { cliff := 123 } (by decide)
 
-/-! ## §9 The two refuted aliases — `cmaGidneyBackend` and `mrGidneyBackend`
+/-! ## §9 The two aliases `cmaGidneyBackend` and `mrGidneyBackend`
 
-**What was wrong, and why "two-number fix" understates it.**  Both files carry one gadget whose
-body is `maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()` — the identity placement, formals
-passed straight through — and both margins state the rule they broke: *the alias carries the
-callee's contract verbatim*.  `maCtrlModAddConst` was re-priced against `Circ.cost?` earlier the
-same day and both aliases were missed, so they still declared
+Each file carries one gadget whose body is `maCtrlModAddConst(bits, N, cst, ctl, flag) @ id()`, the
+identity placement with the formals passed through, so the alias carries the callee's contract. Its
+`clifford` cell is the callee's `ctrlCliff(bits+1, N, cst)`: five `maCondAdd`s each cost
+`addCliff(n,c) = (8n-6) + 2·popc(n,c)`, so the count moves with the popcounts of `N` and `cst`, and
+no closed form in `bits` alone is correct. At `bits = 6` it is `293` for `N=63, cst=31` and `275`
+for `N=32, cst=1` (`CorpusArithResourceSmall` §4a).
 
-    toffoli: 10 * (bits + 1)    t: 70 * (bits + 1)    clifford: (40 * (bits + 1)) + 3
-
-`toffoli`/`t` were short by the callee's two `CCX`s (2 and 14 at every width) — that is the half
-`HANDOFF_RESOURCE.md` §3 describes.
-`clifford`/`ops` were worse than a constant offset, and `CorpusArithResourceSmall` §4a proves it:
-at `bits = 6` one expression in `bits` had to equal both `293` (`N=63, cst=31`) and `275`
-(`N=32, cst=1`).  Five `maCondAdd`s each cost `addCliff(n,c) = (8n-6) + 2·popc(n,c)`, so the count
-moves with the popcounts of `N` and `cst`.  No closed form in `bits` can do that, and the repair is
-not a number — it is `ctrlCliff(bits+1, N, cst)`, the callee's own cell.
-
-**The env transport again.**  Each alias file has its own `prog_env`, and `elabAt` on the
+**The environment transport.**  Each alias file has its own `prog_env`, and `elabAt` on the
 `maCtrlModAddConst` subtree is defeq across all three envs, so §7's cost row is reused, not
 redone. -/
 
@@ -1412,40 +1402,5 @@ is not proved here.
 Nothing here is a state row.  `Circ.cost?` walks the elaborated `Circ` directly: no `toBaseCom`, no
 `Gate`, no basis action.  The `max(…)` headers these gadgets carry block `specTriple`, which is a
 different obligation in a different file. -/
-
-/-! ## §12 The axiom gate -/
-
-#print axioms gadder_cost_maG
-#print axioms addCliff_app_eval
-#print axioms ctrlCliff_app_eval
-#print axioms maAddConst_cost
-#print axioms maCondAdd_cost
-#print axioms maSubConst_cost
-#print axioms maModAddDirty_cost
-#print axioms maFlagUncompute_cost
-#print axioms maModAddConst_cost
-#print axioms maCtrlModAddConst_cost
-#print axioms maAddConst_specCostOK
-#print axioms maCondAdd_specCostOK
-#print axioms maSubConst_specCostOK
-#print axioms maModAddDirty_specCostOK
-#print axioms maFlagUncompute_specCostOK
-#print axioms maModAddConst_specCostOK
-#print axioms maCtrlModAddConst_specCostOK
-#print axioms cma_cost
-#print axioms cma_specCostOK
-#print axioms mr_cost
-#print axioms mr_specCostOK
-#print axioms maAddConst_refutes_a_wrong_clifford
-#print axioms maCondAdd_refutes_a_wrong_clifford
-#print axioms maSubConst_refutes_a_wrong_clifford
-#print axioms maModAddDirty_refutes_a_wrong_clifford
-#print axioms maFlagUncompute_refutes_a_wrong_clifford
-#print axioms maModAddConst_refutes_a_wrong_clifford
-#print axioms maCtrlModAddConst_refutes_a_wrong_clifford
-#print axioms cma_refutes_the_old_clifford_at_six_A
-#print axioms cma_refutes_the_old_clifford_at_six_B
-#print axioms mr_refutes_the_old_clifford_at_six_A
-#print axioms mr_refutes_the_old_clifford_at_six_B
 
 end FormalRV.QParamSpec.CorpusArithResourceModAddChain

@@ -157,7 +157,3 @@ theorem measAdder_corpus_clifford_is_refuted :
   norm_num
 
 end FormalRV.Examples.MeasAdder.Parsed
-
-#print axioms FormalRV.Examples.MeasAdder.Parsed.ma_R_count_parsed_holds
-#print axioms FormalRV.Examples.MeasAdder.Parsed.ma_R_depth_parsed_holds
-#print axioms FormalRV.Examples.MeasAdder.Parsed.measAdder_corpus_clifford_is_refuted

@@ -535,23 +535,4 @@ theorem ctlMat_at_D1_layout_zero_is_cxFold (z : Nat) :
     ctlMat 6 4 (xorBand 2 2 z) = cxFold 6 4 2 z 2 :=
   ctlMat_zero_is_cxFold 6 4 2 2 z (by norm_num) (by norm_num) (by omega)
 
-#print axioms basisPermMat_basis
-#print axioms CtlOp_ctlMat
-#print axioms RealiserFamily_generic
-#print axioms RealiserFamily_table
-#print axioms RealiserFamily_table_at_seg_layout
-#print axioms ctlMat_zero_is_cxFold
-#print axioms ctlMat_one_is_wD
-#print axioms ctlMat_nonconstant_is_not_a_cnot
-#print axioms basisPermMat_unitary
-#print axioms ctlMat_xorBand_unitary
-#print axioms RealiserFamily_at_segChan_layout
-#print axioms RealiserFamily_table_at_segChan_layout
-#print axioms RealiserFamily_const_of_generic
-#print axioms ctlMat_at_D1_layout_is_wD
-#print axioms ctlMat_at_D1_layout_is_not_a_cnot
-#print axioms ctlMat_at_D1_layout_zero_is_cxFold
-#print axioms Blind_tableWord
-#print axioms no_realiser_for_a_nonlocal_map
-
 end FormalRV.Examples.Lookup.RealiserGeneric

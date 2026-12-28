@@ -303,20 +303,4 @@ theorem ulCU_refutes_the_single_ladder (F : Nat) (c : Ctx)
     ¬ specCostOK ulCUR ulD F c { toff := 5 } :=
   ulCU_refutes_a_wrong_toffoli F c 5 hn { toff := 5 } (by decide)
 
-/-! ## §5 The axiom gate -/
-
-#print axioms ulG_is_the_file
-#print axioms ulStep_cost
-#print axioms ulCasc_cost
-#print axioms ulUnc_cost
-#print axioms ulCU_cost
-#print axioms ulStep_specCostOK
-#print axioms ulCasc_specCostOK
-#print axioms ulUnc_specCostOK
-#print axioms ulCU_specCostOK
-#print axioms ulCasc_refutes_a_wrong_toffoli
-#print axioms ulCasc_refutes_a_nonzero_clifford
-#print axioms ulCasc_refutes_four_at_five
-#print axioms ulCU_refutes_the_single_ladder
-
 end FormalRV.QParamSpec.CorpusArithResourceUnaryLookup

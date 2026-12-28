@@ -76,9 +76,6 @@ theorem packed_bits (wire : Nat → Nat) (n y z : Nat)
       funext q
       simpa only [update] using testBit_add_pow (z + packed wire n y) (wire n) fresh q
 
-#print axioms testBit_add_pow
-#print axioms packed_bits
-
 end ReadoutGraphInsertion
 
 end FormalRV.Audit.Gidney2025

@@ -459,8 +459,8 @@ theorem mulFromLowConst_R_count_parsed_holds (dim bits low cst cstInv : Nat)
 
 `mulFromLowConst` at `bits = 3, low = 2, cst = 3, cstInv = 3, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
-`0 < 3` ✓; `0 < 2` ✓; `2 ≤ 3` ✓; `3·3 % 8 = 9 % 8 = 1` ✓ (a genuine inverse pair, not `1·1`);
-`3 < 8` ✓; `3 < 8` ✓; `0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.
+`0 < 3`; `0 < 2`; `2 ≤ 3`; `3·3 % 8 = 9 % 8 = 1` (a genuine inverse pair, not `1·1`);
+`3 < 8`; `3 < 8`; `0 + 3 ≤ 3`; `3 + 3 ≤ 6`; `6 + 3 + 1 = 10 ≤ 64`.
 And the `∀ x < 2^low` binder is inhabited — `2^2 = 4 > 0`, so `x = 0` is admissible; `low = bits`
 recovers `mulInPlaceConst`'s statement, which is the sense in which the narrower `requires` is a
 re-derivation and not a dodge. -/
@@ -548,25 +548,6 @@ theorem mulFromLowConst_refutes_the_full_width_clifford :
         | decide
         | norm_num [mulInPlaceCliffN, mulFromLowCliffN, mulAccLowCliffN, mulAccCliffN,
             FormalRV.QParamSpec.BasisCostAlgebra.popcN, Finset.sum_range_succ])
-
--- §16 — the narrow-loop family
-#print axioms mulAccConstLow_defines
-#print axioms mulFromLowConst_defines
-#print axioms mulAccConstLow_elab_cost
-#print axioms mulFromLowConst_elab_cost
-#print axioms toffMulAccConstLow_value
-#print axioms toffMulFromLow_value
-#print axioms cliffMulAccConstLow_value
-#print axioms cliffMulFromLow_value
-#print axioms mulFromLowConst_resource_is_the_parse
-#print axioms mulFromLowConst_R_count_parsed
-#print axioms mulFromLowConst_R_count_parsed_holds
-#print axioms mulFromLowConst_column_is_satisfiable
-#print axioms mulFromLowConst_circuit_costs_thirty_toffoli
-#print axioms mulFromLowConst_unelaborated_call_refuses_to_price
-#print axioms mulFromLowConst_refutes_a_wrong_clifford
-#print axioms mulFromLowConst_refutes_eightyfour
-#print axioms mulFromLowConst_refutes_the_full_width_clifford
 
 /-! ## §17 `cosetPrepFromZero` — the column against the artifact
 
@@ -794,8 +775,8 @@ theorem cosetPrepFromZero_R_count_parsed_holds (dim bits cm nn ninv kv : Nat)
 
 `cosetPrepFromZero` at `bits = 3, cm = 2, N = 5, Ninv = 5, k = 1, regBase = 0, accBase = 3,
 addBase = 6`, `dim = 64`:
-`0 < 2` ✓; `2 ≤ 3` ✓; `1 < 5` ✓; `5 % 2 = 1` ✓; `5·5 % 8 = 25 % 8 = 1` ✓; `5 < 8` ✓; `5 < 8` ✓;
-`0 + 3 ≤ 3` ✓; `3 + 3 ≤ 6` ✓; `6 + 3 + 1 = 10 ≤ 64` ✓.  **Every conjunct of the block's own
+`0 < 2`; `2 ≤ 3`; `1 < 5`; `5 % 2 = 1`; `5·5 % 8 = 25 % 8 = 1`; `5 < 8`; `5 < 8`;
+`0 + 3 ≤ 3`; `3 + 3 ≤ 6`; `6 + 3 + 1 = 10 ≤ 64`.  **Every conjunct of the block's own
 `requires`, at the same point the live `Circ.cost?` pin measures.** -/
 
 theorem cosetPrepFromZero_column_is_satisfiable :
@@ -807,17 +788,5 @@ theorem cosetPrepFromZero_column_is_satisfiable :
   cosetPrepFromZero_R_count_parsed_holds 64 3 2 5 5 1 (by norm_num) [] 0
     (.lit 3) (.lit 2) (.lit 5) (.lit 5) (.lit 1) (.lit 0) (.lit 3) (.lit 6) MapExpr.idM rfl
     rfl rfl rfl rfl rfl
-
--- §17 — the coset-prep column
-#print axioms cosetPrepFromZero_defines
-#print axioms cosetPrepFromZero_elab_cost
-#print axioms toffCosetPrep_lookup
-#print axioms cliffCosetPrep_lookup
-#print axioms toffCosetPrep_value
-#print axioms cliffCosetPrep_value
-#print axioms cosetPrepFromZero_resource_is_the_parse
-#print axioms cosetPrepFromZero_R_count_parsed
-#print axioms cosetPrepFromZero_R_count_parsed_holds
-#print axioms cosetPrepFromZero_column_is_satisfiable
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

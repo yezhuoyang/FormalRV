@@ -437,20 +437,4 @@ theorem control_iterate_at_a_chain_setting (hBS : BandSpan) (α : Nat → ℂ) :
       (by omega) (by omega) (by omega) (by norm_num) α
   exact ⟨C, hC, hval⟩
 
-/-! ## §8. The gate -/
-
-#print axioms UBand
-#print axioms lowersTo_band
-#print axioms bandMat_eq_UBand
-#print axioms maskMat_eq_UBand
-#print axioms lowersTo_hBand
-#print axioms lowersTo_xBand
-#print axioms lowersTo_xMaskBand
-#print axioms lowersTo_groverOracle
-#print axioms lowersTo_groverDiffusion
-#print axioms grover_iterate_lowering_is_the_L1_matrix_product
-#print axioms grover_iterate_lowering_is_the_L1_product
-#print axioms control_iterate_is_the_program_loop_body
-#print axioms control_iterate_at_a_chain_setting
-
 end FormalRV.Examples.Grover.Bridge

@@ -378,10 +378,6 @@ theorem shorSpec_nRefutedFilled_carries_the_circuit
 `∀ env` and neither is a proof of it.  The uncontrolled `R2`/`R3` forms are refuted by
 `shor_R_count_uncontrolled_is_false` (`GadgetSpec.lean` §9a). -/
 
-#print axioms ofPost_at_zero
-#print axioms shor_S_cskip_iff
-#print axioms shor_NF4_refuted
-#print axioms shor_N_refuted_holds
 
 #verify_clean FormalRV.Examples.Shor.NF4.ofPost_at_zero
 #verify_clean FormalRV.Examples.Shor.NF4.wireBitAt_funbool

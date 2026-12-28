@@ -199,15 +199,13 @@ theorem toBaseCom_c_equiv_of_toGate (dim : Nat) (hd : 0 < dim) (c : Circ)
 
 §4 is stated at `aenv = []`, which made it cheap.  That is not enough to compose with the QROM
 reader: the reader's channel carries a general `aenv` (it reads the table `T`), and `toBaseCom` has
-no `ArrEnv`-irrelevance lemma — I checked `ArrEnvIrrelevance`, which covers `denote` and not
-`toBaseCom`.
+no `ArrEnv`-irrelevance lemma (`ArrEnvIrrelevance` covers `denote`, not `toBaseCom`). So the
+array-free side condition is a hypothesis.  §4b is §4 with `c.arrSyms = []` in place of the pinned
+`aenv`, discharged by `ArrEnvIrrelevance.gexpr_eval_congr` / `gpred_eval_congr`.  Recorded as a
+separate section because the cheap version is still the right one for any consumer working at
+`aenv = []`.
 
-So the array-free side condition has to be a hypothesis after all.  §4b is §4 with `c.arrSyms = []`
-in place of the pinned `aenv`, discharged by `ArrEnvIrrelevance.gexpr_eval_congr` /
-`gpred_eval_congr`.  Recorded as a separate section because the cheap version is still the right one
-for any consumer working at `aenv = []`.
-
-Found by asking what the two legs would need before composing them, not after. -/
+ -/
 
 /-- **`toGate?` is `some ∘ toGate` at any `ArrEnv`**, given the circuit reads no array.
 

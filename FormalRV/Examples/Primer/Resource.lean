@@ -107,7 +107,6 @@ theorem popCountBelow_app_eval (F : Nat) (c : Ctx) (A B : SExpr) (nv xv : Nat)
       = ((popcN xv nv : ℕ) : ℂ) :=
   popCountBelow_app_eval_gen pGD rfl rfl F c A B nv xv hA hB
 
-
 /-! ## §1 `probe` — the leaf with no parameters
 
 A LEAF's cost is `rfl`: the body is one `CX`, so `elabAt` yields a closed term and `Circ.cost?`
@@ -167,7 +166,6 @@ theorem probe_refutes_two (F : Nat) (c : Ctx) :
     ¬ specCostOK probeR pGD F c { cliff := 2 } :=
   probe_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
 
-
 /-! ## §2 `kickbackCX` — the leaf, parametric in both wires
 
 `ctl` and `tgt` are universally quantified in the cost statement: they are wire indices and the
@@ -222,7 +220,6 @@ theorem kickbackCX_refutes_two (F : Nat) (c : Ctx) :
     ¬ specCostOK kickbackCXR pGD F c { cliff := 2 } :=
   kickbackCX_refutes_a_wrong_clifford F c { cliff := 2 } (by decide)
 
-
 /-! ## §3 `qubitSwap` — three `CX`s -/
 
 qparmspec_def qubitSwapR from
@@ -272,7 +269,6 @@ theorem qubitSwap_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : 
 theorem qubitSwap_refutes_one (F : Nat) (c : Ctx) :
     ¬ specCostOK qubitSwapR pGD F c { cliff := 1 } :=
   qubitSwap_refutes_a_wrong_clifford F c { cliff := 1 } (by decide)
-
 
 /-! ## §4 `deferMz` — two `CX`s -/
 
@@ -341,7 +337,6 @@ theorem deferMz_refutes_three (F : Nat) (c : Ctx) :
 theorem deferMz_refutes_a_measured_cost (F : Nat) (c : Ctx) :
     ¬ specCostOK deferMzR pGD F c { cliff := 2, meas := 1 } :=
   deferMz_refutes_a_wrong_meas F c { cliff := 2, meas := 1 } (by decide)
-
 
 /-! ## §5 `MAJ` — the Toffoli row
 
@@ -418,7 +413,6 @@ theorem MAJ_refutes_toffoli_zero (F : Nat) (c : Ctx) :
     ¬ specCostOK MAJR pGD F c { t := 7, toff := 0, cliff := 2 } :=
   MAJ_refutes_a_wrong_toffoli F c { t := 7, toff := 0, cliff := 2 } (by decide)
 
-
 /-! ## §6 `mz` — the measuring row
 
 The `meas` key is real here.  The body is `measure q0 ↦ c[cb]` then `when c[cb]: X(q0)`, and
@@ -489,7 +483,6 @@ theorem mz_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : k.cliff
 theorem mz_refutes_the_deferMz_cost (F : Nat) (c : Ctx) :
     ¬ specCostOK mzR pGD F c { t := 0, toff := 0, cliff := 2, rot := 0, meas := 0 } :=
   mz_refutes_a_wrong_meas F c _ (by decide)
-
 
 open FormalRV.QParamSpec.BasisCostAlgebra (cost_unrollAsc_sum)
 open FormalRV.QParamSpec.BasisRail (valN_var valN_iteCmp_eq)
@@ -810,7 +803,6 @@ theorem djOracle_refutes_the_width_at_a_sparse_a (F : Nat) (c : Ctx)
     ¬ specCostOK djOracleR pGD (F + 2) c { cliff := 5 } :=
   djOracle_refutes_a_wrong_clifford F c 5 21 hn ha { cliff := 5 } (by decide)
 
-
 /-! ## §8 `gadgetPaper` — a measurement-conditioned body, priced
 
 `Circ.cif` costs its body at `n = 0` (`GateLang.lean`'s `costN?`), i.e. the worst-case branch,
@@ -922,7 +914,6 @@ theorem gadgetPaper_refutes_the_missing_X (F : Nat) (c : Ctx)
     ¬ specCostOK gadgetPaperR pGD F c { cliff := 7 } :=
   gadgetPaper_refutes_a_wrong_clifford F c 3 hn { cliff := 7 } (by decide)
 
-
 /-! ## §9 `rungCell`
 
 `rungCell` is `ctrl (base+1+k): Rz(base, k+1)`.  `Circ.cost?` reaches one arm only: `.ctrl` costs
@@ -979,13 +970,13 @@ theorem rungCell_cost (F B K : Nat) (env : VarEnv) :
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit K] MapExpr.idM))
       = some (crzCost (K + 1)) := rfl
 
-/-- **At `k ≥ 1` the circuit costs two rotations and the row declares three.** -/
+/-- At `k = 1` the circuit costs two rotations and two Clifford gates. -/
 theorem rungCell_cost_at_one (F B : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 1] MapExpr.idM))
       = some { t := 0, toff := 0, cliff := 2, rot := 2, meas := 0 } := rfl
 
-/-- **And at `k = 0` it costs two `T`s and the row declares three.** -/
+/-- At `k = 0` it costs two T gates and two Clifford gates. -/
 theorem rungCell_cost_at_zero (F B : Nat) (env : VarEnv) :
     Circ.cost? env [] (FormalRV.QParam.elabAt pG [] (F + 3) env
         (Circ.call "rungCell" [GExpr.lit B, GExpr.lit 0] MapExpr.idM))
@@ -1130,20 +1121,5 @@ about, so the rows are stated against it; the disagreement is filed as
     rotation is the one on the control wire. -/
 theorem crzCost_prices_two_rotations_where_the_census_says_three :
     (crzCost 4).rot = 2 ∧ (rzCtrlCost 0).rot = 12 ∧ 12 = 4 * 3 := by decide
-
-#print axioms nparH_cost
-#print axioms hLayer_cost
-#print axioms rzLadder_cost
-#print axioms djOracle_cost
-#print axioms djOracle_specCostOK
-#print axioms gadgetPaper_cost
-#print axioms gadgetPaper_specCostOK
-#print axioms rungCell_cost
-#print axioms rungCell_specCostOK_at_succ
-#print axioms rungCell_specCostOK_at_zero
-#print axioms rungCell_refutes_a_wrong_rot
-#print axioms rungCell_refutes_a_wrong_t_at_zero
-#print axioms the_old_line_double_counted_at_k_zero
-
 
 end FormalRV.Examples.Primer.Resource

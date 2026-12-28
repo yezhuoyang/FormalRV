@@ -505,20 +505,4 @@ theorem mmts_refutes_eleven_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK mmtsR maGD F c { cliff := 11 } :=
   mmts_refutes_a_wrong_clifford F c 4 hmb { cliff := 11 } (by decide)
 
-/-! ## §7 The axiom gate -/
-
-#print axioms finset_sum_eq_list_sum
-#print axioms mmts_cost
-#print axioms mmc_cost
-#print axioms mmip_cost
-#print axioms ctrlCliff_fold_eval
-#print axioms mmts_specCostOK
-#print axioms mmc_specCostOK
-#print axioms mmip_specCostOK
-#print axioms mmc_refutes_a_wrong_clifford
-#print axioms mmc_refutes_the_old_two_four_six
-#print axioms mmc_the_two_trips_differ
-#print axioms mmip_refutes_a_wrong_clifford
-#print axioms mmts_refutes_a_wrong_clifford
-
 end FormalRV.QParamSpec.CorpusArithResourceModMultFold

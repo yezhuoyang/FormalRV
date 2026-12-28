@@ -51,16 +51,3 @@ theorem shorProgram_shape :
 def shorProgramExpanded : Circ := Circ.expand shorGadgets 16 shorProgram
 
 end FormalRV.Shor.Program
-
-open FormalRV.Shor.Program.GateLang in
-#eval IO.println ("\n════ shorProgram : Circ  (gadget level; parametric in m, bits, N, a, ainv) ════\n"
-  ++ Circ.prettyG FormalRV.Shor.Program.Gadgets.shorGadgets FormalRV.Shor.Program.shorProgram)
-
-open FormalRV.Shor.Program.GateLang in
-#eval IO.println ("\n════ EXPANDED to elementary gates (first 22 lines) ════\n"
-  ++ String.intercalate "\n"
-      ((Circ.render "" FormalRV.Shor.Program.shorProgramExpanded).take 22))
-
-open FormalRV.Shor.Program.GateLang in
-#eval IO.println ("\n════ GADGET LIBRARY (every gadget defined exactly once) ════\n"
-  ++ GadgetEnv.pretty FormalRV.Shor.Program.Gadgets.shorGadgets)

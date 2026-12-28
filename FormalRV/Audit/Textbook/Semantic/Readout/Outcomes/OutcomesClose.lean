@@ -116,9 +116,6 @@ theorem eventProb_shPred_eq_weighted
   rw [hlist]
   exact sum_range_revN m (fun x => r_found x m r aa N * qpeAvg m r x)
 
-#print axioms eventProb_shPred_eq_weighted
-
-
 /-! ## §3  The column, closed
 
 Everything analytic is now discharged.  What `hstate` reduces to is one fact about the circuit:
@@ -174,7 +171,5 @@ theorem vanillaShor_outcomes_closed
     (hw j) (hterm j hjN)]
   exact shor_bound_of_peak_invFact aa j N m bits (qpeAvg m j) hbasic (qpeAvg_nonneg m j)
     (fun i hi => qpeAvg_peak m j i hjpos hi)
-
-#print axioms vanillaShor_outcomes_closed
 
 end FormalRV.QParamSpec.CorpusShorRow.OutcomesClose

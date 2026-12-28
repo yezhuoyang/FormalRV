@@ -23,8 +23,7 @@ an unbacked key may not be written at all (`resourceIsFullyMeant`).
 
 `ops` has a determinate meaning measured over the literal `resource` blocks: a Toffoli counts once
 and its `t`s are not added again, so `ops` is redundant given the other four keys and backing it is
-a consistency check that needs only `Cost`. It is not yet backed: about 64 proof sites carry the
-bullet that `ops` is not a `specCostOK` key, and `SpecCost.unrollAscSum` needs one extra branch.
+a consistency check that needs only `Cost`. `ops` is not a `specCostOK` key.
 `width` and `qubits` disagree on most blocks that write both, so they are distinct quantities;
 backing them needs a semantics decision first, then a wire-footprint function.
 -/
@@ -95,8 +94,7 @@ so nobody has to re-run an audit. -/
 /-- **A written `depth:` line constrains the program.**  From `specSat` alone — no extra
 hypothesis — the elaborated circuit's scheduled depth must equal the value the artifact writes.
 
-This replaces the `depth_line_binds_nothing` tripwire, which was true until today.  It could not
-even be stated while `specSat` lived upstream of `specLayeringOK`. -/
+ -/
 theorem depth_line_constrains_the_program
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (genv : GadgetEnv) (aenv : ArrEnv)
     (prog : Circ) (efuel : Nat) (v : SExpr) (dim : Nat) (env : VarEnv)
@@ -122,7 +120,6 @@ theorem unbacked_key_cannot_be_written
         de fuel genv aenv prog efuel :=
   unbacked_resource_key_makes_the_spec_unsatisfiable b de fuel genv aenv prog efuel
     ResKey.qubits v rfl dim env hpre
-
 
 /-! ## §3 `ops` has a determinate meaning; `width` and `qubits` do not yet
 

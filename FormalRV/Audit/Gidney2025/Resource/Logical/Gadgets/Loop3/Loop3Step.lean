@@ -369,20 +369,20 @@ theorem gLoop3Step_R_count_parsed_holds (dim w3v e mdv tv : Nat) (tb : Nat → N
     `w3 = 2, ell = 2, modulus = 3, dlogBase = 0, resBase = 4, addrBase = 12, ppBase = 16,
     helpBase = 0, j = 2, k = 0, tOff = 0, rslot = 18, cb = 0`, with `W3a = 3`, `W3b = 1`,
     `dim = 256`, `recTop = 64`:
-      `2 ≤ ell`                              → `2 ≤ 2`               ✓
-      `0 < w3`                               → `0 < 2`               ✓
-      `2 ≤ modulus`                          → `2 ≤ 3`               ✓
-      `2 ≤ j`                                → `2 ≤ 2`               ✓
-      `j < W3a`                              → `2 < 3`               ✓
-      `k < W3b`                              → `0 < 1`               ✓
-      `cb + 2^(2w3) − 2w3 + 3·ell ≤ rslot`   → `0+16−4+6 = 18 ≤ 18`  ✓
-      `dlogBase ≤ helpBase`                  → `0 ≤ 0`               ✓
-      `helpBase + 3(ell+2) ≤ addrBase`       → `0+12 = 12 ≤ 12`      ✓
-      `addrBase + 2w3 ≤ ppBase`              → `12+4 = 16 ≤ 16`      ✓
-      `ppBase + 2^(2w3) ≤ dim`               → `16+16 = 32 ≤ 256`    ✓
-      `cb + 2^(2w3) − 2w3 + 3·ell ≤ recTop`  → `18 ≤ 64`             ✓
-      `rslot < recTop`                       → `18 < 64`             ✓
-      `recTop ≤ dim`                         → `64 ≤ 256`            ✓ -/
+      `2 ≤ ell`                              → `2 ≤ 2`
+      `0 < w3`                               → `0 < 2`
+      `2 ≤ modulus`                          → `2 ≤ 3`
+      `2 ≤ j`                                → `2 ≤ 2`
+      `j < W3a`                              → `2 < 3`
+      `k < W3b`                              → `0 < 1`
+      `cb + 2^(2w3) − 2w3 + 3·ell ≤ rslot`   → `0+16−4+6 = 18 ≤ 18`
+      `dlogBase ≤ helpBase`                  → `0 ≤ 0`
+      `helpBase + 3(ell+2) ≤ addrBase`       → `0+12 = 12 ≤ 12`
+      `addrBase + 2w3 ≤ ppBase`              → `12+4 = 16 ≤ 16`
+      `ppBase + 2^(2w3) ≤ dim`               → `16+16 = 32 ≤ 256`
+      `cb + 2^(2w3) − 2w3 + 3·ell ≤ recTop`  → `18 ≤ 64`
+      `rslot < recTop`                       → `18 < 64`
+      `recTop ≤ dim`                         → `64 ≤ 256`            -/
 theorem gLoop3Step_column_is_satisfiable :
     SpecCost [] [("Tanf", fun i => i)]
       (elabAt gGadgets [("Tanf", fun i => i)] (0 + 45) []

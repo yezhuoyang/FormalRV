@@ -21,7 +21,7 @@ open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisForget
 open Matrix
 
-/-- The polarization identity previously used privately by the GE2021 segmented lookup. -/
+/-- The polarization identity. -/
 theorem outer_polarization {dim : Nat} (x y : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ) :
     x * yᴴ = (1 / 2 : ℂ) • ((x + y) * (x + y)ᴴ) +
       (Complex.I / 2) • ((x + Complex.I • y) * (x + Complex.I • y)ᴴ) +

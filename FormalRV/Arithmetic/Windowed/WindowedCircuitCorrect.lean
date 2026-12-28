@@ -239,7 +239,7 @@ theorem stepInv_of_readsTable (A : Adder) (w bits : Nat) (T : Nat → Nat) (numW
     rw [hF _ (hy_out i hi)]
     exact mulInputOf_eq_encodeReg A w bits numWin y _
       (by unfold ulookup_ctrl_idx; omega)
-  -- ── g₁ = copyWindow: the address register receives the window digit ───
+  -- g₁ = copyWindow: the address register receives the window digit
   have hg1_addr : ∀ i, i < w →
       g1 (ulookup_address_idx i) = (WindowedArith.window w y j).testBit i :=
     fun i hi => copyWindow_loads_window w (1 + 2 * w + A.span bits) numWin y j g
@@ -303,7 +303,7 @@ theorem stepInv_of_readsTable (A : Adder) (w bits : Nat) (T : Nat → Nat) (numW
           unfold inBlock at hin
           unfold ulookup_address_idx
           omega)]
-  -- ── g₃ = the adder: augend ← augend + row, addend restored ────────────
+  -- g₃ = the adder: augend ← augend + row, addend restored
   have hg3_dec : decodeReg (A.augendIdx (1 + 2 * w)) bits g3
       = (s + T (WindowedArith.window w y j)) % 2 ^ bits := by
     rw [hg3def, A.sumCorrect bits (1 + 2 * w) g2 hg2_clean,

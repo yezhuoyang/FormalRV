@@ -420,17 +420,4 @@ theorem gLoop4_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : Na
          .lit 12288, .lit 8192] MapExpr.idM) = none :=
   rfl
 
-#print axioms gLoop4_defines
-#print axioms gLoop4_resource_is_the_parse
-#print axioms gLoop4_elab_cost
-#print axioms gLoop4_R_count_parsed
-#print axioms gLoop4_R_count_parsed_holds
-#print axioms gLoop4_column_is_satisfiable
-#print axioms gLoop4_witness_cost_is_nonzero
-#print axioms gLoop4_column_reads_Tanf_not_Tbar
-#print axioms gLoop4_unelaborated_call_refuses_to_price
-#print axioms gToffL4_lookup
-#print axioms gMeasL4_lookup
-#print axioms gCliffL4_lookup
-
 end FormalRV.Audit.Gidney2025.ResourceProof

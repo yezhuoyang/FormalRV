@@ -460,30 +460,3 @@ theorem work_band_clean_needs_no_invariant (m bits x u q : Nat) (hq : m + bits â
     mcpState m bits x u q = false := mcpState_work m bits x u q hq
 
 end FormalRV.QParamSpec.CorpusShorRow.Modexp
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.applyNat_shift_above
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_below
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_above
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_restrict
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpState_work
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.trip_mcpState
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpCst_inv
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpCst_le
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.modexpAcc_lt
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.mcpTripG_gateShift
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.modexpLoop_succ
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.modexpLoop_mcpState
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.modexpLoop_clears_work_band
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.bandOver_eq_mcpState
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shor_hR2
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shorWorkClean_wire_of_modexp
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.outerRelabel_modexpLoop
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.ctrlRelabel_I_is_id
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.outerRelabel_cell_shape_is_inhabited
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shor_hR2_hypotheses_are_satisfiable
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shor_hR2_at_the_smallest_legal_setting
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.modexpLoop_moves_the_state
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.work_band_clean_needs_no_invariant
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shor_R_is_revN
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.Modexp.shorLoop_carries_the_nparH_superposition

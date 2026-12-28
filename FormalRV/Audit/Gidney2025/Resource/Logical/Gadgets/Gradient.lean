@@ -39,11 +39,7 @@ The loop runs the indices backwards.  Trip `k` emits `Rz(_, g − k − 1)`, so 
 `rzCost (g − 1 − k)`; `Finset.sum_range_reflect` is the whole of that step, and it is why the
 answer is symmetric in the four cases even though the circuit is not.
 
-And this is the column whose `rot:` line was wrong and was fixed (`cbb0902d`, `max(0, g−3)`).
-The proof below is the third independent witness the artifact's own note asks for: the previous two
-were a `#eval` of the elaborate and the top-level program block's agreeing line, and neither was a
-theorem at abstract `g`.  ⇒ if `rot:` ever goes back to `max(0, g−2)`,
-`gGradientPrep_R_count_parsed` stops closing. -/
+`gGradientPrep_R_count_parsed` pins its `rot:` line, `max(0, g−3)`, at every `g`. -/
 
 qparmspec_def gGradPrepReq from "FormalRV/Audit/Gidney2025/Gidney2025.prog" for "gGradientPrep"
 
@@ -372,7 +368,7 @@ the `rfl` pin against the real `DefEnv`, is what moves when the `define`'s right
 `gidneyCompare_gap_is_two_per_release` is stated in bare numerals, so it holds independently of the
 artifact. -/
 
-/-- The current parsed definition agrees with the repaired circuit at widths 2, 4 and 6: 
+/-- The current parsed definition agrees with the repaired circuit at widths 2, 4 and 6:
 19, 41 and 63 Cliffords respectively. -/
 theorem gidneyCompare_clifford_key_agrees (dim maskBits W width : Nat) :
     toI (SExpr.evalF gDefs 64 (gCtx dim 2 maskBits W width) (.app "cliffCmp" [.var "n"])) = 19

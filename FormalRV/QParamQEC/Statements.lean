@@ -48,7 +48,7 @@ def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
     (D.find? a.family).map (fun f => famOffset D a.family + a.block * f.k + a.logical)
   else none
 
-/-! ## §2. The builders target `QECStmt`, and the reason is the owner's requirement.
+/-! ## §2. The builders target `QECStmt`.
 
 *"Lattice Surgery / Physical qubits / Syndrome Extractions / Ancilla qubits must be explicit."*
 
@@ -57,11 +57,11 @@ Measured: **neither QEC IR alone can express that.**
 | | `QecStmtS` (6) | `QECStmt` (11) |
 |---|---|---|
 | merge | `meas` | `mergeOp` |
-| **syndrome extraction** | ❌ *implied by the arm* | ✅ `extract (rounds)` |
-| **seam close** | ❌ | ✅ `split` |
-| **decoding** | ❌ | ✅ `decode (rounds)` |
-| magic draw | `magicT`/`magicCCZ` | ✅ `magic (kind) (count)` |
-| Pauli frame | ✅ `frameUpd`/`condFrame` | ❌ none |
+| **syndrome extraction** | *implied by the arm* | `extract (rounds)` |
+| **seam close** | | `split` |
+| **decoding** | | `decode (rounds)` |
+| magic draw | `magicT`/`magicCCZ` | `magic (kind) (count)` |
+| Pauli frame | `frameUpd`/`condFrame` | none |
 
 ⇒ `QECStmt` is the target: it is the only one where extraction and decoding are nodes rather than
 implications.  Its own `decode` docstring gives the argument — *"Making it a node rather than an

@@ -423,7 +423,7 @@ theorem babbushLookupAdd_value_roundtrip
   have hg1_aug_dec : decodeReg (fun i => q_start + 2 * i + 1) bits g1
       = decodeReg (fun i => q_start + 2 * i + 1) bits f :=
     decodeReg_ext _ bits g1 f (fun i hi => hg1_aug i hi)
-  -- ── g2 facts: cuccaro sums addend into augend (carry-in clean = hg1_carry) ──
+  -- g2 facts: cuccaro sums addend into augend (carry-in clean = hg1_carry)
   -- cuccaroAdder.sumCorrect gives augend ← (augend + addend) % 2^bits
   have hg2_dec : decodeReg (fun i => q_start + 2 * i + 1) bits g2
       = (decodeReg (fun i => q_start + 2 * i + 1) bits f + T a) % 2 ^ bits := by

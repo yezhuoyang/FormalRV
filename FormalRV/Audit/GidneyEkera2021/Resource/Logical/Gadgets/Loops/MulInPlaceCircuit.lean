@@ -1,4 +1,4 @@
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Status
+import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Composites
 import FormalRV.Audit.SharedGadgets.Resource.Logical.Gadgets.Loops.MulInPlaceCircuit
 
 /-!
@@ -54,9 +54,7 @@ theorem look_mcstInv (dim bits cst cstInv : Nat) :
     (geCtxMul dim bits cst cstInv).lookupVar "cstInv" = ((cstInv : ℕ) : ℂ) := by
   simp [Ctx.lookupVar, geCtxMul_vars]
 
-/-! ### §14b The `*_defines` pins — `rfl` against `geGadgets`
-
-Every one of these was `#eval`'d off the artifact before it was written down.  `@ id()` parses to
+/-! ### §14b The `*_defines` pins — `rfl` against `geGadgets`  `@ id()` parses to
 `MapExpr.gen (.var "#i")`, not `MapExpr.idM`, which is why the call arms below say so. -/
 
 theorem cPrepMasked_defines :

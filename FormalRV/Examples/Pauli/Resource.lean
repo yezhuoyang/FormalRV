@@ -63,7 +63,4 @@ theorem r90_specCostOK (F : Nat) (c : Ctx) :
   · trivial   -- ops
   · trivial   -- qubits
 
-#print axioms p90_cost
-#print axioms r90_specCostOK
-
 end FormalRV.Examples.Pauli

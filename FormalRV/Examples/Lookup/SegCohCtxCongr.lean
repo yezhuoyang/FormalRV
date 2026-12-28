@@ -264,7 +264,7 @@ open FormalRV.Examples.Lookup
 open FormalRV.Examples.Lookup.ListDriverLane
 open FormalRV.Framework
 
-/-- ✅ **`Lookup.prog`'s own `define` table never mentions `u`** — the seven bodies use
+/-- **`Lookup.prog`'s own `define` table never mentions `u`** — the seven bodies use
     `e k n x b s m ss ps sl off j rows wd` and the array `T`, and nothing else. -/
 theorem lkDefs_u_fresh : DefEnvFresh lkDefs ["u"] := by
   intro p hp s hs
@@ -311,18 +311,3 @@ end FormalRV.Examples.Lookup.SegToCoh
 
 /-! ## §7 The axiom audit -/
 
-section AxiomAudit
-open FormalRV.QParamSpec.QParamSpec
-open FormalRV.QParamSpec.QParamSpec.CtxCongr
-open FormalRV.Examples.Lookup.SegToCoh
-#print axioms lkSegPre_pin
-#print axioms lkSegKet_pin
-#print axioms basisOf_wrapWU
-#print axioms basisOf_coreW_pos_congr
-#print axioms toVec_sumKetU_eq_sumKet
-#print axioms wires_sumKetU_eq_sumKet
-#print axioms lkCoh_row_of_lkSeg_row_generic
-#print axioms lkDefs_u_fresh
-#print axioms lookup_row_of_lkSeg_row_generic
-#print axioms ctl_bit_reads_u
-end AxiomAudit

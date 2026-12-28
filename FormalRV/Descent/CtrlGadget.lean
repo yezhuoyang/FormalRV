@@ -386,11 +386,9 @@ def outEmbedMutSelf : Circ :=
 def selfDef : GadgetDef :=
   { name := "selfCall", params := ["a"], body := .call "selfCall" [.var "a"] MapExpr.idM }
 
-/-! **This pin read `= none` and was pinning a bug.**  A self-recursive gadget's twin closure is
-finite — one twin, whose body calls itself — and the closure now finds it: the first visit builds
-`!ctl!selfCall` and registers it, the second sees `(genv.find (ctlName n)).isSome` and stops.  It
-returned `none` only because `ctlClose` recursed on `calledNames t.body` (already `!ctl!`-prefixed)
-and then hunted for `!ctl!!ctl!selfCall`.  The old value was the prefix defect, read back. -/
+/-! A self-recursive gadget's twin closure is finite, one twin whose body calls itself, and the
+closure finds it: the first visit builds `!ctl!selfCall` and registers it, the second sees
+`(genv.find (ctlName n)).isSome` and stops. -/
 #guard (ctlClose slots0 [selfDef] 3 ["selfCall"]).isSome = true
 
 /-! ### The real fuel test — a chain longer than the budget.  Without this, §4e would have no
@@ -404,7 +402,6 @@ def chainEnv : GadgetEnv := [chainA, chainB, chainC]
 #guard (ctlClose slots0 chainEnv 3 ["cA"]).isSome = true    -- enough fuel: closes
 #guard  ctlClose slots0 chainEnv 1 ["cA"]           = none   -- one short: refuses
 #guard (ctlClose slots0 tenv 4 ["nosuch"]) = none
-
 
 /-! ## §5. The whole-program pass, and its output invariant.
 
@@ -522,7 +519,6 @@ def toyShorOut : Circ := (elimCtrlG slots0 ancDemo toyShor).getD .skip
 #guard ctrlPPMReady (.ctrl (.lit 0) (.X (.lit 1))) = false
 #guard ctrlPPMReady (.ctrl (.lit 0) (.Rz (.lit 1) (.lit 2))) = true
 
-
 /-! ## §6. Controlled Hadamard, validated against the 2×2 matrices.
 
 **§4'S sweep is blind here and would pass for any emission.**  `Circ.applyNat` maps `H` to the
@@ -634,8 +630,6 @@ private def uDepth3 : M2 :=
 --   `FormalRV/Audit/Textbook/Semantic/Composition/CtrlDescend.lean` — this module is a `Circ`-level
 --   pass and must not import the PPM compiler.
 #guard ctrlPPMReady (ctrlH (.lit 0) (.lit 1)) = true
-
-
 
 /-! ## §7. Nested (multi-) control is refused — by decision, not by omission.
 

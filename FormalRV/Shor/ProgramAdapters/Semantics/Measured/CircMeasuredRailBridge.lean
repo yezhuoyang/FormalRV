@@ -362,10 +362,7 @@ to superpositions has to carry the coherence explicitly, which is what the `Fins
 cell-level facts into gadget-level ones.  Both are three lines: `c_eval` of a `useq` is composition,
 and that is all composition of basis-state maps needs.
 
-These are the rules welding needs.  But an earlier draft of this header said "this is what
-unblocks welding", and that overstated what had been done: at the time `seq_channel_pureOf` had zero
-uses anywhere, so the reversible and measured bridges did not actually compose in the tree.  §7 now
-exercises it, which is the difference between a rule that could compose and one that does. -/
+§7 composes the reversible and the measured bridges with `seq_channel_pureOf`. -/
 
 /-- **The sequential weld.**  Two gadgets whose channels map basis states to basis states
 compose into one that does. -/

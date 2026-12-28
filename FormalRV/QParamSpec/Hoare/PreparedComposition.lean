@@ -7,11 +7,8 @@ import FormalRV.QParamSpec.Triple.SpecTripleLoop
 /-!
 # Compatibility helpers for prepared and measurement proofs
 
-These existing frame, cell-loop, and measurement-ledger facts are retained from the retired
-`HoareChain` module. Duplicate rule aliases and their identity pins have been removed.
-Use `FormalRV.QParamSpec.Hoare` for canonical state-predicate composition; these helpers
-support older prepared rows and the existing measurement ledger without changing semantics.
--/
+Frame, cell-loop and measurement-count facts for rows with a prepared input. The composition rules
+for state predicates are in `FormalRV.QParamSpec.Hoare`. -/
 
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -186,7 +183,6 @@ theorem MxStep.ofPairMeet {dim : Nat} (base : Nat) (C : BaseCom dim) (π : Basis
   ⟨MxLC_zero_of_isPairChannel dim base C π hpair, hmeet⟩
 
 end FormalRV.QParamSpec.MeasFrame
-
 
 namespace FormalRV.QParamSpec.Hoare.PreparedChecks
 

@@ -1385,10 +1385,7 @@ first (`StL_release_refuted`), and the `S` line goes through the mixture ledger 
 (`measAdder_lowering_channel_mixture`, `measAdder_hS_of_classical`).  Gating a `def : Prop` in
 their place would pass vacuously. -/
 
-#print axioms mxInto_chan_mixture
-#print axioms mxInto_output_not_pureOf
-#print axioms StL_release_refuted
-#print axioms StL_measAdder_prefix
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.mxRzCell_channel_pureOf_gen
 #verify_clean FormalRV.Examples.MeasAdder.Spec.maFix_fixes_smul_pureOf
 #verify_clean FormalRV.Examples.MeasAdder.Spec.mxInto_chan_mixture
@@ -1400,11 +1397,7 @@ their place would pass vacuously. -/
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_record_band_is_disjoint_at_env2
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_Encodes_record_and_read_are_different_wires
 -- the mixture ledger and the composition it closes
-#print axioms MxL_push
-#print axioms MxL_seq
-#print axioms MxL_measAdderProg
-#print axioms measAdder_lowering_channel_mixture
-#print axioms measAdder_hS_of_classical
+
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.Frames_fixes
 #verify_clean FormalRV.Examples.MeasAdder.Spec.Frames_vAll
 #verify_clean FormalRV.QParamSpec.BasisMeasChain.MxL_push
@@ -1423,7 +1416,7 @@ their place would pass vacuously. -/
 #verify_clean FormalRV.Examples.MeasAdder.Spec.MxL_measAdderProg
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_lowering_channel_mixture
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_hS_of_classical
-#print axioms vAll_is_measured_reverse_of_the_invariant_state
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_entry_state
 #verify_clean FormalRV.Examples.MeasAdder.Spec.vAll_is_measured_reverse_of_the_invariant_state
 

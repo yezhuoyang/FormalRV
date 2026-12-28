@@ -62,7 +62,8 @@ def shorSrc      : String := program_str "../../FormalRV/Examples/Shor/ShorLegac
 
 /-! ## §4's census — the constructs the grammar deleted -/
 
-/-- Counts of the constructors the grammar has no production for, or documents as legacy. -/
+/-- Counts of the constructors the grammar has no production for, or gives only for older
+programs. -/
 structure LegacyCensus where
   prim         : Nat := 0
   embed        : Nat := 0
@@ -141,19 +142,18 @@ private def checkSrc (file src : String) (expected : LegacyCensus)
 
 /-! ## The gate.  Throws on any mismatch, so a drifting `.prog` is a build error.
 
-The expected census is the point of this block, and it is deliberately written out rather than
-computed: four files must be at zero on every legacy constructor, and Shor's sites are enumerated.
-A gadget body that grows a `forRangeH`, or a program that reintroduces `embed` outside Shor, turns
-the build red.  `prim` is zero everywhere and has no production at all. -/
+The expected census is written out: four files use none of these constructors, and Shor's uses are
+listed. A gadget body that grows a `forRangeH`, or a program that reintroduces `embed` outside Shor,
+turns the build red.  `prim` is zero everywhere and has no production at all. -/
 #eval show IO Unit from do
   IO.println "═══ .prog acceptance — one grammar, and the deletions hold ═══"
-  -- (file, source, expected legacy census, calls-by-map, at-identity, blocks-by-map)
+  -- (file, source, expected census, calls-by-map, at-identity, blocks-by-map)
   let cases : List (String × String × LegacyCensus × Nat × Nat × Nat) :=
     [ ("DJLegacy.prog",        djSrc,        {}, 0, 1, 0)
     , ("GroverLegacy.prog",    groverSrc,    {}, 0, 5, 0)
     , ("MeasAdderLegacy.prog", measAdderSrc, {}, 0, 11, 0)
     , ("LookupLegacy.prog",    lookupSrc,    {}, 0, 4, 0)
-      -- Shor's legacy sites, all in gadget bodies shared with the frozen Cuccaro/Shor column:
+      -- Shor's uses, all in gadget bodies shared with the frozen Cuccaro/Shor column:
       --   `embed` from `@ shift(bits)` in modMulMCP and `@ shift(m)` in the modexp loop;
       --   `forRangeH` in majChain; `forRangeDown` in umaChainRev and majChainInv.
       --   See ShorLegacy.prog's header and DEMOLITION.md M1/M2/M3.
@@ -282,7 +282,6 @@ map id()(i) = i
 
 program[q: n + 4, c: 4]:
 " ++ body
-
 
 #eval show IO Unit from do
   let expect (why body verdict : String) : IO Unit := do
@@ -745,7 +744,7 @@ declare a width (§11 (iv)).  Stating the claim "every unit declares both widths
   expect "`uncompute` with no `@map`"
     (hd ++ "gadget safe[q: 4](n):\n  CCX(0, 1, 2)\n\nprogram[q: n + 4, c: 4]:\n  \
      uncompute safe(n)\n") "parse error"
-  -- Attributable: the same file with `q:`, no legacy header, and the map written out.
+  -- Attributable: the same file with `q:`, no older header, and the map written out.
   expect "all three present"
     (hd ++ relSrc ++ "program[q: 4, c: 4]:\n  rel(4) @ id()\n") "accepted"
   IO.println "═══ grammar: 5 refusals + 1 accept ═══"
@@ -1004,6 +1003,5 @@ the `a-green-module-can-be-dead` shape.  Same source text, both readers. -/
         throw <| IO.userError "the recursive `zeroBits` pair did not fold to one entry"
       IO.println "  ✓ the recursive pair folded to ONE `Defn`, not two and not zero"
   IO.println "═══ define: what this reader skips, the other reader reads ═══"
-
 
 end Exercise.ParserCheck

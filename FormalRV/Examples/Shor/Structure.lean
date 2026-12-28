@@ -1017,10 +1017,6 @@ theorem shorSpec_structuralSlotsFilled_carries_the_circuit
     (shorSpec_structuralSlotsFilled hBridge hA hR hRd hN).prog =
     FormalRV.QParamSpec.Programs.shor := rfl
 
-#print axioms shorProg_elab_isGround
-#print axioms shorProg_elab_lower_ops
-#print axioms shor_lowers_holds
-#print axioms shor_loopsLive_holds
 
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_lt
 #verify_clean FormalRV.Examples.Shor.Structure.lower_unrollAsc_ops

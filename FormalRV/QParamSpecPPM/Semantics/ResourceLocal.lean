@@ -78,13 +78,10 @@ Without this section the interface would be read as "the compiler changes nothin
 is a genuine two-Kraus channel that forgets wire `A`'s `X` information, and `mixOn_absorbs_X` below
 proves it is not `id`.
 
-**It is a witness, not a claim about `quarterRot`.**  An earlier version of this comment said
-`mixOn A` is "the channel a rotation gadget leaves behind on its ancilla".  That is not proved and
-is very probably false: `QuarterRotChannel`'s branches leave the ancilla in `|+⟩` or `|−⟩`
-independently of the data, which is a replacement channel (trace out `A`, tensor a fixed state),
-whereas `mixOn` is a twirl over `{1, X_A}` — unital, and it keeps whatever was on `A` before.  The
-two agree on nothing in particular.  Which channel `quarterRot` actually leaves is settled by a leaf
-proof (◻ owed, `LoweringComposition.lean`), not by this witness. -/
+**It is a witness, not a claim about `quarterRot`.**  `QuarterRotChannel`'s branches leave the
+ancilla in `|+⟩` or `|−⟩` independently of the data, which is a replacement channel (trace out `A`,
+tensor a fixed state), whereas `mixOn` is a twirl over `{1, X_A}` — unital, and it keeps what was on
+`A` before. -/
 
 /-- **"Forget wire `A`" — the average over `X_A`.**  A two-Kraus channel, not an abstraction. -/
 noncomputable def mixOn (dim A : Nat) (σ : DensityMat dim) : DensityMat dim :=

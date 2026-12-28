@@ -61,7 +61,7 @@ open Matrix
 
 /-! # §1. The two gadgets — syntax only
 
-`hLayer` is not redefined — it is `Ex1.hLayer`, the owner's worked example, imported. -/
+`hLayer` is `Ex1.hLayer`. -/
 
 /-- **§B2's gadget.**  A ladder of `Rz` on one target wire:  `for iv in 0 ..< nv do Rz qv ke`.
 

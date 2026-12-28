@@ -732,23 +732,23 @@ theorem gLoop3_R_count_parsed_holds (dim w3v W3av W3bv e mdv dbv rbv abv pbv hbv
     `w3 = 2, W3a = 3, W3b = 8, ell = 16, modulus = 35597 = pAt(0), dlogBase = 0, resBase = 12,
     helpBase = 66, addrBase = 120, ppBase = 124, tOff = 0, recBase = 1024, cb = 0`, with
     `i = 0`, `D = 2`, `offL3c = 0`, `primeStride` any, `recTop = 2048`, `dim = 4096`:
-      `2 ≤ W3a`                        → `2 ≤ 3`                    ✓
-      `2 ≤ ell`                        → `2 ≤ 16`                   ✓
-      `0 < w3`                         → `0 < 2`                    ✓
-      `ell ≤ W3b·w3`                   → `16 ≤ 16`                  ✓
-      `0 < W3b`                        → `0 < 8`                    ✓
-      `modulus = pAt(i)`               → `35597 = pAt(0)`           ✓
-      `pAt(i) ≤ 2^ell`                 → `35597 ≤ 65536`            ✓
-      `tOff = i·primeStride + offL3c`  → `0 = 0·s + 0`              ✓ (at `i = 0`, any stride)
-      `dlogBase + 3(D+2) ≤ resBase`    → `0 + 12 = 12 ≤ 12`         ✓
-      `resBase + 3(ell+2) ≤ helpBase`  → `12 + 54 = 66 ≤ 66`        ✓
-      `helpBase + 3(ell+2) ≤ addrBase` → `66 + 54 = 120 ≤ 120`      ✓
-      `addrBase + 2·w3 ≤ ppBase`       → `120 + 4 = 124 ≤ 124`      ✓
-      `ppBase + 2^(2w3) ≤ dim`         → `124 + 16 = 140 ≤ 4096`    ✓
+      `2 ≤ W3a`                        → `2 ≤ 3`
+      `2 ≤ ell`                        → `2 ≤ 16`
+      `0 < w3`                         → `0 < 2`
+      `ell ≤ W3b·w3`                   → `16 ≤ 16`
+      `0 < W3b`                        → `0 < 8`
+      `modulus = pAt(i)`               → `35597 = pAt(0)`
+      `pAt(i) ≤ 2^ell`                 → `35597 ≤ 65536`
+      `tOff = i·primeStride + offL3c`  → `0 = 0·s + 0`              (at `i = 0`, any stride)
+      `dlogBase + 3(D+2) ≤ resBase`    → `0 + 12 = 12 ≤ 12`
+      `resBase + 3(ell+2) ≤ helpBase`  → `12 + 54 = 66 ≤ 66`
+      `helpBase + 3(ell+2) ≤ addrBase` → `66 + 54 = 120 ≤ 120`
+      `addrBase + 2·w3 ≤ ppBase`       → `120 + 4 = 124 ≤ 124`
+      `ppBase + 2^(2w3) ≤ dim`         → `124 + 16 = 140 ≤ 4096`
       `cb + 2^(2w3) − 2w3 − 1 + (W3a−2)(W3b(2^(2w3) − 2w3 + 3ell) + ell + 1) + ell + 1 ≤ recTop`
-                                       → `11 + 1·(8·60 + 17) + 17 = 525 ≤ 2048` ✓
-      `recBase + (W3a−2)·W3b ≤ recTop` → `1024 + 8 = 1032 ≤ 2048`   ✓
-      `recTop ≤ dim`                   → `2048 ≤ 4096`              ✓
+                                       → `11 + 1·(8·60 + 17) + 17 = 525 ≤ 2048`
+      `recBase + (W3a−2)·W3b ≤ recTop` → `1024 + 8 = 1032 ≤ 2048`
+      `recTop ≤ dim`                   → `2048 ≤ 4096`
     `ell ≥ 16` is forced, not chosen: `pAt(0) = 35597` and `pAt(i) ≤ 2^ell`.  A witness at a
     convenient `ell = 2` would be outside the block's own `requires` — the exact trap §14 records
     `gLoop2Step` falling into. -/

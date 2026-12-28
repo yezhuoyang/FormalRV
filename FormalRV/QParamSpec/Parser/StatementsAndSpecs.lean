@@ -88,11 +88,8 @@ where
       let head := (drpR t 1).trimAscii.copy
       let (inner, rem) ← parseBlock maps (ind + 1) rest
       -- `when c[k]:` — the runtime branch, on a named classical register slot.
-      -- It used to be `when q:`, taking a wire, with a header comment explaining that the record
-      -- and the qubit are the same index.  That was true of the rail but it made the surface
-      -- Silent about the thing a reader most needs to know: which stored bit is being tested.
       -- `Circ.cif` reads `St.c` — the classical array, disjoint from `St.q` (`GateLang.lean`
-      -- §`runAt`) — so the slot really is a register index, and now it is written as one.
+      -- §`runAt`) — so the slot is a register index.
       -- `when ⊕ v < n . (c[k] ∧ P):` — the record-parity guard
       --   (`docs/design/RECORD_PARITY_GUARD.md` §2).  Runs the body once iff
       --   `⊕_{v<n} (c[k(v)] ∧ P(v)) = 1`.  `Circ.cifPar`'s meaning is per record, which is that
@@ -396,11 +393,8 @@ def takeIndented (ind : Nat) : List String → List String × List String
 /-- The `GRAMMAR.md` §7 lines this reader still does not read.  They are skipped here only
     because `QParamParser` owns them (see the arm in `parseSpecBlock`).
 
-    **`assumes` and `ensures` are no longer in this list.**  They carry §6's state language, and
-    §6 already has a reader — `QParamParser.parseAssertion`.  Skipping them here meant a malformed
-    assertion in a shipped `.prog` was invisible on the program rail: the file parsed clean with the
-    line dropped, which is precisely the "a spec that promises less than it appears to" vacuity this
-    list was written to prevent. -/
+    `assumes` and `ensures` are not in this list: they are read by `QParamParser.parseAssertion`, so
+    a malformed assertion is an error. -/
 private def specLinesNotYet : List String := ["outcomes", "resource", "∀", "∃"]
 
 /-! ### A `define` declaration — `SpecTem/GRAMMAR.md` §5 -/

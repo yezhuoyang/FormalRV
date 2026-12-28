@@ -284,25 +284,4 @@ theorem lkupC_split_generic_witness_at_d1 (C : BaseCom (2*1 + 2 + 2^1))
   injection h1 with _ h3
   exact h3.symm
 
-/-! ## §8 The axiom audit -/
-
-#print axioms lkProgEnvP_is_not_segEnvP
-#print axioms lkProgEnvP_is_lkProgEnv
-#print axioms lkProgC_elab_general
-#print axioms lkupC_split_at_a_general_layout
-#print axioms lkupC_split_generic_witness_at_d1
-#print axioms lkProgEnvP_is_envL
-#print axioms lkProgC_elab_gen
-#print axioms lkProgC_cb_is_ctlW_succ
-#print axioms the_source_line_cb_zero_is_a_different_term
-#print axioms lkProgTail_lowering
-#print axioms X_head_toBaseCom
-#print axioms lkupC_split_generic
-#print axioms lookup_row_generic_against_its_own_lowering
-#print axioms lkupC_split_generic_is_the_d1_pin
-#print axioms lkupC_split_generic_is_lkupC
-#print axioms lkProgC_fuel_is_tight_at_d1
-#print axioms lkProgC_at_d3_really_unrolls
-#print axioms lkProgC_at_d3_records_from_cb
-
 end FormalRV.Examples.Lookup.LookupChannel

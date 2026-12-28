@@ -118,12 +118,6 @@ theorem grStep_binders_ne_grProgram : grStepReq.binders ≠ grProgramReq.binders
   rw [grStep_binders, grProgram_binders]
   simp
 
-#print axioms grStep_binders
-#print axioms grProgram_binders
-#print axioms grStep_ensures_is_not_a_writer
-#print axioms grProgram_ensures_is_a_writer
-#print axioms specTriple_grStep_eq_grIter
-
 /-! ## §L `l1Update` as a value — the piece `groverStep`/`groverIterate` were missing
 
 `l1Update` appeared nowhere in this file: no lookup pin, no unfold, no value lemma — while
@@ -234,9 +228,8 @@ theorem gr_markSum_value (F : Nat) (c : Ctx) (bd : SExpr) (sv N : Nat)
 /-- **`l1Update` as a value** — the piece `groverStep`'s row was missing.
 
 It is `grvMark` minus twice the marked mean, which is exactly `grvNegDiffuse` applied to the
-marked family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  That identity is what makes one Grover
-iteration `oracle ⨾ negDiffusion` — verified numerically at 0.000e+00 over 109200 points before
-this was written. -/
+marked family: `−(2·S/2ⁿ − m(x)) = m(x) − 2·S/2ⁿ`.  By this identity one Grover iteration is
+`oracle ⨾ negDiffusion`. -/
 theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
     (hn : c.lookupVar "n" = ((n : Nat) : ℂ))
     (hs : c.lookupVar "s" = ((sv : Nat) : ℂ))
@@ -276,9 +269,6 @@ theorem gr_l1Update_value (F : Nat) (c : Ctx) (n sv j : Nat)
     simp [markSum, hc1a]
   rw [evalF_sub_any, gr_evalF_div, evalF_mul_any, hHead, hS, hP, evalF_lit_any]
   norm_num
-
-#print axioms gr_grvMark_value_gen
-#print axioms gr_l1Update_value
 
 /-! ## §16c The step row — `groverOracle ⨾ groverDiffusion`, and both rows with it
 
@@ -418,9 +408,5 @@ theorem groverIterate_correct (F : Nat) (c : Ctx) (dim m0 s anc : Nat)
         (gdCom dim (m0+3) (mczFullCom dim m0 anc))) := by
   rw [← specTriple_grStep_eq_grIter]
   exact groverStep_correct F c dim m0 s anc hnc hsc hac hslt hanc hdim
-
-#print axioms groverStep_row_of_matrices
-#print axioms groverStep_correct
-#print axioms groverIterate_correct
 
 end FormalRV.Examples.Grover

@@ -173,8 +173,8 @@ theorem lkup_branch_core_always_exists (M : DensityMat 6) : (2 : Nat) • ((2 : 
   norm_num
 
 /-- **The `lookup` row from a hypothesis on the binder range.**
-    `specTriple`'s prefix is `∀ y < 2^W . ∀α`; the bound is kept (`jy < 4`), which is what
-    `lkSeg_row_at_d2_of_run` threw away and was refuted for. -/
+    `specTriple`'s prefix is `∀ y < 2^W . ∀α`; the bound is kept (`jy < 4`): without it the row is
+    false. -/
 theorem lookup_row_of_run_bounded (C : BaseCom 6)
     (h : ∀ jy < 4, ∀ g : ℕ → ℂ,
       c_eval C (inVecL jy g * (inVecL jy g)ᴴ)
@@ -245,11 +245,10 @@ theorem lkup_requires_holds_at_the_point :
       (evalF_add_nat _ _ _ _ _ 4 2 hcw (valN_pow _ _ _ _ _ 2 1 (evalF_lit_any _ _ _ _) hd)) hdim
       (by omega)
 
-/-- ✅ **the repaired conjunct (`da4f6f63`) is exactly what separates the record band.**
-    At this point `ctlW + 2^d = 6 = dim`, the elaborated circuit's one record slot is wire `5`,
-    and the wires the `ensures` does not name are `[5]` — the two index spaces agree, and the
-    band sits strictly above `ctlW = 4` and strictly below `dim = 6`.  Under the pre-repair
-    `requires` the analogous point had the record wire at `dim` (`lkLookup_record_wire_is_dim`). -/
+/-- The conjunct `ctlW < cb` separates the record band. At this point `ctlW + 2^d = 6 = dim`, the
+    elaborated circuit's one record slot is wire `5`, and the wires the `ensures` does not name are
+    `[5]` — the two index spaces agree, and the band sits strictly above `ctlW = 4` and strictly
+    below `dim = 6`.  Without it the record wire can be at `dim` (`lkLookup_record_wire_is_dim`). -/
 theorem lkup_record_band_separated :
     ((GExpr.var "ctlW").add ((GExpr.lit 2).pow (GExpr.var "d"))).eval envL aenvL = 6
       ∧ ListDriverLane.recLits (elabAt lkGadgets aenvL 16 envL lkProgC) = [5]
@@ -317,30 +316,5 @@ wires `{2,4}`) is left out: `simp` unfolds `xorLow` against the full fuel 64 wit
 `2 - 1 - 1 = 0`, and the goal grows to a 64-deep `if`-tower.  The `assumes` side (§7) has no
 `SExpr.app` in it and goes through instantly.  ⇒ an entry-level cross-check of a target that
 contains a recursive `define` needs a `valN_*`-style evaluation chain, not `simp`. -/
-
-#print axioms lkup_ground_fuel
-#print axioms lkup_lowering_is_total
-#print axioms lkupC_is_the_lowering
-#print axioms lkup_recLits
-#print axioms lkup_cifLits
-#print axioms lkupKet_is_the_parse
-#print axioms lkupPre_is_the_parse
-#print axioms lkupPre_ket
-#print axioms inVecL_eq
-#print axioms lkup_wires
-#print axioms lkup_restWires
-#print axioms lkup_ybound
-#print axioms lkup_branch_core_always_exists
-#print axioms lookup_row_of_run_bounded
-#print axioms lookup_row_of_residual
-#print axioms lkup_requires_holds_at_the_point
-#print axioms lkup_record_band_separated
-#print axioms lkup_y_band_is_tight
-#print axioms inVecL_jy0_entry
-#print axioms inVecL_jy1_entry
-#print axioms lkup_inVec_separates
-#print axioms lkup_inVec_separates_witness
-#print axioms find_bit
-#print axioms find_xorLow
 
 end FormalRV.Examples.Lookup.LookupD1

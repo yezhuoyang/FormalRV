@@ -329,7 +329,6 @@ theorem grover_N_of_k1
 #verify_clean FormalRV.Examples.Grover.Spec.gN_k0_reads
 #verify_clean FormalRV.Examples.Grover.Spec.grover_N_of_k1
 
-
 /-! ## §17. `hk1` — the `k = 1` marginal is exactly `1`.  `gN_k1_reads` is discharged.
 
 At `n = 2`, `s = 3`, `k = 1` Grover is exact.  The state reaching the record band is `−|11⟩` on
@@ -770,14 +769,9 @@ theorem gN_k1_grover_N_now_needs_only_k0
   `FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` (QPE/ControlledGates), and
   `CircBornRail.trace_pureOf`.
 
-  Verified by `lean_multi_attempt` at `gN_recCell_pure` in
-  `FormalRV/Examples/Grover/GadgetSpec/NonVacuity.lean` — the whole block in one snippet, zero
-  `diagnostics` of severity error, and all 38 `#verify_clean` reporting
-  `✓ verifier ACCEPTS … (axioms: [propext, Quot.sound, Classical.choice])`.  No `sorry`, no
-  `decide`, no `native_decide`.  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
+  `gN_k1_lower` is `rfl` on `groverLower`, so no second evaluator is
   introduced.
 -/
-
 
 /-- **`grover_N` — discharged**, by feeding both marginals to §15's reduction. -/
 theorem grover_N_holds : grover_N := grover_N_of_k0_and_k1 gN_k0_reads gN_k1_reads

@@ -368,8 +368,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
 
 -- The Clifford-dependency regression.  Two disjoint Toffolis run in one layer; route a CNOT
 --     between their targets and they must serialise, even though the CNOT costs nothing and
---     occupies no layer.  This is the edge an earlier Toffoli-only walk could not see, and it is
---     the edge that carries GE2021's lookup output into its adder.
+--     occupies no layer.  This edge carries GE2021's lookup output into its adder.
 #guard
   let indep : Circ := Circ.CCX (lit 0) (lit 1) (lit 2) ⨾ Circ.CCX (lit 3) (lit 4) (lit 5)
   let linked : Circ :=
@@ -396,7 +395,6 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && batchCount 1160 [1160] == 1
       && batchCount 1160 [1161] == 2
       && batchCount 1160 [2048, 1535, 767, 383] == 2 + 2 + 1 + 1)
-
 
 /-! ## §5. The ASAP scheduler
 
@@ -459,6 +457,5 @@ theorem asapDepth_eq_acc (l : List (List Nat)) :
     a refused program must never report depth `0`. -/
 def circDepth? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Nat :=
   (opSupports env aenv 0 [] [] c).map (fun sups => asapDepth (sups.map Prod.snd))
-
 
 end FormalRV.Shor.Program.Layering

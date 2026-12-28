@@ -184,9 +184,4 @@ theorem dj_refutes_the_width_oracle (F : Nat) (c : Ctx)
 
 theorem dj_width_oracle_is_right_at_all_bits_set : 3*5 + 2 + popcN 31 5 = 22 := by decide
 
-#print axioms djC_is_the_parse
-#print axioms dj_cost
-#print axioms dj_specCostOK
-#print axioms dj_refutes_a_wrong_clifford
-
 end FormalRV.Examples.DJ.Resource

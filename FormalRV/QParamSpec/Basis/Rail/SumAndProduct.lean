@@ -192,10 +192,8 @@ theorem foldl_range_add_eq_sum (g : Nat → Nat) : ∀ m : Nat,
 
 /-! ### §8b′ Draper's binary-weight identity, inside `SExpr.evalF`
 
-**`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  A per-paper agent
-proving Cain–Xu's QCLA columns named this as one of exactly two blockers: our circuits produce the
-Σ (one carry-tree round per `i`), Draper's closed forms are stated in `w(n)` and `⌊log n⌋`, and
-without the bridge no Draper column can ever close.
+**`Σ_{i≥1} ⌊n/2ⁱ⌋ = n − w(n)`** — `log-adder.tex:137-138`, eq. `wn-eqn`.  The QCLA circuits produce
+the Σ (one carry-tree round per `i`), and Draper's closed forms are stated in `w(n)` and `⌊log n⌋`.
 
 **The arithmetic is Mathlib's, and it was checked before any induction was written.**
 `Nat.sub_one_mul_sum_log_div_pow_eq_sub_sum_digits` (`Mathlib/Data/Nat/Digits/Lemmas.lean:199`)
@@ -653,7 +651,7 @@ theorem valN_sum_sum_bit_idx (de : DefEnv)
 Two controls in this campaign were "refused" for a syntax error, never reached the clause under
 test, and printed green anyway.  Each control below therefore asserts **which** clause fired. -/
 
-/-- the probe table: row `0` is `7 = 111₂`, every other row is empty.  Chosen so the diagonal read
+/-- The test table: row `0` is `7 = 111₂`, every other row is empty.  Chosen so the diagonal read
     (`1`) equals no row's popcount (`3`, `0`, `0`) — a bit-symmetric or constant table would let the
     negative control pass by coincidence. -/
 def nqProbe : Nat → Nat := fun j => if j = 0 then 7 else 0

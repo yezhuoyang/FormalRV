@@ -78,9 +78,7 @@ Five conjuncts before (`2 ≤ cl`, `cl ≤ D`, `0 < modulus`, `modulus < 2^cl`, 
 after.  This is the pin that makes §1's repair checked: delete the clause from the `.prog` and
 this `rfl` goes red, so the false spec cannot silently return.
 
-A count, not a transcription.  The first attempt at this pin spelled out the whole `SProp'`
-tree by hand and did not match the parse — the same trap as the `.qppm` flat-`app` defect.  The
-parse is the authority; a pin must read it, never restate it. -/
+The pin counts the clauses of the parsed text; it does not restate them. -/
 theorem gL2_requires_has_six_conjuncts : andLeaves gL2Row.requires = 6 := rfl
 
 /-- …and `gUnloop2`, which carried the identical defect: four conjuncts before, five after. -/
@@ -274,8 +272,6 @@ theorem MxLC_gLoop2 (dim D cl modulus dlogBase cb : Nat)
     exact MxLC_gLoop2Step dim (D - 3 - k) cl modulus dlogBase
       (cb + bandOffset (l2W D) k) (by have := hsepk k hk; omega) (hfit k hk)
 
-
-
 /-! ## §5b The loop, lowered
 
 §4 lowers one trip.  This lowers the loop: `gLoop2`'s call inlines to its `for` body
@@ -383,7 +379,6 @@ theorem MxLC_gLoop2_full (dim D cl modulus dlogBase cb : Nat)
   have h := MxLC_gLoop2 dim D cl modulus dlogBase cb hcl hclD hsep hdim (D - cl) (le_refl _)
   rwa [l2_full_band_is_the_prog_record_width D cl hcl hclD] at h
 
-
 /-- **`gLoop2`, as the `.prog` writes it, is a mixture ledger on its declared band.**
 
 The two halves joined: §5b lowers the artifact's own call, §6 gives the ledger at the artifact's
@@ -430,7 +425,6 @@ theorem gLoop2_hypotheses_are_satisfiable :
     (2:Nat) ≤ 2 ∧ (2:Nat) ≤ 6 ∧ 0 + 3 * (6 + 2) ≤ 24 ∧ 24 + (6 - 2) * (6 + 2 - 2) ≤ 48 := by
   refine ⟨by omega, by omega, by omega, by omega⟩
 
-
 /-- Control — **past the trip bound the band leaves the block's declared record.**  At `D=6,
 `cl=2` the block declares `(D-cl)*(D+cl-2) = 24` slots, and the loop's `D-cl = 4` trips fill
 exactly that.  A fifth trip would put the band at `27` — three slots the artifact never declared.
@@ -440,7 +434,6 @@ companion probe (statement with `hn` deleted) does not compile, and this is why.
 theorem past_the_bound_the_band_overruns_the_record :
     bandOffset (l2W 6) 4 = (6 - 2) * (6 + 2 - 2) ∧ bandOffset (l2W 6) 5 = 27 := by
   constructor <;> norm_num [bandOffset, l2W, Finset.sum_range_succ]
-
 
 /-- Anti-vacuity — **`gLoop2_call_is_a_mixture_ledger`'s lowering hypothesis is reachable.**
 

@@ -241,8 +241,7 @@ propagate word is `u ⊕ v = 2` while the circuit leaves bit 0 alone and produce
 same carry — `true`, so this is a real carry and not a shared `false` — because bit 0 of `p` is
 never read.  A statement demanding `∀ i` would exclude the word that actually occurs.
 
-The first values I wrote here were wrong and `decide` said so: at `u = v = 1` both sides are
-`false`, so the witness would have distinguished nothing even had the arithmetic been right. -/
+At `u = v = 1` both sides are `false`, so that point would distinguish nothing. -/
 theorem cPG_eq_carryAtB_ignores_p0 :
     cPG 2 1 2 = carryAtB 3 1 2 ∧ cPG 3 1 2 = carryAtB 3 1 2 ∧ carryAtB 3 1 2 = true := by
   refine ⟨by decide, by decide, by decide⟩
@@ -250,7 +249,6 @@ theorem cPG_eq_carryAtB_ignores_p0 :
 /-- …and the identity is not vacuous: at `u = 3`, `v = 1` the carry really propagates out of
     position 1, which a model that dropped the `maj3` middle term would miss. -/
 theorem carryAtB_propagates : carryAtB 3 1 2 = true ∧ carryAtB 2 1 2 = false := by decide
-
 
 /-! ## §7 The carry is blind to the complemented sum — Draper's in-place trick, as arithmetic
 

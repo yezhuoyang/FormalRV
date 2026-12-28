@@ -58,8 +58,7 @@ projector support. -/
 /-! ## Hadamard source lowering
 
 The canonical coherent contract is proved in HoareCoherentPrepRows, which reuses this
-lowering and the existing band matrix. The former zero-background row has been retired.
--/
+lowering and the existing band matrix. -/
 
 /-- the Hadamard layer, reached through a call.  `Ex1.hBandCom` is the contiguous band, and
 `hBandCom_eq_hBandComW` is what lets §14d′'s family-indexed bridge lower it. -/

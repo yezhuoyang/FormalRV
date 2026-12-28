@@ -790,20 +790,4 @@ theorem gApproxModexp_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : 
     Circ.cost? env aenv (Circ.call "gApproxModexp" [.lit 0] MapExpr.idM) = none :=
   rfl
 
-#print axioms gPrimes_defines
-#print axioms gApproxModexp_defines
-#print axioms pAtN_le
-#print axioms gPrimes_elab_cost
-#print axioms gApproxModexp_elab_cost
-#print axioms gApproxModexp_resource_is_the_parse
-#print axioms toffApprox_evalF
-#print axioms measApprox_evalF
-#print axioms cliffApprox_evalF
-#print axioms approxCost_t
-#print axioms approxCost_rot
-#print axioms gApproxModexp_R_count_parsed
-#print axioms gApproxModexp_R_count_parsed_holds
-#print axioms gApproxModexp_column_is_satisfiable
-#print axioms gApproxModexp_unelaborated_call_refuses_to_price
-
 end FormalRV.Audit.Gidney2025.ResourceProof

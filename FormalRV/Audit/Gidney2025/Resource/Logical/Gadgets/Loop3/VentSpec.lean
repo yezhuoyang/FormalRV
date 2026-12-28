@@ -619,20 +619,20 @@ theorem gLoop4Step_R_count_parsed_holds (dim w4v e trv tv : Nat) (tanf tbar : Na
     constant), `resBase = accBase = 0`, `addrBase = 12`, `ppBase = 16`, `cb = 0`, `dim = 256`,
     `recTop = 64`, `acc < 2^(f+1) = 8`:
 
-      `2 ≤ w4`                                        → `2 ≤ 4`                        ✓
-      `1 ≤ f`                                         → `1 ≤ 2`                        ✓
-      `0 < trunc`                                     → `0 < 2000000`                  ✓
-      `ell + 1 ≤ W4*w4`                               → `3 ≤ 8`                        ✓
-      `j < W4`                                        → `0 < 2`                        ✓
-      `tOff = i*primeStride + offL4 + j*2*2^w4`       → `0 = 0 + 0 + 0`                ✓
-      `acc + W4*(Mtrunc(765770679491,20) − 1) < trunc`→ `7 + 2*730294 < 2000000`       ✓
-      `resBase ≤ accBase`                             → `0 ≤ 0`                        ✓
-      `accBase + 3*(f+2) ≤ addrBase`                  → `0 + 12 = 12 ≤ 12`             ✓
-      `addrBase + w4 ≤ ppBase`                        → `12 + 4 = 16 ≤ 16`             ✓
-      `ppBase + 2^w4 ≤ dim`                           → `16 + 16 = 32 ≤ 256`           ✓
+      `2 ≤ w4`                                        → `2 ≤ 4`
+      `1 ≤ f`                                         → `1 ≤ 2`
+      `0 < trunc`                                     → `0 < 2000000`
+      `ell + 1 ≤ W4*w4`                               → `3 ≤ 8`
+      `j < W4`                                        → `0 < 2`
+      `tOff = i*primeStride + offL4 + j*2*2^w4`       → `0 = 0 + 0 + 0`
+      `acc + W4*(Mtrunc(765770679491,20) − 1) < trunc`→ `7 + 2*730294 < 2000000`
+      `resBase ≤ accBase`                             → `0 ≤ 0`
+      `accBase + 3*(f+2) ≤ addrBase`                  → `0 + 12 = 12 ≤ 12`
+      `addrBase + w4 ≤ ppBase`                        → `12 + 4 = 16 ≤ 16`
+      `ppBase + 2^w4 ≤ dim`                           → `16 + 16 = 32 ≤ 256`
       `cb + 2*(2^w4−w4) + 5f + 2^(w4//2) + 2^(w4−w4//2) − w4 ≤ recTop`
-                                                      → `0+24+10+4+4−4 = 38 ≤ 64`      ✓
-      `recTop ≤ dim`                                  → `64 ≤ 256`                     ✓ -/
+                                                      → `0+24+10+4+4−4 = 38 ≤ 64`
+      `recTop ≤ dim`                                  → `64 ≤ 256`                     -/
 -- Offset `4`: `gLoop4Step_elab_cost` carries `4 ≤ f`, because the five top-level statements of
 --   the inlined `gidneyModAddBack` lengthen the spine by four links and the deepest cell needs that
 --   slack.  At `off = 0` the theorem is unavailable (`4 ≤ 0` is false), so this witness is at the
@@ -690,164 +690,5 @@ theorem gLoop4Step_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar 
         [.lit 4, .lit 2, .lit 2000000, .lit 0, .lit 0, .lit 12, .lit 16, .lit 0, .lit 0, .lit 0]
         MapExpr.idM) = none :=
   rfl
-
-#print axioms gLoop4Step_resource_is_the_parse
-#print axioms gLoop4Step_R_count_parsed
-#print axioms gLoop4Step_R_count_parsed_holds
-#print axioms gLoop4Step_column_is_satisfiable
-#print axioms gLoop4Step_witness_cost_is_nonzero
-#print axioms gLoop4Step_column_reads_Tanf_not_Tbar
-#print axioms gLoop4Step_vent_moves_the_right_keys
-#print axioms gLoop4Step_unelaborated_call_refuses_to_price
-
-#print axioms gToffVent_lookup
-#print axioms gCzParity_lookup
-#print axioms gCliffVent_lookup
-#print axioms gToffL4Step_lookup
-#print axioms gMeasL4Step_lookup
-#print axioms gCliffL4Step_lookup
-#print axioms cliffCmp_app_value
-#print axioms cliffPPTotal_app_value
-#print axioms toffVent_app_value
-#print axioms czParity_app_value
-#print axioms cliffVent_app_value
-#print axioms toffL4Step_app_value
-#print axioms measL4Step_app_value
-#print axioms cliffL4Step_app_value
-#print axioms gCtxL4S_arrs
-#print axioms vent_spec_leaves_are_satisfiable
-#print axioms cliffL4Step_value_is_nonzero_and_measured
-#print axioms czParity_app_value_is_sixteen
-#print axioms l4StepCost_reads_Tanf_and_not_Tbar
-
-#print axioms gLoop3_R_count_parsed_holds
-#print axioms gLoop3_column_is_satisfiable
-#print axioms gLoop3_witness_cost_is_nonzero
-#print axioms gLoop3_unelaborated_call_refuses_to_price
-#print axioms cliffL3_evalF
-#print axioms toffL3_evalF
-#print axioms measL3_evalF
-
-#print axioms gLoop3_elab_cost
-#print axioms accYSwapG_elab_cost
-#print axioms cost_forRange_sum_bdd
-#print axioms gLoop3Step_R_count_parsed_holds
-#print axioms gLoop3Step_column_is_satisfiable
-#print axioms gLoop3Step_witness_cost_is_nonzero
-#print axioms gLoop3Step_column_is_not_table_blind
-#print axioms l3StepCost_moves_with_modulus
-#print axioms gLoop3Step_unelaborated_call_refuses_to_price
-#print axioms gLoop3Step_elab_cost
-#print axioms gidneyModAddSub_elab_cost
-#print axioms gidneyModAddBackRec_elab_cost
-#print axioms cliffL3Step_app_value
-#print axioms cliffBack_app_value
-#print axioms toffL3Step_app_value
-#print axioms measL3Step_app_value
-
-#print axioms gLoop1_R_count_parsed_holds
-#print axioms gLoop1_column_is_satisfiable
-#print axioms gLoop1_witness_cost_is_nonzero
-#print axioms gLoop1_column_is_not_table_blind
-#print axioms gLoop1_unelaborated_call_refuses_to_price
-#print axioms gLoop1_elab_cost
-#print axioms cliffL1_evalF
-#print axioms toffL1_evalF
-#print axioms measL1_evalF
-#print axioms cliffLk_app_value
-#print axioms toffLk_app_value
-#print axioms l1_trip_lt
-#print axioms gLookupPP_R_count_parsed_holds
-#print axioms gLookupPP_column_is_satisfiable
-#print axioms gLookupPP_witness_cost_is_nonzero
-#print axioms gLookupPP_column_is_not_table_blind
-#print axioms gLookupPP_channels_carry_one_table
-#print axioms gLookupPP_unelaborated_call_refuses_to_price
-#print axioms gLookupPP_elab_cost
-#print axioms gLookupPP_table_cost
-#print axioms gPowerProduct_elab_cost
-#print axioms gPowerProductRelease_elab_cost
-#print axioms cliffLk_evalF
-#print axioms toffLk_evalF
-#print axioms cxTable_app_value
-#print axioms powerProduct_cost_at_four_widths
-#print axioms powerProductRelease_cost_at_four_widths
-#print axioms lookupPP_cliffPPTotal_at_four_widths
-#print axioms ctxOf_has_no_array_channel
-#print axioms lookupPP_table_is_load_bearing
-#print axioms lookupPP_cxTable_is_the_only_table_term
-#print axioms cost_unrollAsc_sum_bdd
-#print axioms cost_call_forRange_sum_bdd
-#print axioms cost_call_head_forRange_sum_bdd
-#print axioms cif_fan_cost
-#print axioms cif_fan_cost_is_satisfiable
-#print axioms gQftMeasure_R_count_parsed_holds
-#print axioms gQftMeasure_column_is_satisfiable
-#print axioms gQftMeasure_elab_cost
-#print axioms cliffQft_evalF
-#print axioms cliffGrad_app_value
-#print axioms gQftMeasure_min_guard_is_live
-#print axioms gLoop2_cell_is_wrong_out_of_range
-#print axioms cost_unrollAsc_sum_bdd_is_satisfiable
-#print axioms gLoop2_R_count_parsed_holds
-#print axioms gUnloop2_R_count_parsed_holds
-#print axioms gLoop2_column_is_satisfiable
-#print axioms gUnloop2_column_is_satisfiable
-#print axioms gLoop2_elab_cost
-#print axioms gUnloop2_elab_cost
-#print axioms cliffL2_evalF
-#print axioms cliffU2_evalF
-#print axioms toffL2_evalF
-#print axioms toffU2_evalF
-#print axioms gLoop2_and_gUnloop2_differ
-#print axioms gLoop2Step_R_count_parsed_holds
-#print axioms gUnloop2Step_R_count_parsed_holds
-#print axioms gLoop2Step_column_is_satisfiable
-#print axioms gUnloop2Step_column_is_satisfiable
-#print axioms cliffL2Step_evalF
-#print axioms cliffU2Step_evalF
-#print axioms gLoop2Step_and_gUnloop2Step_differ
-#print axioms embed_is_cost_transparent
-#print axioms gidneyModAddBack_R_count_parsed_holds
-#print axioms gidneyModAddBack_column_is_satisfiable
-#print axioms gidneyModAddBack_elab_cost
-#print axioms gidneyAddNoCarry_elab_cost
-#print axioms gConditionalAddPNC_elab_cost
-#print axioms gAddConstNoCarry_elab_cost
-#print axioms gPrepMaskedP_elab_cost
-#print axioms gPrepConst_elab_cost
-#print axioms cliffBack_evalF
-#print axioms gPopCountBelow_app_value
-#print axioms gPrepMasked_popcounts_differ
-#print axioms gidneyModAddBack_unelaborated_call_refuses_to_price
-#print axioms gGadgets_count
-#print axioms gGradientPrep_R_count_parsed_holds
-#print axioms gGradientPrep_column_is_satisfiable
-#print axioms gRelease_elab_cost
-#print axioms gidneyMeasInteriorRev_elab_cost
-#print axioms gidneyForwardProp_elab_cost
-#print axioms gidneyMeasReverse_elab_cost
-#print axioms gidneyCompare_elab_cost
-#print axioms gidneyCompare_R_count_parsed_holds
-#print axioms gidneyCompare_column_is_satisfiable
-#print axioms gidneyCompare_unelaborated_call_refuses_to_price
-#print axioms cliffCmp_evalF
-#print axioms gidneyCompare_measured_costs
-#print axioms gidneyCompare_clifford_key_agrees
-#print axioms gidneyCompare_four_of_five_keys_hold
-#print axioms gradPrep_split_is_visible
-#print axioms cxCascade_R_count_parsed_holds
-#print axioms scatterBand_R_count_parsed_holds
-#print axioms mxDescending_R_count_parsed_holds
-#print axioms mzDescending_R_count_parsed_holds
-#print axioms ventCorrectAt_R_count_parsed_holds
-#print axioms cxCascade_column_is_satisfiable
-#print axioms scatterBand_column_is_satisfiable
-#print axioms mxDescending_column_is_satisfiable
-#print axioms mzDescending_column_is_satisfiable
-#print axioms ventCorrectAt_column_is_satisfiable
-#print axioms cxCascade_unelaborated_call_refuses_to_price
-#print axioms mxDescending_unelaborated_call_refuses_to_price
-#print axioms mx_and_mz_do_not_cost_the_same
 
 end FormalRV.Audit.Gidney2025.ResourceProof

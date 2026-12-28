@@ -207,11 +207,6 @@ theorem wdCopyWindow_refutes_five_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK rCW wdD F c { cliff := 5 } :=
   wdCopyWindow_refutes_a_wrong_clifford F c 3 hw { cliff := 5 } (by decide)
 
-#print axioms wdCopyWindow_cost_G
-#print axioms wdCopyWindow_specCostOK
-#print axioms wdCopyWindow_refutes_a_wrong_clifford
-
-
 /-! ## §4 `wdLookupAddAt` — `read ⨾ add ⨾ read`, and the read is the Σ
 
 The fuel is dominated by `ulMultiIteration`, which needs `F+14` because its `groundAfter`
@@ -376,11 +371,6 @@ theorem the_measured_lookupAddAt_clifford :
     2 * (∑ v ∈ Finset.range (2^2),
       (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD (0 + v) 0) 4)) + 4*3 = 46 := by decide
 
-#print axioms wdLookupAddAt_cost_G
-#print axioms wdLookupAddAt_specCostOK
-#print axioms wdLookupAddAt_refutes_a_wrong_clifford
-
-
 /-! ## §5 `wdWindowStep` — copy the window in, read-and-add, copy it back out
 
 Stated in general `jE` and `toE`.  `wdWindowedMul` passes the loop binder for `j` and
@@ -533,11 +523,6 @@ theorem wdWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
 theorem the_measured_windowStep_clifford :
     2 * (∑ v ∈ Finset.range (2^2),
       (2*(2 - popcN v 2) + popcN ([5,3,9,14].getD (0 + v) 0) 4)) + 4*3 + 2*2 = 50 := by decide
-
-#print axioms wdWindowStep_cost_G
-#print axioms wdWindowStep_specCostOK
-#print axioms wdWindowStep_refutes_a_wrong_clifford
-
 
 /-! ## §6 `wdWindowedMul` — the outer Σ, over windows
 
@@ -755,11 +740,6 @@ theorem the_measured_windowedMul_clifford :
     (∑ j ∈ Finset.range 2,
       winCliff 2 4 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 98 := by decide
 
-#print axioms wdWindowedMul_cost
-#print axioms wdWindowedMul_specCostOK
-#print axioms wdWindowedMul_refutes_a_wrong_clifford
-
-
 /-! ## §7 `wdWindowedMulCircuit` — the same loop at a fixed wire layout, and `W := bits`
 
 The width argument changes.  The body calls `wdWindowedMul(w, bits, bits, …)`, so the table's
@@ -915,11 +895,6 @@ theorem wdWindowedMulCircuit_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W BIT
 theorem the_measured_windowedMulCircuit_clifford :
     (∑ j ∈ Finset.range 2,
       winCliff 2 3 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 92 := by decide
-
-#print axioms wdWindowedMulCircuit_cost
-#print axioms wdWindowedMulCircuit_specCostOK
-#print axioms wdWindowedMulCircuit_refutes_a_wrong_clifford
-
 
 /-! ## §8 `wdComposedModExp` — `numMults` copies of the same circuit
 
@@ -1078,11 +1053,6 @@ theorem wdComposedModExp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (NM W BITS
 theorem the_measured_composedModExp_clifford :
     2 * (∑ j ∈ Finset.range 2,
       winCliff 2 3 3 (fun i => [5,3,9,14,6,1,12,7].getD i 0) 0 j) = 184 := by decide
-
-#print axioms wdComposedModExp_cost
-#print axioms wdComposedModExp_specCostOK
-#print axioms wdComposedModExp_refutes_a_wrong_clifford
-
 
 /-! ## §9 The Gray rows — the same contract at a different cost
 
@@ -1304,12 +1274,6 @@ theorem the_measured_grayLookupAddAt :
       ∧ 4*(2^2 - 1) + 2*3 = 18
       ∧ 4*2*2^2 + 2*3 = 38 := by decide
 
-#print axioms wd_has_gw
-#print axioms wdGrayLookupAddAt_cost_G
-#print axioms wdGrayLookupAddAt_specCostOK
-#print axioms wdGrayLookupAddAt_refutes_a_wrong_clifford
-
-
 /-! ### §9b `wdGrayWindowStep` — copy the window in, Gray-read-and-add, copy it back out -/
 
 qparmspec_def rGS from "FormalRV/Arithmetic/Windowed/windowed.prog" for "wdGrayWindowStep"
@@ -1440,10 +1404,6 @@ theorem wdGrayWindowStep_refutes_five_at_the_measured_point (F : Nat) (c : Ctx)
 
 theorem the_measured_grayWindowStep :
     2 * grayRead 2 4 (fun i => [5,3,9,14].getD i 0) 0 + 4*3 + 2*2 = 52 := by decide
-
-#print axioms wdGrayWindowStep_cost_G
-#print axioms wdGrayWindowStep_specCostOK
-#print axioms wdGrayWindowStep_refutes_a_wrong_clifford
 
 /-! ### §9c `wdGrayWindowedMul` — a loop over a self-recursion
 
@@ -1656,9 +1616,5 @@ theorem the_measured_grayWindowedMul :
     is not passing on an accident of the data. -/
 theorem the_measured_grayWindowedMul_without_the_offset :
     2 * (grayWinCliff 2 4 3 (fun i => [5,3,9,14,1,1,1,1].getD i 0) 0 0) = 104 := by decide
-
-#print axioms wdGrayWindowedMul_cost
-#print axioms wdGrayWindowedMul_specCostOK
-#print axioms wdGrayWindowedMul_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceWindowed

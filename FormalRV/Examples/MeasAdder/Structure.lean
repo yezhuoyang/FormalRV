@@ -824,18 +824,6 @@ theorem measAdder_loopsLive_at_the_inhabited_point :
     loopsRun [] [("n", 2)] (elabProg [("n", 2)]) = true :=
   hLoopsLive_discharged 8 [("n", 2)] measAdder_W_inhabited
 
-#print axioms measAdderProg_elab_isGround
-#print axioms measAdderProg_elab_isGround_at_shipped_fuel
-#print axioms measAdderProg_elab_lower_ops
-#print axioms measAdder_loopsLive_holds
-#print axioms measAdder_lowers_holds
-#print axioms hLowers_discharged
-#print axioms hLoopsLive_discharged
-#print axioms measAdder_elab_is_not_ground_at_18
-#print axioms measAdder_elab_at_18_is_blind_to_a_cb_binding
-#print axioms ctrlFree_admits_the_release_fixup
-#print axioms measAdder_lowers_at_the_inhabited_point
-#print axioms measAdder_loopsLive_at_the_inhabited_point
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderProg_elab_isGround
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderProg_elab_isGround_at_shipped_fuel
@@ -871,7 +859,7 @@ noncomputable def measAdderSpec_structuralSlotsFilled
     GadgetSpec :=
   measAdderSpec measAdder_lowers_holds measAdder_loopsLive_holds h3 h4 h5 h6 h6b h6c h7
 
-#print axioms measAdderSpec_structuralSlotsFilled
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_structuralSlotsFilled
 
 /-! ## §S6. The measurements this file's prose rests on
@@ -918,7 +906,7 @@ theorem measAdder_elab_is_its_callee_at_base_3n :
       = elabAt genv [] elabFuel []
           (Circ.call "gidneyAddMeasured" [GExpr.lit 3, GExpr.lit 9] MapExpr.idM) := rfl
 
-#print axioms measAdder_elab_is_its_callee_at_base_3n
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_is_its_callee_at_base_3n
 
 end FormalRV.Examples.MeasAdder.Spec

@@ -67,8 +67,8 @@ A sweep of 0…64 at `numMults = 2` and at `numMults = 3` gives `none` at 41,
 `some` at 42, **at both**, and the vector is unchanged at 42, 50, 55, 60, 70 and 96.  Not "raise
 it until it stops moving" (rule 2 — trustworthy fuel is not an up-set); the floor was located from
 below at two points and the plateau checked afterwards.  And the elaborate is ground **and**
-`freeVars`-clean at 42: the probe reads `(hasCall = false, freeVars = [])`, which is rule 1 — a
-free loop variable prices as `0` and `hasCall` cannot see it.
+`freeVars`-clean at 42 (`hasCall = false`, `freeVars = []`): a free loop variable prices as `0` and
+`hasCall` cannot see it.
 
 ## What this column is and is not
 
@@ -233,15 +233,5 @@ theorem ge2021Ideal_sees_the_table :
     (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 geTopT).cliff = 2029
       ∧ (topCost 4 1 15 15 2 2 2 2 2 2 2 4 4 (fun _ => 0)).cliff = 1901 :=
   ⟨by decide, by decide⟩
-
--- §24 — the whole-program column
-#print axioms ge2021Ideal_is_not_a_gadget
-#print axioms geProgC_has_calls
-#print axioms regWidth_value_gen
-#print axioms ge2021Ideal_point_arithmetic_holds
-#print axioms ge2021Ideal_point_layout_holds
-#print axioms ge2021Ideal_program_at_fortyone_peels_refuses
-#print axioms topCost_at_the_point
-#print axioms ge2021Ideal_sees_the_table
 
 end FormalRV.Audit.GidneyEkera2021.ResourceProof

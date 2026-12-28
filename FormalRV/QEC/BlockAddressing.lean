@@ -77,9 +77,8 @@ def wfAddr (L : BlockLayout) (a : LogicalAddr) : Bool :=
 def wfStructural (L : BlockLayout) : Bool :=
   L.map.all L.wfAddr && decide L.map.Nodup
 
-/-- **The decidable layout obligation** (our side, once the user fixes code
-    and mapping): the structural half plus every block's declared basis
-    valid (`LogicalBasis.valid`: commutation with the block's stabilizers +
+/-- **The decidable layout obligation** for a given code and map: the structural half plus every
+    block's declared basis valid (`LogicalBasis.valid`: commutation with the block's stabilizers +
     symplectic δ-pairing).  At paper scale the basis-validity conjunct is
     supplied as an explicit hypothesis (imported-basis certificates are
     long off-path runs) — see `wf_of`. -/
@@ -141,7 +140,7 @@ def globalPauli (L : BlockLayout) (a : LogicalAddr) (b : MeasBasis) : PauliStrin
          (fun bit => if bit then b.toPauli else Pauli.I)
      else List.replicate bj.1.code.n Pauli.I)⟩
 
-/-- The joint Pauli of the whole PPM term list (legacy `PauliString.mul`,
+/-- The joint Pauli of the whole PPM term list (`PauliString.mul`,
     phases tracked). -/
 def jointPauli (L : BlockLayout) (p : VirtualPPM) : PauliString :=
   (L.resolve p).foldl (fun acc t => acc.mul (globalPauli L t.1 t.2))
@@ -253,13 +252,13 @@ theorem uniformLayout_totalN (b : CodeBlock) (Q : Nat) :
 
 end BlockLayout
 
-/-! ## Worked example — the user's story at kernel-checkable scale
+/-! ## Worked example at a scale the kernel checks
 
     Two blocks `B0, B1` of the same code type (here `bbSmall` [[18,2,·]] with
     its certified `bbSmallLogicalBasis`; the LP[144,12,12]-style story is the
     same shape), 4 virtual logicals, user map `[B0(0), B1(0), B0(1), B1(1)]`.
     The PPM `Measure X[2]Z[3]` resolves to `Measure X[B0(1)] Z[B1(1)]` —
-    cross-block, exactly the user's example — and its lowered joint Pauli is
+    across blocks — and its lowered joint Pauli is
     verified a joint logical of the composite [[36,·]] code. -/
 
 open FormalRV.QEC.LogicalFinder in

@@ -32,8 +32,7 @@ bound.
 * `g25_value_useful`, `paper_point_expected_runs_fault`: at the published rates over the System
   row's time (`Λ = 1.0397`, `Compilation.g25_budget`) a run is useful with probability at least
   `0.3270`, and `9` useful runs take at most `27.53` expected runs. This is the shot count of the
-  `gidney2025` rows (`compiler/analysis/system_sensitivity/shot_count.ml`); it replaced one useful
-  pair at `1/8` on 2 November 2026.
+  `gidney2025` rows (`compiler/analysis/system_sensitivity/shot_count.ml`).
 
 The named premises are the paper's Assumption 2 for this event, independence of the runs, and, for
 the classical cost alone, `MultiRun.EkeraEnumeration`, which this module does not use.
@@ -255,6 +254,5 @@ theorem linear_count_not_implied_at_point :
 #verify_clean g25_value_useful
 #verify_clean paper_point_expected_runs_fault
 #verify_clean linear_count_not_implied_at_point
-#print axioms linear_count_not_implied_at_point
 
 end FormalRV.Audit.Gidney2025.PaperPointMultiRun

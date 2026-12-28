@@ -52,8 +52,8 @@ inductive Circ where
       call as "fully expanded to primitives".  With no default every stale site is a hard error.
 
       This is what lets an opaque call be placed at all.  A map is otherwise realised by
-      substituting into the callee's body; an un-expanded call has no body here, so before this
-      field the only placement an un-expanded call admitted was the identity. -/
+      substituting into the callee's body; an un-expanded call has no body here, so it carries its
+      placement in this field. -/
   | call (name : String) (args : List GExpr) (place : MapExpr)
   /-- `body`, all controlled by qubit `control`. -/
   | ctrl (control : GExpr) (body : Circ)
@@ -92,21 +92,13 @@ inductive Circ where
   | cifPar (v : String) (n : GExpr) (rec : GExpr) (cond : GPred) (body : Circ)
 deriving Repr, DecidableEq
 
-/-! **There is no `inv` constructor, and its absence is the design.**
+/-! There is no `inv` constructor.
 
-  There used to be one, carrying the docstring *"this must be a constructor, not a function:
-  reversal has to happen after a gadget call is inlined, and the structural `Circ.reverse` cannot
-  descend into an un-expanded `call`."*  The premise was true; the conclusion did not follow.
-  Reversal does have to outlive inlining — but what has to survive is the direction of a call, and
-  a call already has a field that survives inlining: its name.  `!rev!g` is `g` run backwards, and
-  `Circ.instantiate` resolves the direction exactly where the body arrives.  So the ordering the
-  constructor deferred is now fixed by construction, and 122 merged + 192 standalone match arms —
-  every one of them a chance to erase, mis-order, or silently forward a reversal — are simply gone.
+  Reversal has to outlive inlining, and what has to survive is the direction of a call, which its
+  name carries: `!rev!g` is `g` run backwards, and `Circ.instantiate` resolves the direction where
+  the body arrives.
 
-  What this bought, concretely: `Circ.denote` used to erase `inv`; `toBaseCom` refused it;
-  `lowerReadyUC` refused it; `costN?`/`costSymN`/`opSupports` needed a `revCostOk` guard to refuse
-  the one body (`Rz`) whose adjoint they could not express.  A reversed call needs none of that —
-  it is a call, and every walk already handles calls.
+  A reversed call is a call, which every walk over programs handles.
 
   The mechanism is `revMark` / `isRev` / `flipRev` / `Circ.callRev` in §8a below. -/
 
@@ -184,7 +176,6 @@ def Circ.parBody : Circ → Bool
 def GExpr.parTable (v : String) : Nat → List Nat → GExpr
   | _, [] => .lit 0
   | i, r :: rs => .ifLt (.var v) (.lit (i + 1)) (.lit r) (GExpr.parTable v (i + 1) rs)
-
 
 /-- Update a basis state at one qubit (core-only; keeps this module Mathlib-free). -/
 def setBit (f : Nat → Bool) (q : Nat) (b : Bool) : Nat → Bool := fun i => if i = q then b else f i

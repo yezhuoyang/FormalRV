@@ -214,26 +214,6 @@ theorem lkSeg_row_at_d2_of_residual (h : lkSegResidual) :
     specTriple lkSegReq lkDefs 64 ctx2 10 lkSegC :=
   lkSeg_row_at_d2_of_run_bounded lkSegC h
 
-#print axioms lkSeg_lowering_is_total
-#print axioms lkSegC_is_the_lowering
-#print axioms lkSegPre_ket
-#print axioms inVec_eq
-#print axioms lkSeg_inVec_collides_u0_u2
-#print axioms lkSeg_inVec_collides_u1_u3
-#print axioms lkSeg_run_hypothesis_forces_two_targets_to_agree
-#print axioms lkSeg_ybound
-#print axioms lkSeg_ubound
-#print axioms lkSeg_row_at_d2_of_run_bounded
-#print axioms find_bit
-#print axioms find_xorLow
-#print axioms four
-#print axioms outVec_u0_entry
-#print axioms outVec_u2_entry
-#print axioms lkSeg_outVec_differs_u0_u2
-#print axioms lkSeg_outVec_differs_witness
-#print axioms lkSeg_row_at_d2_of_residual
-
-
 /-! ## §7 The refutation — no channel satisfies the unbounded hypothesis -/
 
 theorem outVec_supp0 (g : ℕ → ℂ) (w : Nat) (hw : w = 7 ∨ w = 8 ∨ w = 9) :
@@ -299,10 +279,5 @@ theorem lkSeg_run_hypothesis_is_unsatisfiable (C : BaseCom 10)
   simp only [Matrix.mul_apply, Fin.sum_univ_one, Matrix.conjTranspose_apply,
     outVec_u0_entry, outVec_u2_entry] at e
   norm_num at e
-
-#print axioms outVec_supp0
-#print axioms outVec_supp2
-#print axioms outVec_forget
-#print axioms lkSeg_run_hypothesis_is_unsatisfiable
 
 end FormalRV.Examples.Lookup.SegCohD2

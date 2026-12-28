@@ -98,8 +98,7 @@ def admits (B : Board) (t : Trace) : Bool :=
 
 /-! ## §3. The adversarial tests — every cheat, blocked. -/
 
-/-- **Two gates, one qubit, same time — rejected.**  The property the owner named: the VM does not
-care what the operations are for, only that qubit 0 cannot be held twice at once. -/
+/-- Two gates on one qubit at the same time are refused, whatever the operations are for. -/
 theorem rejects_simultaneous_use :
     traceOK [⟨[0, 1], 0, 5⟩, ⟨[0, 2], 3, 5⟩] = false := by decide
 

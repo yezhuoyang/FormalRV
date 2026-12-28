@@ -244,9 +244,7 @@ normalisation: splitting on `"<"` made the Unicode form yield three parts and re
 file. -/
 #guard !refuses "for 0 <= i < 4 every 27 µs:\n  skip"
 
-/-! And the retired `..<` spelling is refused.  `QParamSpec/Parser.lean`'s grammar table dropped
-it at the `.prog` layer — "`..<` is gone; both bounds are always written" — so a listing written in
-the abandoned form fails here rather than being accepted by a second grammar for one concept. -/
+/-! The spelling `..<` is refused, as in a `.prog`: both bounds are always written. -/
 #guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
 
 /-! ## §5b. The new productions — `params`, `witness`, `gadget` and `call`.

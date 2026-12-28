@@ -161,7 +161,6 @@ theorem measStep_at_the_alias_never_corrects
               (Com.useq P (Com.embedU (BaseUCom.X (off + q.eval env aenv)))) Com.cskip))) :=
   measStep_toBaseCom aenv dim env off q q body P hb
 
-
 /-! ## §3. The corrected QROM release is gidney's and-uncompute
 
 §2 needs the correction to lower to a single `Com.embedU`.  The corrected reader
@@ -250,7 +249,7 @@ theorem qromSegCohBody_is_library :
                     (.mod (.sub (.sub (.var "W") (.lit 1)) (.var "j")) (.var "segLen")))))
               Circ.skip))) := rfl
 
-/-- **And the association is what was wrong** — the right-nested spelling is not `measStep`.
+/-- The right-nested spelling is not `measStep`.
 
 Kept as a permanent negative control: it is the exact term the gadget held before the fix, and it is
 a different `Circ`.  Without it, a future edit dropping the parentheses would look harmless. -/
@@ -315,8 +314,7 @@ def unlkRowBase (WE wE tOffE : GExpr) : GExpr :=
 Its first factor is `unlkMeasureAll` and its last is `unlkResetAll` — so §5b's characterisations are
 about the program, not about terms that resemble it.
 
-Right-nested throughout: `⨾` is `infixr:25`, which is the association that made an earlier proof in
-this file be about a lookalike until it was anchored. -/
+Right-nested throughout: `⨾` is `infixr:25`. -/
 theorem ge2021Unlookup_shape :
     ((FormalRV.Shor.Program.GidneyPrograms.gidneyGadgets.find "ge2021Unlookup").map (·.body))
       = some (Circ.seq

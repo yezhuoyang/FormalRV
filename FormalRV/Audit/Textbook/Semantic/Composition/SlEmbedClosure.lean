@@ -747,26 +747,3 @@ theorem embedded_relabel_is_off_diagonal :
     exact absurd h10 (by simp)
 
 end FormalRV.QParamSpec.CorpusShorRow.SlEmbed
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_of_straightLine
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.toGate_embed_split
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_translates
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_lowers
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_toBaseCom_c_equiv
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_collapses
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_c_eval_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_c_eval_outerRelabel_zero
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_c_eval_pureOf
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_accepts_modMulMCP
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_outerRelabel
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_outerRelabel_of_bounds
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modmult_MCP_gate_wellTyped_at_corpus_width
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_outerRelabel_at_channel_hypotheses
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_channel_reproved
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_channel_recovered
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_transport_fires_concretely
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.modMulMCP_body_separates_the_two_fragments
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_strictly_extends_straightLine
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_still_refuses
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.slEmbed_accepts_nested_embed
-#print axioms FormalRV.QParamSpec.CorpusShorRow.SlEmbed.embedded_relabel_is_off_diagonal

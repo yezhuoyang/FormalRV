@@ -119,9 +119,7 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- (`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`/204).  The general `.ctrl` arm
   -- routes its body through `toGate?`, which is `none` on `.Rz`
   -- (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) because `Gate` is `{I,X,CX,CCX,seq}` with
-  -- no Z.  So before this arm existed, every controlled phase in the language lowered to `none` --
-  -- and since `toBaseCom!` is `.getD Com.cskip`, any weld through it over a program containing a
-  -- `CZ` was a true theorem about the identity.  That is the paper's own `maskedPhaseFlips`
+  -- no Z.  This arm lowers controlled phases, which occur in the paper's `maskedPhaseFlips`
   -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore
   -- `phaseupPP`.
   --

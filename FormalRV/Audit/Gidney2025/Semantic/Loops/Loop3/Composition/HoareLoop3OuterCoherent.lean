@@ -197,9 +197,7 @@ theorem exact_input (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) {I : T
     (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) :
     invariant T Q c v S x a f 0 (superOf (v "dim") S a f) := by
   constructor
-  · change superOf (v "dim") S a f = ∑ m : Fin 1, bandProj (v "dim") [] (Nat.testBit m.val) *
-      superOf (v "dim") S a f * (bandProj (v "dim") [] (Nat.testBit m.val)).conjTranspose
-    simp [bandProj]
+  · exact classicalOnWires_nil _ _
   · intro m
     simp [records, scratch, familyState, weight, evolve, RecordPackedSequence.branch, bandProj]
 

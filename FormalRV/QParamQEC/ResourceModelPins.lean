@@ -112,8 +112,8 @@ theorem lp39_chain_ancillas_spread :
 
 /-! ## §5. The convention gap, computed rather than described.
 
-Both-bases vs one-basis ancilla counting.  `QEC_SURFACE_DESIGN.md` §6.1 asks the owner to choose;
-this is the size of the choice, and it is a factor of two on the ancilla term. -/
+Both-bases vs one-basis ancilla counting.  The two differ by a factor of two on the ancilla term
+(`QEC_SURFACE_DESIGN.md` §6.1). -/
 
 theorem convention_gap_surface5 :
     extractionAnc (rotatedSurface 5) = 24 ∧ extractionAncOneBasis (rotatedSurface 5) = 12 :=

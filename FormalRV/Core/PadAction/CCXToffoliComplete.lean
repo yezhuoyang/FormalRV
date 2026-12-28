@@ -375,7 +375,7 @@ theorem basis_vector_eq_f_to_vec_nat (n j : Nat) (h : j < 2^n) :
   congr 1
   exact (funbool_to_nat_nat_to_funbool n j h).symm
 
-/-- Fin-indexed version (legacy). -/
+/-- The version indexed by `Fin`. -/
 theorem basis_vector_eq_f_to_vec_nat_to_funbool (n : Nat) (j : Fin (2^n)) :
     basis_vector (2^n) j.val = f_to_vec n (nat_to_funbool n j.val) :=
   basis_vector_eq_f_to_vec_nat n j.val j.isLt

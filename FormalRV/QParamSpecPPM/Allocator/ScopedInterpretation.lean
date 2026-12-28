@@ -6,9 +6,8 @@ import FormalRV.QParamPPM.ScopedCalls
 
 This companion uses exactly the existing synthesis policy, record allocator,
 `Circ.toBaseCom`, and `c_eval`. Its additional pass is `inlineCallsScoped`, whose
-allocation result must be pinned by the compiler certificate. It does not identify
-the legacy inliner (which reused callee ancillas) with the allocatedAST interpretation.
--/
+allocation result must be pinned by the compiler certificate. It says nothing about an inliner that
+reuses callee ancillas. -/
 
 set_option autoImplicit false
 

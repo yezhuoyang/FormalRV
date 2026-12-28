@@ -105,7 +105,7 @@ theorem shiftEGate_wellTypedAt (m dim : Nat) :
 
 end FormalRV.Shor.EGateShift
 
--- ✅ the reusable measured `shiftEGate` transport / frame / well-typedness / count-invariance:
+-- the reusable measured `shiftEGate` transport / frame / well-typedness / count-invariance:
 #verify_clean FormalRV.Shor.EGateShift.applyNat_shiftEGate
 #verify_clean FormalRV.Shor.EGateShift.applyNat_shiftEGate_at
 #verify_clean FormalRV.Shor.EGateShift.shiftEGate_frame

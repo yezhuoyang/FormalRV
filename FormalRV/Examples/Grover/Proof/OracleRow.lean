@@ -749,18 +749,4 @@ theorem groverOracle_n2_pre_holds_at_the_witness :
            (evalF_add_nat _ _ _ _ _ 2 2 (valN_var _ _ _ _ _ rfl) (valN_var _ _ _ _ _ rfl))
            (valN_var _ _ _ _ _ rfl) (by omega)⟩
 
-#print axioms groverOracle_lower_G
-#print axioms groverOracle_lower_G_n2
-#print axioms groverOracle_correct_of_kernel
-#print axioms groverOracle_correct
-#print axioms groverOracle_correct_n2
-#print axioms groverOracle_meets_its_spec
-#print axioms groverOracle_meets_its_spec_n2
-#print axioms groverOracle_flips_the_marked_word
-#print axioms grvMark_flips_the_marked_amplitude
-#print axioms groverOracle_row_holds_at_a_real_loop_cell
-#print axioms groverOracle_pre_holds_at_the_witness
-#print axioms groverOracle_n2_row_holds_with_the_lowering
-#print axioms groverOracle_n2_pre_holds_at_the_witness
-
 end FormalRV.Examples.Grover

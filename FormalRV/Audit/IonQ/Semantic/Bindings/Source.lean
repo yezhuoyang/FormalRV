@@ -18,8 +18,6 @@ Hoare proof of the program exists yet, and the architecture of the paper is not 
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.IonQ.Semantic.Bindings
 

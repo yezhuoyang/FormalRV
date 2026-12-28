@@ -50,7 +50,6 @@ with the control wrapper removed, a strictly smaller object.
 namespace FormalRV.PauliRotation
 open FormalRV.PPM.Prog
 
-
 /-- Total ancillas a rotation sequence consumes. -/
 def ancTot (rs : List Rot) : Nat := (rs.map rotAnc).sum
 /-- Total outcome slots a rotation sequence binds. -/
@@ -88,7 +87,6 @@ theorem lowerFlat_append : ∀ (rs ss : List Rot) (a c : Nat),
     slotTot (rs ++ ss) = slotTot rs + slotTot ss := by
   simp [slotTot, List.map_append]
 
-
 end FormalRV.PauliRotation
 
 namespace FormalRV.Descent
@@ -99,7 +97,6 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate update update_apply)
 open FormalRV.Arithmetic
 open FormalRV.Resource (width)
-
 
 /-! ## §0. `gateShift` algebra (needed for `embed`): `gateShift_gateShift` is in `GateLang`. -/
 
@@ -372,7 +369,6 @@ theorem rots?_eq_toGate? (c : Circ) (hf : c.ctrlFree = true)
       = (c.toGate? env aenv).map (fun g => gateRots (gateShift off g)) :=
   soundAt c hf env aenv off
 
-
 /-! ## §3. Compilation correctness — inherited from `lowerGate_denote`. -/
 
 /-- The compiled PPM program, in closed form. -/
@@ -450,19 +446,10 @@ def shorArithPPM (bits N a ainv W : Nat) : Option PPMProg :=
 #guard ((shorArith 2 3 2 2).toGate? [] []).isSome = true
 #guard (shorArithPPM 2 3 2 2 40).isSome = true
 
--- Anyone can see the program: its size, its magic budget, its outcome count.
-#eval ((shorArithPPM 2 3 2 2 40).getD []).length          -- PPM statements
-#eval FormalRV.Resource.countMagicT ((shorArithPPM 2 3 2 2 40).getD [])
-#eval PPMProg.cwidth ((shorArithPPM 2 3 2 2 40).getD [])  -- classical outcome slots
-#eval ((shorArith 2 3 2 2).cost? [] []).map Cost.t        -- the L1 T-count, for comparison
-
-
--- and the L1 cost walker agrees with both (a third, independent walk).
+-- The cost walk on the source agrees.
 #guard ((shorArith 2 3 2 2).cost? [] []).map Cost.t = some 448
 
-
 /-! ## §5. Totality: quantum control, made total by ancilla mediation. -/
-
 
 /-- **Total quantum control.**  `Gate.ctrlBy` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`)
 returns `none` on `CCX` because `Gate` has no three-control gate.  This uses one fresh ancilla per
@@ -615,7 +602,6 @@ theorem applyNat_ctrlAnc (c : Nat) : ∀ (g : Gate) (anc : Nat) (f : Nat → Boo
       by_cases hfc : f c
       · simp [hfc]
       · simp [hfc]
-
 
 /-! ## §6. Axiom-cleanliness gates.  These are `#verify_clean` (build-failing), not
 `#print axioms` (an info message a `sorry` walks straight past).  These are the first such

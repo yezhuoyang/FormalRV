@@ -59,8 +59,6 @@ theorem seq_ensures :
                   (Writer.ketE ((SExpr.lit 1).xor (SExpr.var "w"))
                       (Band.one Space.q (SExpr.lit 1)))), none, []⟩ := rfl
 
--- The default heartbeat budget is not enough: this proof carries two gate actions and a
---   two-factor writer, so the `basisOf` simp calls are roughly double `pauli_correct`'s.
 open FormalRV.QParamSpec.QParamSpec.Meaning FormalRV.Arithmetic Matrix in
 
 /-- **`PauliSeq`'s program satisfies its file's spec** — two `X`s, two wires, one `useq`. -/

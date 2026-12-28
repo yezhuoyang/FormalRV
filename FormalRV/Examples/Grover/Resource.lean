@@ -307,18 +307,4 @@ theorem diffusion_refutes_the_old_twentyone (F : Nat) (c : Ctx)
     ¬ specCostOK czDifR grDefs F c { cliff := 21 } :=
   diffusion_refutes_a_wrong_clifford F c 3 hn { cliff := 21 } (by decide)
 
-/-! ## §5 The axiom gate -/
-
-#print axioms mcz_is_priced
-#print axioms diffusion_is_priced
-#print axioms oracle_is_priced
-#print axioms step_and_iterate_are_priced
-#print axioms andchains_were_already_right
-#print axioms mcz_specCostOK
-#print axioms diffusion_specCostOK
-#print axioms mcz_refutes_a_wrong_clifford
-#print axioms mcz_refutes_the_old_one_as_a_column
-#print axioms diffusion_refutes_a_wrong_clifford
-#print axioms diffusion_refutes_the_old_twentyone
-
 end FormalRV.Examples.Grover.Resource

@@ -372,15 +372,6 @@ theorem block_run_gen
 
 end Block
 
-#print axioms vUgen_basis
-#print axioms branch0gen
-#print axioms branch1gen
-#print axioms recC1gen
-#print axioms recC2gen
-#print axioms recC3gen
-#print axioms recC4gen
-#print axioms block_run_gen
-
 /-! ## §4 The depth recursion at an arbitrary table -/
 
 /-- **The depth-`d` uncontrolled data map.**  The address wires `addrB + (d-1) … addrB`
@@ -739,11 +730,6 @@ theorem segChan_run_gen
 
 end Depth
 
-#print axioms wordMap_fixes
-#print axioms wordMap_blind
-#print axioms XCov_segChanG
-#print axioms segChan_run_gen
-
 /-! ## §5 The constant-table dictionary, and the control that the generalisation is real -/
 
 /-- the basis body of `CX(c, tg)`: flip `tg`.  A constant table's leaf. -/
@@ -886,16 +872,6 @@ ever active on a given basis branch, so they never meet.  What is needed is exac
 
 At the constant table `δ0 = δ1 = flipAt tg` and `qFun` degenerates to `CX(ct,tg)`, which is why
 `block_run_g` could hardcode a `CNOT`; §5's control shows that at `δ0 ≠ δ1` no `CNOT` works. -/
-
-#print axioms flipAt_eq_target
-#print axioms CtlOp_CNOT
-#print axioms Blind_flipAt
-#print axioms BasisOp_CNOT
-#print axioms wordMap_const
-#print axioms qFun_nonconstant_is_not_a_cnot
-#print axioms wordMap_nonconstant_level_is_not_a_cnot
-#print axioms vUg_is_vUgen
-#print axioms segChanG_eq_segChan
 
 /-! ## §7 The anti-vacuity witness at a non-constant table
 
@@ -1091,15 +1067,5 @@ theorem RealiserFamily_word2 :
       · intro f
         show uc_eval (BaseUCom.CNOT c 3 : BaseUCom 6) * f_to_vec 6 f = _
         rw [CtlOp_CNOT 6 c 3 hc (by norm_num) hS.2 f, wordMap_word2_succ_base 0 2 3 _ f]⟩
-
-#print axioms RealiserFamily_const
-#print axioms RealiserFamily_word2
-#print axioms lkupC_is_X_then_segChanG
-#print axioms dataF_is_qFun
-#print axioms BasisOp_wD
-#print axioms vU2_is_vUgen
-#print axioms segChanG_run_at_nonconstant_table
-#print axioms segChanG_nonconstant_witness_is_nonzero
-#print axioms wordMap_word2_ne_wordMap_const
 
 end FormalRV.Examples.Lookup.SegCohNonConst

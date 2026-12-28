@@ -459,8 +459,6 @@ theorem segB_lowering (d : Nat) :
       rw [segChan_succ]
       simp only [c_eval_useq, hCe1, hCe2]
 
-#print axioms segB_lowering
-
 /-! ## §5 Back to `lkSegBody` — the residual, discharged
 
 `segChan_is_the_lowering` is stated about the gadget body under a `VarEnv`, not about the
@@ -560,7 +558,7 @@ theorem generic_C_at_d2_is_lkSegC :
     (elabAt lkGadgets aenvT (6 * 2 + 7) env2 lkSegBody).toBaseCom aenvT 10 env2 0
       = some SegCohD2.lkSegC := SegCohD2.lkSegC_is_the_lowering
 
-/-- ✅ **the fuel formula `6*d + 7` is the measured floor at `d = 1, 2, 3`** — true at `6d+7`,
+/-- **the fuel formula `6*d + 7` is the measured floor at `d = 1, 2, 3`** — true at `6d+7`,
     false at `6d+6`.  (`ListDriverLane.lkSeg_ground_fuel` is the `d = 2` row of this.) -/
 theorem fuel_formula_is_the_floor :
     (isGround (elabAt lkGadgets aenvT (6 * 1 + 7) env1 lkSegBody) = true
@@ -652,18 +650,5 @@ single `CX(ctlW, posBase)` that `segChan`'s `d = 0` arm is.
 `SegCohGeneric.lkSeg_leaves_differ_at_a_nonconstant_table` pins that on the real parse.  So the
 residual that remains after this file is not "generalise the table in the lowering" but
 "generalise `segChan` itself", which is Target A. -/
-
-#print axioms segB_succ_elab
-#print axioms segB_zero_elab
-#print axioms lkSegBody_elab_eq_segB
-#print axioms segChan_is_the_lowering_at_generic
-#print axioms segChan_is_the_lowering_generic
-#print axioms generic_C_at_d2_is_lkSegC
-#print axioms fuel_formula_is_the_floor
-#print axioms fuel_formula_overshoots_at_d0
-#print axioms generic_witness_at_d2_is_lkSegC
-#print axioms generic_at_d3_really_unrolls
-#print axioms leaf_at_W0_is_the_identity_channel
-#print axioms generic_hypotheses_are_satisfiable
 
 end FormalRV.Examples.Lookup.SegCohLowering

@@ -83,8 +83,4 @@ theorem r92_refutes_three_at_four (F : Nat) (c : Ctx)
     ¬ specCostOK r92 d93 F c { cliff := 3 } :=
   r92_refutes_a_wrong_clifford F c 4 hn { cliff := 3 } (by decide)
 
-#print axioms p92_cost
-#print axioms r92_refutes_a_wrong_clifford
-#print axioms r92_specCostOK
-
 end FormalRV.Examples.PauliLoop

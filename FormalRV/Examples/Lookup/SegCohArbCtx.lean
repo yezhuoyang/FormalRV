@@ -565,40 +565,4 @@ theorem the_shadow_names_are_forced :
   have := h1 "e" (by simp [SExpr.varsOf])
   simp at this
 
-/-! ## §8 The axiom audit -/
-
-#print axioms lookupVar_off_keys
-#print axioms specTriple_of_agreeOn
-#print axioms lkDefs_covered
-#print axioms lkSeg_covered
-#print axioms lkCoh_covered
-#print axioms lkLookup_covered
-#print axioms agreeOn_segCtxGen
-#print axioms transport_to_c
-#print axioms lkSeg_row_at_an_arbitrary_ctx
-#print axioms all_three_rows_at_an_arbitrary_ctx
-#print axioms lookup_row_at_an_arbitrary_ctx
-#print axioms lkCtxAt_segCtxGen
-#print axioms the_arbitrary_ctx_row_subsumes_the_segCtxGen_row
-#print axioms lkCtxAt_segCtxRev
-#print axioms segCtxRev_ne_segCtxGen
-#print axioms lkCtxAt_segCtxJunk
-#print axioms segCtxJunk_disagrees
-#print axioms the_row_at_two_differently_built_contexts
-#print axioms all_three_rows_at_a_junk_context_unconditional
-#print axioms the_shadow_condition_is_refutable
-#print axioms segCtxJunk_ne_segCtxGen
-#print axioms lkCtxAt_segCtxShadowed
-#print axioms the_row_at_a_shadowed_context
-#print axioms CoversOn_is_refutable
-#print axioms the_shadow_names_are_forced
-#print axioms segCtxShadowed_ne_segCtxGen
-#print axioms the_two_forms_are_equivalent_at_a_fixed_context
-#print axioms the_named_equations_are_load_bearing
-
-#check @lkSeg_row_at_an_arbitrary_ctx
-#check @all_three_rows_at_an_arbitrary_ctx
-#check @lookup_row_at_an_arbitrary_ctx
-#check @specTriple_of_agreeOn
-
 end FormalRV.Examples.Lookup.ArbCtx

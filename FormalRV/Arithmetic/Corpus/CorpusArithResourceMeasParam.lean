@@ -991,46 +991,4 @@ theorem gam_64_is_the_priced_cost (env : List (String × Nat)) :
         (Circ.call "gidneyAddMeasured" [GExpr.lit 5, GExpr.lit 60] MapExpr.idM))
       = some { t := 35, toff := 5, cliff := 64, rot := 0, meas := 5 } := gam_cost 3 60 env
 
-
-/-! ## §8 The axiom gate — every headline.  `[propext, Classical.choice, Quot.sound]`, or the
-    strict subset `[propext]` for the pure-`rfl` facts of §4.  No `sorry`, no `native_decide`. -/
-
-#print axioms fcc_specCostOK
-#print axioms fcc_refutes_a_wrong_clifford
-#print axioms fcc_refutes_eight_at_three
-#print axioms gfp_specCostOK
-#print axioms gfp_refutes_a_wrong_clifford
-#print axioms gfp_refutes_nine_at_three
-#print axioms gfwd_specCostOK
-#print axioms gfwd_refutes_a_wrong_clifford
-#print axioms gfwd_refutes_twelve_at_four
-#print axioms the_model_prices_a_CZ_at_three
-#print axioms the_declared_clifford_basis_costs_one
-#print axioms cif_is_a_pass_through
-#print axioms cif_over_three_X_costs_three
-#print axioms measure_charges_no_clifford
-#print axioms manr_specCostOK
-#print axioms manr_refutes_a_wrong_clifford
-#print axioms manr_refutes_the_pre_repair_five
-#print axioms gmf_specCostOK
-#print axioms gmf_refutes_a_wrong_clifford
-#print axioms gmf_refutes_the_pre_repair_seven
-#print axioms gmi_specCostOK
-#print axioms gmi_refutes_a_wrong_clifford
-#print axioms gmi_refutes_the_pre_repair_eight
-#print axioms gml_specCostOK
-#print axioms gml_refutes_a_wrong_clifford
-#print axioms gml_refutes_the_pre_repair_six
-#print axioms gmr_cost
-#print axioms gmr_refutes_the_priced_cost
-#print axioms gmr_specCostOK_at_the_priced_cost_less_two_per_CZ
-#print axioms gmr_refutes_a_wrong_clifford
-#print axioms gam_cost
-#print axioms gam_refutes_the_priced_cost
-#print axioms gam_specCostOK_at_the_priced_cost_less_two_per_CZ
-#print axioms gam_refutes_a_wrong_clifford
-#print axioms gmr_row_is_genuinely_false
-#print axioms gmr_47_is_the_priced_cost
-#print axioms gam_64_is_the_priced_cost
-
 end FormalRV.QParamSpec.CorpusArithResourceMeasParam

@@ -689,17 +689,4 @@ gaps below are about coverage, not a wrong number, and none is a defect in `gidn
 * `gidFinalCxCascade` is not claimed as a row here.  `gfc_cost` exists because `gidAdder`'s middle
   statement needs it; that gadget's row is `CorpusArithGidney` §5b. -/
 
-/-! ## §12 The axiom check — every column, `propext / Classical.choice / Quot.sound` only -/
-
-#print axioms glast_specCostOK
-#print axioms glastrev_specCostOK
-#print axioms gfp_specCostOK
-#print axioms gff_specCostOK
-#print axioms gprp_specCostOK
-#print axioms gffrp_specCostOK
-#print axioms gadder_specCostOK
-#print axioms gfp_cost
-#print axioms gprp_cost
-#print axioms gadder_cost
-
 end FormalRV.QParamSpec.CorpusArithResourceB

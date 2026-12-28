@@ -153,8 +153,8 @@ theorem exB_gateDepth_eq (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 /-! ## §4. The census, as a theorem: three names, one function -/
 
 /-- **The merge, in one statement.**  The three all-gate depth functions that fold this
-    repository's canonical extractor are one function.  `ExE.circLayerDepth` is deliberately absent
-    — see §5; it folds a second extractor and is not yet bridged. -/
+    repository's canonical extractor are one function.  `ExE.circLayerDepth` is not among them: it
+    folds a second extractor (§5). -/
 theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
     FormalRV.QParam.ExA.circDepth? env aenv c = circDepth? env aenv c
       ∧ FormalRV.QParam.ExB.gateDepth env aenv c = circDepth? env aenv c
@@ -171,7 +171,6 @@ theorem all_gate_depth_is_one (env : VarEnv) (aenv : ArrEnv) (c : Circ) :
 #verify_clean FormalRV.QParam.DepthOne.exB_run_eq
 #verify_clean FormalRV.QParam.DepthOne.exB_gateDepth_eq
 #verify_clean FormalRV.QParam.DepthOne.all_gate_depth_is_one
-
 
 /-! ## §5. `ExE.circLayerDepth` cannot be bridged — it disagrees.
 
@@ -513,11 +512,10 @@ theorem layerWidthsOf_ripple (bound : Nat) (sups : List (Bool × List Nat))
 
 /-- **Ripple ⇒ fully serial, at the circuit level.**
 
-    Redundancy note (mine, not the submission's): the first conjunct duplicates
+    The first conjunct duplicates
     `FormalRV.Examples.Grover.Spec.depth_of_width`
     (`FormalRV/Examples/Grover/GadgetSpec/DepthColumn.lean`), which derives the same equation from
-    `maxLayerWidth ≤ 1` alone.  On integration keep the width half here and route depth through
-    `grover_depth_of_width` — one rail, not two. -/
+    `maxLayerWidth ≤ 1` alone. -/
 theorem depth_and_width_of_ripple (env : VarEnv) (aenv : ArrEnv) (c : Circ)
     (hrip : Ripple (Circ.wireBound env aenv c + 1) none (supportsOf env aenv c)) :
     toffoliDepth env aenv c = (supportsOf env aenv c).countP (fun op => op.1)
@@ -548,12 +546,11 @@ theorem ripple_positive_control :
 theorem ripple_negative_control :
     layerWidthsOf 10 [(true, [0,1,2]), (true, [3,4,5])] = [2] := rfl
 
-/-! ## §F. New (mine): the compositional rungs.
+/-! ## §F. The compositional rungs.
 
 `opSupports` is `x ++ y` on `.seq` and a `foldl (· ++ ·)` on `forRange`/`forRangeDown`
 (`opSupports` in `FormalRV/Shor/Program/Layering.lean`), so `Ripple` splits along the same block
-decomposition §13 already uses for cost.  These are the two lemmas the submission's §F only
-sketched. -/
+decomposition §13 already uses for cost. -/
 
 /-- The frontier carried out of a block: the support of its last tagged operation, or `p` if it
     has none.  Cliffords are transparent. -/
@@ -607,7 +604,7 @@ theorem Ripple_of_common_wire (bound w : Nat) (hwb : w < bound) :
         exact ih (some s) (fun op hop => hall op (List.mem_cons_of_mem _ hop))
           (fun l hl => by cases hl; exact hall (true, s) (List.mem_cons_self ..) rfl)
 
-/-! ## §G. New (mine): the rung at the `Circ` level — `.seq`. -/
+/-! ## §G. The rung at the `Circ` level: `.seq`. -/
 
 theorem opSupports_seq_eq (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat)
     (a b : Circ) (x y : List (Bool × List Nat))

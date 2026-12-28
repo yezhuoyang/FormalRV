@@ -215,9 +215,8 @@ theorem probe_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (h1 : 1 <
     _ = f_to_vec dim G * (f_to_vec dim G)ᴴ := by rw [p1, p0]
 
 open FormalRV.QParamSpec.QParamSpec.Meaning in
-/-- **The two halves meet.**  The circuit is not named here — it is whatever the corpus
-lowers to, and the spec is whatever the corpus parses.  This is the shape every remaining row has to
-land in, and it is the join the user named: parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
+/-- The two halves meet: the circuit is what the program lowers to, and the spec is what its text
+parses to. The chain is parametric `Circ` ⟶ `elabAt` ⟶ `BaseCom` ⟶ semantics.
 
 Stated with the lowering as a hypothesis rather than `probe_lower` inlined, so the `Option` cannot
 be discharged by a `none` slipping through — `tobaseCom-refuses-call-transport-vacuous` is that
@@ -474,7 +473,6 @@ theorem maj_lower (dim A B CIN off : Nat) :
                 (Com.useq (Com.embedU (BaseUCom.CNOT (off+CIN) (off+A)))
                           (Com.embedU (BaseUCom.CCX (off+A) (off+B) (off+CIN))))) := rfl
 
-
 theorem maj3_lookup : primerDefs.find? (fun p => p.1 == "maj3")
     = some ("maj3", { params := ["u","v","w"],
                       body := (SExpr.var "w").xor
@@ -504,7 +502,6 @@ theorem maj3_value (F : Nat) (c : Ctx) (ju jv jw : Nat)
   simp only [SExpr.evalF, majctx_u, majctx_v, majctx_w, hu, hv, hw]
   norm_num [toN, toI]
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
-
 
 theorem maj_correct (F : Nat) (c : Ctx) (dim A B CIN : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF primerDefs (F+1)

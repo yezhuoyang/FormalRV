@@ -632,52 +632,6 @@ theorem hLayer_lit_lowers (genv : GadgetEnv) (aenv : ArrEnv) (dim f : Nat) (env 
 
 end FormalRV.QParamSpec.CorpusShorRow.WorkBand
 
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_zero
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_smul
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_finset_sum
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_outer
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_c_eval_of_support_mix
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_c_eval_of_pair_support
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outerRelabel_cskip
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outerRelabel_useq
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outerRelabel_embedU_gate
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.gateCom_X_eq
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.gateCom_CX_eq
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.gateCom_CCX_eq
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outerRelabel_gateCom
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_of_prefix_super
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_of_prefix_super_perm
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_of_prefix_super_gate
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_useq3_of_prefix_super_perm
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.avF_distinct
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.avF_wire1
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.av_gate_clears
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_of_perm_on_support
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.antivacuity
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.not_zeroAt_outer_of_true
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.ctlF_wire1
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hg_is_load_bearing
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.shorWorkClean_at_wire_of_R1_R2
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_false
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_zero
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_at_top
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_off
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_snoc_false
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_snoc_true
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandMat_on_bg
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hBandCom_super
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_after_hBand_of_perBasis
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.zeroAt_after_hBand_three_stage
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.shor_input_clean_below_m
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.shorWorkClean_wire_of_R2
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_shor_input_data
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_shor_input_band
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.bandOver_shor_input_work
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.outerRelabel_carries_a_superposition
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.elab_hLayer_lit
-#print axioms FormalRV.QParamSpec.CorpusShorRow.WorkBand.hLayer_lit_lowers
-
-
 /-! # §B The `nparH` call, pinned — not the body; `elab_call_idM` makes those different terms -/
 
 namespace FormalRV.QParamSpec.CorpusShorRow.NparHPin
@@ -737,7 +691,3 @@ theorem nparH_call_lowers_at_shor (dim fu m : Nat) (env venv : VarEnv)
   rfl
 
 end FormalRV.QParamSpec.CorpusShorRow.NparHPin
-
-#print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.elab_hLayer_lit
-#print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_call_lowers
-#print axioms FormalRV.QParamSpec.CorpusShorRow.NparHPin.nparH_call_lowers_at_shor

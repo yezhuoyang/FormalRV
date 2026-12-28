@@ -320,10 +320,6 @@ theorem measGadget_characterization
   intro j hja hjs
   exact gadget_untouched supp a j hja p hjs
 
--- Axiom audit: the headline gate-level gadget theorem depends only
--- on Lean's core axioms (`propext`; no `sorry`, no project `axiom`).
-#print axioms measGadget_measures_Z0Z1
-
 /-! ## (5) The dual X-stabilizer-measurement gadget
 
     The X-syndrome gadget is the mirror image of the Z gadget:
@@ -518,9 +514,5 @@ theorem xMeasGadget_characterization
           xgadget_anc supp a p ha hanc hnd hca hctrl, ?_⟩
   intro j hja hjs
   exact xgadget_untouched supp a j hja p hjs
-
--- Axiom audit: the parametric dual X gadget theorem depends only on
--- Lean's core axioms (`propext`, `Quot.sound`; no `sorry`, no `axiom`).
-#print axioms xMeasGadget_characterization
 
 end FormalRV.Framework.CliffordConj

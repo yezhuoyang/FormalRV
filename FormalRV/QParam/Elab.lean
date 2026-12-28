@@ -1182,9 +1182,7 @@ nothing, because no measure of `c` is ever taken.
 elaboration has already finished at fuel `f`. That is what replaces `depth c ≤ f`, and it is why
 recursive gadgets are not an obstacle.
 
-**Three weaker hypotheses are all refuted, with witnesses below.** They are recorded as theorems
-rather than prose precisely so that a later session cannot lift them from a commit log and "rescue"
-them:
+**Three weaker hypotheses are all refuted, with witnesses below.**
 
   1. `hasCall = false` — `elab_callFree_is_not_fuel_stable`. At fuel `0` elaboration is the identity
      (`elab_fuel_zero`), so `.X (.var "q")` is call-free and stable at `0`, yet fuel `1`

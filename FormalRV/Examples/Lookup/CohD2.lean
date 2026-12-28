@@ -68,7 +68,7 @@ theorem lkCohBody_is_one_call :
          .var "W", .lit 0, .var "ctlW", .var "base", .var "tOff", .var "cb"]
         (MapExpr.gen (.var "#i")) := rfl
 
-/-- ✅ **the ground fuel, pinned both ways.**  One more than the callee's (`lkSeg_ground_fuel`:
+/-- **the ground fuel, pinned both ways.**  One more than the callee's (`lkSeg_ground_fuel`:
     18/19), because the outer `call` costs one level. -/
 theorem lkCoh_ground_fuel :
     isGround (elabAt lkGadgets aenvT 19 env2 lkCohBody) = false
@@ -339,7 +339,7 @@ theorem lkCoh_requires_holds_at_d2 : SProp'.holds lkDefs 64 ctx2 lkCohReq.requir
   · exact holds_le _ _ _ _ _ 6 6
       (evalF_add_nat _ _ _ _ _ 4 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 6 10 hcw hdim (by omega)
-  -- ✅ the `ctlW < cb` repair: `6 < 7`, i.e. `cb = ctlW + 1`, which is what `lkProgC_pin` shows
+  -- `ctlW < cb`: `6 < 7`, i.e. `cb = ctlW + 1`, which is what `lkProgC_pin` shows
   --    the reader injects.  Before the repair this clause was absent and `cb = 0` was admissible.
   · exact holds_lt _ _ _ _ _ 6 7 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 10 10
@@ -362,29 +362,5 @@ theorem lkCoh_binder_fits_its_band :
                 (.var "posStride"))).length := by
   rw [lkSeg_ybound]
   simp [ctx2, Band.wires, SExpr.evalF, Ctx.lookupVar, toN, toI]
-
-#print axioms lkCohBody_is_one_call
-#print axioms lkCoh_ground_fuel
-#print axioms lkCoh_elab_is_lkSeg_elab
-#print axioms lkCoh_lowering_is_total
-#print axioms lkCohC_is_lkSegC
-#print axioms lkCoh_recLits_at_d2
-#print axioms lkCoh_cifLits_at_d2
-#print axioms lkCohKet_is_the_parse
-#print axioms lkCohPreKet_is_the_parse
-#print axioms lkCoh_wires_at_d2
-#print axioms lkCoh_restWires_at_d2
-#print axioms lkCoh_wires_eq_lkSeg_wires
-#print axioms cohInVec_eq
-#print axioms cohOutVec_eq
-#print axioms lkCoh_row_at_d2_of_lkSeg_row
-#print axioms lkCoh_row_at_d2_of_run_bounded
-#print axioms lkCoh_row_at_d2_of_residual
-#print axioms lkCohResidual_of_lkSegResidual
-#print axioms lkCoh_row_at_d2_of_lkSeg_residual
-#print axioms lkCohResidual_iff_shared
-#print axioms lkCoh_row_at_d2_of_shared_residual
-#print axioms lkCoh_requires_holds_at_d2
-#print axioms lkCoh_binder_fits_its_band
 
 end FormalRV.Examples.Lookup.CohD2

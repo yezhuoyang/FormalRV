@@ -94,8 +94,8 @@ inductive Desugars : QParamPPMAST → QParamPPMAST → Prop where
       Desugars (.parityC v n s q d) (.parityC v n s q d)
   | prepAutoCcz (a : GExpr) : Desugars (.prepAutoCcz a) (.prepAutoCcz a)
   /-- A negated guard is kept whole: its body is not desugared.  `evalBody` runs the body
-      (stage 3), so the congruence `Desugars b b' → Desugars (.condNot s b) (.condNot s b')` is
-      now provable; it is not yet a rule (`CCZ_SELECTION_PASS.md` §8.6). -/
+      (stage 3), so the congruence `Desugars b b' → Desugars (.condNot s b) (.condNot s b')` holds,
+      but it is not a rule (`CCZ_SELECTION_PASS.md` §8.6). -/
   | condNot (s : CSite) (b : QParamPPMAST) : Desugars (.condNot s b) (.condNot s b)
 
 /-! ## §2. The function, and agreement with the rules -/

@@ -706,7 +706,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
   intro key val hmem
   rw [cainxu2026_resource_is_the_parse] at hmem
   simp only [List.mem_cons, List.not_mem_nil, or_false, Prod.mk.injEq] at hmem
-  -- ── the Toffoli column, which the `t` column repeats under a `7·`
+  -- the Toffoli column, which the `t` column repeats under a `7·`
   have htoff : SExpr.evalF cxDefs 64 C
       (.add (.mul (.lit 2) (.app "toffCosetPrep" [.var "bits", .var "cm"]))
             (.app "toffLaChain"
@@ -732,7 +732,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
         (by rw [evalF_var_any]; exact LpieceLen) (by rw [evalF_var_any]; exact LlgPiece)
         (by rw [evalF_var_any]; exact LnumMults) (by rw [evalF_var_any]; exact LnumWinMul)
         hbs hpl hlo hhi
-  -- ── the two coset preparations
+  -- the two coset preparations
   have hcp1 : SExpr.evalF cxDefs 64 C
       (.app "cliffCosetPrep" [.var "bits", .var "cm", .var "N", .var "Ninv", .lit 1])
       = ((cxCosetCliffN bits cm nn ninv 1 : ℕ) : ℂ) := by
@@ -751,7 +751,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
       (.lit 0) bits cm nn ninv 0 (by rw [evalF_var_any]; exact Lbits)
       (by rw [evalF_var_any]; exact Lcm) (by rw [evalF_var_any]; exact LN)
       (by rw [evalF_var_any]; exact LNinv) (evalF_lit_any cxDefs 63 C 0) hninv
-  -- ── the lookup-addition chain
+  -- the lookup-addition chain
   have hla : SExpr.evalF cxDefs 64 C
       (.app "cliffLaChain"
         [.var "wExp", .var "wMul", .var "W", .var "bits", .var "gSep", .var "pieceLen",
@@ -767,7 +767,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
       (by rw [evalF_var_any]; exact LgSep) (by rw [evalF_var_any]; exact LpieceLen)
       (by rw [evalF_var_any]; exact LnumMults) (by rw [evalF_var_any]; exact LnumWinMul)
       (by rw [evalF_var_any]; exact LtSize) hbs hpl
-  -- ── the three `Σ p < nA + ehL` per-bit read-out columns
+  -- the three `Σ p < nA + ehL` per-bit read-out columns
   have hbound : toN (SExpr.evalF cxDefs 64 C (.add (.var "nA") (.var "ehL"))) = nA + ehL := by
     rw [evalF_add_nat cxDefs 64 C _ _ nA ehL (by rw [evalF_var_any]; exact LnA)
       (by rw [evalF_var_any]; exact LehL)]
@@ -808,7 +808,7 @@ theorem cainxu2026_R_count_at (C : Ctx) (tf : ℕ → ℕ)
       (evalF_lit_any cxDefs _ _ 1)
       (by rw [evalF_var_any]; exact look_under C "p" "nA" _ _ (by decide) LnA)
       (by rw [evalF_var_any]; exact look_self C "p" ((p : ℕ) : ℂ))
-  -- ── the measurement column
+  -- the measurement column
   have hmeas : SExpr.evalF cxDefs 64 C
       (.add (.add (.add (.app "measLaChain"
                     [.var "wExp", .var "wMul", .var "W", .var "numMults", .var "numWinMul"])

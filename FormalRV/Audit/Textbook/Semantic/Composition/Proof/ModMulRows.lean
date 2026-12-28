@@ -316,8 +316,7 @@ theorem modmult_prefix_gate_wellTyped_tight (bits N a dim : Nat)
 per-cell obligation.  The mathematics is entirely the previous design's:
 `modmult_prefix_state_eq_from` then `modmult_acc_spec_from_eq_add_mul_mod`.
 
-✅✅ **the row is closed** (§N.32).  This was originally proved under a `hwide` hypothesis that the
-block's `requires` did not imply; §N.31's tight `WellTyped` removed it.
+The row is proved in §N.32, with §N.31's tight `WellTyped`.
 
 `valN_mod` carries a `0 < N` side condition that `evalF_add_nat`/`evalF_mul_nat` do not — the arity
 differs from its siblings.

@@ -56,15 +56,10 @@ theorem tcount_shorModExp (bits N a : Nat)
 
 /-! ## Smoke check: the formula matches the actual circuit's count at a concrete base.
 
-    `N = 15, a = 7` is a valid base (coprime, odd, > 1).  The formula gives `112·4³ = 7168`;
-    `#eval` traverses the actual `Gate` term and counts the same — i.e. "compile the
-    circuit, count exactly the calculated number". -/
+    `N = 15, a = 7` is a valid base (coprime, odd, > 1).  The count is `112·4³ = 7168`. -/
 
 example : tcount (shorModExp 4 15 7) = 112 * 4 ^ 3 :=
   tcount_shorModExp 4 15 7 (by decide) (by decide) (by decide)
-
-#eval tcount (shorModExp 4 15 7)     -- 7168  (actual circuit traversal)
-#eval (112 * 4 ^ 3 : Nat)            -- 7168  (the formula)
 
 /-! ## The mod-exp on the actual verified oracle term (in-place MCP multiplier).
 
@@ -106,10 +101,9 @@ theorem tcount_shorModExpVerified (bits N a ainv : Nat)
   unfold shorModExpVerified
   rw [tcount_shorModExpMCPChain (2 * bits) bits N a ainv hcop hcopinv hpos hlt hodd h1]; ring
 
--- Smoke: actual circuit traversal at (N=15, a=7, ainv=13) matches the formula 224·2³=1792.
+-- At `N = 15, a = 7, ainv = 13` the count is `224·2³ = 1792`.
 example : tcount (shorModExpVerified 2 15 7 13) = 224 * 2 ^ 3 :=
   tcount_shorModExpVerified 2 15 7 13 (by decide) (by decide) (by decide) (by decide)
     (by decide) (by decide)
-#eval tcount (shorModExpVerified 2 15 7 13)   -- 1792  (actual MCP-chain traversal)
 
 end FormalRV.Arithmetic

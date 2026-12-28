@@ -143,7 +143,7 @@ instance (fromEnv toEnv : String → Nat) (source target : SysOp) :
 
 variable {ρ} {fromEnv toEnv : String → Nat} {source target : SysOp}
 
-/-- The legacy image supplies every equation required by general physical relocation. -/
+/-- The image supplies every equation required by general physical relocation. -/
 theorem OpImage.resource (h : OpImage ρ fromEnv toEnv source target) :
     ResourceTransport.OpImage ρ.resource fromEnv toEnv source target :=
   ⟨h.kind, h.payloads, h.start, h.adaptive, h.qubits, h.allocation, h.release,

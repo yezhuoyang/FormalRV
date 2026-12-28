@@ -114,7 +114,7 @@ def toffolisAt (n : Nat) : Nat := (2 * n) * (n * (2 * n - 1))
 /-- Physical qubits: `W` logical patches at GE2021's `2(d+1)²` tile. -/
 def physQubitsAt (W d : Nat) : Nat := W * (2 * (d + 1) * (d + 1))
 
-/-- Cycles, on the owner's model: `d` rounds per seam, at a chosen magic architecture. -/
+/-- Cycles: `d` rounds per seam, at a chosen magic architecture. -/
 def cyclesArch (spt d R A T : Nat) : Nat := d * totalSeamsAt spt R A T
 
 /-- Cycles under Cain–Xu. -/
@@ -193,9 +193,7 @@ theorem qubits_same_order : physQubitsAt 10240 27 < ge2021Qubits := by
 
 /-- **And our runtime is exactly 279× GE2021's.**  2232 hours against 8.
 
-An earlier draft wrote 2233 here — a float rounding carried in from a scratch calculation.  `Nat`
-division floors, and the `#verify_clean` gate rejected it with `⊢ False`.  Recorded because the
-number, not the proof, was the thing that was wrong. -/
+`Nat` division rounds down. -/
 theorem time_ratio : 2232 = 279 * ge2021Hours := by decide
 
 /-- **Where the time goes — the deviation ledger, as arithmetic.**

@@ -245,9 +245,9 @@ inductive Err where
   /-- A call at the wrong arity.  Silent otherwise: the missing formals would simply not be
       substituted, leaving the body's own formal names free — i.e. reading as `0`. -/
   | specDefineArity (unit callee : String) (expected got : Nat)
-  /-- A `define` calling one declared further down.  `GRAMMAR.md` §5: "calls only to
-      earlier `define`s".  That ordering is the totality argument — with it, expansion is a
-      terminating fold over a list; without it, mutual recursion is expressible. -/
+  /-- A `define` calling one declared further down.  `GRAMMAR.md` §5: a function calls only those
+      defined above it. That ordering is the totality argument — with it, expansion is a terminating
+      fold over a list; without it, mutual recursion is expressible. -/
   | specDefineForwardRef (name callee : String)
   /-- An arithmetic `define` used as a proposition, or a propositional one as a number.
       `wantProp` is what the position demanded.  Refused rather than coerced: `e ≠ 0` and `e = 1`
@@ -355,7 +355,6 @@ def Err.pretty : Err → String
            PROPOSITIONAL body.  There is no coercion from a proposition to a number that would not \
            be an invention — write the `define` you mean, e.g. `if … then 1 else 0`"
 
-
 /-- One `program` block.  Named, with its own widths and body — the same shape as a
     `GadgetDecl` minus the formals, because a program takes none. -/
 structure ProgramDecl where
@@ -369,11 +368,11 @@ structure ProgramDecl where
 structure ProgFile where
   params  : List String := []
   arrays  : List String := []
-  /-- **The `amps` header — the amplitude families in scope.**  Pass 1 skips the line as a
-      `Circ` declaration (it is not one) but no longer drops its names: `α(e)` and `f(e)` are the
-      same surface form, and only this list tells `QParamParser.parseAssertion` which of the two an
-      `assumes`/`ensures` ket means (`SExpr.amp` vs `SExpr.app` — different context fields, so a
-      guess is a silent change of meaning, not a parse error). -/
+  /-- The `amps` header, the amplitude families in scope. Pass 1 skips the line as a `Circ`
+      declaration and keeps its names: `α(e)` and `f(e)` are the same surface form, and only this
+      list tells `QParamParser.parseAssertion` which of the two an `assumes`/`ensures` ket means
+      (`SExpr.amp` vs `SExpr.app` — different context fields, so a guess is a silent change of
+      meaning, not a parse error). -/
   amps    : List String := []
   /-- `qubits <expr>` — the program's declared width. -/
   qubits  : GExpr := .lit 0

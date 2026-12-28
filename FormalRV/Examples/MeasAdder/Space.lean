@@ -37,14 +37,13 @@ through the elaborate instead of reducing it, so they hold at every `n`.
 
 ## The earlier `N` disjunction
 
-Its two disjuncts were believed true of the shipped program, so `N` could not be refuted. The
-coherence disjunct was a falsifier for the superseded Z-basis release. The width-one route claimed
-that at `dim = 3` or `4` an out-of-band write is the zero matrix, but `pad_ctrl` splits as
-`pad_u m proj0 + pad_u m proj1 * pad_u n M` and an out-of-band target kills only the second summand:
-`CX 2 4` at `dim = 3` is `P₀` on wire 2 (`measAdder_cx24_at_dim3_is_proj0`), the identity on the
-released wire (`cx_out_of_band_channel_is_identity`). `FormalRV.Examples.MeasAdder.GadgetSpec` keeps
-both as open properties (`measAdder_coherence_at_n2`, `measAdder_S_at_width_one`) and states the
-repaired `n = 1` disjunction `measAdder_N_false_at`, refuted by `measAdder_N_refuted_holds`.
+The coherence disjunct refutes a release that measures in the Z basis. At width one an out-of-band
+write is not the zero matrix: `pad_ctrl` splits as `pad_u m proj0 + pad_u m proj1 * pad_u n M` and
+an out-of-band target kills only the second summand: `CX 2 4` at `dim = 3` is `P₀` on wire 2
+(`measAdder_cx24_at_dim3_is_proj0`), the identity on the released wire
+(`cx_out_of_band_channel_is_identity`). `FormalRV.Examples.MeasAdder.GadgetSpec` keeps both as open
+properties (`measAdder_coherence_at_n2`, `measAdder_S_at_width_one`) and states the `n = 1`
+disjunction `measAdder_N_false_at`, refuted by `measAdder_N_refuted_holds`.
 -/
 
 open FormalRV.QParamSpec
@@ -595,7 +594,6 @@ theorem cb_mem_wAll (cb j : Nat) : cb ∈ wAll cb j := by
 false at `cb = 37`, `n = 2`.  So the `Circ.wires` ledger above (with `wAll_bnd`) is not its route:
 `measAdder_R_space_holds` is discharged in §Q8, from `qAll_*` and `sAll_*`. -/
 
-
 /-! ## §N0. `hNmoves` — an instance of `hS`, as a derivation -/
 
 /-- The `1 + 1` input satisfies the spec's own precondition, at every `W`-admitted width.
@@ -639,7 +637,6 @@ theorem measAdder_N_moves_of_S
     rw [hg2] at hb
     exact hb.symm.trans rfl
 
-
 /-! ## §N1. The cited route is a projector, not the zero matrix -/
 
 /-- **`CX 2 4` at `dim = 3` is `P₀` on wire 2 — not the zero matrix.**
@@ -672,7 +669,6 @@ abbrev measAdder_N_false_at' : Prop := measAdder_N_false_at
 
 /-- …and the old refutation name, now literally the record's own discharge. -/
 theorem measAdder_N_refuted' : ¬ measAdder_N_false_at' := measAdder_N_refuted_holds
-
 
 /-! ## §N3. The route the old `N` named, killed decisively
 
@@ -1266,7 +1262,6 @@ theorem sAll_eq_map_range (cb j : Nat) :
       simp [List.range_succ, List.map_append]
       omega
 
-
 /-! ## §Q7. The record ledger — `Circ.measSlots` on the elaborate -/
 
 def SloL (env : VarEnv) (aenv : ArrEnv) (c : Circ) (L : List Nat) : Prop :=
@@ -1610,9 +1605,7 @@ theorem mem_sAll (cb j : Nat) : ∀ k, k < j + 2 → cb + k ∈ sAll cb j := by
 
 /-- **`hRspace`, discharged on both index spaces.**  Two-sided on the qubit column (`qAll_bnd`
 / `qAll_lower`: exactly `[0, 3n)`) and three-clause on the record column (`sAll_length` /
-`sAll_band` / `mem_sAll`: `n` writes, all inside `[cb, cb+n)`, covering all of it).  The old
-proof was `⟨wAll_bnd j, wAll_lower j⟩` on `Circ.wires`; that obligation is gone because it was
-false — see §W6. -/
+`sAll_band` / `mem_sAll`: `n` writes, all inside `[cb, cb+n)`, covering all of it).  -/
 theorem measAdder_R_space_holds : measAdder_R_space := by
   intro dim env hw
   obtain ⟨j, hj⟩ : ∃ j, nOf env = j + 2 :=
@@ -1737,14 +1730,7 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
   rw [cbOf_eq] at hlt
   omega
 
-#print axioms wAll_records_escape_the_qubit_band
 #verify_clean FormalRV.Examples.MeasAdder.Spec.wAll_records_escape_the_qubit_band
-
-#print axioms measAdder_R_space_holds
-#print axioms measAdder_N_moves_of_S
-#print axioms measAdder_N_refuted'
-#print axioms measAdderSpec_repairedN
-#print axioms measAdderSpec_sixSlotsFilled
 
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_wires
 #verify_clean FormalRV.Examples.MeasAdder.Spec.wAll_bnd
@@ -1760,17 +1746,12 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_repairedN
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdderSpec_sixSlotsFilled
 
-#print axioms measAdder_elab_qubitWires
-#print axioms measAdder_elab_measSlots
-#print axioms measAdder_R_space_split_holds
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_qubitWires
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_elab_measSlots
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_R_space_split_holds
 
 -- The order clause and the two-column bound.
-#print axioms sAll_eq_map_range
-#print axioms measAdder_measSlots_ascending
-#print axioms measAdder_wires_escape_the_qubit_band
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.sRevSeg_eq_map
 #verify_clean FormalRV.Examples.MeasAdder.Spec.sAll_eq_map_range
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_measSlots_ascending
@@ -1778,6 +1759,5 @@ theorem measAdder_wires_escape_the_qubit_band (env : VarEnv) (hn : 2 ≤ nOf env
 #verify_clean FormalRV.Examples.MeasAdder.Spec.cb_mem_wAll
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_wires_escape_the_qubit_band
 #verify_clean FormalRV.Examples.MeasAdder.Spec.wAll_bnd_of_cb_small_excludes_the_program
-
 
 end FormalRV.Examples.MeasAdder.Spec

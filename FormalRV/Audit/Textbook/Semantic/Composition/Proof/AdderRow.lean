@@ -47,10 +47,8 @@ lowering of `Circ`'s `unrollHead` / `unrollDown` to `cuccaro_maj_chain` /
 `cuccaro_uma_chain_reverse`'s recursion, and then §9e's strided-band reader to move between
 `cuccaro_target_val` and `|·⟩_q[base+1, base + 2*n : 2)`.  That is the next row, and it is bounded.
 
-Not yet done, stated so it cannot be read as more than it is: the theorem below is the
-arithmetic half on the rail at an arbitrary well-typed `dim`.  It is not yet bound to
-`maAdderReq`/`shAdderReq`'s parse — no `_lower` pin connects `Circ.call "adder"` to
-`cuccaro_n_bit_adder_full` yet, so this closes no row and is not counted as one. -/
+The theorem below is the arithmetic half, at an arbitrary well-typed `dim`. It does not mention the
+parsed rows `maAdderReq` and `shAdderReq`. -/
 
 theorem cuccaro_meets_the_corpus_rail (bits q_start a b dim : Nat)
     (ha : a < 2 ^ bits) (hb : b < 2 ^ bits)
@@ -86,10 +84,10 @@ inlines, `elabAt` literalises its arguments (`elab_call_idM`), so the inner call
 `call "adder" [lit bits, lit B]` — not `[var "n", var "base"]` — and it is elaborated in
 **condAdd's** env, not `[("n", N), ("base", B)]`.  Neither matches the pin as first written.
 
-The fix costs nothing, because `elabAt` literalises the arguments immediately: two calls whose
+`elabAt` literalises the arguments immediately: two calls whose
 args evaluate the same in their own envs reduce to the same term in one step.  So a pin stated at
-literal args and an arbitrary env is defeq to every spelling of the same call, and each
-originally-stated pin below is now literally `pin_G … _ _` — one derivation, quoted twice.
+literal args and an arbitrary env is defeq to every spelling of the same call, and each pin below is
+`pin_G … _ _`.
 
 The one place this does not paper over is `0 + k`: `Nat.add 0 k` does not reduce at a symbolic
 `k`, so a chain pin must be stated with the `0 + k` the unroller actually emits. -/

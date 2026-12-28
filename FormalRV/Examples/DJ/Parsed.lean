@@ -485,9 +485,7 @@ theorem dj_R_depth_parsed_holds (dim : Nat) (env : VarEnv)
 `dj_A` (`Examples/DJ/GadgetSpec.lean`) has three clauses; the parsed `ensures` expresses two.  The
 third — `A3`, the clause that the target is *not* `|0⟩` — is a negative claim, and no `ensures`
 writer can state one.  So `dj_A_parsed` is strictly weaker than `dj_A`, and this file binds the two
-rather than renaming one to the other.  `A3` would need a `.prog` line of its own to be an
-obligation, and `GRAMMAR.md` has no negative-assertion form (new spec syntax needs the owner's
-approval, rule R3). -/
+rather than renaming one to the other.  The spec language has no negative assertion. -/
 
 /-! ## §F The gadget frame obligation — `spec djOracle:` of `FormalRV/Examples/DJ/DJLegacy.spec`
 
@@ -633,9 +631,3 @@ theorem djSpecParsed_prog : djSpecParsed.prog = FormalRV.QParamSpec.Programs.dj 
 theorem djSpecParsed_A_is_the_parse : djSpecParsed.A = dj_A_parsed := rfl
 
 end FormalRV.Examples.DJ.Parsed
-
-#print axioms FormalRV.Examples.DJ.Parsed.dj_A_parsed_holds
-#print axioms FormalRV.Examples.DJ.Parsed.dj_S_parsed_holds
-#print axioms FormalRV.Examples.DJ.Parsed.dj_R_count_parsed_holds
-#print axioms FormalRV.Examples.DJ.Parsed.dj_R_depth_parsed_holds
-#print axioms FormalRV.Examples.DJ.Parsed.dj_resource_is_the_parse

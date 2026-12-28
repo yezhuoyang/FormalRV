@@ -120,7 +120,7 @@ theorem classical_flatten (dim : Nat) (bands : List (List Nat))
     (hr : ∀ ws ∈ bands, ClassicalOnWires dim ws rho) :
     ClassicalOnWires dim bands.flatten rho := by
   induction bands with
-  | nil => simp [ClassicalOnWires, bandProj]
+  | nil => exact classicalOnWires_nil dim rho
   | cons ws rest ih =>
     simp only [List.flatten_cons]
     apply classical_append dim ws rest.flatten (hw ws List.mem_cons_self)

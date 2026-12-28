@@ -88,12 +88,7 @@ structure FState where
   types   : List CodeType := []
   /-- The program's register declarations, kept symbolically for the printer. -/
   progRegs : List RegDecl := []
-  -- `regs : List (String × List FamilyE)` — "each gadget's declared registers, for the call-site
-  --   compatibility check" — was deleted here.  It was write-only: one assignment in `readTop` and
-  --   not a single reader in the tree.  The check it was reserved for now exists (§0b′, the call
-  --   production) and reads `GadgetR.gad.regs` and the CALLER's `ReadCtx.fams` instead, because
-  --   those are what the call site has in hand.  A field whose docstring names a check it does not
-  --   feed is worse than no field: it sends the next reader to the wrong place.
+
   gads    : List GadgetR := []
   qubits  : IdxExpr := .lit 0
   cbits   : IdxExpr := .lit 0

@@ -11,10 +11,10 @@ adder of `CorpusArithResourceCuccaroChain` at an arbitrary constant expression, 
 `if not cst = 0` guard (parsed as `GPred.isZero` with swapped branches) from a hypothesis `hnz`, and
 `mmStep_cost` is that row at the file's wire layout with constant `(a·2^j) % N`. `mmConstGate_cost`
 sums the windows with `CostCallLoop.cost_call_forRange_sum_env`, and its spec side evaluates the
-`nz` define through `BasisRail.valN_iteCmp_eq`. §5 proves the repaired `mmInPlace` column, two sums
+`nz` define through `BasisRail.valN_iteCmp_eq`. §5 proves the `mmInPlace` column, two sums
 at the constants `a` and `(N − ainv) % N` (`mmInPlace_specCostOK`), while `old_clifford_is_blind`
-and `old_clifford_is_wrong_everywhere` refute the old single-sum `clifford` line; `ops` and `qubits`
-are not checked.
+and `old_clifford_is_wrong_everywhere` refute a single combined sum for `clifford`; `ops` and
+`qubits` are not checked.
 
 ## `mmStep` and the constant argument
 
@@ -126,7 +126,6 @@ theorem ccCtrlModAddConst_cost_G (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env :
   simp only [Option.some.injEq, cost_add_eq, Cost.mk.injEq]
   and_intros <;> first | trivial | omega
 
-
 /-! ## §2 The file, as a parse -/
 
 prog_env mmG from "FormalRV/Arithmetic/ModMult/modmult.prog"
@@ -153,7 +152,6 @@ theorem ccCtrlModAddConst_cost_mm (F B BA NN FL : Nat) (cstE ctlE : GExpr) (env 
                           + 2 * popcN (2^B - (cstE.eval env [])) B,
                rot := 0, meas := 0 } :=
   ccCtrlModAddConst_cost_G F B BA NN FL cstE ctlE env hnz
-
 
 /-! ## §3 `mmStep` — one window of the multiplier -/
 
@@ -328,26 +326,15 @@ theorem the_measured_mmStep_clifford :
     16*4 + 3 + 2 * popcN ((3 * 2^0) % 5) 4 + 4 * popcN (2^4 - 5) 4
       + 2 * popcN (2^4 - ((3 * 2^0) % 5)) 4 = 89 := by decide
 
-#print axioms ccCtrlModAddConst_cost_G
-#print axioms mmStep_cost
-#print axioms mmStep_specCostOK
-#print axioms mmStep_refutes_a_wrong_clifford
-
-
-
 /-! ## §4 `mmConstGate` — the Σ over windows, and the `nz` guard as a value
 
 `for 0 ≤ j < bits: mmStep(bits, N, a, j)`.  The cell's cost varies with `j` (through the window
 constant `(a·2^j) % N`), so this is `CostCallLoop.cost_call_forRange_sum_env` — the same shape
 `ulMultiIteration` and `wdWindowedMul` use.
 
-**The handoff said "no `valN_*` rule for that arm exists yet" and that was wrong.**
 `BasisRail.valN_iteCmp_eq` (`FormalRV/QParamSpec/Basis/Rail/NatValues.lean`) is exactly the
 `=`-tested conditional rule, and `nz(x) = if x = 0 then 0 else 1` parses to
-`SExpr.iteCmp CmpOp.eq (var "x") (lit 0) (lit 0) (lit 1)`.  I wrote that refusal MYSELF, hours
-earlier, and it was falsified by one `grep` for the constructor name — which is precisely the habit
-§3 of the handoff exists to enforce.  A refusal is a hypothesis even when you are the one who filed
-it.
+`SExpr.iteCmp CmpOp.eq (var "x") (lit 0) (lit 0) (lit 1)`.
 
 Why the `nz` is there at all.  A window whose constant vanishes does not fire — `mmStep` bottoms
 out in `ccCtrlModAddConst`'s `if not cst = 0` guard and costs nothing — so an unconditional Σ would
@@ -630,29 +617,13 @@ theorem the_four_windows_differ :
     mmCliff 4 3 5 0 = 89 ∧ mmCliff 4 3 5 1 = 89
       ∧ mmCliff 4 3 5 2 = 87 ∧ mmCliff 4 3 5 3 = 85 := by decide
 
-#print axioms v_nz_pos
-#print axioms v_nz_zero
-#print axioms mmConstGate_cost
-#print axioms mmConstGate_specCostOK
-#print axioms mmConstGate_refutes_a_wrong_clifford
+/-! ## §5 `mmInPlace`
 
-
-
-/-! ## §5 `mmInPlace` — a refuted row, repaired and then proved
-
-**The `.prog` line was wrong and it is edited.**  `clifford`/`ops` read
-`Σ j < bits . ((nz(a…) + nz(b…)) * ((16 * bits) + 3))` — one sum over a combined `nz`, with the
-per-window factor rounded to the skeleton and all four popcount layers dropped.
-
-**The combined sum is why the defect survived.**  While the factor was constant it could be
-pulled out of both halves, so `nz(a…) + nz(b…)` looked like a saving.  It is not: the two halves
-run at different constants (`a` and `(N − ainv) % N`), so their popcounts differ and one shared
-term cannot serve both.  §5.4 proves that as a theorem — the old expression is equal at two points
-where the circuit is not.
-
-`toffoli`/`t` were not touched and were always right: their per-window factor really is constant
-(`8·bits`, `56·bits`), so the combined `nz` sum is honest there.  A "repair" that had rewritten
-them would have been damage. -/
+The two halves of the gadget run at different constants, `a` and `(N − ainv) % N`, so their
+popcounts differ and `clifford` is two sums, one per constant. A single sum over a combined
+`nz(a…) + nz(b…)` cannot be the count: §5.4 shows that such an expression takes equal values at two
+points where the circuit does not. For `toffoli` and `t` the per-window factor is constant
+(`8·bits`, `56·bits`), so one sum over the combined `nz` is exact. -/
 
 /-- `((N − ainv) % N · 2^j) % N` — the second window constant, as the `.prog` writes it. -/
 abbrev cstB : SExpr :=
@@ -672,9 +643,7 @@ abbrev mcBody (m : Nat) (cst : SExpr) : SExpr :=
 abbrev mcSummandOf (m : Nat) (cst : SExpr) : SExpr :=
   SExpr.mul (SExpr.app "nz" [cst]) (mcBody m cst)
 
-/-- §5.1 the summand as a value, general in the constant — one derivation serving both halves.
-    That it can be general in the constant is exactly what the old `.prog` line got wrong: it is
-    general in the constant's value, not free of it. -/
+/-- §5.1 the summand as a value, general in the constant — one derivation serving both halves. -/
 theorem v_mcSummandOf (F : Nat) (c : Ctx) (B NN CV j : Nat) (cst : SExpr)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ))
     (hcv : SExpr.evalF mmD (F+1) (c.withVar "j" ((j : ℕ) : ℂ)) cst = ((CV : ℕ) : ℂ))
@@ -851,44 +820,39 @@ theorem mmInPlace_specCostOK (F : Nat) (c : Ctx) (B A NN AI : Nat)
   · exact toI_of_natCast_eq (m := 0) (evalF_lit_any _ _ _ 0)
   · trivial   -- `ops` is not a `specCostOK` key
 
-/-! ### §5.4 The regression control — the old number is re-refused, and structurally
+/-! ### §5.4 A single combined sum cannot be the count
 
-A repair without a control is a different guess.  This one does not merely exhibit a point
-where the old expression is wrong: it shows the old expression **cannot** be right, because it is
-constant across two parameter points where the circuit is not.  No numeral edit could have fixed
-it — the old line was not a function of the right things. -/
+The single-sum expression is constant across two parameter points where the circuit is not, so no
+choice of numerals makes it correct. -/
 
-/-- the old `clifford` expression, as a function — one sum, a combined `nz`, no popcounts. -/
+/-- The single-sum `clifford` expression, as a function: one sum, a combined `nz`, no popcounts. -/
 def oldCliff (B A NN AI : Nat) : Nat :=
   3*B + ∑ j ∈ Finset.range B,
     (((if (A * 2^j) % NN = 0 then 0 else 1) + (if ((NN-AI) % NN * 2^j) % NN = 0 then 0 else 1))
       * (16*B + 3))
 
-/-- the repaired `clifford`, as a function. -/
+/-- The `clifford` column, as a function. -/
 def newCliff (B A NN AI : Nat) : Nat :=
   3*B + (∑ j ∈ Finset.range B, mmCliff B A NN j)
       + (∑ j ∈ Finset.range B, mmCliff B ((NN - AI) % NN) NN j)
 
-/-- **The old expression is blind where the circuit is not.**  At `(bits,N,a,ainv) = (4,5,2,3)`
-    and `(4,7,3,5)` it returns `548` both times, while the repaired one — which is what
-    `Circ.cost?` measures — returns `712` and `682`.  A row cannot be fixed by changing a numeral
-    when its expression is constant on a set where the cost varies. -/
+/-- **The single-sum expression is constant where the circuit is not.**  At
+    `(bits,N,a,ainv) = (4,5,2,3)` and `(4,7,3,5)` it returns `548` both times, while the column,
+    which is what `Circ.cost?` measures, returns `712` and `682`. -/
 theorem old_clifford_is_blind :
     oldCliff 4 2 5 3 = oldCliff 4 3 7 5
       ∧ newCliff 4 2 5 3 = 712 ∧ newCliff 4 3 7 5 = 682
       ∧ newCliff 4 2 5 3 ≠ newCliff 4 3 7 5 := by decide
 
-/-- And the old number is wrong at every measured point, not just the decisive pair.
-    `(3,3,2,2)`, `(4,5,2,3)`, `(4,7,3,5)`, `(5,13,2,7)` — old `315/548/548/845`,
-    circuit `405/712/682/1065`. -/
+/-- The single-sum expression is wrong at every measured point: at `(3,3,2,2)`, `(4,5,2,3)`,
+`(4,7,3,5)` and `(5,13,2,7)` it gives `315/548/548/845`, the circuit `405/712/682/1065`. -/
 theorem old_clifford_is_wrong_everywhere :
     (oldCliff 3 2 3 2, newCliff 3 2 3 2) = (315, 405)
       ∧ (oldCliff 4 2 5 3, newCliff 4 2 5 3) = (548, 712)
       ∧ (oldCliff 4 3 7 5, newCliff 4 3 7 5) = (548, 682)
       ∧ (oldCliff 5 2 13 7, newCliff 5 2 13 7) = (845, 1065) := by decide
 
-/-- And the column itself refuses the old number.  Not a comparison of two functions — the
-    parsed block, at the repaired text, rejects a `Cost` carrying the old value. -/
+/-- The parsed block rejects a `Cost` that carries the single-sum value. -/
 theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
     (hb : c.lookupVar "bits" = ((B : ℕ) : ℂ)) (ha : c.lookupVar "a" = ((A : ℕ) : ℂ))
     (hn : c.lookupVar "N" = ((NN : ℕ) : ℂ)) (hai : c.lookupVar "ainv" = ((AI : ℕ) : ℂ))
@@ -913,11 +877,5 @@ theorem mmInPlace_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (B A NN AI : Nat)
                 + (∑ j ∈ Finset.range B, mmCliff B ((NN - AI) % NN) NN j))
         (v_mip F c B A NN AI hb ha hn hai hpos hleAI hleN hleA hnzA hleB hnzB)] at h2
   exact hk (by exact_mod_cast h2)
-
-#print axioms v_mcSummandOf
-#print axioms mmInPlace_specCostOK
-#print axioms old_clifford_is_blind
-#print axioms old_clifford_is_wrong_everywhere
-#print axioms mmInPlace_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceModMultStep

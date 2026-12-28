@@ -588,40 +588,4 @@ theorem gUnloop3_unelaborated_call_refuses_to_price (env : VarEnv) (tanf tbar : 
          .lit 20480, .lit 4096, .lit 2, .lit 2, .lit 16384, .lit 8192] MapExpr.idM) = none :=
   rfl
 
-#print axioms gUnloop3HalfA_defines
-#print axioms gUnloop3HalfB_defines
-#print axioms gUnloop3Round_defines
-#print axioms gUnloop3Rounds_defines
-#print axioms gUnloop3_defines
-#print axioms u3_reflect_inner
-#print axioms u3_reflect_outer
-#print axioms u3_double_reflect_A
-#print axioms u3_double_reflect_B
-#print axioms cost_mx_band
-#print axioms gUnloop3HalfA_elab_cost
-#print axioms gUnloop3HalfB_elab_cost
-#print axioms gUnloop3Round_elab_cost
-#print axioms gUnloop3Rounds_elab_cost
-#print axioms gUnloop3_elab_cost
-#print axioms u3Total_toff_eq
-#print axioms u3Total_meas_eq
-#print axioms u3Total_t_eq
-#print axioms u3Total_rot_eq
-#print axioms u3Total_cliff_eq
-#print axioms gUnloop3_resource_is_the_parse
-#print axioms gToffU3_lookup
-#print axioms gMeasU3_lookup
-#print axioms gCliffU3_lookup
-#print axioms toffU3_evalF
-#print axioms measU3_evalF
-#print axioms cliffU3_evalF
-#print axioms gUnloop3_R_count_parsed
-#print axioms gUnloop3_R_count_parsed_holds
-#print axioms gUnloop3_column_is_satisfiable
-#print axioms gUnloop3_witness_table_free_keys
-#print axioms gUnloop3_column_reads_Tanf_not_Tbar
-#print axioms gUnloop3_halfB_block_is_invisible_at_period_8_tables
-#print axioms gUnloop3_halfB_block_is_visible_at_a_coarse_table
-#print axioms gUnloop3_unelaborated_call_refuses_to_price
-
 end FormalRV.Audit.Gidney2025.ResourceProof

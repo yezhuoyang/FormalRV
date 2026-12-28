@@ -445,8 +445,8 @@ theorem qclaRunwayAddC_R_count_parsed_holds (dim b g p lg : Nat) (env : VarEnv) 
 `qclaRunwayAdd`'s `requires` is `0 < bits ∧ 0 < gSep ∧ 2 < pieceLen ∧ 2^lg ≤ pieceLen ∧
 pieceLen < 2·2^lg ∧ qbase + regWidth(bits,gSep,pieceLen) ≤ ancBase ∧
 ancBase + regWidth(bits,gSep,pieceLen) ≤ dim`.  At `bits = 8, gSep = 4, pieceLen = 5, lg = 2,
-qbase = 0, ancBase = 22, dim = 64`: `0 < 8` ✓, `0 < 4` ✓, `2 < 5` ✓, `4 ≤ 5` ✓, `5 < 8` ✓,
-`pieceCount = ⌈8/4⌉ = 2` so `regWidth = 2·(2·5+1) = 22`, `0 + 22 ≤ 22` ✓, `22 + 22 = 44 ≤ 64` ✓.
+qbase = 0, ancBase = 22, dim = 64`: `0 < 8`, `0 < 4`, `2 < 5`, `4 ≤ 5`, `5 < 8`,
+`pieceCount = ⌈8/4⌉ = 2` so `regWidth = 2·(2·5+1) = 22`, `0 + 22 ≤ 22`, `22 + 22 = 44 ≤ 64`.
 Every conjunct checked numerically at a non-degenerate point (two pieces, not one). -/
 
 theorem qclaRunwayAdd_column_is_satisfiable :

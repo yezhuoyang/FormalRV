@@ -136,7 +136,7 @@ end TypedRegisterPins
 
 section StabPins
 
-/-! The operator parser: `X[1]Z[2]` is the owner's own example, and it is mixed. -/
+/-! The operator parser: `X[1]Z[2]` is a mixed operator. -/
 #guard (parsePauliW "X[1]Z[2]") == some [(PKind.x, 1), (PKind.z, 2)]
 #guard (parsePauliW "X[0]X[1]X[3]X[4]").map List.length == some 4
 #guard (parsePauliW "Y[7]") == some [(PKind.y, 7)]
@@ -282,8 +282,8 @@ end BatchWidthPins
 The discriminating pair is `intra`: one `[[4,2,2]]` block, two logicals, and the only difference
 between the accepted file and the refused one is which two operators the seam names — same `n`, same
 `k`, same ancilla band, same syndrome width.  That matters because a perturbation that also changes
-`n` is caught by `obMergedN` first and proves nothing about disjointness; two of my own controls
-died that way before being rebuilt.  Check the message, not the `isSome` bit. -/
+`n` is caught by `obMergedN` first and proves nothing about disjointness. Check the message, not the
+`isSome` bit. -/
 
 section BatchDisjointPins
 

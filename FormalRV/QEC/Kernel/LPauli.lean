@@ -229,8 +229,7 @@ theorem selective_destruction_branches_anticommute :
 
 /-- **But the two-patch version commutes** — `Z̄_tgt Z̄_magic` and `X̄_tgt X̄_magic` anticommute at
 both sites, so the parities cancel.  This is the standard `ZZ`/`XX` fact, and it is the reason the
-single-site form above is the one that captures the branch choice.  I had this backwards until the
-example was evaluated. -/
+single-site form above is the one that captures the branch choice. -/
 theorem zz_and_xx_commute :
     commutes [Z tgt, Z magic] [X tgt, X magic] = true
       ∧ antiCount [Z tgt, Z magic] [X tgt, X magic] = 2 := by

@@ -104,10 +104,4 @@ The consolidation §3 records as *"recorded here rather than done"* is done — 
 `DefEnv` with the two lookups as hypotheses.  `94`'s `popc`/`bit` defines are character-identical to
 `93`'s, so the two `rfl`s below are also the check that they are. -/
 
-
-
-#print axioms p91_cost
-#print axioms r91_refutes_a_wrong_clifford
-#print axioms r91_specCostOK
-
 end FormalRV.Examples.PauliSeq

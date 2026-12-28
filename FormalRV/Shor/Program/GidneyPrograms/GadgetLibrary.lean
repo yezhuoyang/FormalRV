@@ -87,11 +87,11 @@ This cell is the measured ANDN-uncompute, written in `GateLang`:
 
     H c ; meas c (X t ; CZ r t ; X t ; X c) cskip
 
-and the property the corrected adder rests on is: on `Σ αᵢ |gᵢ⟩` with `gᵢ c = gᵢ r ∧ ¬(gᵢ t)` on
+and the property the adder rests on is: on `Σ αᵢ |gᵢ⟩` with `gᵢ c = gᵢ r ∧ ¬(gᵢ t)` on
 the support, the channel returns the pure density of `Σ αᵢ |gᵢ with c cleared⟩`: coefficients
 intact, ancilla released as |0⟩, zero Toffoli.  It needs only `r,t,c < dim`, `r ≠ t`, `r ≠ c`,
-`t ≠ c`, and the ANDN constraint held independently by each branch — in particular no
-branch-agreement on the measured carry, which the superseded `Circ.mz` cell cannot deliver.
+`t ≠ c`, and the ANDN constraint held independently by each branch — the branches need not agree on
+the measured carry, which the `Circ.mz` cell requires.
 
 Spell the correction as `Circ.CZ`, not as `H t ⨾ CX r t ⨾ H t`.  Two independent reasons:
 
@@ -125,16 +125,14 @@ lookalike — the mistake recorded at `:268-274` below. -/
     `CircMzFragment.mxRzCell`'s (`X c` last, at the top `seq`), which is what `isMxRz` recognises
     and what `measStep` (`QParam/GateLang`) builds.  All Clifford: no `T`, no Toffoli, no `Z`
     — so no resource claim moves. -/
--- `s` is the classical record slot the outcome is written to, and it is a real slot now: the
--- lowering honours `Circ.measure`'s second index, so the release no longer has to alias the record
--- to the ancilla it is about to reset.  `s` must start at 0 and be written once (`checkFile`).
+-- `s` is the classical record slot the outcome is written to, apart from the ancilla that is reset.
+-- `s` must start at 0 and be written once (`checkFile`).
 def measANDNRelease (r t c s : GExpr) : Circ :=
   H c ⨾ measure c s ⨾ cif s ((X t ⨾ Circ.CZ r t ⨾ X t) ⨾ X c)
 
-/-- Negative control 1 — the superseded release: a computational-basis measure-and-reset with no
+/-- Negative control 1: a computational-basis measure-and-reset with no
     `H` and no fixup at all.  `Circ.mz c` unfolds to `measure c c ⨾ cif c (X c)`
-    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  Kept as a named object so the regression pin
-    below can say which change it detects; it is called by nothing. -/
+    (`FormalRV/QParam/GateLang/CircAndGadgets.lean`).  Only the checks below use it. -/
 def zBasisReleaseControl (c : GExpr) : Circ := Circ.mz c
 
 /-- Negative control 2 — X-basis measure and reset with the phase fixup deleted (`P := skip`).
@@ -144,7 +142,7 @@ def measNoFixupRelease (c : GExpr) : Circ :=
   H c ⨾ measure c c ⨾ cif c (skip ⨾ X c)
 
 def gidneyGadgets : GadgetEnv :=
-  [ -- ═══ plumbing ═══
+  [ -- plumbing
     { name := "cxCascade", params := ["n","cStride","cBase","tStride","tBase"]
     , doc := "CX from a source register to a target register, arbitrary strides"
     , body := forRange "i" n0 (v "n")
@@ -166,7 +164,7 @@ def gidneyGadgets : GadgetEnv :=
     , body := forRange "i" n0 (v "n")
                 (measure (add (v "base") (v "i")) (add (v "base") (v "i"))) }
 
-    -- ═══ Gidney logical-AND ripple adder ═══
+    -- Gidney logical-AND ripple adder
   , { name := "gidneyFirst", params := []
     , body := (CCX (lit 0) (lit 1) (lit 2) ⨾ CX (lit 2) (lit 3)) ⨾ CX (lit 2) (lit 4) }
 
@@ -251,7 +249,7 @@ def gidneyGadgets : GadgetEnv :=
     , body := gc "gidneyForward" [v "n"] ⨾ gc "finalCxCascade" [v "n"]
                 ⨾ gc "gidneyMeasReverse" [v "n", v "cb"] }
 
-    -- ═══ Babbush unary-iteration QROM — recursive, but still just a circuit ═══
+    -- Babbush unary-iteration QROM — recursive, but still just a circuit
     --
     -- Generalized to a segmented output layout.  The read's target for word bit `i` is
     --
@@ -408,7 +406,7 @@ def gidneyGadgets : GadgetEnv :=
                 [ v "d", v "W", v "addrBase", v "ancBase", v "posBase", v "posStride"
                 , v "W", n0, v "ctrl", v "base", v "tOff", v "cb" ] }
 
-    -- ═══ the semi-classical inverse QFT — was `prim "QFTinv"` ═══
+    -- the semi-classical inverse QFT — was `prim "QFTinv"`
     -- This is the real thing: measure each wire, then feed the outcome forward as a classical
     -- control on the remaining rotations.  Only expressible because `measure`/`cif` exist.
   , { name := "scStage", params := ["base","w","k","cb"]
@@ -584,7 +582,7 @@ def gidneyGadgets : GadgetEnv :=
         ⨾ gc "powerProductRelease" [sub (v "n") (div (v "n") n2)
                                    , add (v "addrBase") (div (v "n") n2), v "ppHigh"] }
 
-    -- ═══ coset representation prep — was `prim "cosetPrep"` ═══
+    -- coset representation prep — was `prim "cosetPrep"`
   , { name := "cosetPrep", params := ["base","cm","N","flag"]
     , doc := "Hadamards on the runway band, then a controlled modular offset load"
     , body := gc "hadamards" [v "base", v "cm"]
@@ -593,7 +591,7 @@ def gidneyGadgets : GadgetEnv :=
                       (forRange "b" n0 (v "cm")
                         (ite (bitOf (v "N") (v "b")) (X (add (v "flag") (v "b"))) skip))) }
 
-    -- ═══ Gidney 2025 ═══
+    -- Gidney 2025
     -- Cuccaro adder (the repo's other adder; GE2021's Bennett lookup-add uses it)
   , { name := "cuccaroMAJ", params := ["a","b","c"]
     , doc := "MAJ a b c = CX c b ; CX c a ; CCX a b c"
@@ -836,12 +834,8 @@ def gidneyGadgets : GadgetEnv :=
     -- `Circ.feeds` verifies the connection instead of asserting it.
   , { name := "gidneyLookupAddAt", params := ["w","reg","addrBase","ancBase","q","ctrl","tOff","cb"]
     , doc := "CONNECTED: Babbush read onto the GIDNEY addend wires (q+3j), then the measured adder at q"
-      -- `ctrl` is a parameter, not the hardcoded wire 0 it used to be.  Two reasons, both found
-      -- by running the circuit rather than inspecting it: (a) the unary-iteration tree is gated on
-      -- `ctrl`, so from |0…0⟩ a `ctrl` that is never set means the lookup writes nothing — the
-      -- read is silently a no-op; (b) at `q = 0` wire 0 is the first addend wire, so hardcoding
-      -- `ctrl = 0` also aliased the control onto the data.  The caller must hold `ctrl` at |1⟩ for
-      -- an unconditional lookup.
+      -- `ctrl` is a parameter: at `q = 0` wire 0 is the first addend wire. The unary-iteration tree
+      -- is gated on `ctrl`, so the caller must hold `ctrl` at |1⟩ for an unconditional lookup.
     , body := gc "unaryQROM"
                 [ v "w", v "reg", v "addrBase", v "ancBase", v "q", n3, v "ctrl", n0
                 , v "tOff", v "cb" ]

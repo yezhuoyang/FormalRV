@@ -36,17 +36,18 @@ noncomputable def Block (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
   underBinders de fuel b.binders c (fun cc ↦
     SProp'.holds de fuel cc b.requires → BlockAt b de fuel cc dim C)
 
-/-- Explicit preparation, including the legacy zero initialization of unnamed wires. -/
+/-- Explicit preparation, including the zero initialization of unnamed wires. -/
 noncomputable def PreparedState (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (a : Assertion) : DensityMat dim :=
   Assertion.toVec de fuel c dim a * (Assertion.toVec de fuel c dim a)ᴴ
 
-/-- The exact prepared-input domain of a legacy row. This is not a local assertion. -/
+/-- The exact prepared-input domain of a row stated by `specTriple`. This is not a local
+assertion. -/
 noncomputable def PreparedInput (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat)
     (a : Option Assertion) : Predicate dim :=
   fun ρ ↦ ∃ pre, a = some pre ∧ ρ = PreparedState de fuel c dim pre
 
-/-- A legacy row exposed as a Hoare triple with its exact input restriction visible. -/
+/-- A row stated by `specTriple`, as a Hoare triple whose input restriction is explicit. -/
 noncomputable def PreparedAt (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx)
     (dim : Nat) (C : BaseCom dim) : Prop :=
   Triple (PreparedInput de fuel c dim b.assumes) C

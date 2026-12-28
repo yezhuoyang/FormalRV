@@ -1167,12 +1167,13 @@ private def gadgetAt (n cb : Nat) : Circ :=
 private def cbs : List Nat := [0, 1, 5, 37]
 
 
--- ── the environment: no shadowing, so `genv` and `FormalRV.QParamSpec.GadgetLibrary.fullEnv` elaborate the same term ──
+-- the environment: no shadowing, so `genv` and `FormalRV.QParamSpec.GadgetLibrary.fullEnv`
+-- elaborate the same term
 #guard rep "measAdder: exerciseGadgets prefix does not shadow the Gidney library"
   (elabAt (FormalRV.QParamSpec.Oracles.exerciseGadgets ++ gidneyGadgets) [] elabFuel (E 4) measAdder
     == elabAt gidneyGadgets [] elabFuel (E 4) measAdder)
 
--- ── the fuel: 24 is stable across widths; 18 is not; and `hasCall` is not a guard ──
+-- the fuel: 24 is stable across widths; 18 is not; and `hasCall` is not a guard
 #guard rep "measAdder: elabFuel is stable and n-independent"
   (sizes.all (fun n => elabProg (E n) == elabAt genv [] 256 (E n) measAdder))
 -- The floor is 15 at n ≤ 2 and 19 at n ≥ 3 (table in `elabFuel`'s docstring), because at n ≤ 2
@@ -1191,7 +1192,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
   (!(elabAt genv [] 8 (E 1) measAdder).hasCall
     && elabAt genv [] 8 (E 1) measAdder != elabProg (E 1))
 
--- ── `W`: the band bound is exact for n ≥ 2 and false at n = 1 ──
+-- `W`: the band bound is exact for n ≥ 2 and false at n = 1
 -- `Circ.qubitWires`, not `Circ.wires`: the releases write record slots and `Circ.wires` merges
 -- those into the qubit index space (its own docstring, `FormalRV/QParam/GateLang.lean`).  `W`'s
 -- band bound is a qubit claim, so it is measured on the qubit analysis; the record side is
@@ -1201,7 +1202,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
 #guard rep "measAdder W: n = 1 writes OUTSIDE its own band (2 ≤ n is load-bearing)"
   (!((Circ.qubitWires (E 1) [] (elabProg (E 1))).all (fun w => w < 3 * 1)))
 
--- ── `R`: the count and the depth, at seven sizes ──
+-- `R`: the count and the depth, at seven sizes
 -- `Circ.costN?`, not `Circ.cost`: the latter is `(cost? …).getD {}`
 -- (`FormalRV/QParam/GateLang/CostAndInstantiation.lean`), so a Refused tally reads as the all-zero
 -- vector.  `some` is the honest form and the draft used the `.getD` one here.
@@ -1250,7 +1251,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
         rFuel (Circ.call "gidneyAddMeasured" [GExpr.lit n, GExpr.lit cb] MapExpr.idM))
       == some ({ t := 7 * n, toff := n, cliff := 14 * n - 6, meas := n } : Cost))))
 
--- ── `R` space: the qubit footprint is exactly [0, 3n) — both directions, at every cb ──
+-- `R` space: the qubit footprint is exactly [0, 3n) — both directions, at every cb
 -- The upper bound alone is satisfied by a gadget touching one wire; the lower bound is what
 -- makes "3n qubits" a claim and what a carry-recycling variant would falsify.
 -- On the program there is exactly one base now, so the claim is measured at it, two-sided.
@@ -1276,7 +1277,7 @@ private def cbs : List Nat := [0, 1, 5, 37]
 #guard rep "measAdder R_space: …and on the gadget at the original far base cb = 37, n = 2"
   (!((Circ.wires [] [] (gadgetAt 2 37)).all (fun w => w < 6)))
 
--- ── `R` space, record side: the slots are exactly [cb, cb+n), each written once ──
+-- `R` space, record side: the slots are exactly [cb, cb+n), each written once
 #guard rep "measAdder R_space: record slots are exactly [3n, 4n), n writes for n slots"
   (sizes.all (fun n =>
     (Circ.measSlots (elabProg (E n)) (E n) []).length == n
@@ -1301,19 +1302,19 @@ private def cbs : List Nat := [0, 1, 5, 37]
 #guard rep "measAdder N_false_at (n=1, LIVE): the record slot is written TWICE"
   (Circ.measSlots (elabProg envOne) envOne [] == [3, 3])
 
--- ── `R` same object: the depth-side (elaborated) and count-side (loops-symbolic) circuits agree ──
+-- `R` same object: the depth-side (elaborated) and count-side (loops-symbolic) circuits agree
 #guard rep "measAdder R_same_object: costN? agrees on elabProg and on the pevalAt object"
   (sizes.all (fun n => Circ.costN? 0 (E n) [] (elabProg (E n))
     == Circ.costN? 0 (E n) [] (Circ.pevalAt genv [] [] rFuel measAdder)))
 
--- ── `loopsLive`: vacuous after elaboration, and genuinely false at n = 2 on the R-object ──
+-- `loopsLive`: vacuous after elaboration, and genuinely false at n = 2 on the R-object
 #guard rep "measAdder: loopsRun is vacuously true after elaboration (no loops survive)"
   (sizes.all (fun n => loopsRun [] (E n) (elabProg (E n))))
 #guard rep "measAdder: on the R-object the interior loop is EMPTY at n = 2, live at n ≥ 3"
   (!loopsRun [] (E 2) (Circ.pevalAt genv [] [] rFuel measAdder)
     && [3, 4, 5].all (fun n => loopsRun [] (E n) (Circ.pevalAt genv [] [] rFuel measAdder)))
 
--- ── `S` / `A1`: the value action and the released carries, exhaustively at n = 2, 3 ──
+-- `S` / `A1`: the value action and the released carries, exhaustively at n = 2, 3
 -- `Circ.denote` is the (classical record × register) rail, an untrusted evaluator here: it is
 -- the only shipped Boolean semantics that handles `measure`/`cif`.  It is used to check that the
 -- ∀-statements are not false at small n; it proves nothing, and §5 records where it lies (n = 1).
@@ -1323,7 +1324,7 @@ private def runOut (n a b : Nat) : Nat → Bool :=
   ([2, 3].all (fun n => (List.range (2 ^ n)).all (fun a => (List.range (2 ^ n)).all (fun b =>
     (List.range (3 * n)).all (fun k => runOut n a b k == adder_input_F n a ((a + b) % 2 ^ n) k)))))
 
--- ── `N`: the two branches of the falsifying configuration disagree on a measured wire ──
+-- `N`: the two branches of the falsifying configuration disagree on a measured wire
 private def runRec (n a b : Nat) : Nat → Bool :=
   (Circ.denote (E n) [] (elabProg (E n)) (adder_input_F n a b, fun _ => false)).2
 -- Orientation: `meas_annihilates_disagreeing_offdiagonal` wants `true` on the ket.  The `(2,2)`
@@ -1354,7 +1355,7 @@ private def runRec (n a b : Nat) : Nat → Bool :=
     adder_input_F 2 p.1 p.2 (read_idx i) == p.1.testBit i
       && adder_input_F 2 p.1 p.2 (target_idx i) == p.2.testBit i
       && adder_input_F 2 p.1 p.2 (carry_idx i) == false)))
--- ── `N` false at, second configuration: `n = 1` really is a different program, semantically ──
+-- `N` false at, second configuration: `n = 1` really is a different program, semantically
 -- These are the two facts the live `n = 1` `N` line reads off
 -- the term; the refutation itself is `c_eval`-level and cannot be `#guard`ed (`toBaseCom` is
 -- noncomputable).  `Circ.denote` is the rail that misses this, so it is not consulted.  Each guard
@@ -1378,18 +1379,6 @@ private def runRec (n a b : Nat) : Nat → Bool :=
   (adder_input_F 2 1 1 (target_idx 1) == false && runOut 2 1 1 (target_idx 1) == true)
 
 /-! ## §8. The verifier gate -/
-
-#print axioms measAdder_cost_at_width_one
-#print axioms measAdder_R_count_is_false_at_width_one
-#print axioms measAdder_depth_at_width_one
-#print axioms measAdder_depth_false_at_width_one
-#print axioms measAdder_ops_at_width_one
-#print axioms measAdder_ops_false_at_width_one
-#print axioms measAdder_wires_at_width_one_escape
-#print axioms measAdder_space_false_at_width_one
-#print axioms measAdder_slots_at_width_one
-#print axioms measAdder_slots_false_at_width_one
-#print axioms measAdder_N_refuted_holds
 
 -- The anti-vacuity column is gated too: `cbOf`'s docstring explains why a silently-uninhabited
 -- `W` is the largest failure mode this file has, and these theorems rule it out.

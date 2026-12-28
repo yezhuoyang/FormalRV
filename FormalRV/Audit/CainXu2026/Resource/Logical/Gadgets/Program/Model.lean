@@ -91,7 +91,6 @@ theorem cainxu2026_program_at_thirty_peels_refuses :
     Circ.cost? cxProgEnv []
       (elabAt cxGadgets [] 30 cxProgEnv cxProgC) = none := rfl
 
-
 /-! ## §21 The whole-program column — §20's hand computation becomes a theorem
 
 What §20 left open, precisely.  §20a already proves the circuit half by `rfl`
@@ -298,8 +297,8 @@ def ladderLenN (we na m i : Nat) : Nat := (m * we + i) - (m * we / na) * na
 `crzCost (j+2) = { rot := 2, cliff := 2 }` — so per inner loop `t = 2·min(L,1)`,
 `rot = 2·max(L−1,0)`, `cliff = 2·L`.
 
-* `tIdealReadN`'s multiplier is `2`, the frozen cost model's charge, although `GRAMMAR.md` §9.4
-  rules three rotations for a `ctrl Rz`: a `resource` line is an obligation about `Circ.cost?`.
+* `tIdealReadN`'s multiplier is `2`, the price of a controlled rotation in the cost model
+  (`GRAMMAR.md` §9.4): a `resource` line is an obligation about `Circ.cost?`.
 * `rotIdealReadN` does not bill the `d = 1` site, which `rzCost 2` files under `t`.  ℕ-monus
   `L - 1` is the `max(L − 1, 0)` the parsed body writes; the `max` is load-bearing, since `L = 0`
   happens (at `i = 0` with `m·we % na = 0`).
@@ -468,7 +467,6 @@ theorem cliffIdealRead_lookup :
             (.mul (.lit 2)
               (.sum "i" (.var "we")
                 (.app "ladderLen" [.var "we", .var "na", .var "m", .var "i"])))⟩) := rfl
-
 
 /-! ### §21d The `define` values — one lemma per `define`, at arbitrary arguments
 

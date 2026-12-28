@@ -562,11 +562,6 @@ theorem recLoop_matches_gN_lower :
         (Com.useq (Com.meas 1 (Com.embedU (BaseUCom.X 5)) Com.cskip)
           (Com.meas 5 (Com.embedU (BaseUCom.X 1)) Com.cskip)) := rfl
 
-#print axioms readsProb_recLoop_superOf
-#print axioms readsProb_recLoop_superOf_normSq
-#print axioms grover_recordBand_is_recLoop
-#print axioms grover_readsProb_of_premeasurement
-#print axioms recLoop_matches_gN_lower
 
 #verify_clean FormalRV.Examples.Grover.Spec.Read.pair_read
 #verify_clean FormalRV.Examples.Grover.Spec.Read.readsProb_recLoop_superOf

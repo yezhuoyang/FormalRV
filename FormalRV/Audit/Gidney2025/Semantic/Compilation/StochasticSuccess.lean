@@ -146,7 +146,6 @@ theorem success_probability_printed
   exact fault_event_ge hden hN hlt Λ hΛ g25Row_defs (topFuel F u) (zeroCtx F u c) tPred hwd ρ
     hvρ.1 _ hsucc
 
-
 /-- **`Gidney2025.qppm` under independent stochastic faults.**  Under the hypotheses of
 `artifact_meets_printed_spec`, for a fitted footprint, every realisation `N` of the artifact with
 stochastic faults at rates `qs` below one and budget `Σ q/(1 − q) ≤ Λ` meets the useful-pair event
@@ -232,8 +231,8 @@ The noiseless bound is `1/8 − E ≥ 0.1249999` (`E ≤ 32 · 2·10⁻⁹` at t
 `gradBits = 32`).  With these, `success_probability_printed` at `Λ = 1.0397` gives the useful-pair
 event a probability of at least `0.0441` per run (`g25_value`), so at most `22.7` runs are expected
 per useful pair (`expected_runs_printed`).  The cold blocks' rounds are `0.792` of `Λ`, the hot
-blocks' `0.242`.  These are the counts and the System time at the instance of 2026-11-02 (20,980
-primes); the shot count of the rows reads the multi-run event instead
+blocks' `0.242`.  These are the counts and the System time at the instance of 20,980 primes; the
+shot count of the rows reads the multi-run event instead
 (`Validation/PaperPointMultiRun.g25_value_useful`). -/
 
 noncomputable def g25RateHot : ℝ := 1 / 10 ^ 15

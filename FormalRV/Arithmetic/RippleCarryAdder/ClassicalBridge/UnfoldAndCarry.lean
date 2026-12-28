@@ -238,7 +238,7 @@ example :
     - CX(read_0, target_0): target_0 ⊕= read_0 = 0 ⊕ 1 = 1.
     - CX(read_1, target_1): target_1 ⊕= read_1 = 0 ⊕ 0 = 0.
 
-    After final CX, target = (1, 0), the sum 1 + 0 = 1 ✓. -/
+    After final CX, target = (1, 0), the sum 1 + 0 = 1. -/
 example :
     let post := gidney_final_cx_cascade_post_state 2
                 (gidney_forward_faithful_full_post_state 2 inputF_1_plus_0)
@@ -259,7 +259,7 @@ example :
     := by decide
 
 /-- **Final CX post-state on (1, 1) input**: `target_0 = 0`
-    (sum-bit-0 = a XOR b XOR carry_in = 1 ⊕ 1 ⊕ 0 = 0 ✓),
+    (sum-bit-0 = a XOR b XOR carry_in = 1 ⊕ 1 ⊕ 0 = 0),
     `target_1 = 0` (at this point target_1 is XOR'd by post-CX
     read_1=1, so 1 ⊕ 1 = 0 — not the sum bit; the reverse cascade
     is needed to restore target_1 = 1 via the propagation undo). -/
@@ -297,7 +297,7 @@ example :
     let post := gidney_final_cx_cascade_post_state 3
                 (gidney_forward_faithful_full_post_state 3 inputF_3_plus_1)
     post 0 = true     -- read_0 = 1
-    ∧ post 1 = false  -- target_0 = 1 ⊕ 1 = 0 (sum bit 0 ✓)
+    ∧ post 1 = false  -- target_0 = 1 ⊕ 1 = 0 (sum bit 0)
     ∧ post 2 = true   -- carry_0 = 1
     ∧ post 3 = false  -- read_1 = 0
     -- target_1 = 1 ⊕ 0 = 1 (sum bit 1 = a_1⊕b_1⊕carry_0 = 1⊕0⊕1 = 0... let me re-check)
@@ -336,7 +336,7 @@ example :
     let post := gidney_final_cx_cascade_post_state 4
                 (gidney_forward_faithful_full_post_state 4 inputF_7_plus_1)
     post 0 = true     -- read_0
-    ∧ post 1 = false  -- target_0 = 1 ⊕ 1 = 0 (sum bit 0 ✓)
+    ∧ post 1 = false  -- target_0 = 1 ⊕ 1 = 0 (sum bit 0)
     ∧ post 2 = true   -- carry_0
     ∧ post 3 = false  -- read_1
     ∧ post 4 = true   -- target_1 = 1 ⊕ 0 = 1 (= read_1=0, unchanged)

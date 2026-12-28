@@ -5,7 +5,7 @@ import FormalRV.QParamSpec.Basis.Probability.PureEventSqrt
 /-!
 # Completeness of the top's readout
 
-This module proves the completeness of the top's readout (finding S2, stage 6, towards theorem T6).
+This module proves the completeness of the top's readout (towards theorem T6).
 After the approximate modexp the top runs four commands: the measured accumulator, the gradient
 preparation and the two readouts. `TopFamChain.fam_chain_inv` gives, for any family `(S, a, L)` of
 admitted labels, the family of each branch `M` of the two readout words, whose vector is

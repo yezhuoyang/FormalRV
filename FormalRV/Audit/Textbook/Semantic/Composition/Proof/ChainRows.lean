@@ -376,12 +376,12 @@ theorem testBit_majWordN (B u v : Nat) :
 
 /-! ## §N.7 The `majChain` row — every part off the shelf
 
-    ✅ circuit    majChain_lower                       the parse is `cuccaro_maj_chain`
-    ✅ semantics  c_eval_gateCom (§12)
-    ✅ assumes    adder_basisOf                        its writer is `adder`'s, verbatim
-    ✅ even band  testBit_majWordN  ↔ cuccaro_maj_chain_at_carry_a
-    ✅ odd  band  testBit_xorNN     ↔ cuccaro_maj_chain_at_b_xor
-    ✅ top  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
+    circuit    majChain_lower                       the parse is `cuccaro_maj_chain`
+    semantics  c_eval_gateCom (§12)
+    assumes    adder_basisOf                        its writer is `adder`'s, verbatim
+    even band  testBit_majWordN  ↔ cuccaro_maj_chain_at_carry_a
+    odd  band  testBit_xorNN     ↔ cuccaro_maj_chain_at_b_xor
+    top  wire  carryAtN_eq_cuccaro_carry ↔ cuccaro_maj_chain_at_top_carry
 
 `majChain_assumes : shMajChainReq.assumes = shAdderReq.assumes := rfl` — the two blocks share a
 writer, so the `adder` row's hardest lemma is reused with no restatement.

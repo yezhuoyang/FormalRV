@@ -71,17 +71,12 @@ structure RangeE where
   hi : IdxExpr
   deriving Repr
 
-/-- The mandated spelling of each register, and its legacy alias.
+/-- The spelling of each register, and its short alias.
 
-Owner: *"Ancilla qubits should always be called `ancilla[i]`, no other name allowed … the classical
-bits that store syndrome must be named `syndrome[i]` … the classical bits storing other
-measurements use a different register, by default `c[i]`."*
-
-Nothing in the tree accepted either long spelling.  `parseRangeE` tests
-  `startsWith (tag ++ "[")` against a tag its caller chose, and every caller passes `"c"` or
-  `"anc"`, so `ancilla[0,5)` and `syndrome[0,48)` had no production anywhere — the compiler's own
-  `.qec` was refused at its first `alloc`.  The aliases are listed here, once, rather than at the
-  eleven call sites, so a future spelling cannot be taught to some of them and not the others. -/
+Ancilla qubits are named `ancilla[i]`, the classical bits that store a syndrome `syndrome[i]`, and
+the bits that store other measurements `c[i]`. `parseRangeE` tests `startsWith (tag ++ "[")` against
+the tag of its caller, which is `"c"` or `"anc"`; the aliases are listed here once, so every call
+site accepts the long spellings. -/
 def regAliases (tag : String) : List String :=
   -- `LogicalAncilla` is the QEC layer's spelling.  An ancilla at this layer is a
   --   Code block, never a physical qubit - `ancilla` unqualified means the physical
@@ -91,7 +86,7 @@ def regAliases (tag : String) : List String :=
   else if tag == "c" then ["syndrome", "c"]
   else [tag]
 
-/-- Parse `tag[lo,hi)`, accepting the mandated spelling or its legacy alias.
+/-- Parse `tag[lo,hi)`, accepting the full spelling or its short alias.
 A `tablemax` bound inside an `IdxExpr` contains commas, so the range is split at a top-level `,`
 only.
 
@@ -423,12 +418,12 @@ def resolveRegs (tys : List CodeType) (rs : List RegDecl) : Except String (List 
             if fs.any (fun g => g.name == r.name) then
               .error s!"register `{r.name}` is declared twice in one signature"
             else
-              -- **The enforcement.**  A type that backs a register must have a logical basis.
+              -- A type that backs a register must have a logical basis.
               --   Being constructible is not enough: the registry knows what `Surface` means, the
-              --   Reader of the artifact does not, and an artifact whose codes are only nameable
-              --   inside Lean is not first class (owner ruling 1a).
+              --   Reader of the artifact does not, and an artifact whose codes can be named only
+              --   inside Lean cannot be read on its own.
               --
-              --   §0d weakens the second half of that, honestly.  For `LP16`/`LP20`/`LP24`/
+              --   §0d has one exception. For `LP16`/`LP20`/`LP24`/
               --   `LPProc` the basis may come from `CodeRegistry` instead of from the text, so
               --   `LP20 [[4350,1224,?]]` is a name whose meaning lives in Lean.  The intent that
               --   survives intact is the first: nothing about a register's code may be unknown.
@@ -484,11 +479,8 @@ def patchAt (bs : RegBases) (a : AddrE) : IdxExpr :=
 
 /-- **The enforcement.**  A unit may name only the registers it declares.
 
-This is the owner's rule made mechanical: before typed registers, a gadget body wrote `P[a][0]`
-naming a block declared globally in `codes:`, so it could not be handed a different one and was not
-parametric in its qubits at all.  `patchAt` would default an unknown register to base `0` — a
-plausible patch index, silently wrong — so the refusal has to happen here, before an address is
-ever built. -/
+A gadget names only the registers of its signature, so it is parametric in its qubits. An unknown
+register is refused here, before an address is built, because `patchAt` would give it base `0`. -/
 def unknownReg (bs : RegBases) (what : String) (fac : List (PKind × AddrE)) : Option String :=
   (fac.find? (fun ka => !(bs.any (fun p => p.1 == ka.2.family)))).map (fun ka =>
     s!"{what} names register `{ka.2.family}`, which this unit does not declare — a gadget may \

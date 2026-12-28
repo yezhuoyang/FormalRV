@@ -13,11 +13,7 @@ no frame rule. Each has a `*_meets_its_spec` form and a `*_row_is_satisfiable` w
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -309,7 +305,6 @@ theorem finalCxCascade_row_is_satisfiable (F : Nat) (c : Ctx)
         (fun acc k => Com.useq acc (Com.embedU (BaseUCom.CNOT (0+3*k) (0+(3*k+1)))))
         Com.cskip) :=
   finalCxCascade_meets_its_spec F c 5 2 hc (by omega) (by omega) _ (finalCxCascade_lower 5 0 2)
-
 
 /-! ## §10 `gidneyForwardProp` — a `for` whose cell is a different gadget each trip
 
@@ -657,7 +652,6 @@ theorem gidneyForwardProp_row_is_satisfiable (F : Nat) (c : Ctx)
   gidneyForwardProp_meets_its_spec F c 8 2 hc (by omega) (by omega) _
     (gidneyForwardProp_lower 8 0 2)
 
-
 /-! ## §11 `gidneyForward` — the first composite row, and it needs no frame rule
 
 ```
@@ -667,7 +661,7 @@ gadget gidneyForward[q: 3*n](n):
 ensures {{ |vLast(n-1, vFwd(n-2, x))⟩_q[0, 3*n) }}
 ```
 
-Every row before this had a body of gates; this one's body is two gadget calls.  `elabAt` inlines
+The body of this row is two gadget calls.  `elabAt` inlines
 both — `Circ.seq` of the two elaborations, `rfl` — and `Circ.toBaseCom`'s `.seq` arm turns that into
 one `Com.useq`.
 

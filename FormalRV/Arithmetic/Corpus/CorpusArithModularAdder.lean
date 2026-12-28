@@ -16,9 +16,9 @@ equalities `modAddConstGate_state_eq` and `controlledModAddConstGate_correct` (t
 `modAddConst_correct` wrapper is weaker and says nothing about `target_idx bits`);
 `maModAddConst_meets_its_spec` and `maCtrlModAddConst_meets_its_spec` apply them to the parsed
 circuit. The multipliers `maModMultConst` and `maModMultInPlace` are lowered and related to the
-legacy `modMultConstGate` and `modMultInPlace` only at the `applyNat` level
+library `modMultConstGate` and `modMultInPlace` only at the `applyNat` level
 (`maModMultConstG_applyNat`, `maModMultInPlaceG_applyNat`), because the controlled adder is not
-term-equal to its legacy definition. `loadConst_eq_prepareConstRead` and
+term-equal to its library definition. `loadConst_eq_prepareConstRead` and
 `prepareMaskedP_eq_prepareMaskedConstRead` show that two `GidneySubtractFixup` definitions
 duplicate this file's preparation walls `maPrepConst` and `maPrepMasked`.
 
@@ -69,8 +69,7 @@ exactly `BasisRail` §12b′'s `ascGate`.  So each bridge is an induction whose 
 the lowering is one call to `toBaseCom_unrollAsc_gate`.
 
 Contrast `RippleCarryAdderDef.lean`'s three cascades, whose special case at `1` breaks the fold
-(§12b′).  Whether a legacy family is pinnable is decided by how its recursion was written, and
-these two were written the easy way. -/
+(§12b′).  -/
 
 def maPrepConstCellG (cst k : Nat) : Gate :=
   if Nat.testBit cst k then Gate.X (3*k) else Gate.I
@@ -78,7 +77,7 @@ def maPrepConstCellG (cst k : Nat) : Gate :=
 def maPrepMaskedCellG (N flag k : Nat) : Gate :=
   if Nat.testBit N k then Gate.CX flag (3*k) else Gate.I
 
-/-- the legacy X-wall is `ascGate` at the const cell. -/
+/-- the library X-wall is `ascGate` at the const cell. -/
 theorem prepareConstRead_eq_ascGate (cst : Nat) : ∀ n : Nat,
     prepareConstRead n cst = ascGate (maPrepConstCellG cst) n :=
   -- §12b‴: the induction is the rail's; only the cell fact is this family's.
@@ -181,11 +180,9 @@ theorem gidAdder_lookup_agrees :
 symbolic; only the fuel must be a numeral, because `elabAt` recurses on it and cannot reduce under
 a variable.  That is the whole obstruction, and it is why every row below is stated at a numeral.
 
-The fuel-general version is **not** provable by `rfl` — I tried it first and it failed exactly
-here.  The honest general form needs a reachability hypothesis, not `∀ nm, find? agrees`: that
-stronger statement is false, since `maGadgets` has 10 names `gidGadgets` lacks and `find?` returns
-`none` for them.  Recorded in `PROGS.md` as the next rail lemma; a numeral suffices for every row
-this file states. -/
+The version for every fuel is not provable by `rfl`: it needs a reachability hypothesis, since
+`maGadgets` has 10 names that `gidGadgets` lacks and `find?` returns `none` for them. A numeral
+suffices for every row this file states. -/
 theorem gidAdder_env_agrees_at17 (N : Nat) (env : List (String × Nat)) :
     FormalRV.QParam.elabAt maGadgets [] 17 env
         (Circ.call "gidAdder" [GExpr.lit N] MapExpr.idM)
@@ -243,7 +240,7 @@ theorem maAddConstG_applyNat (m cst : Nat) (f : BasisFn) :
   rw [gidAdderG_applyNat m _]
   rfl
 
-/-! ## §5 `maSubConst` — one statement, and the legacy is a definition not a construction
+/-! ## §5 `maSubConst` — one statement, and the library is a definition not a construction
 
 `subConstGate bits N = addConstGate bits (2^bits - N)`
 (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) — literally a `def` in terms of the previous
@@ -325,7 +322,7 @@ theorem maCopyFlag_lower (dim bits flag : Nat) (env venv : List (String × Nat))
   --   first is what lets defeq finish — the same idiom `maPrepConstCell_lower` needed.
   exact congrArg some (by simp only [Nat.zero_add]; rfl)
 
-/-- **And it is the legacy flag-copy.**  `copyTargetHighBitToFlag bits flagIdx` is
+/-- **And it is the library flag-copy.**  `copyTargetHighBitToFlag bits flagIdx` is
 `Gate.CX (target_idx bits) flagIdx` (`Def.lean:278`), and `target_idx bits = 3*bits + 1` — so this
 one is a `rfl`, not a bridge. -/
 theorem maCopyFlagG_eq (bits flag : Nat) :
@@ -411,14 +408,14 @@ theorem maFlagUncomputeG_applyNat (m cst flag : Nat) (f : BasisFn) :
 /-! ## §8 `maModAddConst` — the row
 
 Two statements, so `s₁` and `s₂` both sit at `G-2`; `G = 26` serves the 24 each needs.  The flag
-index the `.prog` writes is `3*bits + 5`, and the legacy picks `adder_n_qubits (bits + 1)` — the
+index the `.prog` writes is `3*bits + 5`, and the library picks `adder_n_qubits (bits + 1)` — the
 `_eq` below is the pin that those are the same wire, by `rfl`. -/
 
 def maModAddConstG (bits N cst : Nat) : Gate :=
   Gate.seq (maModAddDirtyG bits N cst (3*bits + 5))
     (maFlagUncomputeG bits cst (3*bits + 5))
 
-/-- The flag wire is the same wire — the `.prog` says `3*bits + 5`, the legacy says
+/-- The flag wire is the same wire — the `.prog` says `3*bits + 5`, the library says
 `adder_n_qubits (bits + 1)`.  A row that did not pin this would be about a different circuit. -/
 theorem ma_flag_idx_eq (bits : Nat) : 3*bits + 5 = adder_n_qubits (bits + 1) := rfl
 
@@ -447,9 +444,9 @@ theorem maModAddConstG_applyNat (m N cst : Nat) (f : BasisFn) :
 
 /-! ## §9 `Gate.WellTyped` for the whole chain — §12b″ does the two preparations for free
 
-The legacy `WellTyped` lemmas do **not** transfer.  `FormalRV/Arithmetic/Correctness.lean` proves
+The library `WellTyped` lemmas do **not** transfer.  `FormalRV/Arithmetic/Correctness.lean` proves
 `Gate.WellTyped (adder_n_qubits (bits+1) + 1) (modAddConstGate bits N c)` — but that is about the
-legacy term, and `maModAddConstG` is only its equal at the action level (`gidAdderG` re-associates
+library term, and `maModAddConstG` is only its equal at the action level (`gidAdderG` re-associates
 the adder and is uniform at 0/1).  `WellTyped` is a statement about the tree, so it must be built
 for the tree the `.prog` actually parses to.  Reuse stops exactly where term-equality stops.
 
@@ -507,7 +504,7 @@ theorem maModAddConstG_wt (dim bits N cst : Nat) (hdim : 3*bits + 6 ≤ dim) (hb
           by show 3*bits + 5 < dim; omega,
           maAddConstG_wt dim (bits+1) cst (by omega) (by omega)⟩⟩
 
-/-! ## §10 The row's bands — and the pins that say the parse is what I think it is
+/-! ## §10 The row's bands, and the pins of the parse
 
 The three strided bands are the Gidney bands at `n = bits + 1`, spelled with `bits`:
 `3*(bits+1) = 3*bits + 3`, `3*(bits+1)+1 = 3*bits + 4`, `3*(bits+1)+2 = 3*bits + 5`.  So this row
@@ -850,7 +847,7 @@ theorem maModAddConst_row_is_satisfiable (F : Nat) (c : Ctx)
   maModAddConst_meets_its_spec F c 9 1 2 1 hbc hNc hcc (by omega) (by omega) (by norm_num)
     (by omega) (by omega) (by omega) _ (maModAddConst_lower 9 1 2 1 _ _)
 
-/-! ## §13 `maCtrlModAddConst` — eight statements, and the legacy spine matches one for one
+/-! ## §13 `maCtrlModAddConst` — eight statements, and the library spine matches one for one
 
 `controlledModAddConstGate` (`FormalRV/Arithmetic/ModularAdder/Gidney/Def.lean`) is right-nested
 through all eight, exactly as an eight-statement body parses, and its `target_idx bits` is this
@@ -896,7 +893,7 @@ theorem maCtrlModAddConst_lower (dim bits N cst ctl flag : Nat)
                 (maCondAdd_lower dim (bits+1) cst ctl env venv)))))))
 
 /-- **…and its action is `controlledModAddConstGate`'S.**  Five `maCondAdd` bridges; the
-two `CCX`s and the `CX` are already the legacy terms, since `target_idx bits = 3*bits + 1`. -/
+two `CCX`s and the `CX` are already the library terms, since `target_idx bits = 3*bits + 1`. -/
 theorem maCtrlModAddConstG_applyNat (m N cst ctl flag : Nat) (f : BasisFn) :
     Gate.applyNat (maCtrlModAddConstG (m+1) N cst ctl flag) f
       = Gate.applyNat (controlledModAddConstGate (m+1) N cst ctl flag) f := by
@@ -1190,7 +1187,7 @@ flag at `adder_n_qubits (bits+1) + multBits` that is clean before and after ever
 
 **The correspondence is an action bridge, not a term pin — deliberately.**  `maCtrlModAddConstG`
 is not `controlledModAddConstGate` as a term (only `maCtrlModAddConstG_applyNat` relates them), so a
-term-level bridge up to the legacy multiplier cannot exist and is not attempted (§6c of
+term-level bridge up to the library multiplier cannot exist and is not attempted (§6c of
 `CorpusArithModMult` shows three such term equalities that `decide` refutes).  Here the fold is
 built over the corpus gate and bridged at `applyNat`, where the difference is invisible.
 
@@ -1291,8 +1288,8 @@ docstring records why it cannot reuse `register_swap`: the target register is in
 adder's read/carry positions, so the pairs are non-contiguous.
 
 **Unlike §12, this one is a term pin, and the difference is instructive.**  §12's fold is over
-`maCtrlModAddConstG` — a corpus gate that is provably not its legacy counterpart as a term (§6c of
-`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell is the legacy
+`maCtrlModAddConstG` — a corpus gate that is provably not its library counterpart as a term (§6c of
+`CorpusArithModMult`), so §12 can only bridge at `applyNat`.  Here the cell is the library
 `qubit_swap`: the `.prog` writes the three CNOTs inline, and three statements parse right-nested to
 `seq (CX a b) (seq (CX b a) (CX a b))` — `qubit_swap`'s definition, term for term.  So
 `maMultTargetSwapG_eq` below is a genuine pin.
@@ -1300,15 +1297,15 @@ adder's read/carry positions, so the pairs are non-contiguous.
 The three CNOTs are written inline rather than as a `maQubitSwap` gadget on purpose: `modmult.prog`
 already declares `mmQubitSwap` for the Cuccaro layout, and a second declaration of the same
 three-CNOT block would be a duplicate circuit under a different name.  Inline, the parse pins
-straight to the legacy primitive and nothing is duplicated. -/
+straight to the library primitive and nothing is duplicated. -/
 
 def maMultTargetSwapG (bits multBits : Nat) : Gate :=
   ascGate (fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) multBits
 
 /-- **The pin.**  `ascGate`'s recursion (`| 0 => I | n+1 => seq (asc n) (gt n)`) is exactly the
-    legacy auxiliary's, so the induction step closes once `adder_n_qubits (bits+1)` is
+    library auxiliary's, so the induction step closes once `adder_n_qubits (bits+1)` is
     rewritten to `3*bits + 5`; `target_idx` unfolds definitionally.  It is a term equality
-    between the corpus gate and the legacy def. -/
+    between the corpus gate and the library def. -/
 theorem maMultTargetSwapG_eq (bits multBits : Nat) :
     maMultTargetSwapG bits multBits = mult_target_swap bits multBits := by
   -- §12b‴ does the induction; the cell fact is the only content.
@@ -1316,7 +1313,7 @@ theorem maMultTargetSwapG_eq (bits multBits : Nat) :
   --   transparency and will not unfold a plain `def`, so the folded spelling would survive.
   exact (ascGate_of_recursion (gt := fun k => qubit_swap (3*bits + 5 + k) (3*k + 1)) rfl
     (fun k => by
-      -- the `show` must state the legacy side unfolded.  Left folded at `k+1`, the rewrite lands
+      -- the `show` must state the library side unfolded.  Left folded at `k+1`, the rewrite lands
       --   only on the right and the two sides never meet — the mistake that cost a build here.
       show Gate.seq (mult_target_swap_aux bits k)
             (qubit_swap (adder_n_qubits (bits + 1) + k) (3*k + 1))
@@ -1444,7 +1441,7 @@ theorem maModMultInPlaceG_applyNat (m N a ainv multBits : Nat) (f : BasisFn) :
         (Gate.applyNat (maMultTargetSwapG (m+1) multBits)
           (Gate.applyNat (maModMultConstG (m+1) N a multBits) f)) = _
   rw [maModMultConstG_applyNat, maMultTargetSwapG_eq, maModMultConstG_applyNat]
-  -- the three rewrites leave the LHS entirely in legacy terms; what remains is unfolding the
+  -- the three rewrites leave the LHS entirely in library terms; what remains is unfolding the
   --   in-place gate on the right, which `rw`'s own closing step will not do — it runs at
   --   Reducible transparency, the same wall `target_idx` hit in §13.
   rfl
@@ -1460,8 +1457,8 @@ theorem maModMultInPlaceG_middle_is_not_trivial (bits N a ainv : Nat) :
 /-! ## §15 The other two swap families — `register_swap` and `reverse_register_swap`
 
 Both are `| 0 => Gate.I | k+1 => seq (aux k) (qubit_swap …)`, i.e. `ascGate` over a different wire
-map, and both cells are the legacy `qubit_swap` — so both pin at the term level, like §13 and unlike
-§12.  Completing the family named in `Gidney/Def.lean` Ticks 14 and 20.
+map, and both cells are the library `qubit_swap` — so both pin at the term level, like §13 and
+unlike §12.  Completing the family named in `Gidney/Def.lean` Ticks 14 and 20.
 
 The one structural difference, and it decides the induction.  `register_swap`'s cell depends on
 `k` alone, so a plain induction on the trip count works.  `reverse_register_swap`'s cell is
@@ -1576,10 +1573,8 @@ as `maPrepConst` and `maPrepMasked`.
 No new gadget is added here.  Writing `maLoadConst` would put a third copy of the same X-wall in
 the tree; the two equalities below make the duplication a checked fact instead.
 
-The legacy definitions stay: `loadConst` and `prepareMaskedP` are used by the `PauliCall` and
-`PauliCond` examples, `PauliLadder` and `Shor/Program/GidneyPrograms.lean`, and `"loadConst"`
-appears as a string in gadget censuses, so deleting them is a cross-file change rather than a
-local tidy-up.  There is exactly one `def` of each. -/
+`loadConst` and `prepareMaskedP` have one definition each, which the `PauliCall` and `PauliCond`
+examples, `PauliLadder` and `Shor/Program/GidneyPrograms.lean` use too. -/
 
 -- A selective `open`: the two names below are used unqualified.
 open FormalRV.Arithmetic.ModularAdder.GidneySubtractFixup (loadConst prepareMaskedP)

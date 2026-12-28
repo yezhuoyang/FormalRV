@@ -462,16 +462,4 @@ theorem function_error_rejects (de : DefEnv) (fuel : Nat) (c : Ctx) (post : Asse
     simpa [errorInputsSupplied, he] using hwf.2.1.1
   exact ErrorInputs.function_rejected c name args hs
 
-#print axioms approxSpecTriple_of_source_error
-#print axioms approxSpecTriple_of_source_error_under_pre
-#print axioms approxAssertionHolds_zero_iff
-#print axioms empty_arrays_reject_synthEps
-#print axioms approxSpecTriple_of_source_junk_error
-#print axioms approxSpecTriple_of_clean_lowering
-#print axioms approxSpecTriple_of_approx_clean_lowering
-#print axioms approxSpecTriple_no_error_iff
-#print axioms half_error_value
-#print axioms unbound_scalar_rejects
-#print axioms function_error_rejects
-
 end FormalRV.QParamSpecPPM.ApproximateSpec

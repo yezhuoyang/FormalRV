@@ -711,34 +711,4 @@ theorem block_run_at_another_layout (v : Matrix (Fin (2 ^ 12)) (Fin 1) ℂ)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) v hva hvr
 
-#print axioms wD_basis
-#print axioms vU2_basis
-#print axioms branch0
-#print axioms branch1
-#print axioms recC1
-#print axioms recC2
-#print axioms recC3
-#print axioms recC4
-#print axioms block_run
-#print axioms lkupCom_pin
-#print axioms lkup_run
-#print axioms preKetL_pin
-#print axioms postKetL_pin
-#print axioms nKL
-#print axioms inVecL_nf
-#print axioms outVecL_nf
-#print axioms wrapWL_at
-#print axioms xorValL
-#print axioms posOutL
-#print axioms basis_relL
-#print axioms outVecL_is_wD
-#print axioms inVecL_supp
-#print axioms lookupResidual_holds
-#print axioms lookup_row_at_d1
-#print axioms lkup_write_is_address_dependent
-#print axioms lkup_flips_the_control
-#print axioms lkup_flips_the_control_witness
-#print axioms lkup_fuel_and_band_grow_with_d
-#print axioms block_run_at_another_layout
-
 end FormalRV.Examples.Lookup.LookupD1Run

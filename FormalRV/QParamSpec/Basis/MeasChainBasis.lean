@@ -190,14 +190,13 @@ theorem MxL_push {dim : Nat} (base m : Nat) (B : BaseCom dim)
 `B` that writes the top `k` slots `[T, T+k)` through a mixture already spread over the bottom `m`
 slots `[base, base+m)`, where `base + m = T`.
 
-**This is not `MxL_push` with the arguments swapped, and three inductions fail before this one.**
-`bandMix` is defined peeling the top slot, so pushing through a bottom-indexed mixture cannot peel
-where the definition does.  Inducting on `m` peeling the top of the lower band leaves an interior
-hole; inducting on `k` changes `hB`'s shape because `hB` is indexed by `k` and the circuit `B` is
-fixed.  What works is `bandMix_succ_low`: peel the bottom slot `base`, re-base the residual band to
-`base+1`, and induct on `m` with the top base `T` held fixed — the step goes `(base, m+1) →
-(base+1, m)` and `(base+1) + m = base + (m+1) = T`, so `hB` never moves.  `hFb` is spent exactly
-once, to commute `Fb` past the bottom-slot write. -/
+This is not `MxL_push` with the arguments swapped. `bandMix` is defined peeling the top slot, so
+pushing through a bottom-indexed mixture cannot peel where the definition does.  Inducting on `m`
+peeling the top of the lower band leaves an interior hole; inducting on `k` changes `hB`'s shape
+because `hB` is indexed by `k` and the circuit `B` is fixed.  What works is `bandMix_succ_low`: peel
+the bottom slot `base`, re-base the residual band to `base+1`, and induct on `m` with the top base
+`T` held fixed — the step goes `(base, m+1) → (base+1, m)` and `(base+1) + m = base + (m+1) = T`, so
+`hB` never moves.  `hFb` is spent exactly once, to commute `Fb` past the bottom-slot write. -/
 theorem MxL_push' {dim : Nat} (Bw T k : Nat) (Bc : BaseCom dim)
     (Fb : (Nat → Bool) → (Nat → Bool))
     (hB : ∀ h : Nat → Bool, (∀ i, i < k → h (T + i) = false) →

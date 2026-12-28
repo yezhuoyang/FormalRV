@@ -17,7 +17,6 @@ not vacuous; `FormalRV.Examples.Grover.Init` gives an independent reduction of t
 
 open FormalRV.QParamSpec
 
-
 namespace FormalRV.Examples.Grover.Spec.Assemble
 
 open FormalRV.Framework
@@ -106,7 +105,7 @@ def HBandUniform : Prop :=
       c_eval CH (pureOf dim (fun _ => false))
         = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n)
 
-/-! ### ✅ piece 1 is not owed — it is `Ex1_ParallelH` plus a three-lemma bridge.
+/-! ### Piece 1 is `Ex1_ParallelH` and a bridge of three lemmas.
 
 `FormalRV/QParam/Ex1_ParallelH.lean` already proves the H-band's lowering (`toBaseCom_unrollAsc_H`)
 and its action on `|0…0⟩⟨0…0|` (`hBandCom_makes_uniform`), ∀-parametrically.  What was missing is
@@ -147,7 +146,7 @@ theorem uniformBand_outer (dim n : Nat) :
       = superOf dim (Finset.range (2 ^ n)) (L2.uniformAmp n) (bandAssign 0 n) := by
   rw [FormalRV.QParamSpec.BasisTransport.superOf_eq_ket, uniformBand_eq_ket]
 
-/-- ✅ **piece 1, discharged.** -/
+/-- Piece 1. -/
 theorem hBandUniform_holds : HBandUniform := by
   intro dim n k s anc rec hw CH hCH
   have hlow := gH_lowers [] 29 dim (groverEnv n k s anc rec) (groverEnv n k s anc rec) n rfl
@@ -156,8 +155,6 @@ theorem hBandUniform_holds : HBandUniform := by
   have hfit : 0 + n ≤ dim := by
     have := hw.hanc; have := hw.hrec; have := hw.hdim; omega
   rw [pureOf_false, hBandCom_makes_uniform dim 0 n hfit, uniformBand_outer]
-
-#print axioms hBandUniform_holds
 
 /-- ⛔ **owed piece 2 — the `k`-loop is `k`-fold conjugation by one `L1Step` matrix.**
 
@@ -221,14 +218,10 @@ theorem grover_S_of_pieces (h1 : HBandUniform) (h2 : LoopIsIterate) : grover_S :
       Complex.conj_ofReal _,
     ← Complex.ofReal_mul, L3.groverProb_eq_sq hw.hn k, sq]
 
-#print axioms grover_S_of_pieces
-
 /-- **The honest residual, in one hypothesis.**  Piece 1 is discharged above, so
 `grover_S` now rests on `LoopIsIterate` alone. -/
 theorem grover_S_of_loop (h2 : LoopIsIterate) : grover_S :=
   grover_S_of_pieces hBandUniform_holds h2
-
-#print axioms grover_S_of_loop
 
 /-! ## §4.  The owed pieces are not vacuous — piece 2's `∃ G` interface is met by the real gadget
 
@@ -250,8 +243,6 @@ theorem loopIsIterate_interface_is_inhabited (dim n s anc : Nat)
       (by simpa [groverEnv] using! hdim) (by simpa [groverEnv] using! hs)
   exact ⟨_, by simpa [groverEnv] using! hstep⟩
 
-#print axioms loopIsIterate_interface_is_inhabited
-
 /-- **`LoopIsIterate` is not vacuously true.**  Its `∀ CK, lowering = some CK → …` premise is
 satisfied at every `W`-admitted point: `grover_W_holds` says the whole program lowers, and
 `seq_lower_inv` splits that into the three blocks.  So a lane cannot "close" `grover_S` by
@@ -266,8 +257,6 @@ theorem loop_lowers_at_every_W (dim n k s anc rec : Nat) (hw : GroverW dim n k s
   obtain ⟨_, CKR, _, hCKR, _⟩ := seq_lower_inv _ _ _ _ _ _ _ hC
   obtain ⟨CK, _, hCK, _, _⟩ := seq_lower_inv _ _ _ _ _ _ _ hCKR
   exact ⟨CK, hCK⟩
-
-#print axioms loop_lowers_at_every_W
 
 #verify_clean FormalRV.Examples.Grover.Spec.Assemble.hBandUniform_holds
 #verify_clean FormalRV.Examples.Grover.Spec.Assemble.grover_S_of_pieces

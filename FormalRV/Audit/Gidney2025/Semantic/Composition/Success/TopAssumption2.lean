@@ -4,7 +4,7 @@ import FormalRV.Audit.Gidney2025.Semantic.Composition.Success.TopWordMass
 # Assumption 2 and the success mass it gives (theorem T9)
 
 This module states the paper's Assumption 2 on the instance's ideal masked state and proves the
-success mass it gives (finding S2, stage 6: the design's §4b and theorem T9). It defines the ideal
+success mass it gives (theorem T9; `docs/design/GIDNEY2025_S2_REPAIR.md` §4b). It defines the ideal
 masked mass `maskedIdealMassOn` and `maskedIdealMass`, the assumption `Assumption2` (and
 `Assumption2On` for an event), the readout-gap statement `ReadoutGap` and the margin
 `SuccessMargin`, and proves `sqrt_progMass_ge_of_assumption2`, `progMass_ge_of_margin` and

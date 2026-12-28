@@ -158,7 +158,7 @@ example : (Pauli.toMatrix .Y * Pauli.toMatrix .Y) 0 1 = 0 := by
 
 /-- **Y * X at entry (0,0)**: inductive `Pauli.mul .Y .X = (.negI, .Z)`,
     so `(.negI · Z_{0,0}) = (-i · 1) = -i`. Matrix product:
-    `Y_{00}·X_{00} + Y_{01}·X_{10}` = `0·0 + (-i)·1` = `-i`. ✓ -/
+    `Y_{00}·X_{00} + Y_{01}·X_{10}` = `0·0 + (-i)·1` = `-i`. -/
 example : (Pauli.toMatrix .Y * Pauli.toMatrix .X) 0 0 = -Complex.I := by
   unfold Pauli.toMatrix
   simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -172,14 +172,14 @@ example : (Pauli.toMatrix .X * Pauli.toMatrix .Y) 0 0 = Complex.I := by
 
 /-- **Y * Z at entry (0,0)**: inductive `Pauli.mul .Y .Z = (.posI, .X)`,
     so `(.posI · X_{0,0}) = (i · 0) = 0`. Matrix: `Y_{00}·Z_{00} +
-    Y_{01}·Z_{10}` = `0·1 + (-i)·0` = `0`. ✓ -/
+    Y_{01}·Z_{10}` = `0·1 + (-i)·0` = `0`. -/
 example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 0 = 0 := by
   unfold Pauli.toMatrix
   simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 /-- **Y * Z at entry (0,1)**: inductive `Pauli.mul .Y .Z = (.posI, .X)`,
     so `(.posI · X_{0,1}) = (i · 1) = i`. Matrix: `Y_{00}·Z_{01} +
-    Y_{01}·Z_{11}` = `0·0 + (-i)·(-1)` = `i`. ✓ Both forms agree
+    Y_{01}·Z_{11}` = `0·0 + (-i)·(-1)` = `i`. Both forms agree
     on the Y·Z = iX identity. -/
 example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 1 = Complex.I := by
   unfold Pauli.toMatrix

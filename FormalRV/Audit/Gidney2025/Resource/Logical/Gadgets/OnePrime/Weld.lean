@@ -362,8 +362,8 @@ and reports **24 of 24 conjuncts true — verdict admissible**, with both `∀`-
 their full `(pAt(0)−1)·2^(D−cl) = 71192` points, not a window.
 
 **`spec gOnePrime` has no binder prefix** — no `∀ y < 2^W .`, no `∀ u < 2 .`; the block opens
-straight into `requires`.  That is checked here and not assumed, because a peer lost a column to a
-witness that met every conjunct under the wrong prefix.
+straight into `requires`.  This is checked here: a witness can meet every conjunct under the wrong
+prefix.
 
 **`D = 17 > cl = 16` and `W3a = 8 > 2` are the point, not rounding.**  At `D = cl` the `gLoop2`
 and `gUnloop2` columns run `for u < D − cl = 0` — zero trips — and two of the six callees would be
@@ -396,35 +396,5 @@ theorem gOnePrime_column_is_satisfiable :
 theorem gOnePrime_unelaborated_call_refuses_to_price (env : VarEnv) (aenv : ArrEnv) :
     Circ.cost? env aenv (Circ.call "gOnePrime" [.lit 0, .lit 0] MapExpr.idM) = none :=
   rfl
-
-#print axioms gOnePrime_defines
-#print axioms pAt_app_value
-#print axioms toffL2_app_value
-#print axioms toffU2_app_value
-#print axioms cliffL2_app_value
-#print axioms cliffU2_app_value
-#print axioms toffL3_app_value
-#print axioms measL3_app_value
-#print axioms cliffL3_app_value
-#print axioms toffU3_app_value
-#print axioms measU3_app_value
-#print axioms cliffU3_app_value
-#print axioms elab_call_lit_args
-#print axioms gLoop3_elab_cost_gen
-#print axioms gUnloop3_elab_cost_gen
-#print axioms gOnePrime_elab_cost
-#print axioms toffOnePrime_app_value
-#print axioms measOnePrime_app_value
-#print axioms cliffOnePrime_app_value
-#print axioms onePrimeCost_t_eq
-#print axioms onePrimeCost_rot_eq
-#print axioms gOnePrime_resource_is_the_parse
-#print axioms toffOnePrime_evalF
-#print axioms measOnePrime_evalF
-#print axioms cliffOnePrime_evalF
-#print axioms gOnePrime_R_count_parsed
-#print axioms gOnePrime_R_count_parsed_holds
-#print axioms gOnePrime_column_is_satisfiable
-#print axioms gOnePrime_unelaborated_call_refuses_to_price
 
 end FormalRV.Audit.Gidney2025.ResourceProof

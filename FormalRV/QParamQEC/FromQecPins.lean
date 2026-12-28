@@ -26,11 +26,9 @@ qec_def cnotQec from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 Horsman's CNOT is three seams, and each seam is **four statements**:
 `merge` / `extract rounds=3 -> c[lo,hi)` / `split` / `decode rounds=3 c[lo,hi)` — twelve in total,
 with the three seams writing disjoint syndrome ranges `c[0,24)`, `c[24,48)`, `c[48,72)`.
-Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  An
-earlier draft of this file had three statements and no extraction at all, which is what the owner
-caught: a merge that does not say how many rounds it extracts cannot be priced, and a decoder that
-is an implicit background service cannot be charged for its bandwidth or latency (`QECStmt.decode`'s
-own docstring).
+Each range is 3 rounds x 8 checks = 24 bits, and §4 pins that any other width is refused.  A merge
+says how many rounds it extracts, so that it can be priced, and the decoder is a statement, so that
+its bandwidth and latency can be charged (`QECStmt.decode`).
 
 The two Pauli-frame corrections are absent deliberately — see `Statements.lean` §2. -/
 

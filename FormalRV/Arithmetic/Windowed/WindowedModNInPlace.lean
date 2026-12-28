@@ -234,7 +234,7 @@ theorem windowedModNMulInPlace_correct (w bits a ainv N numWin y : Nat)
     Gate.applyNat (windowedModNMulCircuit w bits a N numWin) f with hs1def
   set s2 : Nat → Bool := Gate.applyNat (accYSwap cuccaroAdder w bits) s1
     with hs2def
-  -- ── Pass 1: accumulator ← (a·y) mod N, flag self-uncomputed ────────────
+  -- Pass 1: accumulator ← (a·y) mod N, flag self-uncomputed
   have h1 := modNStepInv_full_pass w bits a N numWin y 0 hw hN_pos hN2 hN_pos
     hy1 f hf.toStepInv
   rw [Nat.zero_add] at h1
@@ -301,7 +301,7 @@ theorem windowedModNMulInPlace_correct (w bits a ainv N numWin y : Nat)
     intro i hi
     rw [hsw_acc' i hi]
     exact h1y i hi
-  -- ── Pass 2: accumulator ← (y + (N − ainv)·((a·y) mod N)) mod N = 0 ─────
+  -- Pass 2: accumulator ← (y + (N − ainv)·((a·y) mod N)) mod N = 0
   have h3 := modNStepInv_full_pass w bits (N - ainv) N numWin (a * y % N) y
     hw hN_pos hN2 hy hay_bits s2 ⟨h2F, h2D, h2C, h2G, h2V⟩
   rw [mod_inv_cancel_identity a ainv N y hN_pos hy hainv hinv] at h3

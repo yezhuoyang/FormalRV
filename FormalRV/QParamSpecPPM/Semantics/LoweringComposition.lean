@@ -261,14 +261,12 @@ theorem lowersUpToJunk_useq_mixOn {dim A : Nat} (hA : A < dim)
 
 /-! ## §5 A gadget leaves junk on several wires — the list form
 
-§4 is not yet usable on a real gadget.  `quarterRot` spends an ancilla and writes two outcome
-wires, so its junk is `mixOn` at three wires, not one.  Composition is the whole content, and it is
-cheap — but leaving it to the caller would mean every caller re-deriving the same three lemmas.
+A gadget such as `quarterRot` spends an ancilla and writes two outcome wires, so its junk is `mixOn`
+at three wires, not one. These lemmas compose §4 over the wires.
 
-And the freshness side is easier than it looks.  The junk wires are ancilla and record wires,
-which the source program does not mention at all — not "not yet", ever: they are introduced by the
-lowering.  So `ComFresh A Cs` holds for the whole source command and every junk wire `A`, and the
-chain never needs a per-step freshness argument. -/
+The junk wires are ancilla and record wires, which the lowering introduces and the source program
+does not mention. So `ComFresh A Cs` holds for the whole source command and every junk wire `A`, and
+the chain never needs a per-step freshness argument. -/
 
 /-- Junk composes — for transparency… -/
 theorem junkCommutesWith_comp {dim : Nat} {J₁ J₂ : DensityMat dim → DensityMat dim}

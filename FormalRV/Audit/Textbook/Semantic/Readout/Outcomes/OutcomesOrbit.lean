@@ -94,9 +94,6 @@ theorem modexpAcc_eq_pow_revN (m N a : Nat) (hN : 1 < N) (x : Nat) :
     modexpAcc m N a m x = a ^ (revN m x) % N :=
   modexpAcc_eq_pow_revBitsN m N a hN x m
 
-#print axioms modexpAcc_eq_pow_revBitsN
-#print axioms modexpAcc_eq_pow_revN
-
 /-! ## §2 — the fibre of the carried value is a residue class mod `r`
 
 `modexpAcc_eq_pow_revN` turns the loop's fibre `{x : modexpAcc m N a m x = u}` into
@@ -131,9 +128,6 @@ theorem modexpAcc_fibre_eq_residue_class (m N a r : Nat) (hord : Order a r N) (h
     modexpAcc m N a m x = a ^ w₀ % N ↔ (revN m x) % r = w₀ % r := by
   rw [modexpAcc_eq_pow_revN m N a hN x]
   exact pow_mod_eq_iff_mod_order a r N hord hN _ w₀
-
-#print axioms pow_mod_eq_iff_mod_order
-#print axioms modexpAcc_fibre_eq_residue_class
 
 /-! ## §3 — the loop's basis labels are distinct
 
@@ -172,9 +166,6 @@ theorem mcpState_inj (m bits z z' u u' : Nat)
   mcpState_agree_inj m bits (m + bits) z z' u u' (Nat.le_refl _) hz hz' hu hu'
     (fun i _ => congrFun h i)
 
-#print axioms mcpState_agree_inj
-#print axioms mcpState_inj
-
 /-! ## §4 — the orbit indicator is a `ℤ/r` character sum
 
 This is the only place `qpe_amp` can enter.  The filtered orbit sum is not a `qpe_amp` at any
@@ -205,8 +196,6 @@ theorem character_sum_eq_indicator (r n : Nat) (hr : 0 < r) :
   by_cases h : n % r = 0
   · simp [h, hrC]
   · simp [h]
-
-#print axioms character_sum_eq_indicator
 
 /-- **The complement trick, at ℕ.**  `(a + (r - b)) % r = 0 ↔ a = b` for `a, b < r`.
 
@@ -266,9 +255,6 @@ theorem modexpAcc_fibre_indicator_eq_character_sum
   rw [if_congr hc rfl rfl]
   exact pow_fibre_indicator_eq_character_sum N aa r w₀ (revN m x) hord hN hw₀
 
-#print axioms add_sub_mod_eq_zero_iff
-#print axioms modexpAcc_fibre_indicator_eq_character_sum
-
 /-! ## §5 — the two bit-reversals cancel
 
 `revN m` is an involution on `Finset.range (2 ^ m)` (`revN_revN` + `revN_lt`), so summing a
@@ -286,8 +272,6 @@ theorem sum_range_revN {M : Type*} [AddCommMonoid M] (m : Nat) (F : Nat → M) :
   · intro a ha; exact revN_revN m a (Finset.mem_range.mp ha)
   · intro b hb; exact revN_revN m b (Finset.mem_range.mp hb)
   · intro a _; rfl
-
-#print axioms sum_range_revN
 
 /-- **The complement factor is the orbit character.**  The `(r - w₀)` introduced by the
 complement trick contributes exactly `e^{-2πi·s·w₀/r}` — the Shor character vector's weight at the
@@ -308,9 +292,6 @@ theorem exp_compl_eq_character (r w₀ : Nat) (hr : 0 < r) (hw₀ : w₀ < r) (s
 theorem theta_cast (r : Nat) (s : Fin r) :
     (((s.val : ℝ) / (r : ℝ) : ℝ) : ℂ) = (s.val : ℂ) / (r : ℂ) := by
   push_cast; ring
-
-#print axioms exp_compl_eq_character
-#print axioms theta_cast
 
 /-- **One term of the character sum, fused with the IQFT kernel.**
 
@@ -344,8 +325,6 @@ theorem character_ph_term (m r y w₀ w : Nat) (hr : 0 < r) (hw₀ : w₀ < r) (
       exp_compl_eq_character r w₀ hr hw₀ s, mul_right_comm, hkey]
   ring
 
-#print axioms character_ph_term
-
 /-- **The `w`-sum is a genuine `qpe_amp`.**  `qpe_amp` is hard-wired to a full `2^m`-term sum
 over `Fin (2^m)`; this is the `Finset.range` spelling of it.
 
@@ -362,8 +341,6 @@ theorem sum_range_eq_qpe_amp (m y : Nat) (θ : ℝ) :
       * ((θ : ℂ) - (y : ℂ) / (2 ^ m : ℂ)))) (2 ^ m)]
   field_simp
   exact Finset.sum_congr rfl fun x _ => by ring_nf
-
-#print axioms sum_range_eq_qpe_amp
 
 /-- **The bridge — the filtered orbit sum is a `1/r`-combination of exactly `r` genuine
 `qpe_amp`s, at `θ = s/r`.**
@@ -442,8 +419,6 @@ theorem shorAmp_eq_qpe_amp_combination
   field_simp
   exact Finset.sum_congr rfl fun s _ => by ring_nf
 
-#print axioms shorAmp_eq_qpe_amp_combination
-
 /-! ## §6 — Parseval: the `1/r` in `4/(π²r)`
 
 A single `qpe_prob` never appears at a single coefficient — §5 gives a combination of `r` of them,
@@ -505,9 +480,6 @@ theorem character_parseval (r : Nat) (hr : 0 < r) (g : Fin r → ℂ) :
     simp [mul_ite, Finset.sum_ite_eq, Complex.mul_conj]
   exact_mod_cast key
 
-#print axioms character_vector_orthonormal
-#print axioms character_parseval
-
 /-- **§6 in §5's output shape.**  `exp(-2πi·s·w₀/r) = √r · character_vector r s w₀`, and
 `(1/r)·√r = 1/√r`, so the `1/r²` from squaring meets the `r` from orthogonality and leaves `1/r`. -/
 theorem character_parseval_exp (r : Nat) (hr : 0 < r) (g : Fin r → ℂ) :
@@ -539,8 +511,6 @@ theorem character_parseval_exp (r : Nat) (hr : 0 < r) (g : Fin r → ℂ) :
   simp only [Complex.normSq_mul, hnormSq]
   rw [← Finset.mul_sum, character_parseval r hr g]
 
-#print axioms character_parseval_exp
-
 /-- **§5 ∘ §6 — the control-band marginal of the real lowered program is the average of
 `r` ideal QPE probabilities.**
 
@@ -565,8 +535,6 @@ theorem shorMarginal_eq_avg_qpe_prob
         (shorAmp_eq_qpe_amp_combination m N aa r w₀.val y hord hN w₀.isLt),
       character_parseval_exp r hr (fun s => qpe_amp m y ((s.val : ℝ) / (r : ℝ)))]
   rfl
-
-#print axioms shorMarginal_eq_avg_qpe_prob
 
 /-! ## §7 — the record-band Born read of a superposition
 
@@ -626,9 +594,6 @@ be strictly stronger than the truth and the `≠` branch would be unprovable —
 only when both bands agree, which is what turns the surviving index-equality indicator into the
 fibre condition `modexpAcc m N aa m x = modexpAcc m N aa m x₀`.
 (`BasisFourierReadout.bandReadsProb_of_sum_outer`) -/
-
-
-#print axioms bandProj_mul_outerOf
 
 /-!  ## §8 — step A/step B: the record-band Born read of the coherent post-IQFT state
 
@@ -1057,17 +1022,6 @@ theorem shorBandRead_eq_avg_qpe_prob (dim rec m bits N aa r v : Nat)
   rw [← FormalRV.Examples.Grover.Spec.grover_readsProb_eq]
   exact shorRecordRead_eq_avg_qpe_prob dim rec m bits N aa r v hord hN hNb hbr hdim hv
 
-#print axioms readsProb_outerOf
-#print axioms readsProb_recLoop_labels
-#print axioms readsProb_recLoop_pairs
-#print axioms shControl_agree_iff
-#print axioms shBand_iff
-#print axioms shData_index_iff
-#print axioms shKet_eq
-#print axioms shorRecordRead_eq_fibre_sum
-#print axioms shorRecordRead_eq_avg_qpe_prob
-#print axioms shorBandRead_eq_avg_qpe_prob
-
 /-! ## §9 — the per-outcome probability the `.prog` row delivers, and its peak
 
 `shorBandRead_eq_avg_qpe_prob` says the record-band read at outcome `v` is `(1/r)·∑ₛ qpe_prob`.
@@ -1104,8 +1058,5 @@ theorem qpeAvg_peak (m r i : Nat) (hr : 0 < r) (hi : i < r) :
   rw [ge_iff_le, qpeAvg, show (4 : ℝ) / (Real.pi ^ 2 * (r : ℝ))
       = (1 / (r : ℝ)) * (4 / Real.pi ^ 2) by field_simp]
   exact mul_le_mul_of_nonneg_left hchain (by positivity)
-
-#print axioms qpeAvg_nonneg
-#print axioms qpeAvg_peak
 
 end FormalRV.QParamSpec.CorpusShorRow.OutcomesOrbit

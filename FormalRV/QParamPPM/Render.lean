@@ -66,10 +66,8 @@ def mapOf : MapExpr → String
 
 /-- **The predicate, in the spelling the reader accepts.**
 
-Not `GPred.pretty`.  That prints `bit k of e`, which `QParamSpec/Parser.lean` retired and now
-refuses in as many words -- *"`bit k of e` is gone -- it did not say which end `k` counts from"* --
-and it prints `≠` where the reader wants `!=`.  A shared printer emitting text its own reader
-rejects is a printer nobody can round-trip; caught here by the emitter parsing its own output. -/
+`GPred.pretty` prints `bit k of e` and `≠`, which the reader refuses; this printer writes what the
+reader reads. -/
 def predOf : GPred → String
   | .testBit c n => "(" ++ c.pretty ++ " >> " ++ n.pretty ++ ") % 2 = 1"
   | .isZero e    => e.pretty ++ " = 0"
@@ -141,7 +139,7 @@ def renderBody : Nat → QParamPPMAST → List String
       (ind i ++ "for " ++ hi.pretty ++ " > " ++ v ++ " >= 0:") :: renderBody (i + 2) b
   | i, .ite p x y      =>
       -- `predOf`, not `repr` (which prints the Lean constructor path) and not `GPred.pretty`
-      --   (which prints a retired spelling the reader refuses).
+      --   (which prints a spelling the reader refuses).
       -- An empty branch must not be printed as an empty block: a bare `else:` under a one-armed
       --   `if` produced "`else` has an empty body", refused by the reader.  A `.nop` then-branch is
       --   printed by negating the predicate, which is how `parsePred` stores `not p`.
@@ -159,7 +157,7 @@ def renderGadget (g : PPMGadget) : List String :=
   (("gadget " ++ g.name ++ "(" ++ String.intercalate ", " g.params ++ "):")
     :: renderBody 2 g.body) ++ [""]
 
-/-- **The artifact.**  No comments: the owner's directive is that these are read as programs.
+/-- The text of a program, without comments.
 
 A file with no top-level program is a **library**, and it must not grow an empty one.
 `cuccaro.prog`, `gidney.prog`, `modmult.prog` and `primer.prog` define gadgets and nothing else —

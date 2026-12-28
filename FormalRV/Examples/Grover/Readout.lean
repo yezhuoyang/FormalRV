@@ -425,13 +425,6 @@ theorem grover_zeroAt_inputs_is_not_vacuous :
 
 /-! ## §V. The verifier gate -/
 
-#print axioms ez_mzInto_at
-#print axioms ez_recordBandAt
-#print axioms ez_recordBand
-#print axioms grover_hband_is_satisfiable
-
-#print axioms grover_zeroAt_inputs
-#print axioms grover_zeroAt_below_records
 
 #verify_clean FormalRV.Examples.Grover.Readout.ez_recordBandAt
 #verify_clean FormalRV.Examples.Grover.Readout.ez_recordBand

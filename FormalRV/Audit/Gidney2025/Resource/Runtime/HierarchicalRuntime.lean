@@ -53,9 +53,9 @@ theorem qec_assumptions :
 
 /-- The written bounds, exactly (ns): the longest paths of the complete stages at the input,
 checked by the checker of record (`Resource/Reports/HierarchicalRuntime/Gidney2025.<stage>.json`).
-The QEC bound is 46.837 h (the instance of 2026-11-02, 20,980 primes; the planner of 17 November
-2026); the QEC planner does not bind the data base to its relocation base, so the gadgets' `Hot2`
-and `Cold` blocks are the blocks the program names directly. -/
+The QEC bound is 46.837 h (20,980 primes); the QEC planner does not bind the data base to its
+relocation base, so the gadgets' `Hot2` and `Cold` blocks are the blocks the program names
+directly. -/
 theorem bounds :
     progBound = 14359549500000 ∧ qppmBound = 146579474063000 ∧ qecBound = 168614597037000 := by
   refine ⟨?_, ?_, ?_⟩ <;> norm_num [progBound, qppmBound, qecBound]

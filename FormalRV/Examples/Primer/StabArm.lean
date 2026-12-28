@@ -165,7 +165,6 @@ theorem rzCom_pure (dim d : Nat) :
         c_eval_embedU_pure, rzU_succ]
       simp only [Matrix.conjTranspose_mul, Matrix.mul_assoc]
 
-
 /-! ## §E The scalar -/
 
 /-- `√2/2`, exactly as `f_to_vec_H_uc_eval` produces it. -/
@@ -328,7 +327,6 @@ theorem O7 (ha : a < dim) (hcb : cb < dim) (hacb : a ≠ cb)
 
 end Ops
 
-
 /-! ## §G The density bookkeeping -/
 
 theorem Xw_conjTranspose (dim w : Nat) :
@@ -435,10 +433,9 @@ theorem gp_runN (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < dim) (hacb : a �
     uc_eval_X_eq]
   rw [Matrix.mul_smul, Matrix.smul_mul, add_comm]
 
-
 /-! ## §I The blindness lemmas the `| none =>` arm needs
 
-✅ The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
+The arm itself is in `QParamMeaning.lean` §1c′: `resetAt` / `resetChain` / `forgetRest` /
 `satisfiesKetStab` and its two congruences live there, and `specTriple`'s `| none =>` line is
 `satisfiesKetStab`.  What this section keeps is the part `QParamMeaning` does not need in order
 to state the obligation but a measuring lane needs in order to discharge it: that `forgetRest` is
@@ -552,7 +549,6 @@ theorem forgetRest_sees_a_named_wire (dim w u : Nat) (hw : w < dim) (hu : u < di
     rw [← Matrix.mul_assoc, proj_false_on_f_to_vec dim v hw, ite_eq_right (by simp)]
   rw [h1, h2]
   exact pure_flip_ne dim u hu
-
 
 /-! ## §J `gadgetPaper` — the row, at generic `n`
 
@@ -845,7 +841,6 @@ theorem gadgetPaper_row_is_about_the_corpus_circuit :
                    ("n", ((1 : Nat) : ℂ)), ("cb", ((2 : Nat) : ℂ))] } 3 (gpChanN 3 0 1 1 2) :=
   ⟨gp_lower_pin1, gadgetPaper_row_is_satisfiable⟩
 
-
 /-! ## §K The negative control — the strict arm is false of this very channel
 
 A row that passed both arms would prove the change bought nothing.  This is not a numerical
@@ -924,96 +919,9 @@ theorem gp_strict_arm_is_false (dim d a n cb : Nat) (ha : a < dim) (hcb : cb < d
 
 end FormalRV.QParamSpec.StabArm
 
-/-! ## §L Kernel gates — every declaration this file ships, by `#print axioms`. -/
-#print axioms FormalRV.QParamSpec.StabArm.parAt
-#print axioms FormalRV.QParamSpec.StabArm.parAt_update_of_ne
-#print axioms FormalRV.QParamSpec.StabArm.cxU
-#print axioms FormalRV.QParamSpec.StabArm.rzU
-#print axioms FormalRV.QParamSpec.StabArm.cxU_zero
-#print axioms FormalRV.QParamSpec.StabArm.cxU_succ
-#print axioms FormalRV.QParamSpec.StabArm.rzU_zero
-#print axioms FormalRV.QParamSpec.StabArm.rzU_succ
-#print axioms FormalRV.QParamSpec.StabArm.cxU_basis
-#print axioms FormalRV.QParamSpec.StabArm.rzU_basis
-#print axioms FormalRV.QParamSpec.StabArm.cxCom
-#print axioms FormalRV.QParamSpec.StabArm.rzCom
-#print axioms FormalRV.QParamSpec.StabArm.cxCom_succ
-#print axioms FormalRV.QParamSpec.StabArm.rzCom_succ
-#print axioms FormalRV.QParamSpec.StabArm.cxCom_pure
-#print axioms FormalRV.QParamSpec.StabArm.rzCom_pure
-#print axioms FormalRV.QParamSpec.StabArm.h2
-#print axioms FormalRV.QParamSpec.StabArm.h2_sq
-#print axioms FormalRV.QParamSpec.StabArm.h2_def
-#print axioms FormalRV.QParamSpec.StabArm.h2_star
-#print axioms FormalRV.QParamSpec.StabArm.O1
-#print axioms FormalRV.QParamSpec.StabArm.O2
-#print axioms FormalRV.QParamSpec.StabArm.O3
-#print axioms FormalRV.QParamSpec.StabArm.O4
-#print axioms FormalRV.QParamSpec.StabArm.O5
-#print axioms FormalRV.QParamSpec.StabArm.O6
-#print axioms FormalRV.QParamSpec.StabArm.O7
-#print axioms FormalRV.QParamSpec.StabArm.Xw_conjTranspose
-#print axioms FormalRV.Framework.BaseUCom.proj_conjTranspose
-#print axioms FormalRV.QParamSpec.StabArm.gpChanN
-#print axioms FormalRV.QParamSpec.StabArm.gp_runN
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetChain
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_nil
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_cons
-#print axioms FormalRV.Framework.proj0_σx_eq
-#print axioms FormalRV.Framework.proj_eq_pad
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.c_eval_resetAt
-#print axioms FormalRV.Framework.pad_sandwich
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt_blind_to_X
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.resetAt_of_support
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.forgetRest_of_support
-#print axioms FormalRV.QParamSpec.StabArm.pure_flip
-#print axioms FormalRV.QParamSpec.StabArm.resetAt_comm_X
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_mem
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab
-#print axioms FormalRV.QParamSpec.QParamSpec.Meaning.satisfiesKetStab_eq_full
-#print axioms FormalRV.QParamSpec.StabArm.satisfiesKetStab_of_two_branches
-#print axioms FormalRV.Framework.pure_diag_one
-#print axioms FormalRV.Shor.ProgramAdapters.CircPairRail.outerOf_self_ne_zero
-#print axioms FormalRV.Framework.pure_flip_ne
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_blind_to_an_unnamed_wire
-#print axioms FormalRV.QParamSpec.StabArm.forgetRest_sees_a_named_wire
-#print axioms FormalRV.QParamSpec.StabArm.gpW
-#print axioms FormalRV.QParamSpec.StabArm.gpKet
-#print axioms FormalRV.QParamSpec.StabArm.gpW_isBasis
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_binders
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_assumes_shape
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_ensures_shape
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_ensures_is_not_a_writer
-#print axioms FormalRV.QParamSpec.StabArm.gp_lower_pin1
-#print axioms FormalRV.QParamSpec.StabArm.gp_lower_pin2
-#print axioms FormalRV.QParamSpec.StabArm.foldl_setAt_pairs
-#print axioms FormalRV.QParamSpec.StabArm.writeBits_of_not_mem
-#print axioms FormalRV.QParamSpec.StabArm.setAt_self
-#print axioms FormalRV.QParamSpec.QParamSpec.setAt_ne
-#print axioms FormalRV.Framework.proj_false_on_denote_sum
-#print axioms FormalRV.QParamSpec.StabArm.gpAmpCtx
-#print axioms FormalRV.QParamSpec.StabArm.gp_bandD
-#print axioms FormalRV.QParamSpec.StabArm.gp_bandA
-#print axioms FormalRV.QParamSpec.StabArm.gp_basisOf
-#print axioms FormalRV.QParamSpec.StabArm.gp_basis_zero_at
-#print axioms FormalRV.QParamSpec.StabArm.gp_denote_mem
-#print axioms FormalRV.QParamSpec.StabArm.gp_wires_mem
-#print axioms FormalRV.QParamSpec.StabArm.gp_restWires_mem
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_correct
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_satisfiable
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaper_row_is_about_the_corpus_circuit
-#print axioms FormalRV.QParamSpec.StabArm.uc_eval_X_sq
-#print axioms FormalRV.QParamSpec.StabArm.outer_eq_zero
-#print axioms FormalRV.QParamSpec.StabArm.gp_strict_arm_is_false
-#print axioms FormalRV.QParamSpec.StabArm.gadgetPaperReq
-
 /-- Anti-drift: this file's `qparmspec_def` and the lane's (`CorpusPrimer.gadgetPaperReq`,
     added in 36e5c2c0) are the same parsed block, by `rfl`.  Two `qparmspec_def`s of one block are
     harmless only while this holds; if the `.prog` gains a second `gadgetPaper` this goes red. -/
 theorem gadgetPaperReq_is_the_lane_one :
     FormalRV.QParamSpec.StabArm.gadgetPaperReq
       = FormalRV.QParamSpec.CorpusPrimer.gadgetPaperReq := rfl
-
-#print axioms gadgetPaperReq_is_the_lane_one

@@ -264,13 +264,6 @@ theorem control_capstone_chain_setting_unconditional (α : Nat → ℂ) :
       ∧ comUnitary M = some U :=
   FormalRV.Examples.Grover.Mcz.control_capstone_chain_setting bandSpan_holds α
 
-#print axioms bandMat_span
-#print axioms bandSpan_holds
-#print axioms diffusion_half_unconditional
-#print axioms grover_iterate_on_superOf_unconditional
-#print axioms grover_iterate_language_n2_unconditional
-#print axioms grover_iterate_mcz_forall_n_unconditional
-#print axioms control_capstone_chain_setting_unconditional
 
 #verify_clean FormalRV.Examples.Grover.Spec.L1.BandSpanProof.bandSpan_holds
 #verify_clean FormalRV.Examples.Grover.Spec.L1.BandSpanProof.diffusion_half_unconditional

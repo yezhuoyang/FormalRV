@@ -448,18 +448,3 @@ theorem control_l1Update_not_identity :
 #verify_clean FormalRV.Examples.Grover.Spec.L2.control_l1Update_not_identity
 
 end FormalRV.Examples.Grover.Spec.L2
-
-/-! ## §9.  The gate -/
-
-#print axioms FormalRV.Examples.Grover.Spec.L2.sum_twoVal
-#print axioms FormalRV.Examples.Grover.Spec.L2.l1Update_twoVal
-#print axioms FormalRV.Examples.Grover.Spec.L2.l1Update_twoValR
-#print axioms FormalRV.Examples.Grover.Spec.L2.iterate_of_l1Step
-#print axioms FormalRV.Examples.Grover.Spec.L2.from_uniform_of_l1Step
-#print axioms FormalRV.Examples.Grover.Spec.L2.prob_of_l1Step
-#print axioms FormalRV.Examples.Grover.Spec.L2.l1Step_groverG
-#print axioms FormalRV.Examples.Grover.Spec.L2.nonvacuous_at_n2
-#print axioms FormalRV.Examples.Grover.Spec.L2.mcz_l1Step
-#print axioms FormalRV.Examples.Grover.Spec.L2.mcz_from_uniform
-#print axioms FormalRV.Examples.Grover.Spec.L2.control_l1Update_three
-#print axioms FormalRV.Examples.Grover.Spec.L2.control_l1Update_not_identity

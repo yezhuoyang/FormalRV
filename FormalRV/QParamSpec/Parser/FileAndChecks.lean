@@ -42,7 +42,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
       match (hd.toList.zipIdx.filter (fun p => p.1 == '(')).head?.map Prod.snd with
       | some i => defNames := defNames ++ [(String.ofList (hd.toList.take i)).trimAscii.copy]
       | none   => pure ()
-  -- ── pass 1: header (`params` / `arrays` / `define` / `map`) ──
+  -- pass 1: header (`params` / `arrays` / `define` / `map`)
   let mut nHdr := 0
   -- True while the current logical header line is a `define`/`amps` this reader skips.
   --   `QParamParser` owns the `define` column now; this reader keeps `requires` only.
@@ -120,7 +120,7 @@ partial def parseFile (src : String) : Except String ProgFile := do
     else if !t.isEmpty && !inSkipped then throw s!"unknown header line: {t}"
     nHdr := nHdr + 1
   ls := lines.drop nHdr
-  -- ── pass 2: gadget blocks, then the program ──
+  -- pass 2: gadget blocks, then the program
   let mut sawProgram := false
   while !ls.isEmpty do
     match ls with
@@ -143,9 +143,8 @@ partial def parseFile (src : String) : Except String ProgFile := do
         let (_, _, w, cw) ← parseGadgetHead ("gadget " ++ nm ++ brackets ++ "():")
         let (c, rem) ← parseBlock f.maps 1 rest
         if c == Circ.skip then throw s!"the `program {nm}[…]:` block is empty"
-        -- Accumulated, not assigned.  A second block used to replace the first silently
-        --   (`GE2021.prog` declares two).  `programs` keeps them all; the legacy
-        --   `prog`/`qubits`/`records`/`progName` fields are set from the first, below.
+        -- `programs` keeps every block (`GE2021.prog` declares two); the
+        -- `prog`/`qubits`/`records`/`progName` fields are set from the first, below.
         if (f.programs.any (fun d => d.name == nm)) then
           throw s!"`program {nm}[…]:` is declared twice — unit names are unique within a file"
         f := { f with programs := f.programs ++ [{ name := nm, qubits := w, records := cw,
@@ -214,10 +213,8 @@ partial def parseFile (src : String) : Except String ProgFile := do
                          , records := d.records.subst [(recBaseVar, d.qubits)] })
               , gadgets := f.gadgets.map (fun d =>
                   { d with body := dropRecBase d.body, cwidth := dropRecBaseE d.cwidth }) }
-  -- The legacy fields are the first program.  Every consumer that reads `f.prog` predates
-  -- multi-program files and means "the program"; on the single-program files that is exactly what
-  -- it still is, and on `GE2021.prog` it is `ge2021Ideal`, the one its `spec` calls the
-  -- headline.  `f.programs` is the complete list and is what `checkFile` walks.
+  -- `f.prog` and its companions are the first program; on `GE2021.prog` it is `ge2021Ideal`.
+  -- `f.programs` is the complete list and is what `checkFile` walks.
   match f.programs.head? with
   | none   => return f
   | some d => return { f with prog := d.body, qubits := d.qubits, records := d.records
@@ -276,7 +273,7 @@ def recReads : Circ → List GExpr
 
 /-- **Slots are assigned first-come-first-serve, and the checker says so.**
 
-    The owner's rule: a classical bit is used once, and the indices grow `0, 1, 2, …` in time
+    A classical bit is used once, and the indices grow `0, 1, 2, …` in time
     order.  So the slot a `measure` writes is not a free choice — it is determined by how many
     measurements precede it, and writing anything else is an error rather than a different layout.
 
@@ -338,14 +335,9 @@ partial def wireExprsB (rb : String → Option Nat) (bs : List (String × GExpr)
   | .Rz q _ => [(bs, q)]
   | .CX a b => [(bs, a), (bs, b)]
   | .CCX a b c => [(bs, a), (bs, b), (bs, c)]
-  -- **A record index is not a wire position**, and treating it as one manufactured
-  -- Obligations nobody could ever discharge.  `Circ.wires` does merge the two index spaces, but the
+  -- A record index is not a wire position. `Circ.wires` does merge the two index spaces, but the
   -- declared `q:` is the top of the qubit band and records sit at or above it by construction — so
-  -- `slot < q:` is false the moment the convention holds.  Measured before this fix: 22 such
-  -- obligations across the five `.prog` files, including the hard-false `rec+m < rec+m` on Shor
-  -- (no binders, so not even a parameter point could rescue it).
-  -- `Exercise/Core/WireCensus.lean:87` has always made this exclusion (`| .measure q _ => [q]`);
-  -- `wireExprsB` never got it.
+  -- `slot < q:` would be false.
   | .measure q _ => [(bs, q)]
   | .cif _ b => wireExprsB rb bs b
   | .cifPar v n _ _ b => wireExprsB rb (bs ++ [(v, n)]) b
@@ -737,23 +729,17 @@ def recBaseTable (gs : List GadgetDecl) : String → Option Nat :=
 
 /-- **Resolve a program-level record-base argument from surface to physical.**
 
-`GRAMMAR.md` §9.6 rules that a record's physical base "is resolved by the elaborator, **never
-written here**", and that the surface index is 0-based and private.  A gadget taking a record-base
+The slots of a unit start at `0` and are its own (`GRAMMAR.md` §9.6). A gadget taking a record-base
 parameter is therefore handed a surface offset by its caller, and the elaborator adds the caller's
 own base.  This is that addition, for calls made from the program - whose base is its declared `q:`
 width.  Gadget bodies are not touched: a gadget's base is its own `cb` parameter, already
 relative, and adding a program width to it would be meaningless.
 
-**The two corpora disagreed, and this settles it.**  `Exercise/programs/` wrote the physical
-base at the call site (`gidneyAddMeasured(n, 3·n)`, `unaryQROMCoh(..., ctrl+1)`,
-`measurePhase(m, 0, rec, rec+m)`), which §9.6 forbids; `FormalRV/QParamSpec/QParam/` writes the
-surface base, which it requires.  The checker implemented the legacy reading, so `MeasAdder` and
-`Lookup` were refused with *"record origin c[0] is not in this unit's own record band"*.  All
-three live call sites are migrated to `0` in the same change.
+A call site writes the surface base (`0` for the first record), not the physical base; §9.6 forbids
+the latter.
 
 `.lit 0` is special-cased so a surface base of `0` yields the program's width exactly, not
-`w + 0`.  That is what keeps the elaborated `Circ` character-identical to what the legacy spelling
-produced - measured against a full pre-migration snapshot of all five live files, not argued. -/
+`w + 0`.  -/
 partial def Circ.rebaseRecArgs (rb : String → Option Nat) (base : GExpr) : Circ → Circ
   | .call n args m =>
       let key := if isRev n then dropRev n else n
@@ -789,8 +775,6 @@ def resolveRecArgs (f : ProgFile) : ProgFile :=
   match ps.head? with
   | none   => { f with programs := ps }
   | some d => { f with programs := ps, prog := d.body }
-
-
 
 /-- A unit's own record base as the checker sees it.  The program and a gadget genuinely differ
     (`#rec` is substituted for one and stripped for the other, `parseFile` above), so the union is
@@ -1173,10 +1157,10 @@ def uncoveredReads (bt : BandTbl) (cons : List String)
          returned as an obligation otherwise. -/
 def checkFile (f : ProgFile) : Except Err CheckReport := do
   let defined := f.gadgets.map (fun d => (d.name, d.params.length))
-  -- ── (0) the spec blocks.  Scope first, because an unbound name in a `requires` is not an
+  -- (0) the spec blocks.  Scope first, because an unbound name in a `requires` is not an
   --      error downstream: `GExpr.eval` reads it as 0 and the precondition becomes unsatisfiable.
   if f.params.contains dimVar then throw .specDimDeclared
-  -- ── (0a) the `define` table — `SpecTem/GRAMMAR.md` §5, and it comes first because a
+  -- (0a) the `define` table — `SpecTem/GRAMMAR.md` §5, and it comes first because a
   --      `define` is expanded into every `requires` that calls it: a bad table is a bad spec
   --      everywhere, and diagnosing it at the call site would name the wrong line.
   for d in f.defines do
@@ -1215,7 +1199,7 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
     match d.body.arrSyms.filter (· != recRegsArr) with
     | n :: _ => throw (.specDefineFreeName d.name (n ++ "[…]"))
     | []     => pure ()
-  -- ── (0b) the call-site refusals the parser recorded.  See the `Err` header (§1c) for why
+  -- (0b) the call-site refusals the parser recorded.  See the `Err` header (§1c) for why
   --      they arrive here rather than as a `parseFile` string: `"parse error"` names no clause.
   match f.defineErrs with
   | e :: _ => throw e
@@ -1394,8 +1378,8 @@ def checkFile (f : ProgFile) : Except Err CheckReport := do
               if sameBranch o.path o'.path && normE o.e == normE o'.e then
                 throw (.recOriginsCollide nm (normE o.e))
           | _, _ => pure ()
-    -- (1d-iii) the base itself.  `firstOriginsX` yields one candidate per executable branch, so
-    --        a compile-time `if` no longer hides its else-arm's opening slot behind the then-arm's.
+    -- (1d-iii) the base itself.  `firstOriginsX` yields one candidate per executable branch, so the
+    -- else-arm's opening slot of a compile-time `if` is a candidate too.
     match origs with
     | [] => pure ()
     | _ =>

@@ -60,10 +60,7 @@ because the five runway rows could not be stated without them.  `runway.prog` op
 then looks the callee up by name — so the elaborated `ccMajChain` subtree is the same `Circ` under
 either env and the transport is `rfl`.
 
-This is not a re-proof and must never become one.  If a future edit makes these fail, the right
-repair is at `CorpusArithResourceSmall`, not a second head-first induction here — §8 of the
-sibling file already rejected writing one, for the right reason, and that judgement stands even
-though its premise was wrong. -/
+The head-first induction is proved once, in `CorpusArithResourceSmall`. -/
 
 /-- `ccMajChain` costs `n` Toffoli / `7n` T / `2n` Clifford, over `cuccaro.prog`'s own env.
     Cited verbatim from the runway lane; the two environments are joined by `use`. -/
@@ -269,10 +266,6 @@ theorem the_driver_has_an_inhabited_hypothesis :
     rw [FormalRV.QParamSpec.CorpusArithResourceCuccaro.ccPrepareConstRead_resource_is_the_parse]
     simp⟩
 
-#print axioms refutes_clifford_of_value
-#print axioms the_driver_has_an_inhabited_hypothesis
-
-
 /-! ## §4 `ccMajChain` — the head-first chain
 
 Note the fuel: arbitrary `F`, not `F+2`.  This row's `resource` line names no `define`, so no
@@ -324,10 +317,6 @@ theorem ccMajChain_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK rMajChain cucGD F c { cliff := 5 } :=
   ccMajChain_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
-
-#print axioms ccMajChain_specCostOK
-#print axioms ccMajChain_refutes_a_wrong_clifford
-
 
 /-! ## §5 `ccAdder` — the two chains in sequence -/
 
@@ -385,11 +374,6 @@ theorem ccAdder_two_bit_cost :
         (Circ.call "ccAdder" [GExpr.lit 2, GExpr.lit 0] MapExpr.idM))
       = some { t := 28, toff := 4, cliff := 8, rot := 0, meas := 0 } := by
   simpa using ccAdder_cost 2 0 0 [] []
-
-#print axioms ccAdder_specCostOK
-#print axioms ccAdder_refutes_a_wrong_clifford
-#print axioms ccAdder_two_bit_cost
-
 
 /-! ## §6 `ccAddConst` — `prep ⨾ ccAdder ⨾ prep`, the first composite
 
@@ -475,10 +459,6 @@ theorem ccAddConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rAddConst cucGD (F+2) c { cliff := 5 } :=
   ccAddConst_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 5 } (by decide)
 
-#print axioms ccAddConst_specCostOK
-#print axioms ccAddConst_refutes_a_wrong_clifford
-
-
 /-! ## §7 `ccSubConst` — `ccAddConst` at `2^bits − N`, and the ℕ-monus boundary
 
 The cost side's argument is `GExpr.sub`, which is ℕ monus; the `resource` line's is
@@ -563,10 +543,6 @@ theorem ccSubConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rSubConst cucGD (F+2) c { cliff := 5 } :=
   ccSubConst_refutes_a_wrong_clifford F c 4 5 hb hn (by decide) { cliff := 5 } (by decide)
 
-#print axioms ccSubConst_specCostOK
-#print axioms ccSubConst_refutes_a_wrong_clifford
-
-
 /-! ## §8 `ccCompareConstForward` — `prep ⨾ ccMajChain`, the unscaled popcount row -/
 
 qparmspec_def rCmpFwd from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccCompareConstForward"
@@ -632,10 +608,6 @@ theorem ccCompareConstForward_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCmpFwd cucGD (F+2) c { cliff := 5 } :=
   ccCompareConstForward_refutes_a_wrong_clifford F c 4 5 hb hn (by decide) { cliff := 5 }
     (by decide)
-
-#print axioms ccCompareConstForward_specCostOK
-#print axioms ccCompareConstForward_refutes_a_wrong_clifford
-
 
 /-! ## §9 `ccCompareConst` — four statements, and the `+1` is the bare `CX`
 
@@ -725,10 +697,6 @@ theorem ccCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCmp cucGD (F+2) c { cliff := 5 } :=
   ccCompareConst_refutes_a_wrong_clifford F c 4 5 hb hn (by decide) { cliff := 5 } (by decide)
 
-#print axioms ccCompareConst_specCostOK
-#print axioms ccCompareConst_refutes_a_wrong_clifford
-
-
 /-! ## §10 `ccCondAdd` — `ccAddConst` with the constant read through a control
 
 The `clifford` line is the same as `ccAddConst`'S and that is correct, not a copy-paste.  The
@@ -809,10 +777,6 @@ theorem ccCondAdd_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCondAdd cucGD (F+2) c { cliff := 5 } :=
   ccCondAdd_refutes_a_wrong_clifford F c 4 5 hb hc { cliff := 5 } (by decide)
 
-#print axioms ccCondAdd_specCostOK
-#print axioms ccCondAdd_refutes_a_wrong_clifford
-
-
 /-! ## §11 `ccCondSub` — `ccCondAdd` at `2^bits − N` -/
 
 qparmspec_def rCondSub from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccCondSub"
@@ -883,10 +847,6 @@ theorem ccCondSub_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hn : c.lookupVar "N" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rCondSub cucGD (F+2) c { cliff := 5 } :=
   ccCondSub_refutes_a_wrong_clifford F c 4 5 hb hn (by decide) { cliff := 5 } (by decide)
-
-#print axioms ccCondSub_specCostOK
-#print axioms ccCondSub_refutes_a_wrong_clifford
-
 
 /-! ## §12 `ccCtrlCompareConst` — five statements, the deepest ordinary composite
 
@@ -983,13 +943,9 @@ theorem ccCtrlCompareConst_refutes_five_at_four_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCtrlCmp cucGD (F+2) c { cliff := 5 } :=
   ccCtrlCompareConst_refutes_a_wrong_clifford F c 4 5 hb hc (by decide) { cliff := 5 } (by decide)
 
-#print axioms ccCtrlCompareConst_specCostOK
-#print axioms ccCtrlCompareConst_refutes_a_wrong_clifford
-
-
 /-! ## §13 `ccBoundedReduce` — compare, conditionally subtract, compare again
 
-The third leg is not a flag uncompute and the `.prog` margin proves it in the legacy layer.  For
+The third leg is not a flag uncompute and the `.prog` margin proves it in the library layer.  For
 the resource column that distinction is invisible — three legs cost three legs — but it is the
 reason the `clifford` coefficient is `6·popc` and not `4·popc`: two comparators, not one plus an
 uncompute.  So the `6` is load-bearing evidence about the circuit, not a fitted constant. -/
@@ -1064,10 +1020,6 @@ theorem ccBoundedReduce_refutes_five_at_four_five (F : Nat) (c : Ctx)
     (hb : c.lookupVar "bits" = ((4 : ℕ) : ℂ)) (hm : c.lookupVar "M" = ((5 : ℕ) : ℂ)) :
     ¬ specCostOK rBounded cucGD (F+2) c { cliff := 5 } :=
   ccBoundedReduce_refutes_a_wrong_clifford F c 4 5 hb hm (by decide) { cliff := 5 } (by decide)
-
-#print axioms ccBoundedReduce_specCostOK
-#print axioms ccBoundedReduce_refutes_a_wrong_clifford
-
 
 /-! ## §14 `ccModAddSkeleton` — add the constant, then compare -/
 
@@ -1145,10 +1097,6 @@ theorem ccModAddSkeleton_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     ¬ specCostOK rSkeleton cucGD (F+2) c { cliff := 5 } :=
   ccModAddSkeleton_refutes_a_wrong_clifford F c 4 3 5 hb hc hn (by decide) { cliff := 5 }
     (by decide)
-
-#print axioms ccModAddSkeleton_specCostOK
-#print axioms ccModAddSkeleton_refutes_a_wrong_clifford
-
 
 /-! ## §15 `ccModAddDirty` — the skeleton plus the conditional subtract -/
 
@@ -1230,15 +1178,10 @@ theorem ccModAddDirty_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     ¬ specCostOK rDirty cucGD (F+2) c { cliff := 5 } :=
   ccModAddDirty_refutes_a_wrong_clifford F c 4 3 5 hb hc hn (by decide) { cliff := 5 } (by decide)
 
-#print axioms ccModAddDirty_specCostOK
-#print axioms ccModAddDirty_refutes_a_wrong_clifford
-
-
 /-! ## §16 `ccModAddClean` — the dirty add, a second comparison, and an `X`
 
 The `+3` is three named gates: one `CX` inside each of the two `ccCompareConst` legs, plus the
-final `X(flag)` that completes the complement argument.  Reading it as "three units of slack"
-would be wrong — this is the row where the flag is retired, and the arithmetic says so. -/
+final `X(flag)` that completes the complement argument.  -/
 
 qparmspec_def rClean from "FormalRV/Arithmetic/Cuccaro/cuccaro.prog" for "ccModAddClean"
 
@@ -1326,10 +1269,6 @@ theorem ccModAddClean_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     ¬ specCostOK rClean cucGD (F+2) c { cliff := 5 } :=
   ccModAddClean_refutes_a_wrong_clifford F c 4 3 5 hb hc hn (by decide) (by decide)
     { cliff := 5 } (by decide)
-
-#print axioms ccModAddClean_specCostOK
-#print axioms ccModAddClean_refutes_a_wrong_clifford
-
 
 /-! ## §17 `ccModAddCleanGate` — the guarded row, and why `cst = CC+1` is the honest statement
 
@@ -1425,10 +1364,6 @@ theorem ccModAddCleanGate_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCleanGate cucGD (F+2) c { cliff := 5 } :=
   ccModAddCleanGate_refutes_a_wrong_clifford F c 4 3 5 hb hc hn (by decide) (by decide)
     { cliff := 5 } (by decide)
-
-#print axioms ccModAddCleanGate_specCostOK
-#print axioms ccModAddCleanGate_refutes_a_wrong_clifford
-
 
 /-! ## §18 `ccCtrlModAddConst` — the top of the cascade
 
@@ -1552,10 +1487,6 @@ theorem ccCtrlModAddConst_refutes_five_at_four_three_five (F : Nat) (c : Ctx)
     ¬ specCostOK rCtrlModAdd cucGD (F+2) c { cliff := 5 } :=
   ccCtrlModAddConst_refutes_a_wrong_clifford F c 4 3 5 hb hc hn (by decide) (by decide)
     { cliff := 5 } (by decide)
-
-#print axioms ccCtrlModAddConst_specCostOK
-#print axioms ccCtrlModAddConst_refutes_a_wrong_clifford
-
 
 /-! ## §19 Anti-vacuity — the parametric theorems reproduce the measured walk
 
@@ -1714,10 +1645,6 @@ theorem ccCtrlModAddConst_costs_nothing_at_cst_zero :
           [GExpr.lit 4, GExpr.lit 0, GExpr.lit 5, GExpr.lit 0, GExpr.lit 20, GExpr.lit 21]
           MapExpr.idM))
       = some ({ t := 0, toff := 0, cliff := 0, rot := 0, meas := 0 } : Cost) := rfl
-
-#print axioms ccModAddCleanGate_costs_nothing_at_cst_zero
-#print axioms ccCtrlModAddConst_costs_nothing_at_cst_zero
-
 
 /-! ## §20 What this file does not close
 

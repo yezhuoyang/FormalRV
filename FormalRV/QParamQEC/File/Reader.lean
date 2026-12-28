@@ -23,22 +23,10 @@ those is a `Nat` where this grammar has an `IdxExpr`, so each needs its own read
 that is not a `Nat`/`IdxExpr` mismatch — `parseCode`, `parseDeclaredParams`, `unbracket`, `clean` —
 is reused rather than rewritten. -/
 
--- `parseFamilyE` — `Q : 3*n x rotatedSurface[[9,1,3]]` — was deleted here.  It read the
---   Pre-§0b `codes:` line, the one that named a register and a count together; §0b split that into
---   a type registry (`parseCodeType`) plus a per-unit register list (`parseRegDecl`), and this
---   reader was left behind with zero call sites in the whole tree.  It came up because `FamilyE`
---   gained its §0c `stab` field and this was the one site that would have had to write `none` into
---   it — i.e. the one site that would have manufactured a family with no declared basis, which
---   `resolveRegs` exists to refuse.  Deleting beats updating: by consumer count it was already
---   dead, and keeping it would have kept a second, weaker way to build a `FamilyE`.
-
 /-- Strip a trailing `uses c: N, anc: M, q: K` declaration.
 
-Every gadget and program header now declares its totals, at the owner's instruction: *"this is
-helpful for reviewing/checking our SSA convention/index bounding, also helpful for our resource
-verification."*  Because it is a suffix, every production that looked at the end of a header line
-saw it instead of what it was looking for — and the gadget header did something worse than refuse
-(see `parseGadgetHeader`). -/
+Every gadget and program header declares its totals, in a suffix that is removed before the rest of
+the line is read (see `parseGadgetHeader`). -/
 def dropUsesE (t : String) : String :=
   match t.splitOn " uses " with
   | head :: _ :: _ => head.trimAscii.copy
@@ -90,7 +78,7 @@ def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
   --   absent rather than writing `anc: 0`, so demanding all three refused every program that
   --   allocates no ancilla patches at the top level.  `q` and `c` stay mandatory.
   -- `ancilla:` is the spelling; `anc:` is accepted only so the shipped corpus keeps
-  --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
+  --   parsing.
   -- `data:` is the field name, after the register it counts; `q:` is accepted so
   --   the shipped corpus and `.prog` keep parsing.
   -- At the QEC layer the field counts code blocks, so `LogicData:` is its name;
@@ -198,8 +186,7 @@ def callBinders (ln : Nat) (formals : List String) (args : List IdxExpr) :
       let s : IdxExpr := .var (snap k)
       (formals.getD k "_", s, IdxExpr.add s (.lit 1)))
 
-/-- A merge binding names a **declared** type.  Owner: *"you should declare code type
-`mergedSurface[[18,1,3]]` in the code declaration"*.  Repeating `[[n,k,d]]` at every merge site
+/-- A merge binding names a **declared** type.  Repeating `[[n,k,d]]` at every merge site
 stated the same parameters many times, so they could disagree; `codes:` states them once and a type
 it does not list is refused.  `n` is still checked against the operands by `obMergedN` — the
 declaration moved, the obligation did not. -/
@@ -248,8 +235,7 @@ structure GadgetR where
 gadget declared later and expansion terminates. -/
 structure ReadCtx where
   /-- The file's `codes:` type registry — a merge binding names a type declared there rather
-  than repeating `[[n,k,d]]` inline.  Owner: *"you should declare code type mergedSurface[[18,1,3]]
-  in the code declaration"*. -/
+  than repeating `[[n,k,d]]` inline. -/
   types   : List CodeType := []
   /-- The registers this unit declares — the program's, or one gadget's.  Not the file's: that is
   the whole point of §0b. -/
@@ -311,7 +297,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                    { st with obs := st.obs ++ [obDecode ln st.binders prev cr] })
       | _, _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
     | _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
-  -- `magic`, not `syscall magic`: the owner's spelling for this surface.
+  -- The spelling is `magic`, not `syscall magic`.
   else if l.startsWith "ppmrotQEC(" then
     let body := (l.drop 10).toString
     match closeIdx body.toList 0 0 with
@@ -438,7 +424,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   -- The obligations are the scoped form's, minus the scope: the range is still checked and still
   --   contributes to `aExt`, so the `anc:` header still has to account for it.  What is absent is
   --   `st.live`, and that is the truth — nothing closes over this patch.
-  -- A flat `split` — the closer of a flat merge (owner: no indentation, no `:`).  Both the bare
+  -- A flat `split`, the closer of a flat merge: no indentation and no `:`. Both the bare
   --   form and the corpus's `Z[…] Z[…] = split T0`, which names what the seam yields.
   else if l == "split" || (l.splitOn " = split ").length == 2 then
     .ok (QECProg.stmt QECStmt.split, { st with merges := st.merges.dropLast })

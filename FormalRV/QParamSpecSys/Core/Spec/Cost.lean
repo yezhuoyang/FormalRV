@@ -427,9 +427,8 @@ def paramsOf (ms : List (String × Nat)) : Option SysParams := do
 /-- **One instruction's duration, in nanoseconds.**
 
 The route is constant in the operand count — `Compile.routeHold d n = d + 3*n` is affine and this
-deliberately is not.  The owner's model: bringing a group together costs a fixed average time
-whatever its size.  `Compile.route_hold_grows_with_arity` remains true of the old model and is no
-longer the one this layer uses. -/
+deliberately is not.  Bringing a group together costs a fixed average time whatever its size.
+`Compile.route_hold_grows_with_arity` is about the affine model, which this layer does not use. -/
 def opHoldNs (P : SysParams) (k : SysOpKind) : Nat :=
   match k with
   | .gate1q _         => P.gate1qNs
@@ -484,7 +483,6 @@ def opHoldNsAt (P : SysParams) (env : String → Nat) (k : SysOpKind) : Nat :=
   | .idleExtract _ r => max 1 (r.eval env) * (4 * P.gate2qNs + P.measureNs + P.resetNs)
   | k => opHoldNs P k
 
-
 /-! ## §3. Timing.
 
 Reused, not re-derived.  `System/Compile.lean` already owns the timing model — `opHold` is the
@@ -497,12 +495,8 @@ disagree with. -/
 The hold model is `Compile.opHold` — reused, not re-chosen.  It is the same table the listing's
 own `# holds` header reports.
 
-**A loop body is visited at its last trip's offset, and that is a real fix, not a refinement.**
-This walk previously took each op's `startAt` as its absolute time, which inside a `forRange` is the
-time relative to a trip.  On a 4-trip loop of period 54 it reported a makespan of 54 where the true
-extent is 216 — an under-report by the trip count, on the one quantity every timing claim rests on.
-It was invisible only because no shipped listing loops, which is the same reason the loop invariants
-are vacuous: one gap was hiding the other.
+A loop body is visited at its last trip's offset, because inside a `forRange` an operation's
+`startAt` is relative to its trip: a loop of 4 trips of period 54 takes 216.
 
 What this does and does not cover.  Visiting the last trip is exact for the makespan (trips are
 uniform and the last is latest) and it checks one representative trip for `serialFits` /

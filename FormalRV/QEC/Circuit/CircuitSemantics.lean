@@ -60,7 +60,7 @@ def conjOp : PhysOp → PauliString → PauliString
     `g₁; …; g_k` applies `g_k` first; this forward fold agrees with it
     whenever the conjugating ops mutually commute — which holds for every
     `CheckBlock` (a CNOT fan sharing its ancilla as common control/target),
-    and matches the legacy `measGadgetConj`/`xMeasGadgetConj` folds exactly.
+    and matches the `measGadgetConj`/`xMeasGadgetConj` folds exactly.
     A future non-CSS extension with basis-change gates must revisit the
     order convention. -/
 def conjOps (ops : PhysCircuit) (p : PauliString) : PauliString :=

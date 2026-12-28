@@ -672,23 +672,3 @@ end FormalRV.QParamSpec.QParamSpec
 
 /-! ## §6 Axiom audit -/
 
-section AxiomAudit
-open FormalRV.QParamSpec.QParamSpec.DefCongr
-
-#print axioms evalF_defEnv_congr
-#print axioms band_wires_defEnv_congr
-#print axioms writer_wires_defEnv_congr
-#print axioms writer_denote_defEnv_congr
-#print axioms ket_denote_defEnv_congr
-#print axioms assertion_toVec_defEnv_congr
-#print axioms band_wires_defEnv_congr_is_satisfiable
-#print axioms bandCall_is_not_the_miss
-
-#print axioms ket_wires_defEnv_congr
-#print axioms writer_proj_defEnv_congr
-#print axioms satisfiesWriter_defEnv_congr
-#print axioms satisfiesKetStab_defEnv_congr
-#print axioms underBinders_defEnv_congr
-#print axioms specTriple_defEnv_congr
-
-end AxiomAudit

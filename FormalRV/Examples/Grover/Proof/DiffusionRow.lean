@@ -739,22 +739,4 @@ theorem groverDiffusion_row_is_satisfiable (F : Nat) (c : Ctx)
   groverDiffusion_meets_its_spec F c 8 1 4 hnc hac (by omega) (by omega) 0 [] [] _
     (groverDiffusion_lower_G 8 1 4 0 [] [])
 
-#print axioms groverDiffusion_lower_G
-#print axioms gd_midSpec
-#print axioms gdMat_on_input_band
-#print axioms groverDiffusion_row_of_matrix
-#print axioms groverDiffusion_correct
-#print axioms groverDiffusion_meets_its_spec
-#print axioms groverDiffusion_row_is_satisfiable
-#print axioms groverDiffusion_row_holds_at_a_real_loop_cell
-#print axioms groverDiffusion_pre_holds_at_a_real_loop_cell
-#print axioms groverDiffusion_lower_G_n2
-#print axioms gd_midSpec_n2
-#print axioms groverDiffusion_correct_n2
-#print axioms groverDiffusion_meets_its_spec_n2
-#print axioms groverDiffusion_n2_row_holds_with_the_lowering
-#print axioms groverDiffusion_n2_pre_holds_at_the_witness
-#print axioms gdMid_flips_the_zero_word
-#print axioms grvNegDiffuse_is_not_the_identity
-
 end FormalRV.Examples.Grover

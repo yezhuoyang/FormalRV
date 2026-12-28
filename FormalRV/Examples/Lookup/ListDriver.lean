@@ -202,13 +202,10 @@ theorem list_driver_still_refutes_a_named_wire_error :
   rw [hbad, hgood]
   exact pure_flip_ne 3 0 (by omega)
 
-/-! ## §4 ✅ no local column — `specTriple`'s own `| none =>` arm is the obligation
+/-! ## §4 no local column — `specTriple`'s own `| none =>` arm is the obligation
 
 `QParamMeaning.specTriple`'s `| none =>` line is `satisfiesKetStab`, so §5's rows are stated
 against the real obligation and need no local copy of it and no bridge. -/
-
-#print axioms branch_mixture_accepted_and_full_equality_refuses
-#print axioms list_driver_still_refutes_a_named_wire_error
 
 end FormalRV.Examples.Lookup.ListDriver
 
@@ -367,7 +364,7 @@ theorem lkSeg_symbolic_record_at_comReady_fuel :
 theorem lkSeg_symbolic_record_evaluates_to_zero :
     lkRecSlot.eval [] aenvT = 0 ∧ lkRecSlot.eval env1 aenvT = 5 := ⟨rfl, rfl⟩
 
-/-- ✅ **the ground fuel, pinned both ways.** -/
+/-- **the ground fuel, pinned both ways.** -/
 theorem lkSeg_ground_fuel :
     isGround (elabAt lkGadgets aenvT 18 env2 lkSegBody) = false
       ∧ isGround (elabAt lkGadgets aenvT 19 env2 lkSegBody) = true := ⟨rfl, rfl⟩
@@ -431,20 +428,6 @@ theorem lkSeg_branch_core_always_exists (M : DensityMat 10) :
     (8 : Nat) • ((8 : ℂ)⁻¹ • M) = M := by
   rw [← Nat.cast_smul_eq_nsmul ℂ, smul_smul]
   norm_num
-
-#print axioms lkSegKet_is_the_parse
-#print axioms lkSegPre_is_the_parse
-#print axioms lkSeg_branch_core_always_exists
-#print axioms lkSeg_wires_at_d2
-#print axioms lkSeg_restWires_at_d2
-#print axioms lkSeg_comReady_is_not_ground
-#print axioms lkSeg_symbolic_record_at_comReady_fuel
-#print axioms lkSeg_symbolic_record_evaluates_to_zero
-#print axioms lkSeg_ground_fuel
-#print axioms lkSeg_recLits_at_d2
-#print axioms lkSeg_cifLits_at_d2
-#print axioms lkSeg_comReady_fuel_loses_a_record_wire
-#print axioms lkSeg_recLits_grows
 
 end FormalRV.Examples.Lookup.ListDriverLane
 

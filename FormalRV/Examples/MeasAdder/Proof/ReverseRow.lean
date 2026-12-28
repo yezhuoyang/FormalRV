@@ -14,11 +14,7 @@ channel is stated once in `bandMix` form (`ma_release_chan`), the three corpus r
 open FormalRV.QParamSpec
 open FormalRV.QParamSpec.BasisZeroAt
 
-
-
 namespace FormalRV.Examples.MeasAdder
-
-
 
 open FormalRV.QParamSpec.QParamSpec
 
@@ -81,10 +77,10 @@ theorem ma_vRevSeg_unfold (F : Nat) (c : Ctx) (M J X : SExpr) :
 
 /-- **`vRevSeg` as a value.**
 
-**The fuel grows by two per level and the constant is `ma_vMInt_value`'s, not mine.**  That
-lemma puts its call at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an
-argument, so one level costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is
-`F + 2*m + 9`, and at level `m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
+**The fuel grows by two per level and the constant is `ma_vMInt_value`'s.** That lemma puts its call
+at `F+8` with its arguments at `F+7`; the recursive `vRevSeg` sits in an argument, so one level
+costs 1 to enter `vRevSeg` plus the gap `vMInt` opens.  The bound is `F + 2*m + 9`, and at level
+`m+1` the inner call lands at exactly `F + 2*m + 9` — the IH.
 
 `hmj : m ≤ j` is load-bearing, not housekeeping.  `ma_vMInt_value` demands `1 ≤ I`, and the
 index here is `j - m`; at `m = j` the innermost application is `vMInt 1` and one step further
@@ -198,17 +194,12 @@ theorem vRevSegNat_foldl_at (n x : Nat) :
       = vRevSegNat (n-2) (n-2) x :=
   vRevSegNat_foldl (n-2) x (n-2)
 
-#print axioms ma_vRevSeg_value
-#print axioms ma_vRevSeg_value_is_satisfiable
-#print axioms vRevSegNat_foldl
-
 end FormalRV.Examples.MeasAdder
 
 /-! # §18  The three program/composite rows — `gidneyMeasReverse`, `gidneyAddMeasured`, `measAdder`.
 
 These rows use the composition calculus §17 names (`MxL` / `MxL_push'` / `MxL_seq'`, `bandMix`,
 `specTriple_of_basis_mixture`), which this file imports, and none of them is on the `none` arm. -/
-
 
 namespace FormalRV.Examples.MeasAdder
 
@@ -755,9 +746,5 @@ theorem gidneyMeasReverse_requires_is_satisfiable (F : Nat) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI] <;>
     norm_num
-
-#print axioms gidneyMeasReverse_correct
-#print axioms gidneyMeasReverse_meets_its_spec
-#print axioms gidneyMeasReverse_row_is_satisfiable
 
 end FormalRV.Examples.MeasAdder

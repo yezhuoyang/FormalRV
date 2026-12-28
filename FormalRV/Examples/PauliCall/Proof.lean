@@ -138,10 +138,4 @@ theorem callProg_pre_is_satisfiable (de : DefEnv) (fuel : Nat) :
   simp [SProp'.holds, SExpr.evalF, Ctx.withVar, Ctx.lookupVar, toI]
   norm_num
 
-
-
-#print axioms callProg_correct
-#print axioms callProg_pre_is_satisfiable
-#print axioms loadConst_correct
-
 end FormalRV.Examples.PauliCall

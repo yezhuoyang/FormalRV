@@ -195,8 +195,8 @@ theorem cxExpMeasure_R_count_parsed_holds (dim numMults wExp : Nat) (env : VarEn
 /-! ### §11f Anti-vacuity — at a point `cxExpMeasure`'s own `requires` admits
 
 `requires 0 < numMults*wExp ∧ expWire + numMults*wExp ≤ recBase ∧ recBase + numMults*wExp ≤ dim`.
-At `wExp = 2`, `numMults = 3`, `expWire = 0`, `recBase = 8`, `dim = 64`: `0 < 6` ✓,
-`0 + 6 = 6 ≤ 8` ✓, `8 + 6 = 14 ≤ 64` ✓.  Every conjunct checked numerically, which is the
+At `wExp = 2`, `numMults = 3`, `expWire = 0`, `recBase = 8`, `dim = 64`: `0 < 6`,
+`0 + 6 = 6 ≤ 8`, `8 + 6 = 14 ≤ 64`.  Every conjunct checked numerically, which is the
 discipline `unsatisfiable-hypothesis-passes-every-gate` asks for. -/
 
 theorem cxExpMeasure_column_is_satisfiable :
@@ -522,7 +522,7 @@ theorem relocAdder_R_count_parsed_holds (dim n : Nat) (env : VarEnv) (off : Nat)
 /-! ### §12g Anti-vacuity — at a point `relocAdder`'s own `requires` admits
 
 `requires 0 < n ∧ accBase + n ≤ addBase ∧ addBase + n + 1 ≤ dim`.  At `n = 5`, `accBase = 0`,
-`addBase = 8`, `dim = 64`: `0 < 5` ✓, `0 + 5 = 5 ≤ 8` ✓, `8 + 5 + 1 = 14 ≤ 64` ✓. -/
+`addBase = 8`, `dim = 64`: `0 < 5`, `0 + 5 = 5 ≤ 8`, `8 + 5 + 1 = 14 ≤ 64`. -/
 
 theorem relocAdder_column_is_satisfiable :
     SpecCost [("n", 5)] []
@@ -567,10 +567,10 @@ only fuel-consuming arm of `SExpr.evalF`: at fuel `1` the inner `bit` would read
 whole column would silently claim `clifford = 0`.  The block's fuel is `64`, which is `62 + 2`;
 §13a carries that arithmetic explicitly rather than hiding it in a numeral.
 
-The circuit rail has its own fuel trap and it is measured in §13g: at two peels the loop is
+On the circuit side (§13g), at two peels the loop is
 unrolled but the `ite` is not yet resolved, and `Circ.costN?` then evaluates the predicate in the
 cost walk's environment where `i` is unbound — reading `i = 0` for every trip and returning `n`
-instead of `popCount(cst, n)`.  ⇒ `f + 4` is not decoration.
+instead of `popCount(cst, n)`. This is why the fuel is `f + 4`.
 
 Neither column is DRAPER's or Cain–XU's: constant-preparation is stated in both papers only as
 "XOR in the constant", and `popCount(cst, n)` is our count.  Labelled as ours. -/
@@ -860,7 +860,7 @@ theorem cPrepMasked_R_count_parsed_holds (dim cst n : Nat) (env : VarEnv) (off :
 
 `cPrepConst`'s `requires` is `addBase + n ≤ dim`; `cPrepMasked` adds
 `(∀ i < n . ctrlIdx ≠ addBase + i) ∧ ctrlIdx < dim`.  At `addBase = 8`, `n = 5`, `dim = 64`,
-`ctrlIdx = 0`: `8 + 5 = 13 ≤ 64` ✓, and `0 ∉ {8,…,12}` ✓, `0 < 64` ✓.
+`ctrlIdx = 0`: `8 + 5 = 13 ≤ 64`, and `0 ∉ {8,…,12}`, `0 < 64`.
 
 The constant is `cst = 13 = 0b01101`, whose popcount over 5 bits is **3, not 5 and not 0** — so
 the column is known to be about a number that neither degenerate reading produces. -/

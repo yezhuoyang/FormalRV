@@ -610,19 +610,6 @@ theorem grover_iterate_on_superOf (hBS : BandSpan)
   rw [oracle_half_masked dim base p n hfit hD (Finset.range (2 ^ n)) α (bandAssign base n)]
   exact diffusion_half_of_bandSpan hBS dim base n hfit Dmid hDmid _
 
-/-! ## §5. The gate (original ten). -/
-
-#print axioms oracle_half_masked
-#print axioms oracle_half_is_inhabited
-#print axioms oracle_half_degenerates_at_empty_mark
-#print axioms bandMat_herm
-#print axioms bandMat_involutive
-#print axioms uniform_overlap
-#print axioms diffusion_from_bandSpan
-#print axioms diffusion_on_superOf
-#print axioms diffusion_half_of_bandSpan
-#print axioms grover_iterate_on_superOf
-
 /-! ## §6. Audit additions -/
 
 /-! ### §6.1 The §2.5 sign claim, discharged.
@@ -787,17 +774,6 @@ theorem grover_iterate_language_n2 (hBS : BandSpan) (dim base : Nat) (hfit : bas
   obtain ⟨Dmid, hDmid⟩ := midSpec_two dim base hfit
   exact ⟨_, _, grover_iterate_on_superOf hBS dim base 2 hfit p
     (BasisAct.langCZ dim base (base + 1) (by omega) (by omega) (by omega)) Dmid hDmid α⟩
-
-/-! ### §6.5 The §6 gate. -/
-
-#print axioms superOf_neg
-#print axioms masked_bit
-#print axioms masked_marks_exactly_one
-#print axioms midSpec_of_basisAct
-#print axioms midSpec_zero
-#print axioms midSpec_one
-#print axioms midSpec_two
-#print axioms grover_iterate_language_n2
 
 end FormalRV.Examples.Grover.Spec.L1
 

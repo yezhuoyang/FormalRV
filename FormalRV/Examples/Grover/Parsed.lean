@@ -94,7 +94,6 @@ corpus writes `zeroBits(n, s)`, because `FormalRV/QParamSpec/Parser.lean` refuse
 than the assertion of it.  `Σ` is `SExpr.sum`, whose body is evaluated under `Ctx.withVar`, so the
 summand's `s` must still resolve past the freshly bound `i`. -/
 
-
 /-- **`zeroBits` and `popCount` partition the band.**
     `FormalRV/Examples/Grover/GadgetSpec/SpecFields.lean`'s `zeroBits` counts the complement of this
     file's `popCount` over the same `List.range n`. -/
@@ -373,25 +372,17 @@ What is and is not available, so the next step is mechanical rather than a searc
     `ZeroAt dim (anc + j) ρ` for every `j < n - 2`, at every `t ≤ k`;
   * `Meaning.padBand_stabilises` reduces the band to its cells, and
     `writer_ketConst_is_padBand` is `rfl`, so the parsed writer is a `padBand`;
-  * ✅ **the one-sided ⟶ conjugation arrow is now wired** —
-    `Meaning.satisfiesWriter_ketConst_of_support`.  It takes one fact per wire,
-    `proj q dim b * c_eval C ρ = c_eval C ρ` (the one-sided `ZeroAt` the `kz`/`ez` calculus already
-    produces) plus `ρᴴ = ρ` for the input (`Meaning.outer_conjTranspose`, any pure state), and
-    returns `satisfiesWriter`.  The history is kept because this bullet was wrong **twice**:
-      - first "no `c_eval`-preserves-Hermiticity lemma exists" — stale; it did
-        (`c_eval_conjTranspose`, `FormalRV/QParamSpec/QParam/QParamMeaning.lean`);
-      - then "✅ gap is closed … `padBand_stabilises_of_support` consume[s] it" — an overclaim.
-        That lemma takes Hermiticity as a hypothesis and had **zero consumers outside its own
-        file**; nothing composed the two.  An adversarial audit caught it, not the compiler —
-        a lemma nobody calls is still green.
-    So a `ketConst` `ensures` column is now band bookkeeping only: supply the per-wire facts.
-  * ✅ **the padding bands need no new theorem either.**
-    `FormalRV.Examples.Grover.Ancilla.kz_groverProg` is stated at a general wire `q`, excluded only
-    from the input band (`h`) and the record band (`hr`) — `grover_A_holds` is just that
-    instantiated at `q = anc + j`.  So all of `[n, rec + n)` (ancillas and padding) is one
-    instantiation plus the arithmetic `n ≤ anc`, `anc + (n-2) ≤ rec`, which `GroverW` already
-    supplies.
-  * ✅ **the input band `[0, n)` is released** —
+  * The one-sided form gives the conjugated one by `Meaning.satisfiesWriter_ketConst_of_support`.
+    It takes one fact per wire, `proj q dim b * c_eval C ρ = c_eval C ρ` (the one-sided `ZeroAt` the
+    `kz`/`ez` calculus already produces) plus `ρᴴ = ρ` for the input (`Meaning.outer_conjTranspose`,
+    any pure state), and returns `satisfiesWriter`.  So a `ketConst` `ensures` column is now band
+    bookkeeping only: supply the per-wire facts.
+  * The padding bands need no further theorem. `FormalRV.Examples.Grover.Ancilla.kz_groverProg` is
+    stated at a general wire `q`, excluded only from the input band (`h`) and the record band (`hr`)
+    — `grover_A_holds` is just that instantiated at `q = anc + j`.  So all of `[n, rec + n)`
+    (ancillas and padding) is one instantiation plus the arithmetic `n ≤ anc`, `anc + (n-2) ≤ rec`,
+    which `GroverW` already supplies.
+  * **the input band `[0, n)` is released** —
     `FormalRV.Examples.Grover.Readout.grover_zeroAt_inputs`, and with §6b
     `FormalRV.Examples.Grover.Readout.grover_zeroAt_below_records` gives `ZeroAt dim q` for
     **every** `q < rec + n`, i.e. the whole band this `ensures` names, per wire.  It composes three
@@ -400,7 +391,7 @@ What is and is not available, so the next step is mechanical rather than a searc
     composition. Two steps there are real and were verified, not assumed: `0 + i` is not defeq to
     `i` (`Nat.add` recurses on its second argument), and `rw [elab_seq]` cannot see through the
     `prog_def` constant `groverProg`, so the three-factor text must be spelled out in a `show`.
-  * ✅ **and the column is now discharged — `grover_A_parsed_holds` (§5b below).**  Both steps that
+  * **and the column is now discharged — `grover_A_parsed_holds` (§5b below).**  Both steps that
     were owed are written: `GroverParsed` imports `GroverReadout`, and
     `Meaning.toVec_ketConst_false` identifies the parsed `assumes` with the all-zeros pure state.
     That second step is not `rfl` — `Ket.denote` returns a list folded with `•`/`List.sum` and the
@@ -557,14 +548,6 @@ five `Cost` keys and `toffdepth`. -/
 
 end FormalRV.Examples.Grover.Parsed
 
-#print axioms FormalRV.Examples.Grover.Parsed.grover_R_count_parsed_holds
-#print axioms FormalRV.Examples.Grover.Parsed.grover_resource_is_the_parse
-#print axioms FormalRV.Examples.Grover.Parsed.grover_resource_is_not_empty
-#print axioms FormalRV.Examples.Grover.Parsed.grover_resource_refutes_a_wrong_clifford
-#print axioms FormalRV.Examples.Grover.Parsed.grover_corpus_clifford_is_refuted
-#print axioms FormalRV.Examples.Grover.Parsed.grover_R_depth_parsed_holds
-#print axioms FormalRV.Examples.Grover.Parsed.grover_resource_is_fully_meant
 -- the `A` column.
-#print axioms FormalRV.Examples.Grover.Parsed.grover_assumes_band_wires_lt
-#print axioms FormalRV.Examples.Grover.Parsed.grover_A_parsed_holds
+
 #verify_clean FormalRV.Examples.Grover.Parsed.grover_A_parsed_holds

@@ -400,8 +400,4 @@ theorem adm_of_tables (tanf tbar : Nat → Nat) (F : Nat)
   all_goals norm_num [SProp'.holds, CmpOp.rel, evalF_var_any, evalF_lit_any, evalF_add_any,
     evalF_sub_any, evalF_mul_any, evalF_pow_any, evalF_fdiv_any, toI]
 
-#print axioms dwW_law
-#print axioms adm_crtUnits
-#print axioms adm_of_tables
-
 end FormalRV.Audit.Gidney2025.ResourceWitnessAdmissible

@@ -261,8 +261,7 @@ inductive Outcomes where
   | and (l r : Outcomes)
   deriving Inhabited, Repr, Lean.ToExpr
 
-/-- **A spec block — the five lines, and nothing else.**
-    `requires` is the only line that was ever read before this file existed. -/
+/-- A spec block: its five lines. -/
 structure SpecBlock where
   unit     : String
   /-- the `∀ v < e .` / `∀α .` prefix binders the block opens with -/

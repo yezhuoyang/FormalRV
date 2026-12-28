@@ -200,8 +200,8 @@ theorem uc_eval_compileLadder_prod {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : Li
       rw [uc_eval_seq, ih]
       simp [List.reverse_cons, List.map_append, List.prod_append]
 
-/-- Equivalent phrasing of (C2) with the `reverse` on the outside — the form stated in the task
-description.  `List.map_reverse` relates the two. -/
+/-- Equivalent phrasing of (C2) with the `reverse` on the outside  `List.map_reverse` relates the
+two. -/
 theorem uc_eval_compileLadder_prod' {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : List PhaseRot) :
     (uc_eval (compileLadder c rs : BaseUCom dim) : Square dim)
       = ((rs.map (fun r => (uc_eval (compileRot c r : BaseUCom dim) : Square

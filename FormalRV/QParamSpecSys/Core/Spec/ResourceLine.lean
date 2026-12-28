@@ -294,16 +294,14 @@ Presence is a property of the text.  `specFloors` is not consulted here, for the
 def specBoundKeysPresent (ss : List (String × Nat)) : List String :=
   specBoundKeyNames.filter (fun k => (declared ss k).isSome)
 
-
 /-- The supply keys a `machine` block may name, each paired with the demand it bounds.
 
 The pairing is the whole content of this table and it is written once.  A per-key `if` scattered
 through the checker is how `decoders` comes to be compared against the bandwidth. -/
 def supplyPairs (P : SysParams) (env : String → Nat) (p : SysProg) : List (String × Nat) :=
   let s := specOf P env p
-  -- `decoders`, `bandwidth` and `routes` are gone — see the note above `machineSupply`.  Their
-  --   Demand is still computed and still reported by `specKeys`; what is retired is comparing it
-  --   against a ceiling this repository invented.
+  -- `decoders`, `bandwidth` and `routes` have no supply (see the note above `machineSupply`);
+  -- `specKeys` reports their demand.
   [("qubits", s.peakQubits), ("factories", s.peakMagic),
    -- The control limit.  Demand is `peak_gates`; supply is what the hardware can drive at once.
    ("max_parallel_gates", s.peakGates)]
@@ -331,12 +329,8 @@ def machineKeysPresent (ms : List (String × Nat)) : List String :=
 
 /-! ### The supply side is a `Machine`, not a set of numbers in a text file.
 
-**This is the consolidation.**  `System/Machine.lean` has declared `maxPatches`,
-`decoderService`, `factoryCount`, `syndromeBandwidth` and `routingBandwidth` all along — and nothing
-read a `.sysprog`, so the system layer grew 46 superseded modules re-modelling those same quantities
-with numbers that contradict each other (rival device totals 22 071 129 vs 19 248 768, rival factory
-counts 1093 vs 28).  A `machine { … }` block whose numbers were invented here would be the
-forty-seventh.
+The quantities are those that `System/Machine.lean` declares: `maxPatches`, `decoderService`,
+`factoryCount`, `syndromeBandwidth` and `routingBandwidth`.
 
 ⇒ The block is the projection of a `Machine` record, and `Pins` holds the text and the record equal.
 A listing that names a machine is naming one that exists in Lean. -/

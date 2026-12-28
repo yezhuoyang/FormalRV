@@ -80,10 +80,8 @@ def indentOf (s : String) : Nat := ((s.takeWhile (fun c => c == ' ')).toString).
 
 /-! ## §1. `IdxExpr` is read by `QParamQEC/IdxRead.lean`.
 
-One reader, not a copy.  It belongs to the language that reads `.qec` text, not to the module
-that happened to need it first, so it lives in `QParamQEC` -- the owner's rule is that the `.qec`
-language is defined in `QParamQEC/` and `QParamSpecQEC/`, nowhere else.  This module imports
-down to it: System surface -> QEC surface. -/
+The reader of `.qec` text is in `QParamQEC`, where the `.qec` language is defined. This module
+imports down to it: System surface -> QEC surface. -/
 open FormalRV.QParamQEC
 
 /-! ## §2. Times, sites, bands. -/
@@ -277,10 +275,8 @@ An instruction may name no sites at all.  `request_magic  state=|T>` draws from 
 touches no qubit; refusing it (with *"instruction names no sites"*) would make every listing that
 schedules magic unreadable.
 
-`consumes` and `adaptive=1` are not in the grammar.  The owner`s ruling: *"There is no need
-to add `consumes data[0]` … anywhere for any resource."*  They say nothing the operand list does
-not.  The fields stay on `SysOp` because the request and declaration checks count a consumed
-site as a use. -/
+`consumes` and `adaptive=1` are not in the grammar.  They say nothing the operand list does not. The
+fields stay on `SysOp` because the request and declaration checks count a consumed site as a use. -/
 def parseOp (line : String) : Except String SysOp := do
   match fields (tr line) with
   | [] => .error "empty instruction"
@@ -301,7 +297,7 @@ def parseOp (line : String) : Except String SysOp := do
           | _ => ([], rest0)
         | [] => ([], rest0)
       -- **A destination may precede the opcode, when the instruction burns a workspace.**
-      --   Owner's form: `@t  ancilla[218:226] request_magic  state=|T>  with ancilla[227:1045]`
+      --   The form is `@t ancilla[218:226] request_magic  state=|T>  with ancilla[227:1045]`
       --   — the result on the left, the workspace behind `with`.  `fields` splits on two spaces,
       --   so a prefixed destination arrives fused to the opcode in one field, separated by one.
       -- Split at the last space, not the first: a site list may contain spaces (`a[0], a[1]`)
@@ -723,9 +719,8 @@ def isBodyLine (l : String) : Bool :=
   !t.isEmpty && !t.startsWith "#" && !t.startsWith "resource"
     && !t.startsWith "spec" && !t.startsWith "machine"
     -- [!] `schedule` is not on this list, and that is deliberate.  The language has no
-    --   `schedule { … }` block (the owner`s decision); a line that opens one is therefore not a
-    --   declaration to skip but a statement that does not parse, and the reader says so rather
-    --   than ignoring it.
+    --   `schedule { … }` block so a line that opens one is a statement that does not parse, and the
+    --   reader says so.
 
 /-! ## §5b. The top level — `params`, `witness`, the gadget blocks, then the program.
 

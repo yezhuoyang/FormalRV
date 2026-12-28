@@ -294,11 +294,6 @@ theorem phPhaseWalkSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
     ¬ specCostOK rPW phD F c { cliff := 5 } :=
   phPhaseWalkSkeleton_refutes_a_wrong_clifford F c 3 hd { cliff := 5 } (by decide)
 
-#print axioms walk_hs
-#print axioms phPhaseWalkSkeleton_cost
-#print axioms phPhaseWalkSkeleton_specCostOK
-#print axioms phPhaseWalkSkeleton_refutes_a_wrong_clifford
-
 /-! ## §5b `phPhaseupFullSkeleton` — one call, and the second self-recursive row
 
 `phaseup.prog:41` is `phPhaseWalkSkeleton(w, 0, 0)` and nothing else, so this row is a citation
@@ -376,10 +371,6 @@ theorem phPhaseupFullSkeleton_refutes_five_at_three (F : Nat) (c : Ctx)
     (hw : c.lookupVar "w" = ((3 : ℕ) : ℂ)) :
     ¬ specCostOK rPF phD F c { cliff := 5 } :=
   phPhaseupFullSkeleton_refutes_a_wrong_clifford F c 3 hw { cliff := 5 } (by decide)
-
-#print axioms phPhaseupFullSkeleton_cost
-#print axioms phPhaseupFullSkeleton_specCostOK
-#print axioms phPhaseupFullSkeleton_refutes_a_wrong_clifford
 
 /-! ## §6 `phOneHotRead` — the Gray walk, cited across a `use` edge
 
@@ -598,11 +589,6 @@ theorem phOneHotRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v TOv :
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-#print axioms phG_has_gw
-#print axioms phOneHotRead_cost
-#print axioms phOneHotRead_specCostOK
-#print axioms phOneHotRead_refutes_a_wrong_clifford
-
 /-! ## §7 `phPhaseupSkeleton` — read · walk · un-read, and the Σ appears twice
 
 `phaseup.prog:36-38` is three statements, and every one of them is already priced: §6 twice and
@@ -752,10 +738,8 @@ theorem phPhaseupSkeleton_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1v W2v 
 /-- Inhabited at `(w1,w2,tOff) = (2,1,0)` over `[5,3,9,14,7,1,2,15]`: the Σ reads `T[0], T[2],
     T[4], T[6]` — `5,9,7,2`, popcounts `2,2,3,1` — so the total is `18 + 3 + 2·8 = 37`.
     The stride is what this pins.  A row that had read at stride 1 would take `5,3,9,14`,
-    popcounts `2,2,2,3`, and land on `39`.  My first attempt at this control asserted `39` over a
-    four-entry table, where two of the four strided reads fall off the end and `getD` silently
-    returns `0` — `decide` refuted it.  A too-short table is a real way to make an anti-vacuity
-    control test the padding instead of the row. -/
+    popcounts `2,2,2,3`, and land on `39`.  The table has eight entries, so that all four strided
+    reads fall inside it: past the end `getD` returns `0`. -/
 theorem the_measured_phaseup :
     6*(2^2 - 1) + 3*(2^1 - 1)
       + 2 * (∑ k ∈ Finset.range (2^2),
@@ -769,9 +753,5 @@ theorem the_measured_phaseup_at_stride_one :
       + 2 * (∑ k ∈ Finset.range (2^2),
                popcN ([5,3,9,14,7,1,2,15].getD (0 + k * 2^0) 0) (2^2)) = 36 := by
   decide
-
-#print axioms phPhaseupSkeleton_cost
-#print axioms phPhaseupSkeleton_specCostOK
-#print axioms phPhaseupSkeleton_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourcePhaseup

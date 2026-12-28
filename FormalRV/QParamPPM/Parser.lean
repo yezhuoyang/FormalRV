@@ -99,9 +99,7 @@ The leaves are a Pauli-product measurement (`measStmt`), a reversible gate (`gat
 leaves `Circ.toQParamPPMAST` emits can be printed and read back; `File.lean` parses them. -/
 
 /-- **`measure <P> -> c[e]`** — a Pauli-product measurement.
-This used to be refused.  `QParamPPMAST` had only single-wire `meas`, so the parametric layer could
-not express its own ground layer's principal leaf; `QParamPPMAST.measP` was added for exactly
-this. -/
+It is read as `QParamPPMAST.measP`; `meas` is the single-wire case. -/
 def measStmt (P : List PFactorS) (dst : CSite) : Except String Body :=
   if P.isEmpty then .error "`measure` needs at least one Pauli factor" else .ok (.measP P dst)
 

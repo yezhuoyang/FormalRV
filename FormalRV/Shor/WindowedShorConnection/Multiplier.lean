@@ -200,9 +200,9 @@ theorem windowed2SelectedAddGate_wellTyped
              (h_b0_lt n hlt) (h_b1_lt n hlt) (h_b0_ne_b1 n hlt)
              (h_b0_ne_flag n hlt) (h_b1_ne_flag n hlt)⟩
 
-/-- **`h_sel_wt` — closed at the concrete layout.**  The window
+/-- `h_sel_wt` at the concrete layout: the window
     selected-add gate is well-typed at `bits + anc` for `anc ≥ 2·bits+11`,
-    discharging the obligation the headline previously carried. -/
+    -/
 theorem windowedSelectedAdd_wellTyped_concrete
     (bits N anc : Nat) (hbits : 1 ≤ bits) (h_even : 2 ∣ bits) (hN_pos : 0 < N)
     (hN : N ≤ 2 ^ bits) (hN2 : 2 * N ≤ 2 ^ bits) (h_anc : 2 * bits + 11 ≤ anc) (c' : Nat) :
@@ -218,6 +218,5 @@ theorem windowedSelectedAdd_wellTyped_concrete
     (fun k _ => by unfold wb0Idx wb1Idx; omega)
     (fun k _ => by unfold wb0Idx; omega)
     (fun k _ => by unfold wb1Idx; omega)
-
 
 end FormalRV.Arithmetic.WindowedShorConnection

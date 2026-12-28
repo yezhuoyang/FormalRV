@@ -539,8 +539,7 @@ def cohenSymp : SympGadget :=
 theorem cohenSymp_verifies : cohenSymp.verify = true := by decide
 
 /-- **And its data code is genuinely deformed** — the undeformed `ZZZZ·I` is not a merged
-element, so any clause demanding zero-padded survival must reject this gadget.  That is exactly what
-the retired `preservesOK`/`noExtraOK`/`ancillaSaturatedOK` did. -/
+element, so any clause demanding zero-padded survival must reject this gadget.  -/
 theorem cohenSymp_is_deformed :
     inRowspace cohenSymp.mergedS
         [false, false, false, false, false, true, true, true, true, false] = false
@@ -637,8 +636,8 @@ def lp15GraphGadget : SympGadget :=
 
 /-- **It verifies.**  The clause set accepts Cain–Xu's own gadget shape on the real LP code.
 
-The retired zero-padding clauses rejected this gadget.  That was a false negative, and this
-theorem is the reason they were replaced by `releaseOK`/`ancZSaturatedOK`. -/
+Clauses that demand zero-padded survival would reject this gadget; `releaseOK` and `ancZSaturatedOK`
+accept it. -/
 theorem lp15GraphGadget_verifies : lp15GraphGadget.verify = true := by decide
 
 /-- **And it satisfies the ledger**: `k̃ = 2 = k − t = 3 − 1`, on the real code. -/
@@ -651,8 +650,7 @@ Deformed: the undeformed `Z₂Z₃Z₁₄·I` is not in the merged group, while 
 
 So any clause demanding that data stabilizers survive zero-padded must reject this gadget.  On
 `lp15` that is not a corner case: every qubit lies in a Z-check, so no single-qubit ancilla
-connection — the paper's own one-to-one class — can ever satisfy it.  Shipped as a theorem so the
-retired clauses cannot be reinstated by anyone reading only the docstrings. -/
+connection — the paper's own one-to-one class — can ever satisfy it.  -/
 theorem lp15_data_check_is_deformed :
     inRowspace lp15GraphGadget.mergedS (zero_vec 16 ++ (ind 15 [2,3,14] ++ [false])) = false
     ∧ inRowspace lp15GraphGadget.mergedS (zero_vec 16 ++ (ind 15 [2,3,14] ++ [true])) = true := by

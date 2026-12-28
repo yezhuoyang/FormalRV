@@ -707,26 +707,3 @@ end FormalRV.QParamSpec.QParamSpec
 
 /-! ## §5 Axiom audit -/
 
-section AxiomAudit
-open FormalRV.QParamSpec.QParamSpec.RenameCongr
-
-#print axioms evalF_rename
-#print axioms band_wires_rename
-#print axioms writer_wires_rename
-#print axioms writer_denote_rename
-#print axioms ket_denote_rename
-#print axioms assertion_toVec_rename
-#print axioms Renamed.bind
-#print axioms evalF_rename_is_satisfiable
-#print axioms evalF_rename_needs_freshness
-#print axioms evalF_rename_needs_the_crossing
-
-#print axioms ket_wires_rename
-#print axioms writer_proj_rename
-#print axioms satisfiesWriter_rename
-#print axioms satisfiesKetStab_rename
-#print axioms underBinders_rename
-#print axioms asWriter_rename
-#print axioms specTriple_rename
-
-end AxiomAudit

@@ -58,21 +58,21 @@ structure GadgetSpec where
       `depth prog`; a lane that needs more says so here rather than inside a proof. -/
   fuel : VarEnv → Nat
 
-  -- ══ `W` — well-formedness, highest priority ══
+  -- `W` — well-formedness, highest priority
   /-- **The precondition**, as a field over `(dim, env)`: reading the record tells you which
       parameter points the spec claims, without reading any proof (`GadgetCert`'s one good idea).
       Wire distinctness, band-fits-`dim`, arity, `n ≥ 1` all live here.  The language cannot state
       them, so absent from this field means absent, full stop. -/
   W : Nat → VarEnv → Prop
 
-  -- ══ `S` — semantic action, on the canonical path ══
+  -- `S` — semantic action, on the canonical path
   /-- **The guarantee**, about the lowering of `prog` — not about a map that happens to be
       mentioned nearby.  `CircuitCert.realizes` is the precedent: the obligation's type names the
       circuit, so the circuit cannot be decoration. -/
   S : ∀ dim : Nat, VarEnv → BaseCom dim → Prop
   /-- **The anti-vacuity guard for `S`, and it is mandatory.**  `S_holds` alone is vacuous if the
-      lowering is `none` (`LoweringCert` D1: `none = none`) or `cskip` (D2/D3: a zero-trip loop, and
-      a `useq` chain of `cskip`s passes both retired shape tests). -/
+      lowering is `none` (`LoweringCert` D1: `none = none`) or `cskip` (D2/D3: a zero-trip loop, or
+      a `useq` chain of `cskip`s). -/
   lowers : ∀ (dim : Nat) (env : VarEnv), W dim env →
     ∃ C : BaseCom dim,
       (elabAt genv aenv (fuel env) env prog).toBaseCom aenv dim env 0 = some C ∧ 0 < comOps C
@@ -86,14 +86,14 @@ structure GadgetSpec where
   S_holds : ∀ (dim : Nat) (env : VarEnv), W dim env → ∀ C : BaseCom dim,
     (elabAt genv aenv (fuel env) env prog).toBaseCom aenv dim env 0 = some C → S dim env C
 
-  -- ══ `A` — ancilla cleanliness, mandatory, never folded into `S` ══
+  -- `A` — ancilla cleanliness, mandatory, never folded into `S`
   /-- **What must be clean.**  Its own field because no value proof detects its failure.
       "None borrowed" is written `fun _ _ => True` — explicitly.  Omission is not the same as none,
       and here omission does not typecheck. -/
   A : Nat → VarEnv → Prop
   A_holds : ∀ (dim : Nat) (env : VarEnv), W dim env → A dim env
 
-  -- ══ `R` — resource, an independent path sharing only the program ══
+  -- `R` — resource, an independent path sharing only the program
   /-- Parameters fixed at compile time for costing (window widths; `§4 Lookup`'s recursion guard).
       **The loop bounds must not be here** — `peval1` folds only `known`-decidable `ite`s and
       leaves every loop symbolic, which is what keeps `R` a spec rather than a per-size test. -/
@@ -113,7 +113,7 @@ structure GadgetSpec where
   R_depth : Prop
   R_depth_holds : R_depth
 
-  -- ══ `N` — non-vacuity, guards all of the above ══
+  -- `N` — non-vacuity, guards all of the above
   /-- **A state the gadget moves.**  An ∃-statement; a `∀ f, f = f` here is the defect
       `GadgetSpecLedger.lean:305` documents. -/
   N_moves : Prop
@@ -197,8 +197,7 @@ noncomputable def probeSpec : GadgetSpec where
   -- A probe stands in for the state-movement claim.  A real lane must state `N_moves` on
   -- `c_eval` (or on `uc_eval` through `Lang.circUnitary?`).  Here it is only "the lowering is not
   -- the empty program", which is the weakest honest reading and is marked as such.
-  -- `Circ.applyNat` is deliberately not used: `SEMANTICS_ALLOWLIST` tags it legacy and
-  -- `ExI_Adder.lean:56` records that no legacy rail may appear in an obligation.
+  -- `Circ.applyNat` is not used: an obligation is stated on `c_eval`.
   N_moves := ∃ C : BaseCom 2,
     (elabAt [] [] 1 [] probeProg).toBaseCom [] 2 [] 0 = some C ∧ 0 < comOps C
   N_moves_holds := ⟨Com.embedU (BaseUCom.CNOT 0 1), rfl, Nat.zero_lt_one⟩
@@ -209,7 +208,7 @@ noncomputable def probeSpec : GadgetSpec where
     have h1 : (2 : Nat) = 1 := congrArg Cost.cliff h
     omega
 
-/-- …and the witness really is the probe program, not a lookalike. -/
+/-- The witness is the test program itself. -/
 theorem probeSpec_prog : probeSpec.prog = probeProg := rfl
 
 /-- **The guard fields are not free.**  The degenerate witnesses that fooled earlier rounds —
@@ -282,6 +281,5 @@ theorem call_blocks_the_symbolic_cost :
 #verify_clean FormalRV.QParamSpec.probeSpec_prog
 #verify_clean FormalRV.QParamSpec.probeSpec_guards_are_real
 #verify_clean FormalRV.QParamSpec.call_blocks_the_symbolic_cost
-
 
 end FormalRV.QParamSpec

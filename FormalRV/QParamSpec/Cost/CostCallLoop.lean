@@ -127,12 +127,4 @@ theorem transport_needs_groundness :
 theorem groundAfter_refuses_the_counterexample (genv : GadgetEnv) :
     groundAfter genv 0 (Circ.Rz (GExpr.lit 0) (GExpr.var "θ")) = false := rfl
 
-/-! ## §4 The axiom gate -/
-
-#print axioms cost_cell_transport
-#print axioms cost_call_forRange_sum_env
-#print axioms cost_call_forRange_const_env
-#print axioms transport_needs_groundness
-#print axioms groundAfter_refuses_the_counterexample
-
 end FormalRV.QParamSpec.CostCallLoop

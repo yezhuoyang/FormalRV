@@ -357,7 +357,6 @@ theorem toBaseCom_forRangeH_foldr (dim : Nat) (aenv : ArrEnv) (env : VarEnv) (of
     | cons k ks ih => simp only [List.foldr_cons, ih, hbody k]
   exact step _
 
-
 /-! ### §1d. The totality column — `isSome` in, `isSome` out
 
 The rules above are value-level: each needs an explicit `cell` for the loop body.  That is right for
@@ -431,12 +430,8 @@ body lies in the `Gate` fragment and `Gate.ctrlBy` accepts it (it refuses a `CCX
 mirror that two-part condition, `lowerReady` accepts only `ctrl _ (.Rz _ _)` — the arm with its own
 case in the lowering.  That is sound, because it under-approximates.
 
-**Corrected — an earlier version of this paragraph added "and it is sufficient: the GE2021 gadget
-closure's only `ctrl` is `ctrl _ (Circ.Z _)`".  That was inherited from a survey I did not check,
-and `gidneyGadgets` has two** — `maskedPhaseFlips` (`:340`, the `CZ`) and `cosetPrep` (`:409`, whose
-body is a loop).  It is true of the gadgets reachable from `ge2021FullShor` and false of the
-library.  §1f' records the measurement and what it costs.  Widening it later is a strictly local
-change.
+`gidneyGadgets` has two gadgets with a `ctrl`: `maskedPhaseFlips` (the `CZ`) and `cosetPrep`, whose
+body is a loop and which `ge2021FullShor` does not reach (§1f').
 
 Note what `lowerReady` does not exclude, and why that is the point: `H`, `Rz`, `measure` and `cif`
 are all accepted.  They are outside the reversible fragment of `CircBaseComGateFragment`, but
@@ -995,8 +990,8 @@ theorem lowerReadyUC_is_weaker :
 
 /-! ### §1f'. The library hypothesis is not satisfied by the full shipped library
 
-`lowerReadyUC_expand1` needs `∀ d ∈ genv, lowerReadyUC d.body = true`.  I checked whether
-`ge2021Gadgets ++ gidneyGadgets` satisfies it.  **It does not**, and finding out cost one grep:
+`lowerReadyUC_expand1` needs `∀ d ∈ genv, lowerReadyUC d.body = true`.
+`ge2021Gadgets ++ gidneyGadgets` **does not** satisfy it:
 
 | gadget | why it fails | reachable from `ge2021FullShor`? |
 |---|---|---|
@@ -1006,22 +1001,15 @@ theorem lowerReadyUC_is_weaker :
 ⇒ **The route survives, but only over a reachable-restricted `genv`.**  A consumer must pass the
 gadgets actually called from `ge2021FullShor`, not the whole library.  That is legitimate —
 `expand1` leaves a call to an absent gadget as a `.call`, which `lowerReadyUC` permits — but it
-means the library fact is about the live set, and computing that set is a prerequisite nobody had
-written down.
+means the library fact is about the live set, which has to be computed first.
 
-**And it corrects a claim of mine, for the second time from the same source.**  §1e's note said "the
-GE2021 gadget closure's only `ctrl` is `ctrl _ (Circ.Z _)`", inherited from a survey I did not
-check. There are **two** `ctrl`s in `gidneyGadgets` — `maskedPhaseFlips` (`:340`, the `CZ`,
-reachable) and `cosetPrep` (`:409`, unreachable).  The claim is true of the reachable set and false
-of the library, and I stated it of "the closure" without saying which.  This is the same failure as
-the `forRangeH`/`forRangeDown` correction, from the same survey, and it is why the standing rule now
-reads *verify the claims that flatter you*.
-
-Note also what this shows about the conservatism: `cosetPrep` **does** lower — its `ctrl` body is
-`toGate?`-able and `Gate.ctrlBy` accepts a fold of `X`/`I` — so `lowerReady` is strictly
-under-approximating there, not detecting a real failure.  Widening the `ctrl` arm to
-"`toGate?`-able and `ctrlBy`-able" would admit it; that is a local change and is not needed for the
-reachable set. -/
+There are **two** `ctrl`s in `gidneyGadgets` — `maskedPhaseFlips` (`:340`, the `CZ`,
+reachable) and `cosetPrep` (`:409`, unreachable).  So "the only `ctrl` is `ctrl _ (Circ.Z _)`" (§1e)
+is true of the reachable set and false of the library. The check is conservative: `cosetPrep`
+**does** lower — its `ctrl` body is `toGate?`-able and `Gate.ctrlBy` accepts a fold of `X`/`I` — so
+`lowerReady` is strictly under-approximating there, not detecting a real failure.  Widening the
+`ctrl` arm to "`toGate?`-able and `ctrlBy`-able" would admit it; that is a local change and is not
+needed for the reachable set. -/
 
 /-- **Any `ctrl` whose body is a loop fails `lowerReadyUC`** — which is exactly `cosetPrep`'s shape
 (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`:
@@ -1048,8 +1036,7 @@ theorem ctrl_of_loop_fails_lowerReadyUC (cq : GExpr) (v : String) (lo hi : GExpr
 ⇒ **`lowerReadyUC` holds on every gadget reachable from `ge2021FullShor`.**  So
 `lowerReadyUC_expand1`'s hypothesis is satisfiable at the live set, and §1f's route is not blocked
 by the library.  The seven hazardous gadgets (`cosetPrep`, `gModExpLoaded`, `inner`, `perPrimeBody`,
-`prefixAndStep`, `rowLoop2`, `wordCnotsRev`) are all unreachable — legacy, exactly the
-live-versus-legacy split this repo has recorded before at module granularity.
+`prefixAndStep`, `rowLoop2`, `wordCnotsRev`) are not reachable from it.
 
 **And the call graph has exactly one cycle: `unaryQROMSeg` calls itself** (`gidneyGadgets` in
 `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`, `:164`).  That is the recursion

@@ -215,18 +215,8 @@ def findClose (k : Scope) : Nat → List Item → Option Nat
       else if k' == k then (findClose k (d + 1) rest).map (· + 1)
       else (findClose k d rest).map (· + 1)
   | d, .closes k' _ :: rest =>
-      -- **The own-closer test must come first, AND it did not.**  When `k` is itself `blk`, a
-      -- `.closes blk` is this opener's closer — but the "enclosing block ended first" arm below
-      -- matched on `k' == blk` before `k' == k` could, so every `blk` opener answered `none`,
-      -- printed flat and without its `:`, and its body was emitted at the CALLER's indent.  Every
-      -- `for` and every `if` in every emitted `.qec` was a header with no block under it, and the
-      -- file read as a flat statement list that merely mentioned loops.
-      --
-      -- **And no size check could have seen it.**  `DJ.qec` is 123 lines before this fix
-      -- and 123 lines after; the whole diff is six colons and the leading spaces (2738 → 3024
-      -- bytes).  A defect that moves every statement out of the loop that should run it, while
-      -- leaving the line count exactly equal, is invisible to every gate that counts lines, nodes
-      -- or bytes.  The only thing that catches it is reading the text — or parsing it back.
+      -- The test for the opener's own closer comes first: when `k` is itself `blk`, a `.closes blk`
+      -- is this opener's closer and not the end of the enclosing block.
       if k' == k then (if d == 0 then some 0 else (findClose k (d - 1) rest).map (· + 1))
       -- The enclosing block ended first: this opener has no closer of its own.
       else if k' == Scope.blk then none
@@ -279,12 +269,12 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   --    already says what is allocated; a scoped block would indent everything that follows under
   --    its own ancilla and add no information.
   | .alloc r => [.leaf ("alloc " ++ ancRegionOf r)]
-  -- `free` is not part of this language (owner: *"`free` looks unnecessary, please remove it"*).
+  -- `free` is not part of this language.
   --   With `alloc` flat there is no block for it to close, and the `anc:` header already states the
   --   total.  The kernel constructor stays — the reference monitor still models retirement — so a
   --   term carrying one prints a marker the reader refuses rather than vanishing silently.
   | .free => [.leaf "?free-not-expressible"]
-  -- Routing is not in this language (owner).  These constructors remain in the kernel — the
+  -- Routing is not in this language. These constructors remain in the kernel — the
   --   reference monitor still models grants — but a `.qec` file may not contain them, so they
   --   print as a marker the reader refuses rather than as text that looks legal.
   | .request _ => [.leaf "?routing-not-expressible"]
@@ -309,9 +299,7 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
               ++ targetOf D t)]
   -- §1b.  With the binding stated the surface form is writable; without it the short form is
   --   printed and the reader refuses it, which is the honest outcome for a term that never said.
-  -- A merge is a flat statement too (owner).  It was a block whose closer `split` was emitted
-  --    rather than written; the seam's extent is already stated by the `split` line that names the
-  --    block, so the nesting added nothing and indented the whole body under it.
+  -- A merge is a flat statement: the `split` line that names the block states the seam's extent.
   | .mergeOp t (some b) =>
       [.leaf (b.ty ++ " " ++ b.name ++ " = merge " ++ targetOf D t
                 ++ " with " ++ bandOf "anc" b.anc)]
@@ -328,8 +316,7 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   --   The fix is `mergeBatch (tgts) (blk : Option MergedBlk := none)`, an arity change across 24
   --   match sites in 16 files; it is recorded here, not started here.
   | .mergeBatch ts => [.leaf ("mergeBatch " ++ String.intercalate " & " (ts.map (targetOf D)))]
-  -- Symmetric to the merge (owner).  `Z[…] X[…] = split T0` names what comes apart and what it
-  --   yields; a bare `split` said a seam closed without saying either.
+  -- Symmetric to the merge: `Z[…] X[…] = split T0` names what comes apart and what it yields.
   | .split (some sp) => [.leaf (targetOf D sp.yields ++ " = split " ++ sp.blk)]
   | .split none => [.leaf "split"]
   -- Shorter than the grammar: `.extract` holds rounds and nothing else — no address, no `c[…)`.
@@ -340,11 +327,9 @@ def stmtItems (D : QecDecl) : QECStmt → List Item
   | .decode r (some b) => [.leaf ("decode rounds=" ++ r.pretty ++ " " ++ bandOf "c" b)]
   | .decode r none => [.leaf ("decode rounds=" ++ r.pretty)]
   -- `-> anc[lo,hi)` is not printed because it is not carried: `.magic` takes a count, no site.
-  -- `<count> magic <species>` — the count reads first (owner), and no `x` token is needed.
-  -- No brackets on the count.  `atomOf` existed to stop the old `x` token running into a
-  --   compound count; with the count first and the keyword `magic` after it, the reader splits on
-  --   ` magic ` and the count is unambiguously everything before it.  `tSynth[j + 1] magic |T>`
-  --   reads; `(tSynth[j + 1]) magic |T>` only looks like it has to.
+  -- `<count> magic <species>` — the count comes first.
+  -- No brackets on the count.  The reader splits on ` magic `, and the count is everything before
+  -- it.
   | .magic k c (some b) =>
       [.leaf (c.pretty ++ " magic " ++ speciesOf k ++ " -> " ++ bandOf "anc" b)]
   | .magic k c none => [.leaf (c.pretty ++ " magic " ++ speciesOf k)]
@@ -434,10 +419,10 @@ def callBlock (bs : List (String × IdxExpr)) (body : List Item) : List Item :=
 
 /-- **`g(e₁, …, e_k)` — the call, with its name.**
 
-This is the line owner ruling 1b is about.  A `.call` node prints as one leaf naming the gadget
+A `.call` node prints as one leaf naming the gadget
 and its arguments as written in the CALLER's scope — no body, no binders, nothing whose size
-depends on a parameter.  The `call(p = e, …)` block below is the legacy shape: what `callProg`'s
-one-trip binders print back as when a call was still represented by inlining. -/
+depends on a parameter.  The `call(p = e, …)` block below is what the one-trip binders of an inlined
+call (`callProg`) print as. -/
 def callLeaf (regs : List String) (nm : String) (args : List IdxExpr) : Item :=
   -- A register is passed by name.  The callee's signature ends in `Type[N] R`, which the reader
   --   turns into the synthesised index formal `Rbase`; the argument that fills it is the caller's

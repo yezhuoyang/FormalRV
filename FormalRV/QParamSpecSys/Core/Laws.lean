@@ -566,8 +566,8 @@ theorem bank_holds_are_atomic :
       ∧ (paramsOf bankBlock).map (fun P => opHoldNs P (.requestMagic 0)) = some 135000 := by
   decide
 
-/-- **The route is flat in the operand count** — the owner's model, and the direct contradiction
-of `Compile.route_hold_grows_with_arity`.  Routing two qubits and routing five cost the same. -/
+/-- The route is flat in the operand count, unlike `Compile.routeHold`
+(`Compile.route_hold_grows_with_arity`). Routing two qubits and routing five cost the same. -/
 theorem route_is_constant (P : SysParams) : opHoldNs P .route = P.routeLatencyNs := rfl
 
 /-! ## §3f. The side-condition, discharged by the artifact.
@@ -599,7 +599,6 @@ theorem bank_windows_nondegenerate (env : String → Nat) (p : SysProg) :
 this restates it at the point of use so the two cannot drift apart silently. -/
 theorem bank_windows_are_about_the_parsed_block :
     paramsOf bankBlock = some ⟨25, 50, 550, 250, 1000, 10000, 135000, 25⟩ := bank_params_parse
-
 
 /-! ## §5. The space dimension — and it is the one that had no theorem.
 

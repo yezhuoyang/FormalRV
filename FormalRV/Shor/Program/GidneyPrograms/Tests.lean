@@ -118,10 +118,7 @@ theorem tbarFamGE_below (T : Nat → Nat) (kL kH rowsPerSlice row : Nat)
 /-- Concrete array parameters. -/
 def arrs : ArrEnv :=
     -- `w` is indexed at `off[r]-1-t` for `t < off[r]`, i.e. over `0 … max off - 1` = `0 … 3`.
-    -- It previously held only three entries with default 0, so index 3 -- the top exponent bit
-    -- of register Y -- silently got window width 0, and that bit's multiply round emitted
-    -- nothing.  Four entries now, and the default is 2 rather than 0 so an out-of-range read
-    -- is a wrong width rather than a vanished round.  `w_positive` below makes it build-failing.
+    -- The default is 2 and not 0, so that no window has width 0 (`w_positive` below).
   [ ("w",  fun k => [2,2,3,2].getD k 2)        -- per-window exponent widths
   , ("off", fun k => [4,2].getD k 0)           -- the two register widths (a prefix sum)
   , ("Pf", fun k => [3,5,7,11,13].getD k 0)    -- RNS primes
@@ -132,7 +129,7 @@ def arrs : ArrEnv :=
     -- and changed not a single gate.  The `9·(a/16)` term breaks the period so every axis is
     -- observable.
   , ("T",  tSrc)
-    -- `Tbar` — the EXOR-polynomial table, previously unbound.
+    -- `Tbar`, the EXOR-polynomial table.
     --
     -- `maskedPhaseFlips` reads `bitOf (idx "Tbar" (tOff + mL)) mH`, and `GExpr.eval` resolves a
     -- Missing array to 0 (`GExpr.eval` in `FormalRV/QParam/GateLang/ExprsAndWireMaps.lean`).  With
@@ -225,9 +222,8 @@ private partial def mzCellCount : Circ → Nat
 private def instAdder (n : Nat) : Circ :=
   inst gidneyGadgets arrs [("n", n), ("cb", 0)] (gc "gidneyAddMeasured" [lit n, lit 0])
 
-/-- Negative control for pin (1): the superseded, unguarded `3·(i-1)+2` chain CX, kept verbatim
-    so the alias detector can be shown to fire on it.  This is the term `gidneyLast` and
-    `gidneyMeasLastRev` used to emit unconditionally. -/
+/-- Negative control for pin (1): the chain CX at `3·(i-1)+2` without its guard, on which the alias
+detector fires. -/
 private def truncatedChainCxControl (i : GExpr) : Circ :=
   CX (add (mul n3 (sub i n1)) n2) (add (mul n3 i) n2)
 
@@ -239,9 +235,7 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
   chk! s!"ATTRIBUTION: the superseded unguarded chain CX aliases at i=0 ({aliasingGates bad}) and not at i=1 ({aliasingGates ok})"
     (aliasingGates bad == ["CX(2, 2)"] && (aliasingGates ok).isEmpty)
 
--- Pin (1b) — `gidneyAddMeasured 1` no longer self-loops.  The recorded old value was
--- `["CX(2, 2)", "CX(2, 2)"]`: one from `gidneyLast 0`, one
--- from `gidneyMeasLastRev 0`.  n = 2, 3, 8 were clean before and must stay clean.
+-- Pin (1b): `gidneyAddMeasured n` has no self-loop at n = 1, 2, 3, 8.
 #guard
   chk! s!"n=1 adder has NO self-loop (was [\"CX(2, 2)\", \"CX(2, 2)\"]): now {aliasingGates (instAdder 1)}"
     (aliasingGates (instAdder 1)).isEmpty
@@ -253,7 +247,7 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
 -- Pin (2a) — the fixup is detectable, i.e. Deleting it gives a different term.  Three cells,
 -- pairwise distinct: the shipped one, the same cell with the fixup deleted (`P := skip` — same
 -- basis, same `H`, same reset, so the difference is attributable to the fixup alone), and the
--- superseded Z-basis `Circ.mz`.
+-- Z-basis `Circ.mz`.
 #guard
   chk! "release cell ≠ (same cell with the phase fixup deleted) ≠ (superseded Z-basis `mz`)"
     (measANDNRelease n0 n1 n2 (lit 3) != measNoFixupRelease n2
@@ -298,7 +292,6 @@ private def truncatedChainCxControl (i : GExpr) : Circ :=
       && czCount (measNoFixupRelease n2) == 0 && mzCellCount (measNoFixupRelease n2) == 0
       && czCount (zBasisReleaseControl n2) == 0 && mzCellCount (zBasisReleaseControl n2) == 1)
 
-
 -- The multiply family's table base bites.  `expWindowInPlace`/`windowedExpInPlace` had no
 -- table parameter, so GE2021's two exponent registers would have read the same rows of `T` —
 -- the `tOff = 0` defect, one level up.  `tBase = 0` reproduces the welded behaviour exactly
@@ -326,9 +319,7 @@ private def sortedDedup (l : List Nat) : List Nat :=
 
 -- Semantic connectivity test: run the gadget and check the value actually arrives.
 --
--- A wire-set test is not enough, and my first attempt at one was vacuous: it hand-wrote the
--- stride into the guard instead of exercising `gidneyLookupAddAt`, so reverting the gadget to the
--- broken Cuccaro index did not fail it.  This runs the real gadget from |0…0⟩ with a known
+-- This runs the gadget `gidneyLookupAddAt` from |0…0⟩ with a known
 -- address, and reads the accumulator wires (`q+3j+1`) afterwards.  If the read lands anywhere but
 -- the addend wires, the accumulator stays 0 and this fails.
 private def accWiresGidney (q reg : Nat) : List Nat :=
@@ -391,11 +382,6 @@ private def readAcc (out : List Bool) (q reg : Nat) : Nat :=
   chk! s!"all {gidneyGadgets.length} gadgets wellScoped, and the language HAS no `prim` (offenders: {bad.map (·.name)})"
     bad.isEmpty
 
-
-
-
-
-
 -- Every window width the program actually reads must be nonzero.  A zero width makes that
 -- exponent bit's multiply round expand to nothing, silently -- the program still instantiates,
 -- is still call-free, and still passes every other check.  `w` had three entries with default 0
@@ -406,16 +392,6 @@ private def readAcc (out : List Bool) (q reg : Nat) : Nat :=
   let hi := max (offArr 0) (offArr 1)
   let bad := (List.range hi).filter (fun k => wArr k == 0)
   chk! s!"every window width read by GE2021 is nonzero (zero-width indices: {bad})" bad.isEmpty
-
-
-
-
-
-
-
-
-
-
 
 /-- Cost of an instantiated gadget. -/
 def costOf (env : VarEnv) (c : Circ) : Cost := (inst gidneyGadgets arrs env c).cost [] arrs
@@ -487,7 +463,7 @@ private def measAdderCost (n : Nat) : Cost :=
     ([2,3,5,8,16].all (fun n => (measAdderCost n).cliff == 14 * n - 6))
 
 -- Pin (3c) — attribution, so (3b) is a statement about the fixup and not about arithmetic luck:
--- the single cell's own tally is `+6` against the superseded `Circ.mz`, and the fixup-deleted
+-- the single cell's own tally is `+6` against `Circ.mz`, and the fixup-deleted
 -- control sits between them at `+1` (the bare `H`).
 #guard
   let shipped := (measANDNRelease n0 n1 n2 (lit 3)).cost [] []
@@ -697,26 +673,6 @@ The repo's `cosetStatePrep` routes `npar_H cm` through `permGate`, i.e. Mathlib'
 `2^(cm+rest) - 1` transpositions, it is `noncomputable`, and nothing in the repo counts it.
 Written as an actual circuit the same state costs a polynomial number of gates. -/
 
--- Advisory (`#eval`, not `#guard`): these two print a cost vector, they assert no pass/fail
--- predicate, so there is nothing for `#guard` to decide.  Every check that is a `Bool` above
--- is a build-failing `#guard`.
-#eval
-  let bits := 12; let cm := 4; let N := 15; let Ninv := 3823; let k := 7
-  let c := costOf [("bits",bits),("cm",cm),("N",N),("Ninv",Ninv),("k",k),
-                   ("regBase",0),("accBase",20),("addBase",40)]
-            (gc "cosetPrepFromZero"
-               [v "bits", v "cm", v "N", v "Ninv", v "k", v "regBase", v "accBase", v "addBase"])
-  s!"  [prep] bits=12 cm=4: t={c.t} (Toffoli={c.t/7}) cliff={c.cliff} H={cm} " ++
-  s!"vs the repo's permGate bound of 2^(cm+rest)-1 transpositions"
-
-#eval
-  let bits := 20; let cm := 6; let N := 15; let Ninv := 978671; let k := 7
-  let c := costOf [("bits",bits),("cm",cm),("N",N),("Ninv",Ninv),("k",k),
-                   ("regBase",0),("accBase",30),("addBase",60)]
-            (gc "cosetPrepFromZero"
-               [v "bits", v "cm", v "N", v "Ninv", v "k", v "regBase", v "accBase", v "addBase"])
-  s!"  [prep] bits=20 cm=6: t={c.t} (Toffoli={c.t/7}) cliff={c.cliff}  -- grows as O(bits^2)"
-
 -- The prep is a real, call-free, basis-meaningful circuit (H aside).
 #guard chk! "cosetPrepFromZero instantiates to a call-free concrete circuit"
   (Circ.noCall (inst gidneyGadgets arrs
@@ -746,9 +702,6 @@ Written as an actual circuit the same state costs a polynomial number of gates. 
 
 /-! ## §6. Rendered -/
 
-
-
-
 /-! ### The paper-faithful power-product release — the two properties that matter
 
 The previous release Z-measured all `2^k` wires, including the CX copies of the live address bits,
@@ -769,7 +722,7 @@ private def ppRoundTrip (n : Nat) : (Nat → Bool) × (Nat → Bool) :=
     ((List.range 8).all (fun n => (List.range 8).all
     (fun i => (ppRoundTrip n).1 (10 + i) == false)))
 
--- The one that was false before.  A Z-basis sweep over the singleton copies collapses these.
+-- A Z-basis sweep over the singleton copies would collapse these.
 #guard
   chk! "powerProduct/Release: the ADDRESS is preserved at every pattern (not measured)"
     ((List.range 8).all (fun n => (List.range 3).all (fun i => (ppRoundTrip n).1 i == ppAddr n i)))
@@ -782,8 +735,6 @@ private def ppRoundTrip (n : Nat) : (Nat → Bool) × (Nat → Bool) :=
      && ((Circ.cost? [] arrs (ppInst
        (Circ.call "powerProductRelease" [lit 3, lit 0, lit 10] MapExpr.idM))).map (·.toff)
         == some 0))
-
-
 
 /-! ### The EXOR transform round-trips — `Tbar` really is the paper's table
 
@@ -812,7 +763,6 @@ private def phaseAcc (kL kH j h l : Nat) : Bool :=
   chk! "Tbar is not all-zero, and differs from tSrc (the transform is doing work)"
     (((List.range 8).any (fun r => tbarGE tSrc 1 2 r != 0))
      && ((List.range 8).any (fun r => tbarGE tSrc 1 2 r != tSrc r)))
-
 
 /-! ### The GE2021 measured unlookup — the property the old path violated
 
@@ -843,7 +793,7 @@ private def unlRun (addr : Nat) : (Nat → Bool) × (Nat → Bool) :=
   Circ.denote [] arrs unlProbe
     ((fun i => if 40 ≤ i && i < 43 then ((addr >>> (i - 40)) % 2 == 1) else false), fun _ => false)
 
--- The one that was false before: no address wire is ever measured.
+-- No address wire is measured.
 #guard
   chk! "ge2021Unlookup measures NO address wire (X-basis output measurement only)"
     (((measTargets unlProbe).filter (fun q => 40 ≤ q && q < 43)).isEmpty)

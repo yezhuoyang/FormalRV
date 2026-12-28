@@ -265,7 +265,7 @@ end Round
 
 /-! ## Stim serialization
 
-    The IR serializes to exactly the Stim text the legacy emitter
+    The IR serializes to exactly the Stim text the emitter
     (`StimEmit.surgeryToStim`) produces — proven in `SyndromeExtraction.lean`.
     From this point on, emitted Stim is a view of the verified syntactic
     object, not an independent artifact. -/

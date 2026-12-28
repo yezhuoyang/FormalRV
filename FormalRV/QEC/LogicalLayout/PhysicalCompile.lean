@@ -203,11 +203,9 @@ def surgeryPhysicalCircuit (g : Framework.LDPC.SurgeryGadget) : PhysCircuit :=
 
 /-! ## §5. The Stim-emittable board circuit.
 
-  The output level (per John's spec): full physical, detailed syndrome
-  extraction and detailed merge/split — emittable to Stim — over virtual
-  physical qubits (`Nat` indices, the IR's charter: not real hardware, and
-  with no factory/ancilla supply concern: magic states and surgery
-  ancillas are simply fresh physical qubits). -/
+  The output level is fully physical, with detailed syndrome
+  extraction and detailed merge/split — emittable to Stim — over virtual physical qubits: `Nat`
+  indices, with magic states and surgery ancillas as fresh qubits. -/
 
 /-- **The board as one Stim program**: one logical cycle of every patch's
 detailed syndrome extraction, serialized to a Stim circuit string. -/

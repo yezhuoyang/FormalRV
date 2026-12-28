@@ -210,7 +210,9 @@ private theorem window_power (W1 p g : Nat) (table values : Nat → Nat)
   have he := (ZMod.natCast_eq_natCast_iff' _ _ _).mpr (h j (Finset.mem_range.mp hj))
   simpa only [Nat.cast_pow] using he
 
-private theorem residue_product (T : HoareDlogTables.Tables) (j w y p i d cl g h N mx m : Nat)
+/-- The residue of the reduced logarithm of the windows of `y` is the product of the window products,
+modulo prime `i`. -/
+theorem residue_product (T : HoareDlogTables.Tables) (j w y p i d cl g h N mx m : Nat)
     (hbudget : j < 2 ^ (d - cl)) (hcl : cl ≤ d)
     (hwidth : T.pr i - 1 < 2 ^ cl) (hi : i < p) (hp1 : 1 < T.pr i)
     (ht : ∀ k < j, ∀ a < 2 ^ w, T.dw ((i * j + k) * 2 ^ w + a) < T.pr i - 1 ∧

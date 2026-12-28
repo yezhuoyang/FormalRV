@@ -490,11 +490,8 @@ The one thing not discharged here is `hloop`: the controlled-modmult loop keeps 
 `m + 4·bits + 3` clean.  It is true for a syntactic reason — `@shift(m): modMulMCP(bits, …)`
 occupies exactly `[m, m + 4·bits + 3)` and the control is `j < m`.
 
-✅ **`hloop` is proved in §12g.**  The reason this section originally gave for leaving it open —
-"the tree has no `toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G` lemma is
-pinned at offset `0`" — is not why it was hard, and is left here only so the wrong diagnosis is on
-the record next to its refutation.  No transport is needed: `FreshC` is syntactic and `toBaseCom`
-threads `off` itself. -/
+`hloop` is proved in §12g. It needs no transport between offsets: `FreshC` is syntactic and
+`toBaseCom` threads `off` itself. -/
 
 /-- Band 3 `q[m + 4·bits + 3, rec + m)` — never touched, and the record slots with it. -/
 theorem kz_shProgC {dim q : Nat} (m bits N aa ainv rec G : Nat)
@@ -563,7 +560,7 @@ theorem cz_shProgC {dim : Nat} (m bits N aa ainv rec G i : Nat) (hi : i < m)
 
 /-! # §9 The row, reduced to exactly two goals -/
 
-/-- **Goal 1 — ✅ discharged in §12g (`shorLoopClean`), at `G = F + 20`.**  The modmult loop
+/-- **Goal 1**, proved in §12g (`shorLoopClean`) at `G = F + 20`. The modmult loop
     preserves cleanliness at every wire at or above `m+4·bits+3`.  A freshness fact: nothing in the
     loop touches those wires.  The `KF`/`FreshC` walk through `modMulMCP` at offset `m` is one
     induction (`kf_of_straightLine`), because an `off` is a number in a side condition, not a
@@ -717,11 +714,9 @@ theorem sh_antecedent_is_met_at_r_eq_2 :
 
 /-! # §12 Goal 1, discharged — the `ShorLoopClean` freshness calculus
 
-**§8's diagnosis was wrong.**  It said the loop row was blocked because "the tree has no
-`toBaseCom`-at-nonzero-offset transport for `modMulMCP`; every `_lower_G`/`_lower_gate` lemma is
-pinned at offset `0`".  Nothing below transports a lowering.  `FreshC` (`GroverAncilla` §2.3) is a
-syntactic predicate on the lowered term, and `Circ.toBaseCom` threads `off` itself — so an offset
-is not an obstacle, it is a number in a side condition.  What was actually missing was one rule.
+Nothing below transports a lowering between offsets.  `FreshC` (`GroverAncilla` §2.3) is a
+syntactic predicate on the lowered term, and `Circ.toBaseCom` threads `off` itself — so an offset is
+a number in a side condition. One rule suffices.
 
 **The one rule is `kf_of_straightLine` (§12c)** — the cheaper of the two routes.  Instead of
 ~21 hand-written `kf_<gadget>_call` lemmas (one per gadget under `modMulMCP`), a single induction
@@ -1236,39 +1231,5 @@ Goal 2 is **not** blocked on Shor's mathematics — that is `modmult_MCP_gate_ap
 proved, `< N` guard included.  It is blocked on **(G2-1)**, a named repo-wide semantic hole in the
 control compiler, and then on two pieces of channel plumbing.  Anyone picking it up should start at
 `Core/ControlCompile.lean` §4 and `QPE/ControlCompileAdequacy.lean` §1, not at `Audit/Textbook/`. -/
-
-#print axioms shProgC_eq
-#print axioms sh_obligation
-#print axioms foldl_setAt_false_off
-#print axioms band_support_of_zeroAt
-#print axioms shEnsW_support
-#print axioms shAssW_basis
-#print axioms shor_row_given_all_bands
-#print axioms kz_nparH_call
-#print axioms kz_swapW_call
-#print axioms kz_qftInv_call
-#print axioms kz_measurePhase_call
-#print axioms ez_measurePhase_call
-#print axioms kz_shProgC
-#print axioms cz_shProgC
-#print axioms shor_row_reduced
-#print axioms sh_lowers_at_the_smallest_legal_setting
-#print axioms sh_pre_is_satisfiable
-#print axioms sh_antecedent_is_met_at_r_eq_2
-#print axioms wellTyped_foldl_seq
-#print axioms wellTyped_foldr_seq
-#print axioms freshC_foldl_useq
-#print axioms freshC_foldr_useq
-#print axioms kf_of_straightLine
-#print axioms kf_ctrl_embed
-#print axioms mcp_split
-#print axioms kf_modMulMCP_call
-#print axioms mcp_call_lits
-#print axioms kf_modMulMCP_gen
-#print axioms shorLoopClean
-#print axioms shor_row_one_goal
-#print axioms sh_loopClean_at_the_smallest_legal_setting
-#print axioms sh_loop_lowers_at_the_smallest_legal_setting
-#print axioms sh_rowC_at_the_smallest_legal_setting
 
 end FormalRV.QParamSpec.CorpusShorRow

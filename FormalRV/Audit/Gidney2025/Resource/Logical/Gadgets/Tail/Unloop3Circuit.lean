@@ -228,7 +228,7 @@ def u3Round (w3 W3a W3b e md tv : Nat) (tanf tbar : Nat → Nat) (u2 : Nat) : Co
       `powerProductRelease(w3)`×2 `2^w3 − w3 − 1` meas each
       `cxCascade(2·w3)`          `2·w3` cliff -/
 def u3Total (w3 W3a W3b e md tv vC : Nat) (tanf tbar : Nat → Nat) : Cost :=
-  -- The `t` key reads the tail too.  Writing `t := Rounds.t` alone was my first version and it
+  -- The `t` key reads the tail too.  Writing `t := Rounds.t` alone
   -- is false: the two tail `powerProduct`s carry `2·7·(2^w3 − w3 − 1)` T, which is
   -- `7·toffVent(2·w3)` — precisely the `7 *` of the spec's `t: 7*toffU3(…)` applied to `toffU3`'s
   -- tail summand.  The `toffoli` key would have been right and the `t` key wrong by exactly a
@@ -315,7 +315,6 @@ theorem u3_double_reflect_B (w3 W3a W3b tv : Nat) (hWa : 2 ≤ W3a) (hWb : 1 ≤
   exact u3_reflect_outer W3a hWa
     (fun a => ∑ k ∈ Finset.range W3b,
       g (tv + 2 * (a * (2 * W3b) + W3b + k) * 2 ^ (2 * w3)))
-
 
 /-! ### §30d The circuit half — four loop levels, and a fuel floor computed at each
 
@@ -561,7 +560,6 @@ theorem gUnloop3Rounds_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
             Option.getD_some, Nat.zero_add])
       hw hf
 
-
 /-! ### §30e `gUnloop3` itself — `Rounds` and a ten-statement tail -/
 
 theorem gUnloop3_defines :
@@ -663,7 +661,6 @@ theorem gUnloop3_elab_cost {aenv : ArrEnv} (eenv lenv : VarEnv) (f : Nat)
   · simp only [Option.some_inj, FormalRV.QParamSpec.BasisCostAlgebra.cost_add_eq, u3Total,
       mzDescCost, mxDescCost, cxCascadeCost, ppCost, ppRelCost, Cost.mk.injEq]
     and_intros <;> omega
-
 
 /-! ### §30f The ledger reductions — and where the reflection is actually spent
 

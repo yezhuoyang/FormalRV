@@ -108,12 +108,4 @@ theorem costN?_keptParity (m : Nat) (env : VarEnv) (aenv : ArrEnv) (v : String) 
   rw [costN?_cifPar]
   exact costN?_env_congr b (isGround_cifPar_parts h).2.2.2.2 m _ env aenv
 
-
-/-! ## The gate -/
-
-#print axioms litE_eval_congr
-#print axioms costN?_env_congr
-#print axioms costN?_cifPar
-#print axioms costN?_keptParity
-
 end FormalRV.QParamSpec.CostEnvCongr

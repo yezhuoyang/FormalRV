@@ -5,43 +5,45 @@ import FormalRV.Audit.Textbook.Resource.Logical.SystemBounds.IqftLadder
 /-!
 # The RSA-2048 point of `Shor.prog`: cost ceiling and refined floor
 
-This module is the papers'-point column of the vanilla-Shor system-bounds lane. It pins, at the RSA-2048
-parameter point `rsaPoint`, the ceiling and the refined floor of the cost expression that `Circ.costSym`
-extracts from the parsed `Shor.prog` (not from a Lean twin of it): `shCE_ceil_rsa`, `shCE_floorR_rsa` and
-their control-free forms `shCEfree_ceil_rsa`, `shCEfree_floorR_rsa`, with the two-sided sandwich
-`shCE_sandwich_rsa`. The numbers here are recomputed by this module's own `decide`s from the closed form,
-at the legal point `bits = 2049`.
+This module is the papers'-point column of the vanilla-Shor system-bounds lane. It pins, at the
+RSA-2048 parameter point `rsaPoint`, the ceiling and the refined floor of the cost expression that
+`Circ.costSym` extracts from the parsed `Shor.prog` (not from a Lean twin of it): `shCE_ceil_rsa`,
+`shCE_floorR_rsa` and their control-free forms `shCEfree_ceil_rsa`, `shCEfree_floorR_rsa`, with the
+two-sided sandwich `shCE_sandwich_rsa`. The numbers here are recomputed by this module's own
+`decide`s from the closed form, at the legal point `bits = 2049`.
 
 ## What it reads
 
-`shCE` / `shCEfree` (`Parse`): `Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)`, the control-full
-and control-eliminated cost expressions of the parse; `CostExpr.evalCeil`, `CostExpr.evalFloor` and
-`eval_le_evalCeil` (`CostBounds`); `CostExpr.evalFloorR` and `floorR_le_eval_at_rsa_shaped_points`
-(`FloorR`); `iqft_ladder`, `iqftFold`, `iqftForm`, `iqftLadderCell` (`IqftLadder`).
+`shCE` / `shCEfree` (`Parse`): `Circ.costSym (Circ.pevalAt shGadgets [] [] 24 shProgC)`, the
+control-full and control-eliminated cost expressions of the parse; `CostExpr.evalCeil`,
+`CostExpr.evalFloor` and `eval_le_evalCeil` (`CostBounds`); `CostExpr.evalFloorR` and
+`floorR_le_eval_at_rsa_shaped_points` (`FloorR`); `iqft_ladder`, `iqftFold`, `iqftForm`,
+`iqftLadderCell` (`IqftLadder`).
 
 ## Why there is a splice (§2–§4)
 
-`evalCeil` collapses every loop whose body does not read its own binder to a `Cost.scale`. Exactly one
-node of `shCE` escapes that collapse: the inverse-QFT ladder `Σ i<m ( Σ s<i crz(i−s) + H )`, whose inner
-bound is the outer index; at `m = 4096` that node alone is 8.4 × 10⁶ kernel fold steps. §2 replaces that
-one node by an index-free expression of equal value (`iqft_ladder`), after which the RSA pin is a handful
-of multiplications. The replacement is a theorem about `evalB`/`evalFloorR` (`evalB_substND`,
-`evalFloorR_substND`), not a redefinition: `shCE` itself is never touched, and `ladder_node_occurs_once`
-shows the splice fires.
+`evalCeil` collapses every loop whose body does not read its own binder to a `Cost.scale`. Exactly
+one node of `shCE` escapes that collapse: the inverse-QFT ladder `Σ i<m ( Σ s<i crz(i−s) + H )`,
+whose inner bound is the outer index; at `m = 4096` that node alone is 8.4 × 10⁶ kernel fold steps.
+§2 replaces that one node by an index-free expression of equal value (`iqft_ladder`), after which
+the RSA pin is a handful of multiplications. The replacement is a theorem about `evalB`/`evalFloorR`
+(`evalB_substND`, `evalFloorR_substND`), not a redefinition: `shCE` itself is never touched, and
+`ladder_node_occurs_once` shows the splice fires.
 
 ## What is and is not a bound
 
-`shCE_ceil_rsa` / `shCE_floorR_rsa` are equations about the two evaluators. The ceiling is an upper bound
-on the parse's exact cost at every point (`eval_le_evalCeil`, unconditional). The refined floor is a
-lower bound only under `FloorR`'s side condition, discharged here by
-`floorR_le_eval_at_rsa_shaped_points` at `k = 2046`, which needs `N` odd, a fact that is not a conjunct of
-the parsed `requires`. §5 states the sandwich with that dependency written into it.
+`shCE_ceil_rsa` / `shCE_floorR_rsa` are equations about the two evaluators. The ceiling is an upper
+bound on the parse's exact cost at every point (`eval_le_evalCeil`, unconditional). The refined
+floor is a lower bound only under `FloorR`'s side condition, discharged here by
+`floorR_le_eval_at_rsa_shaped_points` at `k = 2046`, which needs `N` odd, a fact that is not a
+conjunct of the parsed `requires`. §5 states the sandwich with that dependency written into it.
 
 ## Anti-vacuity controls
 
-- `rsaPoint_legal`, with the inhabitant `(N, a, ainv) = (2^2047+1, 2, 2^2046+1)`: `2·ainv = N + 1`, so
-  `a·ainv ≡ 1`, and `N` is odd and `> 1`.
-- `vanilla_toff_vs_ge2021` pins the Toffoli ratio against GE2021's reported `2.7 × 10⁹` to `[891, 892)`.
+- `rsaPoint_legal`, with the inhabitant `(N, a, ainv) = (2^2047+1, 2, 2^2046+1)`: `2·ainv = N + 1`,
+  so `a·ainv ≡ 1`, and `N` is odd and `> 1`.
+- `vanilla_toff_vs_ge2021` pins the Toffoli ratio against GE2021's reported `2.7 × 10⁹` to
+  `[891, 892)`.
 - `ceil_floor_gap_rsa`: the refined floor is within 10 % of the ceiling on the `t` column, and
   `ten_percent_gate_refuted_on_the_control_free_pair` shows the same gate is false for the
   control-eliminated pair (13.0 % there).
@@ -49,7 +51,7 @@ the parsed `requires`. §5 states the sandwich with that dependency written into
 - `shCE_ceil_independent_of_N_a_ainv_rsa`: the ceiling does not read `N`, `a`, `ainv`.
 - `floorR_lt_ceil_rsa`: the bracket at RSA is non-degenerate.
 
-The `#eval`/`#guard` results under the "computed, not verified" header of §7 are not theorems.
+The `#guard` results of §7 are computed, not proved.
 -/
 
 namespace FormalRV.Audit.Vanilla.SystemBounds
@@ -64,7 +66,8 @@ set_option maxRecDepth 100000
 Field projections of `Cost.add` / `Cost.scale` as `rfl` lemmas, and two fold lemmas.  Both fold
 lemmas exist in `IqftLadder.lean` but are `private` there, so they are re-proved (not re-derived
 differently) here; the proofs are the same three lines.  `Cost.add` and `crzCost` are never in
-one `simp` set — a measured non-terminating loop (`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`). -/
+one `simp` set — a measured non-terminating loop
+(`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`). -/
 
 private theorem costEqF {a b : Cost} (ht : a.t = b.t) (hto : a.toff = b.toff)
     (hc : a.cliff = b.cliff) (hr : a.rot = b.rot) (hm : a.meas = b.meas) : a = b := by
@@ -142,9 +145,10 @@ theorem rsaPoint_N_gt_one : 1 < rsaPoint.N := by
   show 1 < 2 ^ 2047 + 1
   omega
 
-/-- **[R1 · CTRL-4] The papers' point is legal** — it satisfies, conjunct for conjunct, the ℕ
+/-- **The papers' point is legal** — it satisfies, conjunct for conjunct, the ℕ
     consequent `RequiresDecode.shCons_decode` reads back from the artifact's own `requires`
-    (`ShorPt.legalAt`, `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean`, tied to the parse by `legalAt_of_holds`).
+    (`ShorPt.legalAt`, `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean`, tied to
+    the parse by `legalAt_of_holds`).
 
     The witness for the inverse is `2^2046 + 1`, so this is an inhabitant and not a vacuous
     `N = 0` point: `a * ainv = 2^2047 + 2 = N + 1 ≡ 1 (mod N)` and `a % N = 2 ≠ 1`. -/
@@ -390,9 +394,10 @@ theorem evalFloorR_substND (old new : CostExpr)
 
 /-! ## §3.  The rows node and its closed form are equal at every environment
 
-This is where `iqft_ladder` (`∀ m`, by induction, `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`) enters.  The two
-evaluators are treated separately because they are two definitions; the fold work is identical
-and neither proof looks at a single parameter value. -/
+This is where `iqft_ladder` (`∀ m`, by induction,
+`FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/IqftLadder.lean`) enters.  The two evaluators
+are treated separately because they are two definitions; the fold work is identical and neither
+proof looks at a single parameter value. -/
 
 /-- The inner `sum` node, at outer index `k`, is `iqftLadderCell k` under `evalB` — the same
     statement `IqftLadder.iqftInner_eval` makes for `CostExpr.eval`, for the bracketing evaluator.
@@ -553,7 +558,7 @@ Each is an equation about an evaluator of the parsed cost expression at the RSA 
 route is: rewrite by the splice equation of §4 (a theorem, `∀ env`), then `decide` the resulting
 index-free arithmetic.  Nothing here evaluates the 8.4 × 10⁶-term ladder fold. -/
 
-/-- **[R2] The ceiling at RSA-2048.**  `t = 1.6854 × 10¹³`, `toff = 2.4077 × 10¹²`. -/
+/-- **The ceiling at RSA-2048.**  `t = 1.6854 × 10¹³`, `toff = 2.4077 × 10¹²`. -/
 theorem shCE_ceil_rsa :
     shCE.evalCeil rsaEnv [] =
       { t := 16853598728190, toff := 2407656960000, cliff := 5021438736384,
@@ -562,7 +567,7 @@ theorem shCE_ceil_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_ceil_rsa
 
-/-- **[R3] The refined floor at RSA-2048.**  91.4 % of the ceiling on `t`. -/
+/-- **The refined floor at RSA-2048.**  91.4 % of the ceiling on `t`. -/
 theorem shCE_floorR_rsa :
     shCE.evalFloorR rsaEnv [] =
       { t := 15409080086526, toff := 2201297154048, cliff := 4952652134400,
@@ -571,8 +576,8 @@ theorem shCE_floorR_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCE_floorR_rsa
 
-/-- **[R4] The control-eliminated ceiling at RSA-2048.**  This is the handle every magic-state
-    demand reads (design §D.3): its `rot` is `1.6765 × 10⁷` — the IQFT ladder alone — against the
+/-- **The control-eliminated ceiling at RSA-2048.**  This is the handle every magic-state
+    demand reads: its `rot` is `1.6765 × 10⁷` — the IQFT ladder alone — against the
     control-full `9.9053 × 10¹²` ABC phantom. -/
 theorem shCEfree_ceil_rsa :
     shCEfree.evalCeil rsaEnv [] =
@@ -582,7 +587,7 @@ theorem shCEfree_ceil_rsa :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEfree_ceil_rsa
 
-/-- **[R4] The control-eliminated refined floor at RSA-2048.** -/
+/-- **The control-eliminated refined floor at RSA-2048.** -/
 theorem shCEfree_floorR_rsa :
     shCEfree.evalFloorR rsaEnv [] =
       { t := 9631005519870, toff := 1375857930240, cliff := 16807936,
@@ -645,11 +650,11 @@ theorem floorR_lt_ceil_rsa :
     `Audit/Gidney2025/SystemZones.lean:99` (`gidney2025_vs_ge2021_toffoli`). -/
 def ge2021ToffoliReported : Nat := 2_700_000_000
 
-/-- **[R5 · CTRL-12] The 891× algorithmic factor.**  Vanilla schoolbook controlled modular
+/-- **The 891× algorithmic factor.**  Vanilla schoolbook controlled modular
     multiplication against GE2021's windowed construction, at the same `N`: the ratio is pinned to
     `[891, 892)`.  This is a property of `Shor.prog`, not of either machine model — it is the
     factor that must be quoted whenever this lane's runtime is compared with GE2021's 8 h, and it
-    is printed beside the calibration in §7 so that nobody can read the calibration as a statement
+    is recorded beside the calibration in §7 so that nobody can read the calibration as a statement
     about this program. -/
 theorem vanilla_toff_vs_ge2021 :
     891 * ge2021ToffoliReported ≤ (shCE.evalCeil rsaEnv []).toff
@@ -659,10 +664,10 @@ theorem vanilla_toff_vs_ge2021 :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.vanilla_toff_vs_ge2021
 
-/-- **[R6] The ≤ 10 % gap gate.**  The refined floor is within 10 % of the ceiling on the `t`
+/-- **The ≤ 10 % gap gate.**  The refined floor is within 10 % of the ceiling on the `t`
     column: `(ceil.t − floorR.t)·100 ≤ 10·ceil.t` (measured 8.57 %).  A floor more than 10 % below
     the ceiling — the unconditional `evalFloor`, for instance, at `t = 5.3 × 10⁸` — fails this and
-    fails the build.  It is the design's §H R3 control: a floor that is `min` of everything makes
+    fails the build.  This matters because a floor that is `min` of everything makes
     `lower ≤ upper` unfalsifiable. -/
 theorem ceil_floor_gap_rsa :
     ((shCE.evalCeil rsaEnv []).t - (shCE.evalFloorR rsaEnv []).t) * 100
@@ -693,12 +698,11 @@ theorem ceil_floor_gap_rsa_control_free :
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.ceil_floor_gap_rsa_control_free
 
-/-! ## §6b.  §G.4 — the ceiling does not read `N`, `a`, `ainv`
+/-! ## §6b. The ceiling does not read `N`, `a`, `ainv`
 
 `N`, `a`, `ainv` occur in `shCE` only inside `GPred` positions, and `evalB` never evaluates a
 predicate — that is what makes the ceiling a worst case over the data-dependent `popc` terms
-rather than a value at one datum.  Stated as a theorem (design §G.4 asks for a `#guard`; the
-`#guard` is in §7 as well). -/
+rather than a value at one datum.  Stated as a theorem. -/
 
 /-- the ceiling at the RSA point is unchanged when `N`, `a`, `ainv` are all set to `0`. -/
 theorem shCE_ceil_independent_of_N_a_ainv_rsa :
@@ -718,10 +722,11 @@ theorem shCE_ceil_independent_of_N_a_ainv_rsa :
     RSA scale is `N`/`a`/`ainv`-independent as well, and the R3 number does not silently depend on
     the fact that `2^2047 + 1` is not a real RSA modulus.
 
-    This is not a licence to read `evalFloorR` as guard-blind in general: `FloorR.floorR_needs_N_odd`
-    exhibits a legal point (`⟨4, 3, 4, 3, 3, 19⟩`) where the refined floor is not below the exact
-    cost, i.e. where the modulus does matter.  The discriminating control for "the refinement is
-    worth something" is `floorR_beats_unconditional_floor_rsa` below, not this equation. -/
+    This is not a licence to read `evalFloorR` as guard-blind in general:
+    `FloorR.floorR_needs_N_odd` exhibits a legal point (`⟨4, 3, 4, 3, 3, 19⟩`) where the refined
+    floor is not below the exact cost, i.e. where the modulus does matter.  The discriminating
+    control for "the refinement is worth something" is `floorR_beats_unconditional_floor_rsa` below,
+    not this equation. -/
 theorem shCE_floorR_independent_of_N_a_ainv_rsa :
     shCE.evalFloorR (shorEnv 4096 2049 0 0 0 12295) [] = shCE.evalFloorR rsaEnv [] := by
   rw [shCE_floorR_rsa, shCE_floorR_eq]
@@ -740,8 +745,8 @@ theorem shCE_floor_eq (env : VarEnv) (aenv : ArrEnv) :
     not the same object.**  The unconditional `evalFloor` (every `iteE` narrowed to the per-field
     minimum, so every data-dependent `popc` arm read as zero) gives `t = 528 748 542` at the RSA
     point; the refined floor gives `t = 15 409 080 086 526`, more than `29 000×` larger.  Had
-    `evalFloorR` degenerated to `evalFloor` — the design's §H R3 vacuity mode, a floor that is `min`
-    of everything and makes `lower ≤ upper` unfalsifiable — this theorem would be false. -/
+    `evalFloorR` degenerated to `evalFloor` — a floor that is `min` of everything and makes
+    `lower ≤ upper` unfalsifiable — this theorem would be false. -/
 theorem floorR_beats_unconditional_floor_rsa :
     (shCE.evalFloor rsaEnv []).t * 29000 < (shCE.evalFloorR rsaEnv []).t := by
   rw [shCE_floor_eq, shCE_floorR_rsa]
@@ -751,82 +756,12 @@ theorem floorR_beats_unconditional_floor_rsa :
 
 /-! ## §7.  Computed, not verified
 
-Everything below is `#eval` / `#guard` — "compiles and counts", not a kernel theorem.  The
-sensitivity rows of design §D.2/§R10 are here: one line per constant swap, so that a reader can
-see what a constant is worth before any proof is re-run.  `magicSupplyUs F n = ⌈n / F.count⌉ ·
-F.periodUs` (`QEC/.../ResourceLayers.lean:294`) is reproduced as `supplyUs` rather than imported,
-because this module deliberately does not depend on the machine-model files (`Model.lean` is
-W1-T4's, and the code instances are W3-T14/T15's). -/
+The `#guard`s below are evaluated at build time; they are not kernel theorems. -/
 
-/-- the supply time of `n` magic states from `count` factories of period `periodUs`, exactly
-    `ResourceLayers.magicSupplyUs`'s formula.  Computed use only. -/
-def supplyUs (count periodUs n : Nat) : Nat := ((n + count - 1) / count) * periodUs
-
--- §G.4's independence pin, in the form the design asks for.
+-- the ceiling does not read `N`, `a`, `ainv`
 #guard shCE.evalCeil (shorEnv 4096 2049 0 0 0 12295) [] == shCE.evalCeil rsaEnv []
 
--- CTRL-12 — the Toffoli ratio, printed beside the calibration.
-#eval (shCE.evalCeil rsaEnv []).toff / ge2021ToffoliReported          -- 891
-
+-- the Toffoli ratio against GE2021
 #guard (shCE.evalCeil rsaEnv []).toff / ge2021ToffoliReported == 891
-
--- the four pinned vectors, printed.
-#eval shCE.evalCeil rsaEnv []
-#eval shCE.evalFloorR rsaEnv []
-#eval shCEfree.evalCeil rsaEnv []
-#eval shCEfree.evalFloorR rsaEnv []
-
--- the unconditional floor at the same point — design §H R3's "meaningless number": `t = 5.3 × 10⁸`
--- against a ceiling of `1.69 × 10¹³`, a ratio of ≈ 3 × 10⁴.  It is printed so the reader can see
--- what the refined floor bought.
-#eval shCEspliced.evalFloor rsaEnv []
-
--- percentage gaps: refined floor as a percentage of the ceiling, control-full then
--- control-free.
-#eval ((shCE.evalFloorR rsaEnv []).t * 100) / (shCE.evalCeil rsaEnv []).t        -- 91
-#eval ((shCEfree.evalFloorR rsaEnv []).t * 100) / (shCEfree.evalCeil rsaEnv []).t -- 86
-
-/-! ### §7b.  Sensitivity rows (design §D.2 and §H R10) — one `#eval` per constant swap
-
-The magic-supply time at the RSA point under each factory reading.  Demand is the control-free
-ceiling's `t + rot` (design §D.3, headline row).  Each row differs from the one above it by one
-constant, and the constant is named in the comment.  These are arithmetic, not architecture:
-they price a supply, not a runtime, and no theorem below depends on them. -/
-
--- the headline magic demand (control-free ceiling, `t + rot`).
-#eval (shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot
-
--- surface d = 27, `cultivationT 1 28`: 28 cultivation patches, period 5 µs.  [headline]
-#eval supplyUs 28 5 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- SWAP `count` 28 → 1 (one patch): 28×.
-#eval supplyUs 1 5 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- SWAP `periodUs` 5 → 5000 (`t_spec_qianxu`'s µs reading of the same 73-qubit patch): 1000×.
-#eval supplyUs 28 5000 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- three-LP lp20 headline, `cultivationT 1000 1`: one factory, 5000 µs per state.
-#eval supplyUs 1 5000 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- SWAP the LP `count` 1 → 10 (10 cultivation patches in the 2565-site zone).
-#eval supplyUs 10 5000 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- SWAP the LP `periodUs` 5000 → 12000 (`lp_factory_window_us`, the CainXu zone's window).
-#eval supplyUs 1 12000 ((shCEfree.evalCeil rsaEnv []).t + (shCEfree.evalCeil rsaEnv []).rot)
-
--- SWAP the demand column: GE2021's CCZ bank reads `toff` of the control-full ceiling instead
--- (design §D.3, second reading), at the bank's own 135 µs / 28 factories.
-#eval supplyUs 28 135 (shCE.evalCeil rsaEnv []).toff
-
--- SWAP the demand to the ABC reading `t + κ·rot` at κ = 1 on the control-full handle — the
--- inflated column design §H R2 bars from every headline (4.5× the control-free demand).
-#eval (shCE.evalCeil rsaEnv []).t + (shCE.evalCeil rsaEnv []).rot
-
--- SWAP `bits` 2049 → 2048 (the probe's illegal-but-tempting value): the design's §G.2 table.
--- This is the row that explains why this file's numbers differ from §G.2's.
-#eval shCEspliced.evalCeil (shorEnv 4096 2048 (2 ^ 2047 + 1) 2 (2 ^ 2046 + 1) 12295) []
-
--- SWAP `m` 4096 → 4098 (`2·bits`, the other reading of the exponent register width).
-#eval shCEspliced.evalCeil (shorEnv 4098 2049 (2 ^ 2047 + 1) 2 (2 ^ 2046 + 1) 12295) []
 
 end FormalRV.Audit.Vanilla.SystemBounds

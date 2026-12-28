@@ -227,7 +227,7 @@ theorem eventProb_re_eq_selected_sum (de : DefEnv) (fuel : Nat) (c : Ctx)
   split_ifs <;> rfl
 
 /-- The existing little-endian word is the fold used by the specification's band reader.
-Extracted from the general lemma previously owned by Cain--Xu's QCLA proof. -/
+-/
 theorem bitWord_eq_foldl (b : Nat → Bool) (w : Nat) :
     bitWord b w =
       (List.range w).foldl (fun acc j ↦ acc + (if b j then 2 ^ j else 0)) 0 := by

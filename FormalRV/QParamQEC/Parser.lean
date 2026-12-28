@@ -178,16 +178,10 @@ def commonAxis : List (PKind × Addr) → Option (PKind × List Addr)
 
 /-- **The two classical registers.**
 
-This is a register split, not a rename, and that is why the tag exists.  The shipped corpus
-writes `c[…]` for both a seam's syndrome (decoder input) and a logical measurement's outcome (the
-algorithm's answer) — one index space carrying two things.  The owner's naming mandate separates
-them: *"The classical bits that store syndrome must be named `syndrome[i]` … the classical bits
-storing other measurements use a different register, by default `c[i]`."*  A parser that accepted
-the new spelling without recording which register it saw would have thrown the distinction away at
-the door.
+The tag says which classical register a range names: `syndrome[i]` holds the syndrome bits, the
+decoder's input, and `c[i]` holds the other outcomes, such as those of logical measurements.
 
-The default is `.c`, so every `⟨lo, hi⟩` already in the tree still elaborates and every legacy
-  file still parses to exactly what it parsed to before. -/
+The default is `.c`, so `⟨lo, hi⟩` without a tag names `c`. -/
 inductive CReg where
   /-- `c[…]` — measurement outcomes, the algorithm's own answers. -/
   | c
@@ -203,7 +197,7 @@ def CReg.spelling : CReg → String
 structure CRange where
   lo : Nat
   hi : Nat
-  /-- Which register.  Defaults to `.c` so legacy anonymous constructors are unaffected. -/
+  /-- Which register.  The default is `.c`. -/
   reg : CReg := .c
   deriving DecidableEq, Repr
 

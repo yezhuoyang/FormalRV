@@ -3,11 +3,9 @@
   solver, the same algorithm as `scripts/validation/find_logicals.py`).  Vectors are stored as Nat
   bitset hex literals and decoded by `FormalRV.QEC.bitsToVec` (lossless).
 
-  ★★ OWNER'S RULING, 2026-08-25: *"We can find a basis for these 3 codes, no need to find the
-  optimal one, numerically find, and just accept that they are basis, no need to use Lean to
-  prove!!!!"*  So this file carries DATA and NO certificate theorem.  The `.valid` `decide` at
-  k = 1224 over width-4350 `List Bool` is a multi-hour off-path kernel run and is deliberately
-  NOT part of the build.
+  The basis was found numerically. This file holds data and no certificate theorem: deciding
+  `.valid` in the kernel at k = 1224 over `List Bool` of width 4350 takes hours and is not part of
+  the build.
 
   WHAT WAS CHECKED, NUMERICALLY, BEFORE THIS FILE WAS WRITTEN (all four passed for this code):
     • the CSS condition — every `hx` row commutes with every `hz` row;
@@ -15,7 +13,7 @@
     • the symplectic pairing is EXACT: `⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ` over all 1224² pairs;
     • every logical is NON-TRIVIAL — outside the corresponding stabilizer row space, so no
       "logical" here is secretly a stabilizer (the vacuity trap for a basis).
-  ⚠ `k = 1224` is DERIVED here (n − rank Hx − rank Hz), not asserted — and it agrees with the
+  `k = 1224` is DERIVED here (n − rank Hx − rank Hz), not asserted — and it agrees with the
   paper's Extended Data Table 2.
 
   Do not edit by hand.

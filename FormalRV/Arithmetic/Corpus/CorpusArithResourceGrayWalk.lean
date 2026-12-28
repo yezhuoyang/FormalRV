@@ -301,12 +301,6 @@ theorem ulGrayWalk_cost (hG : gwHas G) (TVa : Nat → Nat)
     (gw_hs WD PB PS TO G aenv env lenv hG TVa)
     (fun _ _ h => by simp only [gwThr] at h ⊢; omega) d f (i, pa, v) hf
 
-#print axioms gw_h0
-#print axioms gw_hs
-#print axioms ulGrayWalk_cost
-
-
-
 /-! ## §5 The column — `ulGrayWalk`'s `resource` line, discharged
 
 Five keys, all constrained: `rot`/`meas` are `0` and there is no `ops`/`qubits` line at all, so
@@ -438,11 +432,6 @@ theorem ulGrayWalk_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (D WDv TOv Vv Iv
 theorem the_measured_grayWalk :
     3 * (2^2 - 1) + (∑ k ∈ Finset.range (2^2),
       popcN ([5,3,9,14].getD (0 + 0 + k * 2^0) 0) 4) = 18 := by decide
-
-#print axioms ulGrayWalk_specCostOK
-#print axioms ulGrayWalk_refutes_a_wrong_clifford
-
-
 
 /-! ## §6 `ulGrayRead` — the walk at the root, and `unarylookup.prog` closes
 
@@ -610,10 +599,5 @@ theorem ulGrayRead_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (Wv WDv TOv : Na
   have h1 := h _ _ hmem
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
-
-#print axioms ulGrayRead_cost
-#print axioms gwS_root
-#print axioms ulGrayRead_specCostOK
-#print axioms ulGrayRead_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceGrayWalk

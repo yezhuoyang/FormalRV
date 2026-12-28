@@ -42,7 +42,7 @@ theorem topFuel_three (F : Nat) (u : String → Nat) : 3 ≤ topFuel F u := by
 
 /-- the program's good-pair mass under its record distribution: the weight of the readout words
 `M` that pass the parsed event `goodM`, the good-pair test at the two record words as recorded
-(the measured frequencies; finding S14) -/
+(the measured frequencies) -/
 noncomputable def progMass (T : Tables) (u : String → Nat) : ℝ :=
   ∑ M ∈ Finset.range (2 ^ (u "mx" + u "my")), if goodM u M then topDist T u M else 0
 

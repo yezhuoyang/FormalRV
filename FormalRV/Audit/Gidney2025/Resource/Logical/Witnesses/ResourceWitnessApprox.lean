@@ -64,9 +64,4 @@ theorem gApproxModexp_witness_rot :
     (fun j => (7 * j + 8) % 8)).rot = 0 :=
   approxCost_rot _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
-
-#print axioms onePrimeAt_witness_0
-#print axioms onePrimeAt_witness_1
-#print axioms gApproxModexp_witness_rot
-
 end FormalRV.Audit.Gidney2025.ResourceProof

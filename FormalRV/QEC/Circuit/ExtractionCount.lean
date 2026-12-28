@@ -329,7 +329,7 @@ theorem surface3_extraction_meas :
     measCountC (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery)) = 14 := by
   decide +kernel
 
-/-- The serialized surface3 extraction round reproduces the legacy Stim
+/-- The serialized surface3 extraction round reproduces the Stim
     emitter, so that Stim string is certified to be a view of this
     syntactic object. -/
 theorem surface3_extraction_stim_eq :

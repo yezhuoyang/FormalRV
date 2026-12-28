@@ -127,10 +127,6 @@ def layout : BlockTables.Layout where
   offL3b := 35648
   offL4 := 50112
 
-theorem layout_fits : layout.Fits := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by simpa only [layout] using mtrunc_value⟩ <;>
-    norm_num [layout]
-
 /-- lane `k`'s first-trip block `j`: `dwAtP(P, w1, k·Lp, j, ·) mod 2^D`, the window logarithm of the
 lane's first prime -/
 noncomputable def fl (k j : Nat) : Nat → Nat := fun a ↦ dAtN TR 50064 506 6 (k * 3129) j a % 2 ^ 33
@@ -265,12 +261,12 @@ end vals
 
 /-! ## §3  The two table-law conjuncts -/
 
-theorem layout_vars : layout.Vars pctx := by constructor <;> rfl
-
 /-- The context carries the point, at every fuel above `101014`. -/
 theorem pctx_at (F : Nat) : layout.At TR tanfR pctx (F + 101014) where
-  fits := layout_fits
-  vars := layout_vars
+  fits := by
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, by simpa only [layout] using mtrunc_value⟩ <;>
+      norm_num [layout]
+  vars := by constructor <;> rfl
   good := goodAt_pointCtx params tanfR tbarR TR 3457
   holds := tanfR_holds
   prime i hi := ⟨(pr_bounds i hi).1, (pr_bounds i hi).2.2⟩

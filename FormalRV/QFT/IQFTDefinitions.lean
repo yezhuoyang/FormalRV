@@ -18,7 +18,6 @@ namespace FormalRV.SQIRPort
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom
 
-
 /-! ## §1. Ideal inverse-QFT matrix and its action on Fourier-weighted states
 
 This section is pure linear algebra — the matrix-level target that
@@ -70,10 +69,7 @@ The latter is the `real_QFTinv2_candidate` defined below. Hand
 verification (see the docstring): the matrix product
 `H 0 · CR · H 1 · SWAP` evaluates entry-by-entry to
 `(1/2) · [[1,1,1,1]; [1,-i,-1,i]; [1,-1,1,-1]; [1,i,-1,-i]]`,
-which equals `IQFT_matrix 2`. The mechanized 16-entry matrix proof
-requires per-gate basis-action infrastructure that does not yet
-exist in the framework; the candidate is committed here as a
-landing point and the matrix theorem is the next pass's target. -/
+which equals `IQFT_matrix 2`. This file does not prove the equality of the two matrices. -/
 
 /-- **2-qubit inverse-QFT candidate.** Order: `SWAP 0 1 ; H 1 ;
 controlled_Rz 1 0 (-π/2) ; H 0`. Hand-verified to equal

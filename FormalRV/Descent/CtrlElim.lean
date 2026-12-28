@@ -166,7 +166,6 @@ theorem applyNat_ctrlAnc1 (c anc : Nat) : ∀ (g : Gate) (f : Nat → Bool),
       · simp [hfc]
       · simp [hfc]
 
-
 /-! ## §2. `Circ` level: `ctrlOne`, one control layer, as inductive rules on the AST.
 
 `anc` and `cw` are `GExpr`s, not `Nat`s: the pass runs on the un-unrolled program, so the
@@ -248,7 +247,7 @@ def Circ.ctrlOne (anc cw : GExpr) : Circ → Option Circ
   | .forRange v lo hi b  => (Circ.ctrlOne anc cw b).map (Circ.forRange v lo hi)
   | .forRangeH v lo hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeH v lo hi)
   | .forRangeDown v hi b => (Circ.ctrlOne anc cw b).map (Circ.forRangeDown v hi)
-  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _ 
+  | .H _ | .Rz _ _ | .measure _ _ | .cif _ _ | .prim _ _ | .call _ _ _
   | .ctrl _ _ | .embed _ _ | .cifPar _ _ _ _ _ => none
 
 /-! ### §2b. Numeric validation, before any proof.
@@ -563,8 +562,8 @@ theorem ctrlOne_toGate (anc cw : GExpr) :
 /-! ### §3d. The output is in the fragment `applyNat_eq_toGate` accepts. -/
 
 /-- Everything `ctrlOne` emits is built from `skip`/`CX`/`CCX`/`seq`/`ite`/loops, so all three
-of the bridge's hypotheses hold of the output unconditionally.  (`ctrlFree` is the one the task
-asks for by name; the other two come free from the same induction and are what §4 needs.) -/
+of the bridge's hypotheses hold of the output unconditionally.  (`ctrlFree` is the main one; the
+other two come from the same induction and are what §4 needs.) -/
 theorem ctrlOne_wf (anc cw : GExpr) :
     ∀ (b p : Circ), Circ.ctrlOne anc cw b = some p →
       p.ctrlFree = true ∧ p.basisDefined = true ∧ p.classicalFree = true := by
@@ -1091,11 +1090,11 @@ theorem elimCtrl_ctrlFree (sup : Nat → GExpr) :
 
 /-! ## §7. Whole-pass correctness, rule by rule.
 
-`ElimSound anc env c p` is the obligation the task asks for, in the form the pass can actually
-carry it: the transformed program agrees with the source **on states where the scratch wire is
-clean**.  That side condition is unavoidable and it is not bookkeeping — it is the physical
-precondition of ancilla-mediated control, and it is what §5's frame lemma re-establishes
-between the two halves of a `seq` and between two iterations of a loop.
+`ElimSound anc env c p` is the correctness obligation in the form the pass can carry: the
+transformed program agrees with the source **on states where the scratch wire is clean**.  That side
+condition is unavoidable and it is not bookkeeping — it is the physical precondition of
+ancilla-mediated control, and it is what §5's frame lemma re-establishes between the two halves of a
+`seq` and between two iterations of a loop.
 
 `ElimOK` is the per-node side condition, defined by one clause per constructor so that each
 rule below reads exactly its own clause and nothing else.  The loop clauses are bounded by

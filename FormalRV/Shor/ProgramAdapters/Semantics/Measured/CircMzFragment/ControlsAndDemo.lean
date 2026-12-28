@@ -198,8 +198,8 @@ theorem dFrag_mz (q : GExpr) : dFrag (Circ.mz q) = true := by
 
 /-- The Z-basis cell's wire condition, packaged — the form a caller supplies.
 
-Claim restated: `off = 0` is now part of the obligation, because the release aliases its record
-slot to its qubit and the lowering no longer shifts record slots (see `dSafe`'s docstring). -/
+`off = 0` is part of the obligation, because the release uses its qubit's index as its record slot
+and the lowering does not shift record slots (see `dSafe`). -/
 theorem dSafe_mz (dim off : Nat) (q : GExpr) (env : VarEnv) (aenv : ArrEnv) (hoff : off = 0)
     (h : off + q.eval env aenv < dim) : dSafe dim off (Circ.mz q) env aenv := by
   show (match isMz (Circ.mz q) with
@@ -289,9 +289,8 @@ phase network is in the fragment (that is `ventPhaseup`'s case, where both rails
 the diagonal), and so is a `cif` whose body moves amplitude (that is `gLoop4Step`'s and
 `gUnloop3Step`'s case, where `dSem` genuinely branches).
 
-The second conjunct is what changed when `dEGate` was replaced by `dSem` (§7c).  Under the old
-`EGate`-valued carrier it was `false`, and it had to be: `EGate` has no conditional constructor, so
-admitting a compute body would have claimed the channel runs nothing while it runs the body. -/
+The second conjunct holds because `dSem` (§7c) has a conditional arm, which an `EGate` does not
+have. -/
 theorem dFrag_accepts_cif :
     dFrag (Circ.cif (GExpr.lit 5) (Circ.CZ (GExpr.lit 0) (GExpr.lit 1))) = true
     ∧ dFrag (Circ.cif (GExpr.lit 5) (Circ.X (GExpr.lit 0))) = true
@@ -315,9 +314,9 @@ theorem dSafe_cif_bounds_the_guard_wire :
   have h5 : (5 : Nat) < 4 := h
   omega
 
-/-- `Circ.Rz` is in the fragment.  Correction to an earlier reading of this column: no
-`rzFree` guard is required.  The two rails really do disagree on `Rz` as terms, but the disagreement
-is a unit-modulus phase, and the `pureOf` column cannot see it (§4b). -/
+/-- `Circ.Rz` is in the fragment, without an `rzFree` guard. The two semantics give different terms
+for `Rz`, but the disagreement is a unit-modulus phase, and the `pureOf` column cannot see it
+(§4b). -/
 theorem dFrag_accepts_rz : dFrag (Circ.Rz (GExpr.lit 0) (GExpr.lit 1)) = true := rfl
 
 /-- Negative #4 — a bare `.H` is refused, so the fragment cannot silently absorb a Hadamard
@@ -370,12 +369,9 @@ theorem demoGadget_dFrag : dFrag demoGadget = true := by
 
 /-- **The band is at 0, and it cannot be anywhere else — that is the finding.**
 
-    This used to read `[("base", 8)]`, and it was true while `Circ.toBaseCom` discarded the record
-    index: `Circ.mz q = measure q q ⨾ cif q (X q)` measured and re-measured the same shifted wire,
-    so the cell survived any placement.  The lowering now honours the record index and does not
-    shift it by `off` (matching `Circ.runAt`), so inside `embed 8` the cell measures qubit `8 + q`
-    and writes record slot `q` — two different wires — and the release no longer closes.
-    `dSafe_mz`'s `hoff : off = 0` is exactly that restriction, and it is why the band moved.
+    The lowering does not shift the record index by `off` (as `Circ.runAt` does not), so inside
+    `embed 8` the cell measures qubit `8 + q` and writes record slot `q` — two different wires — and
+    the release does not close. `dSafe_mz`'s `hoff : off = 0` is that restriction.
 
     The placed release is `Circ.mzInto q rec`, whose channel holds at ∀ offset
     (`CircMeasuredRailBridge.mzInto_channel_pureOf`): naming the record separately is what lets it
@@ -414,8 +410,8 @@ theorem demoGadget_channel (f : Nat → Bool) :
       demoGadget_dSafe
   exact ⟨C, hC, hv f⟩
 
-/-- `powerProductRelease`'s shape: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup — the
-two constructs this session added, in the arrangement the frozen gadget actually uses. -/
+/-- `powerProductRelease`'s shape: a `forRangeDown` of `mx_rz` cells with a `CZ` fixup, as in the
+gadget. -/
 def demoMxRzGadget : Circ :=
   Circ.forRangeDown "i" (GExpr.lit 3)
     (mxRzCell (GExpr.add (GExpr.lit 8) (GExpr.var "i"))

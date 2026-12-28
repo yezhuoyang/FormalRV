@@ -507,46 +507,4 @@ theorem segCtx_is_cohCtx_withVar (c : Ctx) (jy ju : Nat) (g : ℕ → ℂ) :
 theorem segCtxAtG_ctxAt (jy ju : Nat) (g : ℕ → ℂ) :
     ListDriverLane.ctxAt jy ju g = segCtxAtG ListDriverLane.ctx2 jy ju g := rfl
 
-#print axioms lkLookupReqHere_is_the_corpus_req
-#print axioms lkCohReqHere_is_the_corpus_req
-#print axioms lkupPreKet_pin
-#print axioms lkupKet_pin
-#print axioms lkCohPre_pin
-#print axioms lkCohKet_pin
-#print axioms lkLookupPre_pin
-#print axioms lkLookupKet_pin
-#print axioms binders_agree
-#print axioms wrapWL_isBasis
-#print axioms ctxAtG_ctxL
-#print axioms ctxK_cKL
-#print axioms basisOf_wrapWL
-#print axioms basisOf_wrapWL_pos_congr
-#print axioms toVec_sumKet_nf
-#print axioms toVec_ctl_flip
-#print axioms toVec_sumKet_pos_congr
-#print axioms wires_sumKet_congr
-#print axioms lookup_row_of_coh_row
-#print axioms ctxK_ctlW
-#print axioms ctxK_tOff
-#print axioms ctxK_base
-#print axioms evalF_app_congr
-#print axioms xorE_agree
-#print axioms xorE_agree'
-#print axioms lookup_row_of_coh_row_of_offsets
-#print axioms lkupC_split
-#print axioms ctxL_ctlW
-#print axioms ctxL_leaves_cb_unbound
-#print axioms cohInL_eq
-#print axioms cohOutL_eq
-#print axioms lkCoh_restWires_at_ctxL
-#print axioms tail_residual
-#print axioms lkCoh_row_at_ctxL_d1
-#print axioms lookup_row_of_coh_row_hypotheses_are_satisfiable
-#print axioms basisOf_wrapWL_ctl_bit
-#print axioms cohInL_supp_ctl
-#print axioms ctl_flip_is_observable
-#print axioms ctl_flip_is_observable_witness
-#print axioms segCtx_is_cohCtx_withVar
-#print axioms segCtxAtG_ctxAt
-
 end FormalRV.Examples.Lookup.LookupGeneric

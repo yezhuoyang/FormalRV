@@ -116,7 +116,7 @@ theorem eucl_iter_fib_bound :
       · -- o%m = 0: only consistent with j' = 0 by minimality.
         cases j' with
         | zero =>
-          -- j = 1. Fib(2) = 1 ≤ m. ✓
+          -- j = 1. Fib(2) = 1 ≤ m.
           show Nat.fib 2 ≤ m
           rw [show Nat.fib 2 = 1 from rfl]; omega
         | succ _ =>

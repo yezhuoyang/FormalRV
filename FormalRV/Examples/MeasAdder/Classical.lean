@@ -524,19 +524,14 @@ theorem measAdderSpec_nineSlotsFilled_prog
 
 /-! ## §V. The verifier gate -/
 
-#print axioms measured_reverse_eq_applyNat
-#print axioms vAll_eq_unitary_off_carry
-#print axioms Frm_vAll
-#print axioms Cng_vAll
-#print axioms measAdder_classical_S_holds
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measured_reverse_eq_applyNat
 #verify_clean FormalRV.Examples.MeasAdder.Spec.vAll_eq_unitary_off_carry
 #verify_clean FormalRV.Examples.MeasAdder.Spec.Frm_vAll
 #verify_clean FormalRV.Examples.MeasAdder.Spec.Cng_vAll
 #verify_clean FormalRV.Examples.MeasAdder.Spec.gidney_read_val_eq_when_bits_match
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_classical_S_holds
-#print axioms measAdder_hS_holds
-#print axioms measAdder_N_moves_holds
+
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_hS_holds
 #verify_clean FormalRV.Examples.MeasAdder.Spec.measAdder_N_moves_holds
 #verify_clean FormalRV.Examples.MeasAdder.Spec.vAll_clears_carries

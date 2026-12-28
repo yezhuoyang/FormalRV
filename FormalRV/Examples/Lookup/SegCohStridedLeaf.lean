@@ -208,10 +208,6 @@ theorem XCov_leafComG_stride (dim W posB posS segL segS : Nat)
           (hSc _ hLW) hne (hS _ hLW)
       · rw [ite_eq_right hb]; exact XCov_skip dim w
 
-#print axioms hitFromS_step
-#print axioms leafMatG_basis_stride
-#print axioms XCov_leafComG_stride
-
 /-! ## §3 The strided data map — `xorBand`'s twin
 
 `RealiserGeneric.xorBand posB W z` is the contiguous QROM write.  `xorStride` is the same write
@@ -395,16 +391,9 @@ theorem segChanG_run_at_a_strided_layout
     have := hcell m hm
     omega
 
-#print axioms xorStride_one_is_xorBand
-#print axioms leafMatG_is_ctlMat_stride
-#print axioms QopS_is_ctlMat
-#print axioms hQopS_holds
-#print axioms QopS_one_is_QopG
-#print axioms segChanG_run_at_a_strided_layout
-
 /-! ## §7 `1 ≤ posStride` is a real hypothesis, not a convenience
 
-The question the task asked: is `hposS` needed, or is it an artefact of the proof?  It is needed.
+The hypothesis `hposS` is needed.
 At `posStride = 0` every trip of the table loop targets the same wire `posBase`, so a row with
 two set bits emits `CX(ctl, posB) ; CX(ctl, posB)` — the identity — while the strided basis law
 claims the wire is flipped once.  §7 turns that into a refutation at `W = 2`, `z = 3`.
@@ -588,17 +577,5 @@ theorem segChanG_run_at_a_strided_layout_is_satisfiable :
       have hr11 : r = 11 := by omega
       subst hr11
       rw [proj_false_on_f_to_vec 12 11 (by norm_num) fS, ite_eq_right (by decide)]
-
-#print axioms strideBasisClaim_of_posStride_pos
-#print axioms strideBasisClaim_fails_at_posStride_zero
-#print axioms xorStride_two_is_not_xorBand
-#print axioms the_strided_layout_bundle_has_a_model
-#print axioms stride_two_htgt
-#print axioms stride_two_leaf_elaborates_to_the_strided_fold
-#print axioms stride_two_leaf_lits
-#print axioms stride_two_targets_are_strideWires
-#print axioms stride_two_leaf_is_not_the_contiguous_leaf
-#print axioms the_strided_leaf_depends_on_the_table_row
-#print axioms segChanG_run_at_a_strided_layout_is_satisfiable
 
 end FormalRV.Examples.Lookup.StridedLeaf

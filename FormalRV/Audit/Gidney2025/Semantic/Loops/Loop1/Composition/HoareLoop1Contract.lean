@@ -24,7 +24,6 @@ basis cells triple the tail row consumes, read off the parsed row at one label
 
 set_option autoImplicit false
 set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop1Contract
 
@@ -276,7 +275,8 @@ theorem stride_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     (valN_sub _ _ _ _ _ _ _ (valN_pow _ _ _ _ _ 2 (v "w1")
       (evalF_lit_any _ _ _ _) (vv "w1" (by decide) (by decide) (by decide)))
       (vv "w1" (by decide) (by decide) (by decide)) hw)
-    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv "D" (by decide) (by decide) (by decide))))
+    (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (vv "D" (by decide) (by decide) (by decide))))
     (evalF_lit_any _ _ _ _) (by omega)
 
 theorem records_cells (F : Nat) (c : Ctx) (v : String → Nat)
@@ -304,7 +304,8 @@ theorem ends_value (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (h
   · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
       (vv _ (by decide) (by decide) (by decide))
   · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
-      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vv _ (by decide) (by decide) (by decide)))
+      (evalF_mul_nat _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _)
+      (vv _ (by decide) (by decide) (by decide)))
   · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
       (vv _ (by decide) (by decide) (by decide))
   · exact evalF_add_nat _ _ _ _ _ _ _ (vv _ (by decide) (by decide) (by decide))
@@ -353,7 +354,7 @@ theorem spect_wires (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v)
     valN_var gDefs F c s (v s) (hv s h0 h1 h2)
   obtain ⟨e1, e2, e3, e4, e5⟩ := ends_value F c v hv hD
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [Nat.sub_zero] using! wires_range_q gDefs F c _ _ 0 (v "expBase")
+  · simpa only [Nat.sub_zero] using wires_range_q gDefs F c _ _ 0 (v "expBase")
       (evalF_lit_any _ _ _ _) (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e1 (vv _ (by decide) (by decide) (by decide))
   · exact wires_range_q gDefs F c _ _ _ _ e2 (vv _ (by decide) (by decide) (by decide))
@@ -460,8 +461,12 @@ theorem input_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) (
     exponentW, operandW, carryW, addressW, productW, basisOf]
   simp only [hA, hP, hE, hR, s0, s1, s2, s3, s4, s5, hD0, hD1, hD2, vz, vy, vx, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ e5]
-  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
-    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
+  simp (config := { maxSteps := 4000000 })
+    only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp only [lab, dl]
   rcases (show q < v "expBase" ∨ (v "expBase" ≤ q ∧ q < v "expBase" + v "m") ∨
       (v "expBase" + v "m" ≤ q ∧ q < v "dlogBase") ∨
@@ -531,10 +536,14 @@ theorem output_basis (F : Nat) (c : Ctx) (v : String → Nat) (hv : Values c v) 
   funext q
   simp only [output, middle, head, spect0, spect1, spect2, spect3, spect4, spect5, spectW,
     exponentW, operandW, carryW, addressW, productW, basisOf]
-  simp only [hA, hP, hE, hR, s0, s1, s2, s3, s4, s5, hD0, hD1, hD2, vz, vy, vr, vs _ _ e1,
+  simp only [hA, hP, hE, s0, s1, s2, s3, s4, s5, hD0, hD1, hD2, vz, vy, vr, vs _ _ e1,
     vs _ _ e2, vs _ _ e3, vs _ _ e4, vs _ _ e5]
-  simp (config := { maxSteps := 4000000 }) only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
-    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3, FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
+  simp (config := { maxSteps := 4000000 })
+    only [FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.writeBits_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite1,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.clear_ite3,
+    FormalRV.Audit.Gidney2025.HoareConstAddCoherent.testBit_div_pow]
   simp only [lab, hs]
   rcases (show q < v "expBase" ∨ (v "expBase" ≤ q ∧ q < v "expBase" + v "m") ∨
       (v "expBase" + v "m" ≤ q ∧ q < v "dlogBase") ∨
@@ -577,13 +586,13 @@ theorem context_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s
     (p : Index) : Values (context c p) v := by
   intro s h0 h1 h2
   simpa [context, Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2]
-    using! hv s
+    using hv s
 
 /-- the writers read no `z`/`y`/`x0` value, so any member context has the same values -/
 theorem valuesC (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s = (v s : ℂ))
     (a b d : ℂ) : Values (((c.withVar "z" a).withVar "y" b).withVar "x0" d) v := by
   intro s h0 h1 h2
-  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2] using! hv s
+  simpa [Ctx.withVar, Ctx.lookupVar, h0, h1, h2, Ne.symm h0, Ne.symm h1, Ne.symm h2] using hv s
 
 theorem context_z (c : Ctx) (p : Index) : (context c p).lookupVar "z" = (p.1 : ℂ) := by
   simp [context, Ctx.withVar, Ctx.lookupVar]
@@ -605,13 +614,13 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro z _
   have hm : (c.withVar "z" (z : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm))]
   apply Finset.sum_congr rfl
   intro y _
   have hD : ((c.withVar "z" (z : ℂ)).withVar "y" (y : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
-    simpa [Ctx.withVar, Ctx.lookupVar] using! hv "D"
+    simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
   rw [sum_toVec _ _ _ _ _ _ _ _
     (valN_pow _ _ _ _ _ 2 (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD))]
   apply Finset.sum_congr rfl
@@ -625,12 +634,12 @@ theorem family_vector (F : Nat) (c : Ctx) (v : String → Nat)
     · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
     · apply evalF_mul_nat
       · exact valN_pow _ _ _ _ _ 2 (v "dim") (evalF_lit_any _ _ _ _)
-          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "dim"))
+          (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "dim"))
       · apply evalF_add_nat
         · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
         · apply evalF_mul_nat
           · exact valN_pow _ _ _ _ _ 2 (v "m") (evalF_lit_any _ _ _ _)
-              (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"))
+              (valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"))
           · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
   rw [SExpr.evalF, hindex, toN_natCast]
   rfl
@@ -662,14 +671,14 @@ theorem family_mem (F : Nat) (c : Ctx) (v : String → Nat)
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hm : (c.withVar "z" (0 : ℂ)).lookupVar "m" = (v "m" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "m"
+        simpa [Ctx.withVar, Ctx.lookupVar] using hv "m"
       have hb := valN_pow gDefs F (c.withVar "z" 0) (.lit 2) (.var "m") 2 (v "m")
         (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hm)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
         List.mem_range, List.mem_singleton]
       exact ⟨0, Nat.two_pow_pos _, by simp⟩
     · have hD : ((c.withVar "z" (0 : ℂ)).withVar "y" (0 : ℂ)).lookupVar "D" = (v "D" : ℂ) := by
-        simpa [Ctx.withVar, Ctx.lookupVar] using! hv "D"
+        simpa [Ctx.withVar, Ctx.lookupVar] using hv "D"
       have hb := valN_pow gDefs F ((c.withVar "z" 0).withVar "y" 0) (.lit 2) (.var "D") 2
         (v "D") (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hD)
       simp only [valN_toN hb, List.bind_eq_flatMap, List.pure_def, List.mem_flatMap,
@@ -787,7 +796,7 @@ theorem withI_values (c : Ctx) (v : String → Nat) (hv : ∀ s, c.lookupVar s =
   intro s
   by_cases hi : s = "i"
   · subst s; simp [Ctx.withVar, Ctx.lookupVar, withI]
-  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using! hv s
+  · simpa [Ctx.withVar, Ctx.lookupVar, withI, hi, Ne.symm hi] using hv s
 
 
 /-! ## §7 The same channel at one label: the cells triple the tail row consumes -/
@@ -811,7 +820,8 @@ theorem inCells_fit (v : String → Nat) (G : Geo v) (y x0 : Nat) :
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.cb_dim
   intro p hp
-  simp only [inCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
+  simp only [inCells, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     futureRecords, recordStart, Nat.sub_zero, Nat.zero_mul, Nat.add_zero] at hp
   rcases hp with ((((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
@@ -821,7 +831,8 @@ theorem outCells_fit (v : String → Nat) (G : Geo v) (y sum : Nat) :
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.cb_dim
   intro p hp
-  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
+  simp only [outCells, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 
@@ -832,7 +843,8 @@ theorem lab_of_cells (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.D2
   have hcell : ∀ p, p ∈ inCells v y x0 → f p.1 = p.2 := hf
-  simp only [inCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
+  simp only [inCells, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     futureRecords, recordStart, Nat.sub_zero, Nat.zero_mul, Nat.add_zero,
     Nat.zero_testBit] at hcell
   funext q
@@ -841,7 +853,7 @@ theorem lab_of_cells (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   · rw [lab_exp v tanf f x0 y 0 i hi]
     have := hcell (v "expBase" + 1 * i, y.testBit i)
       (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨i, hi, rfl⟩)))))
-    simpa only [Nat.one_mul] using! this.symm
+    simpa only [Nat.one_mul] using this.symm
   · rw [lab_rail0 v tanf f x0 y 0 G k hk]
     have := hcell (v "dlogBase" + 3 * k, false) (Or.inl (Or.inl (Or.inr ⟨k, hk, rfl⟩)))
     exact this.symm
@@ -875,7 +887,8 @@ theorem cells_of_lab (v : String → Nat) (G : Geo v) (tanf : Nat → Nat) (y x0
   have := G.exp_dlog; have := G.dlog_addr; have := G.addr_pp; have := G.pp_cb
   have := G.w1_pow; have := G.D2
   intro p hp
-  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
+  simp only [outCells, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products,
     Nat.zero_testBit, Nat.add_zero] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only
@@ -898,7 +911,7 @@ theorem satCells_mix {dim : Nat} (L : List (Nat × Bool)) :
     have hx := satCells_frame_of_avoids L
       (fun p hp ↦ ComAvoids.embedU (BaseUCom.X w) (hd p hp w List.mem_cons_self)) _ ht
     simpa only [c_eval_embedU, uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose, xConj]
-      using! hx
+      using hx
 
 /-! ## §8 The parsed row consumed at one label — the cells triple from the `Block` alone
 
@@ -937,13 +950,13 @@ theorem encode_injective (v : String → Nat) (p q : Index) (hp : p ∈ indices 
   unfold encode at h
   have h1 : p.1 = q.1 := by
     have := congrArg (· % 2 ^ v "dim") h
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hq1] using this
   have h2 : p.2.1 + 2 ^ v "m" * p.2.2 = q.2.1 + 2 ^ v "m" * q.2.2 := by
     rw [h1] at h
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h)
   have h3 : p.2.1 = q.2.1 := by
     have := congrArg (· % 2 ^ v "m") h2
-    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using! this
+    simpa [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hp2, Nat.mod_eq_of_lt hq2] using this
   have h4 : p.2.2 = q.2.2 := by
     rw [h3] at h2
     exact Nat.eq_of_mul_eq_mul_left (Nat.two_pow_pos _) (Nat.add_left_cancel h2)
@@ -995,7 +1008,8 @@ theorem outCells_named (F : Nat) (c : Ctx) (v : String → Nat)
   have := G.w1_pow; have := G.cb_dim
   intro p hp w hw
   have hrec := rest_is_record F _ v (ampCtx_values c v hv _) G w hw
-  simp only [outCells, List.mem_append, mem_zeroBandCells, FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
+  simp only [outCells, List.mem_append, mem_zeroBandCells,
+    FormalRV.Audit.Gidney2025.HoareLoop1CopyCells.mem_wordCells, products] at hp
   rcases hp with ((((⟨k, hk, rfl⟩ | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) | ⟨k, hk, rfl⟩) |
     ⟨k, hk, rfl⟩) <;> dsimp only <;> omega
 

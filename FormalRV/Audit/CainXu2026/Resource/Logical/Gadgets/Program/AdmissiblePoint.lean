@@ -18,7 +18,7 @@ program exceeds its limits of memory and time. The parsed `resource` line reads 
 `requires` and the welded column at one context. The readout ladder and the lookup-addition chain
 are checked on one-parameter perturbations of the point
 (`cainxu2026_ladder_columns_agree_on_the_nA_axis`,
-`cainxu2026_chain_column_agrees_on_the_wMul_axis`). `Gadgets/Status.lean` imports this module.
+`cainxu2026_chain_column_agrees_on_the_wMul_axis`).
 -/
 
 set_option autoImplicit false

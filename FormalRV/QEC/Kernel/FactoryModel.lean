@@ -84,7 +84,7 @@ match of construction.  Reporting it as agreement would be the error this projec
 theorem corrected_total_2048 : physOf (10240 + bankTiles) 27 = 20051584 := by
   rw [bank_is_2548]; decide
 
-/-- ...and the previously reported figure omitted 4 M of it. -/
+/-- The difference of the two figures is 4 M. -/
 theorem previous_figure_omitted_the_bank :
     physOf 10240 27 = 16056320
       ∧ physOf (10240 + bankTiles) 27 - physOf 10240 27 = 3995264 := by

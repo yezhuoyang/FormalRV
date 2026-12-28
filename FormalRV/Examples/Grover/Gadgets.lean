@@ -41,8 +41,7 @@ open FormalRV.Examples.Grover.Parsed
 
 /-! ## §1 The three gadget blocks, as Lean constants
 
-Same file, same reader, same `qparmspec_def` — only the `for` unit differs.  That the command
-already supported this and no lane used it is exactly the gap the owner named. -/
+Same file, same reader, same `qparmspec_def` — only the `for` unit differs. -/
 
 qparmspec_def  oracleReq   from "FormalRV/Examples/Grover/GroverLegacy.spec" for "groverOracle"
 qparmspec_def  mczReq      from "FormalRV/Examples/Grover/GroverLegacy.spec" for "mcz"
@@ -279,10 +278,9 @@ theorem oracle_R_count_parsed_holds (dim n k s anc rec : Nat) (hn : 2 ≤ n) :
 
 /-! ## §4 The program's spec, from the gadgets' specs
 
-This is the theorem the owner asked for, and its hypotheses are what make it one.  `cO` and `cM`
+`cO` and `cM`
 are arbitrary `Cost`s; all that is assumed of them is that they satisfy the two gadgets' parsed
-obligations.  Because a five-key `resource` block leaves nothing free, that pins them — and the
-program's own structure does the rest:
+obligations.  A `resource` block with five keys leaves nothing free, so this pins them:
 
     program  =  2n·clifford  +  k·(oracle + diffusion)  +  n·meas,   diffusion = 4n·clifford + mcz
 
@@ -353,9 +351,9 @@ theorem grover_resource_composes (dim n k s anc rec : Nat) (hn : 2 ≤ n) (cO cM
   rw [hcomp]
   exact grover_specCostOK_at_groverCost dim n k s anc rec hn
 
-/-! ### Why there is no `grover_R_count_parsed_of_gadgets`, and why that is the honest answer
+/-! ### Why there is no `grover_R_count_parsed_of_gadgets`
 
-I wrote one, and then deleted it, because **its hypotheses were unused**.  The shape was
+**Its hypotheses would be unused.** Its shape would be
 
     (hO : ∃ c, oracle prices to c ∧ specCostOK oracleReq … c) → … → grover_R_count_parsed …
 
@@ -409,12 +407,3 @@ gadgets' by arithmetic.  It is `FormalRV.Examples.Grover.Parsed.grover_R_depth_p
 proved directly. -/
 
 end FormalRV.Examples.Grover.Gadgets
-
-#print axioms FormalRV.Examples.Grover.Gadgets.andChain_R_count_parsed
-#print axioms FormalRV.Examples.Grover.Gadgets.mcz_R_count_parsed
-#print axioms FormalRV.Examples.Grover.Gadgets.oracle_R_count_parsed
-#print axioms FormalRV.Examples.Grover.Gadgets.grover_resource_composes
-#print axioms FormalRV.Examples.Grover.Gadgets.andChain_R_count_parsed_holds
-#print axioms FormalRV.Examples.Grover.Gadgets.mcz_R_count_parsed_holds
-#print axioms FormalRV.Examples.Grover.Gadgets.oracle_R_count_parsed_holds
-#print axioms FormalRV.Examples.Grover.Gadgets.grover_composed_cost_is_groverCost

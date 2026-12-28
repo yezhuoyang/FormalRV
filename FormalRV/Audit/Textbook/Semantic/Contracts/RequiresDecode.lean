@@ -244,7 +244,6 @@ theorem shor_pre_gives (de : DefEnv) (F : Nat) (c : Ctx)
     shCons_decode de F c m bits N aa ainv rec dim G hN0 _ hcons
   exact ⟨hN1, h1, h2, h3, h4, h5, h6, h7⟩
 
-
 /-! # §5  Anti-vacuity — is `hpre` actually carrying anything?
 
 The self-test this repository owes every "reads the parse" theorem is:
@@ -293,13 +292,6 @@ theorem shor_pre_not_needed_for_these (m bits N aa : Nat)
     · exfalso; subst hb; simp at hNb; omega
     · exact hb
 
-#print axioms shor_requires_split
-#print axioms shCons_decode
-#print axioms shAnt_holds
-#print axioms shor_pre_gives
-#print axioms shor_pre_is_load_bearing
-
-
 /-! # §6  The row, with the artifact's own `requires` as its hypothesis
 
 `RowClose.shor_correct` is unchanged and still does all the work; this is the same conclusion
@@ -339,9 +331,6 @@ theorem shor_correct_from_the_parsed_requires
       (evalF_lit_any _ _ _ _))
     (fun z => evalF_add_nat de Fs _ _ _ rec m (G.grec z) (G.gm z))
     hR hC
-
-#print axioms shor_correct_from_the_parsed_requires
-
 
 /-! # §7  The `outcomes` guard, and a control that shows it removes a `j`
 
@@ -389,11 +378,6 @@ theorem shor_guard_excludes_a_non_order (de : DefEnv) (F : Nat) (c : Ctx)
     and the control above is not about a vacuous case. -/
 theorem shor_guard_excludes_something_at_the_smallest_legal_setting :
     (1 : Nat) < 3 ∧ (2 : Nat) ^ 1 % 3 ≠ 1 ∧ (2 : Nat) ^ 2 % 3 = 1 := by decide
-
-#print axioms shor_guard_is_shAnt
-#print axioms shor_guard_excludes_a_non_order
-#print axioms shor_guard_excludes_something_at_the_smallest_legal_setting
-
 
 /-! # §8  The `outcomes` row, reduced to one hypothesis
 
@@ -544,7 +528,7 @@ theorem sh_cfDen_unfold (F : Nat) (c : Ctx) (Ke Oe De QPe QCe : SExpr) :
 
 Stated against `FormalRV.SQIRPort`'s own `cf_aux` — not against a ℕ transcription of the
 `.prog`.  A transcription would be a Lean restatement of the artifact, and a theorem relating two
-things I wrote would say nothing about what the file parses to.  Going straight to `cf_aux` keeps
+such restatements would say nothing about what the file parses to.  Going straight to `cf_aux` keeps
 the obligation anchored to the parse on one side and to the shipped proof on the other.
 
 `pp`/`pc` are universally quantified because the `.2` (denominator) recursion never reads them —
@@ -685,9 +669,9 @@ theorem sh_ofIter_unfold (F : Nat) (c : Ctx) (Ke Ae Ne Oe Me : SExpr) :
 
 /-- **`ofIter` at the parse *is* SQIR's `OF_post'`.**
 
-The branches are swapped, deliberately.  The artifact tests `ofIter(k-1,…) ≠ 0` and returns the
-previous value; SQIR's `OF_post'` tests `pre = 0` and takes the modexp branch.  Same function, dual
-spelling — which is precisely why `valN_iteCmp_ne` had to exist before this could be stated at all.
+The branches are swapped: the program tests `ofIter(k-1,…) ≠ 0` and returns the previous value, and
+SQIR's `OF_post'` tests `pre = 0` and takes the modular exponentiation. `valN_iteCmp_ne` relates the
+two.
 
 Fuel `F + k + 4`, and every summand is load-bearing: one for this unfold, `k` for the recursion,
 and the rest for the `cfStep` at depth `k-1` nested inside `modexpF`'s argument — `modexpF` spends
@@ -1098,33 +1082,5 @@ theorem vanillaShor_outcomes_row
       rw [hstate j hjN]
       exact Shor_correct_var_relaxed_invFact aa j N m bits anc u
         (shAnt_decode de F c m bits N aa ainv rec dim j G hN0 hg) hmodmul hwt)
-
-#print axioms shAnt_decode
-#print axioms ilog2_is_log2
-#print axioms vanillaShor_outcomes_row_of_bound
-#print axioms vanillaShor_outcomes_row
-
-/-! ### the `outcomes` decode chain, gated
-
-Left of each `=` is `SExpr.evalF` on the parsed body at the pinned `_lookup`; right of it is
-SQIR's own shipped definition.  There is no ℕ transcription of the artifact anywhere in between,
-so there is no twin that could drift away from the file. -/
-#print axioms sh_outcomes_pin
-#print axioms sh_cfDen_lookup
-#print axioms sh_cfStep_lookup
-#print axioms sh_modexpF_lookup
-#print axioms sh_ofIter_lookup
-#print axioms sh_ofPost_lookup
-#print axioms sh_modexpF_value
-#print axioms sh_cfDen_value
-#print axioms sh_cfStep_value
-#print axioms sh_ofIter_value
-#print axioms sh_ofPost_value
-#print axioms foldl_testBit_eq_mod
-#print axioms bandRead_of_testBit
-#print axioms rFound_decode
-#print axioms rFound_is_r_found
-#print axioms shor_blockCtx_recBase
-#print axioms shorGrounding_at_blockCtx
 
 end FormalRV.QParamSpec.CorpusShorRow.ReqDecode

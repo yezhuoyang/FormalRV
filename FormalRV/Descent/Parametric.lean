@@ -112,9 +112,6 @@ def groundPPM (bits N a ainv : Nat) : PPMProg :=
 #guard paramPPM 3 5 2 3 == groundPPM 3 5 2 3
 #guard paramPPM 3 7 3 5 == groundPPM 3 7 3 5
 
-#eval (paramPPM 2 3 2 2).length
-#eval (paramPPM 3 5 2 3).length
-
 /-! ## The commuting square, rule by rule.
 
 **Soundness direction.**  `SqAt` says: *if* the parametric compiler produces a program, then

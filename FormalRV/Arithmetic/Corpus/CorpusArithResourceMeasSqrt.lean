@@ -257,11 +257,6 @@ theorem msuMeasBitUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-#print axioms msuMeasBitUncompute_cost
-#print axioms msuMeasBitUncompute_specCostOK
-#print axioms msuMeasBitUncompute_refutes_a_wrong_clifford
-
-
 /-! ## §4 `msuMeasWordUncompute` — the loop over the self-recursion
 
 This is the row the campaign called "⛔ self-recursion" for three passes.  It is a `for` whose
@@ -380,10 +375,6 @@ theorem msuMeasWordUncompute_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2
   have h2 := hc _ _ hmem
   exact hk (by exact_mod_cast h1.trans h2.symm)
 
-#print axioms msuMeasWordUncompute_cost
-#print axioms msuMeasWordUncompute_specCostOK
-#print axioms msuMeasWordUncompute_refutes_a_wrong_clifford
-
 /-! ## §5 `msuAddThenUnlookup` — add, then the measured unlookup -/
 
 qparmspec_def rMA from "FormalRV/Arithmetic/MeasuredSqrtUnlookup/measuredsqrt.prog"
@@ -500,9 +491,5 @@ theorem msuAddThenUnlookup_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (W1 W2 T
 theorem the_measured_addThenUnlookup :
     4*3 + 4 * (skC 2 1 (fun i => [5,3,9,14,7,1,2,15].getD i 0) 0 + 2) = 168
       ∧ 4*3 + 4 * (skC 2 1 (fun i => [5,3,9,14,7,1,2,15].getD i 0) 0 + 1) = 164 := by decide
-
-#print axioms msuAddThenUnlookup_cost
-#print axioms msuAddThenUnlookup_specCostOK
-#print axioms msuAddThenUnlookup_refutes_a_wrong_clifford
 
 end FormalRV.QParamSpec.CorpusArithResourceMeasSqrt

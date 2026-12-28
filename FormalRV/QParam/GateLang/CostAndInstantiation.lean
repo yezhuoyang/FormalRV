@@ -446,14 +446,11 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.revCostOk, ih c' m hc', Circ.loopBinders_place b c' m hc']
 
-
 /-- **Cost of a circuit under `n` accumulated quantum controls.**
 
     One function rather than two, because `cost?` and "cost under a control" differ only in `n`,
-    and keeping them separate is what let their domains drift apart: an earlier split version
-    refused nested `ctrl` (which `Gate.ctrlBy` accepts, so `Circ.ctrl a (Circ.ctrl b (X q))`
-    lowered fine yet had no cost) and refused `Rz` under a control, which silently zeroed every
-    `CZ` and `cphase` — both defined as `ctrl _ (Rz _ _)`.
+    and one function keeps their domains equal: nested `ctrl` (which `Gate.ctrlBy` accepts) and `Rz`
+    under a control (`CZ` and `cphase` are defined as `ctrl _ (Rz _ _)`) have a cost in both.
 
     A control raises the gate class: `X ↦ CX` stays Clifford but `CX ↦ CCX` is seven T. Costing
     the body unchanged under-counts every controlled `CX` by a whole Toffoli, the wrong direction

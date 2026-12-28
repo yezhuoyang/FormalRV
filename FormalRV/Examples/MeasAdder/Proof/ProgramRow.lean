@@ -326,8 +326,4 @@ theorem measAdder_requires_is_satisfiable (F : Nat) :
     simp [SProp'.holds, CmpOp.rel, SExpr.evalF, Ctx.lookupVar, Ctx.withVar, toI] <;>
     norm_num
 
-#print axioms measAdder_correct
-#print axioms measAdder_meets_its_spec
-#print axioms measAdder_row_is_satisfiable
-
 end FormalRV.Examples.MeasAdder

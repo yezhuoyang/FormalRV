@@ -1,7 +1,6 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Leaves
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Composites
-import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Status
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Program
@@ -9,9 +8,9 @@ import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Program
 /-!
 # GE2021's resource column, gadget by gadget
 
-This module is the entry point of the GidneyEkera2021 logical resource proof: a thin re-export of
-the seven modules under `Resource/Logical/Gadgets/`, chained in the order the proofs depend on each
-other. Every declaration lives in the namespace `FormalRV.Audit.GidneyEkera2021.ResourceProof`, so
+This module is the entry point of the GidneyEkera2021 logical resource proof: a re-export of the six
+modules under `Resource/Logical/Gadgets/`, chained in the order the proofs depend on each other.
+Every declaration lives in the namespace `FormalRV.Audit.GidneyEkera2021.ResourceProof`, so
 importing this module brings every column into scope. Physical scheduling is a separate layer.
 
 ## What the lane proves
@@ -33,9 +32,12 @@ cost walk, no loop rule and no leaf cost.
 
 `specCostOK` constrains five keys (`toffoli t clifford rot meas`); `depth`, `width`, `ops` and
 `qubits` read as `True`. The lane does not prove the depth, width, ops or qubit columns of anything:
-`depth` would need `specLayeringOK`, and the other three have no checker in the tree. The blocks do
-not all declare the same keys: `hadamards` and `holdCtrl` declare 9, `copyWindowTo` 8,
-`gExpAllMeasure` 6.
+`depth` would need `specLayeringOK`, and the other three have no checker. A column shows that the
+program's `resource` line is what its circuit costs, not that the circuit is the paper's: coset
+preparation, for one, costs `2·toffCosetPrep(2048, 38) = 17,096,704` Toffolis at RSA-2048, 0.63 % of
+the total of the paper's `estimate_costs.py`, and the paper leaves it out as negligible
+(`main.tex:1008`). The blocks do not all declare the same keys: `hadamards` and `holdCtrl` declare
+9, `copyWindowTo` 8, `gExpAllMeasure` 6.
 
 ## The leaf costs are quoted, not invented
 
@@ -51,7 +53,6 @@ of `n` `H`s therefore costs `{ cliff := n }`, which is what the shipped `resourc
                           their anti-vacuity witnesses and negative controls
     Composites   §8-§13   the gRunwayAdd deviation and its retraction, readout, gRunwayAdd,
                           powerProduct, maskedPhaseParity
-    Status       §10      what the lane does not prove, and the #print axioms block for §1-§13
     Loops        §14-§18  mulInPlaceConst, unaryQROMSegCoh, mulFromLowConst,
                           cosetPrepFromZero (retracted in §14j, re-closed in §17), gIdealIQFT
     Chain        §19-§23  ge2021Unlookup → gLaRunwayAt → gLaRwAtLoaded →

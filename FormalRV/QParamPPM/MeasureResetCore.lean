@@ -356,10 +356,9 @@ theorem corr_split (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
 
 /-! ## §5 The assembly — and the `c_eval` unfolding discipline that lets it elaborate
 
-The first attempt was withdrawn: chaining §§1–4 through a `show`/`rfl` that unfolds `c_eval` over
-the four-level `Com` exhausted an 800k-heartbeat budget, whether the abbreviations were `set`
-bindings or raw terms.  The cause was elaboration, not mathematics: `c_eval (embedU (X q))` whnf's
-through `uc_eval` to `rotation π 0 π`, and the kernel then compares transcendental matrix entries.
+§§1–4 are not chained through a `show`/`rfl` that unfolds `c_eval` over the four-level `Com`,
+because `c_eval (embedU (X q))` whnf's through `uc_eval` to `rotation π 0 π`, and the kernel would
+then compare transcendental matrix entries.
 
 The discipline, stated once and obeyed below:
   1. `c_eval` is unfolded only by the constructor-shaped rewrites `c_eval_useq`/`c_eval_skip`
@@ -397,7 +396,6 @@ theorem suppAt_meas {dim k n : Nat} {b : Bool} (A B : BaseCom dim) (ρ : Density
       + c_eval B (BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ))
   rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
   exact suppAt_add hA hB
-
 
 /-! ### §5a  Leaf rewrites — Hermiticity discharged -/
 

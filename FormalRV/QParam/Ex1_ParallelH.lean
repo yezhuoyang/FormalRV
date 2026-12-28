@@ -52,7 +52,7 @@ export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
 
 /-! ## §1. The gadget — syntax only
 
-The owner's gadget, with the three identifiers left abstract. Writing
+The gadget with its three identifiers left abstract. Writing
 `hLayer "base" "n" "i"` recovers the specified program exactly (`hLayer_owner`); keeping the names
 as parameters is what lets §6 state the capture defect as a theorem rather than a remark. -/
 
@@ -60,7 +60,7 @@ as parameters is what lets §6 state the capture defect as a theorem rather than
 def hLayer (bv nv iv : String) : Circ :=
   .forRange iv (.lit 0) (.var nv) (Circ.H (.add (.var bv) (.var iv)))
 
-/-- The gadget at the owner-specified identifiers. -/
+/-- The gadget at the specified identifiers. -/
 theorem hLayer_owner :
     hLayer "base" "n" "i"
       = Circ.forRange "i" (.lit 0) (.var "n") (Circ.H (.add (.var "base") (.var "i"))) := rfl
@@ -504,8 +504,7 @@ theorem hLayer_uniform_superposition
   ⟨hLayer_lowers genv aenv f dim env bv nv iv hne base n hb hn,
    hBandCom_makes_uniform dim base n hfit⟩
 
-/-- The same theorem at the owner's identifiers. A one-line specialisation of the parametric
-    theorem — not a second proof, and not a `decide`/`rfl` on an instantiated program. -/
+/-- The same theorem at the specified identifiers. -/
 theorem hLayer_uniform_superposition_owner
     (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : VarEnv) (base n : Nat)
     (hb : (GExpr.var "base").eval env aenv = base) (hn : (GExpr.var "n").eval env aenv = n)

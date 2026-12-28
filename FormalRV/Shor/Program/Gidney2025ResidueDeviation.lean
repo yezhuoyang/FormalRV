@@ -203,7 +203,7 @@ theorem truncated_sum_deviation {ι : Type*} (S : Finset ι) (s : ι → ℕ) (L
     _ ≤ 2 ^ f * (S.card + 1) + N / 2 ^ t * (S.card - 1) :=
       Nat.add_le_add_left (Nat.mul_le_mul_left _ hq) _
 
-/-- **T3 with the design's constant** `δ = A·(1 + (T+1)/2^f) + 1`. -/
+/-- **T3 with the constant** `δ = A·(1 + (T+1)/2^f) + 1`. -/
 theorem truncated_sum_devDelta {ι : Type*} (S : Finset ι) (s : ι → ℕ) (L N t f X : ℕ)
     (hs : ∀ a ∈ S, s a < L) (hX : X < L) (hcong : ∑ a ∈ S, s a ≡ X [MOD L])
     (hdev : 2 ^ f * (if L % N < (N + 1) / 2 then L % N else N - L % N) < N) :

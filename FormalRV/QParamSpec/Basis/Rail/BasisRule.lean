@@ -398,9 +398,7 @@ theorem foldl_setAt_notMem :
 `ketConst` arm actually produces (`(b.wires …).foldl (fun g w => setAt g w bit) f`), as opposed to
 the `List (Nat × Bool)` fold `writeBits` produces.
 
-`Corpus/MeasAdder/Proof.lean:5300` carries a local copy of the `notMem` half.  It predates this
-one and should be deleted in favour of it; it is left alone here only because that file is another
-lane's and a rename mid-session is how a `check_*` script silently stops running. -/
+-/
 theorem foldl_setAtBit_notMem (bit : Bool) :
     ∀ (ws : List Nat) (f : BasisFn) (w : Nat), w ∉ ws →
       (ws.foldl (fun g x => setAt g x bit) f) w = f w := by

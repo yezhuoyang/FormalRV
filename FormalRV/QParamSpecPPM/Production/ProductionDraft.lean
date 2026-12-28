@@ -4,12 +4,12 @@ import FormalRV.QParamSpecPPM.ScopedPackets.ScopedProductionBounds
 /-!
 # Production drafts: generated obligations and their assembly
 
-This module defines generated obligations and their checked structural assembly. A `Draft` contains only
-syntax, scalar summaries and a proof that its generated conditions imply `Checked`; the compilation
-`Context` fixes the placement. The leaf constructors are `skip`, `run`, `cliffordRun`, `boundedRun`,
-`rz` and `controlledRz`, and the combinators `normalize`, `seq`, `reassociate`, `targetAssociation`,
-`adapt` and `embed`; `produced` extracts the result. The frontend constructs drafts; program clients do
-not construct the proof tree.
+This module defines generated obligations and their checked structural assembly. A `Draft` contains
+only syntax, scalar summaries and a proof that its generated conditions imply `Checked`; the
+compilation `Context` fixes the placement. The leaf constructors are `skip`, `run`, `cliffordRun`,
+`boundedRun`, `rz` and `controlledRz`, and the combinators `normalize`, `seq`, `reassociate`,
+`targetAssociation`, `adapt` and `embed`; `produced` extracts the result. The frontend constructs
+drafts; program clients do not construct the proof tree.
 -/
 
 set_option autoImplicit false
@@ -266,10 +266,8 @@ carrying `Circ.embed shift`. Every quantitative summary is inherited unchanged: 
 where the child's wires land, not how many records or how much error it costs — `recordStart`
 reads `mBase` and the cursor, never `dataOff`.
 
-This is the constructor that blocks whole-program Shor through the production route
-(`shProgCtrlFree` contains exactly one `.embed`, inside its modmult loop). The semantics under it
-is `ScopedProgramBranches.Packet.embed`, proved long before this and never wired up; nothing new
-is assumed here. -/
+Shor's program needs this constructor: `shProgCtrlFree` contains one `.embed`, inside its
+modular-multiplication loop. The semantics under it is `ScopedProgramBranches.Packet.embed`. -/
 def embed {ctx : Context} {sf : Nat} {st : Cursor} {src : Circ} {off : GExpr} (shift : GExpr)
     (d : Draft ctx sf st (.add off shift) src) :
     Draft ctx (sf+1) st off (.embed shift src) where

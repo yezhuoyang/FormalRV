@@ -397,20 +397,6 @@ theorem control_one_trip_changes_the_value : groverProb 2 1 ≠ groverProb 2 0 :
   rw [h1]
   exact fun hc => control_zero_trips_is_not_certainty hc.symm
 
-#print axioms uniformBand_outer_eq_superOf
-#print axioms hBandCom_on_zeros_superOf
-#print axioms hBand_is_hBandCom
-#print axioms grover_hBand_makes_uniform
-#print axioms ks_unrollAsc
-#print axioms ks_forRange_zero_lo
-#print axioms iterate_l1Update_uniform
-#print axioms grover_S_of_trip_body
-#print axioms grover_S_of_tripBody
-#print axioms control_trip_body_lowers
-#print axioms control_one_trip_is_not_the_identity
-#print axioms control_zero_trips_is_not_certainty
-#print axioms control_one_trip_changes_the_value
-
 end FormalRV.Examples.Grover.Init
 
 #verify_clean FormalRV.Examples.Grover.Init.uniformBand_outer_eq_superOf

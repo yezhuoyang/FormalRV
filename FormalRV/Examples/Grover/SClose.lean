@@ -564,18 +564,6 @@ theorem groverSpecFull_S_is_holds : groverSpecFull.S_holds = grover_S_holds := r
 /-- Type-level pin: `grover_R_holds` inhabits exactly `groverSpec`'s `hRsym` slot. -/
 theorem hRsym_discharged : FormalRV.Examples.Grover.Spec.grover_R_count_symbolic := grover_R_holds
 
-#print axioms mcz_gadget_basisAct_le
-#print axioms iterate_lowering_is_the_L1_matrix_product_le
-#print axioms iterate_lowering_obeys_l1Update
-#print axioms grover_tripBody_holds
-#print axioms grover_S_holds
-#print axioms groverSpec_modulo_R_symbolic
-#print axioms control_S_at_the_sharp_two_qubit_point
-#print axioms control_grover_finds_the_marked_string_with_certainty
-#print axioms grover_costSym_eq
-#print axioms grover_R_holds
-#print axioms groverSpecFull
-
 end FormalRV.Examples.Grover.SClose
 
 #verify_clean FormalRV.Examples.Grover.SClose.mcz_gadget_basisAct_le

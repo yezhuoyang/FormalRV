@@ -62,14 +62,14 @@ theorem lpTinyXSurgery_verifies :
 
 
 /-- Per-vector certification of the exact logical the gadget consumes
-    (legacy `logicalX_genuine` pattern, applied to the `getD 0` vector). -/
+    (`logicalX_genuine` pattern, applied to the `getD 0` vector). -/
 theorem lpTiny_lx_certified :
     (lpTiny.hz.all (fun r => ! gf2dot r lpTiny_lx)
       && ! inRowspace lpTiny.hx lpTiny_lx) = true := by decide
 
 /-- The merged code as a `CSSCode` — the L5 leg mirroring
     `surface3_merged_syndrome_circuit_implements`: the merged checks form a
-    valid stabilizer code via the legacy `syndrome_circuit_implements_code`. -/
+    valid stabilizer code via the `syndrome_circuit_implements_code`. -/
 def lpTinyXSurgery_merged_css : FormalRV.QEC.CSSCode :=
   ⟨lpTinyXSurgery.merged_n, lpTinyXSurgery.merged_hx, lpTinyXSurgery.merged_hz⟩
 

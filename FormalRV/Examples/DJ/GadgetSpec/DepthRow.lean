@@ -635,7 +635,7 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
       rw [concatMap_succ, schedAll_append, ih (by omega) (fun q hq => hrec q (by omega))]
       have hkey := hrec k (by omega)
       show schedAll (⟨_, _⟩ : Sched) [[k, rec + k], [k, rec + k]] = _
-      -- ── step 0: the IH state, read at the two wires this cell touches ──
+      -- step 0: the IH state, read at the two wires this cell touches
       set B : Sched :=
         ⟨fun q => if q < k then st.ready q + 2
                   else if rec ≤ q ∧ q - rec < k then st.ready (q - rec) + 2 else st.ready q,
@@ -651,7 +651,7 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
               else if rec ≤ rec + k ∧ rec + k - rec < k then st.ready (rec + k - rec) + 2
               else st.ready (rec + k)) = _
         rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-      -- ── the two operations of the cell, innermost first ──
+      -- the two operations of the cell, innermost first
       show stepAll (stepAll B [k, rec + k]) [k, rec + k] = _
       rw [stepAll_eval B [k, rec + k] (st.ready k)
         (by show max (max 0 (B.ready k)) (B.ready (rec + k)) = _; rw [hB, hBR]; omega)]
@@ -668,7 +668,7 @@ theorem sched_recordBand (st : Sched) (rec : Nat) : ∀ m : Nat, m ≤ rec →
         (by
           show max (max 0 (C.ready k)) (C.ready (rec + k)) = _
           rw [hC, hCR]; omega)]
-      -- ── assemble ──
+      -- assemble
       refine sched_ext _ _ ?_ ?_
       · funext q
         show (if ([k, rec + k] : List Nat).contains q then 1 + (1 + st.ready k) else C.ready q)

@@ -1200,7 +1200,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- §8's defect, as a compiled fact: on the elaborate the same guard is vacuously `true` at m = 0
 #guard loopsRun [] (cenv 0 4) (elabAtC 0 4 shor) = true
 
--- ── §6  the resource path: every stage costs, and so does the whole program ──
+-- §6  the resource path: every stage costs, and so does the whole program
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24 shor)).isSome = true
 #guard (Circ.costSym (Circ.pevalAt shorGenv shorAenv [] 24
           (Circ.call "nparH" [GExpr.var "m", GExpr.lit 0] MapExpr.idM))).isSome = true
@@ -1301,7 +1301,7 @@ private def elabAtC (m bits : Nat) (c : Circ) : Circ :=
 -- §7 witness 1  the strict bundle really is uninhabitable at the repo's own N = 15
 #guard ¬ ((2 : Nat) ^ 8 ≤ 2 * 15)
 
--- ── §3 W6  the census environments are all non-degenerate, so nothing above was checked at a
+-- §3 W6  the census environments are all non-degenerate, so nothing above was checked at a
 --    base the narrowed `W` now excludes.  (`cenv` fixes `a = 2`, `N = 15`.)
 #guard (List.range 6).all (fun m => look (cenv m 4) "a" % look (cenv m 4) "N" != 1)
 #guard look shorWitnessEnv "a" % look shorWitnessEnv "N" = 2      -- …and the §3a witness
@@ -1356,7 +1356,7 @@ private def flagAt (m bits N a ainv j : Nat) : Bool :=
          ["m", "bits", "N", "a", "ainv", "rec"] = true
 #guard (Circ.pevalAt shorGenv shorAenv [] 24 shor).groundIn ["m", "bits"] = false
 
--- ── §1  `arithWidth = 4·bits+3` was pinned at one `bits`.  Pin the grid, on the full program ───
+-- §1  `arithWidth = 4·bits+3` was pinned at one `bits`.  Pin the grid, on the full program
 #guard (List.range 6).all (fun b =>
   let bits := b + 2
   (Circ.wires (cenv 3 bits) [] (elabAtC 3 bits shor)).foldl max 0

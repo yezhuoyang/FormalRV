@@ -91,8 +91,7 @@ it for `Shor.prog`'s two `isZero` predicates.
 `evalB`, `evalCeil`, `evalFloor`, `envLook` and `GExpr.eval_congr_free` from `CostBounds`; and
 `shGadgets`/`shProgC`/ `shorEnv`, the parse of `Shor.prog`, through `ProgramRow`. §5 binds the cost
 handle under its own name `shCEparse` from the same `prog_def`/`prog_env`; `shCEparse` is
-definitionally `Parse.shCE`, so a `rfl` moves any pin between them. §5 needs
-`set_option maxRecDepth 100000`: its `decide`s run the parser's output through the kernel.
+definitionally `Parse.shCE`, so a `rfl` moves any pin between them.
 -/
 
 /-! ## §1. The arithmetic — why the artifact's two `isZero` guards are false
@@ -152,10 +151,10 @@ theorem coprime_shift_mod_ne_zero {z N w : Nat} (hN : 1 < N) (hodd : N % 2 = 1)
   omega
 
 /-- **The first guard is false.**  `Shor.prog`'s modular multiplier branches on
-    `((a^(2^(m-1-j)) mod N)·2^w) mod N = 0` (census shape 1).  Under the design's named hypotheses
-    — `N` odd, `N > 1`, `gcd(a, N) = 1` — that test is false for every exponent and every window,
-    so the `else` arm is the one `eval` takes and the refined floor may take it too.  `N` odd is
-    not supplied by the parsed `requires` (header); only the coprimality is.
+    `((a^(2^(m-1-j)) mod N)·2^w) mod N = 0` (census shape 1).  Under the hypotheses — `N` odd,
+    `N > 1`, `gcd(a, N) = 1` — that test is false for every exponent and every window, so the `else`
+    arm is the one `eval` takes and the refined floor may take it too.  `N` odd is not supplied by
+    the parsed `requires` (header); only the coprimality is.
 
     Note what is not assumed: nothing about `w` (`w = 0` is fine), nothing about the exponent
     `2^k`, and nothing about `a < N`. -/
@@ -754,9 +753,9 @@ open FormalRV.QParamSpec.CorpusShorRow
 
     Character for character the expression
     `FormalRV/Audit/Textbook/Resource/Logical/SystemBounds/Parse.lean` binds as `shCE`; it is
-    rebound here under its own name only because `Parse` will import this file (design row W2-T11)
-    and the reverse import would be a cycle.  The two are definitionally equal, so a downstream
-    `rfl` moves any pin between them.
+    rebound here under its own name only because `Parse` imports this file and the reverse import
+    would be a cycle.  The two are definitionally equal, so a downstream `rfl` moves any pin between
+    them.
 
     Delete the `prog_env shGadgets` / `prog_def shProgC` binding and this definition — hence
     every control below — stops elaborating.  There is no Lean-side copy of the program. -/
@@ -773,7 +772,7 @@ def floorRWitnessEnv : VarEnv := shorEnv 4 3 3 2 2 19
 
 /-! ### §5a. Ctrl-9 — the bracket is non-degenerate on the parse -/
 
-/-- **CTRL-9.**  The refined floor is strictly below the ceiling at the parse's own witness point:
+/-- The refined floor is strictly below the ceiling at the parse's own witness point:
     `33522 < 36546` on the `t` column.  Had `evalFloorR` collapsed onto `evalCeil` — the way a
     floor built from a `Cost.min` that was secretly `Cost.max`, or an `isZero` resolution that
     picked the wrong arm, would — the two-sided bracket every downstream headline reports would be
@@ -802,9 +801,8 @@ theorem floorR_strictly_above_unconditional_floor_witness :
 #verify_clean
   FormalRV.Audit.Vanilla.SystemBounds.floorR_strictly_above_unconditional_floor_witness
 
-/-- The refined floor's `t` column at the witness, pinned.  (Design §B.2 S4's
-    `shCE_floorR_witness` — the full five-field vector — belongs to `SystemBounds/Parse.lean`
-    (task W2-T11); this is the one projection CTRL-9 needs on its own.) -/
+/-- The refined floor's `t` column at the witness, pinned.  The full five-field vector is
+`shCE_floorR_witness` in `SystemBounds/Parse.lean`. -/
 theorem floorR_t_at_witness : (shCEparse.evalFloorR floorRWitnessEnv []).t = 33522 := by
   decide
 
@@ -846,7 +844,7 @@ theorem floorR_sandwich_at_witness :
 
 /-! ### §5b′. The same at a second parameter point — a one-point control is a coincidence
 
-`m = 3, bits = 3, N = 15, a = 2, ainv = 8` (design §G.4): a different modulus, a different pair of
+`m = 3, bits = 3, N = 15, a = 2, ainv = 8`: a different modulus, a different pair of
 units, a different `m`, hence a different fold length in every `sum`.  Both the side condition and
 the strict bracket survive it, so neither is an artefact of the witness's particular numbers.
 
@@ -867,7 +865,7 @@ theorem shCEparse_zeroTestsFalse_second_point : shCEparse.zeroTestsFalse floorRS
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalseB_second_point
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalse_second_point
 
-/-- CTRL-9 again, at the second point: the refined floor's `t` (25141, `#eval`'d below) is
+/-- At the second point too, the refined floor's `t` (25141) is
     strictly under the ceiling's, so the bracket is non-degenerate here too. -/
 theorem floorR_lt_ceil_second_point :
     (shCEparse.evalFloorR floorRSecondEnv []).t < (shCEparse.evalCeil floorRSecondEnv []).t := by
@@ -888,8 +886,8 @@ theorem floorR_sandwich_at_second_point :
 §5b and §5b′ inhabit `zeroTestsFalse` by `decide`, at two small concrete points.  That is enough to
 show the headline is not vacuous and not enough for anything else: at the papers' point nothing
 reduces (the folds are thousands wide, and `eval` would have to compute `a^(2^4095) mod N`), so a
-`decide` cannot reach it and design §B.3 R3 — the refined floor as a lower bound at RSA — would
-stay out of reach.
+`decide` cannot reach it and the refined floor as a lower bound at the RSA-2048 point would stay out
+of reach.
 
 This section closes that gap.  It is a two-step composition, and neither step is new mathematics:
 
@@ -901,7 +899,7 @@ This section closes that gap.  It is a two-step composition, and neither step is
      any environment binding `N`, `a`, `ainv` to an odd modulus `> 1` and two of its units.
 
 The composition is `shCEparse_zeroTestsFalse_symbolic`, and `shCEparse_floorR_le_eval` is then the
-headline applied to the parse under the design's named arithmetic hypotheses — `N` odd (NOT in the
+headline applied to the parse under the arithmetic hypotheses — `N` odd (NOT in the
 parsed `requires`; see the module docstring's "Provenance of the hypotheses" and
 `floorR_needs_N_odd`), `N > 1`, and the coprimality pair (which is in it, via
 `coprime_of_mul_mod_eq_one`). -/
@@ -998,10 +996,9 @@ theorem shCEparse_guardsAreUnitWindows :
 
 /-- **The side condition on the parse, at symbolic parameters.**  This is the theorem the
     open note in the previous revision of this file recorded as missing.  It says: at every
-    `shorEnv m bits N a ainv rec` with `N` odd and `> 1` and `a`, `ainv` units mod `N` — the
-    design's named hypotheses, of which `N` odd is not a parsed-`requires` fact — every `isZero`
-    guard `Shor.prog`'s cost expression reaches is false.  No parameter is concrete; nothing is
-    evaluated. -/
+    `shorEnv m bits N a ainv rec` with `N` odd and `> 1` and `a`, `ainv` units mod `N` — hypotheses
+    of which `N` odd is not a parsed-`requires` fact — every `isZero` guard `Shor.prog`'s cost
+    expression reaches is false.  No parameter is concrete; nothing is evaluated. -/
 theorem shCEparse_zeroTestsFalse_symbolic (m bits N a ainv rec : Nat)
     (hN : 1 < N) (hodd : N % 2 = 1) (hcopA : Nat.Coprime a N) (hcopAinv : Nat.Coprime ainv N) :
     shCEparse.zeroTestsFalse (shorEnv m bits N a ainv rec) [] :=
@@ -1011,11 +1008,11 @@ theorem shCEparse_zeroTestsFalse_symbolic (m bits N a ainv rec : Nat)
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_zeroTestsFalse_symbolic
 
 /-- **The refined floor is a lower bound on the parse, at every parameter point with `N`
-    odd, `N > 1` and `a`, `ainv` units mod `N`.**  Design §B.3 R3.  The `Cost.le` is produced by
+    odd, `N > 1` and `a`, `ainv` units mod `N`.** The `Cost.le` is produced by
     the general theorem `evalFloorR_le_eval` applied to `Shor.prog`'s own cost expression, and
     nothing here is concrete.
 
-    The hypotheses are the design's, not the parsed `requires`'.  `hodd` is not implied by
+    The hypotheses are not all in the parsed `requires`.  `hodd` is not implied by
     `ShorPt.legalAt` (which admits `N = 4`), and it is necessary: `floorR_needs_N_odd` (§5c)
     refutes this statement's conclusion at a `legalAt`-admitted even point.  `hcopA`/`hcopAinv`
     are implied by the parsed conjunct `(a·ainv) % N = 1` (`coprime_of_mul_mod_eq_one`).  Do not
@@ -1035,7 +1032,7 @@ theorem shCEparse_floorR_le_eval (m bits N a ainv rec : Nat)
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.shCEparse_floorR_le_eval
 
-/-- The two-sided bracket on the parse at symbolic parameters — the form design §B.3 R3 cites. -/
+/-- The two-sided bracket on the parse at symbolic parameters. -/
 theorem shCEparse_floorR_sandwich_symbolic (m bits N a ainv rec : Nat)
     (hN : 1 < N) (hodd : N % 2 = 1) (hcopA : Nat.Coprime a N) (hcopAinv : Nat.Coprime ainv N) :
     Cost.le (shCEparse.evalFloorR (shorEnv m bits N a ainv rec) [])
@@ -1049,13 +1046,12 @@ theorem shCEparse_floorR_sandwich_symbolic (m bits N a ainv rec : Nat)
 
 /-! ### §5b‴. The symbolic headline reaches RSA-sized parameters
 
-A ∀-theorem is worth what its hypotheses are worth.  §G.2's parameter point is
+A ∀-theorem is worth what its hypotheses are worth.  The RSA-2048 parameter point is
 `N = 2^2047 + 1`, `a = 2`, `ainv = 2^2046 + 1` — and `2 · ainv = N + 1`, so `ainv` really is `a`'s
-inverse mod `N`.  The three lemmas below discharge the arithmetic precondition for that whole
-family (`N = 2^(k+1)+1`, `a = 2`, `ainv = 2^k+1`, every `k`), so `shCEparse_floorR_le_eval` is a
-theorem at RSA size and not merely a theorem that could be one.  `k = 2046` is the design's point;
-`k = 0` is the artifact's own witness modulus `N = 3`, which is the link back to §5b's pinned
-numbers. -/
+inverse mod `N`.  The three lemmas below discharge the arithmetic precondition for that whole family
+(`N = 2^(k+1)+1`, `a = 2`, `ainv = 2^k+1`, every `k`), so `shCEparse_floorR_le_eval` is a theorem at
+RSA size and not merely a theorem that could be one.  `k = 2046` is the RSA-2048 point; `k = 0` is
+the artifact's own witness modulus `N = 3`, which is the link back to §5b's pinned numbers. -/
 
 /-- **A number whose double is `N + 1` is a unit mod `N`** — `gcd(y, N)` divides `2y = N + 1` and
     divides `N`, hence divides `1`.  This is the RSA point's `ainv` hypothesis in one line, and it
@@ -1078,11 +1074,11 @@ theorem two_pow_succ_add_one_odd (k : Nat) : (2 ^ (k + 1) + 1) % 2 = 1 := by
 
 #verify_clean FormalRV.Audit.Vanilla.SystemBounds.two_pow_succ_add_one_odd
 
-/-- **The lower bound holds at the papers'-sized parameter family.**  For every `k` (the
-    design's RSA point is `k = 2046`, `m = 4096`, `bits = 2049`), the refined floor of the parsed
-    `Shor.prog` is below its exact cost at `N = 2^(k+1)+1`, `a = 2`, `ainv = 2^k+1`.  Every
-    hypothesis of `shCEparse_floorR_le_eval` is discharged here — `N > 1` and `N` odd from the
-    power of two, `a = 2` a unit because `N` is odd, `ainv` a unit because `2·ainv = N+1`.
+/-- **The lower bound holds at the papers'-sized parameter family.**  For every `k` (the RSA-2048
+    point is `k = 2046`, `m = 4096`, `bits = 2049`), the refined floor of the parsed `Shor.prog` is
+    below its exact cost at `N = 2^(k+1)+1`, `a = 2`, `ainv = 2^k+1`.  Every hypothesis of
+    `shCEparse_floorR_le_eval` is discharged here — `N > 1` and `N` odd from the power of two,
+    `a = 2` a unit because `N` is odd, `ainv` a unit because `2·ainv = N+1`.
 
     Nothing is evaluated: the statement is an ordering between two expressions, one of which
     (`eval`) is not computable at `k = 2046` at all. -/
@@ -1143,11 +1139,11 @@ theorem shadowingSumProbe_passes_the_shape_half :
 
 /-! ### §5c. Negative controls — the hypotheses are doing work -/
 
-/-- **The side condition is necessary.**  Design §A.5 states `evalFloorR_le_eval` with only
-    `ShorPt` hypotheses and no side condition.  This two-node expression refutes that statement:
-    its `isZero` predicate is true (`0 = 0`), `eval` takes the empty `then` arm, `evalFloorR`
-    takes the `{t := 5}` `else` arm, and `5 ≤ 0` is false — at every parameter point, however odd
-    and coprime.  So the `zeroTestsFalse` hypothesis of the headline is not decoration. -/
+/-- **The side condition is necessary.** This two-node expression refutes `evalFloorR_le_eval`
+    without it: its `isZero` predicate is true (`0 = 0`), `eval` takes the empty `then` arm,
+    `evalFloorR` takes the `{t := 5}` `else` arm, and `5 ≤ 0` is false — at every parameter point,
+    however odd and coprime.  So the `zeroTestsFalse` hypothesis of the headline is not
+    decoration. -/
 def zeroGuardProbe : CostExpr :=
   .iteE (.isZero (.lit 0)) (.lit {}) (.lit { t := 5 })
 
@@ -1202,10 +1198,10 @@ theorem coprime_of_mul_mod_eq_one {a ainv N : Nat} (hunit : (a * ainv) % N = 1) 
     `4 + 4·3 + 3 ≤ 19`, `19 + 4 + 4 ≤ 27`, `3 % 4 ≠ 1`.  `N = 4` is even. -/
 def evenLegalEnv : VarEnv := shorEnv 4 3 4 3 3 19
 
-/-- Restated in ℕ, not the parse.  This file cannot import `Parse.lean` (row W2-T11 makes
-    `Parse` import this file), so the tie between these seven conjuncts and the parsed `requires`
-    is `Parse.lean`'s `legalAt_of_holds`, not anything here.  The conjuncts are copied from
-    `ShorPt.legalAt` verbatim, in its order, with `dim = 27` (the witness's own `dim`). -/
+/-- Restated in ℕ, not the parse.  `Parse.lean` imports this file, so the tie between these seven
+    conjuncts and the parsed `requires` is `Parse.lean`'s `legalAt_of_holds`, not anything here.
+    The conjuncts are copied from `ShorPt.legalAt` verbatim, in its order, with `dim = 27` (the
+    witness's own `dim`). -/
 theorem evenLegalEnv_meets_the_parsed_requires_arithmetic :
     0 < 4 ∧ 1 ≤ 3 ∧ 2 * 4 ≤ 2 ^ 3 ∧ (3 * 3) % 4 = 1 ∧ 4 + 4 * 3 + 3 ≤ 19 ∧ 19 + 4 + 4 ≤ 27
       ∧ 3 % 4 ≠ 1 := by decide
@@ -1252,14 +1248,8 @@ theorem modexp_zero_test_needs_N_gt_one :
 
 /-! ### Computed, not verified
 
-`#eval`/`#guard` — "compiles and counts", not kernel-checked theorems.  The numbers are the ones
-`scratchpad/design/probes/reuse-first_refined_floor.out:1` and `reuse-first_evalceil_papers.out`
-measured; every one of them that a headline depends on has a `decide`-proved twin above. -/
-
-#eval shCEparse.evalFloorR floorRWitnessEnv []
-#eval shCEparse.eval floorRWitnessEnv []
-#eval shCEparse.evalCeil floorRWitnessEnv []
-#eval shCEparse.evalFloor floorRWitnessEnv []
+`#eval`/`#guard` — "compiles and counts", not kernel-checked theorems. Every one of them that a
+headline depends on has a `decide`-proved twin above. -/
 
 #guard shCEparse.evalFloorR floorRWitnessEnv [] ==
   { t := 33522, toff := 4788, cliff := 10398, rot := 20742, meas := 4 }
@@ -1270,19 +1260,12 @@ measured; every one of them that a headline depends on has a `decide`-proved twi
 #guard shCEparse.evalFloor floorRWitnessEnv [] ==
   { t := 762, toff := 108, cliff := 30, rot := 6, meas := 4 }
 
--- The second parameter point (design §G.4) — a one-point design is a one-point coincidence.
-#eval shCEparse.evalFloorR (shorEnv 3 3 15 2 8 100) []
-#eval shCEparse.eval (shorEnv 3 3 15 2 8 100) []
-#eval shCEparse.evalCeil (shorEnv 3 3 15 2 8 100) []
-#eval shCEparse.evalFloor (shorEnv 3 3 15 2 8 100) []
+-- The second parameter point.
 #guard shCEparse.evalFloorR (shorEnv 3 3 15 2 8 100) [] ==
   { t := 25141, toff := 3591, cliff := 7794, rot := 15554, meas := 3 }
 
 -- The `legalAt`-admitted even point (`floorR_needs_N_odd`): refined floor above the exact cost,
 -- and the side condition's checker says why (`false`: a reached `isZero` guard is true there).
-#eval shCEparse.evalFloorR evenLegalEnv []
-#eval shCEparse.eval evenLegalEnv []
-#eval shCEparse.zeroTestsFalseB evenLegalEnv []
 #guard (shCEparse.evalFloorR evenLegalEnv []).t == 33522
 #guard (shCEparse.eval evenLegalEnv []).t == 23610
 #guard shCEparse.zeroTestsFalseB evenLegalEnv [] == false

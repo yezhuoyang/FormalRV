@@ -71,9 +71,8 @@ qparmspec_def geModExpReq from "FormalRV/Audit/GidneyEkera2021/GE2021.prog" for 
 constants above silently rebound. -/
 theorem geGadgets_count : geGadgets.length = 45 := rfl
 
-/-- …and the program block is bound to the unit it names.  `ge2021Ideal` is the coherent-QFT
-program; the semi-classical one was deleted on purpose (see the `.prog`'s own §coherent note), so
-there is exactly one program in this file and this line says which. -/
+/-- …and the program block is bound to the unit it names.  `ge2021Ideal`, the coherent-QFT program,
+is the only program of the file. -/
 theorem geTopReq_names_its_unit : geTopReq.unit = "ge2021Ideal" := rfl
 
 /-! ## §2 The context

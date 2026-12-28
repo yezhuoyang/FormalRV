@@ -37,10 +37,9 @@ fully expanded proposition, which keeps consumers' `Iff.rfl` pins working. A rec
 
 ## §0.1 Rules for extending the language
 
-0. New spec syntax needs the owner's approval: a new `SProp` or `GExpr` constructor, a new surface
-   keyword or line form, or an `Err` case that admits something previously refused. When the
-   language cannot say something, ask rather than add one; `LookupW.hlen` (arrays are total, so
-   there is no length operator) stays declared Lean glue for that reason.
+0. New spec syntax (a new `SProp` or `GExpr` constructor, a new keyword or line form, an `Err` case
+   that admits more) is a change of the language and needs a maintainer's approval; `LookupW.hlen`
+   (arrays are total, so there is no length operator) stays declared Lean glue for that reason.
 1. One proposition type: every new logical form is a constructor of `SProp`, never a new inductive
    or a local `Prop` helper. A constructor costs one arm in each of `holdsIn`, `freeVars`,
    `arrSyms`, `parseSProp`, `renderSProp` and `ToExpr`, which keeps parser, printer and meaning in

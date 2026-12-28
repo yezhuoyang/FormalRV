@@ -421,7 +421,6 @@ theorem groverRdepthFixed_sups_half :
       obligation.)
 -/
 
-
 /-! ## §20. The depth conjunct reduces to the width conjunct
 
 `layerWidthsOf_sum` proves, ∀ `bound` and ∀ support list, that the layer-width histogram's total
@@ -437,7 +436,6 @@ The four `grover_R_depth_at_*` controls compute `(toffoliDepth, maxLayerWidth)` 
 `set_option maxRecDepth 100000`: at `n ≥ 3` the concrete walk exceeds the default depth, a
 computation limit, not a counterexample.
 -/
-
 
 /-! ## §19. Sub-lemma (A): the layer-width histogram sums to the Toffoli count.
 
@@ -777,7 +775,6 @@ theorem grover_R_depth_at_n4_k1 :
   ∀-parametrically through the ripple property of §21's `groverRdepthFixed_of_ripple`.
 -/
 
-
 /-! ## §21. `grover_R_depth` reduced to one ripple hypothesis.
 
 The general rule is `FormalRV.Shor.Program.Layering.Serial` (in `FormalRV/QParam/DepthOne.lean`):
@@ -790,7 +787,6 @@ hypothesis and yields `groverRdepthFixed` outright — both the depth equation a
 `FormalRV.Examples.Grover.Depth` establishes that hypothesis at abstract `n` (`grover_hrip`) and
 proves `grover_R_depth_holds`.
 -/
-
 
 open FormalRV.Shor.Program.Layering
 open FormalRV.Shor.Program.Layering.Serial
@@ -842,13 +838,12 @@ theorem grover_maxWidth_5_2 :
 theorem grover_maxWidth_6_1 :
     maxLayerWidth (groverEnv 6 1 33 6 12) [] (groverElab 6 1 33 6 12) = 1 := rfl
 
-/-- New (mine): A degenerate layout.  `groverRdepthFixed` assumes only `2 ≤ n` — not `GroverW` —
+/-- A degenerate layout.  `groverRdepthFixed` assumes only `2 ≤ n` — not `GroverW` —
     so `hrip` is quantified over layouts violating `n ≤ anc` and `anc + (n−2) ≤ rec`.  Had the
     width blown up here, `hrip` would be unsatisfiable and `groverRdepthFixed_of_ripple` vacuous.
     It does not: `anc = rec = 0` still schedules at width one. -/
 theorem grover_maxWidth_4_1_degenerate :
     maxLayerWidth (groverEnv 4 1 9 0 0) [] (groverElab 4 1 9 0 0) = 1 := rfl
-
 
 /-! ### The gate.  19 declarations, 19 ACCEPTs, exit=0, no `sorryAx`. -/
 

@@ -56,9 +56,8 @@ file.  `xorLow`/`testBit_xorLow` remain because `prepMasked` (§N.11) states its
 
 /-! ## the value the `ensures` names
 
-`xorLow` and `testBit_xorLow` are not `prepConst`'s.  `prepMasked` (§N.11) runs the same loop
-under an external control and states its fold with them (`pm_fold`, `:2867`), so they stay here
-even though `prepConst` itself no longer needs them. -/
+`prepMasked` (§N.11) runs the same loop under an external control and states its fold with `xorLow`
+and `testBit_xorLow` (`pm_fold`). -/
 
 theorem testBit_xorLow (u C : Nat) :
     ∀ (k j : Nat), Nat.testBit (xorLow k u C) j

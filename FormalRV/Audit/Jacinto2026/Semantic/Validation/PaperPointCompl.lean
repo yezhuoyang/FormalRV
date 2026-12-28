@@ -112,4 +112,3 @@ end FormalRV.Audit.Jacinto2026.PaperPointRequires
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.compl_bound_at_point
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.source_recoverable_at_point
 #verify_clean FormalRV.Audit.Jacinto2026.PaperPointRequires.linear_count_not_implied_at_point
-#print axioms FormalRV.Audit.Jacinto2026.PaperPointRequires.linear_count_not_implied_at_point

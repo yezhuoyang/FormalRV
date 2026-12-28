@@ -16,10 +16,10 @@ This module binds `FormalRV/Arithmetic/RippleCarryAdder/gidney.prog`, 15 gadgets
 `gidFinalCxCascade` and `gidAdder` are proved through `BasisRail`'s `specTriple_of_gate_transplant`,
 quoting `gidney_final_cx_cascade_applyNat` and `gidney_adder_correct_full` rather than re-deriving
 them, and `gidFinalCx_meets_its_spec` and `gidAdder_meets_its_spec` apply them to the parsed
-circuit. It bridges the `.prog` define `gCarry` to the legacy `Adder.carry` (`gCarry_value_gen`,
+circuit. It bridges the `.prog` define `gCarry` to the library `Adder.carry` (`gCarry_value_gen`,
 `carryAtN_eq_adder_carry`) and lowers the forward and patched reverse cascades to
 `ascGate`/`downGate` terms (`gidForwardFull_lower_G`, `gidForwardFullRevPatched_lower_G`); the
-legacy cascades with a special case at width 1 differ from that uniform fold by one `Gate.I`, so
+library cascades with a special case at width 1 differ from that uniform fold by one `Gate.I`, so
 they are bridged at the `applyNat` level. It also discharges the resource column of
 `gidFinalCxCascade` and of seven leaf gadgets (`gidFinalCx_specCostOK`, `gfirst_specCostOK`, ...),
 with `gidLastRevPatched` stated at `i = m+1` because its `if i ≠ 0` guard drops a CX at `i = 0`.
@@ -72,7 +72,7 @@ target; the ledger counts a `qparmspec_def`, not a parsed spec, as an obligation
 
 The lowerings for all four are in §6–§9 (`gidForwardProp_lower_G`, `gidForwardFull_lower_G`,
 `gidPropRevPatched_lower_G`, `gidForwardFullRevPatched_lower_G`), with their `applyNat` bridges to
-the legacy cascades and their `WellTyped` facts, so the circuit half of each row is discharged
+the library cascades and their `WellTyped` facts, so the circuit half of each row is discharged
 there; the spec half of these four rows is not proved in this file. -/
 
 qparmspec_def gidFwdPropReq from "FormalRV/Arithmetic/RippleCarryAdder/gidney.prog" for "gidForwardProp"
@@ -106,10 +106,10 @@ theorem gid_bit_lookup : gidDefs.find? (fun p => p.1 == "bit")
 theorem gid_xorN_lookup : gidDefs.find? (fun p => p.1 == "xorN")
     = some ("xorN", { params := ["k","x","y"], body := xorNBody }) := rfl
 
-/-! ## §1c The carry chain as a value — `gCarry` ⟶ the legacy `Adder.carry`
+/-! ## §1c The carry chain as a value — `gCarry` ⟶ the library `Adder.carry`
 
 **This is the one piece the four cascade rows could not proceed without.**  Their `ensures`
-name `gCarry`/`gAWord`/`gBWord`/`gCWord`, which are `.prog` `define`s; every legacy invariant
+name `gCarry`/`gAWord`/`gBWord`/`gCWord`, which are `.prog` `define`s; every library invariant
 (`Gidney.post_last_bit_invariant`, `Gidney.propagation_step_invariant`) is stated in
 `Adder.carry false j a.testBit b.testBit`.  Without a bridge the two halves of a row are about
 different functions and no assembly is possible.
@@ -119,17 +119,14 @@ rather than on the Rail because `gCarry`/`maj3` are declared by `gidney.prog` al
 second corpus row wants them, move this section to `Corpus/Rail.lean` unchanged — the hypotheses
 are already the two `find?` lookups, so nothing about it is gidney-specific. -/
 
-/-! ### No new nat model is defined here, and the first draft of this section defined three.
+/-! ### The nat model
 
-I wrote `maj3N`, a Bool-case lemma and a `carryN` before checking, and all three already existed
-in `Audit/Vanilla/Proof.lean` §N.5:
-  * `maj3N` (:1411) — character-identical to what I had written;
-  * `maj3N_eq_majority` (:1445) — the same eight-case Bool lemma;
-  * `carryAtN` (:1453) — and `carryAtN k a b 0` is the `.prog`'s `gCarry k a b`, because
+This section defines nothing at the `Nat` level and reuses three definitions:
+  * `maj3N`;
+  * `maj3N_eq_majority`, the eight-case Bool lemma;
+  * `carryAtN`, where `carryAtN k a b 0` is the `.prog`'s `gCarry k a b`, because
     `carryAt(k+1,u,v,cin) = maj3(carryAt(k,…), bit(v,k), bit(u,k))` is `gCarry`'s recursion with
     `cin` threaded instead of pinned to `0`.
-A second `maj3N` in the tree is a second rail for one function.  This section now defines nothing
-at the `Nat` level and reuses those three.
 
 `gCarry` still needs its own parse-side chain — the `.prog` define is 3-ary where cuccaro's
 `carryAt` is 4-ary, so the body, lookup, unfold and value lemma below are genuinely new.  What is
@@ -141,19 +138,19 @@ exactly what §8a/§8a′ of `Corpus/Rail.lean` say should move to the Rail once
 it.  This file is that second corpus.  The move is owed; it is deferred only because `Rail.lean` is
 imported by every lane and the rebuild cascades.  Nothing below depends on where they live. -/
 
-/-! **The `.prog`'s carry chain is Gidney's legacy carry.**  `carryAtN k a b 0` — which is
+/-! **The `.prog`'s carry chain is Gidney's library carry.**  `carryAtN k a b 0` — which is
 what `gCarry` evaluates to — is the 0/1 encoding of `Adder.carry false k a.testBit b.testBit`, the
 function every `Gidney.*_invariant` is written in.
 
 This is the new bridge, and it is not the existing one.  `carryAtN_eq_cuccaro_carry`
 (`Shor/Proof.lean` §N.5) sends the same `carryAtN` to **`cuccaro_carry`**; the Gidney cascades are
-stated in **`Adder.carry`**.  Two legacy adders, two carry functions, one shared `Nat` model — so
-the corpus owes one bridge per legacy layer and this is the second.
+stated in **`Adder.carry`**.  Two library adders, two carry functions, one shared `Nat` model — so
+the corpus owes one bridge per library layer and this is the second.
 It is exactly the reason a cascade row can be an assembly rather than new arithmetic. -/
 /-- `Boolean.majority` (an `||` of three conjunctions) and `Adder.carry`'s step (an `xor` of
     three conjunctions) are the same function on `Bool`.  Eight cases; `decide`.
     Not `rfl` — the corpus's majority reaches the shared `Nat` model through
-    `maj3N_eq_majority`, and Gidney's legacy carry is written in the `xor` form, so some step has
+    `maj3N_eq_majority`, and Gidney's library carry is written in the `xor` form, so some step has
     to reconcile the two spellings.  Naming it keeps that visible instead of burying it. -/
 theorem gid_majority_is_the_carry_step (aa bb cc : Bool) :
     Boolean.majority cc bb aa = xor (xor (aa && bb) (bb && cc)) (aa && cc) := by
@@ -310,14 +307,10 @@ theorem gCarry_value_is_satisfiable (F : Nat) (c : Ctx) :
     3 F c _ _ _ (fun _ => evalF_lit_any _ _ _ _) (fun _ => evalF_lit_any _ _ _ _)
     (fun _ => evalF_lit_any _ _ _ _)
 
-/-- and the value it lands on is the legacy carry, not a number of my own devising. -/
+/-- The value is the library's carry. -/
 theorem carryAtN_matches_gidney_legacy_at_3 :
     carryAtN 3 5 3 0 = (if Adder.carry false 3 (Nat.testBit 5) (Nat.testBit 3) then 1 else 0) :=
   carryAtN_eq_adder_carry 5 3 3
-
-#print axioms carryAtN_eq_adder_carry
-#print axioms gCarry_value_gen
-#print axioms gCarry_value_is_satisfiable
 
 theorem gidGadgets_count : gidGadgets.length = 15 := rfl
 
@@ -373,12 +366,12 @@ theorem fcCell_lower (dim k F : Nat) (env venv : List (String × Nat)) :
   show _ = some (gateCom dim (Gate.CX (3*k) (3*k+1)))
   rfl
 
-/-! ## §2b `seq` association — the systematic mismatch between the legacy IR and a parse
+/-! ## §2b `seq` association — the systematic mismatch between the library IR and a parse
 
-A `.prog` body parses right-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two legacy families disagree
+A `.prog` body parses right-nested (`s₁ ⨾ (s₂ ⨾ s₃)`), and the two library families disagree
 about which way they associate:
 
-    cuccaro_MAJ  = seq (CX c b) (seq (CX c a) (CCX a b c))            right-nested  ✓ matches
+    cuccaro_MAJ  = seq (CX c b) (seq (CX c a) (CCX a b c))            right-nested  matches
     gidney_adder_bit_step_faithful_first
                  = seq (seq (CCX …) (CX …)) (CX …)                    left-nested   ✗ does not
 
@@ -388,7 +381,7 @@ steps cannot: `gateCom` is a structural map, so a differently-associated `Gate` 
 
 What rescues it is that `Gate.applyNat` is definitionally blind to the association — both sides
 reduce to `applyNat c (applyNat b (applyNat a f))`.  So a row may take the right-nested gate that
-matches its parse and still quote a legacy theorem stated over the left-nested one.
+matches its parse and still quote a library theorem stated over the left-nested one.
 This is not a licence to ignore association: it is invisible to `applyNat` and visible to
 `gateCom`.  Use it only to bridge an `applyNat` fact, never to claim two circuits are the same
 term. -/
@@ -454,7 +447,7 @@ theorem gidFinalCx_ensures : gidFinalCxReq.ensures
 /-! ## §5 The row — the cascade stamps the sum bit, and no arithmetic is proved here
 
 Obligation (B) is three quotes and nothing else:
-    `gidney_final_cx_cascade_applyNat`   turns the `Gate` into the legacy post-state;
+    `gidney_final_cx_cascade_applyNat`   turns the `Gate` into the library post-state;
     `_target_action` / `_preserves_read` read that post-state per band;
     `testBit_xorNN`                      is the `define` side, already `DefEnv`-general. -/
 
@@ -635,8 +628,6 @@ theorem gidFinalCx_refutes_five_at_two (F : Nat) (c : Ctx)
     (hn : c.lookupVar "n" = ((2 : ℕ) : ℂ)) :
     ¬ specCostOK gidFinalCxReq gidDefs F c { cliff := 5 } :=
   gidFinalCx_resource_refutes_a_wrong_clifford F c 2 hn { cliff := 5 } (by decide)
-
-
 
 /-! ## §5c The leaf resource columns — seven rows, the same six pieces
 
@@ -937,16 +928,15 @@ theorem glastrevp_refutes_a_wrong_clifford (F : Nat) (c : Ctx) (k : Cost) (hk : 
   rw [← toI_of_natCast_eq (m := 2) (evalF_lit_any _ _ _ 2)] at h2
   exact hk (by exact_mod_cast h2)
 
-
 /-! ## §6 The per-bit cells, as `Gate`s that match the parse
 
-Each cell below is the right-nested gate the `.prog` body parses to.  The legacy
+Each cell below is the right-nested gate the `.prog` body parses to.  The library
 `gidney_adder_bit_step_faithful_*` are the same gates left-nested (§2b), so the two are
 interchangeable under `applyNat` and not under `gateCom` — which is exactly why the parse-side
-gate is defined here rather than the legacy one being quoted directly.
+gate is defined here rather than the library one being quoted directly.
 
-`gidIntG i` uses `3*i - 1` where the legacy uses `carry_idx (i-1)`.  At `i ≥ 1` these are the
-same wire.  At `i = 0` they are not: ℕ-monus sends the legacy to `carry_idx 0 = 2` and the parse to
+`gidIntG i` uses `3*i - 1` where the library uses `carry_idx (i-1)`.  At `i ≥ 1` these are the
+same wire.  At `i = 0` they are not: ℕ-monus sends the library to `carry_idx 0 = 2` and the parse to
 `0`.  The cell family is therefore only claimed at `i ≥ 1`, which is where `gidForwardProp` calls
 it — and it is the same `i = 0` truncation that made `gidLast` emit `CX(q,q)` before its guard. -/
 
@@ -958,7 +948,7 @@ def gidIntG (i : Nat) : Gate :=
     (Gate.seq (Gate.CX (3*i-1) (3*i+2))
       (Gate.seq (Gate.CX (3*i+2) (3*i+3)) (Gate.CX (3*i+2) (3*i+4))))
 
-/-- the parse-side first cell has the legacy's action — `rfl`, by §2b. -/
+/-- the parse-side first cell has the library's action — `rfl`, by §2b. -/
 theorem gidFirstG_applyNat (f : BasisFn) :
     Gate.applyNat gidFirstG f = Gate.applyNat gidney_adder_bit_step_faithful_first f := rfl
 
@@ -1019,9 +1009,9 @@ theorem gidForwardProp_lower_G (dim N F : Nat) (env venv : List (String × Nat))
   exact toBaseCom_unrollAsc_gate [] venv 0 _ gidPropCellG
     (fun k => gidPropCell_lower dim k F env venv) N
 
-/-- **The ascending tree has the legacy cascade's action.**
+/-- **The ascending tree has the library cascade's action.**
 
-This is the bridge §2b exists for, and it is where the legacy's non-uniform base case is paid
+This is the bridge §2b exists for, and it is where the library's non-uniform base case is paid
 for.  `gidney_adder_forward_with_propagation` is `| 0 => I | 1 => first | n+2 => seq (prop …) …`,
 so at `n = 1` it is `first` while `ascGate` is `seq I first`.  They are different terms and the
 same function; `applyNat` cannot tell them apart and `gateCom` can. -/
@@ -1042,12 +1032,11 @@ theorem ascGate_prop_applyNat : ∀ (n : Nat) (f : BasisFn),
           rw [ih f]
           exact gidIntG_applyNat J _
 
-
 /-! ## §7 The last cell and the full forward cascade
 
 `gidLast` is the cell that carried the `CX(q,q)` defect until its `if i ≠ 0` guard was added.
 The guard is why `gidLastG` is defined by cases: at trip `0` the body is the bare `CCX`, and only
-at `J+1` does the chain `CX` appear.  The legacy `gidney_adder_bit_step_faithful_last` has no
+at `J+1` does the chain `CX` appear.  The library `gidney_adder_bit_step_faithful_last` has no
 guard and is therefore claimed here only at `i ≥ 1`. -/
 
 def gidLastG : Nat → Gate
@@ -1058,7 +1047,7 @@ def gidLastG : Nat → Gate
   | J + 1 => Gate.seq (Gate.CCX (3*(J+1)) (3*(J+1)+1) (3*(J+1)+2))
                (Gate.CX (3*(J+1)-1) (3*(J+1)+2))
 
-/-- the guarded parse-side last cell is the legacy one, at every `i ≥ 1`. -/
+/-- the guarded parse-side last cell is the library one, at every `i ≥ 1`. -/
 theorem gidLastG_eq (J : Nat) :
     gidLastG (J+1) = gidney_adder_bit_step_faithful_last (J+1) := by
   show Gate.seq _ _ = Gate.seq _ _
@@ -1104,7 +1093,7 @@ theorem gidForwardFull_lower_G (dim N F : Nat) (env venv : List (String × Nat))
   exact toBaseCom_seq [] venv 0 _ _ _ _
     (gidForwardProp_lower_G dim (N-1) F env venv) (gidLast_lower_G dim (N-1) F env venv)
 
-/-- **The full cascade has the legacy's action**, at every width `≥ 2`.
+/-- **The full cascade has the library's action**, at every width `≥ 2`.
     Stated at `m+2` because `gidney_adder_forward_faithful_full` is `Gate.I` at `n ≤ 1` — the
     same non-uniform base case `ascGate_prop_applyNat` pays for one level down. -/
 theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
@@ -1114,14 +1103,13 @@ theorem gidFullG_applyNat (m : Nat) (f : BasisFn) :
   rw [gidLastG_eq m, ascGate_prop_applyNat (m+1) f]
   rfl
 
-
 /-! ## §8 The patched reverse cascade — a descending loop, so `downGate`
 
 `gidPropRevPatched` writes `for n > j ≥ 0`, which parses to `unrollDown`/`downFrom` and lowers by
 §12b's `toBaseCom_downFrom_gate` to a `downGate` — the third loop shape, and the one that changes
 the seed rather than the tail.
 
-The legacy `..._reverse_patched` cascade prepends (`| n+2 => seq (int (n+1)) (prop (n+1))`) while
+The library `..._reverse_patched` cascade prepends (`| n+2 => seq (int (n+1)) (prop (n+1))`) while
 `downGate` accumulates left with a seed.  Those are different terms applying the same cells in the
 same time order, so the bridge is again at `applyNat`, not at `gateCom`. -/
 
@@ -1162,7 +1150,7 @@ theorem gidIntRevPG_applyNat (J : Nat) (f : BasisFn) :
   rw [h]
   rfl
 
-/-- **The descending tree has the legacy reverse cascade's action.** -/
+/-- **The descending tree has the library reverse cascade's action.** -/
 theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
     Gate.applyNat (downGate gidPropRevCellG Gate.I n) f
       = Gate.applyNat (gidney_adder_forward_with_propagation_reverse_patched n) f := by
@@ -1186,7 +1174,6 @@ theorem downGate_propRev_applyNat : ∀ (n : Nat) (f : BasisFn),
                       (gidney_adder_bit_step_faithful_interior_reverse_patched (J+1)) f)
           rw [← gidIntRevPG_applyNat J f]
           rfl
-
 
 /-! ## §9 The reverse lowerings, and `gidAdder` — the parse, end to end -/
 
@@ -1301,9 +1288,9 @@ theorem gidAdder_lower_G (dim N F : Nat) (env venv : List (String × Nat)) :
       (gidFinalCx_lower_G dim N (F+6) env venv)
       (gidForwardFullRevPatched_lower_G dim N F env venv))
 
-/-- **The parse of `gidAdder` has the legacy adder's action.**
+/-- **The parse of `gidAdder` has the library adder's action.**
 
-The legacy top level is left-nested — `seq (seq forward finalCx) reverse` — and the `.prog`'s
+The library top level is left-nested — `seq (seq forward finalCx) reverse` — and the `.prog`'s
 three statements parse right-nested.  §2b is what lets the two meet. -/
 theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
     Gate.applyNat (gidAdderG (m+2)) f
@@ -1313,7 +1300,6 @@ theorem gidAdderG_applyNat (m : Nat) (f : BasisFn) :
           (Gate.applyNat (gidFullG (m+2)) f)) = _
   rw [gidFullG_applyNat m f, gidFullRevPG_applyNat m _]
   rfl
-
 
 /-! ## §10 The carry band, and `gidAdder`'s `Gate.WellTyped`
 
@@ -1407,7 +1393,6 @@ theorem gidAdderG_wt (dim N : Nat) (hdim : 3*N + 2 ≤ dim) (hN : 2 ≤ N) :
     Gate.WellTyped dim (gidAdderG N) :=
   ⟨gidFullG_wt dim N hdim hN, gidFinalCx_wt dim N hdim, gidFullRevPG_wt dim N hdim hN⟩
 
-
 /-! ## §11 The encoding bridge — `TRANSPLANT.md`'s obligation (A), the only new work
 
 The corpus writes three bands; the prior design writes one function `adder_input_F`.  This says
@@ -1495,7 +1480,6 @@ theorem gidAdder_basisOf (de : DefEnv) (F : Nat) (c : Ctx) (N ja jb : Nat)
         rw [decide_eq_false hw]
         rcases (by omega : w % 3 = 0 ∨ w % 3 = 1 ∨ w % 3 = 2) with h | h | h <;> rw [h] <;> rfl
 
-
 /-! ## §12 The `gidAdder` row — every §12c input assembled
 
 The three `ensures` cell families come straight off `gidney_adder_correct_full`:
@@ -1565,7 +1549,7 @@ theorem gidAdder_correct (F : Nat) (c : Ctx) (dim N : Nat)
     simp only [writerCells, wires_gid_read gidDefs F cc N hn,
                wires_gid_target gidDefs F cc N hn, wires_gid_carry gidDefs F cc N hn,
                hV, valN_toN ha, List.mem_append, List.mem_map] at hp
-    -- the action is the legacy adder's (§9)
+    -- the action is the library adder's (§9)
     have hact : ∀ w, Gate.applyNat (gidAdderG N) (adder_input_F N ja jb) w
         = Gate.applyNat (gidney_adder_full_faithful_no_measurement_patched N)
             (adder_input_F N ja jb) w := by

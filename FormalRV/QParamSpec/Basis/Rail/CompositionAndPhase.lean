@@ -35,7 +35,6 @@ theorem c_eval_useq_basis {dim : Nat} (C1 C2 : BaseCom dim) (a1 a2 : BasisFn →
     c_eval (Com.useq C1 C2) (pureOf dim f) = pureOf dim (a2 (a1 f)) := by
   rw [c_eval_useq, h1, h2]
 
-
 /-- **A `⨾` lowers to a `useq`** — the structural half of §13.  `c_eval_useq_basis` composes
     the semantics; this composes the lowering, and a `k`-statement gadget body needs exactly `k-1`
     of it.  `Circ.toBaseCom` is an `Option`, so the two halves cannot simply be juxtaposed: the
@@ -82,8 +81,8 @@ theorem foldl_setAtC_notMem (bit : Bool) :
 Why this is a rail lemma and not a row step.  A spec that borrows a clean ancilla writes it
 twice — `⊗ |0⟩_q[flag]` in both `assumes` and `ensures` — while the prior design's encoding function
 (`adder_input_F` and friends) already returns `false` there.  So the corpus writer has one more
-tensor factor than the legacy state has content, and every such row hits the same obstruction:
-an `n`-band bridge where the legacy supplies an `(n-1)`-band fact.
+tensor factor than the library state has content, and every such row hits the same obstruction:
+an `n`-band bridge where the library supplies an `(n-1)`-band fact.
 
 Without this, `maModAddConst` would need its four-band `basisOf` proof written out where
 `gidAdder`'s three-band one already exists — a second rail for one wire.  With it, the flag factor
@@ -155,7 +154,7 @@ theorem setAt_eq_update (f : BasisFn) (w : Nat) (b : Bool) : setAt f w b = updat
   · rw [ite_eq_left h, ite_eq_left (by simp [h])]
   · rw [ite_eq_right h, ite_eq_right (by simpa using h)]
 
--- I wrote a second `writeBits_one` here and deleted it: `writeBits_one` already exists at
+-- `writeBits_one` is at
 --   Rail:1187, with the same statement and the same observation in its docstring.  Search the rail
 --   before adding to it — `search-for-the-parametric-calculus-before-hand-rolling`.
 
@@ -308,7 +307,6 @@ theorem swapFold_at (wa wb : Nat → Nat) (g : BasisFn) (n : Nat)
         exact ⟨by rw [hstep, swapAct_off _ _ _ _ h1 h2, iha],
                by rw [hstep, swapAct_off _ _ _ _ h3 h4, ihb]⟩
 
-
 /-! ## §14 The phase driver — a phase row is an eigenvalue claim, nothing more
 
 §4 named this gap and left it open: a `.smul` row "lands in `specTriple`'s state-equality arm and
@@ -404,8 +402,8 @@ extraction is faithful, so the whole obligation becomes one equation between vec
 
 This subsumes the phase driver.  At `post = .smul e pre` the right-hand side is
 `evalF e • toVec pre` (§11 `toVec_smul`), which is exactly the eigenvector equation — so
-`specTriple_of_phase_eigen_com` is now a two-line corollary and no longer carries its own proof.
-It also covers the Σ rows, where `post` is not a scalar multiple of `pre` at all (`nparH`).
+`specTriple_of_phase_eigen_com` is a corollary. It also covers the Σ rows, where `post` is not a
+scalar multiple of `pre` at all (`nparH`).
 
 `0 < dim` is needed here and not in the `embedU` version, because `cskip`'s extracted unitary is
 `SKIP` and `uc_eval SKIP = 1` only at a non-empty register. -/
@@ -445,9 +443,7 @@ theorem specTriple_of_state_map
   specTriple_of_conjugation b de fuel c dim C (uc_eval U)
     (FormalRV.QParam.c_eval_of_comUnitary hd C U hU) pre post hA hE hpost hrun
 
-/-- **The phase arm, as a corollary of the state map.**  Kept under its own name because it
-    is what a phase row wants to cite, and because the `.smul` shape is what makes the eigenvector
-    reading obvious — but it no longer duplicates the proof. -/
+/-- The phase case, a corollary of the state map, in the form a phase row cites. -/
 theorem specTriple_of_phase_eigen_com
     (b : SpecBlock) (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) (hd : 0 < dim)
     (C : BaseCom dim) (U : BaseUCom dim) (hU : FormalRV.QParam.comUnitary C = some U)
@@ -516,12 +512,6 @@ private theorem neg_one_div_sqrt2_C :
 private theorem inv_sqrt2_C :
     (((Real.sqrt 2 : ℝ) : ℂ))⁻¹ = ((Real.sqrt 2 : ℝ) : ℂ) / 2 := by
   rw [← one_div_sqrt2_C, one_div]
-
--- `setAt_eq_update'` was here, private, and is deleted: §11c's public `setAt_eq_update` is the
---   same statement and sits above its only consumer.  Its own docstring asked for exactly this
---   ("should be re-pointed here"), so the private copy was retired rather than kept beside a
---   public twin.  A third copy still lives at `FormalRV/Examples/DJ/Parsed.lean` — out of this
---   lane, but it is now the only remaining duplicate (`one-canonical-proof-path-no-second-rail`).
 
 /-- **`|−⟩_q[e]` on top of a basis writer is `minusAt`.**  The `⊗` runs the right
     writer on the single branch the left one produced, so the whole state is `minusAt` at the
@@ -731,7 +721,7 @@ theorem toVec_uniform_band (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     Note what is **not** A hypothesis: the band expressions are never evaluated at the outer `c`.
     `|0⟩_band` writes `false` over an already-all-`false` assignment, so the `assumes` side does not
     care which wires the band names — only the `ensures` side does, and it reads them under the
-    `Σ`'s own binder.  An earlier version carried two outer-`c` hypotheses that no step used. -/
+    `Σ`'s own binder.  -/
 theorem specTriple_of_hband
     (b : SpecBlock) (de : DefEnv) (F : Nat) (c : Ctx) (dim : Nat)
     (xv : String) (BE NE : SExpr) (base n : Nat)

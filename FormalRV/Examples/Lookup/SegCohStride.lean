@@ -1291,29 +1291,4 @@ theorem the_stride_two_elaboration_is_not_the_stride_one_one :
           (segEnv [] 1 2 0 2 5 2 2 0 12 0 0 14) lkSegBody) = [14] :=
   ⟨by decide, rfl, rfl⟩
 
-#print axioms strideAcc_top
-#print axioms leafMatG_basis_strided
-#print axioms leafActsStrided_holds
-#print axioms leafXCovStrided_holds
-#print axioms all_three_rows_at_posStride_two_unconditional
-#print axioms lkSeg_row_at_posStride_two_and_nonzero_offsets_unconditional
-#print axioms all_three_rows_at_an_arbitrary_positive_stride
-#print axioms lookup_row_at_an_arbitrary_positive_stride
-#print axioms the_position_band_is_strided_not_contiguous
-#print axioms the_lowering_targets_the_strided_cells
-#print axioms the_stride_two_elaboration_is_not_the_stride_one_one
-#print axioms the_stride_two_point_is_not_the_packed_one
-#print axioms the_stride_two_point_reads_a_nonconstant_slice
-
-#print axioms segChanS_run
-#print axioms s_QopS_term
-#print axioms lkSegResidualGen_holds_at_an_arbitrary_stride
-#print axioms lkSeg_row_at_an_arbitrary_stride
-#print axioms all_three_rows_at_an_arbitrary_stride
-#print axioms lookup_row_at_an_arbitrary_stride_against_its_own_lowering
-#print axioms leafActsStrided_at_stride_one
-#print axioms leafXCovStrided_at_stride_one
-#print axioms all_three_rows_at_posStride_two
-#print axioms lkSeg_row_at_posStride_two_and_nonzero_offsets
-
 end FormalRV.Examples.Lookup.StrideAssembly

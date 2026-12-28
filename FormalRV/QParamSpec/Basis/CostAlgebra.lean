@@ -274,11 +274,8 @@ example (env : VarEnv) (aenv : ArrEnv) :
 time (`elab_ite_true`/`elab_ite_false`), so cell `k` is either the body or `skip` — a varying cell,
 which is exactly what `cost_unrollAsc_sum` above already walks.
 
-So nothing below is a loop rule.  The first draft of this section proved
-`cost_unrollAsc_bitmask` by its own `Ledger.unrollAsc` instance and it type-checked — and it was a
-third induction on a rail that had just been consolidated from two to one.  It was deleted.  What
-remains is the arithmetic identity that turns `cost_unrollAsc_sum`'s componentwise answer at a
-bitmask cell into the `popc(n, x)` the `.prog` declares, which is the only part that was missing. -/
+Nothing below is a loop rule. This is the arithmetic identity that turns `cost_unrollAsc_sum`'s
+componentwise answer at a bitmask cell into the `popc(n, x)` the `.prog` declares. -/
 
 /-- the `.prog`'s `popc(n, x) = Σ b < n . bit(x, b)`, at the Nat level. -/
 def popcN (C n : Nat) : Nat := ∑ k ∈ Finset.range n, (if Nat.testBit C k then 1 else 0)

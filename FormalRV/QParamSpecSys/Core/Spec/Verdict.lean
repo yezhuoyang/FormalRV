@@ -173,8 +173,8 @@ private def ctlProg : SysProg :=
     .op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 1)], startAt := ⟨.lit 2000, .ns⟩ },
     .op { kind := .requestMagic 0, qubits := [Site.patchAt (.lit 2)], startAt := ⟨.lit 4000, .ns⟩ } ]
 
-/-- Controls only.  Three ancilla allocations, none freed — `peak_qubits = 3`.  This is the
-owner's qubit count, and it needs its own program because `ctlProg` allocates nothing. -/
+/-- Controls only.  Three ancilla allocations, none freed — `peak_qubits = 3`.  It is a program of
+its own because `ctlProg` allocates nothing. -/
 private def ctlQubits : SysProg :=
   Parser.spine [
     .op { kind := .requestAncilla (.lit 1), qubits := [Site.ancAt (.lit 0)],

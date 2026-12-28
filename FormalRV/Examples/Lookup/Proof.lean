@@ -259,16 +259,15 @@ def conjuncts : SProp' → List SProp'
   | p        => [p]
 
 theorem lkLookup_requires_arity : (conjuncts lkLookupReq.requires).length = 9 := rfl
-/-- ✅ **10, not 9, since the `ctlW < cb` repair.**  `unaryQROMCoh` calls `unaryQROMSegCoh` and
-    passes its own `cb` straight through, but its `requires` did not imply the callee's.
-    Five of the six missing clauses are derivable from what it already had (with `segLen := W`,
-    `segStride := 0`: `1 ≤ segLen` is `1 ≤ W`; `posSeg = posAt` because `m % W = m` for `m < W`;
-    and `ancBase + d ≤ posBase ≤ posBase + posStride*W ≤ ctlW < dim` gives the other three).
-    **`ctlW < cb` was the one that was not** — satisfiable at `cb = 0`, where the record band
-    collides with the quantum band.  This arity pin is what caught the edit. -/
+/-- The `requires` has 10 clauses. `unaryQROMCoh` calls `unaryQROMSegCoh` and passes its own `cb`
+    on, so its `requires` implies the callee's: five clauses follow from the others (with
+    `segLen := W`, `segStride := 0`: `1 ≤ segLen` is `1 ≤ W`; `posSeg = posAt` because `m % W = m`
+    for `m < W`; and `ancBase + d ≤ posBase ≤ posBase + posStride*W ≤ ctlW < dim` gives the other
+    three). `ctlW < cb` does not: at `cb = 0` the record band would collide with the quantum band,
+    so it is a clause of its own. -/
 theorem lkCoh_requires_arity    : (conjuncts lkCohReq.requires).length = 10 := rfl
 
-/-- ✅ the CALLER's bound now carries `ctlW` — it used to read `2^d - 1 ≤ dim` (no `cb`). -/
+/-- The caller's bound carries `ctlW`. -/
 theorem lkLookup_last_requires :
     (conjuncts lkLookupReq.requires).getLast?
       = some (SProp'.cmp CmpOp.le
@@ -341,7 +340,7 @@ theorem lkCoh_requires_holds_at_the_separated_point :
   · exact holds_le _ _ _ _ _ 4 4
       (evalF_add_nat _ _ _ _ _ 2 2 hpb (evalF_mul_nat _ _ _ _ _ 1 2 hps hW)) hcw (by omega)
   · exact holds_lt _ _ _ _ _ 4 6 hcw hdim (by omega)
-  -- ✅ the `ctlW < cb` repair: the record band starts above the quantum band.  `4 < 5` here,
+  -- `ctlW < cb`: the record band starts above the quantum band.  `4 < 5` here,
   --    and `cb = ctlW + 1` is what `lkProgC_pin` shows the reader actually injects.
   · exact holds_lt _ _ _ _ _ 4 5 hcw hcb (by omega)
   · exact holds_le _ _ _ _ _ 6 6
@@ -391,31 +390,6 @@ theorem lkLookup_and_lkCoh_require_one_le_d :
         = some (SProp'.cmp CmpOp.le (SExpr.lit 1) (SExpr.var "d"))
       ∧ (conjuncts lkCohReq.requires).head?
         = some (SProp'.cmp CmpOp.le (SExpr.lit 1) (SExpr.var "d")) := ⟨rfl, rfl⟩
-
-#print axioms lkGadgets_names
-#print axioms lkDefs_names
-#print axioms lkProgC_pin
-#print axioms lkSeg_recSlots
-#print axioms lkCoh_recSlots
-#print axioms lkLookup_binders
-#print axioms lkCoh_binders
-#print axioms lkSeg_binders
-#print axioms lkLookup_ensures_is_not_a_writer
-#print axioms lkCoh_ensures_is_not_a_writer
-#print axioms lkSeg_ensures_is_not_a_writer
-#print axioms lk_assertions_present
-#print axioms lk_outcomes_none
-#print axioms lkLookup_record_wire_is_dim
-#print axioms lkLookup_repair_excludes_the_overflow
-#print axioms lkSeg_record_wire_collides_with_addr
-#print axioms lkLookup_requires_arity
-#print axioms lkCoh_requires_arity
-#print axioms lkLookup_last_requires
-#print axioms lkCoh_last_requires
-#print axioms lkGood_record_wire
-#print axioms lkCoh_requires_holds_at_the_separated_point
-#print axioms lkSeg_requires_has_no_lower_bound_on_d
-#print axioms lkLookup_and_lkCoh_require_one_le_d
 
 /-- the lookup's position band: `W` wires from `posBase` at stride `posStride`. -/
 def posBand : Band :=

@@ -1271,31 +1271,4 @@ theorem mr_clifford_cannot_be_a_function_of_bits_alone :
   symbolic `x`, `y` has no closed value.  The statement shape that avoids this quantifies the width
   `W` with `max(x,y)+1 = W` as a hypothesis. -/
 
-
-/-! ## §5 The gate -/
-
-#print axioms popc_value_gen
-#print axioms mmSwap_specCostOK
-#print axioms mmAcc_specCostOK
-#print axioms pplCW_specCostOK
-#print axioms pplWF_specCostOK
-#print axioms orwSeg_specCostOK
-#print axioms orwLow_specCostOK
-#print axioms orwHigh_specCostOK
-#print axioms orwAdd2_specCostOK
-#print axioms orwAddK_specCostOK
-#print axioms mmSwap_refutes_a_wrong_clifford
-#print axioms mmAcc_refutes_a_wrong_clifford
-#print axioms pplCW_refutes_a_wrong_clifford
-#print axioms pplWF_refutes_a_wrong_clifford
-#print axioms orwSeg_refutes_a_wrong_clifford
-#print axioms orwLow_refutes_a_wrong_clifford
-#print axioms orwHigh_refutes_a_wrong_clifford
-#print axioms orwAdd2_refutes_a_wrong_clifford
-#print axioms orwAddK_refutes_a_wrong_clifford
-#print axioms cma_clifford_cannot_be_a_function_of_bits_alone
-#print axioms cma_clifford_is_a_popcount_sensitive_define
-#print axioms mr_clifford_cannot_be_a_function_of_bits_alone
-#print axioms mr_clifford_is_a_popcount_sensitive_define
-
 end FormalRV.QParamSpec.CorpusArithResourceSmall

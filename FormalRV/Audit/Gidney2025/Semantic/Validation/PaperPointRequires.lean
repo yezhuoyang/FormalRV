@@ -34,7 +34,7 @@ residue-system modulus are the certificate theorems `prod_bound` (`N^214 ≤ ∏
 `deviation_bound` (`2^33 * |∏ primes bmod N| < N`), read at `resProd(P)` through
 `resProdN_eq_list_prod`; the relation of the two bases is `baseH_rel`. The kernel evaluates
 `N / 2^2015 = 4753864465` and the two instance literals `N`, `ehD` once. The last conjunct,
-`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (finding S12: the primes are a residue
+`∀ i < P . contribOf(resProd(P), pAt(i)) % pAt(i) = 1` (the primes are a residue
 system), is the reconstruction law `CrtUnits TR 20980`
 (`PaperPointAccumulator.paper_point_crtUnits`: the 20980 certified primes are distinct), read at the
 parsed clause through `HoareResidueReconstruction.holds_crtClause_iff`.
@@ -51,7 +51,7 @@ namespace FormalRV.Audit.Gidney2025.PaperPointAccumulator
 /-- **The paper point's prime table satisfies the reconstruction law**: its 20980 entries are
 primes (`prime_and_order`, the Lucas certificates) and pairwise distinct (`primes_getD_inj`).
 It is stated in this module, ahead of `paper_point_satisfies_parsed_requires`, whose 65th conjunct
-it discharges (finding S12); the declaration keeps its name. -/
+it discharges; the declaration keeps its name. -/
 theorem paper_point_crtUnits :
     HoareResidueReconstruction.CrtUnits PaperPointTables.TR 20980 :=
   HoareResidueReconstruction.crtUnits_of_distinct_primes PaperPointTables.TR 20980

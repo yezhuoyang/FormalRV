@@ -195,7 +195,7 @@ theorem measurePhase_correct (de : DefEnv) (F : Nat) (c : Ctx) (dim n base rec c
     -- Only source of the band separation: `ez_recordBandAt`'s `hband` needs
     -- `base + a ≠ cb + b` for all `a, b < n`, i.e. `base + n ≤ cb`, and that is exactly
     -- `hbr` followed by `hrc`.  A proof that did not spend `hrc` would be proving a
-    -- Different block — the one whose spec was false before the repair.
+    -- A different block.
     (hbr : base + n ≤ rec) (hrc : rec + n ≤ cb) (hcd : cb + n ≤ dim)
     (C : BaseCom dim)
     (hC : (elabAt shGadgets [] (g + 5)
@@ -300,9 +300,6 @@ theorem measurePhase_row_is_satisfiable (de : DefEnv) (F : Nat) :
     refine valN_toN ?_
     refine valN_var _ _ _ _ _ ?_
     simp [Ctx.withVar, Ctx.lookupVar]
-
-#print axioms measurePhase_correct
-#print axioms measurePhase_row_is_satisfiable
 
 end MeasurePhase
 

@@ -251,7 +251,7 @@ theorem phys_scales_with_d (rounds : Nat) (hr : 0 < rounds) :
 
 /-! ## §6. L3 — the T factory as a costed syscall.
 
-Construction is out of scope (owner).  Only the cost and the finite bandwidth are modelled. -/
+Construction is out of scope: only the cost and the finite bandwidth are modelled. -/
 
 /-- **The T-factory contract.**  A factory occupies qubits and emits one magic state every
 `periodUs` microseconds; `count` factories run in parallel. -/

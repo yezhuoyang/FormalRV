@@ -83,7 +83,7 @@ def totalCyclesOf (seams : Nat) : Nat := perSeamTotal * seams
 
 /-- **RSA-2048, one-CCZ magic: 21.9 × 10¹² cycles = 6 087 hours ≈ 254 days.**
 
-Against the 944 h previously published, which counted extraction only. -/
+Counting extraction alone gives 944 h. -/
 theorem hours_2048_one_ccz :
     totalCyclesOf 125943767040 = 21914215464960
       ∧ totalCyclesOf 125943767040 * 1000 / 3600000000000 = 6087 := by
@@ -95,8 +95,7 @@ theorem hours_2048_eight_t :
     totalCyclesOf 297700515840 * 1000 / 3600000000000 = 14388 := by
   norm_num [totalCyclesOf, perSeamTotal, perSeamSyscall]
 
-/-- **The omission was 6.44×** — the ratio of total cost per seam to extraction alone.  Recorded
-because the published figure was wrong, not merely imprecise. -/
+/-- The ratio of the total cost per seam to extraction alone is 6.44. -/
 theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 
 /-! ## §3. The positive theorem.
@@ -141,12 +140,10 @@ budget.  No conjunct is skipped and no hypothesis is left dangling.
 
 This is the shape a resource claim should take.  What it costs is stated in §4.
 
-One conjunct is currently trivial, and saying so is part of the point.  `tinyShor` is built with
+One conjunct is trivial. `tinyShor` is built with
 `Compile.compileK`, which emits no `QECStmt.alloc`, so its board is zero and the patch conjunct
-holds by `Nat.zero_le`.  A positive theorem is only as strong as its weakest conjunct: this one is
-not yet testing the board.  `Board.compileB` supplies the register prologue that would make it bite,
-and `board_conjunct_is_trivial_here` below states the limitation rather than leaving a reader to
-assume all six conjuncts are equally load-bearing. -/
+holds by `Nat.zero_le`.  `Board.compileB` supplies a register prologue with a real board, and
+`board_conjunct_is_trivial_here` below states the limitation. -/
 theorem shor_is_feasible :
     Feasible shorMachine shorHW ge2021Syscalls tinyEnv 27
       (SyndromeLoad.loadOf 16 (Codes.Surface.rotatedSurface 27)) 3000000 tinyShor := by

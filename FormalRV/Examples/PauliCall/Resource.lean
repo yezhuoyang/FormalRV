@@ -212,12 +212,4 @@ theorem r94_refutes_the_width_at_a_sparse_constant (F : Nat) (c : Ctx)
 
 theorem r94_width_is_right_at_all_bits_set : popcN 15 4 = 4 := by decide
 
-
-#print axioms loadConst_cost_G
-#print axioms p94_cost
-#print axioms r94L_refutes_a_wrong_clifford
-#print axioms r94L_specCostOK
-#print axioms r94_refutes_a_wrong_clifford
-#print axioms r94_specCostOK
-
 end FormalRV.Examples.PauliCall
