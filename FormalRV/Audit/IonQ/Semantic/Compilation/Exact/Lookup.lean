@@ -43,6 +43,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.Hoare (krausList Computes Word)
 open FormalRV.Audit.IonQ.Compilation
 open FormalRV.Audit.IonQ.Compilation.Admission
+open FormalRV.Descent.Passes.Admission
 open FormalRV.Symbolic (tableOf)
 open FormalRV.Audit.Shared.MeasAdder (regVal_zero)
 
