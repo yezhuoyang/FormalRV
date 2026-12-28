@@ -15,32 +15,30 @@ INSTRUCTIONS = (
     "what already does it). Before moving, renaming or deleting anything call codemap_status and codemap_dependents "
     "(who owns it, what names it outside Lean imports). codemap_module explains one file; codemap_area one directory; "
     "codemap_search finds modules, declarations, OCaml/Python sources and components by words. Curated facts live in "
-    "docs/codemap/{areas,findings,owners}.json: update them in the same change that moves code or claims a path."
+    "docs/codemap/{areas,owners}.json: update them in the same change that moves code or claims a path."
 )
 
 TEXT = {"type": "string"}
 TOOLS = [
-    ("codemap_search", "Find Lean modules, declarations, OCaml/Python/script sources, components and cleanup findings by words "
-     "(CamelCase names are split, prefixes match). Optional kind: module, source, area, finding.",
+    ("codemap_search", "Find Lean modules, declarations, OCaml/Python/script sources and components by words "
+     "(CamelCase names are split, prefixes match). Optional kind: module, source, area.",
      {"query": TEXT, "kind": TEXT}, ["query"], lambda a: codemap.q_search(a["query"], a.get("kind") or None)),
     ("codemap_where", "Where new code of a given kind belongs: the matching components with their entry points, and the existing "
      "modules and sources that already cover it. Call before creating a file.",
      {"description": TEXT}, ["description"], lambda a: codemap.q_where(a["description"])),
     ("codemap_module", "Everything about one file (repo path or Lean module name): component, purpose, whether it is in the default "
-     "build, tracked in git, its importers, the scripts/OCaml/CI files that name it, owners in flight, cleanup findings.",
+     "build, tracked in git, its importers, the scripts/OCaml/CI files that name it, owners in flight.",
      {"target": TEXT}, ["target"], lambda a: codemap.q_module(a["target"])),
-    ("codemap_area", "One directory: counts, subdirectories, its components (purpose, reuse, where new code goes), owners in flight "
-     "and cleanup findings.", {"path": TEXT}, ["path"], lambda a: codemap.q_area(a["path"])),
-    ("codemap_status", "Is this path legacy, a duplicate or a delete candidate, what was checked, and is a live session working on it. "
-     "Call before any move, rename or delete. No finding is not permission to delete.",
+    ("codemap_area", "One directory: counts, subdirectories, its components (purpose, reuse, where new code goes), owners in "
+     "flight.", {"path": TEXT}, ["path"], lambda a: codemap.q_area(a["path"])),
+    ("codemap_status", "Which component does this path belong to, is it built and tracked, and is a live session working on it. "
+     "Call before any move, rename or delete.",
      {"path": TEXT}, ["path"], lambda a: codemap.q_status(a["path"])),
     ("codemap_dependents", "What must be edited if a Lean file or directory is moved, renamed or deleted (append --all for full lists): outside Lean importers, "
      "FormalRV.lean entries, and scripts/OCaml/CI files naming the modules.",
      {"path": TEXT}, ["path"], lambda a: codemap.q_dependents(a["path"])),
-    ("codemap_findings", "Cleanup findings of the last inventory, optionally one verdict: confirmed-safe, refuted-in-use, needs-owner, "
-     "uncertain, unchecked.", {"verdict": TEXT}, [], lambda a: codemap.q_findings(a.get("verdict") or "")),
     ("codemap_owners", "Paths claimed by live sessions (docs/codemap/owners.json).", {}, [], lambda a: codemap.q_owners()),
-    ("codemap_lint", "Curated entries (areas, findings, owners) whose paths match nothing, and whether the frozen list of "
+    ("codemap_lint", "Curated entries (areas, owners) whose paths match nothing, and whether the frozen list of "
      "modules outside every build target is still true.", {}, [], lambda a: codemap.q_lint()),
     ("codemap_stats", "Index age and per-directory totals.", {}, [], lambda a: codemap.q_stats()),
     ("codemap_refresh", "Rebuild the index from the working tree (about 30 s; reads files only). Call after moving or adding files.",

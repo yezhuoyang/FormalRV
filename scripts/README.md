@@ -18,7 +18,7 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 
 | Script | Use |
 |---|---|
-| `codemap/codemap.py` | `where "<subject>"` (where new code belongs), `module`, `area`, `search`, `status`, `dependents`, `findings`, `owners`, `outside`, `build` (rebuild the index) |
+| `codemap/codemap.py` | `where "<subject>"` (where new code belongs), `module`, `area`, `search`, `status`, `dependents`, `owners`, `outside`, `build` (rebuild the index) |
 | `codemap/mcp_server.py` | The same queries as the MCP server `formalrv-codemap` (registered in `.mcp.json`) |
 | `codemap/move.py` | Move Lean modules and rewrite every import and every path that scripts, OCaml, CI and dune name |
 | `codemap/record_build.py` | Record the failing modules of a `lake build` log in `docs/codemap/known_failures.tsv` |

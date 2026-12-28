@@ -10,8 +10,7 @@ Two inputs:
   * derived facts, recomputed by `build` from the working tree: modules, imports, declarations,
     references from scripts / OCaml / CI, git state;
   * curated facts, hand-maintained under docs/codemap/: areas.json (what each component is for and
-    where new code goes), findings.json (legacy / duplicate / delete candidates with the checks that
-    were run), owners.json (paths claimed by a live session).
+    where new code goes), owners.json (paths claimed by a live session).
 
 Usage (from the repo root):
   python scripts/codemap/codemap.py build
@@ -21,7 +20,6 @@ Usage (from the repo root):
   python scripts/codemap/codemap.py where "a new .qec to .sysprog pass proof"
   python scripts/codemap/codemap.py status compiler/_scratch/sysc
   python scripts/codemap/codemap.py dependents FormalRV/Compile/CursorRegister.lean
-  python scripts/codemap/codemap.py findings confirmed-safe
   python scripts/codemap/codemap.py owners
   python scripts/codemap/codemap.py stats
   python scripts/codemap/codemap.py outside          (exit 1 when a module outside every build target is
@@ -439,9 +437,6 @@ def build(verbose=True):
     for entry in areas.entries:
         search_rows.append(("area", entry.get("name", ""), f"{entry.get('name', '')} {entry.get('paths', '')}",
                             " ".join(str(entry.get(k, "")) for k in ("purpose", "add_here", "entry_points", "status"))))
-    for entry in load_curated("findings.json"):
-        search_rows.append(("finding", entry.get("paths", "")[:200], entry.get("paths", ""),
-                            " ".join(str(entry.get(k, "")) for k in ("verdict", "action", "kind", "evidence", "references"))))
     db.executemany("insert into search values(?,?,?,?)", search_rows)
     head = git_lines("rev-parse", "--short", "HEAD")
     db.executemany("insert into meta values(?,?)", [
@@ -524,19 +519,6 @@ def owners_for(path):
     return out
 
 
-def findings_for(path):
-    return PatternSet(load_curated("findings.json")).covering(path)
-
-
-def fmt_finding(entry):
-    line = f"  - [{entry.get('verdict', 'unchecked')}] {entry.get('action', '')}{' (' + entry['kind'] + ')' if entry.get('kind') else ''}: {entry.get('paths', '')[:300]}"
-    if entry.get("evidence"):
-        line += f"\n      why: {entry['evidence'][:500]}"
-    if entry.get("references"):
-        line += f"\n      checked: {entry['references'][:500]}"
-    return line
-
-
 def fmt_owner(entry):
     return f"  - {entry.get('session', '?')} ({entry.get('lane', '')}; {entry.get('since', '')}): {entry.get('rule', 'do not move or rename')}: {entry.get('paths', '')[:300]}"
 
@@ -586,13 +568,10 @@ def q_module(target):
         if names:
             out.append("  declarations: " + ", ".join(names) + (" ..." if row["decls"] > 25 else ""))
         target = row["path"]
-    owners, findings = owners_for(target), findings_for(target)
+    owners = owners_for(target)
     if owners:
         out.append("  IN FLIGHT:")
         out.extend("  " + fmt_owner(o) for o in owners)
-    if findings:
-        out.append("  cleanup findings:")
-        out.extend("  " + fmt_finding(f) for f in findings[:6])
     return "\n".join(out)
 
 
@@ -632,12 +611,6 @@ def q_area(target):
     if owners:
         out.append("  IN FLIGHT:")
         out.extend(fmt_owner(o) for o in owners)
-    findings = findings_for(target)
-    if findings:
-        out.append(f"  cleanup findings ({len(findings)}):")
-        out.extend(fmt_finding(f) for f in findings[:25])
-        if len(findings) > 25:
-            out.append(f"  ... {len(findings) - 25} more; query a subdirectory or use `findings`")
     return "\n".join(out)
 
 
@@ -695,17 +668,10 @@ def q_where(text):
 def q_status(target):
     target = normalize(target)
     out = [f"{target or '(repo root)'}:" + ("" if exists(target) else "  (this path does not exist on disk)")]
-    owners, findings = owners_for(target), findings_for(target) if target else []
+    owners = owners_for(target)
     out.append("  IN FLIGHT, do not move, rename or delete:" if owners
                else "  in flight: nobody has claimed this path (check ListAgents before a move anyway)")
     out.extend(fmt_owner(o) for o in owners)
-    if findings and owners:
-        out.append("  cleanup findings (NOT ACTIONABLE while the path is claimed above):")
-    else:
-        out.append("  cleanup findings:" if findings else "  cleanup findings: none recorded; absence is not permission to delete")
-    out.extend(fmt_finding(f) for f in findings[:30])
-    if len(findings) > 30:
-        out.append(f"  ... {len(findings) - 30} more; use `findings`")
     db = connect()
     row = db.execute("select count(*), sum(in_root_build), sum(tracked), sum(external_refs>0) from modules where path=? or path like ? escape '!'",
                      (target, like(target))).fetchone()
@@ -763,24 +729,11 @@ def q_dependents(target, limit=40):
     return "\n".join(out)
 
 
-def q_findings(verdict=""):
-    """Cleanup findings, optionally only one verdict: confirmed-safe, refuted-in-use, needs-owner, uncertain, unchecked."""
-    verdict = verdict.strip().lower()
-    entries = [e for e in load_curated("findings.json") if not verdict or e.get("verdict") == verdict]
-    counts = {}
-    for entry in load_curated("findings.json"):
-        counts[entry.get("verdict", "unchecked")] = counts.get(entry.get("verdict", "unchecked"), 0) + 1
-    head = "findings by verdict: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items()))
-    if verdict and not entries:
-        return head + f"\n  no finding has verdict `{verdict}`"
-    return "\n".join([head] + [fmt_finding(e) for e in entries])
-
-
 def q_lint():
     """Curated entries whose paths yield no glob, or whose globs match nothing on disk."""
     import glob as globbing
     out = []
-    for name in ("owners.json", "areas.json", "findings.json"):
+    for name in ("owners.json", "areas.json"):
         for index, entry in enumerate(load_curated(name)):
             globs = split_patterns(entry.get("paths", ""))
             if not globs:
@@ -847,8 +800,6 @@ def main(argv):
         build()
     elif command == "owners":
         print(q_owners())
-    elif command == "findings":
-        print(q_findings(rest))
     elif command == "lint":
         print(q_lint())
     elif command == "outside":
