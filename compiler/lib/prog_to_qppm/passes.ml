@@ -1,5 +1,5 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   passes.ml — THE `.prog` -> `.qppm` FRONT END AS A CHAIN OF PASSES.
+   passes.ml — THE `.prog` -> `.qppm` front end as a chain of passes.
 
        P0 load     `use` expansion + parse                  Progc.load_prog, Prog.parse_file
        P1 check    well-formedness of the parsed source     Prog_check

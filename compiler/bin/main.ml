@@ -1,12 +1,12 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   qppmc — THE DRIVER.
+   qppmc — the driver.
 
      qppmc qec  <in.qppm> [-d N] [-o out.qec]     apply rule table R1
      qppmc census <in.qppm>                        the source arm census
      qppmc corpus <dir>                            R1 over every .qppm, report
 
-   A REFUSAL IS AN OUTCOME, NOT A CRASH (A1b).  Every job lands in exactly one
-     of PROGRAM / LIBRARY / REFUSED, and a refusal prints its reason IN FULL.
+   A refusal is an outcome, not a crash (A1b).  Every job lands in exactly one
+     of program / library / REFUSED, and a refusal prints its reason in full.
      A job list that contains only the jobs that work is a report about itself.
    ──────────────────────────────────────────────────────────────────────────── *)
 
@@ -33,40 +33,40 @@ type outcome =
                * string list * string list
   | Refused of string
 
-(** THE WITNESS POINT — the parameters the SSA check grounds at.
-    SMALL ON PURPOSE.  The check EXPANDS every loop, so the cost is the ground
+(** The witness POINT — the parameters the SSA check grounds at.
+    Small on purpose.  The check expands every loop, so the cost is the ground
       program's size; n=3 already exercises multi-trip loops and repeated calls,
       which is where the defect lived. *)
 let witness : (string * int) list =
   [ ("n", 3); ("a", 5); ("k", 2); ("s", 1); ("anc", 1); ("rec", 1); ("w", 2)
   ; ("m", 2); ("b", 2); ("W", 4); ("segLen", 2); ("bits", 3); ("N", 5) ]
 
-(** THE CODE IS SELECTABLE.  It was hard-wired to the rotated surface, so the
+(** The code is selectable.  It was hard-wired to the rotated surface, so the
     corpus had only ever been compiled against ONE code and nothing said whether the
     rules were surface-specific.  `Steane` and `LP2` were already in `code.ml` and
     reachable only from `selftest`. *)
 let code_of_name ?(declared = []) (nm : string) (d : int) : Code.block =
   Code.resolve ~declared nm d
 
-(** {b THE USER'S REGION OF A DERIVED FILE, CARRIED ACROSS REGENERATION.}
+(** {b the user's region of a derived file, carried across regeneration.}
 
-    [!!!] `spec {…}` AND `machine {…}` ARE THE USER'S, NOT THE COMPILER'S.  A `spec` the
+    [!!!] `spec {…}` AND `machine {…}` are the user's, not the compiler's.  A `spec` the
       emitter generates makes its own check `specOf x = specOf x` - this repository already
       paid for that once, with `scripts/FillSysResource.lean` rendering the line that
       `specSpecOK` then compared against the same walk.  So the compiler must never write
-      them.  But `lower` renders the whole file, and MEASURED: add a `machine {…}` line to
-      `primer.sysprog`, re-run `lower --force`, and it is GONE.
+      them.  But `lower` renders the whole file, and measured: add a `machine {…}` line to
+      `primer.sysprog`, re-run `lower --force`, and it is gone.
 
-    [!!] AND WITHOUT `--force` IT IS NO BETTER: a filled listing reports `DIFFERS` on every
+    [!!] and without `--force` it is no better: a filled listing reports `DIFFERS` on every
       run for ever, so the write gate can no longer tell "the program changed" from "a human
       filled in the machine block".  The edit the artifact needs destroys the check that
       protects it.  Carrying the region fixes both halves at once.
 
-    [!] LIFTED BY KEYWORD, WITH THE `#` RATIONALE WRITTEN ABOVE IT - `ParallelExtraction_d3`
-      carries 26 lines of it - but NEVER the compiler's own `# schedule` / `# holds`
+    [!] lifted by keyword, with the `#` rationale written above it - `ParallelExtraction_d3`
+      carries 26 lines of it - but never the compiler's own `# schedule` / `# holds`
       provenance, which is regenerated.  Same shape as `Prog.header_preamble` one layer up.
 
-    [!] CARRIED VERBATIM, NEVER RECOMPUTED.  If the program changed under a hand-written
+    [!] carried verbatim, never recomputed.  If the program changed under a hand-written
       spec, the stale value must survive to be REFUSED by `#sys_resource`'s `specSpecOK` /
       `machineFits` ("MISSTATES its spec", "DOES NOT FIT its machine").  A `lower` that
       quietly corrected it would be a second producer of `specOf` and would delete the
@@ -75,8 +75,8 @@ let user_region (txt : string) : string list =
   let is_gen l =
     let t = String.trim l in
     let pre p = String.length t >= String.length p && String.sub t 0 (String.length p) = p in
-    (* `# [rv] …` IS THE COMPILER'S OWN DIAGNOSTIC NAMESPACE AND MUST BE TREATED AS
-       GENERATED.  The unbindable-table / escaped-binder / sentinel lines are DERIVED from
+    (* `# [rv] …` is the compiler's own diagnostic namespace and must be treated as
+       generated.  The unbindable-table / escaped-binder / sentinel lines are derived from
        the emitted text, so carrying them re-inserts a copy beside the freshly emitted one
        and the file grows by three lines on every regeneration.  `rv_` is already the
        reserved prefix `Qppm_parse` refuses in source, so no authored comment can collide. *)
@@ -87,9 +87,9 @@ let user_region (txt : string) : string list =
   let opens l =
     let t = String.trim l in
     let pre p = String.length t >= String.length p && String.sub t 0 (String.length p) = p in
-    (* [!!!] `witness` IS THE USER'S TOO, AND OMITTING IT MADE THE PARAMETER POINT
-       UNWRITABLE.  `spec {}` and `machine {}` are carried because the compiler must
-       not invent them; a `witness` is the same KIND of thing — it says WHICH
+    (* [!!!] `witness` is the user's too, and omitting it made the parameter point
+       unwritable.  `spec {}` and `machine {}` are carried because the compiler must
+       not invent them; a `witness` is the same KIND of thing — it says which
        configuration this listing is priced at, which is a claim about the paper, not
        about the lowering.  The compiler still emits one when the SOURCE declares one
        (Shor does); this carries a hand-written one when the source does not, which
@@ -129,8 +129,8 @@ let user_region (txt : string) : string list =
 
 (** Splice a carried region into freshly rendered text, directly after the `resource` line -
     the position `ParallelExtraction_d3` already writes it in. *)
-(** **A CARRIED `witness` GOES AFTER `params`, NOT AFTER `resource`, AND THE ORDER
-    IS NOT COSMETIC.**  `QParamSys/Parser.lean` validates each `witness` binding against
+(** **A CARRIED `witness` goes after `params`, not after `resource`, and the order
+    is not cosmetic.**  `QParamSys/Parser.lean` validates each `witness` binding against
     `st.params` as it reads — "a `witness` binding a name no `params` line declares is
     refused" — so a witness spliced ABOVE the `params` line is checked against an EMPTY
     parameter list and every one of its bindings is rejected.  The carried region is
@@ -184,9 +184,9 @@ let splice_region (region : string list) (fresh : string) : string =
       System_contracts.carry selected block else true) region in
   if region = [] then fresh
   else
-    (* THE REGION IS SPLIT BY **GROUP**, NOT LINE BY LINE.  Each carried block is a
+    (* The region is split by **group**, not line by line.  Each carried block is a
        run of `#` rationale lines followed by the block itself, and `user_region`
-       returns them flattened.  Filtering line-wise sent a witness's TEN comment lines
+       returns them flattened.  Filtering line-wise sent a witness's ten comment lines
        to the `resource` position and its `witness` line to the `params` position —
        so the file changed on every regeneration and `lower` reported DIFFERS for
        ever, which is the exact failure `user_region` exists to prevent. *)
@@ -237,18 +237,18 @@ let splice_region (region : string list) (fresh : string) : string =
     (* after `params `: the witness *)
     let rec go2 acc = function
       | [] ->
-          (* NO `params` LINE MEANS THE LISTING HAS NO PARAMETERS, so a witness could
+          (* No `params` line means the listing has no parameters, so a witness could
              bind nothing and is dropped rather than emitted where it would be refused. *)
           List.rev acc
       | l :: tl -> if starts "params " l then List.rev_append acc (l :: (wit @ tl)) else go2 (l :: acc) tl
     in
-    (* [!!!] **NEVER CARRY A `witness` THE EMITTER ALREADY SUPPLIED.**  The compiler emits one
+    (* [!!!] **never carry a `witness` the emitter already supplied.**  The compiler emits one
        exactly when the SOURCE declares one — `Shor.qppm` does — and `user_region` cannot tell
        an emitted line from an authored one, because the text does not carry that distinction.
-       Carrying it unconditionally put TWO `witness` lines in `Shor.sysprog`, which `sys_def`
+       Carrying it unconditionally put two `witness` lines in `Shor.sysprog`, which `sys_def`
        refuses outright ("a listing declares `witness` twice — a schedule has ONE parameter
        point"), and made `lower` non-idempotent on that file.
-       THE TEST IS ON THE FRESH TEXT, NOT ON PROVENANCE: if the emitter produced a witness, its
+       The test is on the fresh text, not on provenance: if the emitter produced a witness, its
        is the one that survives; the carried copy is dropped. That is idempotent whichever
        producer supplied it, and it needs no guess about who authored what. *)
     let fresh_has_witness =
@@ -268,22 +268,22 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
       Progc.is_paper (Filename.remove_extension (Filename.basename path)) ->
       Refused "CODE: paper compilation requires an explicit source code declaration; the default surface-code regression setting cannot be used for a paper. Use a paper-faithful QEC input."
   | f -> (
-      (* THE SOURCE'S OWN DECLARATION WINS.  `code surface d=3` in the `.qppm` is
+      (* The source's own declaration wins.  `code surface d=3` in the `.qppm` is
          a property of the program; the flag is only the default for a file that does
-         not say.  Which one applied is REPORTED, because compiling against the wrong
+         not say.  Which one applied is reported, because compiling against the wrong
          code is wrong in every derived number and looks well-formed. *)
       let cname, cd =
         match f.Qppm_ast.code_decl with
         | Some (n, dd) -> (n, dd)
         | None -> (codename, d)
       in
-      (* THE SOURCE'S OWN WITNESS WINS, for the same reason the code does.
-         The global list below is a DEFAULT for files that do not say; it is not a
+      (* The source's own witness wins, for the same reason the code does.
+         The global list below is a default for files that do not say; it is not a
          property of any particular program, and for `Shor` it was both
-         incomplete (no `ainv`) and ILLEGAL — at `N=5, bits=3` the block's own
+         incomplete (no `ainv`) and illegal — at `N=5, bits=3` the block's own
          `requires` reads `2N <= 2^bits`, i.e. `10 <= 8`.  Grounding a check at a
          point the spec excludes proves nothing about the spec. *)
-      (* A DECLARED WITNESS IS USED ALONE, NOT ON TOP OF THE DEFAULT.  `binds @
+      (* A declared witness is used alone, not on top of the default.  `binds @
          witness` let the default list ground every name the declaration did NOT
          mention — and the names an artifact's headers mention but its declaration
          does not are exactly the ones that are nobody's parameter: a callee's
@@ -291,7 +291,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
          declares `m=4, bits=3, N=3, a=2, ainv=2, rec=19` and no `n`; the walk read
          `n=3` from this list and reported an overlap between `/j=0 [432,504)` and
          `/nparH/i=3` — a band at a point the program never names.  With the
-         declaration alone, a leaked name is a WALK ABORTED note that says which
+         declaration alone, a leaked name is a walk ABORTED note that says which
          name leaked, which is the report a producer defect deserves. *)
       let file_params = f.Qppm_ast.params in
       let witness =
@@ -299,16 +299,16 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
         | Some binds -> binds
         | None -> witness
       in
-      (* THE MACHINE IS THE SOURCE'S, AND SO IS ITS ABSENCE.
+      (* The machine is the source's, and so is its absence.
          The owner's rule: "You fill in the Machine and spec!  Compiler doesn't
          know."  A `machine cycle=... react=... factories=... gate1q=...` line in
          the root `.prog` is carried into the `.qppm` by `Prog.header_preamble`
-         and read back out of the TEXT here - it is a parameter of the LOWERING,
+         and read back out of the TEXT here - it is a parameter of the lowering,
          not a term of the PPM language, so it travels beside the AST rather than
          inside it. A complete machine is mandatory: use --machine FILE, a sibling
          .machine file, or an explicit inline declaration. Missing fields never
          select Rules2.default_machine in this production path.
-         [!] A MALFORMED DECLARATION IS A REFUSAL, like a bad code name below: a
+         [!] a malformed declaration is a REFUSAL, like a bad code name below: a
            machine that cannot be read must not fall back to a default, because a
            silent fallback is precisely the compiler inventing the number. *)
       match
@@ -345,27 +345,27 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
         with Machine_decl.Bad e | Sys_error e -> Error e) with
       | Error e -> Refused ("SYSTEM SPEC: " ^ e)
       | Ok contracts ->
-      (* THE OBLIGATIONS ARE THE SOURCE'S TOO, AND SO IS THEIR ABSENCE.  Same
+      (* The obligations are the source's too, and so is their absence.  Same
          path as the machine, one line up: a `spec { … }` line in the root
          `.prog` is carried into the `.qppm` by `Prog.header_preamble` and read
          back off the TEXT here.  A proof obligation is not a term of the PPM
          language, so it travels beside the AST rather than inside it.
-         [!!] IT IS NEVER SYNTHESISED.  `#sys_resource` checks the listing
+         [!!] it is never synthesised.  `#sys_resource` checks the listing
            against these numbers; a compiler that computed them would be
            checking the schedule against itself.  No declaration, no block.
-         [!] A MALFORMED DECLARATION IS A REFUSAL, not a silent drop -- an
+         [!] a malformed declaration is a REFUSAL, not a silent drop -- an
            obligation that vanishes is a claim nobody notices going missing. *)
       match (try Ok (Spec_decl.of_text (read_file path)) with Spec_decl.Bad e -> Error e) with
       | Error e -> Refused ("SPEC: " ^ e)
       | Ok sdecl ->
       let sline = match sdecl with Some (l, _) -> Some l | None -> None in
-      (* A BAD CODE NAME IS A REFUSAL, NOT A CRASH.  Every other malformed input in
+      (* A bad code name is a refusal, not a crash.  Every other malformed input in
          this compiler comes back as a named refusal the driver can print beside the
          file; an uncaught `Failure` loses the filename and the rest of the run. *)
       match (try Ok (code_of_name ~declared:f.Qppm_ast.codes_decl cname cd) with Failure m -> Error m) with
       | Error m -> Refused ("CODE: " ^ m)
       | Ok code ->
-      (* A6c AS A GATE, NOT A REPORT.  A code whose checks do not pairwise
+      (* A6c as a gate, not a REPORT.  A code whose checks do not pairwise
          commute is not a stabiliser code, and every extraction circuit built
          from it measures a set that cannot be measured simultaneously.  My own
          generated surface patch failed this — with the right COUNT of checks,
@@ -400,11 +400,11 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
           let cnt = Qec_print.count_file r.Rules1.file in
           let txt = txt ^ "\n" ^ Qec_print.counts_pretty cnt ^ "\n" in
           (match out with Some o -> write_file o txt | None -> ());
-          (* R2 RUNS ON R1's OUTPUT, IN THE SAME PROCESS.  The .qec term is the
+          (* R2 runs on R1's output, in the same process.  The .qec term is the
              one R1 produced — no re-parse, so a printer/parser disagreement
-             cannot hide here.  That disagreement is a REAL risk (checklist A0b)
+             cannot hide here.  That disagreement is a real risk (checklist A0b)
              and is checked separately rather than papered over. *)
-          (* AND R2 CAN REFUSE, BY NAME, exactly as R1 does — a loop whose
+          (* AND R2 can refuse, by name, exactly as R1 does — a loop whose
              per-trip width varies with its binder has no sound layout in this
              index language, and the answer is `REFUSED` with the reason, never
              a listing laid out wrong.
@@ -424,7 +424,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
               Rules2.check_guards ~y_unfreed:r.Rules1.drops.Qec_ast.y_prep_unfreed
                 r.Rules1.file sys)
           in
-          (* SAY WHICH MACHINE THIS LISTING WAS SCHEDULED ON.  A parameter nobody
+          (* Say which machine this listing was scheduled on.  A parameter nobody
              prints is a parameter nobody checks - and the whole point of carrying
              the declaration is that a reviewer can see the source's numbers
              land in the artifact.  Nothing is printed when no machine is
@@ -438,7 +438,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
                     guards.Rules2.g_notes
                     @ [ "MACHINE declared by the source: " ^ Machine_decl.pretty kvs ] }
           in
-          (* SAY WHICH OBLIGATIONS THIS LISTING CARRIES.  Same reason as the
+          (* Say which obligations this listing carries.  Same reason as the
              machine note above: a claim nobody prints is a claim nobody
              checks, and the point of carrying the declaration is that a
              reviewer can watch the source's numbers land in the artifact. *)
@@ -451,7 +451,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
                     guards.Rules2.g_notes
                     @ [ "SPEC declared by the source: " ^ Spec_decl.pretty kvs ] }
           in
-          (* THE FILE'S OWN `params` LINE TRAVELS WITH THE WITNESS.  A gadget
+          (* The file's own `params` line travels with the witness.  A gadget
              formal may be grounded at a witness value only when the FILE declares
              that name as a parameter; otherwise the formal is a wire position the
              caller chooses and the checker would be inventing a call.  See
@@ -461,7 +461,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
           let anc = profile "ancillas" (fun () ->
             Ssa_check.check_ancillas ~file_params sys witness) in
           let sch = profile "schedule" (fun () -> Ssa_check.check_schedule sys) in
-          (* THE LISTING'S OWN CLASSICAL BITS — owner's (3).  `ssa` above checks
+          (* The listing's own classical bits — owner's (3).  `ssa` above checks
              the `.qec`'s declared bands; this checks the bits the LISTING
              actually writes and reads, including every bit R2 invents. *)
           let bits = profile "bits" (fun () ->
@@ -470,7 +470,7 @@ let run_one ?(codename = "surface") ?machine_path ?system_spec_path ?layout_path
             Ssa_check.check_requests ~file_params sys witness) in
           let decls = profile "declarations" (fun () ->
             Ssa_check.check_declared ~file_params sys witness) in
-          (* P1..P5 ON THE SEAM, at every merge width the program actually uses.
+          (* P1..P5 on the seam, at every merge width the program actually uses.
              Checking only k=2 would pass a compiler that gets k=3 wrong. *)
           let widths =
             let acc = ref [] in
@@ -521,7 +521,7 @@ let report_one name = function
       (match sm with
        | Some n -> Printf.printf "  %-22s    NOTE  %s\n" "" n
        | None -> ());
-      (* NOTES PRINT WHETHER OR NOT THE RUN FAILED.  Gating them on `g_ok` made
+      (* Notes print whether or not the run failed.  Gating them on `g_ok` made
          the "idle coverage is a LOWER BOUND" note invisible on exactly the files
          it was about -- a limit nobody sees is the same as no limit. *)
       List.iter
@@ -530,22 +530,22 @@ let report_one name = function
 " ""
             (if g.Rules2.g_ok then "NOTE " else "GUARD") n)
         g.Rules2.g_notes;
-      (* A HEADER LAID OUT AT A BOUND IS SAID, NOT ASSUMED TIGHT.  R1's loop rule
-         lays trips at `base + (v - lo)*W`; when the per-trip width MENTIONS the
-         binder it takes the WIDEST trip's width as the pitch (`Rules1.slot_width`
-         via `Gexpr.bound_over`), which keeps the trips disjoint but OVER-declares
+      (* A header laid out at a bound is said, not assumed tight.  R1's loop rule
+         lays trips at `base + (v - lo)*W`; when the per-trip width mentions the
+         binder it takes the widest trip's width as the pitch (`Rules1.slot_width`
+         via `Gexpr.bound_over`), which keeps the trips disjoint but over-declares
          the register — CainXu2026's `qclaPRounds` reserves
          `(lg - 1) * ((n/2 - 1) * 288)` for a body whose true total is
          `Σ_{s=1}^{lg-1} (n/2^s - 1) * 288`.  `Rules1.pitched` recorded exactly
-         this and NOTHING PRINTED IT, so the one place a `.qec` resource line is
-         KNOWN to be loose was known only to the compiler, and its own comment
+         this and nothing printed it, so the one place a `.qec` resource line is
+         known to be loose was known only to the compiler, and its own comment
          claimed it was "REPORTED".  A bound that over-declares is the accepted
          direction; a bound that over-declares silently is not. *)
       List.iter (fun n -> Printf.printf "  %-22s    PITCH %s\n" "" n) pitched;
-      (* A COUNT SAYS HOW MANY AND NEVER WHICH.  `outcomeSlot=N` above is the
+      (* A count says how many and never which.  `outcomeSlot=N` above is the
          tally; these are the slots behind it — every one a guard reading an
-         outcome produced OUTSIDE the unit that reads it, which R1 cannot resolve
-         because a gadget body is lowered ONCE, for every call site at once. *)
+         outcome produced outside the unit that reads it, which R1 cannot resolve
+         because a gadget body is lowered once, for every call site at once. *)
       List.iter
         (fun n ->
           Printf.printf "  %-22s    SLOT  %s has no producer in this unit\n" "" n)
@@ -566,9 +566,9 @@ let () =
       (* Generic surgery proofs live in Compile/CanonicalProduct.lean,
          Compile/MergedRank.lean and QEC/Semantics/CanonicalSurgery.lean.
          The executable regressions below test separate compiler properties. *)
-      (* THE CODE DECLARATIONS ARE STILL CHECKED HERE (A6c), on every registered
+      (* The code declarations are still checked here (A6c), on every registered
          family — that is the compiler's own well-formedness gate, not a surgery
-         proof.  THE TWO CAIN–XU LP CODES ARE INSIDE THE GATE, not beside it: a
+         proof.  The two Cain–Xu LP codes are inside the gate, not beside it: a
          `[[4350,1224,≤20]]` block whose 1224 logicals were never tested against its
          3150 checks is a declaration nobody has read.  The check count and the
          syndrome width per extraction print too, because those are the two numbers
@@ -585,8 +585,8 @@ let () =
         ; ("LP2", Code.two_logical)
         ; ("LPProc", Lazy.force Code.lpproc)
         ; ("LP20", Lazy.force Code.lp20)
-        (* THE NEGATIVE CONTROL FOR A6c CLAUSE (5).            [2026-09-04]
-           `LP2` SHIPPED WITH EXACTLY THIS BASIS and `check_wf` said `ok`: every
+        (* The negative control for A6c clause (5).            [2026-09-04]
+           `LP2` shipped with exactly this basis and `check_wf` said `ok`: every
            X/Z pair meets in two positions, so the symplectic matrix is all-zero
            and the two representatives name ONE encoded qubit.  A gate with no
            witness is a gate nobody can see working, and this is the declaration
@@ -604,7 +604,7 @@ let () =
           Printf.printf "gadgets=%d  program=%s\n  %s\n" (List.length f.Qppm_ast.gadgets)
             (if f.Qppm_ast.prog_body = None then "no" else "yes")
             (Qppm_ast.census_pretty (Qppm_ast.census_file f)))
-  (* ONE JOB, BOTH TABLES.  `qec` and `sys` run the same pipeline — R1 then R2 —
+  (* One job, both tables.  `qec` and `sys` run the same pipeline — R1 then R2 —
      and differ only in which artifacts the caller asked to be written.  Keeping
      them one branch is deliberate: a `sys` path that could skip R1 would let the
      two layers drift apart without anything saying so. *)
@@ -642,7 +642,7 @@ let () =
       let corpus_code =
         ref (match rest with "-code" :: v :: _ -> v | _ -> "surface")
       in
-      (* RECURSIVE.  The corpus is one folder PER EXAMPLE now
+      (* RECURSIVE.  The corpus is one folder per example now
          (`FormalRV/Examples/DJ/DJ.qppm`, …), so a flat `readdir` finds nothing. *)
       let rec gather (d : string) : string list =
         Sys.readdir d |> Array.to_list |> List.sort compare
@@ -662,24 +662,24 @@ let () =
           report_one (Filename.basename f) o)
         files;
       Printf.printf "\n  %d compiled, %d refused\n" !ok !refused
-  (* `lower` — THE TWO LOWER LAYERS, WRITTEN WHERE THE EXAMPLE LIVES.
+  (* `lower` — the two lower layers, written where the example lives.
 
-     [!!!] THIS SUBCOMMAND DID NOT EXIST, AND THAT IS WHY TEN `Examples/` FOLDERS
-       HELD A `.qppm` AND NO `.qec`.  `qec`/`sys` write only where an explicit
+     [!!!] this subcommand did not exist, and that is why ten `Examples/` folders
+       held a `.qppm` and no `.qec`.  `qec`/`sys` write only where an explicit
        `-o` says, and `corpus` writes NOTHING — it reports.  So the only way an
        artifact reached disk was somebody typing its path, and the folders nobody
        typed simply stayed two layers short.  Measured 2026-09-02: R1 compiled
        28 of the 29 `.qppm` under `FormalRV/Examples/`, while 19 of them had no
-       `.qec` on disk.  The gap was the DRIVER, not the rule table.
+       `.qec` on disk.  The gap was the driver, not the rule table.
 
-     THE SIBLING PATH IS THE CONVENTION, not a table: `Examples/README.md` says
+     The sibling path is the convention, not a table: `Examples/README.md` says
        an example owns `<name>.{prog,qppm,qec,sysprog}` in ONE folder, so the
        target is the input's own directory and basename.  Nothing to drift.
 
-     [!!] A `*Bad*.qppm` IS A NEGATIVE CONTROL AND IS NEVER WRITTEN.  Those files
+     [!!] A `*Bad*.qppm` is a negative control and is never written.  Those files
        exist to be REFUSED; emitting a `.qec` for one would turn a control into a
        fixture.  They are still compiled and their verdict is reported — a
-       negative control that COMPILES is the finding, and it is loud. *)
+       negative control that compiles is the finding, and it is loud. *)
   | _ :: "lower" :: dir :: rest ->
       let write = List.mem "--write" rest and force = List.mem "--force" rest in
       let check = List.mem "--check" rest in
@@ -742,12 +742,12 @@ let () =
           let name = Filename.basename f in
           Printf.printf "CHECK %s\n%!" f;
           let base = Filename.remove_extension f in
-          (* [!!] THE STAGE PATH IS KEYED ON THE FULL INPUT PATH, NOT THE BASENAME.
+          (* [!!] the STAGE path is keyed on the full input PATH, not the basename.
              `Examples/DJ/DJ.qppm` and `Examples/QParamPPM/DJ.qppm` are two
              different programs with one basename; staging both at `<tmp>/DJ.qec`
              meant that if the second one REFUSED, the first one's staged bytes were
              still sitting there and would have been installed into the second one's
-             folder.  A refusal that installs the PREVIOUS artifact is the worst
+             folder.  A refusal that installs the previous artifact is the worst
              failure mode a derived file has. *)
           let key =
             String.map (fun c -> if c = '/' || c = '\\' || c = ':' then '_' else c) base
@@ -770,9 +770,9 @@ let () =
           | (Program _ | Library _) as o ->
               if is_control f then begin
                 incr controls;
-                (* [!] A `*Bad*.qppm` IS A CONTROL FOR THE **SPEC** GATE, not for R1.
+                (* [!] A `*Bad*.qppm` is a control for the **spec** gate, not for R1.
                    `PauliBadAxis` names a wrong Pauli axis - a claim about the
-                   program's MEANING - and R1 lowers meaning-agnostic syntax, so "it
+                   program's meaning - and R1 lowers meaning-agnostic syntax, so "it
                    compiled" is not by itself a defect.  What WOULD be a defect is a
                    control its own gate accepts.  Reported, never written: emitting a
                    `.qec` for a control turns the control into a fixture. *)
@@ -788,7 +788,7 @@ let () =
                   else
                     let before = Artifact_io.read_optional dst in
                     (* the user's `spec`/`machine`/`schedule` blocks are lifted out of the
-                       DESTINATION and carried into the new text, so only the DERIVED half
+                       destination and carried into the new text, so only the derived half
                        is ever compared or overwritten *)
                     let carried =
                       match before with Some b -> user_region b | None -> []
@@ -845,11 +845,11 @@ let () =
         "\n  %d written, %d would be written, %d unchanged, %d differ from disk, %d refused, %d controls\n"
         !wrote !pending !same !differs !refused !controls;
       if !refused <> 0 || (check && (!differs <> 0 || !pending <> 0)) then exit 1
-  (* * THE NEW FRONT END: `.prog` -> `.qppm`, and its ACCEPTANCE TEST.
-     [!] `--check` IS THE ONLY MEANINGFUL VERDICT.  A `.qppm` is an INPUT TO
-       PROOFS, so "compiled without crashing" says nothing; what matters is
+  (* * The new front end: `.prog` -> `.qppm`, and its acceptance test.
+     [!] `--check` is the only meaningful verdict.  A `.qppm` is an input to
+       proofs, so "compiled without crashing" says nothing; what matters is
        whether the bytes equal what the Lean emitter produced.  A divergence is
-       reported with its LINE NUMBER and both sides -- a diff with no location
+       reported with its line number and both sides -- a diff with no location
        is not a diagnosis. *)
   | _ :: "progc" :: rest ->
       let check = List.mem "--check" rest and write = List.mem "--write" rest in
@@ -890,19 +890,19 @@ let () =
 " nm dst (List.length (norm txt) - 1)
           | txt ->
               let dst = Progc.dst_of nm in
-              (* [!!!] THE ARTIFACT IS READ BEFORE ANY WRITE TOUCHES IT.  `--check --write`
+              (* [!!!] the artifact is read before any write touches it.  `--check --write`
                  used to write first and then compare against the file it had just written,
-                 so the check was VACUOUSLY TRUE for that invocation -- and it hid a real
+                 so the check was vacuously true for that invocation -- and it hid a real
                  regression (`DJ.qppm` emitted with the wrong register names, unreadable
                  by its own parser, reported OK). *)
               let before = if Sys.file_exists dst then Some (Progc.read_file dst) else None in
               if write then begin
-                (* [!!] NOTHING IS WRITTEN UNLESS THE COMPILER'S OWN `.qppm` READER
-                   TAKES IT BACK, and takes it back with the same gadget count.
+                (* [!!] nothing is written unless the compiler's own `.qppm` reader
+                   takes it back, and takes it back with the same gadget count.
                    The Lean emitter has this rule and it is not ceremony: a
                    printer that emits text its own reader rejects produces an
                    artifact nobody can round-trip, and a gadget count alone is
-                   blind to a statement dropped INSIDE a gadget -- which is
+                   blind to a statement dropped inside a gadget -- which is
                    exactly the defect that once cost all fourteen artifacts
                    lines while every count stayed right. *)
                 match Qppm_parse.parse_file txt with
@@ -918,10 +918,10 @@ gadget " txt) - 1 in
 "
                         nm want ng
                     else
-                      (* [!!!] A `--write` THAT SILENTLY OVERWRITES A DIFFERING ARTIFACT IS HOW A
-                         REGRESSION SHIPS.  A `.qppm` is a PROOF INPUT; a difference is either a
+                      (* [!!!] A `--write` that silently overwrites a differing artifact is how a
+                         regression ships.  A `.qppm` is a proof input; a difference is either a
                          deliberate regeneration (say `--force`) or a defect.  Measured: an
-                         `anc` -> `ancilla` rename in a SHARED printer silently changed this
+                         `anc` -> `ancilla` rename in a shared printer silently changed this
                          compiler's output and `--write` put it on disk. *)
                       let same = before = Some txt in
                       if same then
@@ -945,7 +945,7 @@ gadget " txt) - 1 in
                 end
                 else begin
                   (* [!] the shipped artifact may be CRLF (git checkout); compare
-                     the LINES, so a line-ending difference is not read as a
+                     the lines, so a line-ending difference is not read as a
                      compiler divergence. *)
                   let a = norm txt and b = norm (match before with Some x -> x | None -> "") in
                   if a = b then begin

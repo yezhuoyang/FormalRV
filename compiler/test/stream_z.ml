@@ -353,7 +353,7 @@ let () =
         (same_channel ~fresh qubits [ scratch ] (sim orig rho) (sim file rho))
     done;
     Printf.printf "semantics: %s: equal over 3 random inputs\n" name) sim_cases;
-  (* ---- 2026-10-04: general-basis MOVE (a cold wire read as X, Y, Z and measured) ---- *)
+  (* ---- 2026-10-04: general-basis move (a cold wire read as X, Y, Z and measured) ---- *)
   let move_cases = [
     (* name, bits, program text, gadgets, wires that differ after (reset in both), expected log *)
     "consumed in X and Y: a call reads the cold wire as X, Y and measures it", 4,

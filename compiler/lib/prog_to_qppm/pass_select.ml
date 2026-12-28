@@ -1,5 +1,5 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   pass_select.ml — P5, INSTRUCTION SELECTION:  rotation IR -> template IR.
+   pass_select.ml — P5, instruction selection:  rotation IR -> template IR.
 
    Judgement  ⊢ r ⇒S t,  decided by the rotation's depth VALUE (not constructor:
    `rzRotSym` builds `k+1`, so a Clifford can arrive as an `Add`):
@@ -10,11 +10,11 @@
      [S-T]       e = 3                 ⊢ (s,e,P) ⇒S Inject       |T⟩ injection + S repair
      [S-Synth]   e ≥ 4, or not closed  ⊢ (s,e,P) ⇒S Synth        opaque, error synthEps[e]
 
-   A template names NO resource site.  Its DEMAND (how many ancilla sites and
+   A template names no resource site.  Its DEMAND (how many ancilla sites and
    outcome records one instance consumes) is a function of the template alone —
    that is what makes the allocator (P6) independent of rotations.
 
-   SEMANTIC CONTRACT (per template, independent of placement): on fresh, clean
+   Semantic contract (per template, independent of placement): on fresh, clean
      resource sites, the instantiated template realises its rotation up to junk
      on those sites — exactly for Phase/Frame/Quarter/Inject, within synthEps[e]
      for Synth.  Lean: `GenericQuarterCapsule`, `GenericTCapsule`, `Synthesis`.

@@ -1,8 +1,8 @@
 (* The `surgery-windows` pass (`--opt surgery-windows`, QEC -> QEC after R1; off by default): whole-orbit surgery
    windows, variant A: single products, and two-body products with a port block.
 
-   A loop `for lo <= v < hi` (literal bounds) of R1's output whose body is a sequence of GROUPS (a product group:
-   the allocs, the merge, its extraction, decodes and split; or one other statement) is FISSIONED into one loop
+   A loop `for lo <= v < hi` (literal bounds) of R1's output whose body is a sequence of groups (a product group:
+   the allocs, the merge, its extraction, decodes and split; or one other statement) is fissioned into one loop
    per group when its trips are provably independent:
    - every band of the body, written or read, is `P * v + [l, h)` with 0 <= l <= h <= P, one pitch P per
      register;
@@ -21,7 +21,7 @@
    reads the window's one-bit record instead; a merge whose record band is read in any other way stays serial.
 
    A window needs more classical records than the serial merges it replaces (each port part reads out its own
-   ancilla), so its bands are not placed in the trips' space: they go in a TAIL of the gadget's frame that R1
+   ancilla), so its bands are not placed in the trips' space: they go in a tail of the gadget's frame that R1
    reserves (Rules1.tail_reserve). prepare_qec lowers once, asks [plan] for each gadget's tail, lowers again with
    the tails reserved, and calls [apply] with their starts; the program body has no caller, so its windows go
    after its own bands and its header grows.

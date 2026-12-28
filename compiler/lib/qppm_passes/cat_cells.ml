@@ -9,7 +9,7 @@
    CNOTs (S-HX, S-CXCX, M-CxPCx).  This pass reaches the cat form from the standard form's `.qppm`, with
    the front end's own passes:
 
-     1. TEMPLATES.  P6 is inverted.  Under the control skeleton (`Pass_ir`) every statement starts an
+     1. Templates.  P6 is inverted.  Under the control skeleton (`Pass_ir`) every statement starts an
         instance of a template: a frame, a quarter rotation, a T injection, a synthesised rotation, a
         Toffoli through |AutoCCZ> or |CCZ>, a CCZ through |CCZ>.  An instance is recognised by
         regeneration: the operands, the ancilla site and the record base are read off its first
@@ -20,7 +20,7 @@
         did from the source's: the interval bound (`Prog.bound_over_e`) follows the spelling, and the
         canonical spelling can simplify a bound (Pinnacle.prog's `pnReverseStep`, where
         `2^(2 w3 - (2 w3)/2 - 1 - i)` prints as `2^(w3 - (i+1))`).
-     2. ROTATIONS.  P5 is inverted on each block: a frame is its Pauli, a quarter rotation or an
+     2. Rotations.  P5 is inverted on each block: a frame is its Pauli, a quarter rotation or an
         injection its rotation, a Toffoli template the dictionary's Toffoli as P4 leaves it (the closed
         window `Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t)`; after an open window the standard form wrote
         `Q(-Z_t)`, which is read as the rotation it is), with the distinctness the Toffoli declares.
@@ -30,7 +30,7 @@
         `conjugate_cx (CX(c,t) P CX(c,t))`.  Both are the product CX P CX (the merge and the rule are
         equalities), and both are computed by the front end's functions.  A Pauli the CNOT does not
         move leaves frames only, which stay as the merge wrote them.
-     4. SELECTION AND ALLOCATION.  `Pass_select.run` under `TofAndOpen`, then `Pass_alloc.run`.  A body
+     4. Selection and allocation.  `Pass_select.run` under `TofAndOpen`, then `Pass_alloc.run`.  A body
         whose templates do not change keeps its statements.
 
    The result on a body is the direct compile's (`--and-open`) wherever the standard merge and the cat
@@ -45,7 +45,7 @@
    verified normaliser (`Canon_emit`); the pass tries the first, then the second, and writes its bodies in
    the spelling it read.
 
-   PREMISE, NOT CHECKED: the AND cell is the window's Toffoli only on a target that is |0>
+   Premise, not checked: the AND cell is the window's Toffoli only on a target that is |0>
    (`Ppmc.and_tel`).  The pass has no Lean pass: `status` is printed with every output made with it.
    Tests: compiler/test/cat_cells.ml. *)
 open Gexpr

@@ -61,7 +61,7 @@ let () =
     Recursive_contract.solve contract resources))
     [{constant with syndrome=Var "W"}; {constant with physical=Var "W"};
      {constant with logical=Var "W"}; {constant with records=Var "W";source=Lit 0}];
-  (* Independent recurrence evaluation, including a rank in the SECOND formal.
+  (* Independent recurrence evaluation, including a rank in the second formal.
      This checks the actual OCaml solver, not a second copy of its closed form. *)
   List.iter (fun children ->
     let child = Call ("cost", [Var "W"; down], MapId) in

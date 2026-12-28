@@ -1,8 +1,8 @@
 (* ────────────────────────────────────────────────────────────────────────────
    THE .qppm AST.  Mirrors FormalRV/QParamPPM/Ast.lean's `QParamPPMAST`.
 
-   SEVENTEEN CONSTRUCTORS. Rule table R1 (rules1.ml) must have a row for every one of
-   them or a NAMED refusal — a catch-all is what lets a new constructor lower to
+   Seventeen constructors. Rule table R1 (rules1.ml) must have a row for every one of
+   them or a named refusal — a catch-all is what lets a new constructor lower to
    `skip`, costing nothing, the day it is added.
    ──────────────────────────────────────────────────────────────────────────── *)
 
@@ -15,12 +15,12 @@ type pkind = X | Y | Z
 let pkind_pretty = function X -> "X" | Y -> "Y" | Z -> "Z"
 
 (** Which register a Pauli factor's index lives in.
-    `anc` IS A DIFFERENT REGISTER, NOT A CONVENTION ON `q`.  A T-injection's
+    `anc` is a different register, not a convention on `q`.  A T-injection's
       joint measurement names a data qubit and a resource qubit in ONE product,
       and only an `anc` site survives a call's `@ shift` unmoved. *)
 type preg = Q | Anc
 
-(* THE STANDARD NAMES, IN DIAGNOSTICS TOO.  `q`/`anc` are abbreviations for the
+(* The standard names, in diagnostics too.  `q`/`anc` are abbreviations for the
    registers the compiled artifacts call `data` and `ancilla`; an error message that
    names a register the reader cannot find in any artifact is worse than terse. *)
 let preg_pretty = function Q -> "data" | Anc -> "ancilla"
@@ -39,8 +39,8 @@ type csite = { cidx : gexpr; creg : creg }
 type pfactor = { qubit : gexpr; kind : pkind; reg : preg; sel : csite option }
 
 
-(** Three species; only two are magic.  `YPlus` answers FALSE to `isMagic`
-    because |Y+> is a STABILISER state — a Clifford makes one from |0> and no
+(** Three species; only two are magic.  `YPlus` answers false to `isMagic`
+    because |Y+> is a stabiliser state — a Clifford makes one from |0> and no
     factory is involved.  Routing it to a factory would inflate the corpus's
     T count by roughly five. *)
 type magic_species = TState | CczState | YPlus | AutoCczState
@@ -58,7 +58,7 @@ let map_pretty = function
   | MapId -> "id"
   | MapShift e -> "shift(" ^ (try pp (of_gexpr e) with Refused _ -> "?") ^ ")"
 
-(* ── §2.  THE SEVENTEEN CONSTRUCTORS. ──────────────────────────────────────── *)
+(* ── §2.  The seventeen constructors. ──────────────────────────────────────── *)
 
 type ast =
   (* structure *)
@@ -94,7 +94,7 @@ type ast =
   (* circuit leaves — REFUSED by R1.16, see rules1.ml *)
   | Gate of gate
   | Rot of rot_sym
-  (* A NEGATED RECORD GUARD — `when !m[k]:` (user decision 2026-10-06, for the
+  (* A negated record guard — `when !m[k]:` (user decision 2026-10-06, for the
      |AutoCCZ> delayed choice).  Appended at the end, as in the Lean AST. *)
   | CondNot of csite * ast
 
@@ -114,16 +114,16 @@ type qppm_file =
   ; prog_qubits : gexpr option        (* `program[nq, nc]:` header *)
   ; prog_bits : gexpr option
   ; prog_body : ast option
-  (* THE CODE THIS SOURCE IS COMPILED AGAINST, declared by the source itself:
+  (* The code this source is compiled against, declared by the source itself:
      `code surface d=3`.  `None` means the file does not say, and the driver's
      default applies - reported, never guessed silently. *)
   ; code_decl : (string * int) option
-  (* THE USER'S OWN CODE DECLARATIONS, when the source carries a `codes:` block
+  (* The user's own code declarations, when the source carries a `codes:` block
      in exactly the `.qec` grammar (`Code.oper_parse`): signed, mixed-letter rows
      included.  `code <Name> d=<d>` then resolves here before the registry
      (`Code.resolve`).  Empty for a source that names a registry code. *)
   ; codes_decl : Code.block list
-  (* THE WITNESS POINT THE SSA/RESOURCE CHECKS GROUND AT, declared by the source
+  (* The witness POINT the SSA/resource checks ground at, declared by the source
      itself: `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19`.  Same principle as
      `code_decl` - the SOURCE knows its own legal parameter setting, the driver
      does not.  `None` means the driver's default list applies.
@@ -149,7 +149,7 @@ let duplicate_gadget (gadgets : gadget list) : string option =
     else (Hashtbl.add seen g.gname (); None)) gadgets
 
 (* ── §4.  Census — used by the driver's report, and by the anti-vacuity
-   guards.  A count is not a proof, but a count that MOVES when the compiler
+   guards.  A count is not a proof, but a count that moves when the compiler
    changes is how a silent drop becomes visible. ──────────────────────────── *)
 
 type census =

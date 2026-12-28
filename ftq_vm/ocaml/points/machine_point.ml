@@ -29,7 +29,7 @@
    (compiler/bin/qec_sys_staged.ml, `--report`): the top-level fields `machine_md5`, `point_md5`
    and `listing_md5`.
 
-   WHAT THE CHECKS PROVE.  Three levels, from weakest to strongest:
+   What the checks prove.  Three levels, from weakest to strongest:
 
      1. Folder consistency ([check_point], also run by scripts/check_audit_layout.py through the
         command `facts`), computed by this tool from the files, never read from a JSON:
@@ -81,7 +81,7 @@
    recorded verdict (the index of the points states it).  `VM_FAILURE` (the VM failed, exit 4)
    is never a stored verdict.  Nothing is compiled; without --rerun no VM runs.  The tool never writes a verdict.
 
-   INSTALLING.  `install-paper` builds the new stage folder and the new point folder beside their
+   Installing.  `install-paper` builds the new stage folder and the new point folder beside their
    targets (`.NAME.<ext>.installing/NAME.<ext>`, `.PaperPoint.installing`), checks them, writes the
    marker `.NAME.<ext>.installing/SWAPPING`, moves the old folders aside (`.NAME.<ext>.replaced`,
    `.PaperPoint.replaced`) and the new ones in, checks again, and only then removes the old ones.  A
@@ -1675,7 +1675,7 @@ let recover_point (out : string) : string list =
     | Some failed -> raise (Refused ("leftover of an interrupted install could not be removed: " ^ failed))
     | None -> [ Printf.sprintf "removed %s (an interrupted install; nothing had been installed)" (name staged) ]
 
-(* Finish or undo an interrupted `install-paper`, from the dot-folders it left (INSTALLING above).
+(* Finish or undo an interrupted `install-paper`, from the dot-folders it left (installing above).
    The actions taken, for the caller to print; [Refused] when the state is not one an interrupted
    run leaves. *)
 let recover_paper (out : string) (stage : string) (root : string) : string list =
@@ -1821,7 +1821,7 @@ let install ~(root : string) ~(point : string) (sources : sources) (out : string
   if errors <> [] then not_installed errors !recovered else finish out !verdict !recovered
 
 (* Install the paper point `out` (<paper>/Resource/Reports/PaperPoint) and its listing `stage` (at
-   the paper root) together.  Atomic up to the last check (INSTALLING above). *)
+   the paper root) together.  Atomic up to the last check (installing above). *)
 let install_paper ~(root : string) ~(stage : string) ?(replace = false) (sources : sources) (out : string) : outcome =
   let made = ref [] and moved = ref [] and recovered = ref [] and verdict = ref "" in
   let new_home = beside stage "installing" and new_point = beside out "installing" in

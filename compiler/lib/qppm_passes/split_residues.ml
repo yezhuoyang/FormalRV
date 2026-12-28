@@ -4,34 +4,34 @@
    A gadget whose body computes `e mod k` (k a literal) on its formals makes a choice by residue: CainXu's
    `cxMultiplyAdd` adds into the register `pBase + (wBase - pBase)·((m + pass) mod 2)`. When the residue of
    the arguments is known at a call site, the choice is a literal there. The pass makes that literal visible:
-   - FACTS. A clone of gadget g carries facts on its formals: `x = v` (the call site passes the literal v) or
+   - facts. A clone of gadget g carries facts on its formals: `x = v` (the call site passes the literal v) or
      `x ≡ r (mod k)`. Its formals are unchanged; its body is g's body with every `x = v` substituted and every
      `e mod k` reduced where the facts decide it (`e` read as a natural polynomial whose opaque subterms are
      atoms; a monomial whose coefficient is a multiple of k contributes nothing, every other one needs atoms
      of known residue). The clone's spec is g's (`Code_layout.pre_clone_origin`): its formals and its
      `requires` are g's, and the facts hold at every call that reaches it.
-   - RELEVANCE. A formal is relevant to k when it occurs in the dividend of an `e mod k` in the body, or is
+   - relevance. A formal is relevant to k when it occurs in the dividend of an `e mod k` in the body, or is
      passed (as part of an argument) to a relevant formal of a callee; a fixpoint over the call graph.
-   - CALLS. A call `g(.., a, ..)` whose arguments for relevant formals have known facts (a literal, or a
+   - calls. A call `g(.., a, ..)` whose arguments for relevant formals have known facts (a literal, or a
      residue computed from the caller's facts) calls the clone of g for those facts; other calls stay.
-   - LOOPS. `for v in [lo, hi): B` whose variable reaches a relevant formal of a callee, with lo of known
-     residue, is unrolled by k IN ORDER: `for j < (hi - lo) / k: B[v := lo + k j]; ..; B[v := lo + k j + k - 1]`
+   - loops. `for v in [lo, hi): B` whose variable reaches a relevant formal of a callee, with lo of known
+     residue, is unrolled by k in order: `for j < (hi - lo) / k: B[v := lo + k j]; ..; B[v := lo + k j + k - 1]`
      then the tail `for t < (hi - lo) mod k: B[v := lo + k ((hi - lo) / k) + t]`. Each copy's v has a known
      residue; the tail keeps calling the unspecialised gadgets. The trips run in the same order.
-   CLONE BY VALUE (`--opt clone-by-value`, placement piece 2 and 3): a formal that reaches a data-qubit address
+   Clone by value (`--opt clone-by-value`, placement piece 2 and 3): a formal that reaches a data-qubit address
    is relevant too, and a call whose argument for it is a closed expression of the parameters (`pBase`,
    `pBase + (wBase - pBase)`, a literal) calls the copy for that expression, the formal substituted. A loop of at
    most 16 literal trips whose variable reaches such a formal is unrolled completely, so each call has a closed
    argument. Bounds of caller loops whose variables reach an address-relevant formal are relevant too.
    Each copy's addresses are then expressions of the parameters that a layout can place.
-   WINDOW COPIES (`--opt window-copies`, with `prepare_qec --point FILE`; CainXu variant A, the surgery-windows
+   Window copies (`--opt window-copies`, with `prepare_qec --point FILE`; CainXu variant A, the surgery-windows
    pass's literal contexts): a formal that reaches the data address of a window product (one data factor of letter
    Z or X, Surgery_windows.window_letters, ancillas beside it) inside a loop, or the bounds of such a loop, is
    relevant too, through calls as above. A call whose arguments for such formals take literal values at the parameter point calls a copy for those
    values, when the census (Surgery_windows.census, products in complete orbit sets) finds whole-orbit windows
    in that context; otherwise the call stays. A loop of at most 16 literal trips whose variable reaches such a
    formal is unrolled completely, an ascending loop or a descending one (`for v descending from hi`), each in
-   its own order. The copy's values hold only at the point, so each is PINNED: the copy carries
+   its own order. The copy's values hold only at the point, so each is pinned: the copy carries
    `requires x = v` for every value it was made for (`pins`; `attach_pins` writes them on the lowered copies),
    which the staged compiler assumes and check_qec_requires evaluates at the point.
    Soundness: unrolling a loop in order, substituting a formal by the literal every caller passes, and reducing
@@ -542,10 +542,10 @@ let close_after ~(before : qppm_file) (after : qppm_file) : qppm_file * string l
   let dropped, kept = List.partition superseded after.gadgets in
   ({ after with gadgets = kept }, List.map (fun (g : gadget) -> g.gname) dropped)
 
-(* THE PINS OF THE WINDOW COPIES (Split_residues, `--opt window-copies`): each copy carries `requires x = v` for
+(* The pins of the window copies (Split_residues, `--opt window-copies`): each copy carries `requires x = v` for
    every value it was made for.  A pin names a formal of the copy in `source` (the program R1 lowered), but the
    lowering's hygiene renames a formal that shadows a program parameter (`numMults` -> `qecParam145`,
-   Qppm_hygiene), so a pin written with the source name would state a fact about the PROGRAM PARAMETER.  Each pin
+   Qppm_hygiene), so a pin written with the source name would state a fact about the program parameter.  Each pin
    is written with the formal's name in `normalized` (`source` after Qppm_admission's normalization, the gadgets
    in the same order); a pin whose formal the lowered gadget no longer has is not carried (a weaker
    precondition) and is returned with the copy's name.  A copy with pins that was not lowered is refused. *)

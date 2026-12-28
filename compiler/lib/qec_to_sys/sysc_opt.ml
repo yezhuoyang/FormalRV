@@ -559,7 +559,7 @@ and defines_group (g : string) (p : prog) : bool =
 
    The two outer loops run the same trips in the same order (olo <= cut, and the first ends
    where the second starts, or at ohi), and so do the far and the near loop (lo <= T + k - d
-   where T >= cut): the program is the same for ANY d, which only decides the cost.  In the near
+   where T >= cut): the program is the same for any d, which only decides the cost.  In the near
    loop the distance is `d + c - v`, free of the outer index: the loop's trip count, steps and
    offsets are the same at every outer trip, so a reader of the listing (the resource VM) takes
    the second outer loop as one range instead of one trip at a time.

@@ -1252,7 +1252,7 @@ let heavy_weight = 16
    (Sysc_listing.check_round) derive the same operand set from the helper's own name, code
    and requests, independently.  P2 is unchanged: the templates it chooses (and the route
    capacity that gates `layered-rounds`) are the same with the option on or off.
-   SCOPE: the rule holds only for a helper whose checks each lie in one patch (`local_round`
+   Scope: the rule holds only for a helper whose checks each lie in one patch (`local_round`
    below, read from the code's declaration and the helper's phase alone): the code is one
    planar patch, or its block is tiled into equal planar patches and every check the helper
    measures is a face of one of them (a yoked block's inner phase).  A helper with a check that
@@ -2431,7 +2431,7 @@ let expand_extract_multi (e : env) (rounds : idx) (st : Qec_ast.extract_site) : 
 
 (* `over FAM[PLO, PHI)` (R1, owner decision 2026-10-06): the members of a family merge are
    extracted per block of the block range [PLO, PHI) instead of per member.  This is the
-   AUTHORITATIVE check that the range covers every member's block: for lo <= v < hi,
+   authoritative check that the range covers every member's block: for lo <= v < hi,
    PLO <= patch(v) <= PHI - 1, proved from the bounds of patch over the family (natural interval
    arithmetic, Gexpr.extremes, divisions tight) under the unit's carried requires; a floor
    quotient (a + b)/k with a literal k > 0 is also bounded by a/k + b/k + 1.  A member outside
@@ -3095,7 +3095,7 @@ let frame_ops (e : env) (reads : band list) (tgt : Qec_ast.ltarget) : prog =
    index W: the factor reads `LogicData[(db + W)/k][(db + W)%k]` (`[db + W][0]` when k = 1),
    which is how an item addresses its formal `w_i`, with `db` the caller's data base.
 
-   A MULTI-CODE FILE carries, per family F of a rotation axis, copies of the items addressed
+   A multi-code FILE carries, per family F of a rotation axis, copies of the items addressed
    family-locally (`Clone_by_family.synth_items`: wire w of F is F's block w / k, logical w mod k).
    A rotation calls the word walk of its axis' family, `synthRot<sign><shape>__F`, with each
    factor's family-local flat wire (`F[b][l]` is wire b * k + l of F) and data base 0; the walk
@@ -3300,7 +3300,7 @@ let window_unit_guards : (string, (int * band) list) Hashtbl.t = Hashtbl.create 
    its extent (Sysc.compile) *)
 let extractor_unit_records : (string, (string * int) list) Hashtbl.t = Hashtbl.create 4
 
-(* Form B' (design 3.5, revision 3): one round unit per slot SHAPE, shared by every slot and window
+(* Form B' (design 3.5, revision 3): one round unit per slot shape, shared by every slot and window
    of that shape: the part, whether its block is an encoded ancilla (port), and the pattern of its
    bridge sites (which new checks carry which local bridge id).  Formals: `dbase` its block,
    `pbase` its part ancilla, `cbase` its rows' outcomes (absolute syndrome), `wtop` the end of the

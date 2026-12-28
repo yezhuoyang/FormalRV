@@ -16,7 +16,7 @@
    k - 1 logical qubits.  Its distance is only estimated, from above (`distance_upper`: random
    information sets, as the QDistRnd package the paper used does); no lower bound is proved here,
    and the paper's own condition (a boundary Cheeger constant of at least one) is not checked.
-   NOT TRUSTED and not used by any lowering: a probe of what the paper leaves unspecified. *)
+   Not trusted and not used by any lowering: a probe of what the paper leaves unspecified. *)
 open Surgery_algebra
 
 type kind = KX | KZ

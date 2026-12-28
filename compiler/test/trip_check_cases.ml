@@ -9,10 +9,10 @@
      apart: the loop is counted as not compared and listed (it was passed over in silence: with no
      item read, the failure was never asked);
    - two operations of a trip on `data[B + n*(K - 1 - v) + 6]` and `data[B + n*(K - 1 - v)]`, the
-     second still running when the next trip's first starts: the blocks stride DOWN by n, the two
+     second still running when the next trip's first starts: the blocks stride down by n, the two
      cells coincide at n = 6, and the loop is listed (a stride that is a symbol was taken as
      nonnegative, and the pair as apart);
-   - the same two operations with the blocks striding UP by n (`data[B + n*v + 6]`, `data[B + n*v]`):
+   - the same two operations with the blocks striding up by n (`data[B + n*v + 6]`, `data[B + n*v]`):
      they never meet, and the loop is not listed. *)
 open Formalrv_compile
 module S = Sys_ast

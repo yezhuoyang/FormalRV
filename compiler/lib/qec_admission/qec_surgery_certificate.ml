@@ -750,7 +750,7 @@ let block_form (e : idx) : int * (idx * int) list =
   (c, merge sorted)
 
 (* A-T7: a product whose factors carry one record selector is measured when the selector is 1 and left out when
-   it is 0.  Left out means that its SWITCH ROWS are not measured: the new checks of its slots whose data letter
+   it is 0.  Left out means that its switch rows are not measured: the new checks of its slots whose data letter
    anticommutes with the declared X or Z row of one of its labels.  Every other row of the window commutes with
    those declared rows (a kept or deformed check is a stabilizer times ancilla, a flux row is on ancilla alone),
    so with the switch rows left out the product's logical qubits are untouched.  The window still measures every

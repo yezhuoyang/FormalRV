@@ -241,7 +241,7 @@ let system_row t =
   | _ -> bad ("unsupported system row `" ^ t ^ "`")
 
 (* A `part` or `system` block of the codes section: its header line and its deeper rows. A row
-   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed ROW and its images under the declared
+   `ALL s < m . ROW` is a family (adoption design O6, step 3): the seed row and its images under the declared
    symmetry, s = 0 .. m - 1, in order; the reader expands it, so the declaration holds literal rows. *)
 let surgery_decl ?(syms : code_symmetry list = []) (hdr : string) (rows : string list) : surgery_decl =
   if not (P.ends_with ":" hdr) then bad "a part/system header ends with `:`";

@@ -1,4 +1,4 @@
-(* ROTATION SYNTHESIS — the certified words as data (`--opt synth-rotations`).
+(* Rotation synthesis — the certified words as data (`--opt synth-rotations`).
 
    A `ppmrot` is an opaque synthesis request, and no VM can cost it: `ppm_rotate` is
    IMPLEMENTATION_REQUIRED.  Its meaning is the block the certified policy `ctPolicy`
@@ -11,8 +11,8 @@
    - e = 0 or e > 32: nothing.  The policy truncates there; the error is the source's `truncEps`.
 
    Owner decisions 2026-09-28 (docs/design/DECLARED_TRIP_CLOCKS.md): no loop is peeled or
-   unrolled by depth; the word keeps its EXACT ITEM ORDER at the system layer.  So requests keep
-   their symbolic depth, this pass adds one ITEM gadget per (axis shape, item code) - the ppmc
+   unrolled by depth; the word keeps its exact item order at the system layer.  So requests keep
+   their symbolic depth, this pass adds one item gadget per (axis shape, item code) - the ppmc
    template of that one rotation from site 0 and record 0, as `blockBody` lays each item - and
    R2 lowers a request of depth e to a call of the word walk for its sign and shape: a step loop
    over the word's positions whose body dispatches (`case`) on the item code, reading listing

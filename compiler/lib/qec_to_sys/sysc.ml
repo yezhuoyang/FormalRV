@@ -184,7 +184,7 @@ let listing_report ?(blocks : Sysc_listing.round_block_counts option) ?(blocks_k
          (if rest = [] then "" else Printf.sprintf " (and %d more)" (List.length rest))
    | _ -> ());
   let c6_lines =
-    (* the first count is of pairs EXAMINED: two operations of two trips that overlap in time, or
+    (* the first count is of pairs examined: two operations of two trips that overlap in time, or
        that may share a cell; each is proved apart in cells or in order in time, or is listed *)
     [ Printf.sprintf "C6 trips: %d trip pairs examined (apart in cells or in order in time unless listed), %d loops not compared, %d not proved, %d overlapping loops unverified"
         tr.Sysc_keep.trip_pairs tr.Sysc_keep.trip_not_compared (List.length tr.Sysc_keep.trip_open)
@@ -889,7 +889,7 @@ and compile_shared ~routed ~(extra : int array) ~maintain ~keep_ir ~opts ~listin
             bounds, and the VM refuses such a listing on a machine without it (MAINTENANCE_DECODE)"
       (if List.mem "derive-decoders" opts then "`derive-decoders`"
        else "`derive-contracts` under background maintenance");
-  (* MULTI-CODE EXPLICIT MAINTENANCE BY WALL TIME (Sysc_expand.maintain_register's [wall]): an
+  (* Multi-code explicit maintenance by wall time (Sysc_expand.maintain_register's [wall]): an
      idle block gets the rounds of its own helper that cover the extraction's wall time, so P2
      needs each round helper's scheduled span before it expands anything.  Every round helper
      of the file's codes (data and port registers, every phase and all checks) is compiled

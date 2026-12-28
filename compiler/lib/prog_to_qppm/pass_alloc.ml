@@ -1,9 +1,9 @@
 (* ────────────────────────────────────────────────────────────────────────────
-   pass_alloc.ml — P6, RESOURCE ALLOCATION:  template IR -> `.qppm` AST.
+   pass_alloc.ml — P6, resource allocation:  template IR -> `.qppm` AST.
 
    The register allocator of this compiler.  It assigns every template instance
    its ancilla sites `anc[…]` and outcome records `m[…]`, as symbolic expressions,
-   and it is the ONLY pass that creates a resource index.
+   and it is the only pass that creates a resource index.
 
    Judgement  σ ⊢ V ⇝ T ⊣ σ'  with cursor σ = ⟨a, m⟩ (next free ancilla site and
    next free record).  A block is laid out at the cursor BEFORE each barrier and at
@@ -24,7 +24,7 @@
                 ⟨a + (v−lo)·Wa, m + (v−lo)·Wm⟩ ⊢ B ⇝ T ⊣ _
                 ⊢ ⟨a,m⟩ ⊢ Loop v lo hi B ⇝ for v … T ⊣ ⟨a + (hi−lo)·Wa, m + (hi−lo)·Wm⟩
 
-   SEMANTIC CONTRACT (the allocation theorem): in every execution, distinct
+   Semantic contract (the allocation theorem): in every execution, distinct
      template instances receive disjoint ancilla sites and disjoint records, all
      inside [σ, σ').  It is what lets P5's per-template capsules compose: each
      capsule's junk lives on sites no later instance touches.  The only premise

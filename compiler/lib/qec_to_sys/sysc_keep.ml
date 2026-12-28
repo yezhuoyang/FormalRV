@@ -1085,7 +1085,7 @@ let rec gcd_int a b = if b = 0 then abs a else gcd_int b (a mod b)
    spans, which runs first): every trip ends by B + its step (the fit) and every operation of
    a trip starts at or after B.  Trip v occupies [B + C(v), B + C(v + 1)) then, C the steps
    summed (Lean Spans.clock_prefix).  Keyed by the unit, the binder and the printed step, and
-   COUNTED: two loops of one unit may share binder and step (a peeled trip and the loop it was
+   Counted: two loops of one unit may share binder and step (a peeled trip and the loop it was
    peeled from, two arms of a dispatch), and the proof of one says nothing of the other.  C6 trips
    takes a loop as serial by fit only when every loop of its unit with that binder and step has
    its proof (`clocked_loops`; second review, 2026-10-13). *)

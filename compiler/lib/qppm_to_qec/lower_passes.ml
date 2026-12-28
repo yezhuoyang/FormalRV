@@ -13,7 +13,7 @@
    allocated; a self-recursive gadget is allocated twice, first against a zero-width stub of
    itself to measure one level, then against its solved recurrence.
 
-   PRODUCTION since 2026-09-30 (the owner's decision): `Qec_lowering` compiles every program
+   Production since 2026-09-30 (the owner's decision): `Qec_lowering` compiles every program
    this chain covers with it, and falls back to `Rules1.compile` only for an optional pass the
    chain does not implement yet.  A multi-code layout runs here since 2026-10-02, its gadgets
    placed by `Data_footprint`; its Lean L4/L5 proofs are pending (`Qec_lowering.layout_status`).
@@ -178,7 +178,7 @@ let lower_gadget (c : R.ctx) (declared : string list) (a : lenv) (g : V.gadget) 
 
 (** Lower every gadget exactly once, in dependency order.
 
-    A gadget is READY when every live callee other than itself is already lowered.  Sweeps go
+    A gadget is ready when every live callee other than itself is already lowered.  Sweeps go
     in declaration order, and a sweep may use gadgets lowered earlier in the same sweep; a
     gadget that is never ready (its callee failed, or a cycle) is left out.  This is the order
     `Rules1.lower_to_fix` reaches by retrying every unlowered gadget each sweep: a retry
@@ -303,7 +303,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
     | None -> (fun _ -> Data_footprint.Global)
     | Some fs -> Compile_profile.stage "layout final placement"
         (fun () -> Data_footprint.assign fs f.gadgets f.prog_body) in
-  (* A GADGET PLACED IN A FAMILY states where its data base is: every wire of its footprint, at its data
+  (* A gadget placed in a FAMILY states where its data base is: every wire of its footprint, at its data
      base, lies in the family, so `family.lo <= rv_database + (the footprint's lowest wire)`.  Carried
      as a `requires` conjunct of the gadget, it lets a reader of the `.qec` (the staged compiler's
      commute check) tell two blocks of the gadget apart without the natural subtraction clamping them
@@ -328,7 +328,7 @@ let prepare_analyzed ?(fam = "LogicData") ?layout (code : Code.block)
             | Data_footprint.Unknown _ -> ())
          | _ -> ()) f.gadgets
    | None -> ());
-  (* `family-extents`: THE UPPER END TOO.  A footprint term bounds a wire by [tlo, thi], `thi` naming
+  (* `family-extents`: the upper end too.  A footprint term bounds a wire by [tlo, thi], `thi` naming
      the largest trip t of each loop it was bounded over (t + 1 = h, Code_layout.term).  At every
      call, the instantiated footprint is inside the family (Data_footprint.assign: proved at each
      site of a context that keeps the global layout, and contained in the caller's own footprint at
@@ -517,7 +517,7 @@ let rec compile_prepared (p : prepared_selection) : R.result =
   in
   let result = Compile_profile.stage "qec assemble"
       (fun () -> assemble ~layout ~fam ~code ~f ~finish ~lg ~body ~dr ~refusals) in
-  (* UNREACHABLE GADGETS UNDER A LAYOUT.  A gadget no call chain from the program body reaches never
+  (* Unreachable gadgets under a LAYOUT.  A gadget no call chain from the program body reaches never
      runs.  Under a multi-family layout one whose operands cannot be placed (its wires are over its
      own formals, bounded by no caller) is dropped from the output, with its reason on stderr,
      instead of failing the program; it is not part of what the program executes.  Without a

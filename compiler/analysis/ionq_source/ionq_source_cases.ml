@@ -693,7 +693,7 @@ let point_parameters =
   ; "bRpl"; "bAff"; "dlog"; "pGoodNum"; "pGoodDen" ]
 
 (* `--point-inputs [TABLES]`: the point as `NAME=VALUE` lines, then the rotation tables `tSynth`,
-   `synthAnc` and `synthBits` of TABLES (an instance file of another audit, Gidney2025's), each
+   `synthAnc` and `synthBits` of tables (an instance file of another audit, Gidney2025's), each
    padded with zeros to the readout's largest depth, `nb + 1`: the certified tables are zero beyond
    depth 32. `--spec-args`: the same scalars as `--specialize NAME=VALUE` arguments. *)
 let point_inputs ?tables f g =

@@ -268,7 +268,7 @@ let () =
     exit 3);
   (* SYSC_REPLAY_L1 / _L2 / _L3 = a,b: that listing check on these units only (partial: exit 3).
      `program` selects the program unit, which L1's fan callers' rule checks too.  Before
-     754c50b5 (F61) the callers' rule skipped the program under ANY selection, `*` included:
+     754c50b5 (F61) the callers' rule skipped the program under any selection, `*` included:
      a '*' replay by an older binary did not check the program's fan calls. *)
   (* `*`: every unit of the listing, the program included *)
   let all_units = "program" :: List.map (fun (g : Sys_ast.gadget) -> g.Sys_ast.gname) file.Sys_ast.gadgets in
@@ -293,7 +293,7 @@ let () =
   (* SYSC_REPLAY_L2_EACH=1: L2 one unit at a time, each named on stdout before it runs (the
      profile names a unit only when it ends: a unit that does not end shows here as the last).
      SYSC_REPLAY_L2_BUDGET=s: each unit within s processor seconds (`Sysc_prove.deadline`); a unit
-     over it is reported NOT CHECKED, with no verdict *)
+     over it is reported not checked, with no verdict *)
   let l2 only =
     let d = Sysc_listing.demand ~only ~code:checked.Sysc.lcode ~data_family:checked.Sysc.lfamily
         ~extent:checked.Sysc.lextent checked.Sysc.lqec file in

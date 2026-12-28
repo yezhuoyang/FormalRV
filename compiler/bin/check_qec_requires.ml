@@ -23,7 +23,7 @@
    - a quantifier `∀ v < B` is enumerated only when its range, and the points of the conjunct
      in all, are at most the limit (10^6 unless `--limit`);
    - a conjunct over formals of a gadget whose calls could not all be enumerated is evaluated on
-     the VALUES those formals take over the gadget's call sites: a site's arguments for them read
+     the values those formals take over the gadget's call sites: a site's arguments for them read
      formals of the calling unit (whose values are found the same way) and indices of loops around
      the site, and only those loops are enumerated; a loop around the site that runs no trip
      leaves the site out.  The set contains the values at the calls made, so a conjunct true on
@@ -308,7 +308,7 @@ let () =
      value tuples is computed from the callers' sets, enumerating only the loops whose index an
      argument (or a needed loop's bound) reads: a gadget called a billion times with its record and
      ancilla bases different every time still has few values of `(n, rv_database)`.
-     The set is of the sites in the text, reached at the inputs or not, so it CONTAINS the values at
+     The set is of the sites in the text, reached at the inputs or not, so it contains the values at
      the calls made: a conjunct true on the whole set holds at every call; one false somewhere in it
      is not thereby false at a call.  None: not decided (an argument that does not evaluate, a
      recursion, more tuples than the limit). *)

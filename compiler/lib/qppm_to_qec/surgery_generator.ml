@@ -13,7 +13,7 @@
      so that the window measures exactly the products (lemma, step 3);
    - frame rows `by R z`: R runs over a basis of the operators (products of declared rows) that commute with the
      products, one row per independent flip pattern.
-   NOT TRUSTED: Qec_surgery_certificate re-derives and checks every row it prints.  Weights are a cost, never
+   Not trusted: Qec_surgery_certificate re-derives and checks every row it prints.  Weights are a cost, never
    a refusal (revision 4); fault tolerance is out of scope. *)
 open Qec_ast
 open Surgery_algebra

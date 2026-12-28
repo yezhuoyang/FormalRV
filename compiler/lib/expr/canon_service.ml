@@ -1,6 +1,6 @@
-(* canon_service.ml — THE COMPILER'S DOOR TO THE ONE EXPRESSION SYSTEM.
+(* canon_service.ml — the compiler's door to the one expression system.
 
-   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6 (revised 2026-09-21).  The compiler keeps NO
+   docs/design/SYMBOLIC_ARITHMETIC_PLAN.md §3.6 (revised 2026-09-21).  The compiler keeps no
    normaliser of its own.  Every canonical form comes from the verified Lean normaliser
    (`FormalRV/Core/Symbolic/Poly.lean`, theorems `norm_eval`, `canon_eval`, `le_of_norm_le`),
    compiled by `lake build nexpr_canon` into `.lake/build/bin/nexpr_canon` and run here as a
@@ -215,11 +215,11 @@ let canon_memo_limit = 1 lsl 20
 
 (** The canonical re-spelling — `IdxExpr.canon` / `GExpr.canon`; an expression with no index
     image (a record band) comes back unchanged. *)
-(* A BOUNDED SUM IS AN OPAQUE ATOM.  The normaliser never rewrote inside a `Σ` (it was an atom
+(* A bounded sum is an opaque atom.  The normaliser never rewrote inside a `Σ` (it was an atom
    of the normal form, with its bound and body normalised); the one Lean carrier has no binder,
    so the abstraction moves here: each sum becomes a fresh placeholder variable `#sumK` — `#`
    cannot occur in a surface identifier, so no name in the expression collides — its bound and
-   body are canonicalised on their own, and the placeholder is put back as a TREE after decoding.
+   body are canonicalised on their own, and the placeholder is put back as a tree after decoding.
    Value preservation is the atom argument of the normal form itself: the answer is valid for
    every assignment of the atoms, in particular for the sum's value. *)
 let rec canon_uncached (e : expr) : expr =
