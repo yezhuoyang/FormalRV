@@ -61,7 +61,7 @@ aggregate_count = entries - entries.bit_length() - 1  # 56
 print(primitive_count, aggregate_count)
 ```
 
-These are the formulas in `facto/operations/lookup/main1_print_lookup_cost_table.py` and `facto/algorithm/prep/_execution_config.py` in the [official archive](https://zenodo.org/records/15347487). The [historical investigation](Semantic/Reports/LOOP1_PAPER_FAITHFUL_GAP.md) records this discrepancy; its old semantic-completion claims are superseded by the later proof chain.
+These are the formulas in `facto/operations/lookup/main1_print_lookup_cost_table.py` and `facto/algorithm/prep/_execution_config.py` in the [official archive](https://zenodo.org/records/15347487).
 
 ## Reproduce or inspect
 

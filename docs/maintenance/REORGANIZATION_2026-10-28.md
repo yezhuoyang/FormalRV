@@ -137,7 +137,7 @@ Five branches, merged together: 13,779 Lean lines fewer (18,769 deleted, 4,990 a
    `FormalRV.Audit.GidneyEkera2021.*`), so moving them means renaming them.
 2. About 125 comments still cite a line number that names no declaration in the tree (removed files,
    paper or SQIR lines, generated files), and a few in `Textbook/Semantic/Composition/` and
-   `Gidney2025/Semantic/` (`TwoSemanticsBridge`, `Reports/LOOP1_PAPER_FAITHFUL_GAP.md`). The dated
+   `Gidney2025/Semantic/` (`TwoSemanticsBridge`). The dated
    reports under `docs/maintenance/` keep theirs as snapshot data.
 3. Report data found stale while moving the library, not changed: the per-file `utf8_sha256` values of
    `Beverland2022/Resource/Reports/ArtifactIdentity.json` (captured 2026-10-21) match no committed version
