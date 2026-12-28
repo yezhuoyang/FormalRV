@@ -49,7 +49,7 @@ open Matrix
 Read: conjugating the target's `Z` by a controlled-`X` multiplies in the control's `Z`.  That is
 the whole of "the ladder copies the parity onto the ancilla", with no geometry and no matrices.
 
-EVERY HYPOTHESIS IS USED.  The two `= 0` facts kill the cross terms; `hxz` is what turns the
+Every hypothesis is used.  The two `= 0` facts kill the cross terms; `hxz` is what turns the
 surviving `P₁` term's sign; the four commutations are the disjointness of control and target. -/
 theorem ctrl_conj_target {R : Type} [Ring R] (p0 p1 x z : R)
     (h00 : p0 * p0 = p0) (h11 : p1 * p1 = p1) (h01 : p0 * p1 = 0) (h10 : p1 * p0 = 0)
@@ -92,9 +92,9 @@ theorem ctrl_conj_target {R : Type} [Ring R] (p0 p1 x z : R)
     _ = p0 * z - p1 * z := by rw [hp0z, hp1z]
     _ = (p0 - p1) * z := by noncomm_ring
 
-/-- CONJUGATION BY COMMUTING FACTORS COMMUTES.  No Hermiticity needed anywhere: the second
+/-- Conjugation by commuting factors commutes.  No Hermiticity needed anywhere: the second
 commutation `Qᴴ Pᴴ = Pᴴ Qᴴ` is the conjugate transpose of the first, always.
-ONE COPY, HERE — `FormalRV/QParamSpecPPM/Semantics/LoweringComposition.lean` uses it too. -/
+One copy, here — `FormalRV/QParamSpecPPM/Semantics/LoweringComposition.lean` uses it too. -/
 theorem conj_comm_step {dim : Nat} (P Q : Square dim) (h : P * Q = Q * P) (σ : Square dim) :
     P * (Q * σ * Qᴴ) * Pᴴ = Q * (P * σ * Pᴴ) * Qᴴ := by
   have h' : Qᴴ * Pᴴ = Pᴴ * Qᴴ := by
@@ -105,8 +105,8 @@ theorem conj_comm_step {dim : Nat} (P Q : Square dim) (h : P * Q = Q * P) (σ : 
     _ = (Q * P) * σ * (Pᴴ * Qᴴ) := by rw [h, h']
     _ = Q * (P * σ * Pᴴ) * Qᴴ := by simp only [Matrix.mul_assoc]
 
-/-- **THE OTHER CONTROLLED CONJUGATION** — what a rung does to the TARGET's `|0⟩` projector:
-`(p₀ + p₁x)·a₀·(p₀ + p₁x) = p₀a₀ + p₁a₁`, the CORRELATED subspace.
+/-- **The other controlled conjugation** — what a rung does to the TARGET's `|0⟩` projector:
+`(p₀ + p₁x)·a₀·(p₀ + p₁x) = p₀a₀ + p₁a₁`, the correlated subspace.
 Same four-term expansion as `ctrl_conj_target`, different surviving terms. -/
 theorem ctrl_conj_targetProj {R : Type} [Ring R] (p0 p1 a0 a1 x : R)
     (h00 : p0 * p0 = p0) (h11 : p1 * p1 = p1) (h01 : p0 * p1 = 0) (h10 : p1 * p0 = 0)
@@ -146,7 +146,7 @@ theorem ctrl_conj_targetProj {R : Type} [Ring R] (p0 p1 a0 a1 x : R)
     _ = p0 * a0 + 0 + (0 + p1 * a1) := by rw [e1, e2, e3, e4]
     _ = p0 * a0 + p1 * a1 := by abel
 
-/-- `X_A` IS HERMITIAN — used to turn one commutation into the two `mixOn_resourceLocal` wants. -/
+/-- `X_A` is Hermitian — used to turn one commutation into the two `mixOn_resourceLocal` wants. -/
 theorem padX_conjTranspose (dim A : Nat) :
     (pad_u dim A σx)ᴴ = pad_u dim A σx := by
   rw [pad_u_conjTranspose]
@@ -155,7 +155,7 @@ theorem padX_conjTranspose (dim A : Nat) :
 
 /-! ## §2 At the real `CNOT` — `CNOT(c,t) · Z_t · CNOT(c,t) = Z_c · Z_t`
 
-`ueval_cnot dim c t` is `pad_ctrl dim c t σx`, which is DEFINITIONALLY `P₀ᶜ + P₁ᶜ·X_t`, so §1
+`ueval_cnot dim c t` is `pad_ctrl dim c t σx`, which is definitionally `P₀ᶜ + P₁ᶜ·X_t`, so §1
 applies with no unfolding lemma at all. -/
 
 theorem proj0_sub_proj1 : proj0 - proj1 = σz := by
@@ -165,10 +165,10 @@ theorem σx_σz_σx : σx * (σz * σx) = -σz := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [σx, σz, Matrix.mul_apply, Fin.sum_univ_two]
 
-/-- **THE LADDER'S ONE RUNG.**  Conjugating the target's `Z` by a `CNOT` multiplies in the
+/-- **The ladder's one rung.**  Conjugating the target's `Z` by a `CNOT` multiplies in the
 control's `Z` — the operator content of "the ladder copies the parity onto the ancilla".
 
-`c ≠ t` IS LOAD-BEARING and is not decoration: at `c = t` the control decomposition collapses
+`c ≠ t` is load-bearing and is not decoration: at `c = t` the control decomposition collapses
 (`pad_ctrl_same_qubit`) and the statement is false. -/
 theorem cnot_conj_padZ (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c ≠ t) :
     ueval_cnot dim c t * pad_u dim t σz * ueval_cnot dim c t
@@ -184,7 +184,7 @@ theorem cnot_conj_padZ (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c �
     (by rw [pad_u_mul_pad_u, proj1_mul_proj0, pad_u_zero])
     (by rw [pad_u_mul_pad_u, pad_u_mul_pad_u, σx_σz_σx, pad_u_neg])
     (hcomm proj0 σx) (hcomm proj1 σx) (hcomm proj0 σz) (hcomm proj1 σz)
-  -- `ueval_cnot` IS the projector decomposition, definitionally
+  -- `ueval_cnot` is the projector decomposition, definitionally
   show (pad_u dim c proj0 + pad_u dim c proj1 * pad_u dim t σx) * pad_u dim t σz
         * (pad_u dim c proj0 + pad_u dim c proj1 * pad_u dim t σx)
       = pad_u dim c σz * pad_u dim t σz
@@ -193,24 +193,24 @@ theorem cnot_conj_padZ (dim c t : Nat) (hc : c < dim) (ht : t < dim) (hct : c �
 /-! ## §3 The two-factor ladder — what a `measure Z q Z anc` actually builds
 
 `measPCircAtWire` emits `CX Q→M ; CX A→M` before the measurement.  As a matrix the second acts
-LAST, so the conjugation of `Z_M` runs outward through `CX A→M` first, then `CX Q→M`.
+last, so the conjugation of `Z_M` runs outward through `CX A→M` first, then `CX Q→M`.
 
-THE SECOND RUNG COSTS NOTHING NEW: after the first, the accumulated `Z_A` sits on a wire the
+The second rung costs nothing new: after the first, the accumulated `Z_A` sits on a wire the
 other `CNOT` does not touch, so it commutes past it (`pad_u_pad_ctrl_disjoint_comm`) and §2 applies
 again unchanged. -/
 
-/-- **THE PARITY LADDER TURNS THE ANCILLA'S `Z` INTO THE PAULI PRODUCT `Z_A · Z_Q · Z_M`.**
+/-- **The parity ladder turns the ancilla's `Z` into the Pauli product `Z_A · Z_Q · Z_M`.**
 
-THE TWO SIDES ARE IN **OPPOSITE ORDERS**, AND THAT IS THE CIRCUIT, NOT A TYPO.
+The two sides are in **opposite orders**, and that is the circuit, not a typo.
 `measPCircAtWire` emits `lad = CX Q→M ; CX A→M` and `unl = ws.reverse` = `CX A→M ; CX Q→M`, and
-`uc_eval` of a `.seq` multiplies the SECOND factor on the LEFT.  So
+`uc_eval` of a `.seq` multiplies the second factor on the left.  So
 
     U_lad = CNOT(A,M) · CNOT(Q,M)        U_unl = CNOT(Q,M) · CNOT(A,M) = U_ladᴴ
 
 and the operator the gadget builds is `U_unl · Π_M · U_lad`.  That `U_unl` is `U_ladᴴ` is exactly
 why the ladder is undone and `measAnc` comes back to `|0⟩` — the file's own claim, here as algebra.
 
-MY FIRST TRANSCRIPTION PUT THE SAME ORDER ON BOTH SIDES.  It typechecked; it was simply a
+My first transcription put the same order on both sides.  It typechecked; it was simply a
 different circuit, and only the failed proof caught it.  Same trap the deleted lane recorded at this
 very function. -/
 theorem ladder2_conj_padZ (dim Q A M : Nat)
@@ -238,10 +238,10 @@ theorem ladder2_conj_padZ (dim Q A M : Nat)
 
 /-! ## §4 And at the projector — the gadget really is a measurement of `Z_Q · Z_A`
 
-§3 is about the observable `Z_M`.  What the circuit actually sandwiches is the outcome PROJECTOR,
+§3 is about the observable `Z_M`.  What the circuit actually sandwiches is the outcome projector,
 and lifting §3 to it is linearity plus one fact: the unladder undoes the ladder, `U_unl · U_lad = 1`.
 
-THAT SECOND FACT IS WHY `measAnc` IS REUSABLE ACROSS THE WHOLE PROGRAM — `ToCirc` claims exactly
+That second fact is why `measAnc` is reusable across the whole program — `ToCirc` claims exactly
 this in prose ("undoing the ladder XORs the parity back in, so it returns to `|0⟩` exactly"), and
 here it is as the algebra the claim rests on. -/
 
@@ -262,7 +262,7 @@ theorem proj_eq_half (dim M : Nat) (hM : M < dim) (b : Bool) :
     congr 1
     ext i j; fin_cases i <;> fin_cases j <;> simp [proj1, σi, σz]; norm_num
 
-/-- **`CNOT` IS AN INVOLUTION**, in an arbitrary ring — the four terms again, and this time three
+/-- **`CNOT` is an involution**, in an arbitrary ring — the four terms again, and this time three
 of them collapse. -/
 theorem ctrl_involutive {R : Type} [Ring R] (p0 p1 x : R)
     (h00 : p0 * p0 = p0) (h11 : p1 * p1 = p1) (h01 : p0 * p1 = 0) (h10 : p1 * p0 = 0)
@@ -317,21 +317,21 @@ theorem unladder_ladder (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M 
         rw [cnot_involutive dim A M hA hM hAM, Matrix.mul_one]
     _ = 1 := cnot_involutive dim Q M hQ hM hQM
 
-/-- **THE PAULI-PRODUCT PROJECTOR `(1 ± Z_A·Z_Q·Z_M)/2`, at general wires.**  The tree had no
+/-- **The Pauli-product projector `(1 ± Z_A·Z_Q·Z_M)/2`, at general wires.**  The tree had no
 such thing: every existing product projector is a hand-built `Fin 4` matrix for one data qubit and
 one ancilla, and does not lift. -/
 noncomputable def pauliProjZZZ (dim Q A M : Nat) (b : Bool) : Square dim :=
   (1 / 2 : ℂ) • ((1 : Square dim)
     + signOf b • (pad_u dim A σz * (pad_u dim Q σz * pad_u dim M σz)))
 
-/-- **THE COMPILED GADGET MEASURES `Z_A · Z_Q · Z_M`, NOT `Z_M`.**
+/-- **The compiled gadget measures `Z_A · Z_Q · Z_M`, not `Z_M`.**
 
 Read: the ladder, the ancilla's computational-basis projector, and the unladder compose into the
-eigenprojector of the Pauli PRODUCT — at arbitrary `dim` and arbitrary distinct wires, on both
+eigenprojector of the Pauli product — at arbitrary `dim` and arbitrary distinct wires, on both
 outcome branches.
 
-THIS IS WHAT MAKES `measP` A NON-DESTRUCTIVE JOINT MEASUREMENT, and it is the operator half of
-what the deleted lane called `measP2_channel`.  It is NOT the channel identity: `c_eval`
+This is what makes `measP` a non-destructive joint measurement, and it is the operator half of
+what the deleted lane called `measP2_channel`.  It is not the channel identity: `c_eval`
 bookkeeping, and the `CleanAt` hypothesis that turns `Z_M` into `+1`, are still owed. -/
 theorem ladder2_conj_proj (dim Q A M : Nat)
     (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
@@ -347,7 +347,7 @@ theorem ladder2_conj_proj (dim Q A M : Nat)
 /-! ### §4b Anti-vacuity — it really is a projector of a Pauli product
 
 Without this, `pauliProjZZZ` is "some matrix I defined" and `ladder2_conj_proj` says only that the
-ladder produces it.  The content is that the thing produced is an EIGENPROJECTOR, which needs the
+ladder produces it.  The content is that the thing produced is an eigenprojector, which needs the
 observable to square to `1` — and that is exactly where the three wires being distinct is used. -/
 
 /-- Three pairwise-commuting involutions multiply to an involution. -/
@@ -368,7 +368,7 @@ theorem prod3_sq {R : Type} [Ring R] (a q m : R)
     _ = 1 * 1 := by rw [hq, hm]
     _ = 1 := by noncomm_ring
 
-/-- `(Z_A·Z_Q·Z_M)² = 1` — the three wires being DISTINCT is what makes it true. -/
+/-- `(Z_A·Z_Q·Z_M)² = 1` — the three wires being distinct is what makes it true. -/
 theorem padZZZ_sq (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) :
     (pad_u dim A σz * (pad_u dim Q σz * pad_u dim M σz))
@@ -381,14 +381,14 @@ theorem padZZZ_sq (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (by rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hQ])
     (by rw [pad_u_mul_pad_u, σz_mul_σz, pad_u_id hM])
 
-/-- **AND SO `pauliProjZZZ` IS IDEMPOTENT** — a genuine eigenprojector, on both branches. -/
+/-- **And so `pauliProjZZZ` is idempotent** — a genuine eigenprojector, on both branches. -/
 theorem pauliProjZZZ_idem (dim Q A M : Nat) (hQ : Q < dim) (hA : A < dim) (hM : M < dim)
     (hQA : Q ≠ A) (hQM : Q ≠ M) (hAM : A ≠ M) (b : Bool) :
     pauliProjZZZ dim Q A M b * pauliProjZZZ dim Q A M b = pauliProjZZZ dim Q A M b := by
   have hP := padZZZ_sq dim Q A M hQ hA hM hQA hQM hAM
   rw [pauliProjZZZ]
-  -- SPLIT ON THE BRANCH FIRST.  `module` normalises `signOf b * signOf b` to `signOf b ^ 2`,
-  --   which no hypothesis about the PRODUCT can then reach; at a numeral it just evaluates.
+  -- Split on the branch first.  `module` normalises `signOf b * signOf b` to `signOf b ^ 2`,
+  --   which no hypothesis about the product can then reach; at a numeral it just evaluates.
   cases b
   · rw [show signOf false = (1 : ℂ) from rfl]
     simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.add_mul, Matrix.mul_add,

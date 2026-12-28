@@ -19,7 +19,7 @@ open FormalRV.QEC
 
 /-- **`lp16` ([[2610,744,16]]) is well-shaped — native-free.**  From the parametric
     `liftedProduct_well_shaped`; the only `decide`s are on the 3×7 seed `A_lp16`'s shape
-    (`length = 3`, rows `length = 7`), NOT the 2610-column check matrices. -/
+    (`length = 3`, rows `length = 7`), not the 2610-column check matrices. -/
 theorem lp16_well_shaped : lp16.well_shaped = true :=
   liftedProduct_well_shaped 45 A_lp16 3 7 (by decide) (by decide)
 

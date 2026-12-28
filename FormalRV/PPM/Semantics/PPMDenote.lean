@@ -153,7 +153,7 @@ theorem tGadget_data_outcome_independent (ψ : StateVec 1) :
 
 /-- **The deferred Pauli/Clifford frame, explicitly.**  The raw (uncorrected)
     outcome-1 branch — `gadgetDenote` with correction `corr = 1` — is mapped onto
-    the corrected outcome-1 branch exactly by left-multiplying the KNOWN
+    the corrected outcome-1 branch exactly by left-multiplying the known
     correction `Shigh`.  Thus the two outcomes' raw states differ by the known
     Clifford correction `Shigh`, the deferred-frame byproduct that classical
     feedforward applies. -/

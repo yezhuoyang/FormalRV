@@ -42,12 +42,12 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 
 /-! ## §0. Boolean and CX-fan-out-layer helpers. -/
 
-/-- SWITCH-line algebra: with the ladder ancilla holding `P ∧ ¬b`, XOR-ing the
+/-- Switch-line algebra: with the ladder ancilla holding `P ∧ ¬b`, XOR-ing the
     parent `P` in (the sawtooth CX) leaves `P ∧ b`. -/
 private theorem gray_switch (P b : Bool) : xor (P && !b) P = (P && b) := by
   cases P <;> cases b <;> rfl
 
-/-- EXIT-line algebra: the ladder ancilla value
+/-- Exit-line algebra: the ladder ancilla value
     `((c ⊕ (P ∧ ¬b)) ⊕ P) ⊕ (P ∧ b)` collapses back to its initial value `c` —
     the enter/switch/exit cycle is an exact conjugation on the ladder wire,
     whatever the initial state. -/
@@ -145,9 +145,9 @@ theorem grayMidBits_eq_self (v w : Nat) (hv : v < 2 ^ w) : grayMidBits v 0 w = v
 
     * Leaf (`d = 0`): word-CNOTs for table row `T vPrefix`, controlled on the
       deepest ladder wire (= `parent`), targets `pos j` for the set bits.
-    * Internal node: ENTER (1 Toffoli, computes `parent ∧ ¬a_i` onto the
-      ladder), 0-subtree, SWITCH (1 CX — the sawtooth), 1-subtree,
-      EXIT (1 Toffoli, returns the ladder wire to its initial value). -/
+    * Internal node: enter (1 Toffoli, computes `parent ∧ ¬a_i` onto the
+      ladder), 0-subtree, switch (1 CX — the sawtooth), 1-subtree,
+      exit (1 Toffoli, returns the ladder wire to its initial value). -/
 def grayWalk (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
     Nat → Nat → Nat → Nat → Gate
   | 0, _, parent, vPrefix =>
@@ -206,7 +206,7 @@ private theorem grayEnter_state (i parent : Nat) (hpar : parent ≤ 2 * i) (f : 
 
 /-! ## §4. Frame: everything except the word positions is restored.
 
-NO state hypotheses: the ENTER/SWITCH/EXIT cycle is an exact conjugation on the
+No state hypotheses: the enter/switch/exit cycle is an exact conjugation on the
 ladder wire (`gray_anc_restore`), the X-pair restores the address wire, and the
 subtrees only ever write ladder wires ≥ their level and word positions.  This
 matches the faithful read's `lookupReadAt_frame` contract exactly. -/
@@ -242,7 +242,7 @@ theorem grayWalk_frame (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (d : Nat)
     simp only [grayWalk, Gate.applyNat_seq]
     rw [grayEnter_state i parent hpar f]
     by_cases hpC : p = ulookup_and_idx i
-    · -- p is THIS node's ladder wire: the enter/switch/exit cycle restores it.
+    · -- p is this node's ladder wire: the enter/switch/exit cycle restores it.
       subst hpC
       rw [Gate.applyNat_CCX, update_eq,
           hsub _ _ _ hp, hsub _ _ _ hnwP, hsub _ _ _ hnwA,
@@ -267,8 +267,8 @@ remaining depth `d`): if the parent wire holds `P`, the address wires at levels
 `i..i+d−1` hold the bits of `v`, and the ladder wires at those levels are
 clean, then the subtree XORs `P ∧ (T (vPrefix + grayMidBits v i d)).testBit j`
 into word position `pos j` — the single leaf selected by the address bits,
-gated by the parent.  The branch-switch bookkeeping: after ENTER the ladder
-wire holds `P ∧ ¬v_i` (the 0-subtree's parent), after SWITCH it holds
+gated by the parent.  The branch-switch bookkeeping: after enter the ladder
+wire holds `P ∧ ¬v_i` (the 0-subtree's parent), after switch it holds
 `P ∧ v_i` (`gray_switch`), so exactly one of the two sub-contributions
 survives, and it is the one matching bit `i` of `v`. -/
 
@@ -322,7 +322,7 @@ theorem grayWalk_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (v
         Gate.applyNat (grayWalk pos W T d (i + 1) (ulookup_and_idx i) vP) g q = g q :=
       fun vP g q hq =>
         grayWalk_frame pos W T d (i + 1) (ulookup_and_idx i) vP g q (by omega) hpos' hq
-    -- expose the node structure and collapse the ENTER conjugation
+    -- expose the node structure and collapse the enter conjugation
     simp only [grayWalk, Gate.applyNat_seq]
     rw [grayEnter_state i parent hpar f, hfc, hfa, Bool.false_xor]
     -- name the intermediate states
@@ -335,7 +335,7 @@ theorem grayWalk_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (v
     set g6 : Nat → Bool :=
       Gate.applyNat (grayWalk pos W T d (i + 1) (ulookup_and_idx i) (vPrefix + 2 ^ i)) g5
       with hg6
-    -- §5a. the post-ENTER state g3
+    -- §5a. the post-enter state g3
     have hg3_pos : g3 (pos j) = f (pos j) := update_neq _ _ _ _ hposjC
     have hg3_C : g3 (ulookup_and_idx i) = (f parent && !v.testBit i) := update_eq _ _ _
     have hg3_par : g3 parent = f parent := update_neq _ _ _ _ hPC
@@ -360,7 +360,7 @@ theorem grayWalk_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (v
       rw [hg4, hframe vPrefix g3 _ (fun k hk => hnw _ (by omega) k hk), hg3_C]
     have hg4_par : g4 parent = f parent := by
       rw [hg4, hframe vPrefix g3 parent (fun k hk => hnw parent (by omega) k hk), hg3_par]
-    -- §5c. the SWITCH: ladder wire flips from P ∧ ¬v_i to P ∧ v_i
+    -- §5c. the switch: ladder wire flips from P ∧ ¬v_i to P ∧ v_i
     have hg5_eq : g5 = update g4 (ulookup_and_idx i) (f parent && v.testBit i) := by
       rw [hg5, Gate.applyNat_CX, hg4_C, hg4_par, gray_switch]
     have hg5_pos : g5 (pos j) = g4 (pos j) := by
@@ -386,7 +386,7 @@ theorem grayWalk_selects_word (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (v
                 && (T (vPrefix + 2 ^ i + grayMidBits v (i + 1) d)).testBit j) := by
       rw [hg6, ih (i + 1) (ulookup_and_idx i) (vPrefix + 2 ^ i) g5 (by omega)
             hg5_addr hg5_and hpos', hg5_C]
-    -- §5e. assemble through the EXIT Toffoli (an update at the ladder wire)
+    -- §5e. assemble through the exit Toffoli (an update at the ladder wire)
     rw [Gate.applyNat_CCX, update_neq _ _ _ _ hposjC, hg6_pos, hg5_pos, hg4_pos]
     simp only [grayMidBits]
     cases hbv : v.testBit i <;> simp [Nat.add_assoc]
@@ -396,7 +396,7 @@ read's `lookupReadAt_selects_word` / `lookupReadAt_frame` / `lookupReadAt_select
 (FormalRV/Arithmetic/Windowed/WindowedLookupSelect.lean). -/
 
 set_option linter.unusedVariables false in
-/-- **HEADLINE (word conjunct).**  With ctrl set, the address register holding
+/-- **Headline (word conjunct).**  With ctrl set, the address register holding
     `v < 2^w`, and the AND-ladder clean, the Gray-code/sawtooth QROM read
     `grayLookupReadAt w pos W T` XORs exactly the addressed table row into the
     word positions: bit `j` of `T v` lands at `pos j`.
@@ -425,11 +425,11 @@ theorem grayLookupReadAt_selects_word
   rw [grayLookupReadAt, h, hctrl, Bool.true_and, Nat.zero_add,
       grayMidBits_eq_self v w hv]
 
-/-- **HEADLINE (frame conjunct).**  Every position that is not a word target
+/-- **Headline (frame conjunct).**  Every position that is not a word target
     (`pos j`, `j < W`) is unchanged by the Gray-code read — ctrl preserved,
     address restored, AND-ladder returned to its initial state, everything
     else untouched.  Same contract as the faithful `lookupReadAt_frame`
-    (and like it, requires NO assumptions on the input state). -/
+    (and like it, requires no assumptions on the input state). -/
 theorem grayLookupReadAt_frame
     (w W : Nat) (T : Nat → Nat) (pos : Nat → Nat) (f : Nat → Bool)
     (hpos_high : ∀ j, j < W → 2 * w < pos j)
@@ -440,7 +440,7 @@ theorem grayLookupReadAt_frame
   exact grayWalk_frame pos W T w 0 ulookup_ctrl_idx 0 f p (by omega)
     (fun k hk => by have := hpos_high k hk; omega) hp
 
-/-- **HEADLINE (packaged)** — mirror of the faithful `lookupReadAt_selects`:
+/-- **Headline (packaged)** — mirror of the faithful `lookupReadAt_selects`:
     the Gray-code/sawtooth QROM read reads exactly the addressed table row,
     and restores everything else. -/
 theorem grayLookupReadAt_selects
@@ -463,7 +463,7 @@ theorem grayLookupReadAt_selects
 /-! ## §6. Resource counts. -/
 
 /-- T-count of the walk: each of the `2^d − 1` internal nodes of a depth-`d`
-    subtree costs exactly the ENTER + EXIT Toffoli pair (`14` T); the SWITCH
+    subtree costs exactly the enter + exit Toffoli pair (`14` T); the switch
     CX, the X-conjugation, and the leaf word-CNOTs are T-free. -/
 theorem tcount_grayWalk (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) (d : Nat) :
     ∀ (i parent vPrefix : Nat),
@@ -487,8 +487,8 @@ theorem tcount_grayLookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat
     tcount (grayLookupReadAt w pos W T) = 14 * (2 ^ w - 1) :=
   tcount_grayWalk pos W T w 0 ulookup_ctrl_idx 0
 
-/-- **Toffoli count of the Gray-code table read**: `2·(2^w − 1)` — one ENTER +
-    one EXIT Toffoli per internal node of the depth-`w` binary tree. -/
+/-- **Toffoli count of the Gray-code table read**: `2·(2^w − 1)` — one enter +
+    one exit Toffoli per internal node of the depth-`w` binary tree. -/
 theorem toffoliCount_grayLookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
     toffoliCount (grayLookupReadAt w pos W T) = 2 * (2 ^ w - 1) := by
   rw [toffoliCount, tcount_grayLookupReadAt,
@@ -500,11 +500,11 @@ theorem toffoliCount_grayLookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T
 The faithful `lookupReadAt` costs `14·w·2^w` T (`tcount_lookupReadAt`); the
 Gray-code read costs `14·(2^w − 1)`.  The exact relation is
 `faithful = w · (gray + 14)` — i.e. the Gray-code circuit beats the faithful
-one by strictly MORE than the factor `w` the Gray-code amortization promises.
+one by strictly more than the factor `w` the Gray-code amortization promises.
 
 Against the paper's `2^w` Toffolis (`qianxu_E9_lookup_gate_derived_count`),
 our `2·(2^w − 1)` carries the residual ×2 of the reversible (non-measurement)
-EXIT uncompute — see the module docstring and `FormalRV/Shor/MeasUncompute.lean`. -/
+exit uncompute — see the module docstring and `FormalRV/Shor/MeasUncompute.lean`. -/
 
 /-- Toffoli count of the faithful per-row read, for comparison: `2·w·2^w`. -/
 theorem toffoliCount_lookupReadAt (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
@@ -524,7 +524,7 @@ theorem tcount_grayLookupReadAt_le_lookupReadAt
     _ = 14 * w * 2 ^ w := by ring
 
 /-- **Exact-gap identity (T-count)**: the faithful read costs exactly `w`
-    times the Gray-code read plus `w` ENTER/EXIT pairs:
+    times the Gray-code read plus `w` enter/exit pairs:
     `14·w·2^w = w·(14·(2^w − 1) + 14)`. -/
 theorem tcount_lookupReadAt_eq_w_mul_gray
     (w : Nat) (pos : Nat → Nat) (W : Nat) (T : Nat → Nat) :
@@ -562,7 +562,7 @@ theorem toffoliCount_grayLookupReadAt_vs_formula
 
 Required by the `uc_eval_toUCom_acts_on_basis` bridge (`h_wt : Gate.WellTyped dim g`).  Same wire budget as
 the faithful `lookupReadAt_wellTyped` (`2·w+1 ≤ dim`, word positions `< dim` and above the ladder), but a
-DIFFERENT gate structure (Gray sawtooth walk, not the unary-iteration cascade), so it needs its own proof. -/
+different gate structure (Gray sawtooth walk, not the unary-iteration cascade), so it needs its own proof. -/
 
 /-- Well-typedness of a CX fan-out layer.  (The shared `cx_gates_from_indices_wellTyped` is `private`, so we
     prove a local copy over the same def.) -/

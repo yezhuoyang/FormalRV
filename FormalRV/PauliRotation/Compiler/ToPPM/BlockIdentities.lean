@@ -58,7 +58,7 @@ theorem mulVec_yn_tensorHigh (n : Nat) (α β : ℂ) (ψ : Fin (2 ^ n) → ℂ) 
 
 /-! ## §2. The snoc split: the joint axis `P·Z_n`. -/
 
-/-- An axis whose LAST factor sits above all others splits it off
+/-- An axis whose last factor sits above all others splits it off
 multiplicatively (disjoint supports — no sorting needed beyond the bound). -/
 theorem axisMat_snoc_split (n : Nat) (P : PauliProduct) (f : PFactor)
     (hw : ∀ g ∈ P, g.qubit < f.qubit) :

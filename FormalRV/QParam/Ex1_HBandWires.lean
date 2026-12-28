@@ -24,8 +24,8 @@ open FormalRV.Framework.BaseCom (c_eval c_eval_embedU)
 
 /-- writes the low `n` bits of `x` onto `wire 0 … wire (n-1)`, everything else `false`.
 
-`x` is an INDEX, not "the integer in the band": bit `i` lands on `wire i`.  §3's injectivity is
-what makes the `2^n`-term sum below a sum over `2^n` DISTINCT basis states. -/
+`x` is an index, not "the integer in the band": bit `i` lands on `wire i`.  §3's injectivity is
+what makes the `2^n`-term sum below a sum over `2^n` distinct basis states. -/
 def bandAssignW (wire : Nat → Nat) : Nat → Nat → (Nat → Bool)
   | 0,     _ => fun _ => false
   | n + 1, x => update (bandAssignW wire n x) (wire n) (Nat.testBit x n)
@@ -37,7 +37,7 @@ theorem bandAssignW_succ (wire : Nat → Nat) (n x : Nat) :
     bandAssignW wire (n + 1) x
       = update (bandAssignW wire n x) (wire n) (Nat.testBit x n) := rfl
 
-/-- **THE FRAME.**  A wire the family does not name below `n` is untouched. -/
+/-- **The frame.**  A wire the family does not name below `n` is untouched. -/
 theorem bandAssignW_off (wire : Nat → Nat) (x : Nat) :
     ∀ n (w : Nat), (∀ i, i < n → w ≠ wire i) → bandAssignW wire n x w = false := by
   intro n
@@ -48,7 +48,7 @@ theorem bandAssignW_off (wire : Nat → Nat) (x : Nat) :
       rw [bandAssignW_succ, update_neq _ _ _ _ (hw k (by omega))]
       exact ih w (fun i hi => hw i (by omega))
 
-/-- **THE VALUE ON THE BAND** — and INJECTIVITY is the only thing it needs from the family.
+/-- **The value on the band** — and injectivity is the only thing it needs from the family.
 Without it the `i`-th wire could be reopened by a later trip and would not read back `x`'s bit. -/
 theorem bandAssignW_at (wire : Nat → Nat) (x : Nat) :
     ∀ n i, i < n → (∀ a b, a < n → b < n → wire a = wire b → a = b) →
@@ -97,7 +97,7 @@ theorem bandAssignW_snoc_true (wire : Nat → Nat) (n x : Nat) (hx : x < 2 ^ n) 
 
 /-! ## §2 The band's unitary, and what it does to |0…0⟩ -/
 
-/-- `bandMatW … 0 = 1` UNCONDITIONALLY, matching `Com.cskip` — the same reason
+/-- `bandMatW … 0 = 1` unconditionally, matching `Com.cskip` — the same reason
 `Ex1_ParallelH.bandMat` is defined recursively rather than as `uc_eval (npar …)` (its defect D5). -/
 noncomputable def bandMatW (dim : Nat) (wire : Nat → Nat) : Nat → Square dim
   | 0     => 1
@@ -109,9 +109,9 @@ theorem bandMatW_succ (dim : Nat) (wire : Nat → Nat) (k : Nat) :
     bandMatW dim wire (k + 1) = pad_u dim (wire k) hMatrix * bandMatW dim wire k := rfl
 
 set_option maxHeartbeats 1000000 in
-/-- **`H^{⊗n}|0…0⟩` OVER AN ARBITRARY DISTINCT-WIRE FAMILY.**  One induction, and the two
-hypotheses are exactly what it consumes: every wire is IN RANGE (so `f_to_vec_H_proved` applies)
-and the wires are DISTINCT (so the one being opened is still `false`). -/
+/-- **`H^{⊗n}|0…0⟩` over an arbitrary distinct-wire family.**  One induction, and the two
+hypotheses are exactly what it consumes: every wire is in range (so `f_to_vec_H_proved` applies)
+and the wires are distinct (so the one being opened is still `false`). -/
 theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
     ∀ n, (∀ i, i < n → wire i < dim) →
       (∀ a b, a < n → b < n → wire a = wire b → a = b) →
@@ -149,15 +149,15 @@ theorem bandMatW_on_zeros (dim : Nat) (wire : Nat → Nat) :
 
 /-! ## §3b The same band over an arbitrary background
 
-**WHY THIS EXISTS.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
-program's Hadamard layer does NOT: `Shor.prog`'s `nparH(m, 0)` runs on
-`|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, whose DATA band is non-zero.  All the layer needs is
-that the wires IT opens are `false`; the rest of the register is carried through untouched.
+**Why this exists.**  `bandMatW_on_zeros` starts from `|0…0⟩` — every wire `false`.  A real
+program's Hadamard layer does not: `Shor.prog`'s `nparH(m, 0)` runs on
+`|0⟩_q[0,m) ⊗ |rev(bits,1)⟩_q[m,m+bits) ⊗ |0⟩`, whose data band is non-zero.  All the layer needs is
+that the wires it opens are `false`; the rest of the register is carried through untouched.
 
-NOTHING IS DUPLICATED: `bandAssignW` is the `bg = fun _ => false` instance (`bandOverW_false`),
+Nothing is duplicated: `bandAssignW` is the `bg = fun _ => false` instance (`bandOverW_false`),
 and `bandMatW_on_zeros` is `bandMatW_on_band_zero` at that instance (`bandMatW_on_zeros'`). -/
 
-/-- `bandAssignW` over a general BACKGROUND `bg`: the low `n` bits of `x` land on
+/-- `bandAssignW` over a general background `bg`: the low `n` bits of `x` land on
     `wire 0 … wire (n-1)`; every other wire keeps its `bg` value. -/
 def bandOverW (bg : Nat → Bool) (wire : Nat → Nat) : Nat → Nat → (Nat → Bool)
   | 0,     _ => bg
@@ -170,7 +170,7 @@ theorem bandOverW_succ (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat) :
     bandOverW bg wire (n + 1) x
       = update (bandOverW bg wire n x) (wire n) (Nat.testBit x n) := rfl
 
-/-- **`bandAssignW` IS THE ZERO-BACKGROUND INSTANCE.**  So §3b adds a generalisation, not a
+/-- **`bandAssignW` is the zero-background instance.**  So §3b adds a generalisation, not a
     second definition of the same object. -/
 theorem bandOverW_false (wire : Nat → Nat) :
     ∀ n x, bandOverW (fun _ => false) wire n x = bandAssignW wire n x := by
@@ -190,7 +190,7 @@ theorem bandOverW_off (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
       rw [bandOverW_succ, update_neq _ _ _ _ (hw k (by omega))]
       exact ih w (fun i hi => hw i (by omega))
 
-/-- **THE VALUE ON THE BAND** — unchanged by the background, and INJECTIVITY is all it needs,
+/-- **The value on the band** — unchanged by the background, and injectivity is all it needs,
     exactly as `bandAssignW_at`.  This is the read every `_acts` proof performs. -/
 theorem bandOverW_at (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
     ∀ n i, i < n → (∀ a b, a < n → b < n → wire a = wire b → a = b) →
@@ -206,7 +206,7 @@ theorem bandOverW_at (bg : Nat → Bool) (wire : Nat → Nat) (x : Nat) :
       · rw [update_neq _ _ _ _ (fun h => hik (hinj i k (by omega) (by omega) h))]
         exact ih i (by omega) (fun a b ha hb h => hinj a b (by omega) (by omega) h)
 
-/-- the wire about to be opened still reads its background — and when THAT is `false`, the
+/-- the wire about to be opened still reads its background — and when that is `false`, the
     Hadamard sign is `+1`, exactly as in the all-zero case. -/
 theorem bandOverW_at_top_false (bg : Nat → Bool) (wire : Nat → Nat) (x n : Nat)
     (hne : ∀ i, i < n → wire n ≠ wire i) (hbg : bg (wire n) = false) :
@@ -235,7 +235,7 @@ theorem bandOverW_snoc_true (bg : Nat → Bool) (wire : Nat → Nat) (n x : Nat)
     rw [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hx]; rfl
   rw [bandOverW_succ, htop, hlow]
 
-/-- **THE HADAMARD BAND ON AN ARBITRARY BACKGROUND.**  Its only hypothesis beyond
+/-- **The Hadamard band on an arbitrary background.**  Its only hypothesis beyond
     `bandMatW_on_zeros`' is `hbg`: the wires the layer opens are `false` going in. -/
 theorem bandMatW_on_band_zero (dim : Nat) (bg : Nat → Bool) (wire : Nat → Nat) :
     ∀ n, (∀ i, i < n → wire i < dim) →
@@ -275,7 +275,7 @@ theorem bandMatW_on_band_zero (dim : Nat) (bg : Nat → Bool) (wire : Nat → Na
         ← Finset.smul_sum, ← smul_add, smul_smul, ← pow_succ]
       rw [show (2 : Nat) ^ (n + 1) = 2 ^ n + 2 ^ n by ring, Finset.sum_range_add]
 
-/-- **AND THE ORIGINAL IS ITS `bg = false` INSTANCE** — kept as a corollary so the two
+/-- **And the original is its `bg = false` instance** — kept as a corollary so the two
     statements cannot drift apart. -/
 theorem bandMatW_on_zeros' (dim : Nat) (wire : Nat → Nat) (n : Nat)
     (hfit : ∀ i, i < n → wire i < dim)
@@ -356,7 +356,7 @@ theorem c_eval_hBandComW (dim : Nat) (wire : Nat → Nat) :
 
 /-! ## §3 Anti-collapse — the `2^n` summands are distinct basis states
 
-Distinct wire ASSIGNMENTS is not enough: `f_to_vec` reads only wires `[0, dim)`, so two
+Distinct wire assignments is not enough: `f_to_vec` reads only wires `[0, dim)`, so two
 assignments differing outside the register would name the same basis vector.  This closes that
 gap, so "uniform superposition over `2^n` states" is a claim about `2^n` distinct ones. -/
 

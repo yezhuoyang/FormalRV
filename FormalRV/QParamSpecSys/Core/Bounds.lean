@@ -36,7 +36,7 @@ both). `boundGap` is therefore a distance to the bound, not to the optimum.
 
 ## §2 What this buys
 
-    lowerBound  ≤  OPT  ≤  achievedMakespan
+    lowerBound  ≤  opt  ≤  achievedMakespan
 
 When the achieved makespan meets the lower bound, the schedule is provably optimal, with a
 certificate checkable from the artifact alone, a strictly stronger statement than `tightAt` makes.
@@ -49,17 +49,17 @@ open FormalRV.System.SysProg FormalRV.QParamSys FormalRV.QParamSys.Parser
 
 /-! ## §3. The critical path — longest path in the dependence DAG. -/
 
-/-- **THE LONGEST CHAIN THAT MUST COMPLETE BEFORE `b` MAY START.**
+/-- **The longest chain that must complete before `b` may start.**
 
 Fuel-indexed, and the fuel is the task count — a DAG on `n` nodes has no path longer than `n` edges,
 so `chainStart n` is the fixed point.
 
-FUEL, NOT WELL-FOUNDED RECURSION, AND THAT IS DELIBERATE.  A well-founded definition does not
-REDUCE, and this layer has already lost a day to exactly that: `resolve` was compiled by WF recursion
+Fuel, not well-founded recursion, and that is deliberate.  A well-founded definition does not
+reduce, and this layer has already lost a day to exactly that: `resolve` was compiled by WF recursion
 by accident and every `decide` on it failed with `Classical.choice` in the axiom list.  Fuel keeps
 the whole file kernel-reducible.
 
-THE RECURRENCE IS THE GRAPH PROPERTY.  `chainStart` at `b` is the max over predecessors `a` of
+The recurrence is the graph property.  `chainStart` at `b` is the max over predecessors `a` of
 `chainStart a + (a's occupancy under that edge kind) + (the edge's latency)` — which is precisely
 "longest path", with node weights `dur`/`siteHold` and edge weights `lam`. -/
 def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
@@ -68,31 +68,31 @@ def chainStart (P : SysParams) (ts : List Task) : Nat → Task → Nat
     ts.foldl (fun acc a =>
       match depBetween P a b with
       | some (k, lam) =>
-        -- THE SAME `relEnd` SPLIT AS `releaseOf`: a SITE edge releases at `siteFin`, every other
+        -- The same `relEnd` split as `releaseOf`: a site edge releases at `siteFin`, every other
         --   edge at `fin`.  A bound computed with a different release rule is a bound on a
         --   different program.
         let occ := match k with | .site => a.siteHold | _ => a.dur
         max acc (chainStart P ts fuel a + occ + lam)
       | none => acc) 0
 
-/-- **THE CRITICAL PATH.**  The longest chain, plus the duration of the node that ends it. -/
+/-- **The critical path.**  The longest chain, plus the duration of the node that ends it. -/
 def criticalPath (P : SysParams) (ts : List Task) : Nat :=
   ts.foldl (fun acc b => max acc (chainStart P ts ts.length b + b.dur)) 0
 
 /-! ### `chainStart` is the specification and it is exponential.
 
 It recomputes the entire predecessor subtree at every level: `chainStart (f+1) b` calls
-`chainStart f a` for EVERY predecessor `a`, with no sharing.  With fuel = `ts.length` that is
-O(n^n).  MEASURED: `surfaceRound` (52 tasks) returns; `primer`'s 600-task file did not finish in
-2 000 s.  It is kept because it is the shape the META-THEOREM inducts over — one clean recurrence,
+`chainStart f a` for every predecessor `a`, with no sharing.  With fuel = `ts.length` that is
+O(n^n).  Measured: `surfaceRound` (52 tasks) returns; `primer`'s 600-task file did not finish in
+2 000 s.  It is kept because it is the shape the meta-theorem inducts over — one clean recurrence,
 fuel-indexed so it reduces — and a definition that is easy to prove about is worth having even when
 it cannot be run.
 
-**THE FAST ONE BELOW IS THE SAME RECURRENCE WITH THE ANSWERS REMEMBERED.**  `depBetween` requires
-`a.idx < b.idx`, so a task list built in emission order is ALREADY TOPOLOGICALLY SORTED: one
+**The fast one below is the same recurrence with the answers remembered.**  `depBetween` requires
+`a.idx < b.idx`, so a task list built in emission order is already topologically sorted: one
 left-to-right pass suffices, and every predecessor's value is already in the accumulator.
 
-THAT IS A PRECONDITION, NOT A FACT — `idxSorted` states it, and `getD 0` below is sound ONLY
+That is a precondition, not a fact — `idxSorted` states it, and `getD 0` below is sound only
 under it.  On an unsorted list a predecessor would silently read as 0 and the "bound" would be too
 small, which is the one direction a bound must never fail in. -/
 def idxSorted : List Task → Bool
@@ -113,8 +113,8 @@ def chainStartsFast (P : SysParams) (ts : List Task) : List (Nat × Nat) :=
       | none => m) 0
     (b.idx, v) :: acc) []).reverse
 
-/-- **THE CRITICAL PATH, COMPUTED.**  Equal to `criticalPath` only when `idxSorted ts`; the
-agreement is PINNED on a real region in `Laws.lean` rather than assumed. -/
+/-- **The critical path, computed.**  Equal to `criticalPath` only when `idxSorted ts`; the
+agreement is pinned on a real region in `Laws.lean` rather than assumed. -/
 def criticalPathFast (P : SysParams) (ts : List Task) : Nat :=
   let cs := chainStartsFast P ts
   ts.foldl (fun acc b =>
@@ -126,9 +126,9 @@ def criticalPathFast (P : SysParams) (ts : List Task) : Nat :=
 def workOn (ts : List Task) (r : Res) : Nat :=
   ts.foldl (fun acc a => acc + a.demand r * a.dur) 0
 
-/-- **THE AREA BOUND ON ONE AXIS**, `⌈work / cap⌉`.
+/-- **The area bound on one axis**, `⌈work / cap⌉`.
 
-CEILING, NOT TRUNCATION.  47 units of work on a capacity of 10 needs 5 instants, not 4; rounding
+Ceiling, not truncation.  47 units of work on a capacity of 10 needs 5 instants, not 4; rounding
 down would make the "bound" smaller than a value every schedule exceeds, which is not a bound.
 `none` ⇒ `0`.  An axis the machine block does not bound imposes no area constraint, and returning
 anything else would invent one.  `unboundedAxes` is the companion. -/
@@ -143,32 +143,32 @@ def areaBoundAll (cap : Res → Option Nat) (ts : List Task) : Nat :=
 
 /-! ## §5. The bounds, and the certificate. -/
 
-/-- **THE LOWER BOUND.**  The max of two relaxations, each of which every legal schedule satisfies. -/
+/-- **The lower bound.**  The max of two relaxations, each of which every legal schedule satisfies. -/
 def lowerBound (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   max (criticalPath P ts) (areaBoundAll cap ts)
 
-/-- **THE UPPER BOUND** — what this schedule actually achieved.  Not a bound in the same sense: it
-is EXHIBITED by the artifact, so it needs no proof, only a reading. -/
+/-- **The upper bound** — what this schedule actually achieved.  Not a bound in the same sense: it
+is exhibited by the artifact, so it needs no proof, only a reading. -/
 def achievedMakespan (ts : List Task) : Nat :=
   ts.foldl (fun acc b => max acc b.fin) 0
 
-/-! THE FAST PAIR, now that `areaBoundAll` and `achievedMakespan` are in scope. -/
+/-! The fast pair, now that `areaBoundAll` and `achievedMakespan` are in scope. -/
 def lowerBoundFast (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   max (criticalPathFast P ts) (areaBoundAll cap ts)
 
 def isProvablyOptimalFast (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Bool :=
   achievedMakespan ts == lowerBoundFast P cap ts
 
-/-- THE DISTANCE TO THE BOUND — **NOT** the distance to the optimum.  The optimum lies somewhere in
+/-- The distance to the bound — **not** the distance to the optimum.  The optimum lies somewhere in
 `[lowerBound, achievedMakespan]`; a non-zero gap means the bound is weak, the schedule is weak, or
 both, and this number cannot tell you which. -/
 def boundGap (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Nat :=
   achievedMakespan ts - lowerBound P cap ts
 
-/-- **THE CERTIFICATE OF OPTIMALITY.**  When the achieved makespan MEETS the lower bound, no
+/-- **The certificate of optimality.**  When the achieved makespan meets the lower bound, no
 schedule of this program can be shorter — the artifact carries its own proof of optimality.
 
-`false` MEANS NOTHING EITHER WAY.  It is not evidence the schedule is bad; the relaxations are not
+`false` means nothing either way.  It is not evidence the schedule is bad; the relaxations are not
 tight in general.  This is a one-sided certificate and must be quoted as one. -/
 def isProvablyOptimal (P : SysParams) (cap : Res → Option Nat) (ts : List Task) : Bool :=
   achievedMakespan ts == lowerBound P cap ts
@@ -180,7 +180,7 @@ def boundsOfRegion (P : SysParams) (f : SysFile) (ms : List (String × Nat)) (p 
   let ts := tasksOfRegion P f.env f.gadgets p
   (lowerBound P (capOf ms) ts, achievedMakespan ts, ts.length)
 
-/-- THE REGIONS WHOSE SCHEDULE IS **PROVABLY OPTIMAL**, and the ones that are not, named. -/
+/-- The regions whose schedule is **provably optimal**, and the ones that are not, named. -/
 def optimalRegions (P : SysParams) (f : SysFile) (ms : List (String × Nat)) : List String :=
   (regionsOf f).filterMap (fun r =>
     let ts := tasksOfRegion P f.env f.gadgets r.2

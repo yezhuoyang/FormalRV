@@ -18,7 +18,7 @@ open FormalRV.Framework
 open FormalRV.Framework.Gate
 open FormalRV.Framework.Boolean
 
-/-- **Cuccaro adder — semantic correctness (THE headline).**
+/-- **Cuccaro adder — semantic correctness (the headline).**
 
 Running `cuccaro_n_bit_adder_full bits q_start` on the standard input
 encoding `cuccaro_input_F q_start false a b` (carry-in 0, target register

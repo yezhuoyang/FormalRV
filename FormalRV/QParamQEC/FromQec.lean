@@ -18,7 +18,7 @@ open Lean Lean.Elab FormalRV.QEC.Parametric FormalRV.QEC.Kernel
 
 /-! ## Reflection instances.
 
-Derived HERE, not by editing `QEC/Parametric/Syntax.lean`.  `QecStmtS` has 21 users including
+Derived here, not by editing `QEC/Parametric/Syntax.lean`.  `QecStmtS` has 21 users including
 the CainXu headline theorems; adding a `deriving` clause there would pull `Lean` into a type at the
 bottom of that stack for no reason.  An instance may live anywhere, so it lives with the command
 that needs it. -/
@@ -28,7 +28,7 @@ deriving instance Lean.ToExpr for LogicalOp
 deriving instance Lean.ToExpr for QecStmtS
 deriving instance Lean.ToExpr for LFactor
 deriving instance Lean.ToExpr for RegionE
--- §1b's surface fields.  `qec_def` turns a parsed file into a Lean CONSTANT, so every type a
+-- §1b's surface fields.  `qec_def` turns a parsed file into a Lean constant, so every type a
 --   statement now carries needs a `ToExpr` — otherwise the binding silently could not be built.
 deriving instance Lean.ToExpr for Band
 deriving instance Lean.ToExpr for SAddr
@@ -41,8 +41,8 @@ deriving instance Lean.ToExpr for QECStmt
 /-- The statements of a parsed `.qec` file. -/
 abbrev QecBody := List QECStmt
 
-/-- `qec_def name from "FormalRV/QParamQEC/programs/cnot.qec"` — declare `name : QecBody` AS THE
-PARSE of that file.  A parse error, or a missing file, is an elaboration error. -/
+/-- `qec_def name from "FormalRV/QParamQEC/programs/cnot.qec"` — declare `name : QecBody` as the
+parse of that file.  A parse error, or a missing file, is an elaboration error. -/
 syntax (name := qecDef) "qec_def " ident " from " str : command
 
 open Lean.Elab.Command in

@@ -218,7 +218,7 @@ theorem CCX_eq_toffoliMatrix :
     show (toffoliMatrix * basis_vector 8 5) i 0 = basis_vector 8 5 i 0
     rw [mul_basis_vector_apply toffoliMatrix 5 (by decide)]
     fin_cases i <;> simp [toffoliMatrix, basis_vector]
-  · -- k.val = 6: pattern (true, true, false). Toffoli FLIPS f 2: output index 7.
+  · -- k.val = 6: pattern (true, true, false). Toffoli flips f 2: output index 7.
     show uc_eval (BaseUCom.CCX 0 1 2 : BaseUCom 3) * basis_vector (2^3) 6
        = toffoliMatrix * basis_vector (2^3) 6
     rw [basis_vector_eq_f_to_vec_nat 3 6 (by decide)]
@@ -238,7 +238,7 @@ theorem CCX_eq_toffoliMatrix :
     show (toffoliMatrix * basis_vector 8 6) i 0 = basis_vector 8 7 i 0
     rw [mul_basis_vector_apply toffoliMatrix 6 (by decide)]
     fin_cases i <;> simp [toffoliMatrix, basis_vector]
-  · -- k.val = 7: pattern (true, true, true). Toffoli FLIPS f 2: output index 6.
+  · -- k.val = 7: pattern (true, true, true). Toffoli flips f 2: output index 6.
     show uc_eval (BaseUCom.CCX 0 1 2 : BaseUCom 3) * basis_vector (2^3) 7
        = toffoliMatrix * basis_vector (2^3) 7
     rw [basis_vector_eq_f_to_vec_nat 3 7 (by decide)]

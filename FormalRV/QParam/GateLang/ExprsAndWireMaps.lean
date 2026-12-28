@@ -29,7 +29,7 @@ abbrev ArrEnv : Type := FormalRV.Symbolic.ArrEnv
 
 /-! ## §1. Parameter expressions -/
 
-/-- Symbolic index/parameter expressions.  **`GExpr` IS THE ONE CARRIER**
+/-- Symbolic index/parameter expressions.  **`GExpr` is the one carrier**
 `FormalRV.Symbolic.NExpr` (`docs/design/SYMBOLIC_ARITHMETIC_PLAN.md` §9): the constructors
 `var lit add sub mul div pow mod idx ifLt recBand` are its, re-exported below so that `GExpr.var`,
 `.idx n i` in a pattern and `e.pretty` keep resolving; `tableMax` (the `.qec` layer's exact table
@@ -37,11 +37,11 @@ maximum) is the one constructor this layer never wrote and now must handle in an
 The docstrings of the constructors — why `ifLt` is the one conditional, why `recBand` reads the
 reserved `ArrEnv` key — are on the inductive itself.
 
-**THE LAYER'S METHOD NAMES ARE TOKENS, NOT DECLARATIONS.**  `GExpr.eval`, `GExpr.subst`,
+**The layer's method names are tokens, not declarations.**  `GExpr.eval`, `GExpr.subst`,
 `GExpr.freeVars`, `GExpr.arrSyms`, `GExpr.prettyP` are term macros for the one function under
 `FormalRV.Symbolic.NExpr`, so every spelling — `GExpr.eval env aenv e`, `e.eval env aenv` on a
 term typed `GExpr`, `a.eval env aenv` on a pattern-bound subterm typed `NExpr` — elaborates to
-the SAME constant, and a hypothesis spelled one way still rewrites a goal spelled another.
+the same constant, and a hypothesis spelled one way still rewrites a goal spelled another.
 (A declaration alias cannot do this: field notation demands, of the first declaration it finds,
 a parameter typed literally like the receiver, so `export`/`abbrev` aliases break one of the
 two spellings — measured.)  The only consequence: a simp/rw/unfold list must name the constant
@@ -50,7 +50,7 @@ two spellings — measured.)  The only consequence: a simp/rw/unfold list must n
 abbrev GExpr : Type := FormalRV.Symbolic.NExpr
 
 namespace GExpr
-/-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
+/-! The constructor names of the carrier, as real declarations in this namespace (a `@[match_pattern]`
 abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
 restricted `open … (GExpr)`).  The binders are typed `GExpr`, not `NExpr`: field notation on a
 receiver typed `GExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
@@ -75,9 +75,9 @@ end GExpr
 export FormalRV.Symbolic (recRegsArr recRegsEnv recRegsOf decodeRecBand)
 
 /-- Evaluate an index expression under a variable environment (and, if the expression mentions
-    array parameters, an array environment — which defaults to empty).  THE ONE EVALUATOR,
+    array parameters, an array environment — which defaults to empty).  The one evaluator,
     `FormalRV.Symbolic.NExpr.eval`; this is its name in the program layer. -/
-/- The evaluator has an optional parameter, so its token is the APPLIED form only: a bare
+/- The evaluator has an optional parameter, so its token is the applied form only: a bare
    constant would be eta-expanded with the default and then refuse its explicit arguments. -/
 syntax "GExpr.eval" (ppSpace colGt term:max)+ : term
 macro_rules | `(GExpr.eval $args*) => `(FormalRV.Symbolic.NExpr.eval $args*)
@@ -130,12 +130,12 @@ attribute [nexpr_eval] FormalRV.Shor.Program.GateLang.GExpr.eval_var
   FormalRV.Shor.Program.GateLang.GExpr.eval_ifLt FormalRV.Shor.Program.GateLang.GExpr.eval_tableMax
   FormalRV.Shor.Program.GateLang.GExpr.eval_recBand
 
-/-- Is this node an `add`/`sub`?  Used to parenthesize a RIGHT operand of `+`/`-`. -/
+/-- Is this node an `add`/`sub`?  Used to parenthesize a right operand of `+`/`-`. -/
 def _root_.FormalRV.Symbolic.NExpr.isAddSub : FormalRV.Symbolic.NExpr → Bool
   | .add _ _ | .sub _ _ => true
   | _                   => false
 
-/-- Render, parenthesizing `+`/`-` under a tighter operator — the PROGRAM dialect (`·`, `^(…)`).
+/-- Render, parenthesizing `+`/`-` under a tighter operator — the program dialect (`·`, `^(…)`).
 
 The right operand of `+`/`-` is parenthesized when it is itself `+`/`-`. `+`/`-` read
 left-associatively, so without this `add a (sub b c)` and `sub (add a b) c` would both print
@@ -145,15 +145,15 @@ are `a` and `a-1`: a wire index off by one, invisible in the printed circuit.  T
 def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NExpr → String
   | .var s   => s
   | .lit n   => toString n
-  -- NO `+ 0` / `0 +` SIMPLIFICATION.  It was display-only and it made `x+0` and `x` print
+  -- No `+ 0` / `0 +` simplification.  It was display-only and it made `x+0` and `x` print
   -- identically — harmless arithmetically (0 is a unit) but it broke faithful round-tripping:
   -- `FormalRV/QParamSpec/`'s harness could not read `encodeAdapter` back, because its index really is
   -- `… + 0`.  A printer that hides structure misleads its reader; the extra `+0` is the price.
-  -- (The simplification pass of plan §3.7 re-spells the TREE before printing; the printer itself
+  -- (The simplification pass of plan §3.7 re-spells the tree before printing; the printer itself
   -- stays faithful.)
   | .add a b => (if paren then "(" else "") ++ a.prettyP false ++ "+" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
   | .sub a b => (if paren then "(" else "") ++ a.prettyP false ++ "-" ++ b.prettyP b.isAddSub ++ (if paren then ")" else "")
-  -- ALWAYS PARENTHESISED: a conditional has the lowest precedence here, so an unbracketed
+  -- Always parenthesised: a conditional has the lowest precedence here, so an unbracketed
   -- `if … then … else …` inside a `+` would re-associate on the way back in.
   | .ifLt x y a b =>
       "(if " ++ x.prettyP false ++ " < " ++ y.prettyP false ++ " then " ++ a.prettyP false
@@ -167,10 +167,10 @@ def _root_.FormalRV.Symbolic.NExpr.prettyP (paren : Bool) : FormalRV.Symbolic.NE
   -- reader never builds one, so this arm exists for exhaustiveness and for `tablemax` columns
   -- that travel through the shared carrier.
   | .tableMax n b => "tablemax(" ++ n ++ ", " ++ b.prettyP false ++ ")"
-  -- THE SURFACE SPELLING OF §6, AND IT ROUND-TRIPS.  A `lit 1` stride prints as the CONTIGUOUS
+  -- The surface spelling of §6, and it round-trips.  A `lit 1` stride prints as the contiguous
   --   form `c[lo, hi)` — which is what the parser builds it from — so re-reading the printed text
   --   gives back this very node.  Any other stride prints the `: s` it carries.
-  --   `c[e]` prints as `c[e, e+1)`: the single-slot spelling is SUGAR the parser expands (§6
+  --   `c[e]` prints as `c[e, e+1)`: the single-slot spelling is sugar the parser expands (§6
   --   gives the three forms one meaning), so there is no third node to print it back from.
   | .recBand lo hi st =>
       "c[" ++ lo.prettyP false ++ ", " ++ hi.prettyP false
@@ -182,7 +182,7 @@ syntax:max "GExpr.prettyP" : term
 macro_rules | `(GExpr.prettyP) => `(FormalRV.Symbolic.NExpr.prettyP)
 
 /-- Render an index expression in the program dialect (with correct operator precedence).
-A real declaration with a `GExpr`-typed binder, NOT a token: the `.qec` layer has its own
+A real declaration with a `GExpr`-typed binder, not a token: the `.qec` layer has its own
 `IdxExpr.pretty` (another dialect), so `e.pretty` resolves on a term typed `GExpr`, and on a
 subterm typed `NExpr` it fails loudly and is qualified by hand rather than picking a dialect. -/
 def GExpr.pretty (e : GExpr) : String := FormalRV.Symbolic.NExpr.prettyP false e
@@ -199,8 +199,8 @@ def _root_.FormalRV.Symbolic.NExpr.freeVars (bound : List String) : FormalRV.Sym
   | .ifLt x y a b =>
       x.freeVars bound ++ y.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
   | .tableMax _ b => b.freeVars bound
-  -- NO RESERVED NAME IS REPORTED HERE.  A `recBand` reads its contents from the `ArrEnv` key
-  --   `recRegsArr`, not from a VARIABLE, so the three sub-expressions are the whole of what this
+  -- No reserved name is reported here.  A `recBand` reads its contents from the `ArrEnv` key
+  --   `recRegsArr`, not from a variable, so the three sub-expressions are the whole of what this
   --   node can name.  `arrSyms` is where the reserved key is declared.
   | .recBand lo hi st => lo.freeVars bound ++ hi.freeVars bound ++ st.freeVars bound
 
@@ -215,10 +215,10 @@ def _root_.FormalRV.Symbolic.NExpr.arrSyms : FormalRV.Symbolic.NExpr → List St
   | .ifLt x y a b => x.arrSyms ++ y.arrSyms ++ a.arrSyms ++ b.arrSyms
   -- a table maximum reads the table exactly as `.idx` does
   | .tableMax n b => n :: b.arrSyms
-  -- THE RESERVED KEY IS REPORTED, exactly as `.idx` reports its array's name.  `eval` reads
+  -- The reserved key is reported, exactly as `.idx` reports its array's name.  `eval` reads
   --   `aenv` at `recRegsArr`, so an arm that hid that would make `gexpr_eval_congr`
-  --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) FALSE.
-  --   The scope check that refuses an UNDECLARED array must skip it — see
+  --   (`ArrEnvIrrelevance.lean`: `arrSyms = [] → eval is `ArrEnv`-independent) false.
+  --   The scope check that refuses an undeclared array must skip it — see
   --   `QParamSpec/Parser.lean` §checkFile, where it is filtered by name.
   | .recBand lo hi st => FormalRV.Symbolic.recRegsArr :: (lo.arrSyms ++ hi.arrSyms ++ st.arrSyms)
 
@@ -247,14 +247,14 @@ macro_rules | `(GExpr.subst) => `(FormalRV.Symbolic.NExpr.subst)
 /-- The inductive's own `noConfusion`, under the name the layer's proofs cite. -/
 noncomputable abbrev GExpr.noConfusion := @FormalRV.Symbolic.NExpr.noConfusion
 
-/-- Predicates over PARAMETERS (not qubit values): the repo's gadget definitions branch on the bits
+/-- Predicates over parameters (not qubit values): the repo's gadget definitions branch on the bits
     of a constant (`cond (c.testBit n) …`) and on `c = 0`, so the language must express that. -/
 inductive GPred where
   /-- Bit `n` of the constant `c` is set. -/
   | testBit (c n : GExpr)
   /-- The parameter is zero. -/
   | isZero (e : GExpr)
-  /-- The parameter is NONZERO — the generic compile-time branch (`nonzero (sub b a)` is `a < b`). -/
+  /-- The parameter is nonzero — the generic compile-time branch (`nonzero (sub b a)` is `a < b`). -/
   | nonzero (e : GExpr)
 deriving Repr, DecidableEq
 
@@ -282,20 +282,20 @@ def GPred.arrSyms : GPred → List String
 
 /-! ## §1b. Wire maps — where a callee's local wires land in the caller's wire space
 
-A PLACEMENT IS A MAP, NOT AN OFFSET.  `Circ.embed` places a circuit at a CONTIGUOUS offset;
-that is ONE map (`MapExpr.shift`) and it cannot express `pair(x,y)` — the bit-reversal swap of the
+A placement is a map, not an offset.  `Circ.embed` places a circuit at a contiguous offset;
+that is one map (`MapExpr.shift`) and it cannot express `pair(x,y)` — the bit-reversal swap of the
 inverse QFT — or `stride(s,a)` — the MeasAdder interleave — at all.  So `Circ.call` carries a
-`MapExpr` FIELD (§2): the call site says exactly where the callee's local wires go, and
-`Circ.place` COMPOSES maps instead of re-deriving an offset.  `shift` gets no privileged syntax.
+`MapExpr` field (§2): the call site says exactly where the callee's local wires go, and
+`Circ.place` composes maps instead of re-deriving an offset.  `shift` gets no privileged syntax.
 
-WHY THE PLACEMENT CANNOT LIVE IN `args`.  A gadget call's arguments are NOT uniformly wire
-indices: `call "MAJ" [q+2k, q+2k+1, q+2k+2]` passes three WIRES while `call "modMulConst"
+Why the placement cannot live in `args`.  A gadget call's arguments are not uniformly wire
+indices: `call "MAJ" [q+2k, q+2k+1, q+2k+2]` passes three wires while `call "modMulConst"
 [bits, N, a]` passes a width, a modulus and a residue.  Nothing in the argument list distinguishes
 them, so remapping the arguments would corrupt the constants and not remapping them would leave the
-wires unplaced.  With the map on the NODE, `args` is parameters-only and remapping a call is
+wires unplaced.  With the map on the node, `args` is parameters-only and remapping a call is
 composition of two maps with no traversal of `args` at all. -/
 
-/-- The bound LOCAL INDEX of a wire map: `shift(a)` is `gen (add (var a) (var #i))`.  A map body is
+/-- The bound local index of a wire map: `shift(a)` is `gen (add (var a) (var #i))`.  A map body is
     an ordinary `GExpr`, so map application is `GExpr.subst` and no new expression language exists.
     `#` cannot occur in a surface identifier, so `#i` is unforgeable from program text. -/
 def idxVar : String := "#i"
@@ -311,8 +311,8 @@ def closedE : GExpr → Bool
   | .ifLt x y a b => closedE x && closedE y && closedE a && closedE b
   -- a table maximum reads a table, as `.idx` does
   | .tableMax _ _ => false
-  -- A RECORD BAND IS NEVER CLOSED, for the reason `.idx` is not: it READS AN ENVIRONMENT (the
-  --   reserved `recRegsArr` key), so it does NOT mean the same thing in every one.
+  -- A record band is never closed, for the reason `.idx` is not: it reads an environment (the
+  --   reserved `recRegsArr` key), so it does not mean the same thing in every one.
   | .recBand _ _ _ => false
 
 /-- A closed expression means the same thing in every environment. -/
@@ -371,7 +371,7 @@ deriving Repr, DecidableEq, Inhabited
 
 namespace MapExpr
 
-/-- Substitute the map's PARAMETERS (never `#i`, which is a binder here). -/
+/-- Substitute the map's parameters (never `#i`, which is a binder here). -/
 def subst (σ : List (String × GExpr)) : MapExpr → MapExpr
   | .gen e    => .gen (e.subst (σ.filter (fun p => p.1 != idxVar)))
   | .table es => .table (es.map (fun e => e.subst (σ.filter (fun p => p.1 != idxVar))))
@@ -414,7 +414,7 @@ def pretty : MapExpr → String
   | .gen e    => "i ↦ " ++ e.pretty
   | .table es => "[" ++ String.intercalate ", " (es.map GExpr.pretty) ++ "]"
 
-/-- **THE IDENTITY PLACEMENT** — `i ↦ i`.  Every call that is not deliberately placed carries this,
+/-- **The identity placement** — `i ↦ i`.  Every call that is not deliberately placed carries this,
     written out: there is no default and no shim, so a call whose placement was never considered is
     visible in the source rather than absent from it. -/
 protected def idM : MapExpr := .gen (.var idxVar)
@@ -429,8 +429,8 @@ theorem subst_idM (σ : List (String × GExpr)) : MapExpr.subst σ MapExpr.idM =
     simpa using hp.2
   rw [this]
 
-/-- `shift(a)(i) = a + i` — the contiguous placement, ONE map among many.  This is exactly what
-    `Circ.embed a` does to a GROUND circuit, and `place_shift_is_wireShift` proves it. -/
+/-- `shift(a)(i) = a + i` — the contiguous placement, one map among many.  This is exactly what
+    `Circ.embed a` does to a ground circuit, and `place_shift_is_wireShift` proves it. -/
 def shift (a : GExpr) : MapExpr := .gen (.add a (.var idxVar))
 
 /-- `pair(x,y)(i) = if i = 0 then x else y` — the bit-reversal swap's placement. -/
@@ -439,7 +439,7 @@ def pair (x y : GExpr) : MapExpr := .table [x, y]
 /-- `stride(s,a)(i) = s·i + a` — the interleaved layout. -/
 def stride (s a : GExpr) : MapExpr := .gen (.add (.mul s (.var idxVar)) a)
 
-/-- Is this SYNTACTICALLY the identity `i ↦ #i`?  Deliberately syntactic and not an analysis: it is
+/-- Is this syntactically the identity `i ↦ #i`?  Deliberately syntactic and not an analysis: it is
     read on a `rfl` path (`expand1`), and `isId_apply` proves the one fact it is used for. -/
 def isId : MapExpr → Bool
   | .gen (.var s) => s == idxVar
@@ -454,8 +454,8 @@ private def compTable (o : MapExpr) : List GExpr → Option (List GExpr)
                | some e', some es' => some (e' :: es')
                | _,       _        => none
 
-/-- **COMPOSITION, outer-then-inner**: `comp o i` is the map `x ↦ o (i x)`.  This is what makes a
-    placement compose instead of an offset accumulate — it is `apply` on the inner map's BODY with
+/-- **Composition, outer-then-inner**: `comp o i` is the map `x ↦ o (i x)`.  This is what makes a
+    placement compose instead of an offset accumulate — it is `apply` on the inner map's body with
     `#i` left free, so there is no new function here. -/
 def comp (o : MapExpr) : MapExpr → Option MapExpr
   | .gen e    => (o.apply e).map MapExpr.gen
@@ -463,7 +463,7 @@ def comp (o : MapExpr) : MapExpr → Option MapExpr
 
 /-! ### `comp` through a `gen` outer map is total
 
-`comp` returns `Option` because a `table` OUTER map has no entry at a symbolic index.  A `gen`
+`comp` returns `Option` because a `table` outer map has no entry at a symbolic index.  A `gen`
 outer map — and `shift o` is one — never fails, so a normaliser that post-composes a shift needs no
 fallback and therefore cannot silently drop a placement.  That is proved here rather than assumed:
 `Circ.place`'s `embed` arm and `FormalRV/QParamSpec/Core/Programs2.wireShiftC` both rely on it. -/
@@ -489,7 +489,7 @@ theorem gen_comp_isSome (e : GExpr) : ∀ (m : MapExpr), ((MapExpr.gen e).comp m
       | none   => rw [hc] at ih; exact absurd ih (by simp)
       | some l => simp [comp, hc]
 
-/-- **Post-compose a SHIFT, TOTALLY.**  `shift o` is a `gen` map, so `gen_comp_isSome` discharges
+/-- **Post-compose a shift, totally.**  `shift o` is a `gen` map, so `gen_comp_isSome` discharges
     the `Option` and no fallback exists to drop the placement into. -/
 def shiftAfter (o : GExpr) (m : MapExpr) : MapExpr :=
   ((MapExpr.shift o).comp m).get (gen_comp_isSome _ m)

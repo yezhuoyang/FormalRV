@@ -85,20 +85,20 @@ theorem pad_u_unitary (dim n : Nat) (M : Matrix (Fin 2) (Fin 2) ℂ)
 
 /-! ## §2b. The measurement projector is self-adjoint — the one copy.
 
-THIS FACT WAS PROVED **EIGHT TIMES** IN THIS TREE, IDENTICALLY, AND EVERY COPY WAS THE SAME THREE
-LINES (`pad_u_conjTranspose` then the 2x2 case split):
+This fact was proved **eight times** in this tree, identically, and every copy was the same three
+lines (`pad_u_conjTranspose` then the 2x2 case split):
 
     QFT/SemiClassical/SemiClassicalQFTMarginal.lean      QParamSpec/Corpus/Lookup/ListDriver.lean
     QParamSpec/Corpus/Primer/StabArm.lean                Shor/ProgramAdapters/BaseComCPTP.lean
     Shor/ProgramAdapters/GE2021/Unlookup/Deferral.lean   Shor/ProgramAdapters/SignedDoubleMeas.lean
     Shor/ProgramAdapters/Gidney2025/Program/Release.lean Core/BornCore.lean
 
-They differed only in binder ORDER (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
-`.conjTranspose`; the proposition was identical in all eight.  IT BELONGS HERE, beside
+They differed only in binder order (`(q dim)` vs `(dim w)`) and in spelling `ᴴ` vs
+`.conjTranspose`; the proposition was identical in all eight.  It belongs here, beside
 `pad_u_conjTranspose`, which is the only thing its proof uses.  `BaseUCom.proj` is defined one file
 down (`proj` in `FormalRV/Core/UnitaryOps.lean`) and every consumer already imports this module.
 
-ARGUMENT ORDER IS `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
+Argument order is `(q dim b)`, matching `BaseUCom.proj`'s own `(q dim : Nat) (b : Bool)`.
 Five of the eight already used that order; the two that used `(dim w b)` were the outliers. -/
 
 namespace BaseUCom
@@ -111,7 +111,7 @@ theorem bool_to_matrix_conjTranspose (b : Bool) :
       fin_cases i <;> fin_cases j <;>
         simp [bool_to_matrix, proj0, proj1, Matrix.conjTranspose_apply]
 
-/-- **THE COMPUTATIONAL-BASIS MEASUREMENT PROJECTOR IS SELF-ADJOINT.**  With
+/-- **The computational-basis measurement projector is self-adjoint.**  With
 `proj_mul_proj` (idempotent), `proj_mul_proj_ne` (orthogonal) and `proj_true_add_proj_false`
 (complete), this is the fourth and last fact a Born law needs from a wire measurement. -/
 theorem proj_conjTranspose (q dim : Nat) (b : Bool) :
@@ -206,7 +206,7 @@ theorem ueval_cnot_unitary (dim m n : Nat) (hm : m < dim) (hn : n < dim) (hmn : 
 /-- **`WellTyped ⇒ unitary`.**  For every well-typed `BaseUCom`, `(uc_eval c)ᴴ · uc_eval c = 1`.
     Structural induction: `seq` composes (the inner adjoint cancels), `app1` is `pad_u` of the
     unitary `rotation`, `app2` is `ueval_cnot`, and `app3` is vacuous (`BaseUnitary 3` is empty).
-    This is GENUINE unitarity (covers the non-permutation inverse-QFT stage), not mere
+    This is genuine unitarity (covers the non-permutation inverse-QFT stage), not mere
     reindex/permutation invariance. -/
 theorem uc_eval_unitary_of_wellTyped {dim : Nat} (c : BaseUCom dim)
     (h : UCom.WellTyped dim c) :

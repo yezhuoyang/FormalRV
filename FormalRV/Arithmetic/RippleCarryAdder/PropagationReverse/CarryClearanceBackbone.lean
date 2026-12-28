@@ -179,7 +179,7 @@ theorem gidney_adder_full_faithful_no_measurement_patched_clears_carries
 /-! ## Per-step "patched = unpatched at non-carry" frame lemmas
 
 These show that each patched reverse step agrees with its unpatched
-counterpart on every position OTHER than the patched carry. -/
+counterpart on every position other than the patched carry. -/
 
 theorem patched_first_reverse_eq_unpatched_at_non_c0
     (f : Nat → Bool) (k : Nat) (h_k : k ≠ carry_idx 0) :

@@ -20,23 +20,23 @@ open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 `Parser.parseFamily` forces a numeral count, `ParserProgram.parseHeader` forces numeral widths and
 `Statements.extractStmt`/`decodeStmt`/`magicStmt` all take a `Nat` and wrap it in `.lit`.  Each of
 those is a `Nat` where this grammar has an `IdxExpr`, so each needs its own reader here.  Everything
-that is NOT a `Nat`/`IdxExpr` mismatch — `parseCode`, `parseDeclaredParams`, `unbracket`, `clean` —
+that is not a `Nat`/`IdxExpr` mismatch — `parseCode`, `parseDeclaredParams`, `unbracket`, `clean` —
 is reused rather than rewritten. -/
 
--- `parseFamilyE` — `Q : 3*n x rotatedSurface[[9,1,3]]` — WAS DELETED HERE.  It read the
---   PRE-§0b `codes:` line, the one that named a register and a count together; §0b split that into
---   a TYPE registry (`parseCodeType`) plus a per-unit register list (`parseRegDecl`), and this
---   reader was left behind with ZERO call sites in the whole tree.  It came up because `FamilyE`
+-- `parseFamilyE` — `Q : 3*n x rotatedSurface[[9,1,3]]` — was deleted here.  It read the
+--   Pre-§0b `codes:` line, the one that named a register and a count together; §0b split that into
+--   a type registry (`parseCodeType`) plus a per-unit register list (`parseRegDecl`), and this
+--   reader was left behind with zero call sites in the whole tree.  It came up because `FamilyE`
 --   gained its §0c `stab` field and this was the one site that would have had to write `none` into
---   it — i.e. the one site that would have manufactured a family with NO declared basis, which
+--   it — i.e. the one site that would have manufactured a family with no declared basis, which
 --   `resolveRegs` exists to refuse.  Deleting beats updating: by consumer count it was already
 --   dead, and keeping it would have kept a second, weaker way to build a `FamilyE`.
 
-/-- STRIP A TRAILING `uses c: N, anc: M, q: K` DECLARATION.
+/-- Strip a trailing `uses c: N, anc: M, q: K` declaration.
 
 Every gadget and program header now declares its totals, at the owner's instruction: *"this is
 helpful for reviewing/checking our SSA convention/index bounding, also helpful for our resource
-verification."*  Because it is a SUFFIX, every production that looked at the END of a header line
+verification."*  Because it is a suffix, every production that looked at the end of a header line
 saw it instead of what it was looking for — and the gadget header did something worse than refuse
 (see `parseGadgetHeader`). -/
 def dropUsesE (t : String) : String :=
@@ -45,14 +45,14 @@ def dropUsesE (t : String) : String :=
   | _ => t
 
 /-- Split a `program[…] (regs):` header into its bracketed fields and its register list.
-The register list is optional in the SYNTAX and required by `checkHeader`, so a file that omits
+The register list is optional in the syntax and required by `checkHeader`, so a file that omits
 it is refused with a message about registers rather than about brackets. -/
 def splitProgHeader (l : String) : Option (String × String) :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
   let t := (l.dropEnd 1).copy.trimAscii.copy          -- drop the trailing `:`
   let cs := t.toList
-  -- THE HEADER'S `]` IS FOUND BY DEPTH.  `ppmrot.qec` writes
-  --   `program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:` — the fields THEMSELVES contain
+  -- The header's `]` is found by depth.  `ppmrot.qec` writes
+  --   `program[q: 1, c: synthBits[j+1], anc: synthAnc[j+1]]:` — the fields themselves contain
   --   brackets, so `splitOn "]"` truncates them after the first table read and `anc:` disappears
   --   without an error.  Same hazard as `parseRegDecl`; same fix.
   let rec close : List Char -> Nat -> Nat -> Option Nat
@@ -65,7 +65,7 @@ def splitProgHeader (l : String) : Option (String × String) :=
   | none => none
   | some off =>
       let fields := String.ofList ((cs.drop 8).take off)
-      -- THE `uses` SUFFIX COMES OFF BEFORE THE `endsWith ")"` TEST.  A header now reads
+      -- The `uses` suffix comes off before the `endsWith ")"` test.  A header now reads
       --   `program[q: 3, c: 3] (Q[1] Q) uses c: 1, anc: 10, q: 3:`, whose tail starts with `(`
       --   and ends with `3`, so this returned `""` and the file was refused for declaring no
       --   registers — the one thing the line demonstrably did declare.
@@ -86,14 +86,14 @@ def parseHeaderE (l : String) : Option (IdxExpr × IdxExpr × IdxExpr) :=
   let get (k : String) : Option IdxExpr :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
       (fun f => parseIdx (f.drop (k.length + 1)).toString)
-  -- `anc` IS OPTIONAL, AND ITS ABSENCE MEANS ZERO.  The emitter omits a field whose value is
+  -- `anc` is optional, and its absence means zero.  The emitter omits a field whose value is
   --   absent rather than writing `anc: 0`, so demanding all three refused every program that
   --   allocates no ancilla patches at the top level.  `q` and `c` stay mandatory.
-  -- `ancilla:` IS THE SPELLING; `anc:` is accepted only so the shipped corpus keeps
+  -- `ancilla:` is the spelling; `anc:` is accepted only so the shipped corpus keeps
   --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
-  -- `data:` IS THE FIELD NAME, after the register it counts; `q:` is accepted so
+  -- `data:` is the field name, after the register it counts; `q:` is accepted so
   --   the shipped corpus and `.prog` keep parsing.
-  -- At the QEC layer the field counts CODE BLOCKS, so `LogicData:` is its name;
+  -- At the QEC layer the field counts code blocks, so `LogicData:` is its name;
   -- `data:` and `q:` are read too, for the shipped corpus and for `.prog`.
   match ((get "LogicData").orElse (fun _ => (get "data").orElse (fun _ => get "q"))),
         get "c" with
@@ -130,13 +130,13 @@ def parseRouteE (s : String) : Option RegionE :=
 
 /-- The ancilla band an `alloc` opens.
 
-THE WIDTH IS BUILT AS `.sub hi lo`, LITERALLY.  `Render.halfOpen` (`FormalRV/QParamQEC/Render.lean`) recovers
+The width is built as `.sub hi lo`, literally.  `Render.halfOpen` (`FormalRV/QParamQEC/Render.lean`) recovers
 `hi` exactly when the width is that difference and writes `lo + w` otherwise — the same number, a
-DIFFERENT `IdxExpr`, and no normaliser may be used to make the two one. -/
+different `IdxExpr`, and no normaliser may be used to make the two one. -/
 def ancRegionE (r : RangeE) : RegionE := .rect (.lit 1) r.lo (.sub r.hi r.lo)
 
 /-- `for LO <= v < HI:`.  `≤` is normalised before the split, exactly as the `.prog` and
-`.sysprog` readers do: splitting on `"<"` without normalising made the Unicode form yield THREE
+`.sysprog` readers do: splitting on `"<"` without normalising made the Unicode form yield three
 parts and refused every corpus file. -/
 def parseForE (l : String) : Option (String × IdxExpr × IdxExpr) :=
   let t := l.trimAscii.copy
@@ -151,14 +151,14 @@ def parseForE (l : String) : Option (String × IdxExpr × IdxExpr) :=
         some ((m.drop 1).toString.trimAscii.copy, l', h)
   | _ => none
 
-/-- **`if <a> REL <b>:` AS AN IVERSON BRACKET.**  The six relations `Render.RelOp` prints
+/-- **`if <a> REL <b>:` as an Iverson bracket.**  The six relations `Render.RelOp` prints
 (`RelOp`, `RelOp.negStr` in `FormalRV/QParamQEC/Render.lean`) and nothing else.
 
-`>=`/`>`/`!=` are the NEGATIONS of the three brackets §3 defines, not three more brackets.
+`>=`/`>`/`!=` are the negations of the three brackets §3 defines, not three more brackets.
 `notI (ltI a b)` is the term `Render.guardOf` reads back as `b - a < 1` — the same term, the same
 value, and it round-trips exactly, which `x >= y` would not.
 
-`<=` MUST BE TRIED BEFORE `<` AND `!=` BEFORE `=`, because `"a <= b".splitOn "<"` yields two
+`<=` must be tried before `<` and `!=` before `=`, because `"a <= b".splitOn "<"` yields two
 parts and would be accepted as `a < (= b)` — no, as `a` and `= b`, whose right half then fails to
 parse.  A refusal, but for the wrong reason and on the wrong operator. -/
 def parsePredE (s : String) : Option IdxExpr :=
@@ -181,11 +181,11 @@ def parsePredE (s : String) : Option IdxExpr :=
   ["<=", ">=", "!=", "<", ">", "="].foldl
     (fun acc op => match acc with | some e => some e | none => one op) none
 
-/-- The binder stack a `callProg ln formals args` introduces, OUTERMOST FIRST.
+/-- The binder stack a `callProg ln formals args` introduces, outermost first.
 
-IT MUST MIRROR `callProg` (§3) EXACTLY — snapshots first, then formals, both in `List.range`
+It must mirror `callProg` (§3) exactly — snapshots first, then formals, both in `List.range`
 order, because `callProg`'s two `foldr`s put `k = 0` outermost.  A stack in any other order would
-evaluate a gadget's obligations under the wrong bindings and report a PLAUSIBLE number. -/
+evaluate a gadget's obligations under the wrong bindings and report a plausible number. -/
 def callBinders (ln : Nat) (formals : List String) (args : List IdxExpr) :
     List (String × IdxExpr × IdxExpr) :=
   let n := formals.length
@@ -197,10 +197,10 @@ def callBinders (ln : Nat) (formals : List String) (args : List IdxExpr) :
       let s : IdxExpr := .var (snap k)
       (formals.getD k "_", s, IdxExpr.add s (.lit 1)))
 
-/-- A MERGE BINDING NAMES A **DECLARED** TYPE.  Owner: *"you should declare code type
+/-- A merge binding names a **declared** type.  Owner: *"you should declare code type
 `mergedSurface[[18,1,3]]` in the code declaration"*.  Repeating `[[n,k,d]]` at every merge site
 stated the same parameters many times, so they could disagree; `codes:` states them once and a type
-it does not list is REFUSED.  `n` is still checked against the operands by `obMergedN` — the
+it does not list is refused.  `n` is still checked against the operands by `obMergedN` — the
 declaration moved, the obligation did not. -/
 def mergedTy (tys : List CodeType) (nm : String) : Except String (String × Nat × Nat) :=
   match tys.find? (fun t => t.tyName == nm.trimAscii.copy) with
@@ -209,8 +209,8 @@ def mergedTy (tys : List CodeType) (nm : String) : Except String (String × Nat 
 
 /-! ## §11. The reader's state.
 
-`live`, `merges` and `binders` flow DOWN into a nested block and are RESTORED on the way out.
-`lastExt` flows THROUGH.  `obs`, `cExt`, `aExt` and `tabs` accumulate globally. -/
+`live`, `merges` and `binders` flow down into a nested block and are restored on the way out.
+`lastExt` flows through.  `obs`, `cExt`, `aExt` and `tabs` accumulate globally. -/
 
 structure RState where
   /-- `alloc` scopes enclosing this line, outermost first. -/
@@ -231,10 +231,10 @@ instance : Inhabited RState := ⟨{}⟩
 
 /-- A gadget, plus the obligations its body owes.
 
-**A GADGET'S CHECKS CANNOT RUN WHERE IT IS WRITTEN.**  Its formals are unbound there, and an
+**A gadget's checks cannot run where it is written.**  Its formals are unbound there, and an
 unbound name evaluates to `0` — so checking a gadget body at its declaration would check it at
-`base = 0` and report success for every call.  The obligations are therefore RECORDED and re-emitted
-at each CALL SITE under `callBinders`, which is where the formals have values. -/
+`base = 0` and report success for every call.  The obligations are therefore recorded and re-emitted
+at each call site under `callBinders`, which is where the formals have values. -/
 structure GadgetR where
   gad  : Gadget
   obs  : List Oblig := []
@@ -242,15 +242,15 @@ structure GadgetR where
   aExt : List Extent := []
   tabs : List (Nat × String) := []
 
-/-- What a block is read against: the `codes:` families and the gadgets declared EARLIER.
+/-- What a block is read against: the `codes:` families and the gadgets declared earlier.
 **C8 is structural**: the table holds only gadgets already read, so a call can never name a
 gadget declared later and expansion terminates. -/
 structure ReadCtx where
-  /-- The file's `codes:` type registry — a merge BINDING names a type declared there rather
+  /-- The file's `codes:` type registry — a merge binding names a type declared there rather
   than repeating `[[n,k,d]]` inline.  Owner: *"you should declare code type mergedSurface[[18,1,3]]
   in the code declaration"*. -/
   types   : List CodeType := []
-  /-- The registers THIS UNIT declares — the program's, or one gadget's.  Not the file's: that is
+  /-- The registers this unit declares — the program's, or one gadget's.  Not the file's: that is
   the whole point of §0b. -/
   fams    : List FamilyE
   /-- Each declared register's patch base: a prefix sum for the program, a `Pbase` formal for a
@@ -269,9 +269,9 @@ def nextInd : Lines → Nat
 
 /-! ## §12. The leaf statements.
 
-**DISPATCH ORDER IS THE HAZARD.**  A gadget call matches "anything ending in `)`", and
-`extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` ALL end
-in `)`.  Every keyword production is therefore tested BEFORE the call, and the call is LAST.
+**Dispatch order is the hazard.**  A gadget call matches "anything ending in `)`", and
+`extract … -> c[lo,hi)`, `decode … c[lo,hi)`, `magic … -> anc[lo,hi)` and `ppmrotQEC(…) …` all end
+in `)`.  Every keyword production is therefore tested before the call, and the call is last.
 `.qppm`'s `parseBlock` in `FormalRV/QParamPPM/File.lean` records this defect class from the other side. -/
 def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     Except String (QECProg × RState) :=
@@ -282,7 +282,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
       | [addrS, rndS] =>
         match parseAddrE addrS, parseRoundsE rndS, parseRangeE "c" rngS with
         | some ad, some rr, some cr =>
-            -- §1b.  The address and the syndrome band were already PARSED and CHECKED here
+            -- §1b.  The address and the syndrome band were already parsed and checked here
             --    and then dropped on the floor; now they ride in the node.
             .ok (QECProg.stmt (QECStmt.extract rr
                    (some ⟨⟨ad.family, ad.block, ad.logical⟩, ⟨cr.lo, cr.hi⟩⟩)),
@@ -309,7 +309,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                    { st with obs := st.obs ++ [obDecode ln st.binders prev cr] })
       | _, _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
     | _ => .error s!"line {ln}: expected `decode rounds=E c[lo,hi)`"
-  -- `magic`, NOT `syscall magic`: the owner's spelling for this surface.
+  -- `magic`, not `syscall magic`: the owner's spelling for this surface.
   else if l.startsWith "ppmrotQEC(" then
     let body := (l.drop 10).toString
     match closeIdx body.toList 0 0 with
@@ -341,7 +341,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                            .stmt (QECStmt.extract (.lit 1)),
                            .stmt (QECStmt.decode (.lit 1)),
                            .stmt QECStmt.split ]
-                -- THE BINDER IS `#`-PREFIXED AND THEREFORE UNWRITABLE: no source line can name
+                -- The binder is `#`-prefixed and therefore unwritable: no source line can name
                 --   it (`clean` strips from `#`), so the desugaring cannot capture a user index.
                 let loopV := s!"#p{ln}"
                 let bs := st.binders ++ [(loopV, IdxExpr.lit 0, m)]
@@ -381,10 +381,10 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
           | _ => .error s!"line {ln}: expected `… anc[lo,hi) c[lo,hi)` after `magic states`"
         | _ => .error s!"line {ln}: expected `… with E magic states …`"
       | _ => .error s!"line {ln}: expected `… with E magic states …`"
-  -- AN **UNSCOPED** `request route[r,c0,w)` AND ITS `release`.
+  -- An **unscoped** `request route[r,c0,w)` and its `release`.
   --
-  -- A corridor's lifetime is NOT a subtree.  `Lower.measBlock` emits
-  --   `request … merge … extract … decode … split … release`, so the `release` is a SIBLING of the
+  -- A corridor's lifetime is not a subtree.  `Lower.measBlock` emits
+  --   `request … merge … extract … decode … split … release`, so the `release` is a sibling of the
   --   request an arbitrary distance down the `seq` spine, exactly as `free` is for `alloc`.  The
   --   scoped `request …:` form covers the case where it happens to nest; this covers the case the
   --   lowering actually produces, and `Render.stmtItems` already prints both as leaves.
@@ -422,27 +422,27 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
     | _ => .error s!"line {ln}: expected `<count> magic |T> -> anc[lo,hi)`"
   else if l.startsWith "request " || l == "release" then
     .error s!"line {ln}: `{l}` — routing is not expressible in a `.qec` file. A corridor is a floorplan concern; this layer states which logical operators are measured, and the router is the system VM's problem."
-  -- AN **UNSCOPED** `alloc anc[lo,hi)` — allocated, and NOT freed.
+  -- An **unscoped** `alloc anc[lo,hi)` — allocated, and not freed.
   --
-  -- THIS IS NOT A CONVENIENCE, AND IT IS NOT A SECOND SPELLING OF THE SCOPED FORM.  A `|Y+⟩`
+  -- This is not a convenience, and it is not a second spelling of the scoped form.  A `|Y+⟩`
   --    ancilla must stay live until the gadget that consumes it measures it, and the `.qppm` does
   --    not say when that is — all 1,012 preparations name the same site.  `Lower.lean` §H makes
-  --    the call in as many words: freeing immediately UNDER-states `progPeakTiles`, "which is the
+  --    the call in as many words: freeing immediately under-states `progPeakTiles`, "which is the
   --    forbidden direction", so the `free` is deliberately not emitted and `Drops.yPrepUnfreed`
   --    counts the imbalance.  `Render` already prints such an `.alloc` flat and colon-less, on
-  --    purpose.  The READER simply had no production for it, so the one shape the lowering is
+  --    purpose.  The reader simply had no production for it, so the one shape the lowering is
   --    required to produce was the one shape the language could not read.
   --
-  -- The obligations are the SCOPED form's, minus the scope: the range is still checked and still
+  -- The obligations are the scoped form's, minus the scope: the range is still checked and still
   --   contributes to `aExt`, so the `anc:` header still has to account for it.  What is absent is
   --   `st.live`, and that is the truth — nothing closes over this patch.
-  -- A FLAT `split` — the closer of a flat merge (owner: no indentation, no `:`).  Both the bare
+  -- A flat `split` — the closer of a flat merge (owner: no indentation, no `:`).  Both the bare
   --   form and the corpus's `Z[…] Z[…] = split T0`, which names what the seam yields.
   else if l == "split" || (l.splitOn " = split ").length == 2 then
     .ok (QECProg.stmt QECStmt.split, { st with merges := st.merges.dropLast })
-  -- A FLAT `mergeBatchHR`: the HYPERGRAPH gadget (main.tex:439).  Same shape as `mergeBatch`,
-  --   same node, same costs — it differs ONLY in which non-interference condition is checked:
-  --   C11′ (pairwise LOGICAL disjointness + the ancilla floor) instead of C11 (pairwise PHYSICAL
+  -- A flat `mergeBatchHR`: the hypergraph gadget (main.tex:439).  Same shape as `mergeBatch`,
+  --   same node, same costs — it differs only in which non-interference condition is checked:
+  --   C11′ (pairwise logical disjointness + the ancilla floor) instead of C11 (pairwise physical
   --   support disjointness).  Tested first: `" = mergeBatch "` demands a space after the word,
   --   so `mergeBatchHR` cannot match it — but ordering it first keeps that independent of a future
   --   edit to either pattern.
@@ -458,7 +458,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
           | some tgts, some ar, .ok dp =>
             if tgts.isEmpty || tgts.any List.isEmpty then
               .error s!"line {ln}: a `mergeBatchHR` target measures nothing"
-            -- §0b: a unit addresses ONLY the registers its signature declares.
+            -- §0b: a unit addresses only the registers its signature declares.
             else match unknownReg C.bases "`mergeBatchHR`" (tgts.flatMap id) with
             | some e => .error s!"line {ln}: {e}"
             | none =>
@@ -479,14 +479,14 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatchHR …`"
       | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatchHR …`"
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
-  -- A FLAT `mergeBatch`: `<Type> T0 = mergeBatch <F> & <F> with anc[lo,hi)` — no trailing `:`.
-  --   THE GROUND READER IS INDENTATION-BLIND (`Parser.logicalLines` trims), so §13's BLOCK form
+  -- A flat `mergeBatch`: `<Type> T0 = mergeBatch <F> & <F> with anc[lo,hi)` — no trailing `:`.
+  --   The ground reader is indentation-blind (`Parser.logicalLines` trims), so §13's block form
   --   is unreadable there and `qec_def` could bind no file containing a batch.  The flat form is
-  --   the shape both readers agree on, exactly as it already is for `merge` below — and MEASURED,
-  --   File.lean had no flat batch either, so `line N: unknown statement` was the answer on BOTH
-  --   rails.  The block form is NOT removed: it stays the form a `for`/`if` body nests under.
+  --   the shape both readers agree on, exactly as it already is for `merge` below — and measured,
+  --   File.lean had no flat batch either, so `line N: unknown statement` was the answer on both
+  --   rails.  The block form is not removed: it stays the form a `for`/`if` body nests under.
   --   No dispatch collision: the block form is tried first in `readBlockAt` and requires a
-  --   trailing `:`; the CALL production requires a `(`, and a batch line has none.
+  --   trailing `:`; the call production requires a `(`, and a batch line has none.
   else if (l.splitOn " = mergeBatch ").length == 2 then
     match (l.splitOn " with ") with
     | [lhs, ancS] =>
@@ -499,7 +499,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
           | some tgts, some ar, .ok dp =>
             if tgts.isEmpty || tgts.any List.isEmpty then
               .error s!"line {ln}: a `mergeBatch` target measures nothing"
-            -- §0b: a unit addresses ONLY the registers its signature declares.
+            -- §0b: a unit addresses only the registers its signature declares.
             else match unknownReg C.bases "`mergeBatch`" (tgts.flatMap id) with
             | some e => .error s!"line {ln}: {e}"
             | none =>
@@ -520,7 +520,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatch …`"
       | _ => .error s!"line {ln}: expected `<Type> <name> = mergeBatch …`"
     | _ => .error s!"line {ln}: expected `… with anc[lo,hi)`"
-  -- A FLAT MERGE: `<Type> T0 = merge <factors> with anc[lo,hi)` — no trailing `:`.
+  -- A flat merge: `<Type> T0 = merge <factors> with anc[lo,hi)` — no trailing `:`.
   else if (l.splitOn " = merge ").length == 2 then
     match (l.splitOn " with ") with
     | [lhs, ancS] =>
@@ -543,7 +543,7 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                        obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                          obCovered ln st.binders st.live "`merge`" ar,
                                          obMergedN ln st.binders dp.2.1 addrs,
-                                      -- ONE product, so `t = 1` — today's rule, unchanged.
+                                      -- One product, so `t = 1` — today's rule, unchanged.
                                       obMergedK ln st.binders dp.2.2 [fac]]
                                ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) })
           | _, _, _ => .error s!"line {ln}: expected `<Type> T = merge <factors> with anc[lo,hi)`"
@@ -558,9 +558,9 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
   else if l == "free" || l.startsWith "release_ancilla" then
     .error s!"line {ln}: `free`/`release_ancilla` is not part of this language — `alloc` is a flat declaration and the `anc:` header states the total.  Liveness is stated at the SYSTEM layer, where `release_ancilla count=N ancilla[b]` is an instruction.  Remove it."
   else if False then
-    -- The closer of a FLAT `alloc`, an ordinary statement like every other (this branch is
+    -- The closer of a flat `alloc`, an ordinary statement like every other (this branch is
     --   unreachable: `free` is refused above).
-    -- IT POPS `st.live`.  The scope of a band is the alloc/free INTERVAL, stated by the text
+    -- It pops `st.live`.  The scope of a band is the alloc/free interval, stated by the text
     --   rather than by nesting, and `obCovered` refuses a `merge`/`magic` naming a band no
     --   `alloc` holds.
     .ok (QECProg.stmt QECStmt.free, { st with live := st.live.dropLast })
@@ -573,20 +573,20 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                { st with live := st.live ++ [r],
                          obs  := st.obs ++ [obRange ln st.binders "anc" r],
                          aExt := st.aExt ++ [⟨ln, st.binders, r.hi⟩] })
-  -- THE CALL, LAST — everything ending in `)` reaches here.
+  -- The call, last — everything ending in `)` reaches here.
   else if l.endsWith ")" && (l.splitOn "(").length ≥ 2 then
-    -- SPLIT ON THE **FIRST** `(` ONLY.  `splitOn "("` cuts at every one, so an argument that
+    -- Split on the **first** `(` only.  `splitOn "("` cuts at every one, so an argument that
     --   needs parentheses — `(a + b)*c`, which `IdxExpr.fmt` emits whenever precedence demands —
-    --   yields THREE parts and the call is refused.  `.qppm`'s `parseCall` found this by parsing
+    --   yields three parts and the call is refused.  `.qppm`'s `parseCall` found this by parsing
     --   its own printer's output.
     match l.trimAscii.copy.splitOn "(" with
     | nm :: tl@(_ :: _) =>
       let argsS := String.intercalate "(" tl
       let args0 := (splitTop ',' (argsS.dropEnd 1).copy).filter (fun x => !x.isEmpty)
-      -- §0b.  AN ARGUMENT IS AN INDEX EXPRESSION **OR A REGISTER NAME**.  A register is passed
-      --    BY NAME and resolves to ITS BASE in the CALLER's scope — which is exactly what the
+      -- §0b.  An argument is an index expression **or a register name**.  A register is passed
+      --    By name and resolves to its base in the CALLER's scope — which is exactly what the
       --    callee's synthesised `<Name>base` formal expects.  The register table is consulted
-      --    FIRST: a bare identifier that names a register in scope is that register, not a
+      --    First: a bare identifier that names a register in scope is that register, not a
       --    variable that happens to share its spelling.
       match C.gadgets.find? (fun g => g.gad.name == nm.trimAscii.copy) with
       | none =>
@@ -597,40 +597,40 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         if args0.length != nAll then
           .error s!"line {ln}: `{nm.trimAscii.copy}` takes {nAll} arguments but {args0.length} were given"
         else
-        -- §0b′.  **THE REGISTER ARGUMENTS ARE CHECKED HERE, AND NOWHERE ELSE CAN CHECK THEM.**
+        -- §0b′.  **The register arguments are checked here, and nowhere else can check them.**
         --
-        -- A gadget body is read ONCE, against ITS OWN signature: `C.fams` inside the body is the
+        -- A gadget body is read once, against its own signature: `C.fams` inside the body is the
         -- gadget's register list, `C.bases` is `Pbase`/`Qbase`, and every obligation the body owes
         -- is recorded against those formals.  So the two facts a `mergeBatch` in that body silently
-        -- ASSUMES — that two register formals name two DIFFERENT blocks, and that `P`'s declared
+        -- Assumes — that two register formals name two different blocks, and that `P`'s declared
         -- code type is the one whose basis its supports should be read in — are facts about the
-        -- CALL, not about the body.  They cannot be discharged where the body is written (the
+        -- Call, not about the body.  They cannot be discharged where the body is written (the
         -- formals have no values there, and `IdxExpr.eval` reads them as `0`), and they are not
         -- visible after `QECProg.call` is built (its arguments are `IdxExpr`s: a register has
-        -- already become a base and its NAME is gone).  This is the one point where both are known.
+        -- already become a base and its name is gone).  This is the one point where both are known.
         --
-        -- AND IT IS A **SYNTACTIC** REFUSAL, NOT AN `Oblig`.  An obligation under a zero-trip
+        -- And it is a **syntactic** refusal, not an `Oblig`.  An obligation under a zero-trip
         --   loop is vacuous at that witness point (§9), so `for 0 <= i < n:` with a point at `n = 0`
         --   would silently un-check every call in the body.  Register arguments are written text
         --   and are the same at every parameter point, so nothing is deferred and nothing can be
         --   skipped.
         --
-        -- The register parameters are the LAST `nReg` formals, because `readTop` builds
+        -- The register parameters are the last `nReg` formals, because `readTop` builds
         --   `formals := ixs ++ regs.map regBaseName` — one order, stated in one place.
         let regArgs := (args0.drop (nAll - nReg)).map (·.trimAscii.copy)
         match (g.gad.regs.zip regArgs).findSome? (fun (rd, an) =>
                 match C.fams.find? (fun f => f.name == an) with
-                -- A REGISTER PARAMETER FED AN ORDINARY INDEX EXPRESSION.  `seam(0, 0, P, 0)`
+                -- A register parameter fed an ordinary index expression.  `seam(0, 0, P, 0)`
                 --   parsed: the `0` became `Qbase`, so the callee addressed `Q[b]` at patch `b`
                 --   with no register behind it — a plausible patch index, and its declared type a
-                --   fiction.  A register is passed BY NAME (§0b) and this is what enforces it.
+                --   fiction.  A register is passed by name (§0b) and this is what enforces it.
                 | none =>
                     some s!"line {ln}: `{nm.trimAscii.copy}`'s register parameter `{rd.tyName}[…] {rd.name}` is passed `{an}`, which is not a register this unit declares — a register argument is passed BY NAME, and an index expression there hands the callee a patch base with no block behind it"
-                -- **HOLE B — TYPE SUBSTITUTION.**  The callee's declared type is the basis
-                --   `obBatchDisjoint` reads the PHYSICAL SUPPORT of `{rd.name}[b][j]` out of
+                -- **Hole B — type substitution.**  The callee's declared type is the basis
+                --   `obBatchDisjoint` reads the physical support of `{rd.name}[b][j]` out of
                 --   (`C.fams` inside the body is the CALLEE's register list).  Two `codes:` entries
                 --   can build the same code and declare different representatives — `logX[0]` and
-                --   its stabilizer multiple — so without this check ONE TOKEN in the gadget's
+                --   its stabilizer multiple — so without this check one token in the gadget's
                 --   signature moves a seam from refused to accepted while the program, the body and
                 --   the batch all stay byte-identical.  Measured, not supposed.
                 | some f =>
@@ -639,13 +639,13 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
                     else none) with
         | some e => .error e
         | none =>
-        -- **HOLE A — REGISTER ALIASING.**  `BlockKey` is `(family, block)` and inside a gadget
+        -- **Hole A — register aliasing.**  `BlockKey` is `(family, block)` and inside a gadget
         --   the family is the FORMAL's name, so `Z[P[0][0]]` and `Z[Q[0][1]]` key differently no
         --   matter what the caller passed.  `seam(…, P, P)` therefore read as a two-block seam and
-        --   C11 accepted it, while the resolved program put both targets on ONE block with
-        --   overlapping support.  Do NOT try to fix this by re-keying on `patchAt`: the
+        --   C11 accepted it, while the resolved program put both targets on one block with
+        --   overlapping support.  Do not try to fix this by re-keying on `patchAt`: the
         --   `BlockKey` docstring records why a base and a prefix sum were both rejected, and those
-        --   reasons stand.  Distinctness HERE is what makes the key faithful — by induction on call
+        --   reasons stand.  Distinctness here is what makes the key faithful — by induction on call
         --   depth, since the program's own registers are laid out by prefix sum over distinct names.
         match regArgs.zipIdx.findSome? (fun (an, i) =>
                 if (regArgs.take i).contains an then some an else none) with
@@ -660,11 +660,11 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
         | some args =>
             let cb := callBinders ln g.gad.formals args
             let bs := st.binders ++ cb
-            -- THE CALL SURVIVES.  The reader emits `QECProg.call`, not `callProg ln … g.gad.body`,
+            -- The call survives.  The reader emits `QECProg.call`, not `callProg ln … g.gad.body`,
             --   which would splice the callee in at the call site: the same program, a size that
             --   depends on the parameters, and the gadget's name gone.  `callBinders` is still
             --   needed — the obligations re-emitted at this site must be read with the formals
-            --   bound, which is a fact about the CHECK, not about the representation.
+            --   bound, which is a fact about the check, not about the representation.
             .ok (QECProg.call nm.trimAscii.copy args,
                  noteTabs ln args
                    { st with
@@ -678,23 +678,23 @@ def readStmt (C : ReadCtx) (st : RState) (ln : Nat) (l : String) :
 
 /-! ## §13. The block reader — one function, an accumulator, and the remainder comes back.
 
-**THE UNCONSUMED REMAINDER IS RETURNED.**  At PPM a reader that returned `[]` TRUNCATED its own
+**The unconsumed remainder is returned.**  At PPM a reader that returned `[]` truncated its own
 block: every line after a gadget call vanished, all fourteen artifacts silently lost lines
 (`Gidney2025` 1158 → 1000), and the emitter's gate could not see it because the dropped
-statements were INSIDE gadget bodies and the gadget TALLY was still exactly right
+statements were inside gadget bodies and the gadget tally was still exactly right
 (`parseCall`, `parseBlock` in `FormalRV/QParamPPM/File.lean`).  This is the single most expensive defect class on this rail.
 
-**THE SIBLING RECURSION IS AN ACCUMULATOR.**  Written the obvious way — recurse for the rest of
-the block, then cons — the descent is once per LINE, and `GE2021` is 11,082.  `QParamSys` records
+**The sibling recursion is an accumulator.**  Written the obvious way — recurse for the rest of
+the block, then cons — the descent is once per line, and `GE2021` is 11,082.  `QParamSys` records
 that overflowing the elaborator's stack this way took down the largest listing in the corpus.  With
-`acc` the sibling call is a tail call and the only genuine recursion left is into a BODY, whose
+`acc` the sibling call is a tail call and the only genuine recursion left is into a body, whose
 depth is the nesting depth.
 
-**FUEL IS THE REMAINING LINE COUNT AND RUNNING OUT IS AN ERROR, NOT A RETURN.**  `QParamSys`
+**Fuel is the remaining line count and running out is an error, not a return.**  `QParamSys`
 returns `ok` at fuel `0`; that is safe only because its fuel provably cannot run out, and a reader
 that answers `ok` on exhaustion is a reader that truncates silently the day the bound is wrong.
 
-**OVER-INDENTATION IS REFUSED.**  `.qppm`'s reader accepts it, which means a mis-indented
+**Over-indentation is refused.**  `.qppm`'s reader accepts it, which means a mis-indented
 statement joins the wrong block and the file still parses. -/
 def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg →
     Except String (List QECProg × RState × Lines)
@@ -747,7 +747,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                 | .error e => .error e
                 | .ok (els, st2, rest2) =>
                   if els.isEmpty then .error s!"line {ln2}: `else` has an empty body" else
-                  -- `lastExt` IS CLEARED PAST AN `if`: an extract inside a branch need not have
+                  -- `lastExt` is cleared past an `if`: an extract inside a branch need not have
                   --   run, so a later `decode` naming it would be a check that passed by luck.
                   readBlockAt f ind C { st2 with binders := st.binders, lastExt := none } rest2
                     (iteProg ln g (seqAll thn) (seqAll els) :: acc)
@@ -757,7 +757,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
             | [] =>
               readBlockAt f ind C { st1 with binders := st.binders, lastExt := none } rest1
                 (iteProg ln g (seqAll thn) .skip :: acc)
-      -- SCOPED `alloc` — the `free` is EMITTED, never written.  An `alloc` whose closer a human
+      -- Scoped `alloc` — the `free` is emitted, never written.  An `alloc` whose closer a human
       --   has to remember is an `alloc` a human forgets, and an unfreed patch costs nothing.
       else if l.startsWith "alloc " && l.endsWith ":" then
         match parseRangeE "anc" ((l.drop 6).toString.dropEnd 1).copy with
@@ -778,7 +778,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
             readBlockAt f ind C { st' with live := st.live } rest'
               (seqAll ([QECProg.stmt (QECStmt.alloc (ancRegionE r))] ++ body
                         ++ [QECProg.stmt QECStmt.free]) :: acc)
-      -- SCOPED `request` — the corridor is handed back by the CLOSER, not by a written `release`.
+      -- Scoped `request` — the corridor is handed back by the closer, not by a written `release`.
       else if l.startsWith "request " && l.endsWith ":" then
         match parseRouteE ((l.drop 8).toString.dropEnd 1).copy with
         | none => .error s!"line {ln}: expected `request anc[lo,hi):` or `request route[r,c0,w):`"
@@ -791,7 +791,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
             readBlockAt f ind C st' rest'
               (seqAll ([QECProg.stmt (QECStmt.request g)] ++ body
                         ++ [QECProg.stmt QECStmt.release]) :: acc)
-      -- `when` BEFORE `merge`: a `condMerge` line contains the word `merge` too.
+      -- `when` before `merge`: a `condMerge` line contains the word `merge` too.
       else if (l.splitOn " = when ").length == 2 && l.endsWith ":" then
         match (l.dropEnd 1).copy.splitOn " with " with
         | [lhs, ancS] =>
@@ -824,8 +824,8 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                         obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                           obCovered ln st.binders st.live "`when … merge`" ar,
                                           obMergedN ln st.binders dp.2.1 addrs,
-                                      -- ONE pseudo-target ON PURPOSE: a conditional merge
-                                      --   measures one BRANCH, never both, so t = 1; but `tot`
+                                      -- One pseudo-target on purpose: a conditional merge
+                                      --   measures one branch, never both, so t = 1; but `tot`
                                       --   must still see every patch either branch joins, hence
                                       --   `fT ++ fE` and not `[fT]`.  `[fT, fE]` would silently
                                       --   make t = 2 for every conditional merge.
@@ -860,7 +860,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                   .error s!"line {ln}: a `mergeBatch` target measures nothing"
                 else if !deeper then
                   .error s!"line {ln}: `{nmS.trimAscii.copy}` has an empty body"
-                -- §0b GATE, WHICH THIS PRODUCTION WAS MISSING.  `merge` applies `unknownReg`
+                -- §0b gate, which this production was missing.  `merge` applies `unknownReg`
                 --   (below); the batch applied it to nothing, so a batch could name a register the
                 --   unit does not declare and `patchAt` would default it to base 0.
                 else match unknownReg C.bases "`mergeBatch`" (tgts.flatMap id) with
@@ -874,14 +874,14 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`mergeBatch`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
-                                      -- THE PARTITION, not `addrs`: `t = tgts.length` is the
+                                      -- The partition, not `addrs`: `t = tgts.length` is the
                                       --   seam's width and `addrs` cannot see it.
                                       obMergedK ln st.binders dp.2.2 tgts]
                             ++ addrs.map (fun a => obAddr ln st.binders "`mergeBatch`" a)
-                            -- ORDER IS DELIBERATE — C11/C12 come AFTER the `obAddr` list.
-                            --   `runObligs`/`firstSome` reports the FIRST failing obligation, and
+                            -- Order is deliberate — C11/C12 come after the `obAddr` list.
+                            --   `runObligs`/`firstSome` reports the first failing obligation, and
                             --   `targetSupport` will happily key a block index past `count`, so an
-                            --   out-of-range block must be reported as a RANGE error and not as a
+                            --   out-of-range block must be reported as a range error and not as a
                             --   disjointness failure.
                             ++ [obBatchDisjoint ln st.binders C.fams tgts,
                                 obBatchIndep    ln st.binders tgts] }
@@ -907,7 +907,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
               match parseFactorsE facS, parseRangeE "anc" ancS, mergedTy C.types tyS with
               | some fac, some ar, .ok dp =>
                 if fac.isEmpty then .error s!"line {ln}: `merge` measures nothing"
-                -- §0b ENFORCEMENT: a unit addresses ONLY the registers its signature declares.
+                -- §0b enforcement: a unit addresses only the registers its signature declares.
                 else match unknownReg C.bases "`merge`" fac with
                 | some e => .error s!"line {ln}: {e}"
                 | none =>
@@ -922,7 +922,7 @@ def readBlockAt : Nat → Nat → ReadCtx → RState → Lines → List QECProg 
                     obs := st.obs ++ [obRange ln st.binders "anc" ar,
                                       obCovered ln st.binders st.live "`merge`" ar,
                                       obMergedN ln st.binders dp.2.1 addrs,
-                                      -- ONE product, so `t = 1` — today's rule, unchanged.
+                                      -- One product, so `t = 1` — today's rule, unchanged.
                                       obMergedK ln st.binders dp.2.2 [fac]]
                             ++ addrs.map (fun a => obAddr ln st.binders "`merge`" a) }
                 match readBlockAt f cInd C st0 rest [] with

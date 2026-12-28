@@ -110,7 +110,7 @@ theorem gidney_adder_bit_step_faithful_last_fwd_rev_id
     rw [← Matrix.mul_assoc (uc_eval (BaseUCom.CNOT _ _))
                             (uc_eval (BaseUCom.CNOT _ _))
                             (uc_eval (BaseUCom.CCX _ _ _))]
-    -- `uc_eval CNOT * uc_eval CNOT` IS `uc_eval (seq CNOT CNOT)` by
+    -- `uc_eval CNOT * uc_eval CNOT` is `uc_eval (seq CNOT CNOT)` by
     -- defeq; use `show` to align with CNOT_CNOT_eq_one's statement
     show uc_eval (BaseUCom.CCX (read_idx i) (target_idx i) (carry_idx i) : BaseUCom dim)
          * (uc_eval (UCom.seq (BaseUCom.CNOT (carry_idx (i - 1)) (carry_idx i))
@@ -163,7 +163,7 @@ theorem gidney_adder_forward_faithful_interior_correct
 
 /-- Action of the simplified `gidney_adder_bit_step (i+1)` on basis
     states: XORs `(read[i+1] ∧ target[i+1]) ⊕ carry[i]` into `carry[i+1]`.
-    **This is NOT Gidney's actual carry** (`gidney_adder_bit_step` is the
+    **This is not Gidney's actual carry** (`gidney_adder_bit_step` is the
     cost-only skeleton step of `RippleCarryAdderCostSkeleton.lean`);
     proving it here makes the discrepancy explicit. -/
 theorem gidney_adder_bit_step_succ_simplified (dim i : Nat) (f : Nat → Bool)
@@ -302,7 +302,7 @@ theorem tcount_gidney_adder_uncompute_proper (n : Nat) :
 
     **Verified-tier chain** (adder side, mirror of
     `prefix_and_cascade_uncompute_eq_one`). Confirms that the simplified-bit-step forward cascade
-    IS reversible by its proper inverse without measurement. -/
+    is reversible by its proper inverse without measurement. -/
 theorem gidney_adder_forward_uncompute_proper_eq_one
     (dim : Nat) (hdim : 0 < dim) :
     ∀ n, 3 * n ≤ dim →

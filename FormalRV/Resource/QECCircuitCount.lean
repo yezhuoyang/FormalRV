@@ -87,10 +87,10 @@ theorem widthC_append (c d : PhysCircuit) :
 
 /-! ## Data vs. ancilla qubits (walked from the circuit).
 
-  A qubit is an ANCILLA if the circuit ever PREPS (resets) or MEASURES it —
+  A qubit is an ancilla if the circuit ever preps (resets) or measures it —
   the syndrome / surgery qubits, allocated and read out each round.  A qubit
-  is DATA if it is only ever a CX endpoint and is NEVER prepped or measured —
-  the persistent logical data of a code patch.  Both counters DEDUP-walk the
+  is data if it is only ever a CX endpoint and is never prepped or measured —
+  the persistent logical data of a code patch.  Both counters dedup-walk the
   actual circuit, so the totals are read off the syntactic object. -/
 
 open FormalRV.QEC.Circuit in
@@ -101,21 +101,21 @@ def ancillaOpQubit : PhysOp → Option Nat
   | .cx _ _   => none
 
 open FormalRV.QEC.Circuit in
-/-- The distinct ANCILLA qubits of a circuit: those prepped or measured. -/
+/-- The distinct ancilla qubits of a circuit: those prepped or measured. -/
 def ancillaQubits (c : PhysCircuit) : List Nat :=
   (c.filterMap ancillaOpQubit).dedup
 
 open FormalRV.QEC.Circuit in
-/-- The distinct DATA qubits: CX endpoints that are never prepped/measured. -/
+/-- The distinct data qubits: CX endpoints that are never prepped/measured. -/
 def dataQubits (c : PhysCircuit) : List Nat :=
   ((c.flatMap PhysOp.touches).filter (fun q => q ∉ ancillaQubits c)).dedup
 
 open FormalRV.QEC.Circuit in
-/-- **Number of ANCILLA qubits used** (independent walk of the circuit). -/
+/-- **Number of ancilla qubits used** (independent walk of the circuit). -/
 def numAncillaQubits (c : PhysCircuit) : Nat := (ancillaQubits c).length
 
 open FormalRV.QEC.Circuit in
-/-- **Number of DATA qubits used** (independent walk of the circuit). -/
+/-- **Number of data qubits used** (independent walk of the circuit). -/
 def numDataQubits (c : PhysCircuit) : Nat := (dataQubits c).length
 
 open FormalRV.QEC.Circuit in
@@ -126,7 +126,7 @@ def numPhysQubits (c : PhysCircuit) : Nat :=
   numDataQubits c + numAncillaQubits c
 
 open FormalRV.QEC.Circuit in
-/-- Data and ancilla qubit sets are DISJOINT (the split is well-defined). -/
+/-- Data and ancilla qubit sets are disjoint (the split is well-defined). -/
 theorem data_ancilla_disjoint (c : PhysCircuit) (q : Nat)
     (hd : q ∈ dataQubits c) : q ∉ ancillaQubits c := by
   unfold dataQubits at hd

@@ -37,7 +37,7 @@ open Matrix
 
 /-! ## §1 Support -/
 
-/-- **`σ` LIVES IN `|b⟩` AT WIRE `k`.**  Stated as the projector FIXING `σ`, which is exactly
+/-- **`σ` lives in `|b⟩` at wire `k`.**  Stated as the projector fixing `σ`, which is exactly
 `satisfiesWriter`'s shape — so the final result is the obligation's own predicate, not a
 paraphrase. -/
 def SuppAt (dim k : Nat) (b : Bool) (σ : DensityMat dim) : Prop :=
@@ -63,10 +63,10 @@ noncomputable def Corr (dim q a : Nat) : Square dim :=
   BaseUCom.proj q dim false * BaseUCom.proj a dim false
     + BaseUCom.proj q dim true * BaseUCom.proj a dim true
 
-/-- **THE LADDER RUNG TAKES `|0⟩_a` TO THE CORRELATED SUBSPACE.**
+/-- **The ladder rung takes `|0⟩_a` to the correlated subspace.**
 
 `CNOT(q,a) · P^a_0 · CNOT(q,a) = Corr q a`.  This is the whole reason a `measure Z q -> c` is a
-measurement OF `q`: the ancilla is not measured for its own sake, it is measured because the rung
+measurement of `q`: the ancilla is not measured for its own sake, it is measured because the rung
 has made it a copy. -/
 theorem cnot_conj_proj0 (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a) :
     ueval_cnot dim q a * BaseUCom.proj a dim false * ueval_cnot dim q a = Corr dim q a := by
@@ -87,7 +87,7 @@ theorem cnot_conj_proj0 (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q �
                 simp [σx, proj0, proj1, Matrix.mul_apply, Fin.sum_univ_two]])
     (hcomm proj0 proj0) (hcomm proj1 proj0) (hcomm proj0 σx) (hcomm proj1 σx)
 
-/-- **SUPPORT TRANSPORT ALONG THE RUNG.**  A state clean at `a` lands, after the rung, in the
+/-- **Support transport along the rung.**  A state clean at `a` lands, after the rung, in the
 correlated subspace.  `CNOT` is an involution, so inserting `L·L = 1` moves the projector across
 without any further hypothesis. -/
 theorem corr_of_cleanAt (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
@@ -141,12 +141,12 @@ theorem suppAt_of_proj (dim k : Nat) (b : Bool) (σ : DensityMat dim) :
         simp only [Matrix.mul_assoc]
     _ = _ := by rw [proj_mul_proj_self]
 
-/-- `SuppAt` IS the "squeeze does nothing" equation — the `keep` half of a conditional, named so
+/-- `SuppAt` is the "squeeze does nothing" equation — the `keep` half of a conditional, named so
 a caller can `rw` with it. -/
 theorem suppAt_keep {dim k : Nat} {b : Bool} {σ : DensityMat dim} (h : SuppAt dim k b σ) :
     BaseUCom.proj k dim b * σ * BaseUCom.proj k dim b = σ := h
 
-/-- **THE OTHER BRANCH IS ANNIHILATED** — this is what makes a `when` fire exactly once. -/
+/-- **The other branch is annihilated** — this is what makes a `when` fire exactly once. -/
 theorem suppAt_kill {dim k : Nat} {b : Bool} {σ : DensityMat dim} (h : SuppAt dim k b σ) :
     BaseUCom.proj k dim (!b) * σ * BaseUCom.proj k dim (!b) = 0 := by
   conv_lhs => rw [← h]
@@ -178,11 +178,11 @@ theorem suppAt_zero {dim k : Nat} {b : Bool} : SuppAt dim k b (0 : DensityMat di
   show _ * (0 : DensityMat dim) * _ = _
   simp
 
-/-- **`X` MOVES THE SUPPORT TO THE OTHER BRANCH** — the correction, in one line. -/
+/-- **`X` moves the support to the other branch** — the correction, in one line. -/
 theorem suppAt_flip {dim k : Nat} {b : Bool} {σ : DensityMat dim} (hk : k < dim)
     (h : SuppAt dim k b σ) :
     SuppAt dim k (!b) (pad_u dim k σx * σ * pad_u dim k σx) := by
-  -- BOTH DIRECTIONS ARE STATED.  Deriving the second from the first needs `!!b = b`, and the
+  -- Both directions are stated.  Deriving the second from the first needs `!!b = b`, and the
   --   rewrite then fires on the wrong occurrence; two `have`s cost less than that fight.
   have hx1 : BaseUCom.proj k dim (!b) * pad_u dim k σx
       = pad_u dim k σx * BaseUCom.proj k dim b := by
@@ -211,8 +211,8 @@ theorem suppAt_flip {dim k : Nat} {b : Bool} {σ : DensityMat dim} (hk : k < dim
           * pad_u dim k σx := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [h]
 
-/-- `suppAt_flip` with the Boolean already evaluated.  NOT DECORATION: when the caller's
-expected type is `SuppAt k true …`, elaborating `suppAt_flip` unifies `!?b =?= true` BEFORE `?b` is
+/-- `suppAt_flip` with the Boolean already evaluated.  Not decoration: when the caller's
+expected type is `SuppAt k true …`, elaborating `suppAt_flip` unifies `!?b =?= true` before `?b` is
 known, gets stuck, and falls through to unfolding `proj`/`pad_u` to the matrix entries — a 200k
 heartbeat timeout on a one-line fact.  Stating `false ↦ true` and `true ↦ false` separately keeps
 the unifier on the surface. -/
@@ -228,7 +228,7 @@ theorem suppAt_flip_tf {dim k : Nat} {σ : DensityMat dim} (hk : k < dim)
 
 /-! ## §4 The `mz` channel — the branch collapse, once
 
-THE TWO GATE DENOTATIONS, so the theorem is about the REAL constructors and not about matrices
+The two gate denotations, so the theorem is about the real constructors and not about matrices
 that happen to look like them. -/
 
 theorem uc_eval_CNOT_eq (dim q a : Nat) :
@@ -310,7 +310,7 @@ theorem squeeze_right {R : Type} [Ring R] (P Q A B : R)
     _ = P * A + Q * (0 : R) := by rw [hAA, hBA]
     _ = P * A := by noncomm_ring
 
-/-- **THE SPLIT.**  A state in the correlated subspace, squeezed at `a`, lands at the SAME
+/-- **The split.**  A state in the correlated subspace, squeezed at `a`, lands at the same
 value on `q`.  This is where the ancilla's outcome becomes the DATA's value — the one step that
 makes the gadget a measurement of `q` rather than of `a`. -/
 theorem corr_split (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
@@ -356,27 +356,27 @@ theorem corr_split (dim q a : Nat) (hq : q < dim) (ha : a < dim) (hqa : q ≠ a)
 
 /-! ## §5 The assembly — and the `c_eval` unfolding discipline that lets it elaborate
 
-THE FIRST ATTEMPT WAS WITHDRAWN: chaining §§1–4 through a `show`/`rfl` that unfolds `c_eval` over
+The first attempt was withdrawn: chaining §§1–4 through a `show`/`rfl` that unfolds `c_eval` over
 the four-level `Com` exhausted an 800k-heartbeat budget, whether the abbreviations were `set`
 bindings or raw terms.  The cause was elaboration, not mathematics: `c_eval (embedU (X q))` whnf's
 through `uc_eval` to `rotation π 0 π`, and the kernel then compares transcendental matrix entries.
 
-THE DISCIPLINE, stated once and obeyed below:
-  1. `c_eval` is unfolded ONLY by the constructor-shaped rewrites `c_eval_useq`/`c_eval_skip`
-     (`simp only`) and the leaf rewrites `c_eval_cnot`/`c_eval_meas_X` (`rw`).  NEVER by `show`,
+The discipline, stated once and obeyed below:
+  1. `c_eval` is unfolded only by the constructor-shaped rewrites `c_eval_useq`/`c_eval_skip`
+     (`simp only`) and the leaf rewrites `c_eval_cnot`/`c_eval_meas_X` (`rw`).  Never by `show`,
      `rfl`, `unfold c_eval`, or `simp [c_eval]`.
   2. Every leaf rewrite carries its Hermiticity already discharged (`Lᴴ = L`, `X_kᴴ = X_k`,
      `P_bᴴ = P_b`), so no intermediate is ever the wrong shape (`L σ L` against `L σ Lᴴ`).
-  3. Intermediate states are never named: each step is a lemma over a VARIABLE state with a
+  3. Intermediate states are never named: each step is a lemma over a variable state with a
      support hypothesis, and the composite (§6) is one `exact` chain.  No `set`, so no `rfl` under
      one.
 
-THE INVARIANT THE MIDDLE OF THE GADGET CARRIES IS `Copies` — "the record wire `c` is a classical
-copy of `q`".  It IS the branch collapse: two summands, each with its support pinned, and NOTHING
+The invariant the middle of the gadget carries is `Copies` — "the record wire `c` is a classical
+copy of `q`".  It is the branch collapse: two summands, each with its support pinned, and nothing
 about their amplitudes.  A caller that wants the weights reads the `outcomes` lane, not this. -/
 
 /-- `c_eval` of a conditional gate, with the projectors' Hermiticity already discharged.
-USE AS A REWRITE, NEVER AS A `show`: forcing this shape by defeq drags `uc_eval (X q)` down to
+Use as a rewrite, never as a `show`: forcing this shape by defeq drags `uc_eval (X q)` down to
 `rotation π 0 π` and the elaborator spends its whole budget on transcendentals. -/
 theorem c_eval_meas_embedU {dim : Nat} (n : Nat) (U : BaseUCom dim) (ρ : DensityMat dim) :
     c_eval (Com.meas n (Com.embedU U) Com.cskip) ρ
@@ -386,8 +386,8 @@ theorem c_eval_meas_embedU {dim : Nat} (n : Nat) (U : BaseUCom dim) (ρ : Densit
       + BaseUCom.proj n dim false * ρ * (BaseUCom.proj n dim false)ᴴ = _
   rw [BaseUCom.proj_conjTranspose, BaseUCom.proj_conjTranspose]
 
-/-- **THE BRANCH RULE.**  A `Com.meas` lands in `|b⟩_k` if both continuations do.
-THIS IS WHERE THE BRANCH SUM WOULD BE COLLAPSED — once, for the whole gadget. -/
+/-- **The branch rule.**  A `Com.meas` lands in `|b⟩_k` if both continuations do.
+This is where the branch sum would be collapsed — once, for the whole gadget. -/
 theorem suppAt_meas {dim k n : Nat} {b : Bool} (A B : BaseCom dim) (ρ : DensityMat dim)
     (hA : SuppAt dim k b (c_eval A (BaseUCom.proj n dim true * ρ * BaseUCom.proj n dim true)))
     (hB : SuppAt dim k b (c_eval B (BaseUCom.proj n dim false * ρ * BaseUCom.proj n dim false))) :
@@ -425,28 +425,28 @@ theorem c_eval_meas_skipseq {dim : Nat} (n : Nat) (A B : BaseCom dim) (ρ : Dens
 
 /-! ### §5b  Support transport, with Hermiticity built in -/
 
-/-- `suppAt_conj` for a HERMITIAN `U`, so the result is `U σ U` — the shape the leaves emit. -/
+/-- `suppAt_conj` for a Hermitian `U`, so the result is `U σ U` — the shape the leaves emit. -/
 theorem suppAt_conj_herm {dim k : Nat} {b : Bool} {σ : DensityMat dim} (U : Square dim)
     (hUH : Uᴴ = U) (hU : U * BaseUCom.proj k dim b = BaseUCom.proj k dim b * U)
     (h : SuppAt dim k b σ) : SuppAt dim k b (U * σ * U) := by
   have := suppAt_conj U hU h
   rwa [hUH] at this
 
-/-- A projector on ANOTHER wire leaves support alone. -/
+/-- A projector on another wire leaves support alone. -/
 theorem suppAt_proj_other {dim k j : Nat} {b : Bool} (hjk : j ≠ k) (b' : Bool)
     {σ : DensityMat dim} (h : SuppAt dim k b σ) :
     SuppAt dim k b (BaseUCom.proj j dim b' * σ * BaseUCom.proj j dim b') :=
   suppAt_conj_herm _ (BaseUCom.proj_conjTranspose j dim b')
     (pad_u_disjoint_comm' dim j k (BaseUCom.bool_to_matrix b') (BaseUCom.bool_to_matrix b) hjk) h
 
-/-- An `X` on ANOTHER wire leaves support alone. -/
+/-- An `X` on another wire leaves support alone. -/
 theorem suppAt_X_other {dim k j : Nat} {b : Bool} (hjk : j ≠ k)
     {σ : DensityMat dim} (h : SuppAt dim k b σ) :
     SuppAt dim k b (pad_u dim j σx * σ * pad_u dim j σx) :=
   suppAt_conj_herm _ (by rw [pad_u_conjTranspose, σx_conjTranspose])
     (pad_u_disjoint_comm' dim j k σx (BaseUCom.bool_to_matrix b) hjk) h
 
-/-- `CNOT(q,a)` commutes with a projector on a THIRD wire — the record, once written, is untouched
+/-- `CNOT(q,a)` commutes with a projector on a third wire — the record, once written, is untouched
 by the second rung.  Needs only distinctness: `pad_u_disjoint_comm'` is bound-free. -/
 theorem cnot_comm_projOther (dim q a c : Nat) (hcq : c ≠ q) (hca : c ≠ a) (b : Bool) :
     ueval_cnot dim q a * BaseUCom.proj c dim b = BaseUCom.proj c dim b * ueval_cnot dim q a := by
@@ -473,14 +473,14 @@ theorem cnot_comm_projOther (dim q a c : Nat) (hcq : c ≠ q) (hca : c ≠ a) (b
 
 /-! ### §5c  The invariant — `c` is a classical copy of `q` -/
 
-/-- **`ρ` splits into a `q=c=1` summand and a `q=c=0` summand.**  This is the ENTIRE content of
+/-- **`ρ` splits into a `q=c=1` summand and a `q=c=0` summand.**  This is the entire content of
 "the measurement wrote the outcome into `c`": two summands with pinned support, no weights. -/
 def Copies (dim q c : Nat) (ρ : DensityMat dim) : Prop :=
   ∃ ρ₁ ρ₀ : DensityMat dim, ρ = ρ₁ + ρ₀
     ∧ SuppAt dim q true ρ₁ ∧ SuppAt dim c true ρ₁
     ∧ SuppAt dim q false ρ₀ ∧ SuppAt dim c false ρ₀
 
-/-- **THE MEASUREMENT WRITES THE COPY.**  From the correlated subspace (`a = q`) with a clean
+/-- **The measurement writes the copy.**  From the correlated subspace (`a = q`) with a clean
 `c`, `meas a (X c)` yields a `Copies` state: the `a=1` branch is flipped onto `c=1` and, by
 `corr_split`, sits at `q=1`; the `a=0` branch is untouched at `c=0` and sits at `q=0`. -/
 theorem copies_of_meas (dim q a c : Nat) (hq : q < dim) (ha : a < dim) (hc : c < dim)
@@ -495,7 +495,7 @@ theorem copies_of_meas (dim q a c : Nat) (hq : q < dim) (ha : a < dim) (hc : c <
   · exact corr_split dim q a hq ha hqa τ hCorr false
   · exact suppAt_proj_other hac false hτc
 
-/-- **THE SECOND RUNG KEEPS THE COPY** — `L` commutes with `P^q` (its control) and with `P^c`
+/-- **The second rung keeps the copy** — `L` commutes with `P^q` (its control) and with `P^c`
 (a third wire), so both summands keep their support. -/
 theorem copies_cnot (dim q a c : Nat) (hq : q < dim) (ha : a < dim)
     (hqa : q ≠ a) (hqc : q ≠ c) (hac : a ≠ c) {ρ : DensityMat dim} (h : Copies dim q c ρ) :
@@ -513,9 +513,9 @@ theorem copies_cnot (dim q a c : Nat) (hq : q < dim) (ha : a < dim)
   · exact suppAt_conj_herm _ hH
       (cnot_comm_projOther dim q a c (Ne.symm hqc) (Ne.symm hac) false) h0c
 
-/-- **THE CORRECTION.**  On a `Copies` state, `meas c (X q)` fires `X_q` on exactly the `q=1`
+/-- **The correction.**  On a `Copies` state, `meas c (X q)` fires `X_q` on exactly the `q=1`
 summand (`P^c_1` annihilates the other) and passes the `q=0` summand through — both land at
-`|0⟩_q`.  THIS is where the two branches become ONE support statement. -/
+`|0⟩_q`.  This is where the two branches become one support statement. -/
 theorem suppAt_of_copies (dim q c : Nat) (hq : q < dim) {ρ : DensityMat dim}
     (h : Copies dim q c ρ) :
     SuppAt dim q false
@@ -534,12 +534,12 @@ theorem suppAt_of_copies (dim q c : Nat) (hq : q < dim) {ρ : DensityMat dim}
 
 /-! ## §6 The composite — `mz` lands in `|0⟩_q` -/
 
-/-- **THE COMPILED `mz` BODY**, exactly as `allocCircAt` + `Circ.toBaseCom` emit it — every `skip`
-the folds seed is KEPT, because the theorem is about the artifact's lowering, not a tidy twin.
+/-- **The compiled `mz` body**, exactly as `allocCircAt` + `Circ.toBaseCom` emit it — every `skip`
+the folds seed is kept, because the theorem is about the artifact's lowering, not a tidy twin.
 `q` = the data wire, `a` = `measAnc`, `c` = the record wire.
-PINNED to the compiler: `Examples/Primer/MzPPMSpecSat.mz_lowers` proves
+Pinned to the compiler: `Examples/Primer/MzPPMSpecSat.mz_lowers` proves
 `ppmDenote genv 8 aenv dim ab mb ma env mzBodyP = some (mzComC dim q0 (ma.eval …) cb)` for the
-PARSED gadget body of `primer.qppm`/`DJ.qppm`, so this is the artifact's lowering and not a
+parsed gadget body of `primer.qppm`/`DJ.qppm`, so this is the artifact's lowering and not a
 twin.
 Distinct from `Ex3_MeasUncompute.mzCom`, which is the `.prog` rail's `measure; reset` and has no
 ancilla or record. -/
@@ -552,8 +552,8 @@ noncomputable def mzComC (dim q a c : Nat) : BaseCom dim :=
             (Com.useq Com.cskip Com.cskip)))))
     (Com.meas c (Com.useq Com.cskip (Com.embedU (BaseUCom.X q))) Com.cskip)
 
-/-- **`mz` LANDS IN `|0⟩_q`** — the module docstring's argument, as one `exact` chain over §5's lemmas.
-`a` AND `c` MUST START CLEAN; the spec language supplies that (an `assumes` pins every unnamed
+/-- **`mz` lands in `|0⟩_q`** — the module docstring's argument, as one `exact` chain over §5's lemmas.
+`a` and `c` must start clean; the spec language supplies that (an `assumes` pins every unnamed
 wire to `|0⟩`), and the `ppmSpecSat` row discharges it from the `assumes` rather than assuming it.
 The proof never unfolds `c_eval` by defeq — `simp only` with the two constructor rewrites, then
 the chain.  It elaborates in well under a second where the `show`/`rfl` route exhausted 800k. -/

@@ -54,7 +54,7 @@ def release (v : String → Nat) : Nat := v "cb" + lkRecords v
 def fixup (v : String → Nat) : Nat := release v + 2 * v "ell" + 1
 def records (v : String → Nat) : Nat := release v + lkRecords v
 
-/-- the band's width IS the sum of the eleven sub-band widths, in the original's association -/
+/-- the band's width is the sum of the eleven sub-band widths, in the original's association -/
 theorem band_width_split (v : String → Nat) :
     bandWidth v = lkRecords v + (v "ell" + ((v "ell" + 1) + (v "ell" + (1 + (1 + (lkRecords v +
       ((v "ell" + 1) + ((v "ell" + 1) + (relW v + relW v))))))))) := by

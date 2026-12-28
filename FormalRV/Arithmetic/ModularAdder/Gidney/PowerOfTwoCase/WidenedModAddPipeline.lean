@@ -244,7 +244,7 @@ applied to a clean `adder_input_F (bits + 1) 0 x`. -/
 
 /-- After step 1, the read register is zero, carries are cleared, and
 target bits 0..bits encode `(x + c)` (no overflow under `x, c < N`).
-This is the WEAK normal-form: it does NOT claim function equality at
+This is the weak normal-form: it does not claim function equality at
 positions outside the working range. -/
 theorem addConstGate_modAdd_step1_state_normal
     (bits N c x : Nat) (hbits : 1 ≤ bits) (hN : N ≤ 2^bits)
@@ -275,7 +275,7 @@ theorem addConstGate_modAdd_step1_state_normal
 /-! ### Weak normal-form for step 2 (`subConstGate`)
 
 Applied to a clean `adder_input_F (bits + 1) 0 s` (idealised input —
-NOT the actual post-step-1 state, but the structurally-clean version),
+not the actual post-step-1 state, but the structurally-clean version),
 `subConstGate (bits + 1) N` writes the widened-subtraction bits and
 places the comparison flag at `target_idx bits`. -/
 

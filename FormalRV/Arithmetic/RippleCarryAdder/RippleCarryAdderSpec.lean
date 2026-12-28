@@ -75,7 +75,7 @@ theorem adder_input_F_at_high
 /-! ## Register decoders (LSB-first)
 
 `read[i] = 3*i`, `target[i] = 3*i+1`, `carry[i] = 3*i+2` each contribute weight
-`2^i`. NOTE: this is LSB-first, unlike the big-endian `Framework.funbool_to_nat`. -/
+`2^i`. Note: this is LSB-first, unlike the big-endian `Framework.funbool_to_nat`. -/
 
 /-- Decoder: value of the `read` register at width `n`, LSB-first. -/
 def gidney_read_val : Nat → (Nat → Bool) → Nat

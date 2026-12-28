@@ -21,7 +21,7 @@ open FormalRV.Framework.Gate
 
 /-! ## The base adder `gidney_adder` -/
 
-/-- **Gidney adder — semantic correctness (THE headline).**
+/-- **Gidney adder — semantic correctness (the headline).**
 
 Running `gidney_adder n` (the canonical no-measurement faithful adder) on the
 standard input encoding `adder_input_F n a b` (read register = `a`, target

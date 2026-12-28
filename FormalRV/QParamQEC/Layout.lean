@@ -48,7 +48,7 @@ structure BlockFamily where
   count : Nat
   code  : CSSCode
   /-- Logical qubits per block — `k`.  Kept explicit rather than derived: computing `k` needs the
-  code's rank, and a declaration a human wrote should be CHECKED against the code, not silently
+  code's rank, and a declaration a human wrote should be checked against the code, not silently
   replaced by it.  `LayoutPins` is where that check lives. -/
   k     : Nat
 
@@ -71,8 +71,8 @@ structure Addr where
   logical : Nat
   deriving DecidableEq, Repr
 
-/-- **THE ADDRESS IS IN RANGE.**  Mirrors `BlockLayout.wfAddr` (`idx < b.k`) and adds the family
-and block-count clauses the family layer introduces.  An out-of-range address must be a PARSE
+/-- **The address is in range.**  Mirrors `BlockLayout.wfAddr` (`idx < b.k`) and adds the family
+and block-count clauses the family layer introduces.  An out-of-range address must be a parse
 error: `ResourceModel.xLogicalWt` returns `0` past the end of the basis, and a silent `0` weight
 would make a surgery look free. -/
 def addrOK (D : QecDecl) (a : Addr) : Bool :=
@@ -107,7 +107,7 @@ def totalLogical (D : QecDecl) : Nat :=
 /-- CNOTs one family spends per extraction round, idle. -/
 def familyCxPerRound (f : BlockFamily) : Nat := f.count * stabCx f.code
 
-/-- **IDLE SYNDROME EXTRACTION OVER `T` ROUNDS.**  Every declared block extracts every round
+/-- **Idle syndrome extraction over `T` rounds.**  Every declared block extracts every round
 whether or not it is in surgery.  This term is `blocks × rounds × Σweights`, and at scale it
 dominates: it is the reason duration belongs to this layer. -/
 def idleCxOver (D : QecDecl) (T : Nat) : Nat :=

@@ -79,7 +79,7 @@ def toStabilizers (c : CSSCode) : StabilizerState :=
 /-! ## Adapter to the flat resource container `Framework.QECCode` -/
 
 /-- Project to the flat L4 resource container.  `k` and `d` are supplied
-    separately (distance is NOT derived — honest residue; `k` derivation
+    separately (distance is not derived — honest residue; `k` derivation
     needs GF(2) rank, a later module). -/
 def toQECCode (c : CSSCode) (k d : Nat) : Framework.QECCode :=
   { n := c.n, k := k, d := d, hx := c.hx, hz := c.hz }
@@ -154,7 +154,7 @@ theorem xz_anti_count (a b : BoolVec) :
         cases x <;> cases y <;> rfl
       rw [hhead]
 
-/-- An X-row stabilizer commutes with a Z-row stabilizer IFF their supports
+/-- An X-row stabilizer commutes with a Z-row stabilizer iff their supports
     are GF(2)-orthogonal (even overlap) — the symplectic pairing equals the
     GF(2) inner product `dotBit`. -/
 theorem xStab_zStab_commutes (a b : BoolVec) :
@@ -168,7 +168,7 @@ theorem xStab_zStab_commutes (a b : BoolVec) :
 
 /-- **The stabilizer-measurement circuit implements the specified code.**
     For a well-shaped CSS code, the lowered measured operators
-    `toStabilizers c` form a valid (pairwise-commuting) stabilizer code IFF
+    `toStabilizers c` form a valid (pairwise-commuting) stabilizer code iff
     the CSS commutation condition `H_X · H_Z^T = 0` holds.  Equivalently:
     the syndrome-extraction circuit realises a genuine stabilizer code
     exactly when the specified check matrices are a valid CSS code, and the
@@ -197,7 +197,7 @@ theorem syndrome_circuit_implements_code (c : CSSCode) (hws : c.well_shaped = tr
       subst hgr
       simp only [decide_eq_true_eq, zStab_ops, List.length_map]
       exact hzlen row hrow
-  -- Commutation validity holds IFF the CSS condition holds.
+  -- Commutation validity holds iff the CSS condition holds.
   have hcomm : StabilizerState.valid_commuting (c.toStabilizers) = true
       ↔ c.css_condition = true := by
     rw [StabilizerState.valid_commuting, List.all_eq_true]

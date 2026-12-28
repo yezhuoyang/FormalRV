@@ -44,7 +44,7 @@ def countX : Gate → Nat
   | _          => 0
 
 /-- **Identity count.**  The number of `Gate.I` identity nodes.  Unlike the other
-counters, an identity is NOT a physical gate — but its `Gate.toUCom` translation
+counters, an identity is not a physical gate — but its `Gate.toUCom` translation
 `BaseUCom.ID 0` is a structurally-present `app1 U_I` node contributing one identity,
 one one-qubit slot, and one structural gate.  The `uRVec (Gate.toUCom …)` bridge
 therefore needs a Gate-level identity counter for its `idc` field. -/
@@ -61,7 +61,7 @@ def gateCount : Gate → Nat
   | .CCX _ _ _ => 1
   | .seq a b   => gateCount a + gateCount b
 
-/-- **Sequential depth** (a TIME resource). -/
+/-- **Sequential depth** (a time resource). -/
 def depth : Gate → Nat
   | .I         => 0
   | .X _       => 1
@@ -71,13 +71,13 @@ def depth : Gate → Nat
 
 /-! ### Space resource: the qubit count.
 
-The gate/depth counters above are TIME resources.  `width` is the SPACE
+The gate/depth counters above are time resources.  `width` is the space
 resource — the number of qubits the circuit needs. -/
 
 /-- **Qubit count (register width).**  The largest qubit index the circuit
 touches, plus one — the size of the register the machine must allocate.  (Gate-IR
 gadgets use dense `0..w-1` indexing, so this is the qubit count.)  This is the
-SPACE resource, dual to the gate counts (TIME). -/
+space resource, dual to the gate counts (time). -/
 def width : Gate → Nat
   | .I         => 0
   | .X q       => q + 1
@@ -104,7 +104,7 @@ def width : Gate → Nat
 /-! ## §3. Bridges to the legacy `Core.Gate` counters (interoperability).
 
 The arithmetic resource theorems are stated with `Gate.tcount` / `Gate.gcount`;
-these bridges show the canonical `Resource` counters are the SAME functions, so
+these bridges show the canonical `Resource` counters are the same functions, so
 those theorems are already statements about `Resource.countT` / `gateCount`. -/
 
 @[simp] theorem countT_eq_tcount (g : Gate) : countT g = Gate.tcount g := by
@@ -124,7 +124,7 @@ those theorems are already statements about `Resource.countT` / `gateCount`. -/
 
 /-! ## §4. Internal consistency: the T-count is exactly 7 per Toffoli.
 
-This ties two INDEPENDENT counters together — proof that `countT` really is "7 ×
+This ties two independent counters together — proof that `countT` really is "7 ×
 Toffolis", computed from the same tree. -/
 
 theorem countT_eq_seven_countToffoli (g : Gate) :
@@ -141,7 +141,7 @@ example : countToffoli (.seq (.CCX 0 1 2) (.CCX 1 2 3)) = 2 := by decide
 example : gateCount (.seq (.X 0) (.CCX 0 1 2)) = 2 := by decide
 example : countT (.seq (.CCX 0 1 2) (.CCX 0 1 2)) = 7 * countToffoli (.seq (.CCX 0 1 2) (.CCX 0 1 2)) :=
   countT_eq_seven_countToffoli _
-example : width (.CCX 0 1 2) = 3 := by decide          -- SPACE: 3 qubits
+example : width (.CCX 0 1 2) = 3 := by decide          -- Space: 3 qubits
 example : width (.seq (.X 0) (.CX 1 2)) = 3 := by decide
 
 end FormalRV.Resource

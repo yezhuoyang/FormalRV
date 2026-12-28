@@ -46,7 +46,7 @@ def RAngle.eighths : RAngle → Nat
 
 /-- One Pauli-product rotation `e^{∓iθ·axis}` (`neg = true` is the `+i`
 direction, i.e. angle `−θ`: `T† = Z_{−π/8}`).  The axis is a sparse
-canonical Pauli product on the LOGICAL data qubits — no ancillas at this
+canonical Pauli product on the logical data qubits — no ancillas at this
 layer. -/
 structure Rot where
   neg   : Bool
@@ -54,7 +54,7 @@ structure Rot where
   axis  : PauliProduct
   deriving Repr, DecidableEq
 
-/-- A PARALLEL layer: rotations whose axes pairwise commute (enforced by
+/-- A parallel layer: rotations whose axes pairwise commute (enforced by
 `RotLayer.wf`), hence simultaneously executable.  One layer = one unit of
 parallel logical depth. -/
 abbrev RotLayer := List Rot
@@ -64,8 +64,8 @@ abbrev RotProg := List RotLayer
 
 /-! ## §3. Commutation of sparse Pauli products (decidable, structural).
 
-Two Pauli products commute iff the number of qubits where BOTH act with
-DIFFERENT kinds is even.  The check is a structural `countP`, so it kernel-
+Two Pauli products commute iff the number of qubits where both act with
+different kinds is even.  The check is a structural `countP`, so it kernel-
 evaluates (`decide` works on concrete layers). -/
 
 /-- Does `f`'s qubit appear in `Q` with a different (anticommuting) kind? -/
@@ -112,7 +112,7 @@ def RotLayer.width : RotLayer → Nat
   | r :: t => max r.width (RotLayer.width t)
 
 /-- **Quantum width** of a program: the number of logical qubits it touches.
-There are no ancillas at this layer, so this is the DATA width. -/
+There are no ancillas at this layer, so this is the data width. -/
 def RotProg.width : RotProg → Nat
   | []     => 0
   | L :: p => max L.width (RotProg.width p)
@@ -174,7 +174,7 @@ example : RotLayer.wf
 example : RotLayer.wf
     [⟨false, .piQuarter, [⟨0, .x⟩, ⟨1, .x⟩]⟩,
      ⟨true,  .piQuarter, [⟨0, .z⟩, ⟨1, .z⟩]⟩] = true := by decide
--- An anticommuting pair is NOT a parallel layer.
+-- An anticommuting pair is not a parallel layer.
 example : RotLayer.wf
     [⟨false, .piEighth, [⟨0, .x⟩]⟩, ⟨false, .piEighth, [⟨0, .z⟩]⟩] = false := by
   decide

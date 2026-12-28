@@ -15,11 +15,11 @@ namespace FormalRV.Shor.Program.GateLang
 /-! ## §5. Decidable guards — no silent defaults
 
 Every partial entry point below is paired with a decidable guard, so a program that leaves an
-entry point's domain is REFUSED rather than silently read as an identity or a zero cost.
+entry point's domain is refused rather than silently read as an identity or a zero cost.
 
 **Argument convention.** Where both environments are fixed parameters they appear adjacent and
 in the order `(env : VarEnv) (aenv : ArrEnv)`. `Circ.instantiate` is the one exception: its
-`env` GROWS during the recursion, so it trails `fuel`, and the static configuration
+`env` grows during the recursion, so it trails `fuel`, and the static configuration
 (`genv`, `aenv`) leads. -/
 
 /-- Fully inlined and lowerable to a `Gate`: no `call`, no `inv`, no `prim`, no quantum-only
@@ -49,7 +49,7 @@ def Circ.ctrlFree : Circ → Bool
 
 /-- `Circ.reverse` really is the inverse here: no `measure` (irreversible), no `Rz` (needs the
     conjugate phase), no un-expanded `call` (`reverse` cannot descend into one), and no `prim`
-    (the inverse of a named unitary is a DIFFERENT named unitary, not the same one). -/
+    (the inverse of a named unitary is a different named unitary, not the same one). -/
 def Circ.reverseOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .call _ _ _ | .prim _ _ => false
   | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.reverseOk
@@ -60,22 +60,22 @@ def Circ.reverseOk : Circ → Bool
 /-- **`Circ.reverse` really is the inverse here** — the `Circ.reverse` counterpart of
     `Circ.reverseOk`, differing in exactly one arm and for exactly one reason.
 
-    THESE TWO GUARDS ARE NOT A SECOND RAIL, AND THE DIFFERENCE IS NOT COSMETIC.  They answer
-    DIFFERENT QUESTIONS, and the `.call` arm is where the questions diverge:
+    These two guards are not a second rail, and the difference is not cosmetic.  They answer
+    different questions, and the `.call` arm is where the questions diverge:
 
-      `Circ.reverseOk`   — "is this term its own inverse AS IT STANDS, without inlining?"
-                           REFUSES `.call`: nothing here knows what the callee is.
-      `Circ.reverseDOk`  — "is this term reversible ONCE ITS CALLS ARE RESOLVED?"
-                           ADMITS `.call`, because `Circ.reverse` flips the direction on the NAME
+      `Circ.reverseOk`   — "is this term its own inverse as it stands, without inlining?"
+                           Refuses `.call`: nothing here knows what the callee is.
+      `Circ.reverseDOk`  — "is this term reversible once its calls are resolved?"
+                           Admits `.call`, because `Circ.reverse` flips the direction on the name
                            and the reversal survives to the inlining site.
 
-    ⇒ `reverseDOk` is the right guard for an `uncompute` at the SURFACE (the checker can close over
+    ⇒ `reverseDOk` is the right guard for an `uncompute` at the surface (the checker can close over
     the callee transitively — `FormalRV/QParamSpec/Parser.lean`'s `reverseClosureOk`).  `reverseOk` is the
-    right guard for a walk that must decide LOCALLY, and it is the CONSERVATIVE one: it refuses
+    right guard for a walk that must decide locally, and it is the conservative one: it refuses
     some terms it could now accept and nothing more.  Widening it would loosen a guard eleven
     consumer files rely on to exclude calls — the repo's permissive-constant vacuity shape.
 
-    `Rz` IS REFUSED BY BOTH, and no mechanism changes that: `Rz q k` denotes
+    `Rz` is refused by both, and no mechanism changes that: `Rz q k` denotes
     `diag(1, e^{−iπ/2^k})` with a fixed sign and its conjugate is not an `Rz`. -/
 def Circ.reverseDOk : Circ → Bool
   | .measure _ _ | .Rz _ _ | .prim _ _ => false
@@ -95,7 +95,7 @@ def Circ.freeVars (bound : List String) : Circ → List String
   | .ite p a b       => p.freeVars bound ++ a.freeVars bound ++ b.freeVars bound
   | .seq a b         => a.freeVars bound ++ b.freeVars bound
   | .prim _ args     => (args.map (fun e => e.freeVars bound)).flatten
-  -- THE MAP IS PART OF THE TERM: its free variables are the call's free variables.
+  -- The map is part of the term: its free variables are the call's free variables.
   | .call _ args m   => (args.map (fun e => e.freeVars bound)).flatten ++ m.freeVars bound
   | .forRange v lo hi b | .forRangeH v lo hi b =>
       lo.freeVars bound ++ hi.freeVars bound ++ b.freeVars (v :: bound)
@@ -152,37 +152,37 @@ unexpanded program carries its own parameters free (`shorProgram` mentions `m`, 
 to be supplied by the `VarEnv` the cost walk runs under.  The predicate is therefore *call-free,
 and every remaining free name is one the environment supplies* — which is what `known` is. -/
 
-/-- **THE GROUNDNESS GUARD.**  Call-free AND carrying no free name outside `known`.
+/-- **The groundness guard.**  Call-free and carrying no free name outside `known`.
 
     `known` is the list of variables the ambient `VarEnv` supplies, so `groundIn [] c` is full
     groundness and `groundIn (env.map Prod.fst) c` is "ready to be priced under `env`".
 
-    THIS IS STRICTLY STRONGER THAN `hasCall = false` — see the fuel window above.  Anywhere a
+    This is strictly stronger than `hasCall = false` — see the fuel window above.  Anywhere a
     guard means *"the elaborate is finished"*, this is the predicate and `hasCall` is not. -/
 def Circ.groundIn (known : List String) (c : Circ) : Bool :=
   !c.hasCall && (c.freeVars known).isEmpty
 
 /-- Full groundness: no calls, no free names at all.  `groundIn []`.
 
-    **THE WORD "GROUND" IS TRIPLE-BOOKED IN THIS TREE, AND TWO OF THE THREE MEAN THE SAME
-    THING WHILE THIS ONE DOES NOT.**  Read this before writing `ground` anywhere:
+    **The word "ground" is triple-booked in this tree, and two of the three mean the same
+    thing while this one does not.**  Read this before writing `ground` anywhere:
 
     | name | means | accepts `forRange 0 3 (X (var "i"))`? |
     |---|---|---|
     | `FormalRV.QParam.isGround` (`FormalRV/QParam/Elab.lean`) | `elabAt`'s image: every index a `.lit`, no `call`/`ite`/loop | **no** |
-    | `ProgramAdapters.CircGround.ground` (`FormalRV/Compile/Passes/QecSemantics.lean`) | `instantiate`'s image — the SAME predicate, second copy | **no** |
+    | `ProgramAdapters.CircGround.ground` (`FormalRV/Compile/Passes/QecSemantics.lean`) | `instantiate`'s image — the same predicate, second copy | **no** |
     | `Circ.groundClosed` (here) | call-free ∧ no free names | **yes** |
 
-    THE FIRST TWO ARE A PRE-EXISTING DUPLICATE — the same predicate ARM FOR ARM (the arms are
-    written in a different ORDER and with different binder names, so a textual diff does not show
+    The first two are a pre-existing duplicate — the same predicate arm for arm (the arms are
+    written in a different order and with different binder names, so a textual diff does not show
     it; each also carries its own private `isLitE`).  Not deduplicated here — neither is mine and
     both have consumers — but recorded so the next reader does not make it three.
 
-    THIS ONE IS GENUINELY DIFFERENT and deliberately WEAKER: it accepts a loop whose bounds are
+    This one is genuinely different and deliberately weaker: it accepts a loop whose bounds are
     closed, which is exactly the shape `elabAt`/`pevalAt` leave behind and exactly what `Circ.cost?`
     is built to price.  Demanding the other notion would refuse every term the cost walk exists for.
-    So `isGround c = true → c.groundClosed = true`, and the converse is FALSE.
-    VERIFIED, NOT ASSERTED: on `forRange "i" 0 3 (X (var "i"))` — the positive control below —
+    So `isGround c = true → c.groundClosed = true`, and the converse is false.
+    Verified, not asserted: on `forRange "i" 0 3 (X (var "i"))` — the positive control below —
     `(groundClosed, CircGround.ground) = (true, false)`. -/
 def Circ.groundClosed (c : Circ) : Bool := c.groundIn []
 
@@ -194,11 +194,11 @@ theorem Circ.freeVars_isEmpty_of_groundIn {known : List String} {c : Circ}
     (h : c.groundIn known = true) : (c.freeVars known).isEmpty = true := by
   simp only [Circ.groundIn, Bool.and_eq_true, Bool.not_eq_true'] at h; exact h.2
 
-/-- Every `call` in `c` names a gadget that EXISTS in `genv` and is applied to exactly as many
+/-- Every `call` in `c` names a gadget that exists in `genv` and is applied to exactly as many
     arguments as it has parameters.
 
     This exists because a real bug got through without it.  `Circ.substE` zips a gadget's
-    parameter list against the argument list, and `List.zip` TRUNCATES: calling an 8-parameter
+    parameter list against the argument list, and `List.zip` truncates: calling an 8-parameter
     gadget with 7 arguments silently shifts every argument after the missing one by a position
     (`ctrl` takes `tOff`'s value, `tOff` takes `cb`'s, and the last parameter falls through to the
     ambient environment).  In `GE2021Paper` §3 exactly that happened, and the guard still passed
@@ -207,7 +207,7 @@ theorem Circ.freeVars_isEmpty_of_groundIn {known : List String} {c : Circ}
 
     An arity mismatch is never intentional, so this is a well-formedness check, not a lint. -/
 def Circ.callsWellFormed (genv : GadgetEnv) : Circ → Bool
-  -- a REVERSED call is a call to the same gadget, so it is well-formed on the same terms.
+  -- a reversed call is a call to the same gadget, so it is well-formed on the same terms.
   | .call n args _ => match genv.find (if isRev n then dropRev n else n) with
       | some d => d.params.length == args.length
       | none   => false
@@ -240,8 +240,8 @@ def Circ.badCalls (genv : GadgetEnv) : Circ → List (String × Nat × Option Na
 def GadgetEnv.badCalls (genv : GadgetEnv) : List (String × String × Nat × Option Nat) :=
   genv.flatMap (fun d => (d.body.badCalls genv).map (fun b => (d.name, b.1, b.2.1, b.2.2)))
 
-/-- Record slots a term WRITES.  A `measure q c` writes `c`; a loop body counts ONCE, because a
-    slot indexed by the loop variable is one SITE, not one write per trip. -/
+/-- Record slots a term writes.  A `measure q c` writes `c`; a loop body counts once, because a
+    slot indexed by the loop variable is one site, not one write per trip. -/
 def Circ.recWrites : Circ → List GExpr
   | .measure _ c => [c]
   | .cif _ b | .ctrl _ b | .embed _ b | .cifPar _ _ _ _ b => b.recWrites
@@ -249,13 +249,13 @@ def Circ.recWrites : Circ → List GExpr
   | .forRange _ _ _ b | .forRangeH _ _ _ b | .forRangeDown _ _ b => b.recWrites
   | _ => []
 
-/-- **IS EVERY `cif` READING A SLOT SOMETHING ALREADY WROTE?**  Walked in EXECUTION ORDER, carrying
+/-- **Is every `cif` reading a slot something already wrote?**  Walked in execution order, carrying
     the slots written so far.  A loop body sees its own writes, because a later trip may legitimately
     read what an earlier trip stored. -/
 def Circ.recReadOK : List GExpr → Circ → Bool
-  -- `.call` / `.prim` stay OPAQUE and therefore FALSE, exactly as the old `classicalOK` did.
+  -- `.call` / `.prim` stay opaque and therefore false, exactly as the old `classicalOK` did.
   -- Returning `true` would make this vacuous on a program that is a sequence of calls — which
-  -- `ge2021FullShor` is, so its guard would certify nothing.  Run it on the INSTANTIATED program.
+  -- `ge2021FullShor` is, so its guard would certify nothing.  Run it on the instantiated program.
   | _,  .call _ _ _ | _, .prim _ _ => false
   | _,  .measure _ _ => true
   | wr, .cif c b     => wr.contains c && Circ.recReadOK wr b
@@ -267,31 +267,31 @@ def Circ.recReadOK : List GExpr → Circ → Bool
       Circ.recReadOK (wr ++ b.recWrites) b
   | _,  _ => true
 
-/-- **THE CLASSICAL-REGISTER DISCIPLINE.**  Two clauses, and neither is the old one.
+/-- **The classical-register discipline.**  Two clauses, and neither is the old one.
 
-    THIS USED TO BE `| .measure q c => q == c` — "every measurement records into its own wire".
-    That was not a discipline, it was an ALIAS, and it was forced: `Circ.toBaseCom` DISCARDED the
-    record index (`| .measure q _ => Com.meas (off + q) …`) and `cif c` RE-MEASURED wire `c`, so an
+    This used to be `| .measure q c => q == c` — "every measurement records into its own wire".
+    That was not a discipline, it was an alias, and it was forced: `Circ.toBaseCom` discarded the
+    record index (`| .measure q _ => Com.meas (off + q) …`) and `cif c` re-measured wire `c`, so an
     outcome survived only while it sat on the qubit it came from.  A record at a genuinely
     different address conditioned the reset on an unrelated wire — hence the alias.
 
-    The lowering now HONOURS the second index (measure the qubit, flip the record wire), so a
+    The lowering now honours the second index (measure the qubit, flip the record wire), so a
     record is a real, separate location and the question changes from "is the record the qubit?"
     to the two things that can actually go wrong with a register that starts at 0 and has no
     clear instruction:
 
-      WRITE-ONCE   a write is `rec := rec XOR outcome`, so ONE write assigns and TWO cancel;
-      READ-AFTER-WRITE  records start at 0, so a `when` on an unwritten slot is a dead branch.
+      Write-once   a write is `rec := rec XOR outcome`, so one write assigns and two cancel;
+      read-after-write  records start at 0, so a `when` on an unwritten slot is a dead branch.
 
-    Both are properties the ALIAS could not even express — with `c = q` every read trivially
+    Both are properties the alias could not even express — with `c = q` every read trivially
     "followed" its write, and a second measurement of the same qubit was invisible. -/
 def Circ.classicalOK (c : Circ) : Bool :=
   c.recWrites.eraseDups.length == c.recWrites.length && Circ.recReadOK [] c
 
-/-- **Every qubit wire a circuit TOUCHES**, as a list (duplicates kept; callers dedupe).
+/-- **Every qubit wire a circuit touches**, as a list (duplicates kept; callers dedupe).
 
-    Requires an INSTANTIATED circuit — indices are evaluated, so a `call` contributes nothing and
-    is reported by `noCall` instead. This exists so CONNECTIVITY can be checked rather than
+    Requires an instantiated circuit — indices are evaluated, so a `call` contributes nothing and
+    is reported by `noCall` instead. This exists so connectivity can be checked rather than
     assumed: a lookup that writes wires no adder ever reads is a circuit-shaped object, not a
     circuit, and nothing in the language noticed that until now. -/
 def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
@@ -321,7 +321,7 @@ def Circ.wires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
         (b.wires ((v, 0) :: env) aenv)
   | _ => []
 
-/-- The wires a circuit WRITES to (CX/CCX targets, X, and measured wires) — the subset that must
+/-- The wires a circuit writes to (CX/CCX targets, X, and measured wires) — the subset that must
     be consumed downstream for the circuit to be connected. -/
 def Circ.writeWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .X q         => [q.eval env aenv]
@@ -345,12 +345,12 @@ def Circ.writeWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
             then b.writeWires ((v, k) :: env) aenv else [])) []
   | _ => []
 
-/-- `a` FEEDS `b` WITHIN `[lo, hi)`: every wire `a` writes inside that window is touched by `b`,
+/-- `a` feeds `b` within `[lo, hi)`: every wire `a` writes inside that window is touched by `b`,
     and at least one is.
 
     The window matters. A lookup legitimately writes its own AND-ancillas, which it then cleans up
     itself; those are internal scratch, not outputs, and demanding the consumer touch them would
-    make every correct circuit fail. So connectivity is asked ON THE CONSUMER'S FOOTPRINT: of the
+    make every correct circuit fail. So connectivity is asked on the consumer's footprint: of the
     wires the producer writes there, all must be read. The non-emptiness clause is what stops the
     predicate from passing vacuously when the two sit on disjoint registers — which is exactly the
     failure mode it was written to catch. -/
@@ -358,16 +358,16 @@ def Circ.feedsWithin (env : VarEnv) (aenv : ArrEnv) (lo hi : Nat) (a b : Circ) :
   let ws := (a.writeWires env aenv).filter (fun w => lo ≤ w && w < hi)
   !ws.isEmpty && ws.all (fun w => (b.wires env aenv).contains w)
 
-/-- `a` FEEDS `b`: every wire `a` writes is touched by `b`. Strict form — use `feedsWithin` when
+/-- `a` feeds `b`: every wire `a` writes is touched by `b`. Strict form — use `feedsWithin` when
     `a` has internal scratch outside `b`'s footprint. -/
 def Circ.feeds (env : VarEnv) (aenv : ArrEnv) (a b : Circ) : Bool :=
   (a.writeWires env aenv).all (fun w => (b.wires env aenv).contains w)
 
 /-- The number of wires the circuit needs: one more than the largest index it touches.
 
-    Like `classicalOK`, this is BLIND TO `call` — `Circ.wires` has no arm for it, so an
+    Like `classicalOK`, this is blind to `call` — `Circ.wires` has no arm for it, so an
     un-inlined gadget contributes nothing and the bound comes out far too small. `wellTypedWithin`
-    below therefore REFUSES a circuit containing a call rather than reporting a bound for it. -/
+    below therefore refuses a circuit containing a call rather than reporting a bound for it. -/
 def Circ.wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
   (c.wires env aenv).foldl (fun a w => max a (w + 1)) 0
 
@@ -377,23 +377,23 @@ def Circ.wireBound (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Nat :=
 def Circ.wellTypedWithin (n : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Bool :=
   !c.hasCall && decide (c.wireBound env aenv ≤ n)
 
-/-- Wires the circuit touches that lie OUTSIDE `[lo, hi)` — the witness list for a footprint
-    violation, so a failing guard can say WHICH wire escaped rather than just that one did. -/
+/-- Wires the circuit touches that lie outside `[lo, hi)` — the witness list for a footprint
+    violation, so a failing guard can say which wire escaped rather than just that one did. -/
 def Circ.wiresOutside (lo hi : Nat) (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
   (c.wires env aenv).filter (fun w => w < lo || hi ≤ w) |>.eraseDups
 
 /-- Wires the circuit touches, deduplicated and sorted — the footprint.
 
-    THIS COUNTS CLASSICAL SLOTS AS WIRES.  `Circ.wires` returns BOTH indices of `.measure q c`
-    and the condition index of `.cif c b` (`:711-712`), but `St` holds `q` and `c` in DISJOINT
-    arrays (`:855-858`).  Over-approximating is the SAFE direction for a bound, which is why
+    This counts classical slots as wires.  `Circ.wires` returns both indices of `.measure q c`
+    and the condition index of `.cif c b` (`:711-712`), but `St` holds `q` and `c` in disjoint
+    arrays (`:855-858`).  Over-approximating is the safe direction for a bound, which is why
     `wireBound`/`wellTypedWithin` are built on it — but it means a program that records to a high
     classical slot reports a footprint far above its true qubit count.  Use `qubitFootprint` when
-    the question is "how many QUBITS", and `slotIndices` when it is "which classical slots". -/
+    the question is "how many qubits", and `slotIndices` when it is "which classical slots". -/
 def Circ.footprint (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
   (c.wires env aenv).eraseDups.mergeSort (· ≤ ·)
 
-/-- The QUBIT indices a circuit touches — `wires` minus the classical slots.  `.measure q c`
+/-- The qubit indices a circuit touches — `wires` minus the classical slots.  `.measure q c`
     contributes only `q`; `.cif c b` contributes only `b`'s qubits. -/
 def Circ.qubitWires (env : VarEnv) (aenv : ArrEnv) : Circ → List Nat
   | .skip => []
@@ -427,33 +427,33 @@ def Circ.qubitFootprint (env : VarEnv) (aenv : ArrEnv) (c : Circ) : List Nat :=
   (c.qubitWires env aenv).eraseDups.mergeSort (· ≤ ·)
 
 /-- **Well-scoped**: every variable read is a declared parameter (or loop-bound), and every
-    array parameter is supplied. A frozen program MUST satisfy this — otherwise a typo reads
+    array parameter is supplied. A frozen program must satisfy this — otherwise a typo reads
     as qubit 0 and the digest faithfully records the typo. -/
 def Circ.wellScoped (params : List String) (arrNames : List String) (c : Circ) : Bool :=
   (c.freeVars params).all (fun s => params.contains s) &&
   (c.arrSyms).all (fun s => arrNames.contains s)
 
 /-- `Circ.applyNat`'s domain: the reversible fragment, with no classical register and no array
-    parameters (`applyNat` evaluates index expressions at the EMPTY `ArrEnv`). -/
+    parameters (`applyNat` evaluates index expressions at the empty `ArrEnv`). -/
 def Circ.applyNatDefined (c : Circ) : Bool :=
   c.basisDefined && c.classicalFree && c.arrSyms.isEmpty
 
 /-! ## §7. Executable and proof-facing bit-value semantics
 
-Two denotations over ONE syntax:
+Two denotations over one syntax:
 
-* `runAt`/`runOn` — EXECUTABLE, over `Array Bool` for the qubits and `Array Bool` for the
+* `runAt`/`runOn` — executable, over `Array Bool` for the qubits and `Array Bool` for the
   classical bits. O(gates). Use this for every test.
-* `denote` — PROOF-FACING, over `Nat → Bool` function pairs (qubits, classical bits).
+* `denote` — proof-facing, over `Nat → Bool` function pairs (qubits, classical bits).
   **Do not `#eval` it**: `seq` composes unshared closures, so evaluating an `n`-gate chain
   costs `2^n` (10 gates instant, 100 gates non-terminating — measured).
 
-Both are BIT-VALUE semantics: they track computational-basis bits, not phases. `Rz` is
+Both are bit-value semantics: they track computational-basis bits, not phases. `Rz` is
 diagonal, so it is genuinely the identity on bit values. `H` is not diagonal and has no
 bit-value meaning at all — `basisDefined` rejects it, and the guarded entry points refuse
 rather than silently returning the input.
 
-`Circ.applyNat` (§2 above) is the THIRD view of the same syntax, kept because the arithmetic
+`Circ.applyNat` (§2 above) is the third view of the same syntax, kept because the arithmetic
 gadget proofs are stated on it; `applyNatDefined` is its guard. -/
 
 /-- Machine state: qubit register and classical-bit register. -/
@@ -517,9 +517,9 @@ def Circ.runOn (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : List Boo
   let s1 := c.runAt env aenv 0 s0
   (List.range nq).map (fun i => rd s1.q i)
 
-/-- **Run, returning the CLASSICAL register too.**  `runOn` reports only the qubit array, so a
-    measurement outcome — which `Circ.mz` writes to `s.c` and then CLEARS from the wire — is
-    invisible to it.  Any check about what a readout MEASURED needs this variant. -/
+/-- **Run, returning the classical register too.**  `runOn` reports only the qubit array, so a
+    measurement outcome — which `Circ.mz` writes to `s.c` and then clears from the wire — is
+    invisible to it.  Any check about what a readout measured needs this variant. -/
 def Circ.runOnC (env : VarEnv) (aenv : ArrEnv) (nq nc x : Nat) (c : Circ) :
     List Bool × List Bool :=
   let s0 : St := { q := (List.range nq).foldl (fun a i => a.push (Nat.testBit x i)) #[], c := #[] }
@@ -532,7 +532,7 @@ def Circ.runOn? (env : VarEnv) (aenv : ArrEnv) (nq x : Nat) (c : Circ) : Option 
   if c.basisDefined then some (c.runOn env aenv nq x) else none
 
 /-- **Proof-facing bit-value semantics** over function-pair states `(qubits, classical bits)`.
-    Do NOT `#eval` (see §7). -/
+    Do not `#eval` (see §7). -/
 def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
     Circ → (Nat → Bool) × (Nat → Bool) → (Nat → Bool) × (Nat → Bool)
   | .skip,      s => s
@@ -576,7 +576,7 @@ def Circ.denote (env : VarEnv) (aenv : ArrEnv) :
 /-! ## §8. Sound lowering into the repo's `Gate` IR -/
 
 /-- Adding one control raises `X → CX → CCX`; a `CCX` would need a 3-control gate, which
-    `Gate` does not have, so the lowering FAILS rather than dropping the control. -/
+    `Gate` does not have, so the lowering fails rather than dropping the control. -/
 def Gate.ctrlBy (c : Nat) : FormalRV.Framework.Gate → Option FormalRV.Framework.Gate
   | .I         => some .I
   | .X q       => some (.CX c q)

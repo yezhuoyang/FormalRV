@@ -47,7 +47,7 @@ open Complex
 /-! ## §1. Ingredients. -/
 
 /-- `|Y+⟩ = (|0⟩ + i|1⟩)/√2` — the `+1` eigenstate of `Y`, and the π/4 gadget's resource.
-NOT a magic state: it is a stabiliser state, which is why `MagicSpecies.isMagic` answers `false`
+Not a magic state: it is a stabiliser state, which is why `MagicSpecies.isMagic` answers `false`
 for it and no factory is charged. -/
 noncomputable def yKet : StateVec 1 := !![1 / Real.sqrt 2; I / Real.sqrt 2]
 
@@ -73,7 +73,7 @@ def projZZ1 : Matrix (Fin 4) (Fin 4) ℂ :=
      0, 0, 1, 0;
      0, 0, 0, 0]
 
-/-- `(I + I⊗X)/2` — the `X anc` measurement, outcome `+1`.  NOT diagonal: `X` on the low bit
+/-- `(I + I⊗X)/2` — the `X anc` measurement, outcome `+1`.  Not diagonal: `X` on the low bit
 mixes 0↔1 and 2↔3, which is exactly why this measurement does not simply read a bit. -/
 noncomputable def projIX0 : Matrix (Fin 4) (Fin 4) ℂ :=
   !![1/2, 1/2,   0,   0;
@@ -88,7 +88,7 @@ noncomputable def projIX1 : Matrix (Fin 4) (Fin 4) ℂ :=
         0,      0,  1/2, -(1/2);
         0,      0, -(1/2),  1/2]
 
-/-- `Z` on the DATA (high) qubit — the frame correction each `when` applies. -/
+/-- `Z` on the data (high) qubit — the frame correction each `when` applies. -/
 def Zhigh : Matrix (Fin 4) (Fin 4) ℂ :=
   !![1, 0,  0,  0;
      0, 1,  0,  0;
@@ -98,9 +98,9 @@ def Zhigh : Matrix (Fin 4) (Fin 4) ℂ :=
 /-! ## §2. The four branches.
 
 Each is the whole gadget on that branch: project the joint `Z⊗Z`, project `X` on the ancilla, then
-apply the correction the PARITY of the two outcomes calls for. -/
+apply the correction the parity of the two outcomes calls for. -/
 
-/-- **Branch `m₀ = 0`, `m₁ = 0`** — parity 0, NO correction. -/
+/-- **Branch `m₀ = 0`, `m₁ = 0`** — parity 0, no correction. -/
 theorem quarterRot_00 (ψ : StateVec 1) :
     projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet) := by
   funext i j
@@ -130,7 +130,7 @@ theorem quarterRot_10 (ψ : StateVec 1) :
           Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- **Branch `m₀ = 1`, `m₁ = 1`** — parity 0, NO correction.  Amplitude `−i/2`. -/
+/-- **Branch `m₀ = 1`, `m₁ = 1`** — parity 0, no correction.  Amplitude `−i/2`. -/
 theorem quarterRot_11 (ψ : StateVec 1) :
     projIX1 * (projZZ1 * (ψ ⊗ᵥ yKet)) = (-(I/2) : ℂ) • (Sdata ψ ⊗ᵥ minusKet) := by
   funext i j
@@ -142,11 +142,11 @@ theorem quarterRot_11 (ψ : StateVec 1) :
 
 /-! ## §3. What the four branches say together. -/
 
-/-- **THE GADGET REALISES `S` ON EVERY BRANCH.**  Every branch leaves the data qubit carrying
+/-- **The gadget realises `S` on every branch.**  Every branch leaves the data qubit carrying
 `S|ψ⟩`, differing only by a scalar and by which `X` eigenstate the ancilla is left in.
 
-THIS IS THE STATEMENT (b2) ASKED FOR, at the `Z` axis: the correction is not merely *a* choice
-that makes the branches agree — it is the one that makes every branch equal the ROTATION. -/
+This is the statement (b2) asked for, at the `Z` axis: the correction is not merely *a* choice
+that makes the branches agree — it is the one that makes every branch equal the rotation. -/
 theorem quarterRot_realises_S (ψ : StateVec 1) :
     (∃ c : ℂ, projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = c • (Sdata ψ ⊗ᵥ plusKet))
   ∧ (∃ c : ℂ, Zhigh * (projIX1 * (projZZ0 * (ψ ⊗ᵥ yKet))) = c • (Sdata ψ ⊗ᵥ minusKet))
@@ -154,12 +154,12 @@ theorem quarterRot_realises_S (ψ : StateVec 1) :
   ∧ (∃ c : ℂ, projIX1 * (projZZ1 * (ψ ⊗ᵥ yKet)) = c • (Sdata ψ ⊗ᵥ minusKet)) :=
   ⟨⟨_, quarterRot_00 ψ⟩, ⟨_, quarterRot_01 ψ⟩, ⟨_, quarterRot_10 ψ⟩, ⟨_, quarterRot_11 ψ⟩⟩
 
-/-- **THE BORN WEIGHTS.**  All four amplitudes have modulus `1/2`, so each branch occurs with
+/-- **The born weights.**  All four amplitudes have modulus `1/2`, so each branch occurs with
 probability `1/4` and the four sum to `1`.
 
-THIS IS THE ANTI-VACUITY LINE FOR `quarterRot_realises_S`.  An `∃ c` statement is satisfied by
+This is the anti-vacuity line for `quarterRot_realises_S`.  An `∃ c` statement is satisfied by
 `c = 0` — a gadget that annihilated the state on every branch would pass it.  Pinning `‖c‖ = 1/2`
-says the branches are all REACHABLE and jointly exhaust the probability. -/
+says the branches are all reachable and jointly exhaust the probability. -/
 theorem quarterRot_born_weights :
     ‖(1/2 : ℂ)‖ = 1/2
   ∧ ‖(I/2 : ℂ)‖ = 1/2
@@ -167,7 +167,7 @@ theorem quarterRot_born_weights :
   ∧ (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 + (1/2 : ℝ)^2 = 1 := by
   refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp <;> norm_num
 
-/-- **AND THE CORRECTION IS LOAD-BEARING.**  Without it the `m₀ = 0, m₁ = 1` branch does NOT
+/-- **And the correction is load-bearing.**  Without it the `m₀ = 0, m₁ = 1` branch does not
 land on `S|ψ⟩ ⊗ |−⟩` — `Zhigh` is what moves it there.  Compare with `quarterRot_01`: the two
 differ exactly by `Zhigh`, which is the operator-level form of "the `when` is not decorative".
 
@@ -179,22 +179,22 @@ theorem quarterRot_01_correction_bridge (ψ : StateVec 1) :
 
 /-! ## §4. The same gadget at the `X` axis.
 
-WHY THIS AXIS AND NOT SOME OTHER.  `hRotsSym` compiles `H` to **Z, X, Z** at π/4 — so `H`, which
+Why this axis and not some other.  `hRotsSym` compiles `H` to **Z, X, Z** at π/4 — so `H`, which
 is DJ's entire opening band, needs exactly the `Z` axis (§2) and this one.  Doing `X` is therefore
 not a generalisation for its own sake; it is the other half of `H`.
 
-THE TARGET IS WRITTEN UNNORMALISED, AND ON PURPOSE.  `exp(-iπX/4) = (I - iX)/√2`, so a
+The target is written unnormalised, and on purpose.  `exp(-iπX/4) = (I - iX)/√2`, so a
 normalised target would put a second `1/√2` on the right-hand side against the one `yKet` already
 puts on the left — and `√2·√2 = 2` is not something `ring` knows.  Folding the `√2` into the
-AMPLITUDE keeps `1/√2` linear on both sides and the four amplitudes rational.
+amplitude keeps `1/√2` linear on both sides and the four amplitudes rational.
 ⇒ `SXdataU ψ = √2 · exp(-iπX/4) |ψ⟩`. -/
 
 /-- `√2 · exp(-iπX/4)|ψ⟩ = (ψ₀ - i·ψ₁, -i·ψ₀ + ψ₁)` — the π/4 `X`-rotation, unnormalised. -/
 noncomputable def SXdataU (ψ : StateVec 1) : StateVec 1 :=
   !![ψ 0 0 - I * ψ 1 0; -(I * ψ 0 0) + ψ 1 0]
 
-/-- `(I + X⊗Z)/2` — the joint `X q Z anc` measurement, outcome `+1`.  `X⊗Z` flips the DATA bit
-and signs by the ANCILLA bit, so unlike `Z⊗Z` this projector is not diagonal. -/
+/-- `(I + X⊗Z)/2` — the joint `X q Z anc` measurement, outcome `+1`.  `X⊗Z` flips the data bit
+and signs by the ancilla bit, so unlike `Z⊗Z` this projector is not diagonal. -/
 noncomputable def projXZ0 : Matrix (Fin 4) (Fin 4) ℂ :=
   !![1/2,      0,    1/2,      0;
        0,    1/2,      0, -(1/2);
@@ -208,7 +208,7 @@ noncomputable def projXZ1 : Matrix (Fin 4) (Fin 4) ℂ :=
     -(1/2),   0,    1/2,   0;
          0, 1/2,      0, 1/2]
 
-/-- `X` on the DATA (high) qubit — the frame correction for an `X`-axis rotation. -/
+/-- `X` on the data (high) qubit — the frame correction for an `X`-axis rotation. -/
 def Xhigh : Matrix (Fin 4) (Fin 4) ℂ :=
   !![0, 0, 1, 0;
      0, 0, 0, 1;
@@ -256,7 +256,7 @@ theorem quarterRotX_11 (ψ : StateVec 1) :
           Matrix.smul_apply, Matrix.vecMul, dotProduct] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/-- **THE `X`-AXIS GADGET REALISES THE `X` ROTATION ON EVERY BRANCH.** -/
+/-- **The `X`-axis gadget realises the `X` rotation on every branch.** -/
 theorem quarterRotX_realises_SX (ψ : StateVec 1) :
     (∃ c : ℂ, projIX0 * (projXZ0 * (ψ ⊗ᵥ yKet)) = c • (SXdataU ψ ⊗ᵥ plusKet))
   ∧ (∃ c : ℂ, Xhigh * (projIX1 * (projXZ0 * (ψ ⊗ᵥ yKet))) = c • (SXdataU ψ ⊗ᵥ minusKet))
@@ -264,8 +264,8 @@ theorem quarterRotX_realises_SX (ψ : StateVec 1) :
   ∧ (∃ c : ℂ, projIX1 * (projXZ1 * (ψ ⊗ᵥ yKet)) = c • (SXdataU ψ ⊗ᵥ minusKet)) :=
   ⟨⟨_, quarterRotX_00 ψ⟩, ⟨_, quarterRotX_01 ψ⟩, ⟨_, quarterRotX_10 ψ⟩, ⟨_, quarterRotX_11 ψ⟩⟩
 
-/-- **THE `X`-AXIS BORN WEIGHTS.**  ANTI-VACUITY, and it has to work harder than the `Z` case:
-the target `SXdataU` is UNNORMALISED with `‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs
+/-- **The `X`-axis born weights.**  Anti-vacuity, and it has to work harder than the `Z` case:
+the target `SXdataU` is unnormalised with `‖SXdataU ψ‖² = 2‖ψ‖²`, so a branch weighs
 `‖c‖²·2`, not `‖c‖²`.  All four have `‖c‖² = 1/8`, hence weight `1/4`, and the four sum to `1`.
 
 Stated via `normSq` rather than `‖·‖` precisely so no `√2` appears and the arithmetic is exact. -/
@@ -276,7 +276,7 @@ theorem quarterRotX_born_weights :
   ∧ (4 : ℝ) * (1/8) * 2 = 1 := by
   refine ⟨?_, ?_, ?_, by norm_num⟩ <;> simp [Complex.normSq_apply] <;> norm_num
 
-/-- **AND THE FOUR `X`-AXIS AMPLITUDES ARE NOT ALL THE SAME**, so the per-branch phase is real
+/-- **And the four `X`-axis amplitudes are not all the same**, so the per-branch phase is real
 content rather than a constant that could be absorbed.  `(1+i)/4 ≠ (−1+i)/4`. -/
 theorem quarterRotX_amplitudes_differ : ((1 + I)/4 : ℂ) ≠ ((-1 + I)/4 : ℂ) := by
   intro h

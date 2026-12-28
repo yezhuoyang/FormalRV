@@ -358,7 +358,7 @@ example : tcount (optimize_full
     (seq I (seq (CCX 0 1 2) (CCX 0 1 2)))) = 0 := by decide
 
 /-- Smoke: an un-adjacent CCX pair (separated by a seq wrapper) is
-    NOT fully collapsed by a single `optimize_full` pass — the CCX
+    not fully collapsed by a single `optimize_full` pass — the CCX
     elim only sees the inner `seq (CCX) I` after I-elim runs, which
     happens later. Documents the known limitation: one pass isn't a
     fixpoint. -/
@@ -466,8 +466,8 @@ theorem tcount_optimize_ccx_pair_top_strict_on_pair (a b c : Nat) :
       tcount (seq (CCX a b c) (CCX a b c)) := by
   simp [optimize_ccx_pair_top, tcount]
 
--- NOTE: I-elim is exact-preserving (`gcount_optimize_I_top : = `, not <),
--- so it does NOT contribute strict decrease. Only the CCX-pair rewrite
+-- Note: I-elim is exact-preserving (`gcount_optimize_I_top : = `, not <),
+-- so it does not contribute strict decrease. Only the CCX-pair rewrite
 -- does. A future strict-decrease theorem on `optimize_full` will need to
 -- assume "there exists at least one adjacent CCX-CCX pair somewhere in g".
 
@@ -534,7 +534,7 @@ theorem tcount_optimize_ccx_pairs_deep_strict_seq_X_pair (q a b c : Nat) :
     tcount (seq (X q) (seq (CCX a b c) (CCX a b c))) := by
   simp [optimize_ccx_pairs_deep, optimize_ccx_pair_top, tcount]
 
-/-- Symmetric form: CCX pair on the LEFT of an X wrapper. Deep optimizer
+/-- Symmetric form: CCX pair on the left of an X wrapper. Deep optimizer
     reduces gcount 3 → 1 and tcount 14 → 0. -/
 theorem gcount_optimize_ccx_pairs_deep_strict_pair_seq_X (a b c q : Nat) :
     gcount (optimize_ccx_pairs_deep
@@ -548,7 +548,7 @@ theorem tcount_optimize_ccx_pairs_deep_strict_pair_seq_X (a b c q : Nat) :
     tcount (seq (seq (CCX a b c) (CCX a b c)) (X q)) := by
   simp [optimize_ccx_pairs_deep, optimize_ccx_pair_top, tcount]
 
-/-- Parametric: CCX pair on the LEFT, any gate `g` on the right. The
+/-- Parametric: CCX pair on the left, any gate `g` on the right. The
     deep optimizer collapses the pair to `I`, then leaves `seq I (deep g)`
     at top-level (no further match). Strict because the pair drops 2
     gcount; `g`-side is monotone non-increasing. -/
@@ -558,7 +558,7 @@ theorem gcount_optimize_ccx_pairs_deep_strict_pair_left (a b c : Nat) (g : Gate)
     gcount (seq (seq (CCX a b c) (CCX a b c)) g) := by
   -- After two layers of unfolding:
   -- LHS = gcount (optimize_ccx_pair_top (seq I (optimize_ccx_pairs_deep g)))
-  -- The top-level pattern (seq CCX CCX) does NOT match (LHS is I, not CCX),
+  -- The top-level pattern (seq CCX CCX) does not match (LHS is I, not CCX),
   -- so it returns seq I (deep g) → gcount = 0 + gcount (deep g)
   show gcount (optimize_ccx_pair_top
                  (seq (optimize_ccx_pairs_deep (seq (CCX a b c) (CCX a b c)))
@@ -582,7 +582,7 @@ theorem gcount_optimize_ccx_pairs_deep_strict_pair_left (a b c : Nat) (g : Gate)
   simp [gcount]
   omega
 
-/-- Symmetric parametric: CCX pair on the RIGHT, any gate `g` on the
+/-- Symmetric parametric: CCX pair on the right, any gate `g` on the
     left. Same shape as the `_left` variant: collapse the inner pair to
     `I`. The top-level optimizer can't be definitionally reduced on
     `seq (deep g) I` (since `deep g` is opaque), but its universal
@@ -616,7 +616,7 @@ theorem gcount_optimize_ccx_pairs_deep_strict_pair_right (g : Gate) (a b c : Nat
     in the full `has_ccx_pair g → strict` induction. Each takes a
     recursive strict-decrease hypothesis and shows it propagates. -/
 
-/-- If the LEFT child's deep optimization strictly decreases gcount,
+/-- If the left child's deep optimization strictly decreases gcount,
     so does the seq's. -/
 theorem gcount_optimize_ccx_pairs_deep_strict_via_left (g₁ g₂ : Gate)
     (ih₁ : gcount (optimize_ccx_pairs_deep g₁) < gcount g₁) :
@@ -630,7 +630,7 @@ theorem gcount_optimize_ccx_pairs_deep_strict_via_left (g₁ g₂ : Gate)
   simp [gcount] at h_top ⊢
   omega
 
-/-- Symmetric: if the RIGHT child's deep optimization strictly decreases
+/-- Symmetric: if the right child's deep optimization strictly decreases
     gcount, so does the seq's. -/
 theorem gcount_optimize_ccx_pairs_deep_strict_via_right (g₁ g₂ : Gate)
     (ih₂ : gcount (optimize_ccx_pairs_deep g₂) < gcount g₂) :
@@ -673,7 +673,7 @@ theorem gcount_optimize_ccx_pairs_deep_strict (g : Gate)
                         g₁ g₂ (ih₂ hp2)
       | false =>
         -- Both children have no pair. The hypothesis `h` must therefore
-        -- come from the TOP-LEVEL pattern in `has_ccx_pair`, which fires
+        -- come from the top-level pattern in `has_ccx_pair`, which fires
         -- only when both children are CCX with matching triples.
         cases g₁ with
         | CCX a b c =>

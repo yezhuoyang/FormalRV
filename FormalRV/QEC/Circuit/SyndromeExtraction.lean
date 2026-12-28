@@ -73,7 +73,7 @@ theorem extractionBlocks_length (n : Nat) (hx hz : BoolMat) :
 def _root_.FormalRV.QEC.CSSCode.extractionRound (c : FormalRV.QEC.CSSCode) : Round :=
   extractionBlocks c.n c.hx c.hz
 
-/-- The extraction round of a surgery gadget's MERGED code — the per-round
+/-- The extraction round of a surgery gadget's merged code — the per-round
     physical circuit of the lattice-surgery merge (data + surgery ancilla
     `0..merged_n−1`, one syndrome ancilla per merged check). -/
 def _root_.FormalRV.Framework.LDPC.SurgeryGadget.extractionRound
@@ -95,7 +95,7 @@ def _root_.FormalRV.Framework.LDPC.SurgeryGadget.extractionCircuit
     `ExtractionCount.lean` next to its count cross-checks.  The parametric
     string-level identity is a documented residue (string-lemma plumbing, no
     mathematical content).  From these theorems on, `StimEmit.surgeryToStim`
-    output is certified to be a VIEW of the syntactic `extractionRound`
+    output is certified to be a view of the syntactic `extractionRound`
     object for the pinned corpus. -/
 
 theorem steane_extraction_stim_eq :

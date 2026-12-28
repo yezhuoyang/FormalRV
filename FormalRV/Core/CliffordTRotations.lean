@@ -82,12 +82,12 @@ inductive IsCliffordT : {dim : Nat} → BaseUCom dim → Prop
   | cnot {dim : Nat} {m n : Nat} :
       IsCliffordT (UCom.app2 BaseUnitary.CNOT m n : BaseUCom dim)
 
--- NOTE.  We deliberately do NOT axiomatise the existence of a Clifford+T
+-- Note.  We deliberately do not axiomatise the existence of a Clifford+T
 -- approximation for the off-lattice rotations (the Solovay–Kitaev
 -- "∃ circuit ε-close to R_z(θ)" contract).  Per the project's no-implicit-
--- existence rule, the approximation is built CONSTRUCTIVELY instead: the
+-- existence rule, the approximation is built constructively instead: the
 -- approximate-QFT in `FormalRV.Core.ApproxQFT` drops the off-lattice
--- rotations and DERIVES the resulting error (`dropRotationError_le`).  The
+-- rotations and derives the resulting error (`dropRotationError_le`).  The
 -- only rotations actually emitted are `Z, S, T` — exactly Clifford+T.
 
 /-- The exact rotations need no approximation at all: `R_z(k·π/4)` is

@@ -18,7 +18,7 @@ open Lean Lean.Elab FormalRV.System.SysProg FormalRV.QParamSys.Parser
 
 /-! ## Reflection instances.
 
-Derived HERE rather than by editing `System/SysProg.lean`, which sits under 40+ downstream
+Derived here rather than by editing `System/SysProg.lean`, which sits under 40+ downstream
 modules; an instance may live anywhere, so it lives with the command that needs it. -/
 deriving instance Lean.ToExpr for TimeUnit
 deriving instance Lean.ToExpr for Time
@@ -29,7 +29,7 @@ deriving instance Lean.ToExpr for Site
 deriving instance Lean.ToExpr for SysOpKind
 deriving instance Lean.ToExpr for SysOp
 deriving instance Lean.ToExpr for SysProg
--- `SysGadget` MENTIONS `SysProg`, so it must be derived AFTER it — `deriving instance` resolves
+-- `SysGadget` mentions `SysProg`, so it must be derived after it — `deriving instance` resolves
 --   in declaration order and a gadget table is a `List SysGadget`.
 deriving instance Lean.ToExpr for Totals
 deriving instance Lean.ToExpr for SysGadget
@@ -49,8 +49,8 @@ deriving instance DecidableEq for Totals
 deriving instance DecidableEq for SysGadget
 deriving instance DecidableEq for StructureEvent
 
-/-- `sys_def name from "FormalRV/Examples/DJ/DJ.sysprog"` — declare `name : SysFile` AS THE
-PARSE of that listing.  A parse error, or a missing file, is an elaboration error. -/
+/-- `sys_def name from "FormalRV/Examples/DJ/DJ.sysprog"` — declare `name : SysFile` as the
+parse of that listing.  A parse error, or a missing file, is an elaboration error. -/
 syntax (name := sysDef) "sys_def " ident " from " str : command
 
 open Lean.Elab.Command in
@@ -77,9 +77,9 @@ def elabSysDef : CommandElab := fun stx => do
 
 /-! ## The text-level fidelity check, run at build time.
 
-`sys_def` proves a listing PARSES.  It does not prove the parse is FAITHFUL — a reader that dropped
+`sys_def` proves a listing parses.  It does not prove the parse is faithful — a reader that dropped
 every clause it did not recognise would still bind a term.  This command closes that: it re-prints
-what it read and demands the ORIGINAL CHARACTERS back, line for line.
+what it read and demands the original characters back, line for line.
 
 Nothing is stored.  The alternative — carrying the source text in the `olean` so a `#guard` could
 compare it — would put half a megabyte of `GE2021.sysprog` into the build for a check that only
@@ -88,10 +88,10 @@ ever needs to run once, at the moment the file is read. -/
 /-- The lines a listing's program occupies.  Uses `Parser.isBodyLine` rather than repeating the
 predicate: a second copy that drifted would make a listing fail to round-trip against itself. -/
 private def bodyLines (src : String) : List String :=
-  -- `Parser.splitLines`, NOT `splitOn "\n"` — AND THIS EXACT BUG HAD ALREADY HAPPENED ONCE.
+  -- `Parser.splitLines`, not `splitOn "\n"` — and this exact bug had already happened once.
   --   `splitLines` is CRLF-tolerant and its own docstring records why: "a tool that rewrote a
   --   listing on Windows converted every line ending, and `#sys_roundtrip` then reported that the
-  --   text differed while printing two lines that looked IDENTICAL".  This function bypassed it, so
+  --   text differed while printing two lines that looked identical".  This function bypassed it, so
   --   the check that exists to catch invisible differences was itself failing on one —
   --   `PhysExtraction_d3.sysprog` carries `\r` in its body and re-printed identically.
   Parser.significantLines src
@@ -184,7 +184,7 @@ def checkChunks (src : String) : Except String Stats := do
 
 end RoundTrip
 
-/-- `#sys_roundtrip "…/f.sysprog"` — parse it, re-print it, and REFUSE unless the text comes back
+/-- `#sys_roundtrip "…/f.sysprog"` — parse it, re-print it, and refuse unless the text comes back
 character-identical and the re-parse yields the same tree. -/
 syntax (name := sysRoundTrip) "#sys_roundtrip " str : command
 

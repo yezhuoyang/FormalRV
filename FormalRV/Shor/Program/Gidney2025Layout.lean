@@ -61,13 +61,13 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 /-! ## §1. The five persistent registers
 
-Widths are the SHIPPED PYTHON's, not the tables'. `detailed_example_code.py` allocates exactly
-five things; everything else in the algorithm is either a VIEW of one of them or transient scratch
+Widths are the shipped PYTHON's, not the tables'. `detailed_example_code.py` allocates exactly
+five things; everything else in the algorithm is either a view of one of them or transient scratch
 inside a single lookup or adder. -/
 
 /-- The five reused registers of `approx_modexp`. -/
 structure Regs where
-  /-- `Q_exponent`, py:8 — READ-ONLY throughout the modexp; loop1's lookup addresses are slices. -/
+  /-- `Q_exponent`, py:8 — read-only throughout the modexp; loop1's lookup addresses are slices. -/
   wExp     : Nat
   /-- `Q_dlog`, py:23 `alloc_quint(length = conf.len_dlog_accumulator)`. -/
   wDlog    : Nat
@@ -88,7 +88,7 @@ def dlogBase     (R : Regs) : Nat := R.wExp
 def resultBase   (R : Regs) : Nat := R.wExp + R.wDlog
 def residueBase  (R : Regs) : Nat := R.wExp + R.wDlog + R.wResult
 def helperBase   (R : Regs) : Nat := R.wExp + R.wDlog + R.wResult + R.wResidue
-/-- The first wire ABOVE the persistent set — where transient scratch begins. -/
+/-- The first wire above the persistent set — where transient scratch begins. -/
 def scratchBase  (R : Regs) : Nat := R.wExp + R.wDlog + R.wResult + R.wResidue + R.wHelper
 /-- Total width of the persistent working set. -/
 def total        (R : Regs) : Nat := R.scratchBase
@@ -97,7 +97,7 @@ def total        (R : Regs) : Nat := R.scratchBase
 
 These mirror `Audit/Gidney2025/…/RealModexpReusedLayout.lean:99-141`, which proves the same
 statements for the audit-side `ReusedLayout`. They are restated here because this file must not
-import the Audit tree (layering), and because the DSL program is built on THESE bases. -/
+import the Audit tree (layering), and because the DSL program is built on these bases. -/
 
 theorem expEnd_eq_dlogBase (R : Regs) : R.expBase + R.wExp = R.dlogBase := by
   simp [expBase, dlogBase]
@@ -154,12 +154,12 @@ Each is named for the number it actually produces. See the module docstring for 
 def tableQubits (r : Row) : Nat := r.m + 2 * r.f + 2 * r.ell + lenm r
 
 /-- **The loop4 row of tbl:subroutine-qubit-tallies** (main.tex:1095), `m + 3f + 2ℓ + len m` —
-    the true MAXIMUM of that table. main.tex:1167 names this row and this formula, then prints
+    the true maximum of that table. main.tex:1167 names this row and this formula, then prints
     1409, which is not its value. -/
 def tallyPeakLoop4 (r : Row) : Nat := r.m + 3 * r.f + 2 * r.ell + lenm r
 
 /-- **The loop1 / Exit-Outer-Loop row** (main.tex:1089, :1101), `m + f + 3ℓ + 3 len m` — the row
-    whose VALUE (1409 at n = 2048) main.tex:1167 prints against the loop4 formula. -/
+    whose value (1409 at n = 2048) main.tex:1167 prints against the loop4 formula. -/
 def tallyLoop1 (r : Row) : Nat := r.m + r.f + 3 * r.ell + 3 * lenm r
 
 /-- The `Qubits` column of `assets/gen/logical-cost-table.tex`, transcribed. -/
@@ -167,12 +167,12 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
 
 /-! ## §3. Validation -/
 
--- The published Qubits column IS `m + 2f + 2ℓ + len m`, exactly, on every row.
+-- The published Qubits column is `m + 2f + 2ℓ + len m`, exactly, on every row.
 #guard
   rep s!"tableQubits reproduces all 7 published Qubits values: {table.map tableQubits} vs {publishedQubits}"
     (table.map tableQubits == publishedQubits)
 
--- NEGATIVE CONTROL: the other two formulas miss EVERY row, so the hit above is not an accident
+-- Negative control: the other two formulas miss every row, so the hit above is not an accident
 -- of a formula family that all happen to be close.
 #guard
   rep s!"NEGATIVE CONTROL: tallyPeakLoop4 = {table.map tallyPeakLoop4} matches no published row"
@@ -203,7 +203,7 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
   rep s!"f ≥ ℓ+1 on every row: {table.map (fun r => (r.f, r.ell))}"
     (table.all (fun r => r.ell + 1 ≤ r.f))
 
--- WHICH ROW EACH PUBLISHED NUMBER IS. main.tex:1167 names the loop4 row (correctly — it is the
+-- Which row each published number is. main.tex:1167 names the loop4 row (correctly — it is the
 -- maximum) and prints 1409, which is the loop1 row's value; the loop4 formula gives 1432. The
 -- sentence's claim survives either reading, since 1432 > 1409. Pinned so a later reader does not
 -- conclude the reconciliation failed.
@@ -214,7 +214,7 @@ def publishedQubits : List Nat := [742, 1074, 1399, 2043, 2692, 3978, 5261]
       && tallyLoop1 r < tallyPeakLoop4 r)
 
 -- main.tex:1169's "the remaining `3f+2ℓ+len m` = 131": the formula gives 152, but
--- `3f + ℓ + len m` gives 131 EXACTLY — so the number is a real evaluation and the two differ by a
+-- `3f + ℓ + len m` gives 131 exactly — so the number is a real evaluation and the two differ by a
 -- single `ℓ`. Recorded with both readings rather than declared an error.
 #guard
   let r := table[2]!
@@ -247,15 +247,15 @@ The paper's claim is not "1399 qubits at `|P| = 20806`"; it is that the qubit co
 depend on `|P|` at all**. That is the checkable form, it is what the current program violates by
 814,799x, and it is what `Gidney2025Paper`'s footprint guards are stated against. -/
 
--- There is deliberately NO theorem here of the form "the total does not depend on |P|".
+-- There is deliberately no theorem here of the form "the total does not depend on |P|".
 -- `regsOf` takes a `Row`, and `Row` has no `|P|` field, so any such statement would be a
 -- tautology that proves nothing about the program — the repo has been burned by exactly that
--- kind of vacuous certificate. The real content is a property of the CIRCUIT, not of this map:
+-- kind of vacuous certificate. The real content is a property of the circuit, not of this map:
 -- `Gidney2025Paper` states it as a footprint guard that instantiates the program at two
--- DIFFERENT prime counts and requires the wire footprint to be unchanged.
+-- Different prime counts and requires the wire footprint to be unchanged.
 
 /-- The scratch band a subroutine may use, given the persistent set: everything at or above
-    `scratchBase`. A program is REGISTER-REUSING exactly when its footprint is bounded by
+    `scratchBase`. A program is register-reusing exactly when its footprint is bounded by
     `scratchBase + s` for an `s` that does not grow with `|P|`. -/
 def wireBudget (R : Regs) (scratchWidth : Nat) : Nat := R.scratchBase + scratchWidth
 

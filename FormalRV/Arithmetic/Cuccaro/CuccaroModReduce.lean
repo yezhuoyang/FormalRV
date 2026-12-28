@@ -33,7 +33,7 @@ def cuccaro_subConstForwardOnlyGate (bits q_start N : Nat) : Gate :=
   cuccaro_compareConstForwardGate bits q_start N
 
 /-- **Reverse-only Cuccaro subtract gate.**  Runs the reverse UMA chain
-then unprepares the constant.  When run AFTER the forward gate on the
+then unprepares the constant.  When run after the forward gate on the
 same input, the composition computes the full clean subtract. -/
 def cuccaro_subConstReverseOnlyGate (bits q_start N : Nat) : Gate :=
   seq (cuccaro_uma_chain_reverse bits q_start)
@@ -104,7 +104,7 @@ it is consumed must equal `decide (N ≤ x)`: querying the top carry
 position of the forward gate's output, before any inserted gate
 touches it, yields the flag. -/
 
-/-- **HEADLINE — flag-controlled action specification.**  At the point
+/-- **Headline — flag-controlled action specification.**  At the point
 of any "use the flag" operation that is inserted between forward and
 reverse, the qubit at `q_start + 2 * bits` holds `decide (N ≤ x)`.
 
@@ -139,7 +139,7 @@ The theorem below proves the first case. -/
 /-- **Formal blocker: no candidate single-step modular reduction.**
 The bare subtract-constant primitive does not compute modular
 reduction.  Specifically, for any `bits`, `N` with `0 < N ≤ 2^bits`,
-and `x ∈ [0, 2N)`, the bare subtract gives the WRONG result whenever
+and `x ∈ [0, 2N)`, the bare subtract gives the wrong result whenever
 `x < N`.
 
 This is proved by reduction to the existing `cuccaro_subConstSpec_of_lt`

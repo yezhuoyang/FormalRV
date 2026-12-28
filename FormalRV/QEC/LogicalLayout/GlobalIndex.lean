@@ -33,7 +33,7 @@ def offsetOf : List CodeBlock → Nat → Nat
   | [], _ + 1 => 0
   | blk :: rest, b + 1 => blk.k + offsetOf rest b
 
-/-- **THE LABELER**: which block-local logical qubit a PPM wire is, under
+/-- **The labeler**: which block-local logical qubit a PPM wire is, under
 consecutive numbering.  (Total for convenience; meaningful for
 `g < capacityOf blocks` — see the round-trip theorems.) -/
 def addrOf : List CodeBlock → Nat → LogicalAddr
@@ -90,7 +90,7 @@ theorem addrOf_globalIndex :
             exact ih ⟨b, i⟩ ha
           simp only [hrec]
 
-/-- **Round-trip 2a**: every in-capacity wire labels to a VALID address. -/
+/-- **Round-trip 2a**: every in-capacity wire labels to a valid address. -/
 theorem validAddr_addrOf :
     ∀ (blocks : List CodeBlock) (g : Nat),
       g < capacityOf blocks →
@@ -181,7 +181,7 @@ theorem addrOf_inj (blocks : List CodeBlock) (g g' : Nat)
   have h2 := globalIndex_addrOf blocks g' hg'
   rw [← h1, ← h2, h]
 
-/-- **Exactly-one**: for every in-capacity wire, the label is THE unique
+/-- **Exactly-one**: for every in-capacity wire, the label is the unique
 valid address whose wire it is. -/
 theorem addrOf_unique (blocks : List CodeBlock) (g : Nat)
     (a : LogicalAddr)
@@ -201,7 +201,7 @@ all of `BlockAddressing`: `resolve`, `render`, `wf`, …). -/
 def consecutive (blocks : List CodeBlock) : BlockLayout :=
   ⟨blocks, consecutiveMap blocks⟩
 
-/-- The consecutive layout is ALWAYS structurally well-formed (in-range +
+/-- The consecutive layout is always structurally well-formed (in-range +
 injective) — no user obligation beyond the block declarations. -/
 theorem consecutive_wfStructural (blocks : List CodeBlock) :
     (consecutive blocks).wfStructural = true := by
@@ -229,7 +229,7 @@ theorem consecutive_wfStructural (blocks : List CodeBlock) :
 /-! ## §4. Segment algebra: block farms (`blocks 1024 of sc`).
 
 Layouts with replicated segments (`List.replicate n blk ++ rest`) get
-CLOSED-FORM indexing — division and modulo, no list walk — so a
+closed-form indexing — division and modulo, no list walk — so a
 1024-patch surface-code farm is as cheap to reason about as one block. -/
 
 theorem capacityOf_append (bs cs : List CodeBlock) :
@@ -252,7 +252,7 @@ theorem capacityOf_replicate (n : Nat) (blk : CodeBlock) :
       rw [ih, Nat.succ_mul]
       omega
 
-/-- Indexing stays in the LEFT segment when the wire fits there. -/
+/-- Indexing stays in the left segment when the wire fits there. -/
 theorem addrOf_append_left (bs cs : List CodeBlock) (g : Nat)
     (hg : g < capacityOf bs) :
     addrOf (bs ++ cs) g = addrOf bs g := by
@@ -313,7 +313,7 @@ theorem addrOf_append_right (bs cs : List CodeBlock) (g : Nat)
         omega
       rw [hlen]
 
-/-- **THE FARM CLOSED FORM**: in a uniform replicated segment, the label
+/-- **The farm closed form**: in a uniform replicated segment, the label
 of wire `g` is `⟨g / k, g % k⟩` — pure arithmetic, no list walk. -/
 theorem addrOf_replicate (n : Nat) (blk : CodeBlock) (g : Nat)
     (hk : 0 < blk.k) (hg : g < n * blk.k) :

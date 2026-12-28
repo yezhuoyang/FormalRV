@@ -54,7 +54,7 @@ The reversible read·add·unread realises `acc += T[addr]` only on a clean-ancil
 domain.  The guard mirrors `WindowedCircuitCorrect.StepInv`'s (D)/(C) conjuncts
 plus the value-side no-overflow condition `MeasUncomputeValue` needs (the RHS
 `acc + T[addr]` has no `% 2^bits`), specialized to the reversible Babbush gate
-with the word register AT the cuccaro addend (`word j = q_start + 2j + 2`). -/
+with the word register at the cuccaro addend (`word j = q_start + 2j + 2`). -/
 
 /-- **The clean-input family** for the reversible Babbush lookup-add with the
 word register laid out at the cuccaro addend `q_start + 2j + 2`:
@@ -77,11 +77,11 @@ def CleanBabbushLookupInput (nAddr nWord : Nat) (addr word anc : Nat → Nat)
   ∧ T (decAddr f) < 2 ^ bits
   ∧ decodeReg (fun i => q_start + 2 * i + 1) bits f + T (decAddr f) < 2 ^ bits
 
-/-- **Non-vacuity of the guard** (WITH a nonzero looked-up value): a concrete
+/-- **Non-vacuity of the guard** (with a nonzero looked-up value): a concrete
 layout — address register `addr i := 10 + i`, ancillas `anc s := 100 + s`, word
 at `q_start + 2j + 2`, carry at `0`, root at `200`, all clean but root set,
 table `T := fun _ => 1` — satisfies `CleanBabbushLookupInput` for `nAddr = 1`,
-`bits = 1`.  So `value_step` is NOT vacuous and its `+ T[addr]` increment is
+`bits = 1`.  So `value_step` is not vacuous and its `+ T[addr]` increment is
 genuinely nonzero (`T[addr] = 1`). -/
 example :
     CleanBabbushLookupInput 1 1 (fun i => 10 + i) (fun j => 0 + 2 * j + 2) (fun s => 100 + s)
@@ -151,9 +151,9 @@ theorem babbushQROMRead_addend_decode (nAddr bits : Nat) (addr anc : Nat → Nat
 A wire `q` disjoint from every word wire and every ancilla wire in a subtree's
 block is not touched by that subtree — the `Avoids` (rather than per-input frame)
 form, so the reverse-read's action on `q` composes with the intervening cuccaro
-via `applyNat_update_avoids`.  (Address/root/select wires are only CONTROLS, so a
+via `applyNat_update_avoids`.  (Address/root/select wires are only controls, so a
 `q` off word ∪ anc is avoided even though it may equal a control — `Avoids`
-demands `q ≠` every touched index INCLUDING controls, so we require `q` to also
+demands `q ≠` every touched index including controls, so we require `q` to also
 differ from the address wires and `sel`.) -/
 
 /-- `leafCopyFrom` (a chain of `CX sel (word j)`) avoids `q` when `q ≠ sel` and
@@ -216,8 +216,8 @@ theorem babbushQROMRead_avoids (nAddr nWord : Nat) (addr word anc : Nat → Nat)
 
 /-! ## §4. The "agree off a set ⇒ output agrees off the set" bridge.
 
-The reverse-read is applied to `cuccaro(rd f)`, which differs from `rd f` ONLY
-on the augend wires.  Since the reverse-read AVOIDS every augend wire, its action
+The reverse-read is applied to `cuccaro(rd f)`, which differs from `rd f` only
+on the augend wires.  Since the reverse-read avoids every augend wire, its action
 on the word / ancilla wires is unaffected by that difference.  We formalise this
 with `overwriteOn`: `f₂` obtained from `f₁` by overwriting a set `S` of wires,
 then push `G` (which avoids `S`) past the overwrite via `applyNat_update_avoids`,
@@ -316,7 +316,7 @@ theorem reverse_wellTyped : ∀ (g : Gate) (d : Nat), Gate.WellTyped d g →
   | Gate.CCX _ _ _, _, h => h
   | Gate.seq g₁ g₂, d, h => ⟨reverse_wellTyped g₂ d h.2, reverse_wellTyped g₁ d h.1⟩
 
-/-- **G2.1 — the reversible Babbush lookup-add guarded VALUE ROUND-TRIP.**
+/-- **G2.1 — the reversible Babbush lookup-add guarded value round-trip.**
 
 Let `word j := q_start + 2j + 2` (the cuccaro addend register).  On a clean input
 (`hg` = `CleanBabbushLookupInput` with `decAddr f := decodeReg addr nAddr`), the
@@ -330,7 +330,7 @@ theorem babbushLookupAdd_value_roundtrip
     (q_start : Nat) (f : Nat → Bool) (hn : 0 < nAddr)
     -- the read's wire-layout validity (bounds + all pairwise disjointness):
     (L : Layout nAddr bits dim addr (fun j => q_start + 2 * j + 2) anc root)
-    -- layout: address/ancilla/root all OUTSIDE the cuccaro block [q_start, q_start+2·bits]
+    -- layout: address/ancilla/root all outside the cuccaro block [q_start, q_start+2·bits]
     (hblk_addr : ∀ t, t < nAddr → ¬ (q_start ≤ addr t ∧ addr t ≤ q_start + 2 * bits))
     (hblk_anc  : ∀ s, s < ancCount nAddr → ¬ (q_start ≤ anc s ∧ anc s ≤ q_start + 2 * bits))
     (hblk_root : ¬ (q_start ≤ root ∧ root ≤ q_start + 2 * bits))
@@ -364,7 +364,7 @@ theorem babbushLookupAdd_value_roundtrip
   -- The address register faithfully holds its own decode `a` (converse decode).
   have haddr : ∀ t, t < nAddr → f (addr t) = a.testBit t := by
     intro t ht; rw [hadef, decodeReg_testBit (fun i => addr i) nAddr f t ht]
-  -- ── Wire-position facts (word/addend/augend/carry are inside the block) ──────
+  -- Wire-position facts (word/addend/augend/carry are inside the block)
   have hword_pos : ∀ j, j < bits → q_start ≤ word j ∧ word j ≤ q_start + 2 * bits := by
     intro j hj; simp only [hwdef]; omega
   -- address/anc/root distinct from word (they're outside the block; word inside)
@@ -376,7 +376,6 @@ theorem babbushLookupAdd_value_roundtrip
     intro j hj; simp only [hwdef]; have := hblk_root; omega
   -- ha : a < 2^nAddr
   have ha : a < 2 ^ nAddr := haddr_lt
-  -- ─────────────────────────────────────────────────────────────────────────
   -- g1 := rd f, g2 := cc g1, output := reverse(rd) g2.
   set g1 := Gate.applyNat rd f with hg1def
   set g2 := Gate.applyNat cc g1 with hg2def
@@ -384,7 +383,7 @@ theorem babbushLookupAdd_value_roundtrip
       = Gate.applyNat (Gate.reverse rd) g2 := by
     show Gate.applyNat (Gate.seq rd (Gate.seq cc (Gate.reverse rd))) f = _
     simp only [Gate.applyNat_seq]; rfl
-  -- ── g1 facts: read writes T[a] into addend; preserves carry & augend ──────
+  -- g1 facts: read writes T[a] into addend; preserves carry & augend
   have hg1_addend : decodeReg word bits g1 = T a := by
     rw [hg1def, hrddef]
     exact babbushQROMRead_addend_decode nAddr bits addr anc root T a q_start hn ha hTlt f
@@ -434,7 +433,7 @@ theorem babbushLookupAdd_value_roundtrip
     have hword_eq : decodeReg (fun i => q_start + 2 * i + 2) bits g1 = T a := by
       simpa [hwdef] using! hg1_addend
     rw [hg1_aug_dec, hword_eq]
-  -- ── g2 agrees with g1 OFF the augend register ────────────────────────────
+  -- g2 agrees with g1 off the augend register
   -- cuccaro frames off the block, restores the addend register and the carry-in;
   -- only the augend bits change.  So off `AugendSet`, g2 = g1.
   have hg2_off_aug : ∀ p, ¬ AugendSet q_start bits p → g2 p = g1 p := by
@@ -468,7 +467,7 @@ theorem babbushLookupAdd_value_roundtrip
   -- reverse-cancel restores the read's input `f` at word/anc wires; g2 → g1 by hg2_ov.
   have hrd_wt : Gate.WellTyped dim rd := by
     rw [hrddef]; exact babbushQROMRead_wellTyped nAddr bits dim addr _ anc root T hn L
-  -- output at a wire p OFF the augend equals reverse(rd) (g1) p.
+  -- output at a wire p off the augend equals reverse(rd) (g1) p.
   have houtput_off_aug : ∀ p, ¬ AugendSet q_start bits p →
       Gate.applyNat (Gate.reverse rd) g2 p = Gate.applyNat (Gate.reverse rd) g1 p := by
     intro p hp
@@ -482,7 +481,7 @@ theorem babbushLookupAdd_value_roundtrip
   have houtput_at_aug : ∀ i, i < bits →
       Gate.applyNat (Gate.reverse rd) g2 (q_start + 2 * i + 1) = g2 (q_start + 2 * i + 1) :=
     fun i hi => applyNat_avoids _ (Gate.reverse rd) g2 (hrrd_avoids_aug _ ⟨i, hi, rfl⟩)
-  -- ── Assemble the three conjuncts ─────────────────────────────────────────
+  -- Assemble the three conjuncts
   refine ⟨?_, ?_, ?_⟩
   · -- (1) accumulator gains T[addr] (drop the mod via no-overflow).
     rw [hsplit]
@@ -538,7 +537,7 @@ structure WindowLookupAddSpec
   /-- Bridge to the shared `toffoliCount` API. -/
   toffoli_count : toffoliCount gate = toffoli
 
-/-- **The Babbush INSTANCE of `WindowLookupAddSpec`.**  The reversible Babbush
+/-- **The Babbush instance of `WindowLookupAddSpec`.**  The reversible Babbush
 lookup-add gadget with the word register at the cuccaro addend `q_start + 2j + 2`,
 address decoder `decodeReg addr nAddr`, accumulator decoder
 `decodeReg (fun i => q_start+2i+1) bits`, and guard = `CleanBabbushLookupInput`

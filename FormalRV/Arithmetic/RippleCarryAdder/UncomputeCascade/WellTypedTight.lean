@@ -138,9 +138,9 @@ theorem full_rev_patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
   exact ⟨last_rev_wt_at D (n + 1) (by omega) (by omega),
     propagation_rev_wt_at D (n + 1) (by omega) (by omega)⟩
 
-/-- **THE POINT.**  Two wires tighter than
-`gidney_adder_full_faithful_no_measurement_patched_wellTyped`, and SHARP -- the width-`w` adder's
-span IS `3*w`, so no smaller bound is true. -/
+/-- **The point.**  Two wires tighter than
+`gidney_adder_full_faithful_no_measurement_patched_wellTyped`, and sharp -- the width-`w` adder's
+span is `3*w`, so no smaller bound is true. -/
 theorem patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
     Gate.WellTyped D (gidney_adder_full_faithful_no_measurement_patched w) := by
   obtain ⟨n, rfl⟩ : ∃ n, w = n + 2 := ⟨w - 2, by omega⟩
@@ -152,18 +152,18 @@ theorem patched_wt_at (D w : Nat) (hw : 2 ≤ w) (h : 3 * w ≤ D) :
 /-! ## §V Anti-vacuity — the bound is sharp, so the hypothesis is not slack
 
 If `3 * w ≤ D` could be weakened the whole file would be pointless.  It cannot: the width-3 adder
-touches wire `8`, so `WellTyped 8` is FALSE while `WellTyped 9` holds.  The control below is the
-CONTRAPOSITIVE shape — a `WellTyped` at `3*w` that the SHIPPED lemma cannot give, since
+touches wire `8`, so `WellTyped 8` is false while `WellTyped 9` holds.  The control below is the
+contrapositive shape — a `WellTyped` at `3*w` that the shipped lemma cannot give, since
 `adder_n_qubits 3 = 11 > 9`. -/
 
 section AntiVacuity
 
-/-- CONTROL.  At `w = 3` this file gives `WellTyped 9`; `WellTypedBackbone` gives only
+/-- Control.  At `w = 3` this file gives `WellTyped 9`; `WellTypedBackbone` gives only
 `WellTyped 11`, and `Gate.WellTyped.mono` runs the wrong way to recover it. -/
 example : Gate.WellTyped 9 (gidney_adder_full_faithful_no_measurement_patched 3) :=
   patched_wt_at 9 3 (by omega) (by omega)
 
-/-- CONTROL.  And `9 < adder_n_qubits 3`, so the shipped bound genuinely does not imply it. -/
+/-- Control.  And `9 < adder_n_qubits 3`, so the shipped bound genuinely does not imply it. -/
 example : 9 < adder_n_qubits 3 := by unfold adder_n_qubits; omega
 
 end AntiVacuity

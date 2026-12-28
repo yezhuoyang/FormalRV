@@ -17,10 +17,10 @@ open GExpr Circ
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
--- NOT `private`: a spec file must be able to name these in a `simp` set, and a
+-- Not `private`: a spec file must be able to name these in a `simp` set, and a
 -- `private def` in another module cannot be named at all.  Same fix as Programs.lean.
 def v (s : String) : GExpr := var s
-/-- A gadget call AT THE IDENTITY PLACEMENT.  Construction-only abbreviation (it never appears
+/-- A gadget call at the identity placement.  Construction-only abbreviation (it never appears
     in a pattern, so it cannot silently narrow one); the placement is written out, not defaulted. -/
 def gc (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 def n0 : GExpr := lit 0
@@ -28,9 +28,9 @@ def n1 : GExpr := lit 1
 def n2 : GExpr := lit 2
 def n3 : GExpr := lit 3
 
-/-- **THE EXERCISE GADGET LIBRARY.**  Every oracle and helper the five programs call. -/
+/-- **The exercise gadget library.**  Every oracle and helper the five programs call. -/
 def exerciseGadgets : GadgetEnv :=
-    -- ── helpers ────────────────────────────────────────────────────────────────
+    -- helpers
     -- `Circ` has no SWAP constructor; a swap is three CNOTs.  Needed for the QFT's bit reversal.
   [ { name := "swapW", params := ["a","b"]
     , doc := "SWAP(a,b) = CX a b ⨾ CX b a ⨾ CX a b — `Circ` has no swap constructor"
@@ -46,7 +46,7 @@ def exerciseGadgets : GadgetEnv :=
                             (sub (add (v "anc") (v "j")) n1)
                             (add (v "anc") (v "j"))) }
 
-    -- (n−1)-controlled Z on wires [0,n).  THE POINT: multi-control is a GADGET, not a primitive.
+    -- (n−1)-controlled Z on wires [0,n).  The point: multi-control is a gadget, not a primitive.
     -- The compile-time `ite` collapses the n = 2 edge to a bare CZ, so no chain exists there.
   , { name := "mcz", params := ["n","anc"]
     , doc := "(n−1)-controlled Z on [0,n) — CCX chains + ancillas, uncomputed by a REVERSED call"
@@ -56,11 +56,11 @@ def exerciseGadgets : GadgetEnv :=
                   ⨾ Circ.callRev "andChain" [v "n", v "anc"] MapExpr.idM )
                 (Circ.CZ n0 n1) }
 
-    -- ── §1 Deutsch–Jozsa oracle ────────────────────────────────────────────────
-    -- ONE PARAMETRIC GADGET FOR THE WHOLE PROMISE CLASS.  f_a(x) = a·x mod 2, realised by a CNOT
+    -- §1 Deutsch–Jozsa oracle
+    -- One parametric gadget for the whole promise class.  f_a(x) = a·x mod 2, realised by a CNOT
     -- from input i onto the target exactly where bit i of `a` is set (`testBit`, resolved at
-    -- ELABORATION).  Then:  a = 0 ⟹ f ≡ 0, CONSTANT;  a ≠ 0 ⟹ f is BALANCED (a linear functional
-    -- on F₂ⁿ is either zero or exactly 2-to-1).  So the spec's W is a condition on a NUMBER, not on
+    -- Elaboration).  Then:  a = 0 ⟹ f ≡ 0, constant;  a ≠ 0 ⟹ f is balanced (a linear functional
+    -- on F₂ⁿ is either zero or exactly 2-to-1).  So the spec's W is a condition on a number, not on
     -- an opaque environment — and the two N witnesses are a = 0 and a = 1.
   , { name := "djOracle", params := ["n","a"]
     , doc := "phase oracle for f_a(x) = a·x mod 2 — constant iff a = 0, balanced iff a ≠ 0"
@@ -68,9 +68,9 @@ def exerciseGadgets : GadgetEnv :=
                 (Circ.ite (GPred.testBit (v "a") (v "i"))
                    (Circ.CX (v "i") (v "n")) Circ.skip) }
 
-    -- ── §2 Grover oracle ───────────────────────────────────────────────────────
+    -- §2 Grover oracle
     -- Phase flip on the single solution |s⟩: X-mask the zero bits of s, apply the (n−1)-controlled
-    -- Z, unmask.  `testBit s i` is a COMPILE-TIME branch, so the mask is fixed at elaboration.
+    -- Z, unmask.  `testBit s i` is a compile-time branch, so the mask is fixed at elaboration.
   , { name := "groverOracle", params := ["n","s","anc"]
     , doc := "U_s|x⟩ = (−1)^[x=s]|x⟩ — X-mask, multi-controlled Z, unmask"
     , body := forRange "i" n0 (v "n")
@@ -79,17 +79,17 @@ def exerciseGadgets : GadgetEnv :=
               ⨾ forRange "i" n0 (v "n")
                   (Circ.ite (GPred.testBit (v "s") (v "i")) Circ.skip (Circ.X (v "i"))) }
 
-    -- ── §5 the three vanilla-Shor primitives, now DEFINED ──────────────────────
+    -- §5 the three vanilla-Shor primitives, now defined
   , { name := "nparH", params := ["n","base"]
     , doc := "H on every wire of [base, base+n) — the frozen program's `prim npar_H`, defined"
     , body := forRange "i" n0 (v "n") (Circ.H (add (v "base") (v "i"))) }
 
-    -- The INVERSE QFT, textbook, on [base, base+n), followed by the bit reversal.
+    -- The inverse QFT, textbook, on [base, base+n), followed by the bit reversal.
     -- The language's `Rz q k` carries angle −π/2^k, i.e. −2π/2^(k+1); the inverse QFT is exactly
-    -- the NEGATIVE-angle direction, so `cphase` is used directly (no sign gymnastics).  For target
+    -- the negative-angle direction, so `cphase` is used directly (no sign gymnastics).  For target
     -- wire i the controls are the earlier wires t < i at angle index (i − t).
-    -- The bit reversal is EXPLICIT (three CNOTs per swap) because `Circ` has no swap constructor —
-    -- and a spec omitting it would be FALSE, as `SPECS.md` §H1 records.
+    -- The bit reversal is explicit (three CNOTs per swap) because `Circ` has no swap constructor —
+    -- and a spec omitting it would be false, as `SPECS.md` §H1 records.
   , { name := "qftInv", params := ["n","base"]
     , doc := "inverse QFT on [base, base+n), INCLUDING the bit reversal"
     , body := forRange "i" n0 (v "n")
@@ -102,10 +102,10 @@ def exerciseGadgets : GadgetEnv :=
                   (gc "swapW" [ add (v "base") (v "i")
                               , sub (sub (add (v "base") (v "n")) n1) (v "i") ]) }
 
-    -- `cb` IS THE RECORD BASE, and it is a PARAMETER because this is a shared library gadget:
+    -- `cb` is the record base, and it is a parameter because this is a shared library gadget:
     -- the same entry is inlined into programs of different widths, so it cannot know any one
     -- program's device layout.  Its own slot namespace is 0-based (`c[cb+i]` in the surface reads
-    -- as "slot `i` of my register, allocated at `cb`"); the CALLER supplies `cb`.
+    -- as "slot `i` of my register, allocated at `cb`"); the caller supplies `cb`.
   , { name := "measurePhase", params := ["n","base","rec","cb"]
     , doc := "measure [base, base+n) into record slots [cb, cb+n) — the frozen `prim measure_phase`"
     , body := forRange "i" n0 (v "n")

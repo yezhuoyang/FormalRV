@@ -1,5 +1,5 @@
 import FormalRV.Descent.ApproxError
--- §3 needs a STRICT upper bound on π.  `Real.pi_le_four` (≤) comes in with the trigonometric
+-- §3 needs a strict upper bound on π.  `Real.pi_le_four` (≤) comes in with the trigonometric
 --   basics; `Real.pi_lt_four` (<) lives here and is not otherwise reachable, and the dichotomy
 --   below is false without strictness.
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -32,37 +32,37 @@ namespace FormalRV.QParamSpecPPM.SynthError
 
 open FormalRV.Framework.ApproxQFT
 
--- THE NORM IS SCOPED AND MUST BE OPENED.  `‖·‖` on matrices is not a default instance; without
---   this the statements below fail to elaborate at all.  It is the L2 OPERATOR norm — the same one
+-- The norm is scoped and must be opened.  `‖·‖` on matrices is not a default instance; without
+--   this the statements below fail to elaborate at all.  It is the L2 operator norm — the same one
 --   `Descent/ApproxError.lean` opens, so both files mean the same thing by `‖·‖`.
 open scoped Matrix.Norms.L2Operator
 
-/-- **THE TRUNCATION POLICY'S PER-ROTATION ERROR.**  Dropping `Rz(π/2^k)` costs at most `π/2^k`.
+/-- **The truncation policy's per-rotation error.**  Dropping `Rz(π/2^k)` costs at most `π/2^k`.
 
 This is the value the `.qppm` artifacts' `synthEps[k]` may be bound to. -/
 noncomputable def synthEps (k : ℕ) : ℝ := Real.pi / 2 ^ k
 
-/-- **SOUND.**  The policy's declared cost really does bound the error it incurs — by
+/-- **Sound.**  The policy's declared cost really does bound the error it incurs — by
 `dropRotationError_le`, not by assumption.
 
-Stated for the SCALAR phase because that is where the repo's theorem lives: the rotation's only
-non-identity entry is `e^{iθ}`, so this IS the matrix error of dropping it. -/
+Stated for the scalar phase because that is where the repo's theorem lives: the rotation's only
+non-identity entry is `e^{iθ}`, so this is the matrix error of dropping it. -/
 theorem synthEps_bounds_drop (k : ℕ) :
     ‖Complex.exp ((Real.pi / 2 ^ k : ℝ) * Complex.I) - 1‖ ≤ synthEps k := by
   have h := dropRotationError_le (Real.pi / 2 ^ k)
   rwa [abs_of_nonneg (by positivity)] at h
 
-/-- **POSITIVE, AND SHRINKING.**  A budget that could be zero or negative would make the `within`
+/-- **Positive, and shrinking.**  A budget that could be zero or negative would make the `within`
 clause satisfiable by anything. -/
 theorem synthEps_pos (k : ℕ) : 0 < synthEps k := by
   unfold synthEps; positivity
 
-/-- **THE CIRCUIT-LEVEL CLAIM, WHICH IS WHAT THE `.qppm` CLAUSE ACTUALLY SAYS.**
+/-- **The circuit-level claim, which is what the `.qppm` clause actually says.**
 
 If a compiler drops every rotation from cutoff `c` onward, the compiled circuit differs from the
 exact one by at most `2π/2^c` in the L2 operator norm.  Not re-proved here — this is
 `aqft_circuit_error_le`, and the point of stating it is that the spec layer's `within` clause is a
-CONSEQUENCE of an existing theorem rather than a new assumption. -/
+consequence of an existing theorem rather than a new assumption. -/
 theorem truncation_circuit_bound {d : ℕ} (c n : ℕ) (hcn : c ≤ n)
     (Us Vs : List (Matrix (Fin d) (Fin d) ℂ))
     (hone : ‖(1 : Matrix (Fin d) (Fin d) ℂ)‖ ≤ 1)
@@ -78,20 +78,20 @@ theorem truncation_circuit_bound {d : ℕ} (c n : ℕ) (hcn : c ≤ n)
 §1's `π/2^k` is truncation: sound, proved, and it emits no `T` gates at all, so it is the bound you
 get for spending nothing.  A real synthesiser spends `T` gates and does exponentially better.
 
-ROSS–SELINGER (2016, *Optimal ancilla-free Clifford+T approximation of z-rotations*): for any
+Ross–Selinger (2016, *Optimal ancilla-free Clifford+T approximation of z-rotations*): for any
 `z`-rotation and any `ε > 0` there is an ancilla-free Clifford+T circuit within `ε` using
 
     T-count  ≤  3·log₂(1/ε) + O(log log(1/ε))
 
 which inverted says a budget of `t` T gates buys error about `2^(−(t−K)/3)`.
 
-**THIS IS ASSUMED, NOT PROVED, AND IT IS CARRIED AS A HYPOTHESIS RATHER THAN AN `axiom`.**
+**This is assumed, not proved, and it is carried as a hypothesis rather than an `axiom`.**
 `#verify_clean` fails on any custom axiom, so declaring one would silently cost every downstream
 result its clean-proof status.  A structure costs nothing globally and forces each use site to say
 that it is relying on this — which is what "assumed" should look like.
 
-IT IS THE RIGHT SHAPE FOR THE ARTIFACT.  A `ppmrot` already declares `tSynth[e]`, its T-count.
-Under this policy the ERROR IS A FUNCTION OF THAT DECLARED BUDGET — the file's own number — rather
+It is the right shape for the artifact.  A `ppmrot` already declares `tSynth[e]`, its T-count.
+Under this policy the error is a function of that declared budget — the file's own number — rather
 than of the angle.  Truncation cannot say that: it spends no T gates, so its error is fixed by `k`
 alone and no budget can improve it. -/
 
@@ -102,16 +102,16 @@ structure RSPolicy where
   K : ℝ
   /-- The error achievable with a budget of `t` T gates. -/
   eps : ℕ → ℝ
-  /-- A ZERO OR NEGATIVE BUDGET WOULD MAKE `within` SATISFIABLE BY ANYTHING. -/
+  /-- A zero or negative budget would make `within` satisfiable by anything. -/
   eps_pos : ∀ t, 0 < eps t
-  /-- THE ASSUMED LAW: `t` T gates buy error at most `2^(−(t−K)/3)`. -/
+  /-- The assumed law: `t` T gates buy error at most `2^(−(t−K)/3)`. -/
   eps_le : ∀ t : ℕ, eps t ≤ (2 : ℝ) ^ (-((t : ℝ) - K) / 3)
 
-/-- **THE BUDGET IS MONOTONE — MORE `T` GATES CANNOT BUY A WORSE BOUND.**
+/-- **The budget is monotone — more `T` gates cannot buy a worse bound.**
 
 Not free from `eps_le`, which bounds each `eps t` separately and would permit a policy whose
-error JUMPED UP at a larger budget.  A `within` clause built on such a policy could be tightened by
-spending less, which is nonsense; so this is proved about the BOUND itself, which is what the
+error jumped up at a larger budget.  A `within` clause built on such a policy could be tightened by
+spending less, which is nonsense; so this is proved about the bound itself, which is what the
 artifact's figure is compared against. -/
 theorem rs_bound_antitone (P : RSPolicy) {s t : ℕ} (h : s ≤ t) :
     (2 : ℝ) ^ (-((t : ℝ) - P.K) / 3) ≤ (2 : ℝ) ^ (-((s : ℝ) - P.K) / 3) := by
@@ -119,7 +119,7 @@ theorem rs_bound_antitone (P : RSPolicy) {s t : ℕ} (h : s ≤ t) :
   have : (s : ℝ) ≤ (t : ℝ) := Nat.cast_le.mpr h
   linarith
 
-/-- **THE TIGHTER `synthEps`, AS THE ARTIFACT SHOULD BIND IT.**  Under an `RSPolicy`, the error
+/-- **The tighter `synthEps`, as the artifact should bind it.**  Under an `RSPolicy`, the error
 of a `ppmrot` follows from the `tSynth[e]` the instruction already declares. -/
 noncomputable def synthEpsRS (P : RSPolicy) (tSynth : ℕ) : ℝ := P.eps tSynth
 
@@ -128,10 +128,10 @@ theorem synthEpsRS_pos (P : RSPolicy) (t : ℕ) : 0 < synthEpsRS P t := P.eps_po
 theorem synthEpsRS_le (P : RSPolicy) (t : ℕ) :
     synthEpsRS P t ≤ (2 : ℝ) ^ (-((t : ℝ) - P.K) / 3) := P.eps_le t
 
-/-- **AND A WITNESS THAT THE HYPOTHESIS IS SATISFIABLE.**
+/-- **And a witness that the hypothesis is satisfiable.**
 
 An unsatisfiable hypothesis proves everything and is the highest-value vacuity in this repo.
-`RSPolicy` is a bundle of assumptions, so it is worth exhibiting ONE inhabitant — otherwise every
+`RSPolicy` is a bundle of assumptions, so it is worth exhibiting one inhabitant — otherwise every
 theorem above is about an empty type.  This one takes the bound itself as the achieved error, which
 is admissible and makes `eps_le` hold with equality. -/
 noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
@@ -143,28 +143,28 @@ noncomputable def RSPolicy.tight (K : ℝ) : RSPolicy where
 /-! ## §3. Why the artifact cannot carry this number — and what it claims instead
 
 The `.qppm` files write their error budget as `within ||.|| <= (n·synthEps[j+1])`, a `GExpr`.
-**`GExpr` is ℕ-valued** (`GExpr.eval : VarEnv → ArrEnv → Nat`), and `synthEps[·]` is an ARRAY
-PARAMETER that nothing in the tree binds.
+**`GExpr` is ℕ-valued** (`GExpr.eval : VarEnv → ArrEnv → Nat`), and `synthEps[·]` is an array
+parameter that nothing in the tree binds.
 
-**AN UNBOUND ARRAY PARAMETER EVALUATES TO `0`, NOT TO AN ERROR.**  `GExpr.eval`'s `.idx` arm
+**An unbound array parameter evaluates to `0`, not to an error.**  `GExpr.eval`'s `.idx` arm
 returns `0` when the name is absent from the `ArrEnv`, so as the corpus stands the bound reads
 
       ‖·‖ ≤ 0
 
-which is not a missing claim — it is the claim of EXACTNESS, the strongest available, and precisely
-the one this whole module exists to deny.  MEASURED: `n·synthEps[j+1]` at `n = 5, j = 3` with no
+which is not a missing claim — it is the claim of exactness, the strongest available, and precisely
+the one this whole module exists to deny.  Measured: `n·synthEps[j+1]` at `n = 5, j = 3` with no
 arrays bound evaluates to `0`, and so does `totallyMadeUp[j]` — a real budget and a typo are
 indistinguishable.  Same vacuity class as a free name in a gadget body elaborating to `0`.
 
-AND NO ℕ-VALUED BINDING CAN FIX IT, which is why this is a LANGUAGE limit and not an oversight.
+And no ℕ-valued binding can fix it, which is why this is a language limit and not an oversight.
 The theorem below is the dichotomy: for every rotation depth the corpus actually uses, a natural
-number is either UNSOUND (`0`, below the true error) or TRIVIAL (`≥ 1`, above the operator-norm
+number is either unsound (`0`, below the true error) or trivial (`≥ 1`, above the operator-norm
 diameter of the whole problem, since `‖U − V‖ ≤ 2` for unitaries).  There is nothing in between,
 because the true value lies strictly inside `(0, 1)`.
 
-⇒ **THE `within` COLUMN CANNOT BE CLOSED INSIDE `GExpr`.**  It needs a real-valued clause, bound to
+⇒ **the `within` column cannot be closed inside `GExpr`.**  It needs a real-valued clause, bound to
 `synthEps` (§1) or `synthEpsRS` (§2).  Until then the four `ppmrot`-bearing files state a budget
-that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for INTERNAL CONSISTENCY
+that denotes `0`, and `scripts/lean_checks/CheckQppmSpecs.lean` checks that figure for internal consistency
 with the `synthEps` resource key — which it has, and which is a different property from soundness.
 -/
 
@@ -180,7 +180,7 @@ theorem synthEps_lt_one {k : ℕ} (hk : 2 ≤ k) : synthEps k < 1 := by
   calc Real.pi < 4 := Real.pi_lt_four
   _ ≤ 2 ^ k := h4
 
-/-- **THE DICHOTOMY: A ℕ-VALUED ERROR BUDGET IS UNSOUND OR TRIVIAL.**
+/-- **The dichotomy: A ℕ-valued error budget is unsound or trivial.**
 
 A natural number `m` bounds the truncation error at depth `k ≥ 2` **exactly when `m ≥ 1`**.  So the
 `0` the artifact currently denotes is unsound, and the smallest sound value is `1` — per rotation,
@@ -202,7 +202,7 @@ theorem nat_bound_unsound_or_trivial {k : ℕ} (hk : 2 ≤ k) (m : ℕ) :
     have h1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast h
     linarith [synthEps_lt_one hk]
 
-/-- AND THE UNSOUND END IS EXHIBITED, not merely argued: `0` does NOT bound the error, at the
+/-- And the unsound end is exhibited, not merely argued: `0` does not bound the error, at the
 shallowest depth the corpus uses. -/
 theorem zero_is_not_a_bound : ¬ (synthEps 2 ≤ (0 : ℕ)) := by
   simpa using (nat_bound_unsound_or_trivial (k := 2) (le_refl 2) 0).not.mpr (by omega)

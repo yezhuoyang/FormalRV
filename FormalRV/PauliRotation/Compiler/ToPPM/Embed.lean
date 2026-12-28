@@ -71,7 +71,7 @@ theorem mulVec_yq_tensorHigh (n q : Nat) (hq : q < n) (α β : ℂ)
 
 /-! ## §3. The kind-free axis pass-through. -/
 
-/-- ANY sorted axis on wires `< n` passes through the split (Z, X, and Y
+/-- Any sorted axis on wires `< n` passes through the split (Z, X, and Y
 factors alike). -/
 theorem mulVec_axis_tensorHigh' (n : Nat) :
     ∀ (P : PauliProduct), sortedStrict P = true →
@@ -100,7 +100,7 @@ theorem mulVec_axis_tensorHigh' (n : Nat) :
 
 /-! ## §4. Statement- and program-level pass-through. -/
 
-/-- A statement is LOW for width `n` when every product it can apply is
+/-- A statement is low for width `n` when every product it can apply is
 canonical and lives on wires `< n` (decidable). -/
 def stmtLow (n : Nat) : PPMStmt → Bool
   | .measure _ P => sortedStrict P && decide (PauliProduct.width P ≤ n)

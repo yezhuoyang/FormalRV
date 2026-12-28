@@ -23,7 +23,7 @@ open FormalRV.Framework FormalRV.Framework.Gate FormalRV.Arithmetic
 `(List.range n).foldl (fun g i => Gate.seq g (Gate.CX (ctrl i) (addr i))) Gate.I`.
 As long as the targets `addr i` are pairwise distinct and no control `ctrl i` is a
 target, the cascade acts as `n` independent CXs: each target picks up the XOR of
-its control's ORIGINAL value, and every other wire is untouched. -/
+its control's original value, and every other wire is untouched. -/
 
 /-- **Cascade frame.** A position that is not one of the CX targets is untouched
     (no disjointness hypotheses needed: only targets are ever written). -/
@@ -45,7 +45,7 @@ theorem applyNat_cx_cascade_frame (ctrl addr : Nat → Nat) (f : Nat → Bool) :
 
 /-- **Cascade post-state at a target.** With pairwise-distinct targets and controls
     disjoint from targets, target `addr i` ends as the XOR of its original value
-    with the ORIGINAL control value `f (ctrl i)` (later steps never read a wire an
+    with the original control value `f (ctrl i)` (later steps never read a wire an
     earlier step wrote). -/
 theorem applyNat_cx_cascade_at (ctrl addr : Nat → Nat) (f : Nat → Bool) :
     ∀ (n : Nat),
@@ -65,7 +65,7 @@ theorem applyNat_cx_cascade_at (ctrl addr : Nat → Nat) (f : Nat → Bool) :
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
                  Gate.applyNat_seq, Gate.applyNat_CX]
       by_cases hi' : i < n
-      · -- earlier target: the last CX writes a DIFFERENT wire
+      · -- earlier target: the last CX writes a different wire
         rw [update_neq _ _ _ _
               (haddr i n (Nat.lt_succ_of_lt hi') (Nat.lt_succ_self n) (Nat.ne_of_lt hi'))]
         exact ih
@@ -119,7 +119,7 @@ theorem copyWindow_at_addr (w yBase j : Nat) (f : Nat → Bool)
   exact applyNat_cx_cascade_at (fun i => yBase + j * w + i) ulookup_address_idx f w
     (fun a b _ _ hne => ulookup_address_idx_ne a b hne) hctrl i hi
 
-/-- **`copyWindow` copies.** On a CLEAN address register (all address wires `false`),
+/-- **`copyWindow` copies.** On a clean address register (all address wires `false`),
     `copyWindow` writes the y-register bits verbatim:
     address wire `i` ends as `f (yBase + j·w + i)`. -/
 theorem copyWindow_copies (w yBase j : Nat) (f : Nat → Bool)
@@ -131,7 +131,7 @@ theorem copyWindow_copies (w yBase j : Nat) (f : Nat → Bool)
   rw [copyWindow_at_addr w yBase j f hctrl i hi, hclean i hi, Bool.false_xor]
 
 /-- **`copyWindow` is self-inverse (pointwise).** Re-applying the copy uncopies:
-    each address wire XORs in the SAME control bit twice (the controls are outside
+    each address wire XORs in the same control bit twice (the controls are outside
     the address region, so the first pass leaves them intact), and all other wires
     are framed. -/
 theorem copyWindow_involutive_apply (w yBase j : Nat) (f : Nat → Bool)
@@ -190,7 +190,7 @@ theorem encodeReg_window_bit (yBase w numWin y j i : Nat) (hi : i < w) (hj : j <
 /-- **The copy loads the window digit.** End-to-end corollary: on a state whose
     y-register region holds `FormalRV.QParam.Ex1.bandAssign`-encoded `y` and whose address register is
     clean, `copyWindow w yBase j` leaves bit `i` of `window w y j` on address wire
-    `i`.  (Stated against an abstract `f` that AGREES with the encoding on the
+    `i`.  (Stated against an abstract `f` that agrees with the encoding on the
     y-register region, so it applies to full-circuit states like `mulInput`.) -/
 theorem copyWindow_loads_window (w yBase numWin y j : Nat) (f : Nat → Bool)
     (hctrl : ∀ i k, i < w → k < w → yBase + j * w + i ≠ ulookup_address_idx k)

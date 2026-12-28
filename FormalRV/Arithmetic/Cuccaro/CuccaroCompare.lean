@@ -58,7 +58,7 @@ private theorem Adder_carry_top_eq_testBit_sum
 
 /-! ## Arithmetic carry-out helper -/
 
-/-- **HEADLINE arithmetic helper**: the carry-out of adding the
+/-- **Headline arithmetic helper**: the carry-out of adding the
 two's-complement constant `2^bits - N` to `x` equals `decide (N ≤ x)`. -/
 theorem add_twos_complement_carry_out_eq
     (bits N x : Nat) (hN_pos : 0 < N) (hN : N ≤ 2^bits) (hx : x < 2^bits) :
@@ -84,7 +84,7 @@ two's-complement constant `K := 2^bits - N` in the read register,
 then runs the MAJ chain.  The top carry at position `q_start + 2*bits`
 holds `decide (N ≤ x)`.
 
-This gate does NOT uncompute the workspace.  Subsequent positions
+This gate does not uncompute the workspace.  Subsequent positions
 hold XOR'd intermediate values from the MAJ chain.  This is by
 design — uncomputing would erase the flag. -/
 def cuccaro_compareConstForwardGate (bits q_start N : Nat) : Gate :=
@@ -93,7 +93,7 @@ def cuccaro_compareConstForwardGate (bits q_start N : Nat) : Gate :=
 
 /-! ## Top-carry theorem -/
 
-/-- **HEADLINE — top-carry of the forward comparator = `decide (N ≤ x)`.**
+/-- **Headline — top-carry of the forward comparator = `decide (N ≤ x)`.**
 After running `cuccaro_compareConstForwardGate bits q_start N` on
 `cuccaro_input_F q_start false 0 x`, the qubit at position
 `q_start + 2*bits` holds the comparison flag `decide (N ≤ x)`. -/

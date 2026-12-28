@@ -26,7 +26,7 @@ open scoped Classical
     with the paper's window `w = g_exp+g_mul = 10` (so `2^w = 2^10`) and adder width `n`. -/
 def structPerLookup (n : ℚ) : ℚ := (2 ^ 10 - 1) + 2 * n
 
-/-- The structurally-composed Toffoli total: the SAME lookup-addition count as the paper,
+/-- The structurally-composed Toffoli total: the same lookup-addition count as the paper,
     times the cost of the lookup-addition we actually build. -/
 def structToffoliCount (n n_e : ℚ) : ℚ := lookupAdditionCount n n_e * structPerLookup n
 
@@ -38,7 +38,7 @@ theorem perLookup_gap (n L : ℚ) :
     perLookupToffoli n L - structPerLookup n = 1 + n * (3 * L + 10) / 1024 := by
   unfold perLookupToffoli structPerLookup; ring
 
-/-- **The exact TOTAL gap ** between the paper's reported `ToffoliCount` and the
+/-- **The exact total gap ** between the paper's reported `ToffoliCount` and the
     structurally-composed count (at the same `LookupAdditionCount`): it is precisely
     `LookupAdditionCount · (1 + n·g_pad/g_sep)` — no unexplained slack. -/
 theorem total_gap (n n_e L : ℚ) :
@@ -47,7 +47,7 @@ theorem total_gap (n n_e L : ℚ) :
   unfold toffoliCount structToffoliCount
   rw [← perLookup_gap n L]; ring
 
-/-- The structural count is a genuine LOWER bound on the paper's reported count
+/-- The structural count is a genuine lower bound on the paper's reported count
     (the omitted runway-folding + rounding only add cost), for `n, L ≥ 0`. -/
 theorem structToffoliCount_le_paper (n n_e L : ℚ)
     (hn : 0 ≤ n) (hne : 0 ≤ n_e) (hL : 0 ≤ L) :

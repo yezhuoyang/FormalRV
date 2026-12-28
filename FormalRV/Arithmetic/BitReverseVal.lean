@@ -43,7 +43,7 @@ def bitReverseVal (n e : Nat) : Nat := funbool_to_nat n (fun j => e.testBit j)
 theorem bitReverseVal_lt (n e : Nat) : bitReverseVal n e < 2 ^ n := funbool_to_nat_lt n _
 
 /-- **The honest bit-order bridge.**  `f_to_vec n (fun j => e.testBit j) = |bitReverseVal n e⟩` — the
-    LSB-encoded register is the basis vector at the BIT-REVERSED value, explicitly NOT `basis_vector … e`. -/
+    LSB-encoded register is the basis vector at the bit-reversed value, explicitly not `basis_vector … e`. -/
 theorem f_to_vec_lsb_testBit_eq_basis_bitReverse (n e : Nat) :
     f_to_vec n (fun j => e.testBit j) = basis_vector (2 ^ n) (bitReverseVal n e) := rfl
 

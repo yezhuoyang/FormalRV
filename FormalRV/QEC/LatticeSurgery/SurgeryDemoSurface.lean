@@ -94,7 +94,7 @@ theorem surface3_x_surgery_verifies :
 /-! ## Logical-measurement correctness (R ∧ N), the surface instance of the
     code-general, axiom-free theorem. -/
 
-/-- **(R) readout headline: the surface3 surgery gadget MEASURES the logical
+/-- **(R) readout headline: the surface3 surgery gadget measures the logical
     X̄ = X₆X₇X₈.**  The product of the selected signed merged X-checks equals
     `target_pauli` (the logical X̄) signed by the XOR-parity of those checks'
     measurement outcomes — i.e. the surgery measures exactly X̄.  Axiom-free, via
@@ -118,7 +118,7 @@ theorem surface3_x_surgery_checks_commute :
 /-! ## (L5) Detailed physical realization: the merged code is CSS, and its
     syndrome-extraction circuit implements the merged stabilizer group.
 
-    The "lattice surgery" of this gadget IS the syndrome-measurement of its merged
+    The "lattice surgery" of this gadget is the syndrome-measurement of its merged
     data+ancilla code.  That merged code is CSS — and it is CSS *because* the
     target {6,7,8} is a genuine logical (it commutes with every data Z-check, so
     the coupled ancilla X-checks commute with the data Z-checks).  Hence the

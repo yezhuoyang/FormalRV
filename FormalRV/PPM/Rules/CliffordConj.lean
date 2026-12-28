@@ -113,7 +113,7 @@ example : cnotConj 0 1 ⟨Phase.plus, [Pauli.I, Pauli.X]⟩
 def measGadgetConj (supp : List Nat) (a : Nat) (p : PauliString) : PauliString :=
   supp.foldl (fun q i => cnotConj i a q) p
 
-/-- GATE-LEVEL gadget: the ancilla+CNOT(0→2)+CNOT(1→2)+measure-Z₂
+/-- Gate-level gadget: the ancilla+CNOT(0→2)+CNOT(1→2)+measure-Z₂
     circuit measures the stabilizer `Z₀Z₁`.  In the Heisenberg
     picture the measured `Z₂` becomes `Z₀Z₁Z₂` — the `Z₀Z₁` part
     is the stabilizer measured on the 2-qubit data register; the
@@ -122,7 +122,7 @@ theorem measGadget_measures_Z0Z1 :
     measGadgetConj [0, 1] 2 ⟨Phase.plus, [Pauli.I, Pauli.I, Pauli.Z]⟩
       = ⟨Phase.plus, [Pauli.Z, Pauli.Z, Pauli.Z]⟩ := by decide
 
-/-- GATE-LEVEL gadget (3-body): the ancilla+CNOT(0→3)+CNOT(1→3)
+/-- Gate-level gadget (3-body): the ancilla+CNOT(0→3)+CNOT(1→3)
     +CNOT(2→3)+measure-Z₃ circuit measures the stabilizer
     `Z₀Z₁Z₂`.  The measured `Z₃` becomes `Z₀Z₁Z₂Z₃`. -/
 theorem measGadget_measures_Z0Z1Z2 :
@@ -352,7 +352,7 @@ theorem measGadget_characterization
 def xMeasGadgetConj (supp : List Nat) (a : Nat) (p : PauliString) : PauliString :=
   supp.foldl (fun q i => cnotConj a i q) p
 
-/-- GATE-LEVEL X gadget: the ancilla(|+⟩)+CNOT(2→0)+CNOT(2→1)
+/-- Gate-level X gadget: the ancilla(|+⟩)+CNOT(2→0)+CNOT(2→1)
     +measure-X₂ circuit measures the X-stabilizer `X₀X₁`.  In the
     Heisenberg picture the measured `X₂` becomes `X₀X₁X₂` — the
     `X₀X₁` part is the stabilizer measured on the 2-qubit data
@@ -361,7 +361,7 @@ theorem xMeasGadget_measures_X0X1 :
     xMeasGadgetConj [0, 1] 2 ⟨Phase.plus, [Pauli.I, Pauli.I, Pauli.X]⟩
       = ⟨Phase.plus, [Pauli.X, Pauli.X, Pauli.X]⟩ := by decide
 
-/-- GATE-LEVEL X gadget (3-body): the ancilla(|+⟩)+CNOT(3→0)
+/-- Gate-level X gadget (3-body): the ancilla(|+⟩)+CNOT(3→0)
     +CNOT(3→1)+CNOT(3→2)+measure-X₃ circuit measures the X-stabilizer
     `X₀X₁X₂`.  The measured `X₃` becomes `X₀X₁X₂X₃`. -/
 theorem xMeasGadget_measures_X0X1X2 :

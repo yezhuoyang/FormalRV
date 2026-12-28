@@ -201,7 +201,7 @@ theorem CCZ_well_typed {dim : Nat} (a b c : Nat)
 
 /-- `invert` preserves WellTyped: if c is WellTyped on dim qubits then so
     is invert c. The app3 case (no 3-qubit primitives in BaseUnitary) maps
-    to SKIP which needs 0 < dim — derived from any of the qubit indices. -/
+    to skip which needs 0 < dim — derived from any of the qubit indices. -/
 theorem WellTyped_invert {dim : Nat} (c : BaseUCom dim)
     (h : UCom.WellTyped dim c) : UCom.WellTyped dim (invert c) := by
   induction c with
@@ -275,7 +275,7 @@ theorem invert_SDAG {dim : Nat} (q : Nat) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [neg_zero]
 
-/-- Inverting SKIP is SKIP — the trivial 0-angle rotation is its own inverse
+/-- Inverting skip is skip — the trivial 0-angle rotation is its own inverse
     (no matrix-equiv needed; directly syntactic via neg_zero). -/
 @[simp] theorem invert_SKIP {dim : Nat} : invert (SKIP : BaseUCom dim) = SKIP := by
   show UCom.app1 (R (-0) (-0) (-0)) 0 = UCom.app1 (R 0 0 0) 0
@@ -292,7 +292,7 @@ theorem invert_SDAG {dim : Nat} (q : Nat) :
   rw [invert_seq, invert_SKIP]
 
 /-- `invert (ID q) ≡ ID q` — the identity gate is its own inverse at the
-    matrix level. ID q is just SKIP at qubit q (rotation 0 0 0), and
+    matrix level. ID q is just skip at qubit q (rotation 0 0 0), and
     invert maps (R 0 0 0) → (R (-0) (-0) (-0)) which simp closes via neg_zero. -/
 theorem invert_ID {dim : Nat} (q : Nat) :
     UCom.equiv (invert (ID q : BaseUCom dim)) (ID q) := by
@@ -420,7 +420,7 @@ theorem niter_one {dim : Nat} (c : BaseUCom dim) (h : 0 < dim) :
   exact SKIP_id_r c h
 
 /-- `uc_eval (niter n c) = (uc_eval c)^n` — n-fold iteration is the
-    n-th matrix power. Note: at `n=0` returns the SKIP matrix
+    n-th matrix power. Note: at `n=0` returns the skip matrix
     (`pad_u dim 0 σi`), which equals `(uc_eval c)^0 = 1` only when
     `dim > 0`. For unrestricted `n`, this requires `0 < dim`. -/
 theorem uc_eval_niter {dim : Nat} (h : 0 < dim) (n : Nat) (c : BaseUCom dim) :
@@ -461,7 +461,7 @@ theorem niter_congr {dim : Nat} (k : Nat) (c c' : BaseUCom dim)
   rw [uc_eval_niter hd, uc_eval_niter hd, h]
 
 /-- `niter k c` is WellTyped on dim qubits when `c` is WellTyped and `0 < dim`.
-    The 0 < dim is needed for the niter 0 = SKIP base case. -/
+    The 0 < dim is needed for the niter 0 = skip base case. -/
 theorem niter_well_typed {dim : Nat} (k : Nat) (c : BaseUCom dim)
     (hc : UCom.WellTyped dim c) (hd : 0 < dim) :
     UCom.WellTyped dim (niter k c) := by
@@ -799,7 +799,7 @@ theorem niter_three_H_eq_H {dim : Nat} (q : Nat) (hd : 0 < dim) :
   rw [pad_u_mul_pad_u, pad_u_mul_pad_u, rotation_H, hMatrix_pow_three]
 
 /-- `niter n (ID q) ≡ SKIP` for any `n` — iterating the identity gate is identity.
-    Parameterized over n: ID iterated any number of times is SKIP. -/
+    Parameterized over n: ID iterated any number of times is skip. -/
 theorem niter_ID_eq_SKIP {dim : Nat} (n : Nat) (q : Nat) (hq : q < dim) (hd : 0 < dim) :
     UCom.equiv (niter n (ID q : BaseUCom dim)) SKIP := by
   show uc_eval (niter n (ID q)) = uc_eval (SKIP : BaseUCom dim)
@@ -807,7 +807,7 @@ theorem niter_ID_eq_SKIP {dim : Nat} (n : Nat) (q : Nat) (hq : q < dim) (hd : 0 
   show (pad_u dim q (rotation 0 0 0))^n = pad_u dim 0 (rotation 0 0 0)
   rw [rotation_I, pad_u_id hq, pad_u_id hd, one_pow]
 
-/-- `niter n SKIP ≡ SKIP` for any `n` — iterating SKIP is SKIP. -/
+/-- `niter n SKIP ≡ SKIP` for any `n` — iterating skip is skip. -/
 theorem niter_SKIP_eq_SKIP {dim : Nat} (n : Nat) (hd : 0 < dim) :
     UCom.equiv (niter n (SKIP : BaseUCom dim)) SKIP := by
   show uc_eval (niter n (SKIP : BaseUCom dim)) = uc_eval (SKIP : BaseUCom dim)
@@ -842,7 +842,7 @@ theorem uc_eval_npar_succ {dim : Nat} (n : Nat) (g : Nat → BaseUCom dim) :
     uc_eval (npar (n + 1) g) = uc_eval (g n) * uc_eval (npar n g) := rfl
 
 /-- `npar n g` is WellTyped on `dim` qubits when every `g k` for `k < n` is
-    WellTyped, plus `0 < dim` for the SKIP base case. Foundational lemma
+    WellTyped, plus `0 < dim` for the skip base case. Foundational lemma
     for npar_H_well_typed and other npar-based circuits. -/
 theorem npar_well_typed {dim : Nat} (n : Nat) (g : Nat → BaseUCom dim) (hd : 0 < dim)
     (hg : ∀ k, k < n → UCom.WellTyped dim (g k)) :
@@ -979,7 +979,7 @@ noncomputable def controlled_R {dim : Nat} (q t : Nat) (θ φ lam : ℝ) :
     - For `app1 (R θ ϕ λ) n`: replace with `controlled_R q n θ ϕ λ`
       (Nielsen-Chuang ABXBXC + control-phase decomposition).
     - For `app2 CNOT m n`: replace with CCX q m n (controlled-CNOT = Toffoli)
-    - For `app3 _ _ _ _`: SKIP (no 3-qubit primitives in BaseUnitary)
+    - For `app3 _ _ _ _`: skip (no 3-qubit primitives in BaseUnitary)
 
     SQIR/UnitaryOps.v line 113. -/
 
@@ -1007,7 +1007,7 @@ noncomputable def control {dim : Nat} (q : Nat) : BaseUCom dim → BaseUCom dim
 @[simp] theorem control_CNOT {dim : Nat} (q m n : Nat) :
     control q (CNOT m n : BaseUCom dim) = CCX q m n := rfl
 
-/-- Control of SKIP unfolds definitionally. SKIP = `ID 0 = app1 (R 0 0 0) 0`,
+/-- Control of skip unfolds definitionally. Skip = `ID 0 = app1 (R 0 0 0) 0`,
     so `control q SKIP = controlled_R q 0 0 0 0`. Semantically this equals
     `pad_ctrl dim q 0 (rotation 0 0 0) = pad_ctrl dim q 0 I = 1`; the
     semantic equivalence is proved downstream once `pad_ctrl` of an
@@ -1157,7 +1157,7 @@ theorem fresh_niter_succ {dim : Nat} (q n : Nat) (c : BaseUCom dim) :
 theorem fresh_npar_succ {dim : Nat} (q n : Nat) (g : Nat → BaseUCom dim) :
     is_fresh q (npar (n + 1) g) ↔ is_fresh q (npar n g) ∧ is_fresh q (g n) := Iff.rfl
 
-/-- If `q` is fresh in `c` (and q ≠ 0 for the SKIP base case), then `q` is
+/-- If `q` is fresh in `c` (and q ≠ 0 for the skip base case), then `q` is
     fresh in any iteration `niter n c`. -/
 theorem fresh_niter {dim : Nat} (q n : Nat) (c : BaseUCom dim)
     (hc : is_fresh q c) (hq : q ≠ 0) :
@@ -1196,7 +1196,7 @@ theorem fresh_controlled_R {dim : Nat} (q1 q2 t : Nat) (θ φ lam : ℝ)
   refine ⟨h12, h1t, ⟨h12, h1t⟩, h1t, ⟨h12, h1t⟩, h1t⟩
 
 /-- Forward direction of SQIR's `fresh_control`: q1 ≠ q2 and is_fresh q1 c
-    (and q1 ≠ 0 for the SKIP fallback in `control`'s app3 case) imply
+    (and q1 ≠ 0 for the skip fallback in `control`'s app3 case) imply
     is_fresh q1 (control q2 c).
     -- SQIR/SQIR/UnitaryOps.v line 241: fresh_control (forward direction). -/
 theorem fresh_control_mp {dim : Nat} (q1 q2 : Nat) (c : BaseUCom dim)

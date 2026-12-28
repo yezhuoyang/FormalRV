@@ -36,10 +36,10 @@ def gidneyModAddFixupSpec (p c x : Nat) : Nat := (x + c) % p
 
 /-! ## §2. Loading a classical constant into the read register.
 
-The measured adder adds the read register to the target. To add a CONSTANT `d`
+The measured adder adds the read register to the target. To add a constant `d`
 we load `d` into the (clean) read register with an X-gate cascade (one X per set
 bit of `d`), run the adder, then unload (X is involutive). This is the standard
-"add constant" idiom, here over the MEASURED adder. -/
+"add constant" idiom, here over the measured adder. -/
 
 /-- Load `d` into the read register: `X (read_idx k)` for each `k < W` with
 `d.testBit k`. Applied to a clean (`read = 0`) register it writes the bits of `d`;
@@ -61,14 +61,14 @@ def addConstMeasured (W d : Nat) : EGate :=
 /-! ## §3. The masked-constant conditional add of `p` controlled by the flag.
 
 After the subtraction, the underflow is held in the in-band top target bit
-`Q = target_idx bits`. The adder of the fixup stage REWRITES that top bit, so `Q`
+`Q = target_idx bits`. The adder of the fixup stage rewrites that top bit, so `Q`
 cannot itself be used as the persistent control. Following the paper, we copy `Q`
-into a FRESH out-of-band ancilla `flag` (one CX), and condition the fixup add on
+into a fresh out-of-band ancilla `flag` (one CX), and condition the fixup add on
 `flag` — which the adder never touches, so the un-prepare cancels cleanly.
 
-To add `p` iff `flag = 1` without any controlled-CCX we PREPARE the read register
+To add `p` iff `flag = 1` without any controlled-CCX we prepare the read register
 with the masked constant `flag ∧ p.testBit i` (one CX per set bit of `p`, from
-`flag` into `read_idx i`), run the ordinary measured adder, then UN-PREPARE (CX
+`flag` into `read_idx i`), run the ordinary measured adder, then un-prepare (CX
 involutive). The read register is clean before and after. -/
 
 /-- Prepare the read register by XORing each `read_idx k` (for `k < W`) with
@@ -97,18 +97,18 @@ at `target_idx bits`). The clean input is `adder_input_F W 0 x` (read register `
 target = `x`, carries `0`); the fixup flag ancilla lives out-of-band at
 `flagIdx = adder_n_qubits W = 3·W + 2` and starts at `false`.
 
-Stage 1 — SUBTRACT `T2 = p − c`: `addConstMeasured W (2^W - (p-c))` computes
+Stage 1 — subtract `T2 = p − c`: `addConstMeasured W (2^W - (p-c))` computes
 `target := (x + (2^W - (p-c))) % 2^W = x + c − p` (mod `2^W`). The top bit
 `Q = target_idx bits` is the underflow flag (`Q = 1` iff `x + c < p`).
 
-Stage 2 — COPY Q → flag: `CX (target_idx bits) flagIdx` lands the underflow into the
+Stage 2 — copy Q → flag: `CX (target_idx bits) flagIdx` lands the underflow into the
 out-of-band ancilla, which the fixup adder will leave untouched.
 
-Stage 3 — CONDITIONAL `+p`: `conditionalAddP W flagIdx p` adds `p` to the target iff
-`flag = 1`, completing the modular reduction AND clearing the in-band `Q` to `0`
+Stage 3 — conditional `+p`: `conditionalAddP W flagIdx p` adds `p` to the target iff
+`flag = 1`, completing the modular reduction and clearing the in-band `Q` to `0`
 (both `x+c−p` and `x+c` are `< 2^bits`).
 
-Stage 4 — UNCOMPUTE flag: `EGate.mz flagIdx` releases the ancilla by
+Stage 4 — uncompute flag: `EGate.mz flagIdx` releases the ancilla by
 measurement-based uncomputation (Toffoli-free), per the paper's step 3. -/
 def gidneyModAddFixup (bits p c : Nat) : EGate :=
   EGate.seq

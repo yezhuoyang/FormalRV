@@ -38,7 +38,7 @@ def measFree {dim : Nat} : BaseCom dim → Prop
   | Com.useq a b => measFree a ∧ measFree b
   | Com.meas _ _ _ => False
 
-/-- **The TOTAL flattener.**  On a measurement-free command it names the single unitary the command
+/-- **The total flattener.**  On a measurement-free command it names the single unitary the command
     implements; on a `Com.meas` it returns a placeholder, which is exactly why §1's theorem carries
     `measFree` as a hypothesis (§3 shows what the unguarded statement would assert). -/
 def flattenU {dim : Nat} : BaseCom dim → BaseUCom dim
@@ -47,7 +47,7 @@ def flattenU {dim : Nat} : BaseCom dim → BaseUCom dim
   | Com.useq a b => UCom.seq (flattenU a) (flattenU b)
   | Com.meas _ _ _ => BaseUCom.ID 0
 
-/-- **THE COLLAPSE.**  Every measurement-free `BaseCom` is `c_equiv` to a SINGLE embedded
+/-- **The collapse.**  Every measurement-free `BaseCom` is `c_equiv` to a single embedded
     unitary — and the target is `BaseUCom`, so `H`, `Rz` and both `ctrl` lowering arms are covered,
     which `Gate` could not express.
 
@@ -85,7 +85,7 @@ def measFreeB {dim : Nat} : BaseCom dim → Bool
   | Com.useq a b => measFreeB a && measFreeB b
   | Com.meas _ _ _ => false
 
-/-- **`measFreeB` is SOUND for `measFree`.**  A caller checks the Boolean and gets the `Prop`, so
+/-- **`measFreeB` is sound for `measFree`.**  A caller checks the Boolean and gets the `Prop`, so
     §1 can be applied without hand-proving the predicate at every site. -/
 theorem measFree_of_measFreeB {dim : Nat} :
     ∀ c : BaseCom dim, measFreeB c = true → measFree c := by
@@ -101,7 +101,7 @@ theorem measFree_of_measFreeB {dim : Nat} :
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.measFree_of_measFreeB
 
-/-- **THE USABLE FORM.**  Boolean side condition in, named unitary out. -/
+/-- **The usable form.**  Boolean side condition in, named unitary out. -/
 theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
     (h : measFreeB c = true) : c_equiv c (Com.embedU (flattenU c)) :=
   measFree_collapses hd c (measFree_of_measFreeB c h)
@@ -112,13 +112,13 @@ theorem collapses_of_measFreeB {dim : Nat} (hd : 0 < dim) (c : BaseCom dim)
 
 §3a records exactly what the unguarded statement would assert, so `measFree` is visibly load-bearing.
 §3b confirms the fragment is a proper subset. §3c states the structural reason no `embedU` target can
-ever cover measurement — the fact the NEXT increment (`AltNF`) has to start from. -/
+ever cover measurement — the fact the next increment (`AltNF`) has to start from. -/
 
-/-- **WHAT THE STATEMENT WOULD SAY WITHOUT `measFree`.**  `flattenU` sends every `Com.meas` to
+/-- **What the statement would say without `measFree`.**  `flattenU` sends every `Com.meas` to
     `ID 0`, so dropping the hypothesis would assert that measurement is the identity channel.
 
-    ATTRIBUTABILITY, STATED HONESTLY: this is a `rfl` restatement of `flattenU`'s own defining
-    equation.  It documents what the unguarded claim would be; it does NOT refute that claim, and it
+    Attributability, stated honestly: this is a `rfl` restatement of `flattenU`'s own defining
+    equation.  It documents what the unguarded claim would be; it does not refute that claim, and it
     would still elaborate if `measFree` were weakened to accept `Com.meas`.  The load-bearing control
     is `flattenU_forgets_every_measurement` below. -/
 theorem without_measFree_the_target_is_the_identity {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
@@ -126,9 +126,9 @@ theorem without_measFree_the_target_is_the_identity {dim : Nat} (n : Nat) (c₁ 
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.without_measFree_the_target_is_the_identity
 
-/-- **THE ATTRIBUTABLE CONTROL: `flattenU` FORGETS EVERY MEASUREMENT.**
+/-- **The attributable control: `flattenU` forgets every measurement.**
 
-Any two measurements — different wires, different branches — get the SAME target.  So if `measFree`
+Any two measurements — different wires, different branches — get the same target.  So if `measFree`
 were dropped, §1 would force all measurement channels to be equal to each other, and in particular a
 `meas` that flips its true-branch would have to equal one that does nothing.
 
@@ -139,7 +139,7 @@ theorem flattenU_forgets_every_measurement {dim : Nat} (n m : Nat) (a b c d : Ba
 
 #verify_clean FormalRV.Shor.ProgramAdapters.CircBaseComMeasFragment.flattenU_forgets_every_measurement
 
-/-- **THE FRAGMENT IS PROPER** — `Com.meas` is outside it, so §1 is not vacuously about
+/-- **The fragment is proper** — `Com.meas` is outside it, so §1 is not vacuously about
     everything. -/
 theorem meas_is_outside_the_fragment {dim : Nat} (n : Nat) (c₁ c₂ : BaseCom dim) :
     ¬ measFree (Com.meas n c₁ c₂) := by simp [measFree]

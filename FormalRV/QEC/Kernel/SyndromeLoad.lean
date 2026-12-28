@@ -38,32 +38,32 @@ open FormalRV.QEC.Codes.Surface
 
 /-! ## §1. The load, from the code. -/
 
-/-- Stabilizer checks ONE patch of code `c` measures per round: its X-checks plus its Z-checks.
+/-- Stabilizer checks one patch of code `c` measures per round: its X-checks plus its Z-checks.
 Read off the `CSSCode`, not computed from `d`. -/
 def patchChecks (c : CSSCode) : Nat := c.hx.length + c.hz.length
 
-/-- **THE BOARD'S SYNDROME LOAD PER ROUND** — every resident patch, every round.  Grounded by
+/-- **The board's syndrome load per round** — every resident patch, every round.  Grounded by
 construction: the code object is an argument, so no formula can drift from it. -/
 def loadOf (patches : Nat) (c : CSSCode) : Nat := patches * patchChecks c
 
 /-! ## §2. Grounded, at the distance the kernel can check. -/
 
-/-- **THE `d = 3` ROTATED PATCH MEASURES 8 CHECKS** — from the code, in the kernel. -/
+/-- **The `d = 3` rotated patch measures 8 checks** — from the code, in the kernel. -/
 theorem patchChecks_rotated3 : patchChecks (rotatedSurface 3) = 8 := by
   simp only [patchChecks]
   decide
 
-/-- ...and `8 = 3² − 1`, so the formula the rest of the layer uses is CORRECT here, not merely
+/-- ...and `8 = 3² − 1`, so the formula the rest of the layer uses is correct here, not merely
 consistent-looking. -/
 theorem rotated3_matches_formula : patchChecks (rotatedSurface 3) = 3 * 3 - 1 := by
   rw [patchChecks_rotated3]
 
-/-- **A BOARD OF `W` `d = 3` PATCHES CARRIES `8W` CHECKS PER ROUND**, at every `W` — the load
+/-- **A board of `W` `d = 3` patches carries `8W` checks per round**, at every `W` — the load
 statement, grounded in the code object rather than in an arithmetic definition. -/
 theorem load_rotated3 (W : Nat) : loadOf W (rotatedSurface 3) = 8 * W := by
   rw [loadOf, patchChecks_rotated3, Nat.mul_comm]
 
-/-- **AND THE LOAD READS THE BOARD** — twice the patches is twice the load, so it is not a
+/-- **And the load reads the board** — twice the patches is twice the load, so it is not a
 constant wearing a parameter. -/
 theorem load_reads_the_board (W : Nat) (hW : 0 < W) :
     loadOf W (rotatedSurface 3) < loadOf (2 * W) (rotatedSurface 3) := by
@@ -73,30 +73,30 @@ theorem load_reads_the_board (W : Nat) (hW : 0 < W) :
 /-! ## §3. The criticism, in its only defensible form.
 
 Not "Vanilla Shor is infeasible" — that was vacuous and misattributed.  Not "the decoder is k×
-short" — that compared our own invented budget against itself.  What survives is a REQUIREMENT,
-parametric in the board and the code, with the distance-27 check count carried as a HYPOTHESIS
+short" — that compared our own invented budget against itself.  What survives is a requirement,
+parametric in the board and the code, with the distance-27 check count carried as a hypothesis
 because the kernel cannot discharge it. -/
 
-/-- **THE SYNDROME REQUIREMENT.**  A machine running `W` patches of code `c` for `cycles` rounds
+/-- **The syndrome requirement.**  A machine running `W` patches of code `c` for `cycles` rounds
 must retire `loadOf W c` checks every round; if its decoder services fewer, it cannot keep up.
 
 Stated as a conditional on the machine's service rate — the form that needs no invented constant. -/
 def MeetsSyndromeLoad (service W : Nat) (c : CSSCode) : Prop := loadOf W c ≤ service
 
-/-- **THE REQUIREMENT BINDS**: a board large enough exceeds any fixed service rate.  So "the
+/-- **The requirement binds**: a board large enough exceeds any fixed service rate.  So "the
 decoder must scale with the board" is a theorem, not a slogan. -/
 theorem load_exceeds_any_fixed_service (service : Nat) :
     ¬ MeetsSyndromeLoad service (service + 1) (rotatedSurface 3) := by
   rw [MeetsSyndromeLoad, load_rotated3]
   omega
 
-/-- **AND IT IS SATISFIABLE** — a small board meets a generous rate, so the predicate is not
+/-- **And it is satisfiable** — a small board meets a generous rate, so the predicate is not
 vacuously false. -/
 theorem small_board_meets_load : MeetsSyndromeLoad 1000 100 (rotatedSurface 3) := by
   rw [MeetsSyndromeLoad, load_rotated3]
   omega
 
-/-- **THE `d = 27` PATCH MEASURES 728 CHECKS — IN THE KERNEL.**
+/-- **The `d = 27` patch measures 728 checks — in the kernel.**
 
 Was a hypothesis, because the repository proved it only by `native_decide`.  The count is now kernel-
 clean (see the header), so this is discharged outright. -/
@@ -104,15 +104,15 @@ theorem patchChecks_rotated27 : patchChecks (rotatedSurface 27) = 728 := by
   obtain ⟨-, hx, hz⟩ := rotatedSurface27_counts
   rw [patchChecks, hx, hz]
 
-/-- **AT `d = 27` A BOARD OF `W` PATCHES CARRIES `728 W` CHECKS PER ROUND** — no hypothesis, no
+/-- **At `d = 27` a board of `W` patches carries `728 W` checks per round** — no hypothesis, no
 `native_decide`, read off the code object. -/
 theorem load_at_27 (W : Nat) : loadOf W (rotatedSurface 27) = 728 * W := by
   rw [loadOf, patchChecks_rotated27, Nat.mul_comm]
 
-/-- **AND THE COMPARISON THAT KILLED THE ORIGINAL FRAMING, GROUNDED.**
+/-- **And the comparison that killed the original framing, grounded.**
 
 GE2021's own board in our verified model is `226 · 63 = 14 238` patches; the Vanilla Shor board we
-costed is `10 240`.  So the paper's published machine carries the LARGER syndrome load — 39% more.
+costed is `10 240`.  So the paper's published machine carries the larger syndrome load — 39% more.
 A load-based objection therefore cannot be a criticism of our algorithm, and cannot be a criticism of
 GE2021's either: it is a property of surface-code machines at this scale.
 
@@ -125,7 +125,7 @@ theorem ge2021_board_load_exceeds_ours :
 
 /-! ## §4. The rival definition, reconciled. -/
 
-/-- **THE TWO CHECK-COUNT MODELS DIFFER BY EXACTLY ONE — the seam check.**
+/-- **The two check-count models differ by exactly one — the seam check.**
 
 `ResourceLayers.rotatedPhys.checksPerRound k d = k(d²−1) + 1` counts the merge's own seam check;
 `loadOf` counts only the patches.  Both are defensible; they must not both be live without the
@@ -148,29 +148,29 @@ theorem rival_off_by_one_at_3 (k : Nat) :
 
 `Codes.Surface.RotatedSurfaceCount` proves
 
-    (rotatedSurface d).hx.length + (rotatedSurface d).hz.length = d² − 1        for EVERY `d`
+    (rotatedSurface d).hx.length + (rotatedSurface d).hz.length = d² − 1        for every `d`
 
 parity-free (the two boundary leftovers are a predicate and its negation over the same list, so
 neither `Odd d` nor a case on `d % 2` appears).  Everything below is a corollary, so a distance
-SWEEP does not extrapolate decided instances, and `patchChecks_rotated27` above is an instance of
+sweep does not extrapolate decided instances, and `patchChecks_rotated27` above is an instance of
 `patchChecks_rotated` rather than an independent `decide`.
 
-WHAT IS STILL INSTANCE-WISE: `rotatedSurface d` being a VALID CSS code is proved at
-`d ∈ {3, 5, 7, 27}` only (`rotatedSurface{3,5,7,27}_valid`, and 5/7 by `native_decide`).  The COUNT
-is what a bandwidth argument consumes; VALIDITY is what a fault-tolerance argument consumes.  Do not
+What is still instance-wise: `rotatedSurface d` being a valid CSS code is proved at
+`d ∈ {3, 5, 7, 27}` only (`rotatedSurface{3,5,7,27}_valid`, and 5/7 by `native_decide`).  The count
+is what a bandwidth argument consumes; validity is what a fault-tolerance argument consumes.  Do not
 quote this section as evidence for the latter. -/
 
-/-- **THE ROTATED PATCH CARRIES `d² − 1` CHECKS AT EVERY DISTANCE.** -/
+/-- **The rotated patch carries `d² − 1` checks at every distance.** -/
 theorem patchChecks_rotated (d : Nat) : patchChecks (rotatedSurface d) = d * d - 1 :=
   FormalRV.QEC.Codes.Surface.rotatedSyndromeQubits_eq d
 
-/-- **AND A BOARD OF `W` PATCHES CARRIES `W(d² − 1)` CHECKS PER ROUND, PARAMETRICALLY.**
+/-- **And a board of `W` patches carries `W(d² − 1)` checks per round, parametrically.**
 
-This is the theorem the VM's `checks_per_block` is required to agree with — at ANY distance. -/
+This is the theorem the VM's `checks_per_block` is required to agree with — at any distance. -/
 theorem loadOf_rotated (W d : Nat) : loadOf W (rotatedSurface d) = W * (d * d - 1) := by
   rw [loadOf, patchChecks_rotated]
 
-/-- **THE PARAMETRIC COUNT IS NOT VACUOUS** — it really does vary with `d`, and the two
+/-- **The parametric count is not vacuous** — it really does vary with `d`, and the two
 distances the shipped presets use are 4.6× apart.  A constant would have satisfied neither. -/
 theorem count_varies_with_distance :
     patchChecks (rotatedSurface 3) = 8 ∧ patchChecks (rotatedSurface 27) = 728

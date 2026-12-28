@@ -45,14 +45,14 @@ def logicalZ (d : Nat) : BoolVec := suppRow d (logicalZSupp d)
 
 /-! ## §2. Validity predicates. -/
 
-/-- A support is a valid X-LOGICAL of code `d`: it commutes with every
-Z-check (`gf2dot = 0`) and is NOT in the row-space of the X-checks. -/
+/-- A support is a valid X-logical of code `d`: it commutes with every
+Z-check (`gf2dot = 0`) and is not in the row-space of the X-checks. -/
 def isXLogical (d : Nat) (v : BoolVec) : Bool :=
   ((rotatedSurface d).hz.all (fun r => ! gf2dot r v))
     && ! inRowspace (rotatedSurface d).hx v
 
-/-- A support is a valid Z-LOGICAL of code `d`: commutes with every X-check
-and is NOT in the row-space of the Z-checks. -/
+/-- A support is a valid Z-logical of code `d`: commutes with every X-check
+and is not in the row-space of the Z-checks. -/
 def isZLogical (d : Nat) (v : BoolVec) : Bool :=
   ((rotatedSurface d).hx.all (fun r => ! gf2dot r v))
     && ! inRowspace (rotatedSurface d).hz v

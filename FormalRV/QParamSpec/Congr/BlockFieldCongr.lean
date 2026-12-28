@@ -42,10 +42,10 @@ open FormalRV.Framework
 
 /-! ## §1 The congruence -/
 
-/-- **A BLOCK'S STATE COLUMN DEPENDS ON THREE FIELDS ONLY.**
+/-- **A block's state column depends on three fields only.**
 
 Read: if two parsed blocks open with the same binder prefix and carry the same `assumes` and
-`ensures`, they impose the SAME obligation on the SAME circuit — whatever their `requires`,
+`ensures`, they impose the same obligation on the same circuit — whatever their `requires`,
 `resource`, `outcomes` or `unit` say.
 
 Stated as an `Iff` to match the other three congruences, so the four compose in either
@@ -73,45 +73,45 @@ theorem specTriple_of_fields (b1 b2 : SpecBlock) (de : DefEnv) (fuel : Nat) (c :
 
 A congruence that held of any two blocks would be a licence to transport a proved row onto a
 block that says something else — the `a-proved-spec-can-assert-nothing-about-the-computation`
-failure mode, at the transport layer.  Each control below drops ONE hypothesis and exhibits two
-blocks whose obligations then DISAGREE, so none of the three can be weakened away.
+failure mode, at the transport layer.  Each control below drops one hypothesis and exhibits two
+blocks whose obligations then disagree, so none of the three can be weakened away.
 
 The witnesses need no matrix computation.  Two facts of `specTriple` do all the work: an omitted
 `ensures` (or `assumes`) reads as **`False`** — `QParamMeaning`'s deliberately inverted default —
-and a block whose `assumes` and `ensures` are the SAME assertion is satisfied by `cskip`, by `rfl`.
-A ZERO-bound binder then makes even a `False` body vacuously true, which separates `binders`. -/
+and a block whose `assumes` and `ensures` are the same assertion is satisfied by `cskip`, by `rfl`.
+A zero-bound binder then makes even a `False` body vacuously true, which separates `binders`. -/
 
 /-- a block with the three state fields set and every other column blank. -/
 private def fcBlk (bs : List (String × Option SExpr)) (A E : Option Assertion) : SpecBlock :=
   { unit := "x", binders := bs, requires := SProp'.tt, assumes := A, ensures := E
   , outcomes := .none, resource := [] }
 
-/-- a NON-writer ket on purpose, so the block lands in `specTriple`'s `| none =>` arm, where
+/-- a non-writer ket on purpose, so the block lands in `specTriple`'s `| none =>` arm, where
     `assumes = ensures` closes by `rfl` with no projector fact. -/
 private def fcKet : Assertion := { ket := .smul (.lit 1) (.w (.ketConst false (.one .q (.lit 0)))) }
 
-/-- the TRUE side of every control: a block that promises what it assumes is met by `cskip`. -/
+/-- the true side of every control: a block that promises what it assumes is met by `cskip`. -/
 private theorem fc_self (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     specTriple (fcBlk [] (some fcKet) (some fcKet)) de fuel c dim (Com.cskip : BaseCom dim) := rfl
 
-/-- **DROP `hE` AND THE CONGRUENCE IS FALSE.**  Same binders, same `assumes`, different
+/-- **Drop `hE` and the congruence is false.**  Same binders, same `assumes`, different
     `ensures`: the second block declares none, so its obligation is `False`. -/
 theorem fields_congr_needs_hE (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     ¬ (specTriple (fcBlk [] (some fcKet) (some fcKet)) de fuel c dim (Com.cskip : BaseCom dim)
         ↔ specTriple (fcBlk [] (some fcKet) none) de fuel c dim (Com.cskip : BaseCom dim)) :=
   fun h => h.mp (fc_self de fuel c dim)
 
-/-- **DROP `hA` AND THE CONGRUENCE IS FALSE.**  Same binders, same `ensures`, different
+/-- **Drop `hA` and the congruence is false.**  Same binders, same `ensures`, different
     `assumes`: with none declared the block reads as `False`. -/
 theorem fields_congr_needs_hA (de : DefEnv) (fuel : Nat) (c : Ctx) (dim : Nat) :
     ¬ (specTriple (fcBlk [] (some fcKet) (some fcKet)) de fuel c dim (Com.cskip : BaseCom dim)
         ↔ specTriple (fcBlk [] none (some fcKet)) de fuel c dim (Com.cskip : BaseCom dim)) :=
   fun h => h.mp (fc_self de fuel c dim)
 
-/-- **DROP `hbnd` AND THE CONGRUENCE IS FALSE — and this is the one a reader will doubt.**
-    Both blocks below carry the SAME `assumes` and the SAME (absent) `ensures`, so both bodies are
+/-- **Drop `hbnd` and the congruence is false — and this is the one a reader will doubt.**
+    Both blocks below carry the same `assumes` and the same (absent) `ensures`, so both bodies are
     `False`; they differ only in the binder prefix.  A binder with bound `0` quantifies over an
-    EMPTY range, so `underBinders` makes the first block vacuously TRUE while the second is `False`.
+    empty range, so `underBinders` makes the first block vacuously true while the second is `False`.
 
     That is not an artefact of the witness — it is why `specTriple` applies `underBinders` at all,
     and why a rule may not silently re-bind one block's prefix to another's. -/

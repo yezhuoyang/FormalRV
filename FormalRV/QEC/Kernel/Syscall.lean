@@ -53,7 +53,7 @@ structure SysState where
 /-- The runtime's flags, forgetting geometry. -/
 def flagsOf (s : Kern) : SysState := ⟨s.grant.isSome, s.merging⟩
 
-/-- **THE PER-STATEMENT DISCIPLINE.**  `none` is a violation.  Every arm mirrors the kernel guard
+/-- **The per-statement discipline.**  `none` is a violation.  Every arm mirrors the kernel guard
 that governs the same statement, with the geometry dropped. -/
 def stmtScan : QECStmt → SysState → Option SysState
   | .alloc _, σ => some σ
@@ -67,7 +67,7 @@ def stmtScan : QECStmt → SysState → Option SysState
   | .release, σ => if σ.held && !σ.merging then some ⟨false, σ.merging⟩ else none
   | .decode _ _, σ => some σ
   | .magic _ _ _, σ => some σ
-  -- A FRAME IS ALWAYS PERMITTED AND CHANGES NEITHER FLAG: it takes no grant and opens no
+  -- A frame is always permitted and changes neither flag: it takes no grant and opens no
   --   seam.  `none` here would mean "a Pauli-frame update is a discipline violation", which it
   --   is not — it is classical bookkeeping the kernel accepts unconditionally (`step`, .frame).
   | .frameUpd _, σ => some σ
@@ -75,7 +75,7 @@ def stmtScan : QECStmt → SysState → Option SysState
   -- A rotation takes no grant and opens no seam: it draws magic, exactly as `.magic` does.
   | .ppmRot .., σ => some σ
 
-/-- **THE PROGRAM SCAN.**  The `forRange` arm is the whole design: a loop is well-disciplined iff
+/-- **The program scan.**  The `forRange` arm is the whole design: a loop is well-disciplined iff
 its body returns the state it received.  No trip count appears, so the check is `O(syntax)`. -/
 def syscallScan : QECProg → SysState → Option SysState
   | .skip, σ => some σ
@@ -87,14 +87,14 @@ def syscallScan : QECProg → SysState → Option SysState
       match syscallScan body σ with
       | none => none
       | some τ => if τ = σ then some σ else none
-  -- A CALL IS REFUSED.  This is a DISCIPLINE check — "no merge without a grant" — so the
+  -- A call is refused.  This is a discipline check — "no merge without a grant" — so the
   --   conservative answer is the one that declines to certify: an unresolved callee could open a
   --   seam it never closes, and threading σ unchanged would pass a program nobody looked inside.
   --   Same direction as `Decode.ffScan` and `Exec.exec`; the opposite of a cost column's 0, and
   --   for the same reason.
   | .call _ _, _ => none
 
-/-- **THE TOP-LEVEL CHECK.**  Start and end with nothing held and no seam open. -/
+/-- **The top-level check.**  Start and end with nothing held and no seam open. -/
 def syscallOK (p : QECProg) : Bool :=
   syscallScan p ⟨false, false⟩ = some ⟨false, false⟩
 
@@ -179,7 +179,7 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
       simp only [evalStmt, step] at h; cases h; rfl
   | magic k c =>
       simp only [evalStmt, step] at h; cases h; rfl
-  -- THE FRAME CASES ARE THE `magic` CASE: `step` returns the state unchanged, and `stmtScan`
+  -- The frame cases are the `magic` case: `step` returns the state unchanged, and `stmtScan`
   --   returns the flags unchanged, so the two agree by `rfl`.
   | frameUpd t =>
       simp only [evalStmt, step] at h; cases h; rfl
@@ -193,7 +193,7 @@ theorem stmtScan_of_step (M : Device) (env : String → Nat) (st : QECStmt) (s t
 /-! ## §3. The static scan predicts the runtime flags.
 
 Structural induction on the AST.  The loop case is where the balance condition earns its keep: the
-body returns the state it was given, so ANY number of trips returns it too. -/
+body returns the state it was given, so any number of trips returns it too. -/
 
 /-- A balanced body leaves the flags where it found them, at every trip count. -/
 theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String) (body : QECProg)
@@ -212,7 +212,7 @@ theorem iterate_preserves_flags (M : Device) (env : String → Nat) (v : String)
           exact iterate_preserves_flags M env v body σ hbody n (start + 1) u t
             (hbody (Symbolic.Env.update env v start) s u hs hb) h
 
-/-- **THE SCAN IS SOUND.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
+/-- **The scan is sound.**  If the static check accepts `p` from `σ` and predicts `τ`, then any
 execution of `p` from a state with flags `σ` ends with flags `τ`.  Proved for every program — loops
 of any bounds, nested to any depth. -/
 theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat) (σ τ : SysState)
@@ -262,7 +262,7 @@ theorem exec_follows_scan (M : Device) : ∀ (p : QECProg) (env : String → Nat
 
 /-! ## §4. No leaked grant, no dangling seam. -/
 
-/-- **A DISCIPLINED PROGRAM RETURNS EVERY CORRIDOR IT TAKES.**  From an empty-flag start, a
+/-- **A disciplined program returns every corridor it takes.**  From an empty-flag start, a
 program that passes `syscallOK` ends with no grant held and no merge open. -/
 theorem no_leak (M : Device) (env : String → Nat) (p : QECProg) (s t : Kern)
     (hok : syscallOK p = true) (hs : flagsOf s = ⟨false, false⟩)
@@ -288,18 +288,18 @@ its second.  The static check rejects it outright, without knowing the trip coun
 def leakyBody : QECProg := .stmt (.request (.cells [(.lit 0, .lit 1)]))
 def leakyLoop : QECProg := .forRange "j" (.lit 0) (.var "k") leakyBody
 
-/-- **THE STATIC CHECK REJECTS THE LEAKY LOOP.**  Its body maps `held := false` to
+/-- **The static check rejects the leaky loop.**  Its body maps `held := false` to
 `held := true`, so it is not balanced. -/
 theorem leaky_loop_is_rejected : syscallOK leakyLoop = false := by decide
 
-/-- **AND THE RUNTIME CONFIRMS WHY**: one trip succeeds, two do not.  A checker that examined a
+/-- **And the runtime confirms why**: one trip succeeds, two do not.  A checker that examined a
 single iteration would have passed this program. -/
 theorem leaky_loop_deadlocks_on_second_trip :
     (exec tinyBoard (fun t => if t = "k" then 1 else 0) leakyLoop emptyKern).isSome = true
       ∧ (exec tinyBoard (fun t => if t = "k" then 2 else 0) leakyLoop emptyKern).isSome = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **THE BALANCED VERSION IS ACCEPTED.**  Without this the check could be rejecting everything. -/
+/-- **The balanced version is accepted.**  Without this the check could be rejecting everything. -/
 def goodBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
     (.seq (.stmt (QECStmt.merge PKind.z [.lit 0, .lit 1]))
@@ -309,7 +309,7 @@ def goodBody : QECProg :=
 theorem good_loop_is_accepted :
     syscallOK (.forRange "j" (.lit 0) (.var "k") goodBody) = true := by decide
 
-/-- **AND THE ADAPTIVE BODY IS ACCEPTED TOO** — `condMerge` obeys the same discipline as
+/-- **And the adaptive body is accepted too** — `condMerge` obeys the same discipline as
 `mergeOp`, so selective destruction does not escape the syscall check. -/
 def adaptiveBody : QECProg :=
   .seq (.stmt (.request (.cells [(.lit 0, .lit 1)])))
@@ -351,7 +351,7 @@ theorem rejects_extract_without_seam :
 
 The same program text is accepted whatever the bounds — the check never looks at them. -/
 
-/-- **ACCEPTANCE DOES NOT DEPEND ON THE LOOP BOUNDS.**  A checker that had to know the trip count
+/-- **Acceptance does not depend on the loop bounds.**  A checker that had to know the trip count
 could not be run on an RSA-scale program. -/
 theorem check_is_bound_blind :
     syscallOK (.forRange "j" (.lit 0) (.lit 2) goodBody) = true
@@ -359,7 +359,7 @@ theorem check_is_bound_blind :
       ∧ syscallOK (.forRange "j" (.lit 0) (.var "anything") goodBody) = true := by
   refine ⟨by decide, by decide, by decide⟩
 
-/-- **AND NESTED LOOPS ARE HANDLED** — a balanced body nested inside another balanced loop stays
+/-- **And nested loops are handled** — a balanced body nested inside another balanced loop stays
 balanced, which is what a triangular Shor ladder needs. -/
 theorem nested_loops_accepted :
     syscallOK (.forRange "i" (.lit 0) (.var "n")

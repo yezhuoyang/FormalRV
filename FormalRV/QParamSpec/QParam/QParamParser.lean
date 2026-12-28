@@ -20,7 +20,7 @@ open FormalRV.QParamSpec.QParamSpec
 
 /-! ## §0 Splitting, depth-aware
 
-Depth counts `(`, `[`, `{`.  A ket's `⟩` is NOT a bracket — `|e⟩_q[a,b)` closes with `)` from the
+Depth counts `(`, `[`, `{`.  A ket's `⟩` is not a bracket — `|e⟩_q[a,b)` closes with `)` from the
 band, and the `|` … `⟩` pair is handled by the atom reader, not by depth. -/
 
 private def isOpen (c : Char) : Bool := c == '(' || c == '[' || c == '{'
@@ -28,8 +28,8 @@ private def isClose (c : Char) : Bool := c == ')' || c == ']' || c == '}'
 
 /-- Does `s` contain `tok` at depth 0, and where? Returns every such index.
 
-**A KET IS A DEPTH REGION.**  `|acc + lookup4Val(…)⟩_q[…]` and `|cst*x%2^bits⟩_q[…]` carry `+`
-and `*` INSIDE the ket, and `|` … `⟩` are not brackets — so without this the ket-level splitters
+**A ket is a depth region.**  `|acc + lookup4Val(…)⟩_q[…]` and `|cst*x%2^bits⟩_q[…]` carry `+`
+and `*` inside the ket, and `|` … `⟩` are not brackets — so without this the ket-level splitters
 tear the ket in half and the failure surfaces as the misleading *"writer without `⟩`"*.  `|` opens
 and `⟩` closes; neither appears anywhere else in the grammar (`∨` is the disjunction). -/
 private def topOccurrences (s : String) (tok : String) : List Nat := Id.run do
@@ -50,13 +50,13 @@ private def topOccurrences (s : String) (tok : String) : List Nat := Id.run do
     i := i + 1
   return out
 
-/-- Every top-level `(index, token)` hit, with SHORTER TOKENS SHADOWED BY LONGER ONES.
+/-- Every top-level `(index, token)` hit, with shorter tokens shadowed by longer ones.
 
-**THIS SHADOWING IS NOT AN OPTIMISATION, IT IS THE `//` BUG.**  `topOccurrences "a // b" "/"`
-returns BOTH slashes, so a naive "last occurrence wins" split of `(n * (n - 1)) // 2` picks the
-SECOND `/`, leaving `(n * (n-1)) /` on the left — which then fails as an empty right operand.
+**This shadowing is not an optimisation, it is the `//` bug.**  `topOccurrences "a // b" "/"`
+returns both slashes, so a naive "last occurrence wins" split of `(n * (n - 1)) // 2` picks the
+second `/`, leaving `(n * (n-1)) /` on the left — which then fails as an empty right operand.
 `//` and `/` are different operators in §1 (floor vs exact), so mis-splitting them is not a parse
-error, it is a SILENT CHANGE OF MEANING wherever both would parse.  An occurrence is dropped here
+error, it is a silent change of meaning wherever both would parse.  An occurrence is dropped here
 if any longer token in the same list covers its position. -/
 private def topHits (s : String) (toks : List String) : List (Nat × String) := Id.run do
   let mut raw : List (Nat × String) := []
@@ -68,7 +68,7 @@ private def topHits (s : String) (toks : List String) : List (Nat × String) := 
     !raw.any (fun (j, u) =>
       u.length > t.length && j ≤ i && i < j + u.length))
 
-/-- Split at the LAST top-level occurrence — the shape a LEFT-associative operator needs. -/
+/-- Split at the last top-level occurrence — the shape a left-associative operator needs. -/
 private def splitLast (s : String) (toks : List String) : Option (String × String × String) := Id.run do
   let mut best : Option (Nat × String) := none
   for (i, t) in topHits s toks do
@@ -82,7 +82,7 @@ private def splitLast (s : String) (toks : List String) : Option (String × Stri
       let r := String.ofList (s.toList.drop (i + t.length))
       return some (l, t, r)
 
-/-- Split at the FIRST top-level occurrence — the shape a RIGHT-associative operator needs. -/
+/-- Split at the first top-level occurrence — the shape a right-associative operator needs. -/
 private def splitFirst (s : String) (toks : List String) : Option (String × String × String) := Id.run do
   let mut best : Option (Nat × String) := none
   for (i, t) in topHits s toks do
@@ -108,7 +108,7 @@ private def splitTopCommas (s : String) : List String := Id.run do
   out := out ++ [String.ofList cur]
   return (out.map (·.trimAscii.copy)).filter (· ≠ "")
 
-/-- Is the whole string wrapped in ONE matching bracket pair? -/
+/-- Is the whole string wrapped in one matching bracket pair? -/
 private def fullyBracketed (s : String) (o c : Char) : Bool := Id.run do
   let cs := s.toList
   if cs.isEmpty then return false
@@ -123,21 +123,21 @@ private def fullyBracketed (s : String) (o c : Char) : Bool := Id.run do
     i := i + 1
   return false
 
-/-- **NON-ASCII LETTERS ARE IDENTIFIERS.**  `Char.isAlpha` is ASCII-only, so `α` — the amplitude
+/-- **Non-ASCII letters are identifiers.**  `Char.isAlpha` is ASCII-only, so `α` — the amplitude
 family five `QParamSpec` files declare with `amps α` — failed `isIdent` and every `α(y)` was an
 unparseable atom.  §4 admits it as an ordinary declared name, so the class is widened rather than
 special-cased.
 
-**BUT A NON-ASCII OPERATOR CHARACTER MUST NEVER BE SWALLOWED INTO A NAME.**
+**But a non-ASCII operator character must never be swallowed into a name.**
 
 `isIdent` admits `c.val > 127` so that `α` can be a variable.  That admission is also how
-`posStride·W` — a MULTIPLICATION written with U+00B7 — passed as a single identifier: the parser
-built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name WITHOUT FAILING,
+`posStride·W` — a multiplication written with U+00B7 — passed as a single identifier: the parser
+built `SExpr.var "posStride·W"`, `Ctx.lookupVar` returns `0` for an unknown name without failing,
 and `FormalRV/Examples/Lookup/LookupLegacy.prog`'s clause `posBase + posStride·W ≤ ctrl` silently became
-`posBase + 0 ≤ ctrl` — a strictly WEAKER precondition, with a green build and no error anywhere.
+`posBase + 0 ≤ ctrl` — a strictly weaker precondition, with a green build and no error anywhere.
 
-THE FIX MAKES IT LOUD, IT DOES NOT ADD SYNTAX.  These characters are rejected from identifiers,
-so a spec line using one where the grammar spells `*` now FAILS TO PARSE instead of quietly reading
+The fix makes it loud, it does not add syntax.  These characters are rejected from identifiers,
+so a spec line using one where the grammar spells `*` now fails to parse instead of quietly reading
 a zero.  `GRAMMAR.md` §1 spells multiplication `*`, and the shipped file was corrected to match
 — exactly as `MeasAdderLegacy.prog` and `ShorLegacy.prog` already were. -/
 private def opOnlyChars : List Char :=
@@ -153,14 +153,14 @@ def isIdent (s : String) : Bool :=
 
 /-- The amplitude families in scope, from the file's `amps` declaration.
 
-THREADED, NOT GUESSED.  `α(e)` and `f(e)` are the SAME surface form, and only the `amps` header
+Threaded, not guessed.  `α(e)` and `f(e)` are the same surface form, and only the `amps` header
 distinguishes an amplitude application from a `define` call.  Reading it off the declaration is
 what keeps `SExpr.amp` and `SExpr.app` from being decided by a heuristic about the shape of the
-name — the two evaluate against DIFFERENT context fields (`Ctx.amps` vs `DefEnv`), so guessing
+name — the two evaluate against different context fields (`Ctx.amps` vs `DefEnv`), so guessing
 wrong is a silent change of meaning, not a parse error. -/
 structure PCtx where
   amps : List String := []
-  /-- The PROPOSITION-VALUED `define`s in scope, for PARSER-SIDE EXPANSION.
+  /-- The proposition-valued `define`s in scope, for parser-side expansion.
       They cannot be an interpreter arm: recursing into a looked-up body makes `SProp'.holds`
       well-founded rather than structural, and a well-founded `holds` does not reduce, so
       `obtain ⟨…⟩ := hw` fails on every parsed precondition.  §5 already expands numeric
@@ -168,7 +168,7 @@ structure PCtx where
   pdefs : List (String × (List String × SProp')) := []
   deriving Inhabited
 
-/-- `name(a₁, …, aₖ)` with the `(` matched by the FINAL `)`. -/
+/-- `name(a₁, …, aₖ)` with the `(` matched by the final `)`. -/
 private def asCall (s : String) : Option (String × List String) := Id.run do
   let s := s.trimAscii.copy
   match s.toList.findIdx? (· == '(') with
@@ -181,9 +181,9 @@ private def asCall (s : String) : Option (String × List String) := Id.run do
       let inner := String.ofList (rest.toList.drop 1 |>.dropLast)
       return some (nm, if inner.trimAscii.copy.isEmpty then [] else splitTopCommas inner)
 
-/-- `f(a₁,…,aₙ)(x)` — a FUNCTION-VALUED `define`, applied (§5).
+/-- `f(a₁,…,aₙ)(x)` — a function-valued `define`, applied (§5).
 
-A DEDICATED READER, not a `splitLast s [")("]`.  The token `)(` BEGINS at a bracket character,
+A dedicated reader, not a `splitLast s [")("]`.  The token `)(` begins at a bracket character,
 and `topOccurrences` consumes brackets in its depth arm before it ever tests for a token — so a
 depth-aware split can never see it.  This finds the first `(`, walks to its match, and requires the
 very next character to open the second list and the string to end at its close. -/
@@ -228,7 +228,7 @@ private def asIndex (s : String) : Option (String × String) := Id.run do
 
 /-! ## §1 The expression parser — levels 15 down to 1 -/
 
-/-- ORDER MATTERS in every list below: the LONGER token first, or `//` is shredded by `/`. -/
+/-- Order matters in every list below: the longer token first, or `//` is shredded by `/`. -/
 private def mulToks : List String := ["*", "//", "/", "%"]
 private def addToks : List String := ["+", "-"]
 
@@ -265,7 +265,7 @@ partial def parseExpr (pc : PCtx) (s : String) : Except String SExpr := do
   match splitLast s [">>"] with
   | some (l, _, r) => return .shr (← parseExpr pc l) (← parseExpr pc r)
   | none => pure ()
-  -- level 5: + - (left).  a LEADING `-` is unary (level 3), not a split point.
+  -- level 5: + - (left).  a leading `-` is unary (level 3), not a split point.
   match splitLast s addToks with
   | some (l, t, r) =>
       if l.trimAscii.copy.isEmpty then
@@ -336,24 +336,24 @@ partial def parseAtom (pc : PCtx) (s : String) : Except String SExpr := do
       | "max",   [a, b] => return .max a b
       | "min",   [a, b] => return .min a b
       | "ω",     [a, b] => return .omega a b
-      -- a DECLARED amplitude family, not a `define` call — see `PCtx`
+      -- a declared amplitude family, not a `define` call — see `PCtx`
       | _, [a]          => if pc.amps.contains f then return .amp f a
                            else return .app f ps
       | _, _            => return .app f ps
   | none => pure ()
-  -- `sqrt e` / `ilog2 e` also appear WITHOUT parentheses (§1 writes them as leaves)
+  -- `sqrt e` / `ilog2 e` also appear without parentheses (§1 writes them as leaves)
   for (kw, mk) in [("sqrt ", SExpr.sqrt), ("log2 ", SExpr.log2), ("exp ", SExpr.exp),
                    ("sin ", SExpr.sin), ("cos ", SExpr.cos), ("isqrt ", SExpr.isqrt),
                    ("ilog2 ", SExpr.ilog2), ("floor ", SExpr.floorE)] do
     if s.startsWith kw then
       return mk (← parseExpr pc (String.ofList (s.toList.drop kw.length)))
-  -- `f(a₁,…,aₙ)(x)` — a FUNCTION-VALUED `define`, applied (§5; `grvMark(s, α)(x)`).
+  -- `f(a₁,…,aₙ)(x)` — a function-valued `define`, applied (§5; `grvMark(s, α)(x)`).
   match asCallFun s with
   | some (f, args, x) =>
       return .appFun f (← args.mapM (parseExpr pc)) (← parseExpr pc x)
   | none => pure ()
-  -- a BAND READ AS A VALUE — `c[lo, hi)` / `c[lo, hi : st)` / `c[e]` (§6, LSB-first).
-  -- Must precede `asIndex`: `c[k]` is otherwise read as an ARRAY PARAMETER named `c`, which
+  -- a band read as a value — `c[lo, hi)` / `c[lo, hi : st)` / `c[e]` (§6, LSB-first).
+  -- Must precede `asIndex`: `c[k]` is otherwise read as an array parameter named `c`, which
   -- evaluates against `Ctx.arrs` instead of the register and silently yields 0.
   if s.startsWith "q[" || s.startsWith "c[" then
     let sp := if s.startsWith "q[" then Space.q else Space.c
@@ -389,7 +389,7 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
   -- level 15: the two bounded quantifiers and `∀α`
   if s.startsWith "∀" then
     let body := (String.ofList (s.toList.drop "∀".length)).trimAscii.copy
-    -- `∀α . P` — an AMPLITUDE binder, no bound
+    -- `∀α . P` — an amplitude binder, no bound
     match splitFirst body ["."] with
     | some (v, _, rest) =>
         if (topOccurrences v "<").isEmpty then
@@ -409,11 +409,11 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
   match splitFirst s ["→"] with
   | some (l, _, r) => return .imp (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
-  -- level 12: ∨ (RIGHT — §3)
+  -- level 12: ∨ (right — §3)
   match splitFirst s ["∨"] with
   | some (l, _, r) => return .or (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
-  -- level 11: ∧ (RIGHT — §3, and this is load-bearing for `obtain ⟨h₁,…,h₅⟩`)
+  -- level 11: ∧ (right — §3, and this is load-bearing for `obtain ⟨h₁,…,h₅⟩`)
   match splitFirst s ["∧"] with
   | some (l, _, r) => return .and (← parseProp pc l) (← parseProp pc r)
   | none => pure ()
@@ -421,9 +421,9 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
   if s.startsWith "¬" then return .not (← parseProp pc (String.ofList (s.toList.drop "¬".length)))
   if fullyBracketed s '(' ')' then
     return ← parseProp pc (String.ofList (s.toList.drop 1 |>.dropLast))
-  -- a bare CALL in proposition position is a PROPOSITION-VALUED `define` (§5), and it is
-  -- EXPANDED HERE rather than deferred to the interpreter — see `PCtx.pdefs`.
-  -- Tried BEFORE the comparisons: a call is not a comparison, so reaching `parseCmpOnly`
+  -- a bare call in proposition position is a proposition-valued `define` (§5), and it is
+  -- Expanded here rather than deferred to the interpreter — see `PCtx.pdefs`.
+  -- Tried before the comparisons: a call is not a comparison, so reaching `parseCmpOnly`
   -- first reports the misleading "not a comparison" rather than the real shape.
   match asCall s with
   | some (f, rawArgs) =>
@@ -437,7 +437,7 @@ partial def parseProp (pc : PCtx) (s : String) : Except String SProp' := do
       | none =>
           throw s!"`{f}` is applied as a proposition but no proposition-valued `define {f}`                    is in scope (numeric `define`s cannot be used as propositions)"
   | none => pure ()
-  -- level 9: the comparisons, NON-associative
+  -- level 9: the comparisons, non-associative
   let (op, l, r) ← parseCmpOnly pc s
   return .cmp op l r
 
@@ -464,7 +464,7 @@ def checkBanned (s : String) : Except String Unit := do
 
 A band closes with `)` when it is an interval (`q[0, n)`) and with `]` when it is a single wire
 (`q[ctl]`).  That asymmetry is the grammar's half-open-interval notation, not a typo, so the reader
-below dispatches on the CLOSING bracket. -/
+below dispatches on the closing bracket. -/
 
 /-- `_q[…)` / `_q[…]` / `_c[…]` → a `Band`. -/
 def parseBand (pc : PCtx) (s : String) : Except String Band := do
@@ -495,12 +495,12 @@ def parseBand (pc : PCtx) (s : String) : Except String Band := do
       | _ => throw s!"band interval needs `lo, hi`: {inner}"
   | _ => throw s!"unterminated band: {s}"
 
-/-- `|e⟩_band`, `|0⟩_band`, `|1⟩_band`, `|+⟩_band`, `|−⟩_band` — ONE writer atom. -/
+/-- `|e⟩_band`, `|0⟩_band`, `|1⟩_band`, `|+⟩_band`, `|−⟩_band` — one writer atom. -/
 def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
   let s := s.trimAscii.copy
   if !s.startsWith "|" then throw s!"writer must start `|`: {s}"
   let body := String.ofList (s.toList.drop 1)
-  -- a PLAIN scan, not `splitFirst`: `topOccurrences` now treats `⟩` as a depth CLOSER, so it
+  -- a plain scan, not `splitFirst`: `topOccurrences` now treats `⟩` as a depth closer, so it
   -- would never report the very token this reader is looking for.  A ket's content cannot itself
   -- contain a ket (§6), so the first `⟩` is the right one.
   match body.splitOn "⟩" with
@@ -510,12 +510,12 @@ def parseWriterAtom (pc : PCtx) (s : String) : Except String Writer := do
       let bandS := "⟩".intercalate rest
       let _ := bandS
       let b ← parseBand pc bandS
-      -- **A KET OVER A CLASSICAL BAND IS BANNED — §6:245 AND §7:281.**  `GRAMMAR.md`:
-      --   *"KETS RANGE OVER QUBIT BANDS ONLY.  `|ψ⟩_c[…]` is illegal — it treats classical bits
-      --   as qubits."*  23 sites once did this and were repaired; the ban was never ENFORCED, and
+      -- **A ket over a classical band is banned — §6:245 and §7:281.**  `GRAMMAR.md`:
+      --   *"Kets range over qubit bands only.  `|ψ⟩_c[…]` is illegal — it treats classical bits
+      --   as qubits."*  23 sites once did this and were repaired; the ban was never enforced, and
       --   `Gidney2025`'s `ventCorrectAt` was still built on it with a green build, because
-      --   `Parser.lean` skipped `assumes` entirely and THIS reader accepted it.
-      --   ⇒ the check belongs HERE, at the one place every writer is built, so it covers
+      --   `Parser.lean` skipped `assumes` entirely and this reader accepted it.
+      --   ⇒ the check belongs here, at the one place every writer is built, so it covers
       --   `assumes`, `ensures` and any future writer position at once.
       match b with
       | .range .c _ _ | .strided .c _ _ _ | .one .c _ | .mapped .c _ _ _ =>
@@ -525,14 +525,14 @@ a value (`c[lo, hi) = e`); a MEASUREMENT OUTCOME belongs on `outcomes` (`Pr[ c[l
 and `|0⟩_c[…]` in `assumes` is redundant — records are 0 by convention at entry."
       | _ => pure ()
       let c := content.trimAscii.copy
-      -- `|+⟩`/`|−⟩` are PRIMITIVE writers (§6), not sugar for a `ket`.
+      -- `|+⟩`/`|−⟩` are primitive writers (§6), not sugar for a `ket`.
       if c == "+" then return .ketPlus b
       if c == "−" || c == "-" then return .ketMinus b
       if c == "0" then return .ketConst false b
       if c == "1" then return .ketConst true b
       return .ketE (← parseExpr pc c) b
 
-/-- A `⊗` chain — level 8, left-associative, and legal BETWEEN WRITERS ONLY (§6). -/
+/-- A `⊗` chain — level 8, left-associative, and legal between writers only (§6). -/
 partial def parseWriter (pc : PCtx) (s : String) : Except String Writer := do
   let s := s.trimAscii.copy
   if fullyBracketed s '(' ')' then
@@ -548,19 +548,19 @@ partial def parseKet (pc : PCtx) (s : String) : Except String Ket := do
   if s.startsWith "Σ" then
     let (v, bd, rest) ← parseBinderHead pc (String.ofList (s.toList.drop "Σ".length))
     return .sum v bd (← parseKet pc rest)
-  -- `⊗ v < e . ket` — THE INDEXED TENSOR.  Checked BEFORE the writer parser, which is what
-  -- splits a BINARY `A ⊗ B`.  The two are unambiguous by position: a binary tensor never starts
+  -- `⊗ v < e . ket` — the indexed tensor.  Checked before the writer parser, which is what
+  -- splits a binary `A ⊗ B`.  The two are unambiguous by position: a binary tensor never starts
   -- with `⊗`, and a binder always does, so no existing `⊗` changes meaning.
   if s.startsWith "⊗" then
     let (v, bd, rest) ← parseBinderHead pc (String.ofList (s.toList.drop "⊗".length))
     return .tensorIx v bd (← parseKet pc rest)
   if fullyBracketed s '(' ')' then
     return ← parseKet pc (String.ofList (s.toList.drop 1 |>.dropLast))
-  -- `ket + ket` (left).  a `+` INSIDE a band or a scalar is bracketed, so top-level only.
+  -- `ket + ket` (left).  a `+` inside a band or a scalar is bracketed, so top-level only.
   match splitLast s ["+"] with
   | some (l, _, r) => return .add (← parseKet pc l) (← parseKet pc r)
   | none => pure ()
-  -- `e * ket` — the scalar is on the LEFT (§3: `•` is deleted, scalar-times-ket is `*`)
+  -- `e * ket` — the scalar is on the left (§3: `•` is deleted, scalar-times-ket is `*`)
   match splitFirst s ["*"] with
   | some (l, _, r) => return .smul (← parseExpr pc l) (← parseKet pc r)
   | none => pure ()
@@ -594,9 +594,9 @@ def parseResource (pc : PCtx) (s : String) : Except String Resource := do
         let key ← resKeyOf k.trimAscii.copy
         return (key, ← parseExpr pc v))
 
-/-- peel the CLASSICAL conjuncts off the right of an assertion body.
+/-- peel the classical conjuncts off the right of an assertion body.
 
-`{{ |u⟩_q[…] ∧ c[cb, cb+W) = u }}` — the quantum half stays a ket, the record half is an EQUATION.
+`{{ |u⟩_q[…] ∧ c[cb, cb+W) = u }}` — the quantum half stays a ket, the record half is an equation.
 A record must never be written `|v⟩_c[…]`; see `Assertion.creg`. -/
 private partial def peelCreg (pc : PCtx) :
     String → List (Band × SExpr) → Except String (String × List (Band × SExpr)) :=
@@ -642,12 +642,12 @@ def parseAssertion (pc : PCtx) (s : String) : Except String Assertion := do
 partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := do
   let s := s.trimAscii.copy
   if s == "none" then return .none
-  -- a CONJUNCTION of probability claims (§7) — split before reading `Pr[`
+  -- a conjunction of probability claims (§7) — split before reading `Pr[`
   match splitFirst s ["∧"] with
   | some (l, _, r) => return .and (← parseOutcomes pc l) (← parseOutcomes pc r)
   | none => pure ()
   if !s.startsWith "Pr[" then throw s!"outcomes must be `none` or `Pr[ … ]`: {s}"
-  -- THE THIRD INSTANCE OF ONE ROOT CAUSE.  `]` is a depth CLOSER, so `splitFirst rest ["]"]`
+  -- The third instance of one root cause.  `]` is a depth closer, so `splitFirst rest ["]"]`
   -- can never see it — the same reason `⟩` and `)(` needed dedicated readers.  Walk to the
   -- bracket that matches the `Pr[`, counting `)` and `]` alike (a band closes with `)`).
   let rest := String.ofList (s.toList.drop 3)
@@ -684,7 +684,7 @@ partial def parseOutcomes (pc : PCtx) (s : String) : Except String Outcomes := d
 
 /-! ## §6 Logical lines — the multi-line reader
 
-**EVERY SURFACE LINE IN THE CORPUS CAN CONTINUE ONTO THE NEXT PHYSICAL LINE**, and the five
+**Every surface line in the corpus can continue onto the next physical line**, and the five
 keywords are the only things that start a new one.  `Shor.prog:80-81` writes
 
 ```
@@ -704,7 +704,7 @@ def stripComment (s : String) : String :=
 
 def indentOf (s : String) : Nat := (s.toList.takeWhile (· == ' ')).length
 
-/-- The keywords that BEGIN a logical line inside a `spec` block. -/
+/-- The keywords that begin a logical line inside a `spec` block. -/
 def specKeywords : List String :=
   ["requires", "assumes", "ensures", "given", "outcomes", "resource"]
 
@@ -731,9 +731,9 @@ def parseNameList (s : String) : List String :=
   ((s.splitOn ",").flatMap (fun t => t.trimAscii.copy.splitOn " ")).map (·.trimAscii.copy)
     |>.filter (fun t => !t.isEmpty)
 
-/-- `define f(a,…) = e` · `define f(a,…)(x) = e` · a RECURSIVE pair `f(0,…)` / `f(k+1,…)`.
+/-- `define f(a,…) = e` · `define f(a,…)(x) = e` · a recursive pair `f(0,…)` / `f(k+1,…)`.
 
-A recursive `define` is TWO source lines for ONE function (`zeroBits(0,s)` and
+A recursive `define` is two source lines for one function (`zeroBits(0,s)` and
 `zeroBits(k+1,s)`), and the corpus has 26 of them.  They are returned separately here and folded
 into a single `Defn` by `collectDefines`, because the base case must become the `iteCmp` guard of
 the step case — a pair kept apart would evaluate to the step case at `0` and diverge. -/
@@ -790,7 +790,7 @@ def parseGiven (pc : PCtx) (s : String) : Except String (Band × SExpr) := do
       | _ => throw "given must select a classical band"
       return (band, ← parseExpr pc rhs)
 
-/-- **A WHOLE `spec` BLOCK.**  `unit` plus the five lines, with the prefix binders peeled. -/
+/-- **A whole `spec` block.**  `unit` plus the five lines, with the prefix binders peeled. -/
 def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
     : Except String SpecBlock := do
   let ls := logicalLines (specKeywords ++ ["∀", "∃"]) bodyLines
@@ -844,10 +844,10 @@ def parseSpecBlock (pc : PCtx) (unit : String) (bodyLines : List String)
 
 /-! ## §8b Folding a recursive `define` pair into one function
 
-**26 OF THE CORPUS'S 280 `define`s ARE TWO SOURCE LINES FOR ONE FUNCTION** —
+**26 of the corpus's 280 `define`s are two source lines for one function** —
 `zeroBits(0, s) = 0` and `zeroBits(k+1, s) = zeroBits(k, s) + …`.  Parsing them as two entries is
 not merely incomplete: whichever landed second would win the name lookup, so a call at `0` would
-take the STEP case and recurse to fuel exhaustion, silently yielding `0`.  The base case must
+take the step case and recurse to fuel exhaustion, silently yielding `0`.  The base case must
 become the step case's guard.
 
 The fold, at recursion position `i` with step binder `k`:
@@ -855,7 +855,7 @@ The fold, at recursion position `i` with step binder `k`:
     f(p₀,…,pₙ)  =  if pᵢ = 0  then  base[…]  else  step[k := pᵢ - 1]
 
 The substitution is what makes it correct — the step body says `zeroBits(k, s)` meaning "at the
-predecessor", and after folding `k` names the FULL argument. -/
+predecessor", and after folding `k` names the full argument. -/
 
 /-- Is this argument the literal `0`? -/
 private def isZeroArg (a : String) : Bool := a.trimAscii.copy == "0"
@@ -867,15 +867,15 @@ private def succArg (a : String) : Option String :=
   | none => none
 
 /-- Fold a file's `define` lines into the two environments the interpreter takes.
-    PER FILE, never global: `rev` is `rev(w, x) = revBits(w,w,x)` in `Shor.prog` and
-    `rev(x, n) = Σ i < n . bit(x,i)*2^(n-1-i)` in `GE2021.prog` — the SAME name with its two
-    arguments SWAPPED.  A global environment would silently read one file's calls with the other
+    Per file, never global: `rev` is `rev(w, x) = revBits(w,w,x)` in `Shor.prog` and
+    `rev(x, n) = Σ i < n . bit(x,i)*2^(n-1-i)` in `GE2021.prog` — the same name with its two
+    arguments swapped.  A global environment would silently read one file's calls with the other
     file's convention. -/
 def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv × PDefEnv) := do
   let names := raws.map (·.name) |>.eraseDups
   let mut de : DefEnv := []
   let mut pde : PDefEnv := []
-  -- ACCUMULATING, IN FILE ORDER.  `BasicSetting` calls `Order`, so a prop-define must see the
+  -- Accumulating, in file order.  `BasicSetting` calls `Order`, so a prop-define must see the
   -- ones declared before it; §5's "total functional language" is declare-before-use, and this is
   -- what makes a single forward pass sound.
   let mut pc : PCtx := pc0
@@ -892,7 +892,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
             pde := pde ++ [(nm, (d.args.map (·.trimAscii.copy), body))]
             pc := { pc with pdefs := pde }
     | [a, b] =>
-        -- a recursive pair: find the ONE position where one side is `0` and the other is `v+1`
+        -- a recursive pair: find the one position where one side is `0` and the other is `v+1`
         let n := a.args.length
         let idxs := (List.range n).filter (fun i =>
           match a.args[i]?, b.args[i]? with
@@ -906,7 +906,7 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
             let params := (step.args.map (·.trimAscii.copy)).set i k
             let baseE ← parseExpr pc base.body
             let stepE ← parseExpr pc step.body
-            -- `step[k := k - 1]`: the step body's `k` meant the PREDECESSOR
+            -- `step[k := k - 1]`: the step body's `k` meant the predecessor
             let stepE' := SExpr.subst 200 k (.sub (.var k) (.lit 1)) stepE
             de := de ++ [(nm, { params := params, second := []
                               , body := .iteCmp .eq (.var k) (.lit 0) baseE stepE' })]
@@ -926,8 +926,8 @@ def collectDefines (pc0 : PCtx) (raws : List RawDefine) : Except String (DefEnv 
 
 /-! ## §9 The file harness — `GRAMMAR.md`'s "the files"
 
-This reads the SPEC half of a `.prog` file: `params`, `amps`, `define`, and every `spec` block.
-The PROGRAM half (§9's gate/statement sublanguage) is `FormalRV/QParamSpec/Parser.lean`'s and is not
+This reads the spec half of a `.prog` file: `params`, `amps`, `define`, and every `spec` block.
+The program half (§9's gate/statement sublanguage) is `FormalRV/QParamSpec/Parser.lean`'s and is not
 re-implemented here — merging the two readers is the consolidation step, and doing it before the
 spec half is complete would leave two live spec parsers, which is the thing being removed. -/
 
@@ -936,14 +936,14 @@ structure SpecFile where
   amps    : List String
   params  : List String
   defines : List RawDefine
-  /-- **THE FOLDED `define` TABLE** — the value-level environment `collectDefines` computes.
+  /-- **The folded `define` table** — the value-level environment `collectDefines` computes.
 
   Consumers evaluate against it.  Against `de := []`, `SExpr.evalF`'s `.app` arm is
   `| none => 0` (`QParamExpr.lean`), and `parseAtom` emits `.app f ps` for any name without
   checking it is declared, so `outcomes Pr[ c[0,n) = s ] = groverProb(n,k)` would parse cleanly and
   mean `Pr[…] = 0` — with no error and no warning. -/
   defenv  : DefEnv
-  /-- The proposition-valued `define`s.  These are EXPANDED at parse time (§8b), so unlike
+  /-- The proposition-valued `define`s.  These are expanded at parse time (§8b), so unlike
       `defenv` they never need to reach Lean — which is why a missing value-level half would go
       unnoticed. -/
   pdefenv : PDefEnv
@@ -957,29 +957,29 @@ private def specHead (l : String) : Option String :=
     some (((String.ofList (t.toList.drop 5)).trimAscii.copy.dropEnd 1).copy |>.trimAscii.copy)
   else none
 
-/-- **THE UNIT'S DECLARED QUBIT WIDTH — WHERE THE RECORD BAND STARTS.**
+/-- **The unit's declared qubit width — where the record band starts.**
 
 A `.prog` unit declares its widths on its own header line:
 
     program[q: rec + n, c: n]:
     gadget unaryQROMCoh[q: posBase + posStride*W, c: cb+2^d-1](d, W, …):
 
-`c[j]` is wire `q + j` (records are 0-based and private; wires and slots share ONE index space).
-So the `q:` expression IS the record base, and it is IN THE FILE — which is the only acceptable
+`c[j]` is wire `q + j` (records are 0-based and private; wires and slots share one index space).
+So the `q:` expression is the record base, and it is in the file — which is the only acceptable
 source for it.
 
-THIS READER EXISTS BECAUSE THE ALTERNATIVE IS A GUESS.  Computing `Ctx.recBase` as
+This reader exists because the alternative is a guess.  Computing `Ctx.recBase` as
 `toN (lookupVar "rec")` is wrong for DJ (`q: rec + n`) and would be wrong for every gadget
 whose width is not literally a variable called `rec`.
-IT ADDS NO SYNTAX — the declaration line exists in every shipped file and
-`FormalRV/QParamSpec/Parser.lean` reads it. This reader only makes the SPEC side see it too. -/
+It adds no syntax — the declaration line exists in every shipped file and
+`FormalRV/QParamSpec/Parser.lean` reads it. This reader only makes the spec side see it too. -/
 def parseQWidth (pc : PCtx) (unit : String) (raw : List String) : Option SExpr := do
-  -- **THE THIRD SPELLING IS THE GRAMMAR'S NAMED PROGRAM, AND OMITTING IT FAILS SILENTLY.**
+  -- **The third spelling is the grammar's named program, and omitting it fails silently.**
   -- `GRAMMAR.md` §9.1 writes a program as `program <name>[q: …, c: …]:`, and the corpus uses it
   -- (`FormalRV/Examples/DJ/DJ.prog:7` is `program dj[q: n + 1, c: n]:`).  Matching only
   -- `<unit>[` and `gadget <unit>[` misses it, and the miss is an `Option` — so the `dj` unit, the
   -- headline unit of `DJ.prog`, would come back `qWidth = none`, which `Ctx.recBase` reads as 0,
-  -- putting the record band ON TOP OF THE DATA BAND.  No error, a wrong number.
+  -- putting the record band on top of the data band.  No error, a wrong number.
   let hit ← raw.find? (fun l =>
     let t := (stripComment l).trimAscii.copy
     (t.startsWith (unit ++ "["))
@@ -1002,7 +1002,7 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
     let t := (stripComment l).trimAscii.copy
     if t.startsWith "params" then params := params ++ parseNameList (String.ofList (t.toList.drop 6))
     if t.startsWith "amps"   then amps   := amps   ++ parseNameList (String.ofList (t.toList.drop 4))
-  -- placeholder; the real `PCtx` is built AFTER the defines are folded, because a `requires`
+  -- placeholder; the real `PCtx` is built after the defines are folded, because a `requires`
   -- may apply a proposition-valued `define` and the parser expands it on the spot.
   let pcHead : PCtx := { amps := amps }
   -- pass 2: `define`s (joined, since a define body may continue onto the next line).
@@ -1015,10 +1015,10 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
   let mut defs : List RawDefine := []
   for l in defLines do
     if l.trimAscii.copy.startsWith "define" then defs := defs ++ [← parseDefineHead l]
-  -- **BOTH HALVES ARE KEPT.**  `de` is the value-level table; see `SpecFile.defenv`.
+  -- **Both halves are kept.**  `de` is the value-level table; see `SpecFile.defenv`.
   let (de, pde) ← collectDefines pcHead defs
   let pc : PCtx := { amps := amps, pdefs := pde }
-  -- pass 3: the `spec` blocks — a block runs to the next UNINDENTED line
+  -- pass 3: the `spec` blocks — a block runs to the next unindented line
   let mut specs : List SpecBlock := []
   let mut i : Nat := 0
   let arr := raw.toArray
@@ -1030,9 +1030,9 @@ def parseSpecFile (txt : String) : Except String SpecFile := do
         let mut j := i + 1
         while hj : j < arr.size do
           let l := arr[j]
-          -- A COMMENT DOES NOT END A BLOCK.  `stripComment` is applied here and not only in
+          -- A comment does not end a block.  `stripComment` is applied here and not only in
           -- `logicalLines`, because a `#` at column 0 between two spec lines would otherwise
-          -- TRUNCATE the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that shape,
+          -- Truncate the block silently — `FormalRV/Examples/DJ/DJLegacy.prog` has exactly that shape,
           -- and the columns after the comment were being dropped without any error.
           if (stripComment l).trimAscii.copy.isEmpty then j := j + 1; continue
           if indentOf l == 0 then break

@@ -75,7 +75,7 @@ def wireOK (dim : Nat) : Nat → Circ → VarEnv → ArrEnv → Prop
 
 /-! ## §2. The bridge -/
 
-/-- **A LOWERED `Circ` IS WELL-FORMED.**  Under `lowerReady` (which excludes `call`/`inv`/
+/-- **A lowered `Circ` is well-formed.**  Under `lowerReady` (which excludes `call`/`inv`/
     `prim` and non-`Rz` `ctrl`) and the wire conditions, the density image satisfies `ComOK` — hence
     is a channel, by `BaseComCPTP`. -/
 theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
@@ -222,7 +222,7 @@ theorem toBaseCom_comOK (dim : Nat) (aenv : ArrEnv) :
 
 /-! ## §3. The consequence — a lowered program is a channel -/
 
-/-- **A LOWERED `Circ` PRESERVES TRACE.**  Total probability is conserved by the whole
+/-- **A lowered `Circ` preserves trace.**  Total probability is conserved by the whole
     program, measurements included. -/
 theorem toBaseCom_trace_preserving (dim : Nat) (aenv : ArrEnv) (c : Circ)
     (hlr : lowerReady c = true) (env : VarEnv) (off : Nat)

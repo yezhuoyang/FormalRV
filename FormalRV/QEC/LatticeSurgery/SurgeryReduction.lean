@@ -66,7 +66,7 @@ theorem runProgram_map_meas_nil (checks : List PauliString) (s : StabilizerState
     program `(merged X-checks).map StabOp.meas` and executed by `runProgram` on
     the all-`+1` branch, induces exactly the merge state-map
     `measureChecks (merged_stabilizers_X g)`.  This is what makes "running the
-    surgery gadget" a genuine PPM-PROGRAM EXECUTION. -/
+    surgery gadget" a genuine PPM-program execution. -/
 theorem surgery_schedule_runs_as_merge (g : SurgeryGadget) (s : StabilizerState) :
     runProgram ((merged_stabilizers_X g).map StabOp.meas) [] s
       = measureChecks (merged_stabilizers_X g) s := by
@@ -82,12 +82,12 @@ theorem surgery_schedule_runs_as_merge (g : SurgeryGadget) (s : StabilizerState)
     the logical operator P̄ = `target_pauli`" is realised by executing the surgery
     schedule-program, which:
 
-    * (SCHEDULE) IS the merge state-map `measureChecks` (the new operational
+    * (Schedule) is the merge state-map `measureChecks` (the new operational
       identity `surgery_schedule_runs_as_merge`);
     * (R) reads out P̄ signed by the XOR-parity of the merged-check outcomes
       (reused from `surgery_implements_logical_measurement`);
     * (N) preserves every logical commuting with the measured set — now as a
-      property of the PROGRAM EXECUTION `runProgram …`, not just the bare fold.
+      property of the program execution `runProgram …`, not just the bare fold.
 
     This is strictly more than the operator identity: it certifies that the
     abstract measurement command and the concrete schedule-program induce the same
@@ -97,13 +97,13 @@ theorem logical_PPM_reduces_to_surgery_schedule
     (hn : 0 < n) (hshape : ∀ r ∈ g.merged_hx, r.length = n)
     (hsig : signs.length = g.merged_hx.length)
     (hverify : g.verify_surgery_gadget = true) :
-    -- (SCHEDULE) the surgery schedule-program IS the merge state-map
+    -- (Schedule) the surgery schedule-program is the merge state-map
     (∀ s, runProgram ((merged_stabilizers_X g).map StabOp.meas) [] s
             = measureChecks (merged_stabilizers_X g) s)
     -- (R) its readout extracts P̄ signed by the merged-check outcome parity
     ∧ (selectedSignedProduct g.span_witness g.merged_hx signs
             = signedXRow (selectedParity g.span_witness signs) g.target_pauli)
-    -- (N) it preserves the logical sector commuting with P̄ (of the EXECUTION)
+    -- (N) it preserves the logical sector commuting with P̄ (of the execution)
     ∧ (∀ (L : PauliString) (s : StabilizerState), L ∈ s →
          (∀ P ∈ merged_stabilizers_X g, L.commutes P = true) →
          L ∈ runProgram ((merged_stabilizers_X g).map StabOp.meas) [] s) := by

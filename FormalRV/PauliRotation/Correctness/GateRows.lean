@@ -121,7 +121,7 @@ theorem commF_singles_disjoint (c t : Nat) (kc kt : PKind) (h : t ≠ c) :
 
 /-! ## §2. The controlled-Pauli identity (abstract). -/
 
-/-- **THE CONTROLLED-PAULI IDENTITY**: for commuting involutions `A`, `B`,
+/-- **The controlled-Pauli identity**: for commuting involutions `A`, `B`,
 the dictionary's three signed π/4 rotations compose to the projector form
 of the controlled gate — `½(1+A)` (the `A = +1` sector) acts as identity,
 `½(1−A)` applies `B` — with the explicit global phase `e^{iπ/4}`. -/
@@ -157,7 +157,7 @@ theorem rot_controlled_pauli {A B : Matrix m m ℂ}
 
 /-! ## §3. The n-qubit CX row. -/
 
-/-- **THE n-QUBIT CX ROW**: at any distinct wires `c, t < n`, the
+/-- **The n-qubit CX row**: at any distinct wires `c, t < n`, the
 dictionary's three rotations (`cnotGate c t`) denote the controlled-X in
 projector form, `e^{iπ/4} · ½(1 + Z_c + X_t − Z_cX_t)` — by splitting the
 two-qubit axis and instantiating the controlled-Pauli identity at the axis

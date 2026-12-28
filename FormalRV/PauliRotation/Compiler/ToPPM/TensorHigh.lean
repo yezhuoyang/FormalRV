@@ -26,7 +26,7 @@ open Matrix
 def lowBits (n : Nat) (m : Fin (2 ^ (n + 1))) : Fin (2 ^ n) :=
   ⟨(m : Nat) % 2 ^ n, Nat.mod_lt _ (by positivity)⟩
 
-/-- `ψ ⊗ (α|0⟩ + β|1⟩)` with the ancilla at the HIGH wire `n`. -/
+/-- `ψ ⊗ (α|0⟩ + β|1⟩)` with the ancilla at the high wire `n`. -/
 noncomputable def tensorHigh (n : Nat) (α β : ℂ) (ψ : Fin (2 ^ n) → ℂ) :
     Fin (2 ^ (n + 1)) → ℂ :=
   fun m => (if (m : Nat).testBit n then β else α) * ψ (lowBits n m)
@@ -200,7 +200,7 @@ theorem mulVec_xn_tensorHigh (n : Nat) (α β : ℂ) (ψ : Fin (2 ^ n) → ℂ) 
 
 /-! ## §5. Embedded data axes pass through the split. -/
 
-/-- A whole SORTED data axis (all wires `< n`) passes through the split:
+/-- A whole sorted data axis (all wires `< n`) passes through the split:
 the joint action is the data action tensored with the identity. -/
 theorem mulVec_axis_tensorHigh (n : Nat) :
     ∀ (P : PauliProduct), sortedStrict P = true →

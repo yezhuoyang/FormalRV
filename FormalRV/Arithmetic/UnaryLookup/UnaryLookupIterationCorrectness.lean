@@ -40,7 +40,7 @@ theorem Lookup.cnot_layer_post_state_preserves_and_bit
 
 /-- **CNOT layer with word targets preserves the ctrl qubit** (qubit 0).
     Special case of the general ctrl-preservation lemma; the layer's
-    declared control is `and_idx (n_addr - 1)` which is NOT
+    declared control is `and_idx (n_addr - 1)` which is not
     `ulookup_ctrl_idx = 0`, and word targets all exceed 0. -/
 theorem Lookup.cnot_layer_post_state_preserves_ctrl
     (n_addr : Nat) (ctrl_idx : Nat) (word_cnot_idxs : List Nat)
@@ -361,7 +361,7 @@ theorem Lookup.iteration_post_state_at_word_target
     rw [h_eq] at h_p_word
     unfold ulookup_and_idx at h_p_word
     omega
-  -- The CNOT-layer control bit `ulookup_and_idx (n_addr - 1)` is NOT in
+  -- The CNOT-layer control bit `ulookup_and_idx (n_addr - 1)` is not in
   -- word_cnot_idxs (it's an and-bit, < 1 + 2·n_addr).
   have h_ctrl_for_cnot_not_in : ulookup_and_idx (n_addr - 1) ∉ word_cnot_idxs := by
     intro h_in_cnot
@@ -437,7 +437,7 @@ theorem prefix_and_step_post_state_commute_update_word
         rw [Function.update_of_ne (Ne.symm h_p_ne_and_k),
             Function.update_of_ne (Ne.symm h_p_ne_and_pred),
             Function.update_of_ne (Ne.symm h_p_ne_addr_k)]
-    · -- j ≠ p AND j ≠ and_k: step doesn't write here. Frame both sides.
+    · -- j ≠ p and j ≠ and_k: step doesn't write here. Frame both sides.
       rw [prefix_and_step_post_state_frame k _ j hj_and]
       rw [prefix_and_step_post_state_frame k f j hj_and]
       rw [Function.update_of_ne hjp]
@@ -684,7 +684,7 @@ theorem Lookup.cascade_top_bit_under_x_flip
     exact h_clean i hi
 
 /-- **Multi-iteration post-state frame**: positions p with `1 + 2*n_addr ≤ p`
-    and outside the UNION of every iter's `cnots` are preserved. By
+    and outside the union of every iter's `cnots` are preserved. By
     induction on the iter list, using `iteration_post_state_preserves_outside_word_targets`
     at each step. -/
 theorem Lookup.multi_iteration_post_state_preserves_outside_all_cnots
@@ -942,7 +942,7 @@ theorem Lookup.multi_iteration_post_state_preserves_and
     trigger value. -/
 
 /-- **Multi-iter chaining at word target**: at a word target `p` in the
-    HEAD iter's `head_cnots`, the multi-iter post-state on `(head_flips,
+    head iter's `head_cnots`, the multi-iter post-state on `(head_flips,
     head_cnots) :: rest` equals the rest's post-state XOR'd with
     `Lookup.address_and ctrl (Lookup.effective_addr addr head_flips n_addr) n_addr`. -/
 theorem Lookup.multi_iteration_post_state_at_word_target_in_head_iter
@@ -1012,7 +1012,7 @@ theorem Lookup.multi_iteration_post_state_at_word_target_in_head_iter
           ctrl addr (Lookup.effective_addr addr head_flips n_addr) g
           h_ctrl_g h_addr_g h_eff_addr_g h_clean_g p h_p_in
 
-/-- **HEADLINE: multi-iteration unary lookup classical action**.
+/-- **Headline: multi-iteration unary lookup classical action**.
     For a word position `p` in some iter's cnots, the multi-iter
     post-state is `xor (f p) (cumulative_xor_value)`, where the
     cumulative value sums the trigger contributions from each iter
@@ -1120,7 +1120,7 @@ example (addr_flip_idxs word_cnot_idxs : List Nat) :
     for the full 2^6 = 64 iterations covering all addresses.
     This is the **no-measurement, no-Gray-code upper bound**;
     qianxu's optimized claim of 2^q_a Toffolis = 56 T requires
-    BOTH the Gidney measurement trick (factor 2) AND Gray-code
+    both the Gidney measurement trick (factor 2) and Gray-code
     amortization (factor q_a = 6). See `unary_lookup_factor_decomposition_2_times_n_addr`
     and `lookup_review_gap_closure` for the factor-of-12 = 5376/448 ≈ 12 gap analysis. -/
 example :

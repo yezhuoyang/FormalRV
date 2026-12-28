@@ -57,7 +57,7 @@ def mk2 (c : Nat) (kc : PKind) (t : Nat) (kt : PKind) : PauliProduct :=
   if c < t then [⟨c, kc⟩, ⟨t, kt⟩] else [⟨t, kt⟩, ⟨c, kc⟩]
 
 /-- `CNOT(c,t) = (Z_c X_t)_{π/4} · (Z_c)_{−π/4} · (X_t)_{−π/4}` (up to the
-global phase `e^{iπ/4}`).  Note the NEGATIVE quarter rotations — this is why
+global phase `e^{iπ/4}`).  Note the negative quarter rotations — this is why
 the IR carries signs. -/
 def cnotGate (c t : Nat) : RotProg :=
   [[⟨false, .piQuarter, mk2 c .z t .x⟩],
@@ -68,7 +68,7 @@ def cnotGate (c t : Nat) : RotProg :=
 
 /-- `CCZ(a,b,c)` for `a < b < c`: `+π/8` on the three single `Z`s, `−π/8` on
 the three pairs, `+π/8` on the triple.  Seven non-Clifford rotations and
-NOTHING else — the rotation IR shows the Toffoli-class T-count directly. -/
+nothing else — the rotation IR shows the Toffoli-class T-count directly. -/
 def cczGate (a b c : Nat) : RotProg :=
   [[⟨false, .piEighth, [⟨a, .z⟩]⟩],
    [⟨false, .piEighth, [⟨b, .z⟩]⟩],
@@ -78,8 +78,8 @@ def cczGate (a b c : Nat) : RotProg :=
    [⟨true,  .piEighth, [⟨b, .z⟩, ⟨c, .z⟩]⟩],
    [⟨false, .piEighth, [⟨a, .z⟩, ⟨b, .z⟩, ⟨c, .z⟩]⟩]]
 
-/-- All seven CCZ axes are Z-type, hence pairwise commuting: the WHOLE CCZ
-phase polynomial is ONE parallel layer.  This is the parallelism the layer
+/-- All seven CCZ axes are Z-type, hence pairwise commuting: the whole CCZ
+phase polynomial is one parallel layer.  This is the parallelism the layer
 structure exists to express. -/
 def cczLayer (a b c : Nat) : RotProg :=
   [[⟨false, .piEighth, [⟨a, .z⟩]⟩,
@@ -97,10 +97,10 @@ example : RotProg.wf (hGate 0) = true := by decide
 example : RotProg.wf (cnotGate 0 1) = true := by decide
 example : RotProg.wf (cnotGate 5 2) = true := by decide  -- works either order
 example : RotProg.wf (cczGate 0 1 2) = true := by decide
-example : RotProg.wf (cczLayer 0 1 2) = true := by decide  -- ONE commuting layer
+example : RotProg.wf (cczLayer 0 1 2) = true := by decide  -- One commuting layer
 
 open FormalRV.Resource in
-example : countPi8 (tGate 0) = 1 := by decide          -- T IS one π/8
+example : countPi8 (tGate 0) = 1 := by decide          -- T is one π/8
 open FormalRV.Resource in
 example : countPi8 (hGate 0) = 0 := by decide          -- H is Clifford-only
 open FormalRV.Resource in

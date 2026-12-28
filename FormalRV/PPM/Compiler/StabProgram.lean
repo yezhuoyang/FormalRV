@@ -25,7 +25,7 @@ open FormalRV.Framework.CliffordPPMRules
 /-! ## §1. Pauli correction (back-action). -/
 
 /-- Apply a Pauli correction `Q` to a stabilizer state: every generator
-    `g` that ANTICOMMUTES with `Q` has its sign flipped
+    `g` that anticommutes with `Q` has its sign flipped
     (`Q g Q† = −g`); commuting generators are unchanged.  This is the
     classical Pauli-frame back-action of a measurement outcome. -/
 def applyCorrection (Q : PauliString) (s : StabilizerState) : StabilizerState :=
@@ -40,7 +40,7 @@ inductive StabOp
   deriving Repr, Inhabited
 
 /-- A general PPM program: a free sequence of measurements and
-    corrections.  A user can write ANY such program. -/
+    corrections.  A user can write any such program. -/
 abbrev StabProgram := List StabOp
 
 /-! ## §3. Faithful semantics over the Gottesman stabilizer state.
@@ -129,19 +129,19 @@ theorem applyCorrection_length (Q : PauliString) (s : StabilizerState) :
 
 /-! ## §6. Multi-branch correctness via the deferred Pauli frame.
 
-    In practice one does NOT apply the byproduct correction after each
-    measurement — one tracks the accumulated Pauli FRAME classically and
+    In practice one does not apply the byproduct correction after each
+    measurement — one tracks the accumulated Pauli frame classically and
     commutes it to the very end (its cost is negligible).  The right
     multi-branch statement is therefore:
 
-      for EVERY combination of measurement outcomes, the gate's
+      for every combination of measurement outcomes, the gate's
       Heisenberg action on the output qubit's Pauli **type** is the
       same — it is the correct gate image — and only the **sign**
       varies with the outcomes.  That sign is exactly the deferred
       Pauli-frame byproduct, applied once at readout.
 
     Below, the output `b`-qubit Pauli *type* (`outputBPauli`, ignoring
-    phase) is the gate image for ALL `2²` outcome branches of the H/S
+    phase) is the gate image for all `2²` outcome branches of the H/S
     gadget; the sign is the frame. -/
 
 /-- The output qubit's Pauli *type*, discarding the phase (= the
@@ -149,7 +149,7 @@ theorem applyCorrection_length (Q : PauliString) (s : StabilizerState) :
 def outputBPauli (s : StabilizerState) : Option Pauli :=
   (outputB s).map (fun p => p.2)
 
-/-- **H, multi-branch (deferred frame).**  For BOTH measurement outcomes
+/-- **H, multi-branch (deferred frame).**  For both measurement outcomes
     `(b₁, b₂)`, `H|0⟩` lands in an `X`-eigenstate — the Pauli type is
     outcome-independent (`X`); only the sign (the frame byproduct)
     varies. -/
@@ -173,7 +173,7 @@ theorem hProgram_inputMinus_all_branches (b₁ b₂ : Bool) :
   cases b₁ <;> cases b₂ <;> decide
 
 /-- **S, multi-branch (deferred frame).**  `S` fixes the `Z`-eigenstates
-    and maps the `X`-eigenstates to `Y`-eigenstates, on EVERY outcome
+    and maps the `X`-eigenstates to `Y`-eigenstates, on every outcome
     branch (type is outcome-independent; sign is the frame). -/
 theorem sProgram_input0_all_branches (b₁ b₂ : Bool) :
     outputBPauli (runProgram hProgram [b₁, b₂] sInput0) = some .Z := by
@@ -199,10 +199,10 @@ theorem hProgram_deferred_frame_correct (b₁ b₂ : Bool) :
 
     The CNOT gadget has three measurements (`2³ = 8` outcome branches).
     By the general `apply_PPM_outcome_independent_ops` law, the Pauli
-    *structure* of the output is the same on EVERY branch — the
+    *structure* of the output is the same on every branch — the
     `CNOT`-conjugated generators `Z_c`, `Z_anc`, `Z_c Z_anc Z_t` — while
     the per-branch *signs* are the deferred Pauli-frame byproduct.
-    Strikingly, the structure is also the same for every basis INPUT:
+    Strikingly, the structure is also the same for every basis input:
     all the information (input bits ⊕ measurement byproducts) lives in
     the signs, i.e. in the frame — which is exactly why frame tracking
     is cheap. -/

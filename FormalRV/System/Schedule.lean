@@ -32,7 +32,7 @@ open FormalRV.System.VM
 
 /-! ## §0. Two lemmas both halves need: nothing that starts late can conflict. -/
 
-/-- An operation that has ENDED before another begins cannot conflict with it, whatever qubits they
+/-- An operation that has ended before another begins cannot conflict with it, whatever qubits they
 share.  The whole content of "sequential is safe", in one line. -/
 theorem no_conflict_of_late (a b : Occ) (h : a.start + a.dur ≤ b.start) : conflict a b = false := by
   simp only [conflict, timeOverlap, Bool.and_eq_false_iff, decide_eq_false_iff_not]
@@ -72,9 +72,9 @@ theorem sequential_starts_late (t₀ : Nat) : ∀ (ops : List (List Nat × Nat))
       · exact Nat.le_refl _
       · exact Nat.le_trans (Nat.le_add_right t₀ d) (sequential_starts_late (t₀ + d) rest o h)
 
-/-- **A BACK-TO-BACK SCHEDULE IS CONFLICT-FREE WHATEVER QUBITS IT NAMES.**
+/-- **A back-to-back schedule is conflict-free whatever qubits it names.**
 
-Every operation may use the SAME qubit and the check still passes, because no two intervals meet.
+Every operation may use the same qubit and the check still passes, because no two intervals meet.
 
 This is the theorem that settles the design question: a VM that derives its own sequential times
 would accept every program, so its ownership check would carry no information. -/
@@ -87,8 +87,8 @@ theorem derived_sequential_time_is_vacuous (t₀ : Nat) :
       exact conflictsAny_of_all_late ⟨qs, t₀, d⟩ _
         (fun o ho => sequential_starts_late (t₀ + d) rest o ho)
 
-/-- **AND THE SAME OPERATIONS, GIVEN OVERLAPPING TIMES, DO CONFLICT.**  So the vacuity above is a
-property of the DERIVED SCHEDULE, not of the operations — which is precisely the point. -/
+/-- **And the same operations, given overlapping times, do conflict.**  So the vacuity above is a
+property of the derived schedule, not of the operations — which is precisely the point. -/
 theorem same_ops_conflict_when_overlapped :
     traceOK (sequential 0 [([0], 5), ([0], 5)]) = true
       ∧ traceOK [⟨[0], 0, 5⟩, ⟨[0], 2, 5⟩] = false := by
@@ -96,7 +96,7 @@ theorem same_ops_conflict_when_overlapped :
 
 /-! ## §2. The parametric schedule. -/
 
-/-- **A SCHEDULED OPERATION.**  The program says WHICH qubits and WHEN; the duration comes from the
+/-- **A scheduled operation.**  The program says which qubits and when; the duration comes from the
 machine's cost model, not from the program.
 
 `dur` is here rather than in the program text for the anti-cheat reason: a compiler that could
@@ -121,7 +121,7 @@ def tripTrace (env : String → Nat) (v : String) (body : List SchedOp) (i Δ : 
 sufficient condition that every op ends before `Δ`. -/
 def bodyFitsPeriod (t : Trace) (Δ : Nat) : Bool := t.all (fun o => decide (o.start + o.dur ≤ Δ))
 
-/-- **A BODY THAT FITS ITS PERIOD IS CONFLICT-FREE AGAINST THE NEXT TRIP.**
+/-- **A body that fits its period is conflict-free against the next trip.**
 
 If every operation of trip `i` has ended by `Δ`, and trip `i+1` starts at `Δ`, no operation of one
 can overlap an operation of the other — whatever qubits they share.
@@ -134,7 +134,7 @@ theorem body_fits_no_cross_trip_conflict (t : Trace) (Δ : Nat) (h : bodyFitsPer
   simp only [bodyFitsPeriod, List.all_eq_true, decide_eq_true_eq] at h
   exact no_conflict_of_late a b (Nat.le_trans (h a ha) (shift_starts_late Δ t b hb))
 
-/-- **AND A PERIOD SHORTER THAN THE BODY OVERLAPS.**  The negative control: the fitting obligation
+/-- **And a period shorter than the body overlaps.**  The negative control: the fitting obligation
 is doing real work, and a compiler that pipelines trips must discharge the overlap directly rather
 than inherit the lifting. -/
 theorem short_period_overlaps :
@@ -147,18 +147,18 @@ theorem short_period_overlaps :
 
 Three theorems, one per way the layers could cheat if the boundary moved. -/
 
-/-- **IF THE VM CHOSE START TIMES** it would accept everything — §1. -/
+/-- **If the VM chose start times** it would accept everything — §1. -/
 theorem vm_must_not_choose_time (t₀ : Nat) (ops : List (List Nat × Nat)) :
     traceOK (sequential t₀ ops) = true := derived_sequential_time_is_vacuous t₀ ops
 
-/-- **IF THE COMPILER CHOSE DURATIONS** it would hide every conflict — `VM.zero_duration_hides_conflicts`
+/-- **If the compiler chose durations** it would hide every conflict — `VM.zero_duration_hides_conflicts`
 restated at this layer, so the boundary is documented where the schedule is defined. -/
 theorem compiler_must_not_choose_duration :
     traceOK [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = true
       ∧ admits ⟨"any", 100⟩ [⟨[0], 0, 0⟩, ⟨[0], 0, 5⟩] = false :=
   zero_duration_hides_conflicts
 
-/-- **AND THE VM STILL KNOWS NOTHING SEMANTIC.**  Adding a schedule did not give it opinions about
+/-- **And the VM still knows nothing semantic.**  Adding a schedule did not give it opinions about
 what the qubits are for. -/
 theorem schedule_adds_no_semantics :
     traceOK [⟨[0], 0, 5⟩, ⟨[1], 6, 5⟩] = traceOK [⟨[7], 0, 5⟩, ⟨[9], 6, 5⟩] := by decide

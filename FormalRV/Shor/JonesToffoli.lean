@@ -70,7 +70,7 @@ theorem compute_basis {dim : Nat} (a b c : Nat)
     match_scalars <;> ring_nf <;>
     norm_num [← Complex.ofReal_pow, Real.sq_sqrt, Complex.I_sq]
 
-/-- Copy the computed AND to an arbitrary target, then erase the scratch by
+/-- Copy the computed and to an arbitrary target, then erase the scratch by
 the exact two-branch Clifford measurement correction. -/
 def command (dim a b t c : Nat) : BaseCom dim :=
   Com.useq (Com.embedU (UCom.seq (compute a b c) (BaseUCom.CNOT c t)))

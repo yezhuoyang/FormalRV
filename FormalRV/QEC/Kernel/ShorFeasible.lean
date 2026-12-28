@@ -58,7 +58,7 @@ def perSeamSyscall : Nat := 147
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 1000000 in
-/-- **ONE COMPILED TOFFOLI: 8 SEAMS, 216 EXTRACTION CYCLES, 1176 SYSCALL CYCLES.**  Read off the
+/-- **One compiled Toffoli: 8 seams, 216 extraction cycles, 1176 syscall cycles.**  Read off the
 emitted `QECProg`; `1176 = 8 · 147` exhibits the per-seam law. -/
 theorem toffoli_cost_law (L : Compile.Layout) (env : String → Nat) (j t a : IdxExpr) :
     progMerges env (Compile.compileK L (.lit 27) (ShorIndexed.toffoliAt j t a)) = 8
@@ -70,7 +70,7 @@ theorem toffoli_cost_law (L : Compile.Layout) (env : String → Nat) (j t a : Id
 /-- ...and `1176 = 8 · perSeamSyscall`, so the latency really is per-seam. -/
 theorem toffoli_latency_is_per_seam : 1176 = 8 * perSeamSyscall := by decide
 
-/-- **TOTAL CYCLES PER SEAM: 174.**  `d = 27` rounds of extraction plus 147 cycles of system
+/-- **Total cycles per seam: 174.**  `d = 27` rounds of extraction plus 147 cycles of system
 call.  This is the number `ShorResource.hours_2048` omitted. -/
 def perSeamTotal : Nat := 27 + perSeamSyscall
 
@@ -81,7 +81,7 @@ theorem perSeamTotal_eq : perSeamTotal = 174 := by decide
 /-- Total cycles of a program whose every seam costs `perSeamTotal`. -/
 def totalCyclesOf (seams : Nat) : Nat := perSeamTotal * seams
 
-/-- **RSA-2048, ONE-CCZ MAGIC: 21.9 × 10¹² CYCLES = 6 087 HOURS ≈ 254 DAYS.**
+/-- **RSA-2048, one-CCZ magic: 21.9 × 10¹² cycles = 6 087 hours ≈ 254 days.**
 
 Against the 944 h previously published, which counted extraction only. -/
 theorem hours_2048_one_ccz :
@@ -90,12 +90,12 @@ theorem hours_2048_one_ccz :
   refine ⟨by norm_num [totalCyclesOf, perSeamTotal, perSeamSyscall], ?_⟩
   norm_num [totalCyclesOf, perSeamTotal, perSeamSyscall]
 
-/-- **AND UNDER CAIN–XU 8T: 51.8 × 10¹² CYCLES = 14 388 HOURS ≈ 599 DAYS.** -/
+/-- **And under Cain–Xu 8T: 51.8 × 10¹² cycles = 14 388 hours ≈ 599 days.** -/
 theorem hours_2048_eight_t :
     totalCyclesOf 297700515840 * 1000 / 3600000000000 = 14388 := by
   norm_num [totalCyclesOf, perSeamTotal, perSeamSyscall]
 
-/-- **THE OMISSION WAS 6.44×** — the ratio of total cost per seam to extraction alone.  Recorded
+/-- **The omission was 6.44×** — the ratio of total cost per seam to extraction alone.  Recorded
 because the published figure was wrong, not merely imprecise. -/
 theorem omission_factor : perSeamTotal * 100 = 27 * 644 + 12 := by decide
 
@@ -113,7 +113,7 @@ def tinyShor : QECProg :=
 
 def tinyEnv : String → Nat := ShorIndexed.envI 2 1 1 1
 
-/-- **WHAT THE COMPILER EMITTED** — 16 seams, computed from the `QECProg`. -/
+/-- **What the compiler emitted** — 16 seams, computed from the `QECProg`. -/
 theorem tiny_columns :
     progMerges tinyEnv tinyShor = 16
       ∧ progCycles tinyEnv tinyShor = 432
@@ -124,8 +124,8 @@ theorem tiny_columns :
         (by simp [tinyEnv, ShorIndexed.envI])]
   decide
 
-/-- **THE MACHINE.**  Every field is chosen to make the positive theorem go through, and each is
-reported in §4 as a REQUIREMENT the program places on hardware.
+/-- **The machine.**  Every field is chosen to make the positive theorem go through, and each is
+reported in §4 as a requirement the program places on hardware.
 
 The syndrome service and bandwidth are set to the load a 16-patch board of `d = 27` patches
 generates: `16 · 728 = 11 648` checks per round, read off the code object by `SyndromeLoad`. -/
@@ -133,7 +133,7 @@ def shorMachine : Device := ⟨"vanilla-shor host", 64, 4096, 8, 11648⟩
 
 def shorHW : Hardware := ⟨"GE2021 clock + our system assumptions", 1000, 10000, 11648, 11648, 1⟩
 
-/-- **THE POSITIVE THEOREM — THE COMPILED VANILLA SHOR RUNS ON THIS MACHINE.**
+/-- **The positive theorem — the compiled vanilla Shor runs on this machine.**
 
 Every conjunct of `Feasible` is discharged: the board fits in patches and cells, the factory bank
 fits, the syndrome load is within both the link and the decoder, and the run completes inside the
@@ -141,8 +141,8 @@ budget.  No conjunct is skipped and no hypothesis is left dangling.
 
 This is the shape a resource claim should take.  What it costs is stated in §4.
 
-ONE CONJUNCT IS CURRENTLY TRIVIAL, AND SAYING SO IS PART OF THE POINT.  `tinyShor` is built with
-`Compile.compileK`, which emits no `QECStmt.alloc`, so its board is ZERO and the patch conjunct holds by
+One conjunct is currently trivial, and saying so is part of the point.  `tinyShor` is built with
+`Compile.compileK`, which emits no `QECStmt.alloc`, so its board is zero and the patch conjunct holds by
 `Nat.zero_le`.  A positive theorem is only as strong as its weakest conjunct: this one is not yet
 testing the board.  `Board.compileB` supplies the register prologue that would make it bite, and
 `board_conjunct_is_trivial_here` below states the limitation rather than leaving a reader to assume
@@ -159,8 +159,8 @@ theorem shor_is_feasible :
   · decide
   · decide
 
-/-- **THE BOARD CONJUNCT IS TRIVIAL FOR THIS PROGRAM** — `compileK` allocates nothing, so the
-residency is zero and the patch bound holds for ANY device, including one with no patches at all.
+/-- **The board conjunct is trivial for this program** — `compileK` allocates nothing, so the
+residency is zero and the patch bound holds for any device, including one with no patches at all.
 
 Recorded so the positive theorem is not read as stronger than it is.  Strengthening it means
 compiling through `Board.compileB`, whose `board_of_compileB` gives a genuine residency. -/
@@ -175,21 +175,21 @@ theorem board_conjunct_is_trivial_here :
 
 /-! ## §3b. The board conjunct, made to bite.
 
-`tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the SAME source
+`tinyShor` allocates nothing, so its patch conjunct held for any device.  Recompiling the same source
 through `Board.compileB` adds the register prologue, and the conjunct becomes a real bound.
 
-The layout stays `flatLayout`: `Feasible` does not check corridor ADEQUACY (that is
+The layout stays `flatLayout`: `Feasible` does not check corridor adequacy (that is
 `Routing.RouterOK`, a separate obligation), and `parametricBus`'s symbolic width leaves the tile
 column irreducible.  The board here comes from the register prologue, not from the layout. -/
 
 /-- A four-patch register file: row 1, one tile each. -/
 def tinyRegFile : Board.RegFile := { row := .lit 1, width := .lit 1, count := .lit 4 }
 
-/-- The same Vanilla Shor source, compiled WITH a board. -/
+/-- The same Vanilla Shor source, compiled with a board. -/
 def tinyShorB : QECProg :=
   Board.compileB tinyRegFile ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
 
-/-- **THIS PROGRAM HOLDS FOUR PATCHES.**  Not zero — the prologue allocates them, so the patch
+/-- **This program holds four patches.**  Not zero — the prologue allocates them, so the patch
 conjunct now has content. -/
 theorem tinyShorB_board : Residency.progBoardPatches tinyEnv tinyShorB = 4 := by
   refine Board.board_of_compileB tinyRegFile ShorD25.flatLayout (.lit 27) ShorIndexed.shorI
@@ -199,7 +199,7 @@ theorem tinyShorB_board : Residency.progBoardPatches tinyEnv tinyShorB = 4 := by
         Compile.compileStmt, Compile.tBlock, Compile.surgeryBlock, QECStmt.merge,
         Residency.touchesBoard]
 
-/-- **AND THE PATCH BOUND NOW BINDS.**  A device with three patch slots CANNOT host it, while
+/-- **And the patch bound now binds.**  A device with three patch slots cannot host it, while
 `shorMachine`'s 64 can — so the conjunct discriminates the device instead of holding vacuously. -/
 theorem patch_bound_binds :
     Residency.progBoardPatches tinyEnv tinyShorB ≤ shorMachine.maxPatches
@@ -207,8 +207,8 @@ theorem patch_bound_binds :
   rw [tinyShorB_board]
   exact ⟨by decide, by decide⟩
 
-/-- **THE POSITIVE THEOREM, WITH A LIVE BOARD.**  Same six conjuncts, but the patch bound is now
-discharged from a residency of FOUR rather than from `Nat.zero_le`. -/
+/-- **The positive theorem, with a live board.**  Same six conjuncts, but the patch bound is now
+discharged from a residency of four rather than from `Nat.zero_le`. -/
 theorem shor_is_feasible_with_board :
     Feasible shorMachine shorHW ge2021Syscalls tinyEnv 27
       (SyndromeLoad.loadOf 16 (Codes.Surface.rotatedSurface 27)) 4000000 tinyShorB := by
@@ -226,7 +226,7 @@ theorem shor_is_feasible_with_board :
 The gap is not a negative claim.  It is the list of parameters `shor_is_feasible` had to fix, and the
 observation that GE2021's cost model has no field for most of them. -/
 
-/-- **THE SYNDROME SERVICE THE PROOF NEEDED**, read off the code object: a 16-patch board of
+/-- **The syndrome service the proof needed**, read off the code object: a 16-patch board of
 `d = 27` rotated patches generates 11 648 checks per round, and `Feasible` required the decoder to
 retire all of them.
 
@@ -240,7 +240,7 @@ theorem required_service :
   refine ⟨?_, rfl, rfl⟩
   rw [SyndromeLoad.load_at_27 16]
 
-/-- **THE FACTORY AND ROUTING REQUIREMENTS**, likewise: 91 tiles of factory (GE2021's 13 × 7) and
+/-- **The factory and routing requirements**, likewise: 91 tiles of factory (GE2021's 13 × 7) and
 one corridor at a time — the latter a limit of our own reference monitor, not of the machine. -/
 theorem required_factory_and_routing :
     ge2021Syscalls.magicTiles .cczState = 91 ∧ shorHW.routingBandwidth = 1 := ⟨rfl, rfl⟩

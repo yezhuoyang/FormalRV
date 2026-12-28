@@ -38,7 +38,7 @@ there is one inductive, one evaluator and one normal form. See `docs/design/SYMB
 
 namespace FormalRV.Symbolic
 
-/-- The one index language.  Constructor ORDER is part of the canonical form (see the module
+/-- The one index language.  Constructor order is part of the canonical form (see the module
     header); append, never insert. -/
 inductive NExpr where
   /-- a `params` entry, a gadget formal or a loop variable -/
@@ -55,19 +55,19 @@ inductive NExpr where
   /-- remainder, `a % 0 = a` -/
   | mod (a b : NExpr)
   /-- a table entry `name[i]` — `GExpr.idx`, and `IdxExpr.arr` through the alias below.
-      Array-valued parameters (`P[k]`, `w[j]`, `tSynth[e]`) have no closed form; they are DATA,
+      Array-valued parameters (`P[k]`, `w[j]`, `tSynth[e]`) have no closed form; they are data,
       supplied by an `ArrEnv`, and an unbound table reads `0`. -/
   | idx (name : String) (i : NExpr)
   /-- `if x < y then a else b` — the one conditional, and it exists for exactly one reason: a
-      MULTI-BAND WIRE MAP `i ↦ if i < n then i else anc + (i - n)`.  It does not fold at a
+      multi-band wire map `i ↦ if i < n then i else anc + (i - n)`.  It does not fold at a
       symbolic comparison (`QParamSpec/Core/PlacementLimit.lean` §1), which is the point. -/
   | ifLt (x y a b : NExpr)
   /-- the exact maximum of a table's entries strictly below `bound`; empty means zero -/
   | tableMax (name : String) (bound : NExpr)
-  /-- ★★★ **A RECORD BAND, READ AS A VALUE** — `GRAMMAR.md` §7's `c[band]` in a `requires`.
+  /-- **A record band, read as a value** — `GRAMMAR.md` §7's `c[band]` in a `requires`.
       It denotes the LSB-first decoding of the record band (§6): bit `j` is the register content
       at slot `lo + stride*j`, for `j < ceil((hi - lo)/stride)`.  `c[lo,hi)` is `stride = lit 1`;
-      `c[e]` is `lo = e`, `hi = e+1`, `stride = lit 1`.  The contents come from the RESERVED
+      `c[e]` is `lo = e`, `hi = e+1`, `stride = lit 1`.  The contents come from the reserved
       `ArrEnv` key `recRegsArr` below, because the evaluator's environments are all it has —
       which is why `GExpr.arrSyms` reports that key. -/
   | recBand (lo hi stride : NExpr)
@@ -92,7 +92,7 @@ class ScalarEnv (E : Type) where
 abbrev Env := String → Nat
 
 /-- Association-list environments: loop binders and scalar program parameters, as `GExpr.eval`
-    always took.  ★ THE DEFAULT INSTANCE: `e.eval []` fixes the element type through it. -/
+    always took.  the default instance: `e.eval []` fixes the element type through it. -/
 abbrev VarEnv : Type := List (String × Nat)
 
 /-- Table environment — the shape `GExpr.ArrEnv` and `FormalRV.Symbolic.ArrEnv` both had. -/
@@ -142,18 +142,18 @@ def sumBelow (f : Nat → Nat) : Nat → Nat
 
 /-! ### The reserved supplier of record contents -/
 
-/-- ★★★ **THE RESERVED `ArrEnv` KEY A `recBand` READS** — slot `j` ↦ its bit (`0`/nonzero).
-⚠ **RECORD-INDEXED, NOT WIRE-INDEXED.**  `Ctx.regs` is indexed by WIRE and `Ctx.rbase` is the
-record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in `FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied ONCE, by
+/-- **the reserved `ArrEnv` key a `recBand` reads** — slot `j` ↦ its bit (`0`/nonzero).
+**record-indexed, NOT wire-indexed.**  `Ctx.regs` is indexed by wire and `Ctx.rbase` is the
+record base — `c[j]` is wire `rbase + j` (`Ctx.recBase` in `FormalRV/QParamSpec/QParam/QParamAst.lean`).  The offset is applied once, by
 the supplier `recRegsEnv` below, at the one place that knows the base; the node itself is
 0-based and private, exactly as a `c[k]` slot in a circuit is (`Parser.lean`'s `parseSlot`).
-★ AN UNSUPPLIED KEY DECODES TO `0`, the same honest neutral `Ctx.regs` already declares for
-itself.  ⚠ `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program
+an unsupplied key decodes to `0`, the same honest neutral `Ctx.regs` already declares for
+itself.  `#` cannot occur in a surface identifier, so `#regs` is unforgeable from program
 text — the same guarantee `idxVar` relies on. -/
 def recRegsArr : String := "#regs"
 
 /-- The `ArrEnv` entry a consumer supplies for `c[band]`, built from a wire-indexed register
-    function and the record base.  ★ THIS is where `Ctx.rbase` enters: pass `recRegsEnv c.rbase
+    function and the record base.  this is where `Ctx.rbase` enters: pass `recRegsEnv c.rbase
     c.regs` and slot `j` reads wire `rbase + j`. -/
 def recRegsEnv (rbase : Nat) (regs : Nat → Bool) : String × (Nat → Nat) :=
   (recRegsArr, fun j => if regs (rbase + j) then 1 else 0)
@@ -162,9 +162,9 @@ def recRegsEnv (rbase : Nat) (regs : Nat → Bool) : String × (Nat → Nat) :=
 def recRegsOf (aenv : ArrEnv) : Nat → Nat :=
   ((aenv.find? (fun p => p.1 == recRegsArr)).map (·.2)).getD (fun _ => 0)
 
-/-- ★ **THE LSB-FIRST DECODE, §6's rule and no other.**  Bit `j` sits at `lo + stride*j`, and the
+/-- **the LSB-first decode, §6's rule and no other.**  Bit `j` sits at `lo + stride*j`, and the
     band holds `ceil((hi - lo)/stride)` slots.
-⚠ `stride = 0` DECODES TO `0` rather than diverging or reading slot `lo` forever — the same guard
+`stride = 0` decodes to `0` rather than diverging or reading slot `lo` forever — the same guard
 `Band.wires` and `SExpr.bandRead` already take on a zero stride. -/
 def decodeRecBand (regs : Nat → Nat) (lo hi stride : Nat) : Nat :=
   if stride == 0 then 0
@@ -173,13 +173,13 @@ def decodeRecBand (regs : Nat → Nat) (lo hi stride : Nat) : Nat :=
 
 /-! ## The one evaluator -/
 
-/-- ★ THE ONE EVALUATOR every theorem in `Poly.lean` is about, and the one `GExpr.eval` and
-    `IdxExpr.eval` abbreviate.  NOT `@[simp]`, for parity with the two evaluators it replaces:
+/-- the one evaluator every theorem in `Poly.lean` is about, and the one `GExpr.eval` and
+    `IdxExpr.eval` abbreviate.  Not `@[simp]`, for parity with the two evaluators it replaces:
     nothing unfolds unless a proof asks.  Each layer states this evaluator's equations in its
     own spelling and in the exact shapes its proofs were written against (`GExpr.eval_var …`,
     `IdxExpr.eval_var …`), so a `simp only [nexpr_eval, …]` leaves a goal spelled in
     `GExpr.eval`, and the layer's hypotheses still rewrite it.
-⚠ `.idx` READS `aenv` THROUGH `aenv.find?` — the same match the former `GExpr.eval` wrote, so
+`.idx` reads `aenv` through `aenv.find?` — the same match the former `GExpr.eval` wrote, so
 the proofs about table reads see the shape they were written against; `tableOf` is its name. -/
 def NExpr.eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv := []) : NExpr → Nat
   | .var s => ScalarEnv.get env s

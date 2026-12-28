@@ -47,7 +47,7 @@ open FormalRV.PaperClaims
 
 /-! ## Part A — physical resource count of a verified surgery gadget's circuit
 
-    These count the DETAILED physical syndrome-extraction circuit that
+    These count the detailed physical syndrome-extraction circuit that
     `StimEmit.surgeryToStim g` emits for the merged code: data + surgery-ancilla
     qubits `0..merged_n−1`, one syndrome ancilla per merged check
     (`merged_n + i`), an `RX/CX…/MX` block per X-check and `R/CX…/M` per Z-check.
@@ -97,7 +97,7 @@ theorem surface3_total_meas : surgeryTotalMeas surface3_x_surgery = 28 := by dec
 /-! ## Part C — Shor-scale composition through the verified `surfaceModel`
 
     The reusable cost model (`estimateWith_qubits/time`, proven `∀ model` by `rfl`)
-    is instantiated at the VERIFIED `surface3_qec` code.  Per logical patch the
+    is instantiated at the verified `surface3_qec` code.  Per logical patch the
     surface model charges `2·physPerLogical = 26` physical qubits (data + standing
     routing area); per logical Toffoli it charges `tauToff = d = 3` code cycles.
     (Note: the merge PRIMITIVE's verified `tau_s = 2` — `surface3_rounds` — is the

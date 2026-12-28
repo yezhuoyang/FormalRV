@@ -51,7 +51,7 @@ open FormalRV.QParamSpec.Oracles (exerciseGadgets)
 def callId : Circ := Circ.call "andChain" [.lit 5, .lit 8] MapExpr.idM
 def callAt3 : Circ := Circ.call "andChain" [.lit 5, .lit 8] (MapExpr.shift (.lit 3))
 
--- §1  THE MAP IS LOAD-BEARING: it CHANGES the circuit.  `rfl` on a closed Bool, not `decide`.
+-- §1  the map is load-bearing: it changes the circuit.  `rfl` on a closed Bool, not `decide`.
 theorem placement_changes_the_circuit :
     (elabAt exerciseGadgets [] 20 [] callId == elabAt exerciseGadgets [] 20 [] callAt3) = false := by rfl
 
@@ -68,7 +68,7 @@ theorem placed_call_is_ground :
 theorem place_refuses_a_prim :
     Circ.place (MapExpr.shift (.lit 3)) (Circ.prim "opaque" []) = none := by rfl
 
--- §3  THE TRANSPORT: a shift-placed body lowers at a SHIFTED OFFSET.
+-- §3  the transport: a shift-placed body lowers at a shifted offset.
 --
 -- No `RecordFree` hypothesis: a placement addresses qubits and the record namespace is flat, so
 -- `Circ.place` leaves a `measure`'s / `cif`'s slot alone (`PlacementFixesRecords.lean`) and the
@@ -100,14 +100,14 @@ theorem mzInto_is_inside_the_transport {dim : Nat} (aenv : ArrEnv) (q r : GExpr)
     ⟨trivial, trivial⟩ ⟨trivial, trivial⟩ (by intro v hv; exact absurd hv (by simp [Circ.mzInto,
       Circ.loopBinders])) hp
 
-/-- …and the OLD fact is kept, because it is what the removed hypothesis said: `mzInto` really
+/-- …and the old fact is kept, because it is what the removed hypothesis said: `mzInto` really
     does fail `RecordFree` at both constructors.  Keeping it makes the re-signing checkable — the
-    theorem above is not vacuous precisely BECAUSE this one is still true. -/
+    theorem above is not vacuous precisely because this one is still true. -/
 theorem mzInto_would_have_been_excluded (q r : GExpr) : ¬ RecordFree (Circ.mzInto q r) := by
   intro h; exact h.1.elim
 
-/-- …and it does NOT bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
-    body is a `CCX` followed by the UNROLLED loop `(skip ⨾ CCX) ⨾ CCX` — no `measure`, no `cif` —
+/-- …and it does not bite on the gadget this file places.  At `n = 5` the elaborated `andChain`
+    body is a `CCX` followed by the unrolled loop `(skip ⨾ CCX) ⨾ CCX` — no `measure`, no `cif` —
     so §1's object is inside §3's fragment and the two sections are about the same circuit.  The
     nesting of the proof term is the unrolled shape, which is why it is written out. -/
 theorem placed_gadget_is_inside_the_transport :

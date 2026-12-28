@@ -51,7 +51,7 @@ no extra ancillas, and lays the foundation for the comparator
 (`x < N` iff this subtraction underflows).
 
 **Semantic caveat**: Lean's `Nat` subtraction saturates at zero, so
-the canonical spec is stated as `(x + (2^bits - N)) % 2^bits`, NOT
+the canonical spec is stated as `(x + (2^bits - N)) % 2^bits`, not
 `(x - N) % 2^bits` (which would silently truncate the underflow
 case `x < N` to zero rather than wrapping).  Split-case lemmas
 below recover the two natural arithmetic specializations under the
@@ -188,13 +188,13 @@ as a control for the conditional add-back. -/
 def copyTargetHighBitToFlag (bits flagIdx : Nat) : Gate :=
   Gate.CX (target_idx bits) flagIdx
 
-/-- The full DIRTY-FLAG modular add-constant gate.  Pipeline:
+/-- The full dirty-flag modular add-constant gate.  Pipeline:
 `addConstGate (bits+1) c  ;  subConstGate (bits+1) N  ;
 copyTargetHighBitToFlag bits flagIdx  ;
 conditionalAddConstGate (bits+1) N flagIdx`.
 
 The result has the low `bits` target bits encoding `(x + c) mod N`,
-but the flag bit at `flagIdx` is LEFT DIRTY at `decide ((x + c) < N)`.
+but the flag bit at `flagIdx` is left dirty at `decide ((x + c) < N)`.
 `flagUncomputeGate` below clears it. -/
 def modAddConstGate_dirtyFlag (bits N c flagIdx : Nat) : Gate :=
   Gate.seq (addConstGate (bits + 1) c)
@@ -278,7 +278,7 @@ before and after each iteration). -/
 
 /-- Auxiliary recursive gate for the modular multiplier: applies
 controlled modular-add of `(a * 2^i) % N` for bits `i = 0, 1, ..., k-1`.
-The parameter `multBits` is the TOTAL multiplier width (used to
+The parameter `multBits` is the total multiplier width (used to
 position the shared flag qubit); `k` is the recursion index running
 from 0 up to `multBits`. -/
 def modMultConstGateAux (bits N a multBits : Nat) : Nat → Gate
@@ -325,13 +325,13 @@ zeroed.  The gate then advances the adder's target from `0` to
 `a * x mod N` (out-of-place form).
 
 **Register-layout note.**  Our `mult_input_F bits multBits x m` places
-the adder block at LOW positions (0 to `adder_n_qubits (bits+1) - 1`),
+the adder block at low positions (0 to `adder_n_qubits (bits+1) - 1`),
 the multiplier register at positions `adder_n_qubits (bits+1) ..
-adder_n_qubits (bits+1) + multBits - 1` (LITTLE-endian by
-`Nat.testBit`), and the flag at the TOP.  The Shor encoding
-`encodeDataZeroAnc n anc x` (in `MCPBridge.lean`) places data at LOW
-positions 0..n-1 in BIG-endian order, and zero ancillas at n..n+anc-1.
-These layouts are NOT identical — bridging fully to
+adder_n_qubits (bits+1) + multBits - 1` (little-endian by
+`Nat.testBit`), and the flag at the top.  The Shor encoding
+`encodeDataZeroAnc n anc x` (in `MCPBridge.lean`) places data at low
+positions 0..n-1 in big-endian order, and zero ancillas at n..n+anc-1.
+These layouts are not identical — bridging fully to
 `encodeDataZeroAnc` requires a register permutation, which is the
 `reverse_register_swap` below (`modMultInPlaceShor` in
 `ModMult/ShorOracle/Def.lean` wraps the in-place multiplier in it).
@@ -410,7 +410,7 @@ The middle SWAP exchanges each multiplier-register qubit at position
 `adder_n_qubits (bits+1) + k` with the corresponding adder-target
 qubit at position `target_idx k = 3*k + 1`.  Because the target
 register is interleaved with the adder's read/carry positions, this
-SWAP is a sequence of `qubit_swap`s at NON-contiguous positions and
+SWAP is a sequence of `qubit_swap`s at non-contiguous positions and
 cannot be re-used from `register_swap`. -/
 
 /-- Auxiliary recursive multiplier-target SWAP at iteration count `n`:
@@ -445,10 +445,10 @@ def modMultInPlace (bits N a ainv multBits : Nat) : Gate :=
 
 /-! ### Reverse-pairing register SWAP (layout-conversion primitive).
 
-The layout conversion from `encodeDataZeroAnc n anc x` (data at LOW
-positions 0..n-1, BIG-endian) to `mult_state_init bits multBits x`
-(data at HIGH positions adder_n_qubits..+multBits-1, LITTLE-endian)
-is a REVERSED pairing: position `i ∈ [0, n)` swaps with position
+The layout conversion from `encodeDataZeroAnc n anc x` (data at low
+positions 0..n-1, big-endian) to `mult_state_init bits multBits x`
+(data at high positions adder_n_qubits..+multBits-1, little-endian)
+is a reversed pairing: position `i ∈ [0, n)` swaps with position
 `adder_n_qubits + (n - 1 - i) ∈ [adder_n_qubits, adder_n_qubits + n)`.
 
 This module defines `reverse_register_swap`; its position-level

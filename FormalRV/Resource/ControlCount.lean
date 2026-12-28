@@ -100,7 +100,7 @@ theorem gateCountU_pos {dim : Nat} (u : BaseUCom dim) : 1 ≤ gateCountU u := by
   | app2 _ _ _ => exact Nat.le_refl 1
   | app3 v _ _ _ => exact (nomatch v)
 
-/-- Compiling a control STRICTLY grows the gate count. -/
+/-- Compiling a control strictly grows the gate count. -/
 theorem gateCountU_control_gt {dim : Nat} (q : Nat) (u : BaseUCom dim) :
     gateCountU u < gateCountU (control q u) := by
   have h := gateCountU_control q u
@@ -108,7 +108,7 @@ theorem gateCountU_control_gt {dim : Nat} (q : Nat) (u : BaseUCom dim) :
   have h2 := gateCountU_eq_oneQ_add_cnot u
   omega
 
-/-- The compiler is NEVER the identity map: `control q u ≠ u` for every `u`
+/-- The compiler is never the identity map: `control q u ≠ u` for every `u`
     (the general form of the anti-vacuity witness in
     `Core/ControlCompile.lean`). -/
 theorem control_ne_self {dim : Nat} (q : Nat) (u : BaseUCom dim) :

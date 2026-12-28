@@ -1,5 +1,5 @@
 import FormalRV.QParamPPM.Quarter.QuarterRotChannel
--- (b1) TOO.  `QuarterRotAlgebra` had NO importer in the whole tree — the XOR-parity theorem was
+-- (b1) too.  `QuarterRotAlgebra` had no importer in the whole tree — the XOR-parity theorem was
 --   unreachable from every build target.  §3 below cites `neg_arm_flips_parity`; importing it makes
 --   that citation a dependency instead of prose, and puts (b1) back in a build.
 import FormalRV.QParamPPM.Quarter.QuarterRotAlgebra
@@ -51,7 +51,7 @@ variable {D : ℕ}
 
 §1–§2 are stated for `v : Matrix (Fin D) n ℂ` with `n` arbitrary, not for a column
 vector.  Nothing in the proofs is about `Fin 1`, and the density-level leaf
-(`QuarterRotEncapsulation.lean`) applies them to a SQUARE matrix — the padded preparation
+(`QuarterRotEncapsulation.lean`) applies them to a square matrix — the padded preparation
 operator `W_A = pad_u A (S·H·P₀)` — so that the four branches collapse on the operator once and
 never per input state.  The `Fin 4` consumers in §4 unify at `n := Fin 1` unchanged.
 
@@ -62,7 +62,7 @@ Every branch below needs `B` moved past `A` and onto `Ψ`, and that is where the
 
 Read physically: the prepared ancilla ties `X_anc` to `Z_anc`, and `A` flips the tie's sign because
 it carries a `Z_anc` of its own.  The proof spends exactly `A*B = -(B*A)`, `C*A = A*C` and
-`A*A = 1`; nothing else, and in particular nothing about what `A`, `B`, `C` ARE. -/
+`A*A = 1`; nothing else, and in particular nothing about what `A`, `B`, `C` are. -/
 theorem BA_apply {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fin D) n ℂ}
     (hA : A * A = 1) (hAB : A * B = -(B * A)) (hCA : C * A = A * C)
     (hY : B * v = I • (C * (A * v))) :
@@ -80,15 +80,15 @@ theorem BA_apply {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fi
 /-! ## §2 The four branches, at every axis
 
 `(1 ± A)` is twice the joint-measurement projector, `(1 ± B)` twice the ancilla one, and
-`1 - i·C` is `√2 · exp(-iπP/4)`.  THE HALVES AND THE `√2` ARE CLEARED ON BOTH SIDES, exactly as
+`1 - i·C` is `√2 · exp(-iπP/4)`.  The halves and the `√2` are cleared on both sides, exactly as
 `QuarterRotChannel` §4 clears them for the `X` axis and for the same reason: `√2 · √2 = 2` is not
 something `ring` knows, and folding the scale into the amplitude keeps every constant rational.
 
-So each branch reads: *the measured-and-corrected state is the ROTATED state on the same projected
-ancilla, times a unit scalar* — and the scalar depends only on the PARITY, which is the whole
+So each branch reads: *the measured-and-corrected state is the rotated state on the same projected
+ancilla, times a unit scalar* — and the scalar depends only on the parity, which is the whole
 reason the correction is an XOR. -/
 
-/-- **Branch `m₀ = 0`, `m₁ = 0`** — parity `0`, NO correction; scalar `1`. -/
+/-- **Branch `m₀ = 0`, `m₁ = 0`** — parity `0`, no correction; scalar `1`. -/
 theorem branch_00 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fin D) n ℂ}
     (hA : A * A = 1) (hC : C * C = 1) (hAB : A * B = -(B * A)) (hCA : C * A = A * C)
     (hY : B * v = I • (C * (A * v))) :
@@ -124,7 +124,7 @@ theorem branch_10 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (F
              Matrix.smul_mul, Matrix.mul_smul, Matrix.mul_neg, hY, hBA, hCC]
   match_scalars <;> ring_nf <;> simp [Complex.I_sq]
 
-/-- **Branch `m₀ = 1`, `m₁ = 1`** — parity `0`, NO correction; scalar `1`. -/
+/-- **Branch `m₀ = 1`, `m₁ = 1`** — parity `0`, no correction; scalar `1`. -/
 theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (Fin D) n ℂ}
     (hA : A * A = 1) (hC : C * C = 1) (hAB : A * B = -(B * A)) (hCA : C * A = A * C)
     (hY : B * v = I • (C * (A * v))) :
@@ -141,15 +141,15 @@ theorem branch_11 {A B C : Matrix (Fin D) (Fin D) ℂ} {n : Type} {v : Matrix (F
 Every branch lands on `(1 - i·C) * (…)`.  Three facts pin that factor as a genuine quarter
 rotation, and each needs only `C * C = 1`:
 
-* it is `√2` times a UNITARY (`V_mul_Vinv`), so it does not shrink or grow the state;
-* its square is `-2i·C` (`V_sq`), i.e. `(V/√2)² = -i·C` — the operator has order EIGHT up to
+* it is `√2` times a unitary (`V_mul_Vinv`), so it does not shrink or grow the state;
+* its square is `-2i·C` (`V_sq`), i.e. `(V/√2)² = -i·C` — the operator has order eight up to
   phase, which is what "quarter rotation" means and what an operator merely *commuting* with `C`
   would not satisfy;
-* `C * V = -i · Vᐨ` (`C_mul_V`), i.e. applying the correction ONE MORE TIME inverts the rotation.
+* `C * V = -i · Vᐨ` (`C_mul_V`), i.e. applying the correction one more time inverts the rotation.
 
-THE THIRD IS THE `neg` ARM.  `CoherentPPM.quarterRot` appends a bare `frame ⟨P⟩` when the
+The third is the `neg` arm.  `CoherentPPM.quarterRot` appends a bare `frame ⟨P⟩` when the
 rotation is negative; `QuarterRotAlgebra.neg_arm_flips_parity` proves that flips the parity, and
-this is the same statement one level down — at the ROTATION rather than at the correction. -/
+this is the same statement one level down — at the rotation rather than at the correction. -/
 
 /-- `1 + i·C` — the inverse rotation, up to the same `√2`.  Written out rather than as `Vᴴ`: the
 conjugate transpose would need `Cᴴ = C`, a hypothesis §2 never uses and this section does not
@@ -164,7 +164,7 @@ theorem V_mul_Vinv {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
   match_scalars <;> ring_nf; simp [Complex.I_sq]; ring
 
 /-- **`(1 - i·C)² = -2i·C`** — so `(V/√2)² = -i·C` and the gadget's operator has order eight up
-to phase.  THIS IS THE LINE THAT SAYS IT IS A *QUARTER* ROTATION and not some other unitary that
+to phase.  This is the line that says it is a *quarter* rotation and not some other unitary that
 happens to fix the branches: squaring it gives the Pauli, squaring again gives the identity. -/
 theorem V_sq {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
     (1 - I • C) * (1 - I • C) = ((-2) * I : ℂ) • C := by
@@ -172,7 +172,7 @@ theorem V_sq {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
              Matrix.smul_mul, Matrix.mul_smul, hC]
   match_scalars <;> ring_nf; simp [Complex.I_sq]
 
-/-- **`C · (1 - i·C) = -i · (1 + i·C)`** — the correction applied once more INVERTS the rotation.
+/-- **`C · (1 - i·C) = -i · (1 + i·C)`** — the correction applied once more inverts the rotation.
 
 This is `exp(-iπP/4) · P = -i · exp(+iπP/4)` with the `√2` cleared, and it is why the emitter's
 `neg` arm is a single extra `frame` rather than a different gadget. -/
@@ -183,15 +183,15 @@ theorem C_mul_V {C : Matrix (Fin D) (Fin D) ℂ} (hC : C * C = 1) :
 
 /-! ## §4 The anti-vacuity — the relations hold of the gadget the corpus emits
 
-**§2 IS FIVE HYPOTHESES AND A CONCLUSION.  IF NOTHING SATISFIES THEM IT PROVES NOTHING**, and it
+**§2 is five hypotheses and a conclusion.  If nothing satisfies them it proves nothing**, and it
 would still elaborate, still be axiom-clean, and still read as a general theorem.  This corpus has
 shipped that failure before — a `∀ k` cell hypothesis no `k` satisfied.
 
-So the relations are discharged HERE for the two axes `QuarterRotChannel` already carries as
-explicit `4×4` computations, against ITS OWN matrices — `projZZ0`, `projIX0`, `Zhigh`, `Xhigh`,
+So the relations are discharged here for the two axes `QuarterRotChannel` already carries as
+explicit `4×4` computations, against its own matrices — `projZZ0`, `projIX0`, `Zhigh`, `Xhigh`,
 `yKet`.  Nothing is restated: if those definitions change, this section goes red.
 
-AND §4.3 CLOSES THE LOOP: `quarterRot_00`, the concrete `Z`-axis branch theorem, is RE-DERIVED
+And §4.3 closes the loop: `quarterRot_00`, the concrete `Z`-axis branch theorem, is re-derived
 from `branch_00` plus these relations.  That is what makes the general theorem a generalisation
 rather than a different statement that happens to look similar. -/
 
@@ -207,7 +207,7 @@ def zzOp : Matrix (Fin 4) (Fin 4) ℂ :=
      0, 0, -1, 0;
      0, 0,  0, 1]
 
-/-- `I ⊗ X` — the ancilla measurement, shared by BOTH axes.  `projIX0 = (1 + ixOp)/2`. -/
+/-- `I ⊗ X` — the ancilla measurement, shared by both axes.  `projIX0 = (1 + ixOp)/2`. -/
 def ixOp : Matrix (Fin 4) (Fin 4) ℂ :=
   !![0, 1, 0, 0;
      1, 0, 0, 0;
@@ -221,7 +221,7 @@ def xzOp : Matrix (Fin 4) (Fin 4) ℂ :=
      1, 0, 0,  0;
      0, -1, 0, 0]
 
-/-- The projectors ARE the halves of `1 ± A` — so §2's `(1 ± A)` really is twice
+/-- The projectors are the halves of `1 ± A` — so §2's `(1 ± A)` really is twice
 `QuarterRotChannel`'s projector and not a differently-normalised lookalike. -/
 theorem projZZ0_eq : projZZ0 = ((2 : ℂ)⁻¹) • ((1 : Matrix (Fin 4) (Fin 4) ℂ) + zzOp) := by
   funext i j; fin_cases i <;> fin_cases j <;>
@@ -255,10 +255,10 @@ theorem Zhigh_comm_zzOp : Zhigh * zzOp = zzOp * Zhigh := by
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [Zhigh, zzOp, Matrix.mul_apply, Fin.sum_univ_four]
 
-/-- **THE `|Y+⟩` RELATION AT THE `Z` AXIS** — `X_anc Ψ = i · Z_anc Ψ`, which is `Y_anc Ψ = Ψ`.
-THIS is the hypothesis that is about the STATE rather than the operators, and it is the one a
+/-- **The `|Y+⟩` relation at the `Z` axis** — `X_anc Ψ = i · Z_anc Ψ`, which is `Y_anc Ψ = Ψ`.
+This is the hypothesis that is about the state rather than the operators, and it is the one a
 reader should check hardest: it is where "the ancilla was prepared in `|Y+⟩`" enters, and it holds
-for EVERY data state `ψ` because the ancilla factorises. -/
+for every data state `ψ` because the ancilla factorises. -/
 theorem hY_Z (ψ : StateVec 1) :
     ixOp * (ψ ⊗ᵥ yKet) = I • (Zhigh * (zzOp * (ψ ⊗ᵥ yKet))) := by
   funext i j; fin_cases i <;> fin_cases j <;>
@@ -284,7 +284,7 @@ theorem Xhigh_comm_xzOp : Xhigh * xzOp = xzOp * Xhigh := by
   funext i j; fin_cases i <;> fin_cases j <;>
     simp [Xhigh, xzOp, Matrix.mul_apply, Fin.sum_univ_four]
 
-/-- **THE `|Y+⟩` RELATION AT THE `X` AXIS.**  Same ancilla, different data Pauli — which is
+/-- **The `|Y+⟩` relation at the `X` axis.**  Same ancilla, different data Pauli — which is
 exactly the point: the relation does not mention the data Pauli's kind. -/
 theorem hY_X (ψ : StateVec 1) :
     ixOp * (ψ ⊗ᵥ yKet) = I • (Xhigh * (xzOp * (ψ ⊗ᵥ yKet))) := by
@@ -295,15 +295,15 @@ theorem hY_X (ψ : StateVec 1) :
 
 /-! ### §4.3 The loop closed — the shipped `Z`-axis theorem, re-derived from §2
 
-WITHOUT THIS, §2 AND `QuarterRotChannel` §2 WOULD BE TWO STATEMENTS THAT MERELY LOOK ALIKE.
+Without this, §2 and `QuarterRotChannel` §2 would be two statements that merely look alike.
 `quarterRot_00` is proved by `fin_cases` over a `4×4` matrix; `branch_00` is proved from five
-equations and knows nothing about matrices.  Deriving the first FROM the second is the only thing
+equations and knows nothing about matrices.  Deriving the first from the second is the only thing
 that shows they are the same claim — and therefore that generalising is what happened, rather than
 a second, parallel account of the gadget being added beside the first. -/
 
 /-- The `Z`-axis rotation, computed once: `(1 - i·Z)` applied to the projected ancilla state is
-twice `S|ψ⟩ ⊗ |+⟩`.  THIS IS THE ONLY PLACE THE TARGET `Sdata`/`plusKet` ENTERS — §2 never names
-a rotated state, it names `(1 - i·C) * (…)`, and what that operator IS at a concrete axis is a
+twice `S|ψ⟩ ⊗ |+⟩`.  This is the only place the target `Sdata`/`plusKet` enters — §2 never names
+a rotated state, it names `(1 - i·C) * (…)`, and what that operator is at a concrete axis is a
 separate, concrete fact. -/
 theorem rot_target_Z (ψ : StateVec 1) :
     ((1 : Matrix (Fin 4) (Fin 4) ℂ) - I • Zhigh)
@@ -315,13 +315,13 @@ theorem rot_target_Z (ψ : StateVec 1) :
           Matrix.one_apply, Matrix.sub_apply, Matrix.add_apply] <;>
     ring_nf <;> simp [Complex.I_sq] <;> ring
 
-/- **`quarterRot_00`, OBTAINED FROM THE GENERAL BRANCH THEOREM.**
+/- **`quarterRot_00`, obtained from the general branch theorem.**
 
 The chain is: the two projectors are the halves of `1 ± A` (§4.1), the `Z`-axis relations hold
 (§4.1), so `branch_00` applies verbatim, and `rot_target_Z` says what its right-hand side is.
 
 Nothing here is axis-specific except §4.1 and `rot_target_Z`.  Swap in a `64`-qubit `P` and the
-SAME four lines run — which is the whole claim of this file.  It is an `example`: the theorem is
+same four lines run — which is the whole claim of this file.  It is an `example`: the theorem is
 `QuarterRotChannel.quarterRot_00`, and the second `example` below checks that it has this type. -/
 example : (∀ ψ : StateVec 1,
     projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := by
@@ -333,8 +333,8 @@ example : (∀ ψ : StateVec 1,
   rw [hb, rot_target_Z, smul_smul]
   norm_num
 
-/- **AND IT IS THE SAME STATEMENT AS THE SHIPPED ONE**, not a lookalike: the derivation above and
-`QuarterRotChannel.quarterRot_00` are checked against ONE written type, so if `quarterRot_00` ever
+/- **And it is the same statement as the shipped one**, not a lookalike: the derivation above and
+`QuarterRotChannel.quarterRot_00` are checked against one written type, so if `quarterRot_00` ever
 changes shape this goes red rather than quietly describing something else. -/
 example : (∀ ψ : StateVec 1,
     projIX0 * (projZZ0 * (ψ ⊗ᵥ yKet)) = (1/2 : ℂ) • (Sdata ψ ⊗ᵥ plusKet)) := quarterRot_00

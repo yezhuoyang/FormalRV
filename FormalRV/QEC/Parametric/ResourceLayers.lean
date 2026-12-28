@@ -67,16 +67,16 @@ def stmtRes : PPMStmt → PPMRes
   | .frame _                => ⟨0, 0, 0, 1, 0⟩
   | .correct _ _ _          => ⟨0, 0, 0, 1, 0⟩
   | .correctQ _ _ _         => ⟨0, 0, 0, 1, 0⟩
-  -- A RECORD COSTS NOTHING ON EVERY AXIS.  `c<dst> := p<src>` names an outcome the `p` register
-  -- already holds: no measurement, no magic, no frame update, and it binds no PPM SLOT (its own
+  -- A record costs nothing on every axis.  `c<dst> := p<src>` names an outcome the `p` register
+  -- already holds: no measurement, no magic, no frame update, and it binds no PPM slot (its own
   -- `c` register is counted by `PPMProg.rwidth`, not here).  All five zeros are load-bearing —
-  -- this walk is the INDEPENDENT one, and `Resource/PPMCount.lean` must agree with it statement
+  -- this walk is the independent one, and `Resource/PPMCount.lean` must agree with it statement
   -- for statement, which is what the `rfl` laws below check.
   | .record _ _             => ⟨0, 0, 0, 0, 0⟩
   | .useT _                 => ⟨0, 1, 0, 0, 0⟩
   | .useCCZ _ _ _           => ⟨0, 0, 1, 0, 0⟩
 
-/-- **THE L1 WALK.**  Independent of `Resource/PPMCount.lean`. -/
+/-- **The L1 walk.**  Independent of `Resource/PPMCount.lean`. -/
 def ppmRes : PPMProg → PPMRes
   | []     => PPMRes.zero
   | s :: p => PPMRes.add (stmtRes s) (ppmRes p)
@@ -104,7 +104,7 @@ theorem ppmRes_cczStates (p : PPMProg) : (ppmRes p).cczStates = countMagicCCZ p 
 theorem PPMRes.add_zero_left (x : PPMRes) : PPMRes.add PPMRes.zero x = x := by
   cases x; simp [PPMRes.add, PPMRes.zero]
 
-/-- **THE L1 WALK IS ADDITIVE OVER CONCATENATION.**  This is what lets the vector be pushed through
+/-- **The L1 walk is additive over concatenation.**  This is what lets the vector be pushed through
 `exactShorPPM = lowerFlatN … ++ sweep`, i.e. what lets it reach the Shor program at all. -/
 theorem ppmRes_append (p q : PPMProg) :
     ppmRes (p ++ q) = PPMRes.add (ppmRes p) (ppmRes q) := by
@@ -130,7 +130,7 @@ theorem stmtTStates_eq (st : PPMStmt) : stmtTStates st = (stmtRes st).tStates :=
 theorem stmtCczStates_eq (st : PPMStmt) : stmtCczStates st = (stmtRes st).cczStates := by
   cases st <;> rfl
 
-/-- **THE COMPILED OBJECT'S |T⟩ DEMAND EQUALS THE SOURCE PROGRAM'S.**  Joins `SurgeryFlat`'s
+/-- **The compiled object's |T⟩ demand equals the source program's.**  Joins `SurgeryFlat`'s
 syscall walk to L1's AST walk — the cross-layer accuracy statement an audit rests on. -/
 theorem compiled_tStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
     emittedTStates (compileFlat S d mb p) = (ppmRes p).tStates := by
@@ -141,7 +141,7 @@ theorem compiled_tStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
       show stmtTStates st + (t.map stmtTStates).sum = (stmtRes st).tStates + (ppmRes t).tStates
       rw [ih, stmtTStates_eq]
 
-/-- **AND THE |CCZ⟩ DEMAND.**  Separately, per species. -/
+/-- **And the |CCZ⟩ demand.**  Separately, per species. -/
 theorem compiled_cczStates_matches (S : RoutingSpec) (d mb : Nat) (p : PPMProg) :
     emittedCczStates (compileFlat S d mb p) = (ppmRes p).cczStates := by
   rw [cczStates_prog]
@@ -169,12 +169,12 @@ theorem seams_from_ppmRes (p : PPMProg) :
 
 /-! ## §4. The T-count ambiguity, recorded.
 
-`countMagicT` is the number of T states the FLAT program marks with `useT`; on deep rotations that
+`countMagicT` is the number of T states the flat program marks with `useT`; on deep rotations that
 is fewer than the program consumes (module docstring).  L1 counts it, and
 `cczStates` is tracked separately rather than folded into a T-equivalent, because the CCZ→T
 conversion factor is a modelling choice and would silently change the headline. -/
 
-/-- A `useCCZ` is NOT counted as a T state — the two magic species are tracked separately. -/
+/-- A `useCCZ` is not counted as a T state — the two magic species are tracked separately. -/
 theorem ccz_not_counted_as_T :
     (ppmRes [PPMStmt.useCCZ 0 1 2]).tStates = 0
       ∧ (ppmRes [PPMStmt.useCCZ 0 1 2]).cczStates = 1 :=
@@ -189,10 +189,10 @@ theorem T_not_counted_as_ccz :
 /-! ## §5. L2 — the physical layer: virtual gate counts.
 
 The compiled program's physical cost is `rounds × (per-round cost of the merged code)`.  The
-per-round structure is a MODELLING INPUT (the repo has no d-proportional seam, so the true merged
+per-round structure is a modelling input (the repo has no d-proportional seam, so the true merged
 check set is not derivable here) — so it is a contract, exactly like routing. -/
 
-/-- **THE PHYSICAL COST CONTRACT.**  Per round of syndrome extraction on a merged code spanning
+/-- **The physical cost contract.**  Per round of syndrome extraction on a merged code spanning
 `k` patches at distance `d`: how many stabilizer checks are measured, and the CNOT fan per check.
 One `prep` and one `meas` per check per round; `cxPerCheck` CNOTs per check. -/
 structure PhysSpec where
@@ -227,7 +227,7 @@ structure PhysRes where
   measGates : Nat
   deriving DecidableEq, Repr, Inhabited
 
-/-- **ONE SURGERY'S VIRTUAL GATE COST**: `rounds × checks` preps and measurements, and
+/-- **One surgery's virtual gate cost**: `rounds × checks` preps and measurements, and
 `rounds × checks × cxPerCheck` CNOTs. -/
 def surgeryPhys (P : PhysSpec) (k d rounds : Nat) : PhysRes :=
   let c := P.checksPerRound k d
@@ -237,12 +237,12 @@ def surgeryPhys (P : PhysSpec) (k d rounds : Nat) : PhysRes :=
 theorem surgeryPhys_prep_eq_meas (P : PhysSpec) (k d rounds : Nat) :
     (surgeryPhys P k d rounds).preps = (surgeryPhys P k d rounds).measGates := rfl
 
-/-- **THE CNOT COUNT IS DERIVED**, not typed: it is the check count times the fan. -/
+/-- **The CNOT count is derived**, not typed: it is the check count times the fan. -/
 theorem surgeryPhys_cx (P : PhysSpec) (k d rounds : Nat) :
     (surgeryPhys P k d rounds).cxs
       = (surgeryPhys P k d rounds).preps * P.cxPerCheck := rfl
 
-/-- **THE PHYSICAL COST SCALES WITH `d`** — at fixed `k` and rounds, more distance is more gates.
+/-- **The physical cost scales with `d`** — at fixed `k` and rounds, more distance is more gates.
 A cost model insensitive to `d` would fail this. -/
 theorem phys_scales_with_d (rounds : Nat) (hr : 0 < rounds) :
     (surgeryPhys rotatedPhys 1 3 rounds).preps < (surgeryPhys rotatedPhys 1 5 rounds).preps := by
@@ -253,7 +253,7 @@ theorem phys_scales_with_d (rounds : Nat) (hr : 0 < rounds) :
 
 Construction is out of scope (owner).  Only the cost and the finite bandwidth are modelled. -/
 
-/-- **THE T-FACTORY CONTRACT.**  A factory occupies qubits and emits one magic state every
+/-- **The T-factory contract.**  A factory occupies qubits and emits one magic state every
 `periodUs` microseconds; `count` factories run in parallel. -/
 structure TFactorySpec where
   name : String
@@ -275,13 +275,13 @@ def factoryQubits (F : TFactorySpec) : Nat := F.count * F.qubitsPerFactory
 def magicSupplyUs (F : TFactorySpec) (n : Nat) : Nat :=
   ((n + F.count - 1) / F.count) * F.periodUs
 
-/-- **THE BANDWIDTH IS FINITE**: supplying more states takes at least as long. -/
+/-- **The bandwidth is finite**: supplying more states takes at least as long. -/
 theorem magicSupply_mono (F : TFactorySpec) (n m : Nat) (h : n ≤ m) :
     magicSupplyUs F n ≤ magicSupplyUs F m := by
   unfold magicSupplyUs
   exact Nat.mul_le_mul_right _ (Nat.div_le_div_right (by omega))
 
-/-- **THE MAGIC DEMAND IS THE PROGRAM'S, PER SPECIES.**  Returned as a PAIR, never summed: a
+/-- **The magic demand is the program's, per species.**  Returned as a pair, never summed: a
 `|T⟩` and a `|CCZ⟩` come from different factories, and adding them would silently fix a CCZ→T
 conversion factor and change the headline. -/
 def programMagicDemand (p : PPMProg) : Nat × Nat :=

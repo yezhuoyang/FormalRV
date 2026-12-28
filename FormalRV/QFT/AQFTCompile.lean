@@ -29,7 +29,7 @@ structure PhaseRot where
   m : Nat
 
 /-- **Compile one rotation under cutoff `c`.**  Keep the (Clifford+T)
-    `controlled_Rz` when `m < c`; otherwise DROP it (`SKIP`).  This is the
+    `controlled_Rz` when `m < c`; otherwise drop it (`SKIP`).  This is the
     approximate-QFT decision, applied gate by gate. -/
 noncomputable def compileRot {dim : Nat} (c : Nat) (r : PhaseRot) : BaseUCom dim :=
   if r.m < c then

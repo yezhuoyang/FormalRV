@@ -264,7 +264,7 @@ theorem applyMat_X (n q : Nat) (hq : q < n) (i j : Fin (2 ^ n)) :
     · rw [ite_eq_right hkq, decide_eq_false (fun hh => hkq hh.symm)]
       simp
 
-/-- **THE FIRST END-TO-END ROW vs `Gate.applyNat`**: at any wire `q < n`,
+/-- **The first end-to-end row vs `Gate.applyNat`**: at any wire `q < n`,
 the dictionary's X-rotation denotes the gate's Boolean semantics as a
 matrix, with the explicit global phase `−i`. -/
 theorem xGate_rots_applyNat (n q : Nat) (hq : q < n) :
@@ -368,7 +368,7 @@ theorem applyMat_CX (n c t : Nat) (hct : c ≠ t) (ht : t < n)
         simp [hcj]
       · rw [ite_eq_right hkt]
 
-/-- **THE CX ROW, END-TO-END vs `Gate.applyNat`**: at any distinct wires
+/-- **The CX row, end-to-end vs `Gate.applyNat`**: at any distinct wires
 `c, t < n`, the dictionary's three rotations denote the CNOT's Boolean
 semantics as a matrix, with the explicit global phase `e^{iπ/4}`. -/
 theorem cnot_rots_applyNat (n c t : Nat) (hct : c ≠ t) (hc : c < n)

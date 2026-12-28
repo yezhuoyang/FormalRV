@@ -35,7 +35,7 @@ theorem phaseC_add (a b : ℝ) : phaseC a * phaseC b = phaseC (a + b) := by
 
 /-! ## §2. Z-axis rotations are phase diagonals (generic, radical-free). -/
 
-/-- **Generic Z-row**: a Z-rotation by ANY angle is the diagonal phase pair
+/-- **Generic Z-row**: a Z-rotation by any angle is the diagonal phase pair
 `diag(e^{−iθ}, e^{iθ})`. -/
 theorem rotZ_eq_diag (θ : ℝ) :
     rotOf θ (Pauli.toMatrix .Z) = !![phaseC (-θ), 0; 0, phaseC θ] := by
@@ -44,7 +44,7 @@ theorem rotZ_eq_diag (θ : ℝ) :
     simp [rotOf, Pauli.toMatrix, phaseC_eq, Real.cos_neg, Real.sin_neg]
   ring
 
-/-- **The T row**: the π/8 Z-rotation IS the T gate, up to the explicit
+/-- **The T row**: the π/8 Z-rotation is the T gate, up to the explicit
 global phase `e^{−iπ/8}`. -/
 theorem dict_T :
     rotOf (Real.pi / 8) (Pauli.toMatrix .Z)
@@ -59,7 +59,7 @@ theorem dict_T :
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.smul_apply, ← h8]
 
-/-- **The S row**: the π/4 Z-rotation IS the S gate, up to `e^{−iπ/4}`. -/
+/-- **The S row**: the π/4 Z-rotation is the S gate, up to `e^{−iπ/4}`. -/
 theorem dict_S :
     rotOf (Real.pi / 4) (Pauli.toMatrix .Z)
       = phaseC (-(Real.pi / 4)) • !![1, 0; 0, Complex.I] := by
@@ -82,12 +82,12 @@ theorem dict_S :
 noncomputable def hMat : Matrix (Fin 2) (Fin 2) ℂ :=
   ((Real.sqrt 2 : ℂ) / 2) • !![1, 1; 1, -1]
 
-/-- **The H row**: the dictionary's `Z_{π/4} · X_{π/4} · Z_{π/4}` IS the
+/-- **The H row**: the dictionary's `Z_{π/4} · X_{π/4} · Z_{π/4}` is the
 Hadamard, up to the explicit global phase `−i = e^{−iπ/2}` — the keystone
 single-qubit fact for compiling H (and hence CCX = H·CCZ·H).
 
 (NB the phase: the first draft claimed `e^{−iπ/4}` and the entrywise proof
-REFUTED it — the dictionary leg is exactly the kind of fact that must be
+refuted it — the dictionary leg is exactly the kind of fact that must be
 proven, not asserted.) -/
 theorem dict_H :
     rotOf (Real.pi / 4) (Pauli.toMatrix .Z)

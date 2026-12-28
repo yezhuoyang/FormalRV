@@ -44,12 +44,12 @@ open FormalRV.QParamSpec.BasisCostAlgebra (cost_call_forRange_sum cost_call_forR
 
 /-! ## §1 The transport — a one-environment cost fact becomes a two-environment `hcell` -/
 
-/-- **THE RAIL LEMMA.**  A `<g>_cost` lemma is stated at ONE environment; the loop rules
-    need the price at a DIFFERENT one.  On a ground circuit those agree, and `groundAfter`
+/-- **The rail lemma.**  A `<g>_cost` lemma is stated at one environment; the loop rules
+    need the price at a different one.  On a ground circuit those agree, and `groundAfter`
     certifies groundness by `rfl` through the call.
 
-    `fc` must be a NUMERAL — `groundAfter` recurses on fuel and `F + fc` leaves the match stuck.
-    `fc` must exceed the cell's CALL DEPTH, not its cost fuel; it is usually far smaller than
+    `fc` must be a numeral — `groundAfter` recurses on fuel and `F + fc` leaves the match stuck.
+    `fc` must exceed the cell's call depth, not its cost fuel; it is usually far smaller than
     the fuel the cost lemma needs. -/
 theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cell : Circ)
     (hga : groundAfter genv fc cell = true) (hfc : fc ≤ f)
@@ -62,10 +62,10 @@ theorem cost_cell_transport {genv : GadgetEnv} {aenv : ArrEnv} (f fc : Nat) (cel
 
 /-! ## §2 The two loop rules, re-stated at the cell's own environment -/
 
-/-- **A `for` LOOP WITH A CALL CELL, PRICED FROM THE CALLEE'S LEMMA.**
+/-- **A `for` loop with a call cell, priced from the callee's lemma.**
 
     Identical to `Grover.cost_call_forRange_sum` except that `hcell` now prices the cell at the
-    SAME environment it is elaborated under — the shape every `<g>_cost` lemma in this tree has.
+    same environment it is elaborated under — the shape every `<g>_cost` lemma in this tree has.
     `hga`/`hfc` are the groundness certificate and its saturation; both are mechanical. -/
 theorem cost_call_forRange_sum_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (f fc : Nat) {name : String} {d : GadgetDef}
@@ -88,7 +88,7 @@ theorem cost_call_forRange_sum_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv
   cost_call_forRange_sum eenv lenv f hfind args hm hrev hbody x
     (fun k => cost_cell_transport f fc cell hga hfc _ lenv (x k) (hcell k))
 
-/-- **THE CONSTANT-CELL INSTANCE.**  Same transport; `hn` names the trip count. -/
+/-- **The constant-cell instance.**  Same transport; `hn` names the trip count. -/
 theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv lenv : VarEnv)
     (f fc : Nat) {name : String} {d : GadgetDef}
     (hfind : GadgetEnv.find genv name = some d)
@@ -109,11 +109,11 @@ theorem cost_call_forRange_const_env {genv : GadgetEnv} {aenv : ArrEnv} (eenv le
 
 /-! ## §3 The negative control — the groundness hypothesis is load-bearing
 
-`cost_cell_transport` without `hga` is FALSE, and the counterexample is one gate: `Rz` reads
-its angle out of the `VarEnv`, so a NON-ground cell genuinely prices differently at two
+`cost_cell_transport` without `hga` is false, and the counterexample is one gate: `Rz` reads
+its angle out of the `VarEnv`, so a non-ground cell genuinely prices differently at two
 environments.  Without this, `hga` reads as bureaucracy that a future consolidation would delete. -/
 
-/-- **THE TRANSPORT IS FALSE WITHOUT GROUNDNESS.**  `Circ.Rz q (GExpr.var "θ")` costs a rotation
+/-- **The transport is false without groundness.**  `Circ.Rz q (GExpr.var "θ")` costs a rotation
     whose class is read from the environment; at `θ = 0` it is free and at `θ = 3` it is a genuine
     `rot`.  So `costN? 0 e1 ≠ costN? 0 e2` for the very same circuit. -/
 theorem transport_needs_groundness :
@@ -122,7 +122,7 @@ theorem transport_needs_groundness :
   refine ⟨Circ.Rz (GExpr.lit 0) (GExpr.var "θ"), [("θ", 0)], [("θ", 3)], ?_⟩
   decide
 
-/-- **AND `groundAfter` REFUSES EXACTLY THAT CELL** — `Rz` at a variable angle is not `isGround`,
+/-- **And `groundAfter` refuses exactly that cell** — `Rz` at a variable angle is not `isGround`,
     so the certificate cannot be handed the counterexample. -/
 theorem groundAfter_refuses_the_counterexample (genv : GadgetEnv) :
     groundAfter genv 0 (Circ.Rz (GExpr.lit 0) (GExpr.var "θ")) = false := rfl

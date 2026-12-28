@@ -112,8 +112,8 @@ theorem babbushQROMRead_toffoliCount (nAddr nWord : Nat) (addr word anc : Nat �
 
 The wire families are laid out so (packaged in `Layout`):
   • `addr`, `word`, `anc`, `root` all map into `[0, dim)`;
-  • the `anc` family is INJECTIVE on the used slot range `[0, ancCount nAddr)`;
-  • the `anc` range is DISJOINT from the `addr`, `word` ranges and from `root`;
+  • the `anc` family is injective on the used slot range `[0, ancCount nAddr)`;
+  • the `anc` range is disjoint from the `addr`, `word` ranges and from `root`;
   • `word` is disjoint from `addr` and from `root`.
 
 Under these, every `CCX`/`CX`/leaf-`CX` in the tree is well-typed. -/
@@ -159,7 +159,7 @@ Invariant on the current select wire `sel`:
   • `sel < dim`;
   • `sel ≠ word j` for every word wire (leaf `CX`s well-typed);
   • `sel ≠ addr k` for every address bit `k ≤ i` still to split;
-  • `sel ≠ anc s` for every ancilla slot `s` in the CURRENT block `[base, …)`.
+  • `sel ≠ anc s` for every ancilla slot `s` in the current block `[base, …)`.
 
 At the root `sel = root` (disjoint from everything by `Layout`).  Descending,
 each child's `sel` is an ancilla slot; injectivity + the disjoint child blocks

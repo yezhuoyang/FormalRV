@@ -160,7 +160,7 @@ theorem measAND_branch0 {dim : Nat} {ι : Type*} (c : Nat) (hc : c < dim)
 
 /-- **Outcome-1 branch on a computed superposition**:
     `(CZ a b ; X c) (P₁ (H_c ψ)) = (√2/2) • ψ'` — the classically-controlled
-    fixup makes the outcome-1 post-state IDENTICAL to the outcome-0 one. -/
+    fixup makes the outcome-1 post-state identical to the outcome-0 one. -/
 theorem measAND_branch1 {dim : Nat} {ι : Type*} (a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -225,15 +225,15 @@ theorem measANDUncompute_pure_step {dim : Nat} (a b c : Nat)
       h0, h1, smul_outer_product, sqrt2_half_mul_star, ← add_smul]
   norm_num
 
-/-- **HEADLINE (density level)**: Gidney's measurement-based AND-uncompute is the
-    PERFECT uncompute on the computed family.  For every finite superposition
+/-- **Headline (density level)**: Gidney's measurement-based AND-uncompute is the
+    perfect uncompute on the computed family.  For every finite superposition
     `ψ = Σ_{i ∈ s} α_i |g i⟩` whose ancilla bit satisfies `g i c = g i a ∧ g i b`,
 
         `c_eval (measANDUncompute dim a b c) (ψψᴴ) = ψ'ψ'ᴴ`
 
     where `ψ' = Σ_{i ∈ s} α_i |g i with bit c cleared⟩`: the data register is
     untouched (coefficients `α` intact) and the ancilla is released as `|0⟩` —
-    with NO Toffoli/T gate (the channel is H, CZ, X, measurement: all Clifford). -/
+    with no Toffoli/T gate (the channel is H, CZ, X, measurement: all Clifford). -/
 theorem measANDUncompute_perfect {dim : Nat} {ι : Type*} (a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)

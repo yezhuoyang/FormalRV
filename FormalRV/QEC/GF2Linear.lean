@@ -15,7 +15,7 @@ namespace FormalRV.Framework.LDPC
 /-! ## GF(2) inner product -/
 
 /-- GF(2) inner product bit of two vectors: `1` (`true`) iff the number of
-    positions where BOTH are `1` is odd.  This is `Σ_i a_i·b_i mod 2`.
+    positions where both are `1` is odd.  This is `Σ_i a_i·b_i mod 2`.
     `dotBit a b = false` means `a` and `b` are orthogonal over GF(2). -/
 def dotBit (a b : BoolVec) : Bool :=
   decide (((a.zip b).countP (fun p => p.1 && p.2)) % 2 = 1)

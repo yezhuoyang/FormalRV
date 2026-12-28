@@ -63,7 +63,7 @@ theorem rotatedXMerge3_verifies :
   rotatedXMerge_verifies 3 2 12 (by decide) (by decide) (by decide) (by decide)
 
 /-- **The d=3 X-merge is fully semantically correct** — syndrome extraction
-of the merged code AND the logical measurement. -/
+of the merged code and the logical measurement. -/
 theorem rotatedXMerge3_fully_correct : MergeFullyCorrect (rotatedXMerge 3 2 12) :=
   mergeFullyCorrect_of (rotatedXMerge 3 2 12)
 
@@ -98,7 +98,7 @@ theorem rotatedXMerge27_verifies :
   rotatedXMerge_verifies 27 18 40 (by decide) (by decide) (by decide) (by decide)
 
 /-- **The d=27 X-merge is fully semantically correct** — its detailed
-syndrome extraction of the merged `[[~730,·]]` code AND the logical
+syndrome extraction of the merged `[[~730,·]]` code and the logical
 measurement are both correct (the per-merge correctness, at GE2021 scale). -/
 theorem rotatedXMerge27_fully_correct : MergeFullyCorrect (rotatedXMerge 27 18 40) :=
   mergeFullyCorrect_of (rotatedXMerge 27 18 40)
@@ -144,7 +144,7 @@ theorem rotatedZMerge3_verifies :
   rotatedZMerge_verifies 3 2 12 (by decide) (by decide) (by decide) (by decide)
 
 /-- **The d=3 Z-merge is fully semantically correct** — syndrome extraction of
-the merged code AND the logical-Z measurement (as the dual's X-surgery). -/
+the merged code and the logical-Z measurement (as the dual's X-surgery). -/
 theorem rotatedZMerge3_fully_correct : MergeFullyCorrect (rotatedZMerge 3 2 12) :=
   mergeFullyCorrect_of (rotatedZMerge 3 2 12)
 
@@ -166,7 +166,7 @@ theorem rotatedZMerge27_verifies :
   rotatedZMerge_verifies 27 18 40 (by decide) (by decide) (by decide) (by decide)
 
 /-- **The d=27 Z-merge is fully semantically correct** — detailed syndrome
-extraction AND the logical-Z measurement, at GE2021 scale. -/
+extraction and the logical-Z measurement, at GE2021 scale. -/
 theorem rotatedZMerge27_fully_correct : MergeFullyCorrect (rotatedZMerge 27 18 40) :=
   mergeFullyCorrect_of (rotatedZMerge 27 18 40)
 

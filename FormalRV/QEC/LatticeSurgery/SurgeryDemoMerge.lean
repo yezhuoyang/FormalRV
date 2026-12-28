@@ -39,7 +39,7 @@ def surface3x2_qec : Framework.QECCode :=
     hz := (surface3_qec.hz.map (fun r => r ++ zero_vec 13))
             ++ (surface3_qec.hz.map (fun r => zero_vec 13 ++ r)) }
 
-/-- The joint logical X̄₁X̄₂ support: X̄ on {6,7,8} of patch 1 AND {19,20,21} of patch 2,
+/-- The joint logical X̄₁X̄₂ support: X̄ on {6,7,8} of patch 1 and {19,20,21} of patch 2,
     i.e. `supp678 ++ supp678` over the 26 data qubits. -/
 def supp_X1X2 : BoolVec := supp678 ++ supp678
 
@@ -77,7 +77,7 @@ theorem surface3_xx_merge_targets_correctly :
 
 /-- **The two-patch XX-merge passes the framework's complete structural verifier**
     (dimensions + qLDPC + τ_s = Θ(d) + the row-span kernel condition), `decide` at 27
-    merged qubits — the SAME `verify_surgery_gadget` used for the single-patch gadgets. -/
+    merged qubits — the same `verify_surgery_gadget` used for the single-patch gadgets. -/
 theorem surface3_xx_merge_verifies :
     SurgeryGadget.verify_surgery_gadget surface3_xx_merge = true := by decide
 
@@ -111,7 +111,7 @@ theorem surface3_xx_merge_implements_logical
 
 /-! ## §6. A three-patch joint measurement (X̄₁X̄₂X̄₃) — same framework, scales up
 
-    The same construction measures the joint logical of THREE surface3 patches at once
+    The same construction measures the joint logical of three surface3 patches at once
     (the kind of multi-qubit joint operation a CCZ / Toffoli needs).  Block-diagonal
     [[39,3,3]] data code; ancilla coupled to {6,7,8} of each patch. -/
 

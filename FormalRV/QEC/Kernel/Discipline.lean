@@ -56,10 +56,10 @@ structure ExState where
 /-- Nothing open, nothing owed. -/
 def quiet : ExState := ⟨false, false, false⟩
 
-/-- **THE PER-STATEMENT DISCIPLINE**, at required round count `d`.  `none` is a violation.
+/-- **The per-statement discipline**, at required round count `d`.  `none` is a violation.
 
 Note the two permissive arms: an `extract` with no seam open, and a `decode` with nothing owed, are
-ALLOWED and change nothing.  That is deliberate — those are exactly the idle-board rounds of §4, and
+allowed and change nothing.  That is deliberate — those are exactly the idle-board rounds of §4, and
 a discipline that rejected them would forbid the fix. -/
 def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .alloc _, σ => some σ
@@ -74,16 +74,16 @@ def stmtScanE (d : IdxExpr) : QECStmt → ExState → Option ExState
   | .decode r _, σ =>
       if σ.owed then (if r = d then some ⟨σ.seam, σ.extracted, false⟩ else none) else some σ
   | .magic _ _ _, σ => some σ
-  -- A FRAME IS ALWAYS PERMITTED AND CHANGES NOTHING.  It opens no seam, extracts nothing and
+  -- A frame is always permitted and changes nothing.  It opens no seam, extracts nothing and
   --   owes no decode, so it is `some σ` exactly as `alloc`/`request`/`release` are.
-  -- IT MUST NOT BE `none`.  `none` here means "a discipline VIOLATION", and a Pauli-frame update
+  -- It must not be `none`.  `none` here means "a discipline violation", and a Pauli-frame update
   --   between a merge and its decode is not one — it is classical bookkeeping.  Rejecting it would
   --   make `decodeBeforeFeedforward` refuse the very programs R1 now emits.
   | .frameUpd _, σ => some σ
   | .condFrame _ _, σ => some σ
   | .ppmRot .., σ => some σ
 
-/-- **THE PROGRAM SCAN.**  The `forRange` arm is the design: a loop is disciplined iff its body
+/-- **The program scan.**  The `forRange` arm is the design: a loop is disciplined iff its body
 returns the state it received.  No trip count appears. -/
 def scanE (d : IdxExpr) : QECProg → ExState → Option ExState
   | .skip, σ => some σ
@@ -95,12 +95,12 @@ def scanE (d : IdxExpr) : QECProg → ExState → Option ExState
       match scanE d body σ with
       | none => none
       | some τ => if τ = σ then some σ else none
-  -- A CALL IS REFUSED.  A SAFETY scan declines to certify what it cannot see: an unresolved
+  -- A call is refused.  A safety scan declines to certify what it cannot see: an unresolved
   --   callee could leave a seam open or a decode owed, and threading σ unchanged would pass it.
   --   Same direction as `Syscall.syscallScan`, `Decode.ffScan` and `Exec.exec`.
   | .call _ _, _ => none
 
-/-- **THE TOP-LEVEL CHECK.**  Start and end quiet: no seam left open, no decode left owed. -/
+/-- **The top-level check.**  Start and end quiet: no seam left open, no decode left owed. -/
 def extractionOK (d : IdxExpr) (p : QECProg) : Bool := scanE d p quiet = some quiet
 
 /-! ## §2. The compiler cannot emit an undecoded seam. -/
@@ -130,7 +130,7 @@ theorem compileStmt_scan (L : Layout) (d : IdxExpr) (s : QecStmtS) :
   | frameUpd _ => rfl
   | condFrame _ _ => rfl
 
-/-- **EVERY COMPILED PROGRAM IS EXTRACTION-DISCIPLINED.**  At every source program, every layout
+/-- **Every compiled program is extraction-disciplined.**  At every source program, every layout
 and every distance: each seam the compiler emits is held for exactly `d` rounds and its syndrome is
 handed to the decoder before the next seam opens.
 
@@ -153,19 +153,19 @@ theorem compileK_extractionOK (L : Layout) (d : IdxExpr) (q : QecProgS) :
 
 A scan that accepted everything would satisfy §2.  These are the programs it must reject. -/
 
-/-- **A SEAM WITH NO EXTRACTION IS REJECTED.** -/
+/-- **A seam with no extraction is rejected.** -/
 theorem unextracted_seam_rejected (d : IdxExpr) :
     extractionOK d (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt .split)) = false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
-/-- **A SEAM EXTRACTED FOR THE WRONG NUMBER OF ROUNDS IS REJECTED.**  `d − 1` rounds is not `d`
+/-- **A seam extracted for the wrong number of rounds is rejected.**  `d − 1` rounds is not `d`
 rounds, and the discipline is what notices. -/
 theorem wrong_round_count_rejected :
     extractionOK (.lit 25)
       (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩])) (.stmt (.extract (.lit 24)))) = false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
-/-- **AN EXTRACTED BUT UNDECODED SEAM IS REJECTED.**  This is the one that matters: the program
+/-- **An extracted but undecoded seam is rejected.**  This is the one that matters: the program
 text looks complete — request, merge, `d` rounds, split, release — and the syndrome is never handed
 to the decoder.  Nothing else in this repository catches it. -/
 theorem undecoded_seam_rejected :
@@ -174,7 +174,7 @@ theorem undecoded_seam_rejected :
         (.seq (.stmt (.extract (.lit 25))) (.stmt .split))) = false := by
   simp [extractionOK, scanE, stmtScanE, quiet]
 
-/-- ...and adding the decode fixes it, so the control discriminates the DECODE and not the shape. -/
+/-- ...and adding the decode fixes it, so the control discriminates the decode and not the shape. -/
 theorem decoded_seam_accepted :
     extractionOK (.lit 25)
       (.seq (.stmt (.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩]))
@@ -184,19 +184,19 @@ theorem decoded_seam_accepted :
 
 /-! ## §4. The idle half — a charge, not an insertion.
 
-`QECStmt.extract` carries a round count and NO patch list, so per-patch extraction is not writable and
+`QECStmt.extract` carries a round count and no patch list, so per-patch extraction is not writable and
 idle extraction cannot be a scan.  It is a charge: every resident patch is measured every cycle. -/
 
-/-- **THE IDLE SYNDROME CHARGE.**  Board area times elapsed cycles times the per-patch, per-round
+/-- **The idle syndrome charge.**  Board area times elapsed cycles times the per-patch, per-round
 check count — the shape both Gidney papers use for their spacetime volume. -/
 def idleChecks (P : ResourceLayers.PhysSpec) (d : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   Residency.progBoardPatches env p * Resource.progCycles env p * P.checksPerRound 1 d
 
-/-- **THE COMPILER'S IDLE CHARGE IS ZERO — because nothing is ever allocated.**
+/-- **The compiler's idle charge is zero — because nothing is ever allocated.**
 
 Not an approximation and not a modelling choice: `compileStmt` emits no `QECStmt.alloc`, so the board
 is empty, so the idle term vanishes identically. Every check figure this layer reports is therefore
-the ACTIVE merge's extraction alone, and the whole-board syndrome — which is most of what a real
+the active merge's extraction alone, and the whole-board syndrome — which is most of what a real
 machine spends its rounds on — is missing.
 
 This composes `Residency.noAlloc_board_zero` with the definition above; it is the defect stated as a
@@ -208,7 +208,7 @@ theorem idle_charge_is_zero_when_nothing_is_allocated
   rw [idleChecks, Residency.noAlloc_board_zero env p h]
   simp
 
-/-- **AND THE CHARGE IS NOT VACUOUS** — on a board that IS allocated, it is positive.  So the zero
+/-- **And the charge is not vacuous** — on a board that is allocated, it is positive.  So the zero
 above is a fact about the compiler, not about `idleChecks`. -/
 theorem idle_charge_is_positive_on_a_live_board
     (P : ResourceLayers.PhysSpec) (d : Nat) (hP : 0 < P.checksPerRound 1 d) :

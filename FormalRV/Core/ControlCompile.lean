@@ -54,7 +54,7 @@ def UCom.support {U : Nat → Type} {dim : Nat} : UCom U dim → List Nat
 @[simp] theorem UCom.support_app2 {U : Nat → Type} {dim : Nat} (u : U 2) (m n : Nat) :
     (UCom.app2 u m n : UCom U dim).support = [m, n] := rfl
 
-/-- `q ∉ support u` is EXACTLY the freshness (`is_fresh q u`) that the shipped
+/-- `q ∉ support u` is exactly the freshness (`is_fresh q u`) that the shipped
     adequacy theorem `SQIRPort.uc_eval_control_eq_proj_decomp` consumes. -/
 theorem not_mem_support_iff_is_fresh {dim : Nat} (q : Nat) (u : BaseUCom dim) :
     q ∉ u.support ↔ is_fresh q u := by
@@ -72,7 +72,7 @@ theorem not_mem_support_iff_is_fresh {dim : Nat} (q : Nat) (u : BaseUCom dim) :
 /-- The compiled term is a different term: controlling an `X` produces the
     6-gate `controlled_R` sequence, not the input gate.  (The generic count
     inequality `gateCountU u < gateCountU (control q u)` — every compile
-    strictly grows the term, so `control q u ≠ u` for EVERY `u` — lives in
+    strictly grows the term, so `control q u ≠ u` for every `u` — lives in
     `Resource/ControlCount.lean`, where the counters are allowed to live.) -/
 theorem control_X_ne_X : (control 0 (X 1) : BaseUCom 2) ≠ X 1 := by
   intro h
@@ -81,7 +81,7 @@ theorem control_X_ne_X : (control 0 (X 1) : BaseUCom 2) ≠ X 1 := by
   unfold controlled_R BaseUCom.Rz at h
   cases h
 
-/-- The compiled CNOT arm IS the shipped named Toffoli tree (definitional; the
+/-- The compiled CNOT arm is the shipped named Toffoli tree (definitional; the
     named-gate content of the compiled term is then e.g. its 6 CNOTs — counted
     in `Resource/ControlCount.lean`). -/
 theorem control_CNOT_eq_CCX (q m n : Nat) :
@@ -91,7 +91,7 @@ theorem control_CNOT_eq_CCX (q m n : Nat) :
 
 The adequacy formula
 `uc_eval (control q u) = pad_u q proj0 + pad_u q proj1 * uc_eval u`
-FAILS when `q ∈ u.support`.  Witness: `q = 0`, `u = Z 0`, `dim = 1` (the
+fails when `q ∈ u.support`.  Witness: `q = 0`, `u = Z 0`, `dim = 1` (the
 `ctrl q (X q)` shape; the body is the diagonal `Z` so that every non-CNOT step
 of the basis walk is a scalar).  Applied to |0⟩:
 
@@ -181,9 +181,9 @@ private theorem rhs_action :
       pad_u_proj1_on_f_to_vec 1 0 h01 (fun _ => false)]
   simp
 
-/-- **THE FALSIFICATION WITNESS.**  At `q ∈ u.support` (here `q = 0`,
+/-- **The falsification witness.**  At `q ∈ u.support` (here `q = 0`,
     `u = Z 0`) the projector-decomposition formula for the compiled control is
-    FALSE.  So the `q ∉ u.support` (= `is_fresh q u`) hypothesis of the
+    false.  So the `q ∉ u.support` (= `is_fresh q u`) hypothesis of the
     adequacy theorem is load-bearing. -/
 theorem control_formula_fails_on_support_wire :
     uc_eval (control 0 (Z 0) : BaseUCom 1)
@@ -198,7 +198,7 @@ theorem control_formula_fails_on_support_wire :
              update_eq] at hentry
   norm_num at hentry
 
-/-- The wire of the witness IS in the body's support (the hypothesis the
+/-- The wire of the witness is in the body's support (the hypothesis the
     witness violates, checked syntactically). -/
 theorem witness_wire_mem_support : 0 ∈ (Z 0 : BaseUCom 1).support := by
   simp [BaseUCom.Z]
@@ -238,8 +238,8 @@ It is stated on `comMat`, not on `SignedCircBridge.comUnitary`, and that is load
 unsatisfiable at `q = 0` over any `cskip`-carrying body — i.e. over every unrolled loop.
 `comMat Com.cskip = 1` names no wire. -/
 
-/-- Wire footprint of the `embedU` LEAVES of a `Com` (the wires a control compile must
-    avoid).  Unlike the extracted unitary's support, a `cskip` contributes NOTHING —
+/-- Wire footprint of the `embedU` leaves of a `Com` (the wires a control compile must
+    avoid).  Unlike the extracted unitary's support, a `cskip` contributes nothing —
     that is the whole point (no phantom wire 0 from the extractor's `cskip ↦ SKIP`). -/
 def Com.leafWires {dim : Nat} : BaseCom dim → List Nat
   | Com.cskip => []
@@ -264,7 +264,7 @@ def Com.LeafWT {dim : Nat} : BaseCom dim → Prop
   | Com.useq a b => a.LeafWT ∧ b.LeafWT
   | Com.meas _ a b => a.LeafWT ∧ b.LeafWT
 
-/-- **THE `Com`-LEVEL CONTROL COMPILE.**  Per-leaf `BaseUCom.control`, guarded per leaf
+/-- **The `Com`-level control compile.**  Per-leaf `BaseUCom.control`, guarded per leaf
     by the adequacy hypothesis `c ∉ u.support`; `cskip ↦ cskip`; `meas ↦ none`
     (controlled measurement is not a controlled unitary — refusing is the semantics). -/
 noncomputable def Com.control? {dim : Nat} (c : Nat) : BaseCom dim → Option (BaseCom dim)
@@ -319,7 +319,7 @@ theorem Com.control?_useq_inv {dim : Nat} (c : Nat) {a b : BaseCom dim} {C : Bas
 /-! ### §4.1 The support algebra of the compiled term -/
 
 /-- A `UCom`'s support is never empty — every constructor names a wire.  (This is why a
-    compiled leaf that contributes `c` to the footprint certifies the SOURCE had a leaf.) -/
+    compiled leaf that contributes `c` to the footprint certifies the source had a leaf.) -/
 theorem UCom.support_ne_nil {U : Nat → Type} {dim : Nat} :
     ∀ u : UCom U dim, u.support ≠ [] := by
   intro u
@@ -376,7 +376,7 @@ theorem support_control_subset {dim : Nat} (c : Nat) :
   | app3 u _ _ _ => intro w hw; cases u
 
 /-- **The compiled term's leaf footprint** is inside `c ::` the input's — and a compiled
-    leaf carrying `c` certifies the INPUT had a leaf (so `c` cannot appear out of thin
+    leaf carrying `c` certifies the input had a leaf (so `c` cannot appear out of thin
     air over a leafless, i.e. gate-free, body). -/
 theorem Com.leafWires_control? {dim : Nat} (c : Nat) :
     ∀ (C C' : BaseCom dim), Com.control? c C = some C' →

@@ -25,7 +25,7 @@ namespace FormalRV.Shor.Program.GateLang
 
 /-! ## §1. The symbolic cost expression -/
 
-/-- A resource count as an EXPRESSION in the program's parameters.
+/-- A resource count as an expression in the program's parameters.
 
     `lit` is a constant cost vector; `add` accumulates; `sum`/`sumDown` bind a loop index;
     `rzAt`/`crzAt`/`iteE` defer the three environment-dependent decisions of `costN?`. -/
@@ -38,9 +38,9 @@ inductive CostExpr where
   | sum (v : String) (lo hi : GExpr) (body : CostExpr)
   /-- `∑ v ∈ [0, hi) descending. body` — mirrors `Circ.forRangeDown`. -/
   | sumDown (v : String) (hi : GExpr) (body : CostExpr)
-  /-- The cost of `Rz _ k` at zero controls: decided by the VALUE of `k`. -/
+  /-- The cost of `Rz _ k` at zero controls: decided by the value of `k`. -/
   | rzAt (k : GExpr)
-  /-- The cost of `Rz _ k` under ONE control. -/
+  /-- The cost of `Rz _ k` under one control. -/
   | crzAt (k : GExpr)
   /-- A compile-time branch, decided by the parameter predicate. -/
   | iteE (p : GPred) (a b : CostExpr)
@@ -98,11 +98,11 @@ def Circ.costSymN : Nat → Circ → Option CostExpr
   | n, .measure _ _ => if n == 0 then some (.lit { meas := 1 }) else none
   | _, .prim _ _    => none
   | _, .call _ _ _  => none
-  -- PAIRED WITH `Circ.costN?`'s `.inv` arm, and it MUST be paired: widening one side alone
-  -- makes `costSymN_sound` FALSE rather than unproved, because the two walks would disagree on
+  -- Paired with `Circ.costN?`'s `.inv` arm, and it must be paired: widening one side alone
+  -- makes `costSymN_sound` false rather than unproved, because the two walks would disagree on
   -- exactly the `.inv` nodes.  Same guard, same shape.
   | n, .cif _ b     => if n == 0 then Circ.costSymN 0 b else none
-  -- PAIRED with `Circ.costN?`'s `.cifPar` arm: the body ONCE, as the one-trip loop `v ∈ [0, 1)`.
+  -- Paired with `Circ.costN?`'s `.cifPar` arm: the body once, as the one-trip loop `v ∈ [0, 1)`.
   | n, .cifPar v _ _ _ b => (Circ.costSymN n b).map (CostExpr.sum v (.lit 0) (.lit 1))
   | n, .ctrl _ b    => Circ.costSymN (n + 1) b
   | n, .embed _ b   => Circ.costSymN n b
@@ -138,7 +138,7 @@ private theorem foldl_opt_sound (f : Nat → Option Cost) (g : Nat → Cost)
       simp only [List.foldl_cons, h k]
       exact foldl_opt_sound f g h ks (init + g k)
 
-/-- **SOUNDNESS.**  Whenever the parametric walk succeeds, evaluating its expression at any
+/-- **Soundness.**  Whenever the parametric walk succeeds, evaluating its expression at any
     environment gives exactly what the concrete walk computes there.  So the parametric counter
     is not a second cost model that could drift from the concrete one — it is the same rules. -/
 theorem costSymN_sound (aenv : ArrEnv) :
@@ -183,10 +183,10 @@ theorem costSymN_sound (aenv : ArrEnv) :
       · simp [Circ.costSymN, hn] at h
   | prim s args => intro n ce env h; simp [Circ.costSymN] at h
   | call s args m => intro n ce env h; simp [Circ.costSymN] at h
-  -- THE PAIRED ARM.  Both walks now charge `.inv b` the body's own tally under the SAME guard
+  -- The paired arm.  Both walks now charge `.inv b` the body's own tally under the same guard
   -- `b.revCostOk`, so the case is exactly the induction hypothesis at `b`.  When the guard is
   -- false both walks are `none` and the hypothesis `h` is absurd — which is why widening one side
-  -- alone would have made this case FALSE rather than merely harder.
+  -- alone would have made this case false rather than merely harder.
   | cif c b ih =>
       intro n ce env h
       by_cases hn : n = 0
@@ -263,7 +263,7 @@ theorem costSym_sound (aenv : ArrEnv) (env : VarEnv) (c : Circ) (ce : CostExpr)
     (h : c.costSym = some ce) : c.cost? env aenv = some (ce.eval env aenv) :=
   costSymN_sound aenv c 0 ce env h
 
-/-- The two walkers have the SAME domain: the parametric one succeeds exactly when the
+/-- The two walkers have the same domain: the parametric one succeeds exactly when the
     concrete one does, at every environment. -/
 theorem costSym_isSome_of_costDefined (aenv : ArrEnv) (env : VarEnv) (c : Circ) (ce : CostExpr)
     (h : c.costSym = some ce) : (c.cost? env aenv).isSome := by
@@ -272,15 +272,15 @@ theorem costSym_isSome_of_costDefined (aenv : ArrEnv) (env : VarEnv) (c : Circ) 
 /-! ## §4. Closed-form evaluation — making the parametric count usable at paper scale
 
 `CostExpr.eval` folds `sum` over `List.range (hi - lo)`, so evaluating it at `|P| = 20806`,
-`W1 = 214` costs 4.45 MILLION iterations — as expensive as unrolling the loop, which defeats the
-purpose. The parametric EXPRESSION was right; its evaluator was not.
+`W1 = 214` costs 4.45 million iterations — as expensive as unrolling the loop, which defeats the
+purpose. The parametric expression was right; its evaluator was not.
 
 The fix is the observation the papers' own tallies rest on: when a loop body's cost does not
 depend on the loop index, the sum is `(hi - lo) x body`. `evalFast` detects that syntactically via
 `CostExpr.boundVars` and multiplies instead of folding, and falls back to the honest fold when the
 body genuinely varies with the index. `evalFast_agrees` checks the two agree. -/
 
-/-- Loop indices a cost expression READS.  Conservative: a `sum`/`sumDown` binds its own index, so
+/-- Loop indices a cost expression reads.  Conservative: a `sum`/`sumDown` binds its own index, so
     that index is removed from what the body contributes. -/
 def CostExpr.boundVars : CostExpr → List String
   | .lit _          => []
@@ -291,7 +291,7 @@ def CostExpr.boundVars : CostExpr → List String
   | .sum v lo hi b  => lo.freeVars [] ++ hi.freeVars [] ++ (b.boundVars.filter (· != v))
   | .sumDown v hi b => hi.freeVars [] ++ (b.boundVars.filter (· != v))
 
-/-- **Does this cost expression READ the loop index `v`?**
+/-- **Does this cost expression read the loop index `v`?**
 
     A direct Boolean query rather than `boundVars`'s list.  `boundVars` concatenates lists at every
     node, so asking it about the outermost `sum` of an 11k-node expression builds an enormous list
@@ -321,7 +321,7 @@ theorem cost_scale_succ (n : Nat) (c : Cost) :
   show _ = Cost.add _ _
   simp only [Cost.scale, Cost.add, Nat.succ_mul]
 
-/-- **Closed-form evaluation.**  Identical to `CostExpr.eval` except that an index-INDEPENDENT
+/-- **Closed-form evaluation.**  Identical to `CostExpr.eval` except that an index-independent
     loop body is evaluated once and multiplied, instead of folded `hi - lo` times.  This is what
     turns `sum k in [0, (P+1)*W1). body` into `(P+1)*W1 x cost(body)` — the paper's own tally
     shape — and what makes RSA-2048 evaluable at all. -/

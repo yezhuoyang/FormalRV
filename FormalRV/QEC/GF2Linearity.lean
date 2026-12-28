@@ -20,7 +20,7 @@ theorem vec_xor_cons (x y : Bool) (xs ys : BoolVec) :
 
 /-! ## §2. The parity identity at the count level -/
 
-/-- The GF(2) overlap count of `(a ⊕ c)` with `b` is, MOD 2, the sum of the overlap counts
+/-- The GF(2) overlap count of `(a ⊕ c)` with `b` is, mod 2, the sum of the overlap counts
     of `a` with `b` and of `c` with `b`.  (Per position `(x≠y)∧z ≡ (x∧z)+(y∧z) (mod 2)`,
     lifted by induction.)  Equal-length lists. -/
 theorem count_xor_parity (a c b : BoolVec) (hac : a.length = c.length) (hab : a.length = b.length) :
@@ -57,7 +57,7 @@ theorem parity_add (m n : Nat) :
 
 /-! ## §4. The cornerstone: linearity of the GF(2) inner product -/
 
-/-- **`dotBit` is GF(2)-LINEAR in its left argument:**
+/-- **`dotBit` is GF(2)-linear in its left argument:**
     `dotBit (a ⊕ c) b = dotBit a b ⊕ dotBit c b`  (for equal-length vectors).
     This is the atom every step of the parametric nullspace-correctness proof reduces to. -/
 theorem dotBit_vec_xor (a c b : BoolVec) (hac : a.length = c.length) (hab : a.length = b.length) :

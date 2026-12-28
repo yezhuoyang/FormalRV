@@ -76,7 +76,7 @@ end CycleOp
 
 /-! ## The schedule algebra -/
 
-/-- A logical-cycle schedule: a single op, sequential composition, PARALLEL
+/-- A logical-cycle schedule: a single op, sequential composition, parallel
     composition, or `k`-fold sequential repetition. -/
 inductive CycleSchedule where
   | op  (o : CycleOp)
@@ -110,7 +110,7 @@ def opsOf : CycleSchedule → List CycleOp
   | .rep _ a => opsOf a
 
 /-- Total footprint demand: the highest virtual qubit touched (+1).  This is
-    the SPACE figure handed to the System layer (how many qubits the demand
+    the space figure handed to the System layer (how many qubits the demand
     needs if everything is laid out as placed). -/
 def widthDemand (s : CycleSchedule) : Nat :=
   (s.opsOf.map CycleOp.hi).foldl max 0
@@ -154,7 +154,7 @@ private theorem scheduleTotalRounds_cons (g : SurgeryGadget) (gs : List SurgeryG
   rw [foldl_add_init]
   omega
 
-/-- **Bridge.**  The sequential cycle schedule's duration is EXACTLY the
+/-- **Bridge.**  The sequential cycle schedule's duration is exactly the
     legacy `scheduleTotalRounds` (Σ `tau_s`) of `SurgerySchedule` — the
     existing sequential semantics embeds as the all-`seq` corner of the new
     algebra. -/
@@ -189,7 +189,7 @@ theorem par_le_seq (a b : CycleSchedule) :
   omega
 
 /-- For two ops of equal duration (e.g. two identical merges), the parallel
-    slot HALVES the sequential cost. -/
+    slot halves the sequential cost. -/
 theorem par_halves (a b : CycleSchedule) (h : duration a = duration b) :
     2 * duration (.par a b) = duration (.seq a b) := by
   simp only [duration_par, duration_seq, h]
@@ -200,17 +200,17 @@ theorem par_halves (a b : CycleSchedule) (h : duration a = duration b) :
     The verified surface3 X̄ surgery (merged footprint 28, `tau_s = 2`) and
     the [[13,1,3]] code block (extraction footprint 25), placed on disjoint
     virtual ranges.  These are the demand-side schedules the user asked the
-    layer to be able to EXPRESS: parallel PPM ≠ sequential PPM, parallel
+    layer to be able to express: parallel PPM ≠ sequential PPM, parallel
     extraction ≠ sequential extraction, with explicit cycle counts. -/
 
 open FormalRV.LatticeSurgery.SurgeryDemoSurface
 
-/-- Two surface3 X̄-surgery PPMs in PARALLEL on disjoint blocks: 2 cycles. -/
+/-- Two surface3 X̄-surgery PPMs in parallel on disjoint blocks: 2 cycles. -/
 def twoPPMpar : CycleSchedule :=
   .par (.op (.ppmVia surface3_x_surgery 0))
        (.op (.ppmVia surface3_x_surgery 28))
 
-/-- The same two PPMs SEQUENTIALLY (block reused): 4 cycles. -/
+/-- The same two PPMs sequentially (block reused): 4 cycles. -/
 def twoPPMseq : CycleSchedule :=
   .seq (.op (.ppmVia surface3_x_surgery 0))
        (.op (.ppmVia surface3_x_surgery 0))
@@ -222,13 +222,13 @@ theorem twoPPMseq_duration : twoPPMseq.duration = 4 := by decide
 /-- Parallel beats sequential by exactly 2× here (equal-duration members). -/
 theorem twoPPM_par_halves : 2 * twoPPMpar.duration = twoPPMseq.duration := by decide
 
-/-- The parallel demand costs more SPACE: 56 virtual qubits vs 28 — the
+/-- The parallel demand costs more space: 56 virtual qubits vs 28 — the
     space/time tradeoff the System layer must arbitrate, here made explicit
     on the demand side. -/
 theorem twoPPMpar_width : twoPPMpar.widthDemand = 56 := by decide
 theorem twoPPMseq_width : twoPPMseq.widthDemand = 28 := by decide
 
-/-- Parallel syndrome extraction on two disjoint [[13,1,3]] blocks: ONE
+/-- Parallel syndrome extraction on two disjoint [[13,1,3]] blocks: one
     logical cycle for both blocks (vs two sequentially). -/
 def twoExtractPar : CycleSchedule :=
   .par (.op (.extractRound FormalRV.QEC.Instances.surface3 0))

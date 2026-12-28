@@ -54,7 +54,7 @@ open FormalRV.Framework.BaseUCom
 
 /-! ## §1 — Adequacy against the wire footprint -/
 
-/-- **CONTROL-COMPILER ADEQUACY** (support phrasing).  For a well-typed body
+/-- **Control-compiler adequacy** (support phrasing).  For a well-typed body
     `u` and a control wire `q` outside `u`'s wire footprint,
 
         uc_eval (control q u) = |0⟩⟨0|_q ⊗ I + |1⟩⟨1|_q ⊗ uc_eval u
@@ -72,7 +72,7 @@ theorem control_compile_adequate {dim : Nat} (q : Nat) (u : BaseUCom dim)
   uc_eval_control_eq_proj_decomp q u hq
     ((not_mem_support_iff_is_fresh q u).mp hsupp) hwt
 
-/-- The adequacy hypotheses are SATISFIABLE on a named circuit (the theorem is
+/-- The adequacy hypotheses are satisfiable on a named circuit (the theorem is
     not vacuously true): control wire 2 over `CNOT 0 1` in a 3-qubit system. -/
 example :
     uc_eval (control 2 (CNOT 0 1) : BaseUCom 3)
@@ -86,7 +86,7 @@ example :
 /-- **One convention, not two.**  The hand-written 5-gate controlled-phase
     route (`Framework.BaseUCom.controlled_Rz` — definitionally the term the
     frozen lowering emits for `.ctrl q (.Rz t k)`, `Shor/Program/GateLangLower.lean`)
-    has EXACTLY the semantics of the general compiled route
+    has exactly the semantics of the general compiled route
     `control q (Rz λ t)`; both equal `pad_ctrl q t (rotation 0 0 λ)`.
     Syntactically they differ (3 Rz + 2 CNOT vs 4 R + 2 CNOT with a
     degenerate identity rotation, and the `C` rotation ordered before the
@@ -108,7 +108,7 @@ theorem controlled_Rz_eq_control_route {dim : Nat} (q t : Nat)
 /-! ## §3 — Counts of the two routes (the `costN?` finding's Lean-checked
     numbers; the finding itself is stated in the module docstring). -/
 
-/-- The emitted ctrl-phase arm carries THREE one-qubit rotations… -/
+/-- The emitted ctrl-phase arm carries three one-qubit rotations… -/
 @[simp] theorem oneQCountU_framework_controlled_Rz {dim : Nat}
     (q t : Nat) (lam : ℝ) :
     Resource.oneQCountU (BaseUCom.controlled_Rz q t lam : BaseUCom dim) = 3 := rfl

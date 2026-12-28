@@ -57,8 +57,8 @@ structure ExecState where
   frame    : PauliProduct
   magicT   : Nat
   magicCCZ : Nat
-  /-- THE HIGHER PROGRAM'S RECORD TRACE (`recs[j]` = the source program's `c[j]`), written only
-  by `PPMStmt.record`.  SEPARATE FROM `outs`, which is PPM's own outcome trace: a single `H`
+  /-- The higher program's record trace (`recs[j]` = the source program's `c[j]`), written only
+  by `PPMStmt.record`.  Separate from `outs`, which is PPM's own outcome trace: a single `H`
   contributes three teleportation outcomes to `outs` and nothing to `recs`.  Without this an
   algorithm's answer had no denotation distinct from the machine's bookkeeping. -/
   recs     : List Bool := []
@@ -73,7 +73,7 @@ well-formed programs never produce them). -/
 def xorParity (outs : List Bool) (par : List CVar) : Bool :=
   par.foldl (fun acc c => acc ^^ outs.getD c false) false
 
-/-- AND of the listed outcome slots (a monomial). -/
+/-- And of the listed outcome slots (a monomial). -/
 def andParity (outs : List Bool) (mon : List CVar) : Bool :=
   mon.all (fun c => outs.getD c false)
 
@@ -83,7 +83,7 @@ def qParity (outs : List Bool) (mons : List (List CVar)) : Bool :=
   mons.foldl (fun acc mon => acc ^^ andParity outs mon) false
 
 /-- One statement step at width `n`, with `outcome` the (externally chosen)
-result if the statement is a measurement.  Measurement REUSES the proven
+result if the statement is a measurement.  Measurement reuses the proven
 Gottesman update; corrections fold into the frame via `mulF`. -/
 def stepStmt (n : Nat) (outcome : Bool) (st : ExecState) : PPMStmt → ExecState
   | .measure _ P =>
@@ -114,7 +114,7 @@ def stepStmt (n : Nat) (outcome : Bool) (st : ExecState) : PPMStmt → ExecState
   | .correctQ mons thn els =>
       if qParity st.outs mons then { st with frame := mulF st.frame thn }
       else { st with frame := mulF st.frame els }
-  -- EXPORT: copy the named PPM outcome into the higher program's record register.  It moves no
+  -- Export: copy the named PPM outcome into the higher program's record register.  It moves no
   -- stabilizer, binds no PPM slot and consumes no magic — it names a result that already exists.
   | .record _ src => { st with recs := st.recs ++ [st.outs.getD src false] }
   | .useT _ => { st with magicT := st.magicT + 1 }
@@ -137,9 +137,9 @@ theorem run_append (n : Nat) (ω : Nat → Bool) (st : ExecState) (p q : PPMProg
 
 /-! ## §4. Semantics ↔ Resource reconciliation: the counters predict the run.
 
-These tie the INDEPENDENT `Resource/PPMCount.lean` walkers to what an actual
+These tie the independent `Resource/PPMCount.lean` walkers to what an actual
 execution does — the trace lengths of a run are exactly the counted numbers,
-for EVERY outcome stream. -/
+for every outcome stream. -/
 
 private theorem stepStmt_outs_length (n : Nat) (b : Bool) (st : ExecState)
     (s : PPMStmt) :

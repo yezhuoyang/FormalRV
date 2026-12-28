@@ -359,14 +359,14 @@ theorem rotatedSurface27_counts :
 
 /-- **The footprint-exact GE2021 patch**: 729 data + 728 syndrome = 1457
 physical qubits per extraction round — the paper's rotated `[[729,1,27]]`
-patch BEFORE inter-patch spacing (`2(d+1)² = 1568` adds the 111-qubit
+patch before inter-patch spacing (`2(d+1)² = 1568` adds the 111-qubit
 routing border). -/
 theorem rotated27_physical : rotatedPhysicalQubits 27 = 1457 := by
   unfold rotatedPhysicalQubits rotatedSyndromeQubits
   rw [(rotatedSurface27_counts).2.1, (rotatedSurface27_counts).2.2]
   rfl
 
-/-- The paper's per-patch footprint `2(d+1)²` decomposes EXACTLY as the
+/-- The paper's per-patch footprint `2(d+1)²` decomposes exactly as the
 rotated patch (data + syndrome) plus the routing border. -/
 theorem rotated27_vs_paper_footprint :
     rotatedPhysicalQubits 27 = 1457        -- data + syndrome (this code)

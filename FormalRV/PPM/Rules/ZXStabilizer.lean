@@ -39,7 +39,7 @@ open FormalRV.Framework.PauliSem
 inductive ZXColor | Z | X
   deriving DecidableEq, Repr
 
-/-- A phase-free stabilizer ZX SPIDER as a Pauli-product MEASUREMENT.  A Z-spider
+/-- A phase-free stabilizer ZX spider as a Pauli-product measurement.  A Z-spider
     over `support` measures `∏_{i∈support} Z_i`; an X-spider measures
     `∏_{i∈support} X_i`.  (The full ZX calculus adds non-zero phases and fusion;
     this is the measurement fragment that realises lattice surgery — Tan §II-D.) -/
@@ -67,7 +67,7 @@ abbrev ZXDiagram := List ZXSpider
 
 /-- **ZX → PPM.**  Translate a ZX diagram to a PPM program (our `StabProgram`
     IR): each spider becomes a Pauli-product measurement.  This is the formal
-    statement that lattice surgery (as a ZX diagram) GOES THROUGH PPM. -/
+    statement that lattice surgery (as a ZX diagram) goes through PPM. -/
 def zxToPPM (d : ZXDiagram) : StabProgram := d.map ZXSpider.toStabOp
 
 /-- The ZX diagram's stabilizer semantics = running its PPM realisation on the

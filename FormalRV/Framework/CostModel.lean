@@ -29,13 +29,13 @@ open FormalRV.Framework
 
 /-! ## (1) Purpose-tagged ancilla budget
 
-    At the SYSTEM level these are all just ancilla qubits from the one
+    At the system level these are all just ancilla qubits from the one
     `RequestFreshAncilla` syscall (it provisions `.total`).  The tags are a
-    VERIFICATION aid: they let an audit check each purpose's rule independently,
+    verification aid: they let an audit check each purpose's rule independently,
     and they force the physical QEC / surgery compilation to remember to allocate
     ancilla for each purpose. -/
 
-/-- Ancilla qubits broken down by PURPOSE, for verification.  `total` is the flat
+/-- Ancilla qubits broken down by purpose, for verification.  `total` is the flat
     count the system actually requests (purpose-agnostic); the two tags attribute
     it so the compiler's allocation can be checked per purpose and no purpose is
     forgotten. -/
@@ -66,16 +66,16 @@ def AncillaBudget.total (a : AncillaBudget) : Nat :=
 
     `ancilla c w op_weight parallel : AncillaBudget` is the purpose-tagged rule
     that differs between code families.  `op_weight` is the measured logical
-    operator's PHYSICAL Hamming weight `w` (in the repo, `rowWeight (L.selectZ S)`);
+    operator's physical Hamming weight `w` (in the repo, `rowWeight (L.selectZ S)`);
     `parallel` is the number of PPMs run simultaneously; `w : Workload` supplies
     `n_logical` where a rule needs it.  (Surface's per-logical routing area lives
-    in `physPer`, NOT here — see the module docstring.) -/
+    in `physPer`, not here — see the module docstring.) -/
 structure CostModel where
   /-- Human-readable tag (mirrors `SpaceTimeInvariant.name`). -/
   name    : String
   /-- code-cycles to execute one logical Toffoli, from the code. -/
   tauToff : QECCode → Nat
-  /-- physical qubits per logical qubit, from the code (for surface this INCLUDES
+  /-- physical qubits per logical qubit, from the code (for surface this includes
       the standing routing area — a per-logical layout cost). -/
   physPer : QECCode → Nat
   /-- purpose-tagged operation-ancilla footprint:
@@ -95,7 +95,7 @@ def CostModel.toArch (m : CostModel) (w : Workload) (c : QECCode)
     ancilla_qubits   := (m.ancilla c w op_weight parallel).total
     factory_qubits   := m.factory c }
 
-/-- SYSTEM-LEVEL view: the architecture's flat `ancilla_qubits` (what
+/-- System-level view: the architecture's flat `ancilla_qubits` (what
     `RequestFreshAncilla` provisions) is exactly the budget `total` — the
     purpose tags do not change the system interface; they are a verification aid. -/
 theorem toArch_ancilla_total (m : CostModel) (w : Workload) (c : QECCode)
@@ -103,21 +103,21 @@ theorem toArch_ancilla_total (m : CostModel) (w : Workload) (c : QECCode)
     (m.toArch w c op_weight parallel).ancilla_qubits
       = (m.ancilla c w op_weight parallel).total := rfl
 
-/-- THE ENTRY POINT: estimate resources under a plugged-in cost model. -/
+/-- The entry point: estimate resources under a plugged-in cost model. -/
 def estimateWith (m : CostModel) (hw : Hardware) (w : Workload) (c : QECCode)
     (op_weight parallel : Nat) : ResourceEstimate :=
   estimate hw w (m.toArch w c op_weight parallel)
 
 /-! ## (3) The general composition theorem — proven once, `∀ model`, by `rfl`. -/
 
-/-- For EVERY cost model, the wallclock is the explicit composition of the
+/-- For every cost model, the wallclock is the explicit composition of the
     model's own `tauToff` rule with the workload and hardware. -/
 theorem estimateWith_time (m : CostModel) (hw : Hardware) (w : Workload)
     (c : QECCode) (op_weight parallel : Nat) :
     (estimateWith m hw w c op_weight parallel).time_us_tenths
       = w.n_toff * m.tauToff c * hw.cycle_time_us_tenths := rfl
 
-/-- For EVERY cost model, the physical-qubit count is the explicit composition
+/-- For every cost model, the physical-qubit count is the explicit composition
     of `physPer` / the ancilla budget `total` / `factory`. -/
 theorem estimateWith_qubits (m : CostModel) (hw : Hardware) (w : Workload)
     (c : QECCode) (op_weight parallel : Nat) :
@@ -126,7 +126,7 @@ theorem estimateWith_qubits (m : CostModel) (hw : Hardware) (w : Workload)
         + (m.ancilla c w op_weight parallel).total
         + m.factory c := rfl
 
-/-- The SAME count, with the ancilla expanded BY PURPOSE — the audit view:
+/-- The same count, with the ancilla expanded by purpose — the audit view:
     data + syndrome + surgery + factory. -/
 theorem estimateWith_qubits_tagged (m : CostModel) (hw : Hardware) (w : Workload)
     (c : QECCode) (op_weight parallel : Nat) :
@@ -149,8 +149,8 @@ theorem estimateWith_eq_estimate (m : CostModel) (hw : Hardware) (w : Workload)
     ~2× patch (area-scaling, weight-independent).
 
     `physPer = 2 · physPerLogical`: the per-logical patch (which already bundles
-    the in-patch syndrome-measure qubits) PLUS an equal-area standing ROUTING
-    region — a per-logical LAYOUT cost (gidney-ekera-2021 §2.14 + Fig. 8: 2(d+1)²
+    the in-patch syndrome-measure qubits) plus an equal-area standing routing
+    region — a per-logical layout cost (gidney-ekera-2021 §2.14 + Fig. 8: 2(d+1)²
     per logical; Litinski 2019: ~1.5–2×).  The operation-ancilla tags are both 0:
     surface syndrome is in-patch, and surgery merges happen in the already-
     allocated routing area.  So the audit-relevant ancilla is the standing
@@ -167,20 +167,20 @@ def surfaceModel (factory : Nat) : CostModel :=
 /-! ## (5) Instance: qLDPC code — surgery scales with operator weight,
     area-independent; syndrome = explicit parity-check count.
 
-    The data block packs `k` logicals into `n` DATA qubits, so
-    `physPer = ⌈n/k⌉`.  SYNDROME ancilla = `(n-k)/2` — ONE basis of stabilizer
+    The data block packs `k` logicals into `n` data qubits, so
+    `physPer = ⌈n/k⌉`.  Syndrome ancilla = `(n-k)/2` — one basis of stabilizer
     ancilla, consistent with qianxu's per-zone footprint `N = n + (n-k)/2`
-    (data + one basis; qianxu Ext. Data Table I, p.13).  SURGERY ancilla =
+    (data + one basis; qianxu Ext. Data Table I, p.13).  Surgery ancilla =
     `parallel · op_weight` (Θ(w) per measured operator, coefficient 1 matching
-    `cross_2025_ancilla_per_weight`, summed over parallel PPMs), and it does NOT
-    see the code's area `n`.  Qubit ROUTING is atom transport — a TIME cost in
-    the schedule layer, NOT an ancilla-qubit tag here.
+    `cross_2025_ancilla_per_weight`, summed over parallel PPMs), and it does not
+    see the code's area `n`.  Qubit routing is atom transport — a time cost in
+    the schedule layer, not an ancilla-qubit tag here.
 
-    HONEST RESIDUES (documented, not hidden):
-    • SYNDROME extraction schedule.  We charge qianxu's `(n-k)/2` — ONE basis of
-      stabilizer ancilla — because X- and Z-stabilizers are measured SEQUENTIALLY
-      (the X/Z ancilla time-multiplexed; "reuse-over-time is a TIME cost", same
-      idea as routing).  A scheme extracting BOTH bases at once would need
+    Honest residues (documented, not hidden):
+    • syndrome extraction schedule.  We charge qianxu's `(n-k)/2` — one basis of
+      stabilizer ancilla — because X- and Z-stabilizers are measured sequentially
+      (the X/Z ancilla time-multiplexed; "reuse-over-time is a time cost", same
+      idea as routing).  A scheme extracting both bases at once would need
       `|hx| + |hz| = n-k` (≈ 2×) — a conservative upper bound, not charged here.
       (qianxu Ext. Data Table I, p.13; App. E.1, p.21.)
     • Θ(w) coefficient assumes good Tanner-graph boundary expansion (β = Θ(1);
@@ -197,37 +197,37 @@ def qldpcModel (factory : Nat) : CostModel :=
 
 /-! ## (6) The headline contrast, machine-checked — by purpose. -/
 
-/-- qLDPC SURGERY ancilla is INDEPENDENT of the code (its data-block size `n`):
+/-- qLDPC surgery ancilla is independent of the code (its data-block size `n`):
     it depends only on the measured operator's weight and the parallel count. -/
 theorem qldpc_surgery_area_independent (factory : Nat) (c c' : QECCode)
     (w : Workload) (op_weight parallel : Nat) :
     ((qldpcModel factory).ancilla c w op_weight parallel).surgery
       = ((qldpcModel factory).ancilla c' w op_weight parallel).surgery := rfl
 
-/-- qLDPC SURGERY ancilla in closed form: `parallel · op_weight`. -/
+/-- qLDPC surgery ancilla in closed form: `parallel · op_weight`. -/
 theorem qldpc_surgery_eq (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((qldpcModel factory).ancilla c w op_weight parallel).surgery = parallel * op_weight := rfl
 
-/-- qLDPC SYNDROME ancilla = qianxu's one-basis count `(n-k)/2`, consistent with
+/-- qLDPC syndrome ancilla = qianxu's one-basis count `(n-k)/2`, consistent with
     the per-zone footprint `N = n + (n-k)/2`. -/
 theorem qldpc_syndrome_eq (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((qldpcModel factory).ancilla c w op_weight parallel).syndrome
       = (c.n - c.k) / 2 := rfl
 
-/-- Surface footprint scales with DATA AREA: per-logical cost is
-    `2 · physPerLogical c`, proportional to the patch size — and INDEPENDENT of
+/-- Surface footprint scales with data area: per-logical cost is
+    `2 · physPerLogical c`, proportional to the patch size — and independent of
     the measured operator's weight (this is where surface routing-area lives). -/
 theorem surface_phys_area_scaling (factory : Nat) (c : QECCode) :
     (surfaceModel factory).physPer c = 2 * physPerLogical c := rfl
 
-/-- Surface has NO per-operation surgery ancilla (it is 0 — bundled in physPer). -/
+/-- Surface has no per-operation surgery ancilla (it is 0 — bundled in physPer). -/
 theorem surface_surgery_zero (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((surfaceModel factory).ancilla c w op_weight parallel).surgery = 0 := rfl
 
-/-- Surface has NO separate syndrome ancilla tag (it is 0 — bundled in physPer). -/
+/-- Surface has no separate syndrome ancilla tag (it is 0 — bundled in physPer). -/
 theorem surface_syndrome_zero (factory : Nat) (c : QECCode) (w : Workload)
     (op_weight parallel : Nat) :
     ((surfaceModel factory).ancilla c w op_weight parallel).syndrome = 0 := rfl
@@ -263,7 +263,7 @@ example (hw : Hardware) (w : Workload) (c : QECCode) (ow p : Nat) :
   simp only [estimateWith_qubits_tagged, qldpcModel]
 
 /-- Surface end-to-end qubit composition: data area `2 · physPerLogical c` per
-    logical, with BOTH operation-ancilla tags 0 (bundled in the standing patch). -/
+    logical, with both operation-ancilla tags 0 (bundled in the standing patch). -/
 example (hw : Hardware) (w : Workload) (c : QECCode) (ow p : Nat) :
     (estimateWith (surfaceModel 2565) hw w c ow p).qubits
       = w.n_logical * (2 * physPerLogical c) + 2565 := by

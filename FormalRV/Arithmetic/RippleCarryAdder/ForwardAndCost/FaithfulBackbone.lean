@@ -74,7 +74,7 @@ theorem tcount_gidney_adder_forward_faithful_full (n : Nat) :
         tcount_gidney_adder_bit_step_faithful_last]
   omega
 
-/-- **Cost-equivalence.** The COST-ONLY skeleton forward pass
+/-- **Cost-equivalence.** The cost-only skeleton forward pass
     (`gidney_adder_forward`, which is *not* semantically the adder) and the semantically-correct
     faithful forward pass (`gidney_adder_forward_faithful_full`, proven on basis states) have the
     **same T-count**: the gates the skeleton omits are carry-propagation CXs, which are

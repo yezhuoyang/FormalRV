@@ -148,9 +148,9 @@ Concretely, for `A : rA × nA` over `R` we form the polynomial check matrices
     Hx = [ A ⊗ I_{nA} | I_{rA} ⊗ A† ]   (rA·nA × (nA²+rA²) over R)
     Hz = [ I_{nA} ⊗ A | A† ⊗ I_{rA} ]   (nA·rA × (nA²+rA²) over R)
 
-and then LIFT each `R`-entry to its `ℓ × ℓ` GF(2) circulant block.  The qubit
+and then lift each `R`-entry to its `ℓ × ℓ` GF(2) circulant block.  The qubit
 count is therefore `(rA² + nA²)·ℓ` (the identities `I_{nA}`, `I_{rA}` live at
-the UNLIFTED ring dimensions — the lift only expands the ring entries).
+the unlifted ring dimensions — the lift only expands the ring entries).
 
 Why `A†` (conjugate transpose) and not the plain transpose: the lift sends the
 GF(2) transpose of a circulant block to the lift of its ring conjugate
@@ -161,7 +161,7 @@ plain transpose (or the GF(2) kron of the lift against a plain `identMat`)
 breaks this cancellation; see the tiny-LP oracle (`lpTiny`) which holds for the
 `A†` ring-level form and fails for the naive forms. -/
 
-/-- KEY FACT: the GF(2) transpose of a lifted circulant equals the lift of the
+/-- Key fact: the GF(2) transpose of a lifted circulant equals the lift of the
     ring conjugate.  Verified on the smoke instances used below by `decide`;
     this is what makes the lifted-product CSS condition cancel over GF(2). -/
 example : circulant 3 (circDagger 3 [1]) = transpose (circulant 3 [1]) 3 := by decide
@@ -233,7 +233,7 @@ def lpTiny : CSSCode := liftedProduct 3 [[[0], [1]]] 1 2
 
 example : lpTiny.n = (1 * 1 + 2 * 2) * 3 := by decide   -- = 15
 example : lpTiny.well_shaped = true := by decide
-example : lpTiny.css_condition = true := by decide       -- THE ORACLE
+example : lpTiny.css_condition = true := by decide       -- The oracle
 
 /-- Tiny-LP pipeline capstone: the lifted-product code's syndrome-measurement
     circuit implements it (the lowered stabilizer group is valid), because the
@@ -247,7 +247,7 @@ example : StabilizerState.valid (lpTiny.toStabilizers) lpTiny.n = true := by
     Instantiating CSSCode.syndrome_circuit_implements_code on the HGP-built
     surface code: because the construction is CSS (css_condition = true), the
     measured stabilizer group toStabilizers is a valid (pairwise-commuting)
-    stabilizer code.  Closes the ALGEBRAIC -> check-matrix ->
+    stabilizer code.  Closes the algebraic -> check-matrix ->
     circuit-implements-code chain end-to-end. -/
 theorem surfaceHGP3_circuit_implements :
     StabilizerState.valid ((surfaceHGP 3).toStabilizers) (surfaceHGP 3).n = true := by

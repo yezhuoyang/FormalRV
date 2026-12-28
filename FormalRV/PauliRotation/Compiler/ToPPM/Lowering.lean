@@ -32,7 +32,7 @@ open Matrix
 
 /-! ## §1. Branch denotation of PPM programs. -/
 
-/-- Per-outcome-branch matrix denotation of ONE statement at width `d`,
+/-- Per-outcome-branch matrix denotation of one statement at width `d`,
 given the outcome trace `outs` so far and this statement's `outcome`. -/
 noncomputable def stmtDenote (d : Nat) (outs : List Bool) (outcome : Bool) :
     PPMStmt → Matrix (Fin (2 ^ d)) (Fin (2 ^ d)) ℂ
@@ -49,14 +49,14 @@ noncomputable def stmtDenote (d : Nat) (outs : List Bool) (outcome : Bool) :
       if xorParity outs par then axisMat d thn else axisMat d els
   | .correctQ mons thn els =>
       if qParity outs mons then axisMat d thn else axisMat d els
-  -- A RECORD IS THE IDENTITY ON THE QUANTUM STATE.  It copies an already-bound PPM outcome into
+  -- A record is the identity on the quantum state.  It copies an already-bound PPM outcome into
   -- the higher program's record register: classical bookkeeping, no projector, no unitary.
   | .record _ _ => 1
   | .useT _ => 1
   | .useCCZ _ _ _ => 1
 
 /-- Per-outcome-branch denotation of a program (later statements act on
-the LEFT; the outcome stream `ω` indexes slots like the operational
+the left; the outcome stream `ω` indexes slots like the operational
 `run`). -/
 noncomputable def progDenote (d : Nat) (ω : Nat → Bool) :
     List Bool → PPMProg → Matrix (Fin (2 ^ d)) (Fin (2 ^ d)) ℂ
@@ -81,7 +81,7 @@ def rotSlots (r : Rot) : Nat :=
   | .piEighth  => 2
   | _          => 0
 
-/-- Lower ONE rotation at fresh ancilla `a`, next outcome slot `c`. -/
+/-- Lower one rotation at fresh ancilla `a`, next outcome slot `c`. -/
 def lowerRot (a c : Nat) (r : Rot) : PPMProg :=
   match r.angle with
   | .pi     => []
@@ -115,7 +115,7 @@ theorem lowerRot_magicT (a c : Nat) (r : Rot) :
   cases hr : r.angle <;> simp [countMagicT, countMagicTS]
   · cases r.neg <;> rfl
 
-/-- **THE T-COUNT TRANSFERS EXACTLY**: the lowered program consumes one
+/-- **The T-count transfers exactly**: the lowered program consumes one
 T magic state per π/8 rotation — `countMagicT ∘ lower = countPi8`. -/
 theorem lowerFlat_magicT (rs : List Rot) :
     ∀ (a c : Nat), countMagicT (lowerFlat a c rs) = countPi8L rs := by
@@ -149,7 +149,7 @@ theorem lowerFlat_cwidth (rs : List Rot) :
       rfl
 
 /-- No CCZ states are consumed by the rotation-by-rotation route (the
-recognizer-driven `useCCZ` lane is the SECOND lowering mode). -/
+recognizer-driven `useCCZ` lane is the second lowering mode). -/
 theorem lowerFlat_magicCCZ (rs : List Rot) :
     ∀ (a c : Nat), countMagicCCZ (lowerFlat a c rs) = 0 := by
   induction rs with

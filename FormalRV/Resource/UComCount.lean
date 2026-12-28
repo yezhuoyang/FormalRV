@@ -41,10 +41,10 @@ def gateCountU {dim : Nat} : BaseUCom dim → Nat
 
 /-! ### Space resource: the qubit count.
 
-The gate counters above are TIME resources.  `widthU` is the SPACE resource. -/
+The gate counters above are time resources.  `widthU` is the space resource. -/
 
 /-- **Qubit count (register width)** of a `BaseUCom` circuit: the largest qubit
-index touched, plus one — the SPACE resource, dual to the gate counts (TIME). -/
+index touched, plus one — the space resource, dual to the gate counts (time). -/
 def widthU {dim : Nat} : BaseUCom dim → Nat
   | UCom.seq a b      => max (widthU a) (widthU b)
   | UCom.app1 _ n     => n + 1
@@ -52,8 +52,8 @@ def widthU {dim : Nat} : BaseUCom dim → Nat
   | UCom.app3 _ a b c => max (max (a + 1) (b + 1)) (c + 1)
 
 /-- **Support width (touched-wire span)** of a `BaseUCom` circuit: the largest
-qubit index actually referenced, plus one.  Structurally IDENTICAL to `widthU`
-(both are the max touched wire + 1); provided under the FIX-5 name so downstream
+qubit index actually referenced, plus one.  Structurally identical to `widthU`
+(both are the max touched wire + 1); provided under the fix-5 name so downstream
 "touched" bounds read `supportWidthU` while the ambient-allocation reading keeps
 `widthU`.  (They are definitionally equal; see `supportWidthU_eq_widthU`.) -/
 def supportWidthU {dim : Nat} : BaseUCom dim → Nat
@@ -116,7 +116,7 @@ CNOTs; the controlled-phase `controlled_Rz` decomposes into 3 `Rz` + 2 CNOT. -/
     multi-metric resource vector we split off the two most physically-relevant
     Clifford one-qubit shapes — `U_H` and `U_X` — by an angle-syntactic match on
     the `app1` unitary (the same discipline as `tGateCount`, which matches
-    `U_T`/`U_TDAG`).  `app2`/`app3` are not one-qubit and count 0.  We do NOT
+    `U_T`/`U_TDAG`).  `app2`/`app3` are not one-qubit and count 0.  We do not
     redefine the T-count: `FormalRV.Framework.tGateCount` already counts literal
     `U_T`/`U_TDAG`, and is reused verbatim. -/
 
@@ -141,7 +141,7 @@ noncomputable def xCountU {dim : Nat} : BaseUCom dim → Nat
 open Classical in
 /-- **Identity count** of a `BaseUCom` circuit: the literal number of `U_I`
 (`app1`) nodes.  Matches `U_I = R 0 0 0` syntactically; every other gate is 0.
-Identities are structurally present in the IR but are NOT physical gates (see
+Identities are structurally present in the IR but are not physical gates (see
 `RVec.physical`, which subtracts them off). -/
 noncomputable def idCountU {dim : Nat} : BaseUCom dim → Nat
   | UCom.seq a b      => idCountU a + idCountU b

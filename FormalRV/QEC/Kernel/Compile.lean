@@ -42,7 +42,7 @@ structure Layout where
 
 /-! ## §2. The compiler. -/
 
-/-- **ONE SURGERY**, as system-level program text: syscall, merge, `d` rounds, split, syscall. -/
+/-- **One surgery**, as system-level program text: syscall, merge, `d` rounds, split, syscall. -/
 def surgeryBlock (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) : QECProg :=
   .seq (.stmt (.request (L.corridor ws)))
     (.seq (.stmt (.merge ax ws))
@@ -50,8 +50,8 @@ def surgeryBlock (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) : Q
         (.seq (.stmt .split)
           (.seq (.stmt .release) (.stmt (.decode d))))))
 
-/-- **ONE `T` GATE**: draw a system-supplied `|T⟩`, then teleport through it.  The magic state is a
-SYSCALL, so its factory time and qubits are charged; the `S` correction is a Clifford tracked in the
+/-- **One `T` gate**: draw a system-supplied `|T⟩`, then teleport through it.  The magic state is a
+syscall, so its factory time and qubits are charged; the `S` correction is a Clifford tracked in the
 frame and is free. -/
 def tBlock (L : Layout) (d : IdxExpr) (q m : IdxExpr) : QECProg :=
   .seq (.stmt (.magic .tState (.lit 1))) (surgeryBlock L d PKind.z [q, m])
@@ -60,7 +60,7 @@ def tBlock (L : Layout) (d : IdxExpr) (q m : IdxExpr) : QECProg :=
 shared Pauli kind.  That is exactly the surface-code case the source language can express. -/
 def opTarget (op : LogicalOp) : LTarget := op.wires.map (fun p => ⟨p, .lit 0, op.axis⟩)
 
-/-- **ONE ADAPTIVE SURGERY** — selective destruction.  The corridor spans the UNION of both
+/-- **One adaptive surgery** — selective destruction.  The corridor spans the union of both
 branches' patches, since the outcome is unknown when the request is issued. -/
 def surgeryBlockCond (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LTarget) : QECProg :=
   .seq (.stmt (.request (L.corridor (LTarget.patches tT ++ LTarget.patches tE))))
@@ -69,14 +69,14 @@ def surgeryBlockCond (L : Layout) (d : IdxExpr) (sel : List IdxExpr) (tT tE : LT
         (.seq (.stmt .split)
           (.seq (.stmt .release) (.stmt (.decode d))))))
 
-/-- **THE PER-STATEMENT COMPILER.**  All six `QecStmtS` constructors dispatch separately; the two
+/-- **The per-statement compiler.**  All six `QecStmtS` constructors dispatch separately; the two
 classical ones emit no surgery, which is correct rather than a gap (§3 proves the distinction). -/
 def compileStmt (L : Layout) (d : IdxExpr) : QecStmtS → QECProg
   | .meas _ op => surgeryBlock L d op.axis op.wires
   | .measSel _ sel opT opE => surgeryBlockCond L d sel (opTarget opT) (opTarget opE)
   | .magicT q m => tBlock L d q m
   | .magicCCZ a b c mA mB mC =>
-      -- Cain-Xu: a CCZ is EIGHT |T> states, not one |CCZ> state.  Emitted as eight sequential
+      -- Cain-Xu: a CCZ is eight |T> states, not one |CCZ> state.  Emitted as eight sequential
       -- teleportations rather than a loop, so no fresh loop variable can capture `a`..`mC`.
       .seq (tBlock L d a mA)
         (.seq (tBlock L d b mB)
@@ -88,8 +88,8 @@ def compileStmt (L : Layout) (d : IdxExpr) : QecStmtS → QECProg
   | .frameUpd _ => .skip
   | .condFrame _ _ => .skip
 
-/-- **THE COMPILER.**  Structure-preserving: `seq ↦ seq`, `forRange ↦ forRange` with the SAME loop
-variable and the SAME symbolic bounds. -/
+/-- **The compiler.**  Structure-preserving: `seq ↦ seq`, `forRange ↦ forRange` with the same loop
+variable and the same symbolic bounds. -/
 def compileK (L : Layout) (d : IdxExpr) : QecProgS → QECProg
   | .skip => .skip
   | .stmt s => compileStmt L d s
@@ -101,7 +101,7 @@ def compileK (L : Layout) (d : IdxExpr) : QecProgS → QECProg
 A compiler with a hole emits `skip` for the case it does not handle.  These theorems pin that no
 quantum statement does, and that the two classical constructors do — deliberately. -/
 
-/-- **`measSel` KEEPS BOTH BRANCHES.**  The compiled statement names the then-target AND the
+/-- **`measSel` keeps both branches.**  The compiled statement names the then-target and the
 else-target, so no operator is discarded.  This is the gap that previously blocked any semantic
 argument about selective destruction. -/
 theorem measSel_keeps_both_branches (L : Layout) (d : IdxExpr) (dst : IdxExpr)
@@ -114,7 +114,7 @@ theorem measSel_keeps_both_branches (L : Layout) (d : IdxExpr) (dst : IdxExpr)
               (.seq (.stmt .split)
                 (.seq (.stmt .release) (.stmt (.decode d)))))) := rfl
 
-/-- **AND THE ELSE-BRANCH IS GENUINELY PRESENT.**  Two statements differing ONLY in their
+/-- **And the else-branch is genuinely present.**  Two statements differing only in their
 else-branch compile to different programs — the separating obligation that a discarding compiler
 would fail. -/
 theorem else_branch_is_not_discarded (L : Layout) (d dst : IdxExpr) (sel : List IdxExpr) :
@@ -123,12 +123,12 @@ theorem else_branch_is_not_discarded (L : Layout) (d dst : IdxExpr) (sel : List 
   intro h
   simp [compileStmt, surgeryBlockCond, opTarget, LTarget.patches] at h
 
-/-- **A SURGERY BLOCK IS NEVER `skip`.** -/
+/-- **A surgery block is never `skip`.** -/
 theorem surgeryBlock_ne_skip (L : Layout) (d : IdxExpr) (ax : PKind) (ws : List IdxExpr) :
     surgeryBlock L d ax ws ≠ .skip := by
   intro h; exact QECProg.noConfusion h
 
-/-- **NO QUANTUM STATEMENT IS DROPPED.**  Each of the four quantum constructors compiles to a
+/-- **No quantum statement is dropped.**  Each of the four quantum constructors compiles to a
 program that is not `skip`.  A hole in the dispatch would show up here. -/
 theorem no_quantum_statement_is_dropped (L : Layout) (d : IdxExpr) :
     (∀ dst op, compileStmt L d (.meas dst op) ≠ .skip)
@@ -141,14 +141,14 @@ theorem no_quantum_statement_is_dropped (L : Layout) (d : IdxExpr) :
   · intro q m h; exact QECProg.noConfusion h
   · intro a b c mA mB mC h; exact QECProg.noConfusion h
 
-/-- **AND THE CLASSICAL ONES EMIT NOTHING — deliberately.**  A Pauli-frame update is classical
+/-- **And the classical ones emit nothing — deliberately.**  A Pauli-frame update is classical
 bookkeeping; charging it surgery would inflate every figure. -/
 theorem classical_statements_emit_nothing (L : Layout) (d : IdxExpr) :
     (∀ op, compileStmt L d (.frameUpd op) = .skip)
     ∧ (∀ par thn, compileStmt L d (.condFrame par thn) = .skip) :=
   ⟨fun _ => rfl, fun _ _ => rfl⟩
 
-/-- **THE SEAM COUNT OF THE 8T MODEL.**  A `magicCCZ` is EIGHT seams, not three: three would be the
+/-- **The seam count of the 8T model.**  A `magicCCZ` is eight seams, not three: three would be the
 count if a `|CCZ⟩` state were supplied whole, which is the source layer's assumption
 (`Parametric.stmtMerges`).  Under Cain-Xu's construction the state is synthesised from eight `|T⟩`,
 and this is where the two models diverge. -/
@@ -164,7 +164,7 @@ theorem compileStmt_merge_count (L : Layout) (d : IdxExpr) (env : String → Nat
     Resource.progMerges env (compileStmt L d s) = kMerges s := by
   cases s <;> rfl
 
-/-- **THE 8T MODEL AND THE `|CCZ⟩` MODEL DISAGREE, AND THIS IS WHERE.**  The source layer prices
+/-- **The 8T model and the `|CCZ⟩` model disagree, and this is where.**  The source layer prices
 a Toffoli at three seams because it assumes a whole `|CCZ⟩`; synthesising it from eight `|T⟩` costs
 eight.  Recorded as a theorem so the divergence cannot be mistaken for an arithmetic slip. -/
 theorem eightT_model_differs_from_cczState_model :
@@ -172,7 +172,7 @@ theorem eightT_model_differs_from_cczState_model :
       ∧ Parametric.stmtMerges (.magicCCZ (.lit 0) (.lit 1) (.lit 2) (.lit 3) (.lit 4) (.lit 5)) = 3 :=
   ⟨rfl, rfl⟩
 
-/-- **MAGIC STATES DRAWN PER STATEMENT** — eight for a Toffoli, one for a `T`, none for a
+/-- **Magic states drawn per statement** — eight for a Toffoli, one for a `T`, none for a
 measurement.  Zero before the factory syscall existed. -/
 theorem compileStmt_magic_count (L : Layout) (d : IdxExpr) (env : String → Nat) :
     Resource.progMagic env (compileStmt L d (.magicCCZ (.lit 0) (.lit 1) (.lit 2)
@@ -181,7 +181,7 @@ theorem compileStmt_magic_count (L : Layout) (d : IdxExpr) (env : String → Nat
       ∧ Resource.progMagic env (compileStmt L d (.meas (.lit 0) ⟨PKind.z, [.lit 0, .lit 1]⟩)) = 0 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **AND EVERY SURGERY DECODES.**  A measurement outcome is unusable until the decoder returns,
+/-- **And every surgery decodes.**  A measurement outcome is unusable until the decoder returns,
 so each block ends in a `decode` syscall — the feed-forward discipline.  Four syscalls per surgery
 (request, release, decode) plus the magic draw where there is one. -/
 theorem compileStmt_syscall_count (L : Layout) (d : IdxExpr) (env : String → Nat) :
@@ -191,7 +191,7 @@ theorem compileStmt_syscall_count (L : Layout) (d : IdxExpr) (env : String → N
           (.lit 3) (.lit 4) (.lit 5))) = 32 :=
   ⟨rfl, rfl, rfl⟩
 
-/-- **AND THE CYCLE COUNT IS `d` PER SEAM**, per statement. -/
+/-- **And the cycle count is `d` per seam**, per statement. -/
 theorem compileStmt_cycle_count (L : Layout) (d : IdxExpr) (env : String → Nat) (s : QecStmtS) :
     Resource.progCycles env (compileStmt L d s)
       = Resource.progMerges env (compileStmt L d s) * d.eval env := by
@@ -211,7 +211,7 @@ theorem compile_preserves_loops (L : Layout) (d : IdxExpr) (v : String) (lo hi :
 theorem compile_preserves_seq (L : Layout) (d : IdxExpr) (a b : QecProgS) :
     compileK L d (.seq a b) = .seq (compileK L d a) (compileK L d b) := rfl
 
-/-- **THE COMPILED PROGRAM'S SIZE IS BOUNDED BY THE SOURCE'S**, with a constant factor — so a
+/-- **The compiled program's size is bounded by the source's**, with a constant factor — so a
 program that prints in a few hundred lines still does after compilation, at every parameter.  A
 compiler that unrolled a loop would blow this bound. -/
 theorem compiled_nodes_bounded (L : Layout) (d : IdxExpr) : ∀ (p : QecProgS),
@@ -249,12 +249,12 @@ structure SurgeryReady (M : Device) (s : Kern) (g : Region) (ps : List Nat) : Pr
   clear      : disjointAll g s.live = true
   /-- The merge is a genuine joint measurement. -/
   arity      : 2 ≤ ps.length
-  /-- The corridor actually REACHES every participating patch. -/
+  /-- The corridor actually reaches every participating patch. -/
   reaches    : ps.all (fun i => match s.live[i]? with
                                 | none => false
                                 | some r => touches g r) = true
 
-/-- **NO BLOCKS.**  Given an adequate corridor, a compiled surgery block ALWAYS executes, and
+/-- **No blocks.**  Given an adequate corridor, a compiled surgery block always executes, and
 leaves the machine exactly as it found it, `d` cycles later.  This is the theorem that says the
 compilation has no dead ends: the kernel never refuses what the compiler emits. -/
 theorem surgeryBlock_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String → Nat)
@@ -289,8 +289,8 @@ theorem surgeryBlock_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String
       simp only [surgeryBlock, exec, evalStmt, QECStmt.merge, hmp, step, g1, g2, g3, g5,
                  ite_true, ← hG, ← hps]
 
-/-- **NO BLOCKS FOR THE ADAPTIVE PATH TOO.**  The same guarantee for `condMerge`: given a
-corridor adequate for the UNION of both branches' patches, the compiled selective destruction always
+/-- **No blocks for the adaptive path too.**  The same guarantee for `condMerge`: given a
+corridor adequate for the union of both branches' patches, the compiled selective destruction always
 executes.  Without this the `measSel` path had no no-blocks theorem at all, and the adaptive
 primitive could have got stuck where the plain merge could not. -/
 theorem surgeryBlockCond_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : String → Nat)
@@ -325,7 +325,7 @@ theorem surgeryBlockCond_runs (M : Device) (L : Layout) (dE : IdxExpr) (env : St
         simp [canRelease]
       simp only [surgeryBlockCond, exec, evalStmt, step, g1, g2, g3, g5, ite_true, ← hG, ← hps]
 
-/-- **SO EVERY COMPILED STATEMENT HAS A NO-BLOCKS GUARANTEE.**  The plain and adaptive paths are
+/-- **So every compiled statement has a no-blocks guarantee.**  The plain and adaptive paths are
 now covered by the same adequacy condition, so no source constructor compiles to something the
 kernel might refuse. -/
 theorem both_surgery_paths_run (M : Device) (L : Layout) (dE : IdxExpr) (env : String → Nat)
@@ -354,7 +354,7 @@ def triSource : QecProgS :=
 
 def demoLayout : Layout := { name := "demo", corridor := fun _ => (.cells [(.lit 0, .lit 1)]) }
 
-/-- **THE SOURCE TALLY IS WRONG WHERE THE COMPILED TALLY IS RIGHT.**  Three merges actually
+/-- **The source tally is wrong where the compiled tally is right.**  Three merges actually
 happen (`0 + 1 + 2`); the source layer's naive loop rule reports zero. -/
 theorem compiled_tally_corrects_the_source :
     Resource.progMerges (fun _ => 0) (compileK demoLayout (.lit 3) triSource) = 3

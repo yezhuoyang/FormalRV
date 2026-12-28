@@ -387,7 +387,7 @@ theorem surgery_eigenvalue (g : SurgeryGadget) (n : Nat) (hn : 0 < n) (signs : L
     The companion to `surgery_eigenvalue`.  Where the eigenvalue half (R)
     extracts the target operator from the merged X-checks' parities, the
     non-disturbance half (N) certifies that a data logical operator which
-    *commutes* with the measured merged X-checks SURVIVES the merge
+    *commutes* with the measured merged X-checks survives the merge
     measurement: "the k−t logical Z̄ operators of the data code that
     commute with ℒ" are preserved.
 
@@ -539,18 +539,18 @@ theorem surgery_preserves_commuting_logical (g : SurgeryGadget) (L : PauliString
 
 /-- The structural fault-tolerance conditions of qianxu App. C
     (`main.tex:435`).  Of the triple, (ii) the merged code is qLDPC and
-    (iii) `τ_s = Θ(d)` are DECIDABLE and discharged by
+    (iii) `τ_s = Θ(d)` are decidable and discharged by
     `verify_surgery_gadget`; (i) the merged-code distance `d̃ = Θ(d)` is the
-    DELIMITED residue, recorded here as the explicit input `merged_dist` with
+    delimited residue, recorded here as the explicit input `merged_dist` with
     the bound `merged_dist ≥ g.data_code.d`.  Its value comes from the boundary
     Cheeger-constant lower bound for graph ancillas (Swaroop et al.) or a
     QDistRnd numerical search (per the paper) — it is the single external,
     non-derived quantity, made structurally visible here rather than baked into
     a blanket axiom.
 
-    Crucially, the LOGICAL-correctness theorem
-    `surgery_implements_logical_measurement` below does NOT depend on this:
-    distance governs error SUPPRESSION (fault tolerance under a noise model),
+    Crucially, the logical-correctness theorem
+    `surgery_implements_logical_measurement` below does not depend on this:
+    distance governs error suppression (fault tolerance under a noise model),
     not the noiseless logical action.  Error suppression and decoder runtime are
     out of scope per the project taxonomy. -/
 def SurgeryFaultTolerant (g : SurgeryGadget) (merged_dist : Nat) : Prop :=
@@ -562,7 +562,7 @@ def SurgeryFaultTolerant (g : SurgeryGadget) (merged_dist : Nat) : Prop :=
     Pauli measurement of its target operator.**  Given the decidable structural
     verifier (`verify_surgery_gadget` = dimensions + qLDPC + τ_s + the kernel
     condition `⟨ℒ⟩ = f_X'ᵀ ker(H_X'ᵀ)`) and well-shaped merged checks of
-    positive width, the gadget satisfies BOTH halves of surgery correctness:
+    positive width, the gadget satisfies both halves of surgery correctness:
 
     * **(R) readout / eigenvalue** — the product of the `span_witness`-selected
       signed merged X-checks equals the target logical operator signed by the
@@ -572,7 +572,7 @@ def SurgeryFaultTolerant (g : SurgeryGadget) (merged_dist : Nat) : Prop :=
       survives the merge measurement; and
     * the measured set is a valid simultaneously-measurable commuting family.
 
-    Proved CODE-GENERALLY (any data code) and AXIOM-FREE (only Lean's
+    Proved code-generally (any data code) and axiom-free (only Lean's
     `propext`/`Classical.choice`/`Quot.sound`; no project axioms, no `sorry`).
     This is exactly the obligation the sibling QMeas language axiomatizes per
     code tag (`transversal_X_is_logical_X`); here it is discharged for the
@@ -1102,7 +1102,7 @@ theorem surgery_preserves_commuting_logical_Z (g : SurgeryGadget) (L : PauliStri
     Given well-shaped merged Z-checks of positive width and the Z-kernel
     identity `row_combination zwitness merged_hz = ztarget` (the gadget stores
     only the X-kernel, so this is an explicit hypothesis), the gadget satisfies
-    BOTH halves of surgery correctness:
+    both halves of surgery correctness:
 
     * **(R) readout / eigenvalue** — the product of the `zwitness`-selected
       signed merged Z-checks equals the target logical operator signed by the
@@ -1111,7 +1111,7 @@ theorem surgery_preserves_commuting_logical_Z (g : SurgeryGadget) (L : PauliStri
       survives the merge measurement; and
     * the measured set is a valid simultaneously-measurable commuting family.
 
-    Proved CODE-GENERALLY (any data code) and AXIOM-FREE (only Lean's
+    Proved code-generally (any data code) and axiom-free (only Lean's
     `propext`/`Classical.choice`/`Quot.sound`).  Fault tolerance (the
     merged-distance residue) is delimited separately in `SurgeryFaultTolerant`,
     exactly as for the X-type theorem. -/

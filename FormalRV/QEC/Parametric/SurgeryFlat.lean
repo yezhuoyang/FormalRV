@@ -36,7 +36,7 @@ def productAxis : PauliProduct → PKind
 
 /-! ## §2. The per-statement compiler, on the ground type.
 
-All NINE `PPMStmt` constructors dispatch separately.  `useT`/`useCCZ` merge against magic patches
+All nine `PPMStmt` constructors dispatch separately.  `useT`/`useCCZ` merge against magic patches
 whose wires the VM supplies — the compiler names them via `magicBase` and does not allocate. -/
 
 /-- One statement of a flat PPM program, compiled to explicit lattice surgery. -/
@@ -58,7 +58,7 @@ def compileStmtP (S : RoutingSpec) (d magicBase : Nat) : PPMStmt → List LSPhas
       , .condMerge (sel1.map wireOf) (productAxis P00) (productWires P00)
                                      (productAxis P10) (productWires P10)
       , .extract d, .split, .release h ]
-  -- a record opens NO seam: it names a classical outcome, it merges nothing.
+  -- a record opens no seam: it names a classical outcome, it merges nothing.
   | .record .. => []
   | .frame P => [ .frame ⟨productAxis P, productWires P⟩ ]
   | .correct par thn _ => [ .condFrameP (par.map wireOf) ⟨productAxis thn, productWires thn⟩ ]
@@ -68,7 +68,7 @@ def compileStmtP (S : RoutingSpec) (d magicBase : Nat) : PPMStmt → List LSPhas
       oneSurgery S d (some .tState) PKind.z [wireOf q, wireOf magicBase]
         ++ [ .condFrameP [wireOf q] ⟨PKind.z, [wireOf q]⟩ ]
   | .useCCZ a b c =>
-      -- ONE |CCZ⟩ on THREE patches, shared by THREE merges — not three |T⟩.
+      -- One |CCZ⟩ on three patches, shared by three merges — not three |T⟩.
       let h := reqFor S d (some .cczState) 2
       [ .request h ]
         ++ mergeBlock d PKind.z [wireOf a, wireOf magicBase]
@@ -77,7 +77,7 @@ def compileStmtP (S : RoutingSpec) (d magicBase : Nat) : PPMStmt → List LSPhas
         ++ [ .release h, .condFrameP [wireOf a, wireOf b, wireOf c]
                ⟨PKind.z, [wireOf a, wireOf b, wireOf c]⟩ ]
 
-/-- The seams a ground statement INTENDS, as (axis, patches). -/
+/-- The seams a ground statement intends, as (axis, patches). -/
 def intendedMergesP (magicBase : Nat) : PPMStmt → List (PKind × List IdxExpr)
   | .measure _ P => [(productAxis P, productWires P)]
   | .measureSel _ _ Pt Pe =>
@@ -106,7 +106,7 @@ def stmtMergesP : PPMStmt → Nat
   | .useT _ => 1
   | .useCCZ _ _ _ => 3
 
-/-- **THE COMPILER, ON A WHOLE FLAT PROGRAM.** -/
+/-- **The compiler, on a whole flat program.** -/
 def compileFlat (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) : List LSPhase :=
   p.flatMap (compileStmtP S d magicBase)
 
@@ -141,7 +141,7 @@ theorem stmt_roundsP (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
       = d * emittedMergeCount (compileStmtP S d magicBase st) := by
   cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount]; omega
 
-/-- **WHOLE-PROGRAM ATTRIBUTION.**  For ANY flat PPM program — including `exactShorPPMFrame` —
+/-- **Whole-program attribution.**  For any flat PPM program — including `exactShorPPMFrame` —
 the compiled lattice surgery opens exactly the seams the program names, in order. -/
 theorem attribution_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedMerges (compileFlat S d magicBase p) = intendedMergesProg magicBase p := by
@@ -151,7 +151,7 @@ theorem attribution_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
       simp only [compileFlat, intendedMergesProg, List.flatMap_cons, emittedMerges_append] at *
       rw [attributionP, ih]
 
-/-- **WHOLE-PROGRAM SEAM COUNT.** -/
+/-- **Whole-program seam count.** -/
 theorem merge_count_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedMergeCount (compileFlat S d magicBase p) = progMergesP p := by
   induction p with
@@ -161,7 +161,7 @@ theorem merge_count_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  List.map_cons, List.sum_cons] at *
       rw [stmt_merge_countP, ih]
 
-/-- **WHOLE-PROGRAM ROUND COUNT** = `d` × seams.  This is the resource law that carries to Shor. -/
+/-- **Whole-program round count** = `d` × seams.  This is the resource law that carries to Shor. -/
 theorem rounds_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedRounds (compileFlat S d magicBase p) = d * progMergesP p := by
   induction p with
@@ -171,7 +171,7 @@ theorem rounds_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
       rw [stmt_roundsP, stmt_merge_countP, ih]
       simp [progMergesP, Nat.mul_add]
 
-/-- **WHOLE-PROGRAM BALANCE**: every seam opened is closed, at every program. -/
+/-- **Whole-program balance**: every seam opened is closed, at every program. -/
 theorem balanced_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedMergeCount (compileFlat S d magicBase p)
       = emittedSplitCount (compileFlat S d magicBase p) := by
@@ -184,7 +184,7 @@ theorem balanced_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
 
 /-! ## §4. Negative controls. -/
 
-/-- Classical statements emit NO surgery — so the seam tally tracks the quantum content. -/
+/-- Classical statements emit no surgery — so the seam tally tracks the quantum content. -/
 theorem classical_emits_nothing (S : RoutingSpec) (d magicBase : Nat) (P : PauliProduct) :
     emittedMerges (compileStmtP S d magicBase (.frame P)) = []
       ∧ emittedRounds (compileStmtP S d magicBase (.frame P)) = 0 :=
@@ -195,7 +195,7 @@ theorem seam_count_separates (S : RoutingSpec) (d magicBase : Nat) :
     stmtMergesP (.useCCZ 0 1 2) = 3 ∧ stmtMergesP (.measure 0 [⟨0, PKind.z⟩]) = 1 :=
   ⟨rfl, rfl⟩
 
-/-- **THE REFUTATION.**  No constant compiler satisfies `attributionP`: a frame update intends no
+/-- **The refutation.**  No constant compiler satisfies `attributionP`: a frame update intends no
 seam, a measurement intends one. -/
 theorem attributionP_refutes_constant (c : List LSPhase)
     (h : ∀ (S : RoutingSpec) (d mb : Nat) (st : PPMStmt),
@@ -216,23 +216,23 @@ def stmtTStates : PPMStmt → Nat
   | .useT _ => 1
   | _ => 0
 
-/-- |CCZ⟩ states a ground statement consumes.  ONE per `useCCZ`, not three. -/
+/-- |CCZ⟩ states a ground statement consumes.  One per `useCCZ`, not three. -/
 def stmtCczStates : PPMStmt → Nat
   | .useCCZ _ _ _ => 1
   | _ => 0
 
-/-- **PER-STATEMENT T ACCURACY.** -/
+/-- **Per-statement T accuracy.** -/
 theorem stmt_tStates_correct (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
     emittedTStates (compileStmtP S d magicBase st) = stmtTStates st := by
   cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, reqFor, emittedTStates, stmtTStates]
 
-/-- **PER-STATEMENT CCZ ACCURACY.**  A `useCCZ` consumes exactly ONE `|CCZ⟩`. -/
+/-- **Per-statement CCZ accuracy.**  A `useCCZ` consumes exactly one `|CCZ⟩`. -/
 theorem stmt_cczStates_correct (S : RoutingSpec) (d magicBase : Nat) (st : PPMStmt) :
     emittedCczStates (compileStmtP S d magicBase st) = stmtCczStates st := by
   cases st <;> simp [compileStmtP, oneSurgery, mergeBlock, reqFor, emittedCczStates, stmtCczStates]
 
-/-- **THE SPECIES DO NOT LEAK INTO EACH OTHER.**  A `useCCZ` consumes NO `|T⟩`, and a `useT`
-consumes NO `|CCZ⟩`.  This is the theorem the earlier design would have failed. -/
+/-- **The species do not leak into each other.**  A `useCCZ` consumes no `|T⟩`, and a `useT`
+consumes no `|CCZ⟩`.  This is the theorem the earlier design would have failed. -/
 theorem species_do_not_leak (S : RoutingSpec) (d magicBase : Nat) :
     emittedTStates (compileStmtP S d magicBase (.useCCZ 0 1 2)) = 0
       ∧ emittedCczStates (compileStmtP S d magicBase (.useCCZ 0 1 2)) = 1
@@ -241,7 +241,7 @@ theorem species_do_not_leak (S : RoutingSpec) (d magicBase : Nat) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [compileStmtP, oneSurgery, mergeBlock, reqFor, emittedTStates, emittedCczStates]
 
-/-- ...and the |CCZ⟩ still drives THREE seams, so fixing the state count did not lose the surgery
+/-- ...and the |CCZ⟩ still drives three seams, so fixing the state count did not lose the surgery
 count.  Both facts together are what "consistent and accurate" means here. -/
 theorem ccz_one_state_three_seams (S : RoutingSpec) (d magicBase : Nat) :
     emittedCczStates (compileStmtP S d magicBase (.useCCZ 0 1 2)) = 1
@@ -261,7 +261,7 @@ theorem ccz_one_state_three_seams (S : RoutingSpec) (d magicBase : Nat) :
   | nil => simp [emittedCczStates]
   | cons x xs ih => cases x <;> simp [emittedCczStates, ih, Nat.add_assoc]
 
-/-- **WHOLE-PROGRAM T COUNT** — equals the source program's `.useT` count, by induction. -/
+/-- **Whole-program T count** — equals the source program's `.useT` count, by induction. -/
 theorem tStates_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedTStates (compileFlat S d magicBase p) = (p.map stmtTStates).sum := by
   induction p with
@@ -271,7 +271,7 @@ theorem tStates_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
                  List.map_cons, List.sum_cons] at *
       rw [stmt_tStates_correct, ih]
 
-/-- **WHOLE-PROGRAM CCZ COUNT.** -/
+/-- **Whole-program CCZ count.** -/
 theorem cczStates_prog (S : RoutingSpec) (d magicBase : Nat) (p : PPMProg) :
     emittedCczStates (compileFlat S d magicBase p) = (p.map stmtCczStates).sum := by
   induction p with

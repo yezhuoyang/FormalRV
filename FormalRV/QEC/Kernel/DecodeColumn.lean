@@ -39,7 +39,7 @@ def stmtDecodeRounds (env : String → Nat) : QECStmt → Nat
   | .decode r _ => r.eval env
   | _ => 0
 
-/-- **DECODER INVOCATIONS**, exactly summed over the loop's trip values — the same shape
+/-- **Decoder invocations**, exactly summed over the loop's trip values — the same shape
 `Resource.progCycles` uses, and for the same reason (`LoopSound`'s triangular counterexample). -/
 def progDecodes (env : String → Nat) : QECProg → Nat
   | .skip => 0
@@ -57,10 +57,10 @@ def stmtExtracts : QECStmt → Nat
   | .extract _ _ => 1
   | _ => 0
 
-/-- **SYNDROME EXTRACTIONS**, exactly summed — the twin of `progDecodes`.
+/-- **Syndrome extractions**, exactly summed — the twin of `progDecodes`.
 
-**THIS COLUMN WAS MISSING, AND THAT IS WHY THE CORPUS'S ONE NEGATIVE CONTROL COULD NOT FIRE.**
-`wrong_resource_control.qec` exists to be REFUSED: it declares `extracts: 5` against a loop that
+**This column was missing, and that is why the corpus's one negative control could not fire.**
+`wrong_resource_control.qec` exists to be refused: it declares `extracts: 5` against a loop that
 extracts `r` times.  Every other key it writes — `merges`, `decodes` — had a column, `extracts` did
 not, and so the one number the file was built around was the one number nothing could count.  A
 gate green on everything is not a gate; a gate whose single red case is unreachable is the same
@@ -76,7 +76,7 @@ def progExtracts (env : String → Nat) : QECProg → Nat
   --   resolve against the gadget table first (`QParamQEC.File.resolve`).  See `hasCall`.
   | .call _ _ => 0
 
-/-- **SYNDROME ROUNDS SUBMITTED**, likewise exact. -/
+/-- **Syndrome rounds submitted**, likewise exact. -/
 def progDecodeRounds (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtDecodeRounds env s
@@ -91,7 +91,7 @@ def progDecodeRounds (env : String → Nat) : QECProg → Nat
 /-! ## §2. Reaction latency.
 
 Each decode blocks for `reaction` cycles before its result may be used.  The total is a
-LOWER bound on the runtime that the cycle column alone does not see: a program can be short in
+lower bound on the runtime that the cycle column alone does not see: a program can be short in
 surgery cycles and long in reaction. -/
 
 /-- Cycles spent waiting on the decoder. -/
@@ -101,7 +101,7 @@ def progReaction (reaction : Nat) (env : String → Nat) (p : QECProg) : Nat :=
 theorem progReaction_eq (reaction : Nat) (env : String → Nat) (p : QECProg) :
     progReaction reaction env p = reaction * progDecodes env p := rfl
 
-/-- **REACTION IS A SEPARATE AXIS FROM SURGERY CYCLES.**  A program of one decode and no
+/-- **Reaction is a separate axis from surgery cycles.**  A program of one decode and no
 extraction costs zero surgery cycles and a full reaction time — so a schedule scored only on
 `progCycles` reports zero for work that takes `reaction` cycles to finish. -/
 theorem reaction_invisible_to_cycles (reaction : Nat) (env : String → Nat) :
@@ -119,7 +119,7 @@ decoder's analogue of merging without a grant.  `ffScan` threads one bit: *has t
 since the last extraction been decoded?* -/
 
 /-- Scan a program, threading "syndrome since the last `extract` has been decoded".
-`none` is a refusal.  The `forRange` arm is CONSERVATIVE: the body must be safe from the
+`none` is a refusal.  The `forRange` arm is conservative: the body must be safe from the
 undecoded state, which is the harder entry, so a loop cannot smuggle a feed-forward past the
 check by relying on a previous trip's decode. -/
 def ffScan : Bool → QECProg → Option Bool
@@ -138,8 +138,8 @@ def ffScan : Bool → QECProg → Option Bool
       match ffScan false b with
       | none => none
       | some e => some e
-  -- A CALL IS **REFUSED**, NOT THREADED — and note this is the OPPOSITE direction from the
-  --   cost columns' `0`, for the right reason.  This is a SAFETY predicate, so the conservative
+  -- A call is **refused**, not threaded — and note this is the opposite direction from the
+  --   cost columns' `0`, for the right reason.  This is a safety predicate, so the conservative
   --   answer is the one that declines to certify: an unresolved callee could extract and then
   --   feed-forward, and threading `d` unchanged would certify a program nobody looked inside.
   --   A cost that is too low and a safety claim that is too strong are both the same mistake;
@@ -149,7 +149,7 @@ def ffScan : Bool → QECProg → Option Bool
 /-- A program is feed-forward safe if the scan accepts it from the undecoded state. -/
 def ffSafe (p : QECProg) : Bool := (ffScan false p).isSome
 
-/-- **THE VIOLATING PROGRAM IS REFUSED.**  Extract, then feed-forward, with no decode between:
+/-- **The violating program is refused.**  Extract, then feed-forward, with no decode between:
 the conditional reads outcomes whose syndrome has not been processed. -/
 def badFF : QECProg :=
   .seq (.stmt (.extract (.lit 3)))
@@ -157,7 +157,7 @@ def badFF : QECProg :=
 
 theorem badFF_refused : ffSafe badFF = false := by decide
 
-/-- **AND THE CORRECT ONE IS ACCEPTED** — the same program with the decoder call inserted.
+/-- **And the correct one is accepted** — the same program with the decoder call inserted.
 Same shape, same operators; only the syscall differs, so the refusal is attributable to it. -/
 def goodFF : QECProg :=
   .seq (.stmt (.extract (.lit 3)))
@@ -166,7 +166,7 @@ def goodFF : QECProg :=
 
 theorem goodFF_accepted : ffSafe goodFF = true := by decide
 
-/-- **A LATER EXTRACTION INVALIDATES AN EARLIER DECODE.**  Decode, extract again, then
+/-- **A later extraction invalidates an earlier decode.**  Decode, extract again, then
 feed-forward: refused, because the second round's syndrome is undecoded.  This is the case a
 "has decoded at least once" flag would wrongly accept. -/
 def staleFF : QECProg :=
@@ -177,7 +177,7 @@ def staleFF : QECProg :=
 
 theorem staleFF_refused : ffSafe staleFF = false := by decide
 
-/-- **THE LOOP ARM IS CONSERVATIVE.**  A body that feeds forward without decoding is refused
+/-- **The loop arm is conservative.**  A body that feeds forward without decoding is refused
 even though a previous trip decoded — because the check does not assume a trip ran before. -/
 def loopFF : QECProg :=
   .forRange "j" (.lit 0) (.var "k")
@@ -209,7 +209,7 @@ theorem rounds_read_the_argument (env : String → Nat) :
     ∧ progDecodeRounds env (.stmt (.decode (.lit 7))) = 7 := by
   refine ⟨rfl, rfl⟩
 
-/-- **A LOOP'S DECODE LOAD SCALES WITH THE TRIP COUNT** — one decoder call per round of a
+/-- **A loop's decode load scales with the trip count** — one decoder call per round of a
 `k`-trip ladder, at every `k`.  This is the number a decoder-bandwidth budget must absorb. -/
 theorem loop_decode_load (k : Nat) :
     progDecodes (Symbolic.Env.update (fun _ => 0) "k" k) loopFFgood = k := by

@@ -38,7 +38,7 @@ absolute on the rail. -/
 /-- The wires of `c[0, n)` at record base `rec`. -/
 def recWires (rec n : Nat) : List Nat := (List.range n).map (fun j => rec + j)
 
-/-- **THE CORE'S BAND PROJECTOR, ON A RECORD BAND, IS A PLAIN `List.range` FOLD.**
+/-- **The core's band projector, on a record band, is a plain `List.range` fold.**
     This is the shape both lanes wrote by hand. -/
 theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     bandProj dim (recWires rec n) bitAt
@@ -56,10 +56,10 @@ theorem bandProj_recWires (dim rec n : Nat) (bitAt : Nat → Bool) :
     | succ t ih => intro k P; simpa using! ih (k + 1) (P * BaseUCom.proj (rec + k) dim (bitAt k))
   simpa [bandProj, recWires, List.range_eq_range'] using! key n 0 1
 
-/-- **A RECORD BAND SUPPORTS A STATE AS SOON AS EACH OF ITS WIRES DOES.**
+/-- **A record band supports a state as soon as each of its wires does.**
 
-THE `outcomes` COMPANION OF `padBand_stabilises`, ON THE SHAPE THE LANES ACTUALLY HAVE.  A Born
-read is `trace (P * ρ)`, so a `Pr[…] = 1` line needs the ONE-SIDED `P * ρ = ρ`; and what a lane
+The `outcomes` companion of `padBand_stabilises`, on the shape the lanes actually have.  A Born
+read is `trace (P * ρ)`, so a `Pr[…] = 1` line needs the one-sided `P * ρ = ρ`; and what a lane
 proves is per-wire (`FormalRV.Examples.DJ.Spec.proj_minusAt_eq`, `Grover.ZeroAt`).  Going through `bandProj_recWires`
 turns the band into a plain `List.range` fold, so this is an induction on `n` and nothing else —
 no `zipIdx`, no `Nodup`, no commutation. -/
@@ -86,8 +86,8 @@ theorem bandProj_recWires_support {dim : Nat} (ρ : Square dim) (base n : Nat)
 An earlier revision of this file carried its own `prod_conjTranspose`, `prod_idem`,
 `bandFactors`, `bandFactors_pairwise` and a bespoke `trace_sandwich_eq`.  All of that has moved
 into `FormalRV/QParamSpec/QParam/QParamMeaning.lean` §1c and been generalised from `bandProj` to `padBand`, so
-it now serves EVERY `Writer` flavour — `|0⟩`/`|e⟩` bands and `|+⟩`/`|−⟩` bands alike — instead of
-only the computational-basis one.  A bridge should ALIAS, not own theory. -/
+it now serves every `Writer` flavour — `|0⟩`/`|e⟩` bands and `|+⟩`/`|−⟩` bands alike — instead of
+only the computational-basis one.  A bridge should alias, not own theory. -/
 
 /-- The record band never repeats a wire. -/
 theorem recWires_nodup (rec n : Nat) : (recWires rec n).Nodup :=
@@ -109,11 +109,11 @@ theorem recWires_length (r t : Nat) : (recWires r t).length = t := by
 
 /-! ## §3 The `|−⟩` primitive — one definition, not two
 
-`|+⟩`/`|−⟩` are §6 PRIMITIVE WRITERS of the grammar, so the core owns them (`pmProj`, `pmMat`).
+`|+⟩`/`|−⟩` are §6 primitive writers of the grammar, so the core owns them (`pmProj`, `pmMat`).
 Deutsch–Jozsa's `minusProj` is the same term as `pmProj … true` (`minusProj_is_pmProj`, in
 `Examples/DJ/GadgetSpec.lean`). -/
 
-/-- **THE 2×2 CELL** — the core's `pmMat true` is `H · P₁ · H`, the matrix Deutsch–Jozsa's
+/-- **The 2×2 cell** — the core's `pmMat true` is `H · P₁ · H`, the matrix Deutsch–Jozsa's
     `minusProj_eq_pad` names.  With `minusProj_is_pmProj` that pins both levels: the operator and
     the cell it pads. -/
 theorem pmMat_true_is_djs_cell :

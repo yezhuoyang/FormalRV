@@ -123,7 +123,7 @@ def hLayerRots (k : Nat) : List Rot :=
   (List.range k).flatMap (fun q => (hGate q).flatten)
 
 /-- **QPE in the rotation IR**, with the modular-exponentiation oracle given
-as ANY rotation sequence (e.g. `gateRots oracleGate` — exact, since the
+as any rotation sequence (e.g. `gateRots oracleGate` — exact, since the
 Gate-IR oracle is Toffoli-class). -/
 def qpeRots (k : Nat) (oracle : List Rot) : List Rot :=
   hLayerRots k ++ (oracle ++ aqft2Rots k)
@@ -136,8 +136,8 @@ theorem hLayerRots_countPi8 (k : Nat) :
     (hLayerRots k).countP (fun r => r.angle == RAngle.piEighth) = 0 :=
   flatMap_countPi8_zero _ (fun _ => rfl) _
 
-/-- **THE QPE T-COUNT**: oracle T-count plus `3·(k−1)` for the banded IQFT —
-stated against the INDEPENDENT Gate-IR counter, so every existing per-gadget
+/-- **The QPE T-count**: oracle T-count plus `3·(k−1)` for the banded IQFT —
+stated against the independent Gate-IR counter, so every existing per-gadget
 `tcount` theorem instantiates it. -/
 theorem qpeSchedule_gate_countPi8 (n : Nat) (g : Gate) :
     countPi8 (qpeSchedule (n + 1) (gateRots g)) = Gate.tcount g + 3 * n := by

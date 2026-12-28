@@ -270,7 +270,7 @@ theorem f_to_vec_CCX_prefix_7 (dim a b c : Nat)
 
     Gate 8 = last gate of s2. CNOT a c flips c-bit XOR with a-bit.
     Branch 0: xor(f a)(f a) = false. Branch 1: xor(!f a)(f a) = true.
-    After this gate, the two branches have FIXED c-bits — the f-dependence
+    After this gate, the two branches have fixed c-bits — the f-dependence
     in the c-bit has been fully absorbed into the phase factors. -/
 
 theorem f_to_vec_CCX_prefix_8 (dim a b c : Nat)
@@ -312,8 +312,8 @@ theorem f_to_vec_CCX_prefix_8 (dim a b c : Nat)
 /-! ## CCX prefix: ... + CNOT a b (9 gates, start of s3)
 
     Gate 9 = first gate of s3. CNOT a b — control a, target b. This is
-    the FIRST gate that doesn't touch c. b-bit XORs with a-bit. Each
-    branch gains a NESTED update (at c, then at b). Phases unchanged. -/
+    the first gate that doesn't touch c. b-bit XORs with a-bit. Each
+    branch gains a nested update (at c, then at b). Phases unchanged. -/
 
 theorem f_to_vec_CCX_prefix_9 (dim a b c : Nat)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
@@ -353,7 +353,7 @@ theorem f_to_vec_CCX_prefix_9 (dim a b c : Nat)
 /-! ## CCX prefix: ... + T† b (10 gates)
 
     Gate 10: T† b. b-bit phase factor. After CNOT a b, both branches
-    have b-bit = xor(f b)(f a) — SAME for both branches. So both branches
+    have b-bit = xor(f b)(f a) — same for both branches. So both branches
     pick up the same phase factor (no new asymmetry). -/
 
 theorem f_to_vec_CCX_prefix_10 (dim a b c : Nat)

@@ -110,8 +110,8 @@ logical-qubit label (the program fits in the declared blocks). -/
 def supports (blocks : List CodeBlock) (p : PPMProg) : Bool :=
   decide (PPMProg.width p ≤ capacityOf blocks)
 
-/-- **THE LABELING THEOREM**: under `supports`, every wire the program
-touches is EXACTLY ONE logical qubit of exactly one code block — its label
+/-- **The labeling theorem**: under `supports`, every wire the program
+touches is exactly one logical qubit of exactly one code block — its label
 is valid, round-trips to the wire, and is the unique such address. -/
 theorem labeled_exactly_one (blocks : List CodeBlock) (p : PPMProg)
     (hsup : supports blocks p = true)
@@ -146,7 +146,7 @@ def labeledProduct (blocks : List CodeBlock) (P : PauliProduct) :
     List (LogicalAddr × PKind) :=
   P.map (fun f => (addrOf blocks f.qubit, f.kind))
 
-/-- The footprint of a joint operator INSIDE block `b`: the in-block slots
+/-- The footprint of a joint operator inside block `b`: the in-block slots
 it acts on, with kinds — the datum a per-block surgery lowering reads. -/
 def slotsInBlock (blocks : List CodeBlock) (P : PauliProduct) (b : Nat) :
     List (Nat × PKind) :=

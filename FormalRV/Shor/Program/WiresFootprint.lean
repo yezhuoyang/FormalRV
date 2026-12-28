@@ -122,7 +122,7 @@ theorem Circ.wires_forRange (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi :
       = (List.range (hi.eval env aenv - lo.eval env aenv)).foldl
           (fun acc k => acc ++ Circ.wires ((v, lo.eval env aenv + k) :: env) aenv b) [] := rfl
 
-/-- **THE LEMMA THE FOOTPRINT CALCULUS IS BUILT ON.**  A wire is touched by a `forRange`
+/-- **The lemma the footprint calculus is built on.**  A wire is touched by a `forRange`
 exactly when some trip of the loop touches it.  An `iff`: the `←` direction is coverage, the `→`
 direction is confinement, and a repo that only ever proves one of them has been caught shipping the
 vacuous one. -/
@@ -134,7 +134,7 @@ theorem Circ.mem_wires_forRange_iff (env : VarEnv) (aenv : ArrEnv) (v : String) 
   rw [Circ.wires_forRange, mem_foldl_append_iff]
   simp only [List.not_mem_nil, false_or, List.mem_range]
 
-/-- `forRangeH` has the SAME `Circ.wires` arm as `forRange` (they share a match branch), so the same
+/-- `forRangeH` has the same `Circ.wires` arm as `forRange` (they share a match branch), so the same
 characterisation holds. They differ under `Circ.instantiate` (`foldl` vs `foldr`), not here. -/
 theorem Circ.mem_wires_forRangeH_iff (env : VarEnv) (aenv : ArrEnv) (v : String) (lo hi : GExpr)
     (b : Circ) (x : Nat) :
@@ -160,7 +160,7 @@ theorem Circ.mem_wires_forRangeDown_iff (env : VarEnv) (aenv : ArrEnv) (v : Stri
 
 /-! ## §4. The `Circ.instantiate` unfoldings.
 
-    Fuel is NOT uniform down a nest: `instantiate` at `fuel+1` recurses at `fuel`, so every peel
+    Fuel is not uniform down a nest: `instantiate` at `fuel+1` recurses at `fuel`, so every peel
     step below spends one unit.  Assuming a uniform fuel is a silent vacuity source. -/
 
 theorem Circ.instantiate_seq' (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
@@ -184,7 +184,7 @@ theorem Circ.instantiate_forRangeDown (genv : GadgetEnv) (aenv : ArrEnv) (fuel :
           (fun acc k => Circ.seq acc (Circ.instantiate genv aenv fuel ((v, k) :: env) b))
           Circ.skip := rfl
 
-/-- **THE ONLY LEMMA THAT CROSSES THE `.call` BOUNDARY.**  It demands a `genv.find` witness, so it
+/-- **The only lemma that crosses the `.call` boundary.**  It demands a `genv.find` witness, so it
 cannot be applied to a gadget the environment does not resolve — which is the failure mode that
 makes `Circ.wires` report `[]` and every footprint claim vacuous. -/
 theorem Circ.instantiate_call_eq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat) (env : VarEnv)
@@ -193,15 +193,15 @@ theorem Circ.instantiate_call_eq (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
     Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)
       = Circ.instantiate genv aenv fuel env
           (d.body.substE (d.params.zip (args.map (fun e => GExpr.lit (e.eval env aenv))))) := by
-  -- THE ARM NOW CARRIES A DIRECTION.  `isRev n = false` is `rfl` at any literal gadget name
+  -- The arm now carries a direction.  `isRev n = false` is `rfl` at any literal gadget name
   -- (the marker is a `List Char` precisely so it reduces — `String.startsWith` does not), so this
-  -- hypothesis costs a caller nothing while making the FORWARD reading explicit.
+  -- hypothesis costs a caller nothing while making the forward reading explicit.
   simp only [Circ.instantiate, hr, Bool.false_eq_true, ite_false, hfind]
   rfl
 
 /-! ## §5. The membership transfer lemmas — the peel steps. -/
 
-/-- **THE INSTANTIATED-LOOP UNION.**  A wire is touched by an instantiated `forRange`
+/-- **The instantiated-loop union.**  A wire is touched by an instantiated `forRange`
 exactly when it is touched by the instantiation of some trip.  This is the lemma that replaces a
 16800-entry `rfl` with one trip's worth of evaluation. -/
 theorem Circ.mem_wires_instantiate_forRange_iff (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
@@ -230,7 +230,7 @@ theorem Circ.mem_wires_instantiate_forRange_at (genv : GadgetEnv) (aenv : ArrEnv
   (Circ.mem_wires_instantiate_forRange_iff genv aenv fuel env wenv v lo hi b x).mpr ⟨k, hk, h⟩
 
 /-- The same, with the trip bound in BOOL form so a caller discharges it by a kernel `rfl` on a
-`Nat.blt` rather than by `decide`.  The loop bound is a `GExpr` that has to be EVALUATED at the
+`Nat.blt` rather than by `decide`.  The loop bound is a `GExpr` that has to be evaluated at the
 use site; `rfl` on the Bool does that inside the kernel. -/
 theorem Circ.mem_wires_instantiate_forRange_at_blt (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
     (env wenv : VarEnv) (v : String) (lo hi : GExpr) (b : Circ) (x k : Nat)
@@ -285,7 +285,7 @@ theorem Circ.mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv : Arr
     x ∈ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
   rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
-/-- `.embed` SHIFTS: the body's wire `w` appears as `o + w`.  Stated so a footprint claim under an
+/-- `.embed` shifts: the body's wire `w` appears as `o + w`.  Stated so a footprint claim under an
 embed cannot silently drop the offset. -/
 theorem Circ.mem_wires_instantiate_embed {x : Nat} (genv : GadgetEnv) (aenv : ArrEnv) (fuel : Nat)
     (env wenv : VarEnv) (o : GExpr) (b : Circ)
@@ -297,19 +297,19 @@ theorem Circ.mem_wires_instantiate_embed {x : Nat} (genv : GadgetEnv) (aenv : Ar
       (fun w => (GExpr.lit (o.eval env aenv)).eval wenv aenv + w)
   exact List.mem_map.mpr ⟨x, h, rfl⟩
 
-/-- The Bool → `Prop` landing pad for the ONE leaf that is actually evaluated.  `rfl` on the Bool
-side is the KERNEL, not `decide` and not `#guard`. -/
+/-- The Bool → `Prop` landing pad for the one leaf that is actually evaluated.  `rfl` on the Bool
+side is the kernel, not `decide` and not `#guard`. -/
 theorem Circ.mem_wires_of_elem (env : VarEnv) (aenv : ArrEnv) (c : Circ) (x : Nat)
     (h : (Circ.wires env aenv c).elem x = true) : x ∈ Circ.wires env aenv c :=
   List.mem_of_elem_eq_true h
 
 /-! ## §6. The confinement side — the same peel run backwards.
 
-    These are the lemmas a REFUTATION needs, and they are strictly harder to use than §5:
-    coverage picks ONE branch, confinement must discharge EVERY branch.  That asymmetry is the whole
+    These are the lemmas a refutation needs, and they are strictly harder to use than §5:
+    coverage picks one branch, confinement must discharge every branch.  That asymmetry is the whole
     reason a repo can accumulate coverage theorems and never notice it has no confinement one.
 
-    What they buy in practice is not a cheaper total — it is a SPLIT one.  A 16800-entry `Circ.wires`
+    What they buy in practice is not a cheaper total — it is a split one.  A 16800-entry `Circ.wires`
     `rfl` exceeds an 8 GB kernel budget as a single normal form; the same traversal cut into the 48
     leaves of the loop nest by these lemmas is 48 independent ~350-entry `rfl`s, and fits. -/
 
@@ -338,7 +338,7 @@ theorem Circ.not_mem_wires_instantiate_call {x : Nat} (genv : GadgetEnv) (aenv :
     x ∉ Circ.wires wenv aenv (Circ.instantiate genv aenv (fuel + 1) env (Circ.call n args MapExpr.idM)) := by
   rw [Circ.instantiate_call_eq genv aenv fuel env n args d hfind hr]; exact h
 
-/-- **CONFINEMENT ACROSS A LOOP** — every trip must miss the wire.  The converse direction of
+/-- **Confinement across a loop** — every trip must miss the wire.  The converse direction of
 `Circ.mem_wires_instantiate_forRange_at`, and the one that makes a refutation attributable. -/
 theorem Circ.not_mem_wires_instantiate_forRange {x : Nat} (genv : GadgetEnv) (aenv : ArrEnv)
     (fuel : Nat) (env wenv : VarEnv) (v : String) (lo hi : GExpr) (b : Circ)
@@ -367,17 +367,17 @@ theorem Circ.not_mem_wires_instantiate_forRangeDown {x : Nat} (genv : GadgetEnv)
 
     Every lemma above is `Prop`-level plumbing and would be just as provable of a `Circ.wires` that
     always returned `[]`.  §7 is what stops that reading: `wires_call_is_empty` records the actual
-    degeneracy the calculus is designed around, and the worked example exercises BOTH directions of
+    degeneracy the calculus is designed around, and the worked example exercises both directions of
     `mem_wires_forRange_iff` on a loop small enough to check by eye. -/
 
-/-- **`Circ.wires` HAS NO `.call` ARM.**  On an un-instantiated gadget leaf it reports the
-EMPTY list — so a coverage spec is FALSE there and a confinement spec is VACUOUSLY TRUE.  This is
+/-- **`Circ.wires` has no `.call` arm.**  On an un-instantiated gadget leaf it reports the
+empty list — so a coverage spec is false there and a confinement spec is vacuously true.  This is
 why every lemma in §4–§6 is stated on `Circ.instantiate …` and never on a raw `.call`. -/
 theorem Circ.wires_call_is_empty (env : VarEnv) (aenv : ArrEnv) (n : String) (args : List GExpr) :
     Circ.wires env aenv (Circ.call n args MapExpr.idM) = [] := rfl
 
 /-- The non-vacuity control, positive half: `forRange "i" 0 3 (X (10 + i))` touches wire `12`,
-proved through `mem_wires_forRange_iff` and NOT by reducing the whole loop. -/
+proved through `mem_wires_forRange_iff` and not by reducing the whole loop. -/
 theorem Circ.control_forRange_touches_twelve (aenv : ArrEnv) :
     (12 : Nat) ∈ Circ.wires [] aenv
       (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3)
@@ -385,8 +385,8 @@ theorem Circ.control_forRange_touches_twelve (aenv : ArrEnv) :
   (Circ.mem_wires_forRange_iff _ _ _ _ _ _ _).mpr
     ⟨2, show (2 : Nat) < 3 by omega, Circ.mem_wires_of_elem _ _ _ _ rfl⟩
 
-/-- …and the negative half: it does NOT touch wire `13`.  This is the direction that fails on a
-degenerate `wires`, and it is proved through the SAME `iff`: every trip is refuted, none skipped. -/
+/-- …and the negative half: it does not touch wire `13`.  This is the direction that fails on a
+degenerate `wires`, and it is proved through the same `iff`: every trip is refuted, none skipped. -/
 theorem Circ.control_forRange_misses_thirteen (aenv : ArrEnv) :
     (13 : Nat) ∉ Circ.wires [] aenv
       (Circ.forRange "i" (GExpr.lit 0) (GExpr.lit 3)

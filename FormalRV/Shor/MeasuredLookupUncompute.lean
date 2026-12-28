@@ -58,7 +58,7 @@ def measBitUncompute (dim q : Nat) (P : BaseUCom dim) : BaseCom dim :=
 
 /-- Gidney's measurement-based lookup-uncompute on a `W`-bit word register at
     positions `pos 0, …, pos (W-1)`, with per-bit phase fixups `P j`:
-    the per-bit steps run sequentially in INCREASING `j` order
+    the per-bit steps run sequentially in increasing `j` order
     (the recursion peels bit `W-1` off the back, so it runs last). -/
 def measWordUncompute (dim : Nat) (pos : Nat → Nat) (P : Nat → BaseUCom dim) :
     Nat → BaseCom dim
@@ -132,7 +132,7 @@ theorem measBit_branch1_basis {dim : Nat} (q : Nat) (hq : q < dim)
 
 /-- **Outcome-1 branch on a computed superposition**:
     `(P ; X q) (P₁ (H_q ψ)) = (√2/2) • ψ'` — the classically-controlled
-    fixup makes the outcome-1 post-state IDENTICAL to the outcome-0 one. -/
+    fixup makes the outcome-1 post-state identical to the outcome-0 one. -/
 theorem measBit_branch1 {dim : Nat} {ι : Type*} (q : Nat) (hq : q < dim)
     (P : BaseUCom dim) (φj : (Nat → Bool) → Bool)
     (hP : ∀ f, uc_eval P * f_to_vec dim f
@@ -200,8 +200,8 @@ theorem measBitUncompute_perfect {dim : Nat} {ι : Type*} (q : Nat) (hq : q < di
 
 /-! ## Headline: the W-fold word uncompute -/
 
-/-- **HEADLINE (density level)**: Gidney's measurement-based LOOKUP-uncompute
-    is the PERFECT uncompute on the lookup-computed family.  For every finite
+/-- **Headline (density level)**: Gidney's measurement-based lookup-uncompute
+    is the perfect uncompute on the lookup-computed family.  For every finite
     superposition `ψ = Σ_{i ∈ s} α_i |g i⟩` whose word bits hold the per-bit
     phase data — `g i (pos j) = φ j (g i)` for all `j < W` — with the word
     positions distinct and the phase predicates word-independent,
@@ -210,7 +210,7 @@ theorem measBitUncompute_perfect {dim : Nat} {ι : Type*} (q : Nat) (hq : q < di
 
     where `ψ' = Σ_{i ∈ s} α_i |g i with all W word bits cleared⟩`: the
     address/data register is untouched (coefficients `α` intact) and the whole
-    word register is released as `|0…0⟩` — with NO second lookup (the channel
+    word register is released as `|0…0⟩` — with no second lookup (the channel
     is H, X, measurement, plus the diagonal fixups `P j`).
 
     Induction over `W`: after the first `W` bits are cleared (IH), bit `W`
@@ -264,11 +264,11 @@ theorem measWordUncompute_perfect {dim : Nat} {ι : Type*} (W : Nat)
 
 /-! ## QROM instantiation (thin: the concrete phase-lookup circuit plugs in here) -/
 
-/-- **QROM-instance corollary**: given ANY phase-fixup family `P` realizing the
+/-- **QROM-instance corollary**: given any phase-fixup family `P` realizing the
     table-lookup phase `φ j f = (T (decAddr f)).testBit j` — with the address
     decoder `decAddr` word-independent — the channel perfectly uncomputes a
     lookup-computed state (word bit `j` holding `T[addr].bit j` on the
-    support).  This is the interface the NEXT stage (the concrete
+    support).  This is the interface the next stage (the concrete
     phase-lookup circuit construction, with its Toffoli count) plugs into:
     it only has to discharge `hP`/`hdec`. -/
 theorem measWordUncompute_qrom {dim : Nat} {ι : Type*} (W : Nat)

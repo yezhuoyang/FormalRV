@@ -191,7 +191,7 @@ theorem selectedXProduct_ops (n : Nat) :
 
     This is the "back-end realization obligation" that the QMeas
     measurement language axiomatizes as `transversal_X_is_logical_X`;
-    here it is PROVED for the qLDPC merged-code construction, code
+    here it is proved for the qLDPC merged-code construction, code
     generally (for any data code, any rectangular merged `H_X`). -/
 theorem surgery_readout_operator (g : SurgeryGadget) (n : Nat)
     (hshape : ∀ r ∈ g.merged_hx, r.length = n)

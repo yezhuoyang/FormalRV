@@ -94,9 +94,9 @@ theorem bb18_css_condition : bb18.css_condition = true :=
     `R = F2[x]/(x^ℓ+1)`; every entry is a single monomial `x^k ↦ [k]`.
     The lifted product `LP(A, A†)` has `n = (3² + 7²)·ℓ` qubits.
 
-    RESIDUE (honest, flagged): `css_condition` is NOT checked for
+    Residue (honest, flagged): `css_condition` is not checked for
     `lp16`/`lp20`/`lp24`/`lpproc` — the orthogonality test over `~2600`
-    columns is infeasible to elaborate here.  These ARE CSS codes: the
+    columns is infeasible to elaborate here.  These are CSS codes: the
     `liftedProduct` constructor's CSS commutation is verified on the
     tiny-LP oracle (`Algebraic.lpTiny`, `css_condition = true` by
     `decide`) and holds for all `A` by the ring algebra

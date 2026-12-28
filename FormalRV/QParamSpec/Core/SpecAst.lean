@@ -63,8 +63,8 @@ inductive CmpOp where
   | eq | ne | lt | le | gt | ge
   deriving Repr, DecidableEq, Inhabited
 
-/-- What a comparison MEANS.  A `def … : Prop` written as a total `match` on the operator, so
-    that at a LITERAL operator (which is all a parsed spec ever contains) it iota-reduces to the
+/-- What a comparison means.  A `def … : Prop` written as a total `match` on the operator, so
+    that at a literal operator (which is all a parsed spec ever contains) it iota-reduces to the
     ordinary Lean relation — `CmpOp.rel .lt 0 k` whnf's to `0 < k`, not to an opaque application.
     That reduction is what lets a consumer write `hw.1 : 0 < djN env` with no rewriting. -/
 def CmpOp.rel : CmpOp → Nat → Nat → Prop
@@ -75,13 +75,13 @@ def CmpOp.rel : CmpOp → Nat → Nat → Prop
   | .gt, a, b => a > b
   | .ge, a, b => a ≥ b
 
-/-- How the surface spells each comparison (the CANONICAL, Unicode spelling). -/
+/-- How the surface spells each comparison (the canonical, Unicode spelling). -/
 def CmpOp.spelling : CmpOp → String
   | .eq => "=" | .ne => "≠" | .lt => "<" | .le => "≤" | .gt => ">" | .ge => "≥"
 
 /-! ## §2 The proposition layer -/
 
-/-- **A SPECIFICATION PROPOSITION, AS DATA.**
+/-- **A specification proposition, as data.**
 
     One constructor per production of `FormalRV/QParamSpec/QParam/GRAMMAR.md` §2.  `allLt`/`exLt` are the
     **bounded** quantifiers — the grammar has no unbounded one, and an unbounded `∀` over ℕ is
@@ -101,30 +101,30 @@ inductive SProp where
   | exLt  (v : String) (bound : GExpr) (body : SProp)
   deriving Repr, DecidableEq, Inhabited
 
-/-- **THE RESERVED AMBIENT WIDTH.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4: `dim` is "a RESERVED name,
+/-- **The reserved ambient width.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §4: `dim` is "a reserved name,
     always in scope … not a `params` entry and must not be declared as one".
 
     It is an `abbrev` deliberately: `SProp.holds` conses `(dimVar, dim)` onto the environment,
-    and a REDUCIBLE constant is unfolded by `whnf` without thought, so the `String.beq` that
-    `GExpr.eval`'s `List.find?` performs against it still reduces at a SYMBOLIC `env`.  That
+    and a reducible constant is unfolded by `whnf` without thought, so the `String.beq` that
+    `GExpr.eval`'s `List.find?` performs against it still reduces at a symbolic `env`.  That
     reduction is the whole reason a consumer's `0 < djN env` ascription still type-checks. -/
 abbrev dimVar : String := "dim"
 
 /-! ## §3 The one interpreter
 
 Modelled on `FormalRV/QParamSpec/Parser.lean`'s shipped `underBinders`/`WireObligation.holds`: a
-structurally recursive `def … : Prop` with the recursive argument LAST, so the environment may
-grow under a binder.  It is deliberately NOT `partial` — a `partial def` is kernel-opaque and
+structurally recursive `def … : Prop` with the recursive argument last, so the environment may
+grow under a binder.  It is deliberately not `partial` — a `partial def` is kernel-opaque and
 nothing would reduce.
 
-**`and` DENOTES `∧`, AND LEAN'S `∧` IS RIGHT-ASSOCIATIVE.**  Together with right-associative
-parsing (`FormalRV/QParamSpec/Parser.lean` §8) this makes `a ∧ b ∧ c ∧ d ∧ e` denote a RIGHT-NESTED `And`,
+**`and` denotes `∧`, and Lean's `∧` is right-associative.**  Together with right-associative
+parsing (`FormalRV/QParamSpec/Parser.lean` §8) this makes `a ∧ b ∧ c ∧ d ∧ e` denote a right-nested `And`,
 which is what an `obtain ⟨h₁, h₂, h₃, h₄, h₅⟩` destructuring needs.  A left-associative parse
 would denote `(((a ∧ b) ∧ c) ∧ d) ∧ e`, and every five-way destructuring in the tree would break.
-This is a deliberate DIVERGENCE from `GRAMMAR.md` §3, which lists `∧`/`∨` as left-associative.
+This is a deliberate divergence from `GRAMMAR.md` §3, which lists `∧`/`∨` as left-associative.
 The reasoning is written out at `FormalRV/QParamSpec/Parser.lean` §2b, at the parser that makes the choice. -/
 
-/-- The meaning of an `SProp` in an environment that ALREADY BINDS `dim`.  Use `SProp.holds`. -/
+/-- The meaning of an `SProp` in an environment that already binds `dim`.  Use `SProp.holds`. -/
 def SProp.holdsIn : VarEnv → ArrEnv → SProp → Prop
   | _,   _,    .tt          => True
   | _,   _,    .ff          => False
@@ -137,28 +137,28 @@ def SProp.holdsIn : VarEnv → ArrEnv → SProp → Prop
   | env, aenv, .allLt v b p => ∀ x, x < b.eval env aenv → holdsIn ((v, x) :: env) aenv p
   | env, aenv, .exLt  v b p => ∃ x, x < b.eval env aenv ∧ holdsIn ((v, x) :: env) aenv p
 
-/-- **WHAT A PARSED `requires` ASSERTS.**
+/-- **What a parsed `requires` asserts.**
 
-    `dim` — the ambient device width — is a RESERVED name and is bound HERE, by CONSING
+    `dim` — the ambient device width — is a reserved name and is bound here, by consing
     `("dim", dim)` onto the front of the environment.  Two things follow, and both are the point:
 
     * a spec may write `dim` anywhere §1 admits a number, with no `params` entry (grammar §4);
-    * consing at the FRONT means `dim` SHADOWS any homonym, and — because `"dim"` is a literal —
-      `GExpr.eval`'s lookup of any OTHER name steps past it definitionally.  So
-      `(GExpr.var "n").eval (("dim", d) :: env) []` is DEFEQ to `(GExpr.var "n").eval env []`
+    * consing at the front means `dim` shadows any homonym, and — because `"dim"` is a literal —
+      `GExpr.eval`'s lookup of any other name steps past it definitionally.  So
+      `(GExpr.var "n").eval (("dim", d) :: env) []` is defeq to `(GExpr.var "n").eval env []`
       at a symbolic `env`, which is what keeps `FormalRV/Examples/DJ/GadgetSpec.lean`'s `djN env` visible.
 
-    WITHOUT this binding, `dim` would parse as `GExpr.var "dim"` and `GExpr.eval` returns `0`
+    Without this binding, `dim` would parse as `GExpr.var "dim"` and `GExpr.eval` returns `0`
     for an unbound name — so `n + 1 ≤ dim` would silently become `n + 1 ≤ 0`, i.e. a precondition
-    that is FALSE everywhere.  An unsatisfiable spec, not a wrong-looking one.  The parser
-    additionally REFUSES `dim` as a `params` entry (`FormalRV/QParamSpec/Parser.lean` §8). -/
+    that is false everywhere.  An unsatisfiable spec, not a wrong-looking one.  The parser
+    additionally refuses `dim` as a `params` entry (`FormalRV/QParamSpec/Parser.lean` §8). -/
 def SProp.holds (dim : Nat) (env : VarEnv) (aenv : ArrEnv) (p : SProp) : Prop :=
   p.holdsIn ((dimVar, dim) :: env) aenv
 
 /-! ## §4 Scope — a typo must not silently read as `0`
 
 `GExpr.eval` returns `0` for an unbound name, so an unchecked free variable in a `requires` is
-not a parse error but a SILENT `0`, and `n + 1 ≤ dim` with `dim` unbound is false-everywhere.
+not a parse error but a silent `0`, and `n + 1 ≤ dim` with `dim` unbound is false-everywhere.
 `FormalRV/QParamSpec/Parser.lean` §8 spends these two functions to refuse that. -/
 
 /-- Free variables of a proposition, given the names already bound. -/
@@ -180,26 +180,26 @@ def SProp.arrSyms : SProp → List String
 
 /-! ## §4b Substitution — what a `define` call expands to
 
-**THIS IS THE WHOLE OF `define`.**  A call `f(e₁, …, eₖ)` becomes `body[xᵢ ↦ eᵢ]`, computed
-HERE and at parse time.  `GExpr.subst` already does the arithmetic half (`GateLang.lean`) and it is
-unconditionally capture-free, because `GExpr` HAS NO BINDERS.  `SProp` does — `allLt`/`exLt` — so
-this function has to be capture-AVOIDING, and that is the only reason it is not one line per
+**This is the whole of `define`.**  A call `f(e₁, …, eₖ)` becomes `body[xᵢ ↦ eᵢ]`, computed
+here and at parse time.  `GExpr.subst` already does the arithmetic half (`GateLang.lean`) and it is
+unconditionally capture-free, because `GExpr` has no binders.  `SProp` does — `allLt`/`exLt` — so
+this function has to be capture-avoiding, and that is the only reason it is not one line per
 constructor.
 
-THE CAPTURE IS REAL AND IT IS SILENT.  `define Order(a, r, N) = … ∀ s < r . …` called as
+The capture is real and it is silent.  `define Order(a, r, N) = … ∀ s < r . …` called as
 `Order(2, s, 15)` from inside a `∀ s < n .` at the call site would, under a naive substitution,
 put the CALLER's `s` under the BODY's `∀ s` and make the clause say something else — a spec that
 is readable, self-consistent and wrong, which is precisely the failure mode `GRAMMAR.md` §5
-warns about.  The binder is α-RENAMED instead (`freshName`), so no input is refused for it. -/
+warns about.  The binder is α-renamed instead (`freshName`), so no input is refused for it. -/
 
-/-- A name not in `avoid`, obtained by priming.  FUELLED, not `partial`: a `partial def` is
+/-- A name not in `avoid`, obtained by priming.  Fuelled, not `partial`: a `partial def` is
     kernel-opaque, and this runs inside the parser whose output the kernel later sees. -/
 def freshName : Nat → List String → String → String
   | 0,        _,     v => v
   | fuel + 1, avoid, v => if avoid.contains v then freshName fuel avoid (v ++ "'") else v
 
-/-- **CAPTURE-AVOIDING SUBSTITUTION OF `GExpr`s FOR VARIABLES.**  `σ` is looked up by name;
-    a binder SHADOWS an entry of `σ`, and is α-renamed when an entry's VALUE would be captured. -/
+/-- **Capture-avoiding substitution of `GExpr`s for variables.**  `σ` is looked up by name;
+    a binder shadows an entry of `σ`, and is α-renamed when an entry's value would be captured. -/
 def SProp.substE (σ : List (String × GExpr)) : SProp → SProp
   | .tt         => .tt
   | .ff         => .ff
@@ -226,8 +226,8 @@ def SProp.substE (σ : List (String × GExpr)) : SProp → SProp
 
 /-! ## §5 A whole `spec` block -/
 
-/-- **A `spec <unit>:` BLOCK.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines; PHASE 1 reads
-    exactly one of them, `requires`, and `FormalRV/QParamSpec/Parser.lean` REFUSES the other four rather than
+/-- **A `spec <unit>:` block.**  `FormalRV/QParamSpec/QParam/GRAMMAR.md` §7 mandates five lines; phase 1 reads
+    exactly one of them, `requires`, and `FormalRV/QParamSpec/Parser.lean` refuses the other four rather than
     ignoring them — a line silently dropped is a spec that says less than it appears to.
 
     `requires` has no default that could be mistaken for a parse: the parser refuses a `spec`
@@ -237,20 +237,20 @@ structure SpecDecl where
   unit     : String
   /-- The arithmetic precondition. -/
   requires : SProp := .tt
-  /-- **THE NAMES THE BLOCK'S `∀`/`∃` PREFIX BINDS.**  A spec block may open with a binder
+  /-- **The names the block's `∀`/`∃` prefix binds.**  A spec block may open with a binder
       prefix on its own line — `∀ i < P + 1 . ∀ y < 2^m . ∀ x0 < 2^D .` — which scopes over the
       whole Hoare triple, `requires` included.
 
-      THE READER DROPPED IT, AND THE PRECONDITION READ AS VACUOUS.  The prefix line is its own
+      The reader dropped it, and the precondition read as vacuous.  The prefix line is its own
       logical line (the folder splits on `∀`), so `requires … ∧ tOff = i*primeStride + offL1`
-      met `i` as a FREE name — and `GExpr.eval` reads an unbound name as `0`, i.e. the clause
+      met `i` as a free name — and `GExpr.eval` reads an unbound name as `0`, i.e. the clause
       silently became `tOff = offL1`.  `checkFile` caught it as `specFreeName` only in
       `Gidney2025`; `MeasAdder`, `Lookup` and `Shor` have the same prefix and escaped
       solely because their `requires` happens not to mention the bound names.
 
-      RECORDED, NOT FOLDED INTO `requires`.  Universally closing the precondition would change
-      what every one of those files' reflected `requires` MEANS — and it is not even expressible
-      here: `Lookup`'s prefix is `∀ y < 2^W . ∀α .`, and `∀α` is an AMPLITUDE binder that this
+      Recorded, not folded into `requires`.  Universally closing the precondition would change
+      what every one of those files' reflected `requires` means — and it is not even expressible
+      here: `Lookup`'s prefix is `∀ y < 2^W . ∀α .`, and `∀α` is an amplitude binder that this
       `SProp` has no form for.  The names are what the scope check needs, so the names are what is
       kept. -/
   binders  : List String := []
@@ -258,21 +258,21 @@ structure SpecDecl where
 
 /-! ## §5b A `define` declaration — `FormalRV/QParamSpec/QParam/GRAMMAR.md` §5
 
-**A `define` IS A MACRO AND ITS BODY IS ALREADY-PARSED DATA.**  `define f(x, …) = e` is stored
-here as its formals and its body; a CALL is expanded by `SProp.substE` / `GExpr.subst` (§4b) at
+**A `define` is a macro and its body is already-parsed data.**  `define f(x, …) = e` is stored
+here as its formals and its body; a call is expanded by `SProp.substE` / `GExpr.subst` (§4b) at
 parse time, so nothing downstream of the parser ever sees a `define` — not `holdsIn`, not `ToExpr`,
 not a lane.  That is the design ruling, and its two consequences are the reason for it: `SProp`
 gains no constructor (§0.1 rule 1) and the reflected proposition is the expanded one, so a
 consumer's `Iff.rfl` against hand-written conjuncts keeps working.
 
-**A BODY IS ARITHMETIC *OR* A PROPOSITION, AND WHICH ONE IS PART OF THE DECLARATION.**
+**A body is arithmetic *or* A proposition, and which one is part of the declaration.**
 `GRAMMAR.md` §5 gives both in one list — `carryIdx(i) = 3·i + 2` next to
 `Order(a, r, N) = 0 < r ∧ …` — and they are not interchangeable: an arithmetic body may only be
 called where a number is admissible and a propositional one only where a proposition is.  The
 parser refuses the cross (`Err.specDefineKind`) instead of coercing, because there is no coercion
 that would not be an invention.
 
-`DefBody` IS NOT A SECOND PROPOSITION TYPE.  It is a two-way TAG over the two types that already
+`DefBody` is not a second proposition type.  It is a two-way tag over the two types that already
 exist; `scripts/checks/check_spec_one_home.py` bans a second `SProp`/`SExpr` and this is neither. -/
 
 /-- The right-hand side of a `define`: arithmetic (`GExpr`) or a proposition (`SProp`). -/
@@ -291,8 +291,8 @@ def DefBody.arrSyms : DefBody → List String
   | .expr e => e.arrSyms
   | .prop p => p.arrSyms
 
-/-- **ONE `define` DECLARATION.**  `formals` are stored VERBATIM, including a formal that is not
-    an identifier: `define f(0, a) = …` and `define f(k+1, a) = …` are §5's RECURSIVE shape, which
+/-- **One `define` declaration.**  `formals` are stored verbatim, including a formal that is not
+    an identifier: `define f(0, a) = …` and `define f(k+1, a) = …` are §5's recursive shape, which
     parse-time expansion cannot implement, and storing the formal as written is what lets
     `checkFile` refuse it by name rather than mis-parse it into something plausible. -/
 structure DefineDecl where

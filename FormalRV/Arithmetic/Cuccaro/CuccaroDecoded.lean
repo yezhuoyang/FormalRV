@@ -174,7 +174,7 @@ theorem cuccaro_carry_eq_Adder_carry
 
 /-! ## Decoded correctness of the full Cuccaro adder. -/
 
-/-- **HEADLINE — decoded target-register correctness for arbitrary
+/-- **Headline — decoded target-register correctness for arbitrary
 carry-in.**  After running the full Cuccaro adder on
 `cuccaro_input_F q_start c_in a b`, the target register decodes to
 `(a + b + c_in.toNat) % 2^bits`. -/

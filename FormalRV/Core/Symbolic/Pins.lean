@@ -34,7 +34,7 @@ private def indicator : NExpr := .sub (n 1) (.sub (n 1) (.add (.add (v "rec") (v
 -- The whole guarded term folds to its weight.
 #guard norm (.mul indicator (n 26000)) = [([], 26000)]
 
--- A guard whose argument may be zero does NOT fold: `1 - (1 - (rec + n - 1))` stays an atom.
+-- A guard whose argument may be zero does not fold: `1 - (1 - (rec + n - 1))` stays an atom.
 #guard (norm (.sub (n 1) (.sub (n 1) (.sub (.add (v "rec") (v "n")) (n 1))))).length = 1
 #guard norm (.sub (n 1) (.sub (n 1) (.sub (.add (v "rec") (v "n")) (n 1)))) ≠ [([], 1)]
 
@@ -81,7 +81,7 @@ private def indicator : NExpr := .sub (n 1) (.sub (n 1) (.add (.add (v "rec") (v
                   (.mul (.sub (v "D") (v "cl")) (.sub (.add (v "D") (v "cl")) (n 2)))
        norm (Poly.toExpr (norm e)) = norm e
 
--- THE KERNEL PATH: the same fold, checked by `decide`, not by the interpreter.
+-- The kernel path: the same fold, checked by `decide`, not by the interpreter.
 example : norm indicator = [([], 1)] := by decide
 
 example : norm (.add (.mul (v "a") (v "p")) (.mul (v "a") (v "q")))

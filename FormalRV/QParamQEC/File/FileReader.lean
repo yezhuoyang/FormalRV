@@ -46,17 +46,17 @@ def parseWitness (ln : Nat) (s : String) : Except String WPoint :=
 
 /-- `resource { merges: 4, extracts: n, decodes: 2*n }` — the claim, as an `IdxExpr`.
 
-**A RESOURCE VALUE IS SYMBOLIC, AND DEMANDING A NUMERAL REFUSED EIGHT OF THE TEN PARAMETRIC
-EXAMPLES.**  `toNat?` was the reader here, so `merges: n` — which is what a file with `params n`
+**A resource value is symbolic, and demanding a numeral refused eight of the ten parametric
+examples.**  `toNat?` was the reader here, so `merges: n` — which is what a file with `params n`
 must write — was rejected as "not a numeral", and the message named the resource key, so it read
 like a malformed file rather than a language that could not say what the corpus says.
 
-AND IT MADE THE NEGATIVE CONTROL VACUOUS.  `wrong_resource_control.qec` is supposed to be
-refused because `extracts: 5` contradicts a loop that extracts `r` times.  It WAS refused — for
+And it made the negative control vacuous.  `wrong_resource_control.qec` is supposed to be
+refused because `extracts: 5` contradicts a loop that extracts `r` times.  It was refused — for
 writing `decodes: r`.  A control refused for the wrong reason looks exactly like a control that
 works, and it goes on looking that way until something else starts passing.
 
-A malformed entry is REFUSED rather than dropped: a key that silently vanished here would make
+A malformed entry is refused rather than dropped: a key that silently vanished here would make
 the cost obligation pass on a claim the file never made. -/
 def parseClaims (ln : Nat) (l : String) : Except String (List (String × IdxExpr)) :=
   let t := (l.drop 8).toString.trimAscii.copy
@@ -82,12 +82,12 @@ structure FState where
   arrays  : List String := []
   pts     : List WPoint := []
   fams    : List FamilyE := []
-  /-- `codes:` — the file's registry of code TYPES.  Names no register and allocates no patch. -/
+  /-- `codes:` — the file's registry of code types.  Names no register and allocates no patch. -/
   types   : List CodeType := []
-  /-- The program's register declarations, kept SYMBOLICALLY for the printer. -/
+  /-- The program's register declarations, kept symbolically for the printer. -/
   progRegs : List RegDecl := []
   -- `regs : List (String × List FamilyE)` — "each gadget's declared registers, for the call-site
-  --   compatibility check" — WAS DELETED HERE.  It was WRITE-ONLY: one assignment in `readTop` and
+  --   compatibility check" — was deleted here.  It was write-only: one assignment in `readTop` and
   --   not a single reader in the tree.  The check it was reserved for now exists (§0b′, the call
   --   production) and reads `GadgetR.gad.regs` and the CALLER's `ReadCtx.fams` instead, because
   --   those are what the call site has in hand.  A field whose docstring names a check it does not
@@ -106,8 +106,8 @@ structure FState where
 
 instance : Inhabited FState := ⟨{}⟩
 
-/-- **THE SECTION READER.**  Sections live at indentation `0`; everything deeper belongs to the
-section above it and is consumed by the reader for that section — which RETURNS ITS REMAINDER. -/
+/-- **The section reader.**  Sections live at indentation `0`; everything deeper belongs to the
+section above it and is consumed by the reader for that section — which returns its remainder. -/
 def readTop : Nat → FState → Lines → Except String FState
   | 0, _, _ => .error "file reader ran out of fuel — this is a reader defect, not a file defect"
   | _ + 1, S, [] => .ok S
@@ -128,10 +128,10 @@ def readTop : Nat → FState → Lines → Except String FState
       let after := rest.drop body.length
       if body.isEmpty then .error s!"line {ln}: `codes:` declares nothing"
       else
-        -- §0b.  `codes:` LISTS TYPES.  A line naming a register is REFUSED by
+        -- §0b.  `codes:` lists types.  A line naming a register is refused by
         --    `parseCodeType`, because that named block is exactly what a gadget must not reach.
-        -- A TYPE LINE MAY OPEN A `stab` BLOCK (§0c): `Surface [[9,1,3]]:` followed by INDENTED
-        --    `stab` / `logX[j]` / `logZ[j]` lines.  The block is folded into the type and CHECKED
+        -- A type line may open a `stab` block (§0c): `Surface [[9,1,3]]:` followed by indented
+        --    `stab` / `logX[j]` / `logZ[j]` lines.  The block is folded into the type and checked
         --    by `stabOK` right here — a group carried and not checked is decoration.
         let minInd := (body.map (fun e => e.2.1)).foldl Nat.min 1000
         let step : Except String (List CodeType) :=
@@ -163,19 +163,19 @@ def readTop : Nat → FState → Lines → Except String FState
                       .error s!"line {e.1}: code type `{ty.tyName}` is listed twice"
                     else .ok (ts ++ [ty]))
             (.ok S.types)
-        -- every DECLARED group is held to `stabOK`; a type with no block is untouched.
-        -- **KEYED ON `t.stab.isSome` — ON A *WRITTEN* BLOCK — AND THAT IS THE POINT (§0d).**
-        --    The registry may SUPPLY a basis where the file is silent, and it is consulted in
-        --    `resolveRegs`, not here.  Do NOT "optimise" this into `if the name is a registry code
+        -- every declared group is held to `stabOK`; a type with no block is untouched.
+        -- **Keyed on `t.stab.isSome` — on a *written* block — and that is the point (§0d).**
+        --    The registry may supply a basis where the file is silent, and it is consulted in
+        --    `resolveRegs`, not here.  Do not "optimise" this into `if the name is a registry code
         --    then skip`: that is the vacuity hole the whole lane was designed around — a file
-        --    could then write a WRONG group under `LP20` and have it ignored, which is worse than
+        --    could then write a wrong group under `LP20` and have it ignored, which is worse than
         --    where §0c started.
         let step : Except String (List CodeType) := step.bind (fun (ts : List CodeType) =>
           match ts.findSome? (fun (t : CodeType) =>
                   match t.stab with
                   | none => none
                   | some d =>
-                    -- the group itself, THEN its agreement with the construction where one exists
+                    -- the group itself, then its agreement with the construction where one exists
                     match stabOK t.tyName t.n t.k d with
                     | some e => some e
                     | none => t.code.bind (fun c => declMatchesCode t.tyName c d)) with
@@ -185,8 +185,8 @@ def readTop : Nat → FState → Lines → Except String FState
         | .error e => .error e
         | .ok ts => readTop f { S with types := ts } after
     else if l.startsWith "gadget " && l.endsWith ":" then
-      -- `dropUsesE` HERE IS NOT COSMETIC — WITHOUT IT THE SUFFIX IS SWALLOWED SILENTLY, WHICH
-      --   IS WORSE THAN A REFUSAL.  For
+      -- `dropUsesE` here is not cosmetic — without it the suffix is swallowed silently, which
+      --   Is worse than a refusal.  For
       --       gadget jointZZ(a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: 2:
       --   the old body split on `(` and handed `parseParams` the string
       --       "a, b, rv_ancbase, rv_synbase, rv_recbase) uses c: 48, anc: 5, q: "
@@ -196,14 +196,14 @@ def readTop : Nat → FState → Lines → Except String FState
       --   that was correct.
       match (dropUsesE (((l.drop 7).toString.trimAscii.copy).dropEnd 1).copy).splitOn "(" with
       | [nm0, ps] =>
-        -- A GADGET DECLARES ITS TOTALS IN A BRACKET, exactly as `.prog` does:
+        -- A gadget declares its totals in a bracket, exactly as `.prog` does:
         --   `gadget groverIterate[q: anc + n - 2](n, s, anc):`.  The bracket sits
         --   between the name and the formals, so the name is what precedes it.
-        --   Without this the gadget's NAME became `jointZZ[q: 2, c: 48, anc: 5]`
+        --   Without this the gadget's name became `jointZZ[q: 2, c: 48, anc: 5]`
         --     and every call to `jointZZ` then named an undeclared gadget.
         let nm := (nm0.splitOn "[").headD nm0
-        -- §0b.  The signature carries INDEX formals and REGISTER declarations.  The gadget
-        --    addresses ONLY the registers named here — `unknownReg` refuses anything else — and
+        -- §0b.  The signature carries index formals and register declarations.  The gadget
+        --    addresses only the registers named here — `unknownReg` refuses anything else — and
         --    each register contributes a synthesised `<Name>base` formal, because the body is
         --    compiled once and the caller supplies the offset.
         match parseParams (ps.dropEnd 1).copy with
@@ -234,7 +234,7 @@ def readTop : Nat → FState → Lines → Except String FState
       | none, _ => .error s!"line {ln}: expected `program[q: E, c: E, anc: E] (Type[N] Name, …):`"
       | _, none => .error s!"line {ln}: expected `program[q: E, c: E, anc: E] (Type[N] Name, …):`"
       | some (q, c, a), some (_, regsS) =>
-        -- §0b.  THE PROGRAM IS THE ROOT: its registers ARE the file's patches, laid out by
+        -- §0b.  The program is the root: its registers are the file's patches, laid out by
         --    prefix sum.  `codes:` supplied the types; this line supplies the blocks.
         match parseParams regsS with
         | .error e => .error s!"line {ln}: {e}"
@@ -269,7 +269,7 @@ def readTop : Nat → FState → Lines → Except String FState
       | .ok kvs => readTop f { S with claims := S.claims ++ kvs } rest
     else .error s!"line {ln}: unknown section `{l}`"
 
-/-- **C7** — the declared `program[q:, c:, anc:]` widths against the body, at EVERY point. -/
+/-- **C7** — the declared `program[q:, c:, anc:]` widths against the body, at every point. -/
 def checkHeader (S : FState) (pts : List WPoint) : Except String Unit :=
   match firstSome
           (fun (p : WPoint) =>
@@ -314,11 +314,11 @@ read, so a call can never name a gadget declared later. -/
 /-- A gadget table whose bodies are already resolved: name, formals, resolved body. -/
 abbrev ResolvedEnv := List (String × List String × QECProg)
 
-/-- Rewrite every `.call` to the `callProg` encoding against an ALREADY-RESOLVED table.
+/-- Rewrite every `.call` to the `callProg` encoding against an already-resolved table.
 
-**AN UNRESOLVABLE CALL IS A REFUSAL, NOT A `.skip`.**  At PPM the miss arm is `| none => .lit 0`
+**An unresolvable call is a refusal, not a `.skip`.**  At PPM the miss arm is `| none => .lit 0`
 (`Descent/QParamPPM.lean:654`) — a call to a name nobody defined expands to a program that costs
-NOTHING, which is the defect this whole node exists to stop reproducing. -/
+nothing, which is the defect this whole node exists to stop reproducing. -/
 def resolveIn (G : ResolvedEnv) : QECProg → Except String QECProg
   | .skip => .ok .skip
   | .stmt s => .ok (.stmt s)
@@ -334,7 +334,7 @@ def resolveIn (G : ResolvedEnv) : QECProg → Except String QECProg
           --   within one expansion, and a resolved program is never printed back.
           else .ok (callProg 0 formals args body)
 
-/-- Resolve the gadget table itself, in DECLARATION ORDER — each body against its predecessors.
+/-- Resolve the gadget table itself, in declaration order — each body against its predecessors.
 A fold, so termination is the list's, not a fuel's. -/
 def resolveEnv (gads : List Gadget) : Except String ResolvedEnv :=
   gads.foldl
@@ -347,7 +347,7 @@ def resolveEnv (gads : List Gadget) : Except String ResolvedEnv :=
         | .ok b => .ok (G ++ [(g.name, g.formals, b)]))
     (.ok [])
 
-/-- **THE FILE'S PROGRAM, RESOLVED.**  The one call a cost column should be handed.
+/-- **The file's program, resolved.**  The one call a cost column should be handed.
 
 `QECProg.hasCall` on the result is `false` by construction — that is the property that makes a
 number quoted off it mean anything, and it is worth asserting at the call site rather than assuming
@@ -357,33 +357,33 @@ def resolveProg (gads : List Gadget) (p : QECProg) : Except String QECProg := do
 
 /-! ## §14b. The `resource` line is an obligation, not a label.
 
-The seven keys are COUNTED off the program the same reader just built, and compared to what the file
-CLAIMS, at every witness point.  Both operands come from the same bytes — the claim from the
+The seven keys are counted off the program the same reader just built, and compared to what the file
+claims, at every witness point.  Both operands come from the same bytes — the claim from the
 `resource` line, the count from the `program` block — so there is nothing for a human to transcribe
 and nothing to fall out of step.
 
-**AN UNKNOWN KEY IS REFUSED, NOT IGNORED.**  A `resource { merges: 4, widgets: 9 }` whose second
+**An unknown key is refused, not ignored.**  A `resource { merges: 4, widgets: 9 }` whose second
 key nothing counts would otherwise be a claim the file makes and no one checks — and it would read
 as checked, because the line is there and the file is green.  That is the vacuity `01`–`09` already
 demonstrate by carrying no `resource` block at all; there is no reason to build a second way in. -/
 
-/-- The seven counted columns, by the name a `resource` line uses.  These are the CANONICAL
+/-- The seven counted columns, by the name a `resource` line uses.  These are the canonical
 columns from `Kernel/Resource.lean`, `Kernel/DecodeColumn.lean` and `Semantics/BatchRank.lean` — not
 a second counter written here, which could only ever agree with them by luck. -/
 def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :=
   match k with
   | "merges"   => some FormalRV.QEC.Kernel.Resource.progMerges
-  -- THE SEAM COUNT AND THE PRODUCT COUNT ARE DIFFERENT NUMBERS.  A `mergeBatch` opens ONE
-  --   seam (`merges`) measuring SEVERAL logical products (`ppms`).  That difference IS the
+  -- The seam count and the product count are different numbers.  A `mergeBatch` opens one
+  --   seam (`merges`) measuring several logical products (`ppms`).  That difference is the
   --   high-rate-surgery speedup, and until these two rows existed the width appeared in no
   --   checkable column at all: `Resource.stmtMerges` prices `.mergeBatch _ => 1`, so a width-1160
   --   seam and a width-1 seam were the same file as far as `resource` could tell.
   | "ppms"     => some FormalRV.QEC.Kernel.Resource.progPPMs
-  -- AND `ppms` ALONE IS INFLATABLE FROM THE FILE'S OWN TEXT: `mergeBatch [P,P,P]` DECLARES 3
-  --   and is worth 1.  This is the honest unit, `dim⟨L⟩`.  It is OPT-IN — `checkClaims` iterates
-  --   over the keys the FILE writes — so a file may claim `ppms` and omit `ppmrank`.  It is a
+  -- And `ppms` alone is inflatable from the file's own text: `mergeBatch [P,P,P]` declares 3
+  --   and is worth 1.  This is the honest unit, `dim⟨L⟩`.  It is opt-in — `checkClaims` iterates
+  --   over the keys the file writes — so a file may claim `ppms` and omit `ppmrank`.  It is a
   --   column, not a substitute for the disjointness/independence obligations on the statement
-  --   itself (§9a); what it buys is that a fabricated speedup cannot be CLAIMED honestly.
+  --   itself (§9a); what it buys is that a fabricated speedup cannot be claimed honestly.
   | "ppmrank"  => some FormalRV.QEC.Semantics.BR.progPPMRank
   | "extracts" => some FormalRV.QEC.Kernel.Decode.progExtracts
   | "decodes"  => some FormalRV.QEC.Kernel.Decode.progDecodes
@@ -394,12 +394,12 @@ def countedColumn (k : String) : Option ((String → Nat) → QECProg → Nat) :
 /-! ### Grounding the tables before counting
 
 `Resource.progMagic` and friends take `env : String → Nat` and evaluate every `IdxExpr` with
-`e.eval env` — no ARRAY environment.  `IdxExpr.eval` reads an unbound table as **0**, silently, so
-a program whose trip count is `tSynth[j+1]` was counted as a loop of ZERO trips: `ppmrot.qec`
+`e.eval env` — no array environment.  `IdxExpr.eval` reads an unbound table as **0**, silently, so
+a program whose trip count is `tSynth[j+1]` was counted as a loop of zero trips: `ppmrot.qec`
 claims `magic: tSynth[j+1] = 1` and the columns reported **0**.
 
 The witness point supplies the tables; grounding them into the term before counting is what a
-witness point is FOR, and it keeps the columns' signatures untouched. -/
+witness point is for, and it keeps the columns' signatures untouched. -/
 
 /-- Replace every `arr` read by its value at this point. -/
 def groundArr (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : IdxExpr → IdxExpr
@@ -437,7 +437,7 @@ def groundStmt (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : QECStm
   | .split st => .split st
   | .decode r sr => .decode (groundArr aenv env r) sr
   | .magic k c d => .magic k (groundArr aenv env c) d
-  -- A FRAME'S TARGET IS GROUNDED LIKE ANY OTHER, and it must be: its factors carry `patch` and
+  -- A frame's target is grounded like any other, and it must be: its factors carry `patch` and
   --   `logical` indices exactly as a merge's do, so leaving them symbolic here would make a
   --   grounded program still mention a table read.
   | .frameUpd t => .frameUpd (t.map (groundFac aenv env))
@@ -458,8 +458,8 @@ def groundProg (aenv : FormalRV.Symbolic.ArrEnv) (env : String → Nat) : QECPro
 
 /-- Check every claimed key against its column, at every point.
 
-**`prog` MUST BE RESOLVED.**  Every column charges a `.call` zero (`QECProg.hasCall` says why),
-so handing this the raw program would price a file whose whole body is one gadget call at ZERO and
+**`prog` must be resolved.**  Every column charges a `.call` zero (`QECProg.hasCall` says why),
+so handing this the raw program would price a file whose whole body is one gadget call at zero and
 report the `resource` line as satisfied.  The caller resolves; this asserts it rather than trusting
 it, because "I resolved first" is exactly the kind of discipline that holds until it doesn't. -/
 def checkClaims (prog : QECProg) (claims : List (String × IdxExpr)) (pts : List WPoint) :
@@ -477,7 +477,7 @@ checks."
             | some col =>
                 firstSome (fun (p : WPoint) =>
                   let want := kv.2.eval p.env p.aenv
-                  -- ground the tables INTO the term, then count.  See the note above.
+                  -- ground the tables into the term, then count.  See the note above.
                   let got  := col p.env (groundProg p.aenv p.env prog)
                   if want == got then none
                   else some s!"`resource` claims {kv.1}: {kv.2.pretty} = {want}, but the program \
@@ -487,10 +487,10 @@ performs {got} at witness `{p.pretty}`")
   | some e => .error e
   | none => .ok ()
 
-/-- EVERYTHING THE READER RECOVERS.
+/-- Everything the reader recovers.
 
 `QecFile` (§4) is `Render.renderFile`'s input and is left exactly as it was, which means it has no
-place for the `arrays` line, a point's TABLES, or a family count that is an `IdxExpr`.  Those are
+place for the `arrays` line, a point's tables, or a family count that is an `IdxExpr`.  Those are
 not decoration — without them the checks above cannot be re-run by a later consumer — so they ride
 here, and `QecFile` is the projection. -/
 structure QecSource where
@@ -500,28 +500,28 @@ structure QecSource where
   fams    : List FamilyE := []
   gadgets : List Gadget := []
 
-/-- **THE PARSE.**
+/-- **The parse.**
 
-`QecSource.file.decl` grounds the family counts at the FIRST witness point, because
+`QecSource.file.decl` grounds the family counts at the first witness point, because
 `BlockFamily.count` is a `Nat` (`BlockFamily` in `FormalRV/QParamQEC/Layout.lean`).  Every check above ran against `QecSource.fams`
-at EVERY point; the `QecFile` projection is honest only at the first.  A file with no `params` has
+at every point; the `QecFile` projection is honest only at the first.  A file with no `params` has
 literal counts, so there the projection is exact. -/
 def parseQecSource (src : String) : Except String QecSource :=
   let ls := layout src
   match readTop (ls.length + 1) {} ls with
   | .error e => .error e
   | .ok S =>
-    -- THE CHECK IS ON `codes:` (TYPES), NOT ON REGISTERS.  `fams` comes from the PROGRAM's
-    --   register list, so a LIBRARY — no program by definition — had none and was refused for
+    -- The check is on `codes:` (types), not on registers.  `fams` comes from the PROGRAM's
+    --   register list, so a library — no program by definition — had none and was refused for
     --   "no `codes:` section" while having one right there.
     if S.types.isEmpty then
       .error "no `codes:` section — a .qec file must declare its code types"
-    -- A FILE WITH NO `program` BLOCK IS A **LIBRARY**, legal exactly when it defines gadgets.
+    -- A file with no `program` block is a **library**, legal exactly when it defines gadgets.
     -- This is `FormalRV/QParamPPM/File.lean`'s rule, and it is the same rule because it is about the
     -- same four files: `primer`, `cuccaro`, `gidney` and `modmult` have no top-level program in
-    -- either language — they exist to be CALLED.  A `.qppm` library that could not compile to a
-    -- `.qec` library would make the two languages disagree about what a file IS.
-    -- The emptiness check is KEPT, not dropped: a file with neither a program NOR a gadget is
+    -- either language — they exist to be called.  A `.qppm` library that could not compile to a
+    -- `.qec` library would make the two languages disagree about what a file is.
+    -- The emptiness check is kept, not dropped: a file with neither a program nor a gadget is
     --   still nothing at all, and that is the case this refusal was really guarding.
     else if !S.hasProg && S.gads.isEmpty then
       .error "no `program[q: E, c: E, anc: E]:` section and no `gadget` blocks — the file defines nothing"
@@ -530,7 +530,7 @@ def parseQecSource (src : String) : Except String QecSource :=
       .error "`params` is declared but no `witness` point is — every arithmetic check would be vacuous"
     else
       -- A file with no parameters has literal arithmetic, so the empty point is the only point and
-      -- it is EXACT there — not a spot check.
+      -- it is exact there — not a spot check.
       let pts := if S.pts.isEmpty then [({} : WPoint)] else S.pts
       match firstSome
               (fun (p : WPoint) =>
@@ -562,10 +562,10 @@ def parseQecSource (src : String) : Except String QecSource :=
             | .ok _ =>
               match checkHeader S pts with
               | .error e => .error e
-              -- §14b.  The `resource` line is checked HERE, inside the parse, so a file whose
+              -- §14b.  The `resource` line is checked here, inside the parse, so a file whose
               --    claim contradicts its own program is not a `QecFile` at all.
               | .ok _ =>
-              -- RESOLVE, THEN COUNT.  The resolution is also the check that every call names
+              -- Resolve, then count.  The resolution is also the check that every call names
               --   a gadget the file declares, so an undeclared callee is refused here rather than
               --   costing nothing.
               match resolveProg (S.gads.map GadgetR.gad) S.prog with
@@ -584,7 +584,7 @@ def parseQecSource (src : String) : Except String QecSource :=
                       arrays := S.arrays, points := pts, fams := S.fams,
                       gadgets := S.gads.map GadgetR.gad }
 
-/-- **THE READER.**  Text in, a `QecFile` out — the `.qec` file is the artifact and this is the only
+/-- **The reader.**  Text in, a `QecFile` out — the `.qec` file is the artifact and this is the only
 thing that turns it into a term. -/
 def parseQecFile (src : String) : Except String QecFile :=
   (parseQecSource src).map QecSource.file

@@ -218,9 +218,9 @@ theorem gidney_classical_action_with_reverse_read_geq_2
   cases a.testBit j <;>
     cases (Adder.carry false j a.testBit b.testBit) <;> rfl
 
-/-- **HEADLINE: `gidney_classical_action_with_reverse`, assembled.** Combines:
-    - the j=0 case, PARAMETRIC;
-    - the j=1 case, PARAMETRIC over n;
+/-- **Headline: `gidney_classical_action_with_reverse`, assembled.** Combines:
+    - the j=0 case, parametric;
+    - the j=1 case, parametric over n;
     - `gidney_classical_action_with_reverse_target_geq_2` for j ∈ [2, n-1]. -/
 theorem gidney_classical_action_with_reverse_assembled
     (n a b : Nat) (hn : 1 < n) (ha : a < 2^n) (hb : b < 2^n) :

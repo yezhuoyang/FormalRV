@@ -21,7 +21,7 @@ open FormalRV.Framework.LDPC FormalRV.Framework.PauliSem
 
 /-! ## The arbitrary-parameter generator and its review artifacts -/
 
-/-- The lifted product LP(A, A†) for ARBITRARY lift size `l` and `rA × nA`
+/-- The lifted product LP(A, A†) for arbitrary lift size `l` and `rA × nA`
     polynomial seed `A` (entries are exponent-support lists in
     F₂[x]/(xˡ+1)). -/
 abbrev code (l : Nat) (A : List (List Circ)) (rA nA : Nat) : FormalRV.QEC.CSSCode :=
@@ -32,11 +32,11 @@ abbrev checkMatrixX (l : Nat) (A : List (List Circ)) (rA nA : Nat) : BoolMat :=
 abbrev checkMatrixZ (l : Nat) (A : List (List Circ)) (rA nA : Nat) : BoolMat :=
   (code l A rA nA).hz
 
-/-- The detailed stabilizer generators for ANY parameters. -/
+/-- The detailed stabilizer generators for any parameters. -/
 abbrev stabilizers (l : Nat) (A : List (List Circ)) (rA nA : Nat) : List PauliString :=
   (code l A rA nA).toStabilizers
 
-/-- The compiled extraction round for ANY parameters. -/
+/-- The compiled extraction round for any parameters. -/
 abbrev extractionRound (l : Nat) (A : List (List Circ)) (rA nA : Nat) : Round :=
   FormalRV.QEC.CSSCode.extractionRound (code l A rA nA)
 

@@ -311,7 +311,7 @@ theorem evalF_congr_off (de : DefEnv) (S : List String) (hde : DefEnvFresh de S)
 
 /-! ## §3b The full-agreement specialisation — `S = []`, no syntactic side condition -/
 
-/-- the two contexts agree on EVERY name. -/
+/-- the two contexts agree on every name. -/
 abbrev CtxAgree (c1 c2 : Ctx) : Prop := CtxAgreeOff [] c1 c2
 
 theorem CtxAgree.mk' {c1 c2 : Ctx} (hv : c1.lookupVar = c2.lookupVar) (ha : c1.arrs = c2.arrs)
@@ -319,8 +319,8 @@ theorem CtxAgree.mk' {c1 c2 : Ctx} (hv : c1.lookupVar = c2.lookupVar) (ha : c1.a
     CtxAgree c1 c2 :=
   ⟨fun s _ => congrFun hv s, ha, hm, hr, hb⟩
 
-/-- **THE LEMMA — `SExpr.evalF` IS A CONGRUENCE IN ITS `Ctx`.**  Hypothesis-free in the
-    syntax: no freshness, no free-variable analysis, at EVERY `de`, `fuel` and `e`. -/
+/-- **The lemma — `SExpr.evalF` is a congruence in its `Ctx`.**  Hypothesis-free in the
+    syntax: no freshness, no free-variable analysis, at every `de`, `fuel` and `e`. -/
 theorem evalF_ctx_congr (de : DefEnv) (fuel : Nat) (c1 c2 : Ctx)
     (hv : c1.lookupVar = c2.lookupVar) (ha : c1.arrs = c2.arrs) (hm : c1.amps = c2.amps)
     (hr : c1.regs = c2.regs) (hb : c1.rbase = c2.rbase) (e : SExpr) :
@@ -726,7 +726,7 @@ theorem CtxAgree.withVar_self (c : Ctx) (nm : String) :
     CtxAgree (c.withVar nm (c.lookupVar nm)) c :=
   CtxAgree.mk' (lookupVar_withVar_self c nm) rfl rfl rfl rfl
 
-/-- **RE-BINDING A NAME TO THE VALUE IT ALREADY CARRIES MOVES NO OBLIGATION** — no
+/-- **Re-binding a name to the value it already carries moves no obligation** — no
     freshness, no `DefEnv` condition, any block. -/
 theorem specTriple_withVar_self (de : DefEnv) (fuel : Nat) (b : SpecBlock) (dim : Nat)
     (C : BaseCom dim) (c : Ctx) (nm : String) :
@@ -742,7 +742,7 @@ theorem specPre_congr (de : DefEnv) (S : List String) (hde : DefEnvFresh de S) (
   underBinders_congr de S hde fuel b.binders hbs _ _
     (fun d1 d2 hd => holds_congr de S hde fuel b.requires hr d1 d2 hd) c1 c2 h
 
-/-- **THE `DefEnv` SIDE CONDITION IS NOT VACUOUS** — a `define` whose body reads the name
+/-- **The `DefEnv` side condition is not vacuous** — a `define` whose body reads the name
     refutes it, which is exactly the case the congruence must not be allowed to cross. -/
 theorem defEnvFresh_is_refutable :
     ¬ DefEnvFresh [("g", { params := [], second := [], body := SExpr.var "u" })] ["u"] := by
@@ -753,14 +753,14 @@ theorem defEnvFresh_is_refutable :
 
 /-! ## §5 The other polarity — agreement on a covering name list
 
-Everything above transports across `CtxAgreeOff S` — agreement on every name OUTSIDE a finite
-list `S`.  An ARBITRARY `c : Ctx` agrees with a constructed context outside NO finite list, so
+Everything above transports across `CtxAgreeOff S` — agreement on every name outside a finite
+list `S`.  An arbitrary `c : Ctx` agrees with a constructed context outside no finite list, so
 `specTriple_congr` alone can never reach one, and `evalF_ctx_congr` (`S = []`) is worse still: it
-demands `c1.lookupVar = c2.lookupVar` as FUNCTIONS.  **A `<block>_correct` stated at an arbitrary
-context needs the complementary direction**, and this is it: agreement ON a finite COVERING list,
+demands `c1.lookupVar = c2.lookupVar` as functions.  **A `<block>_correct` stated at an arbitrary
+context needs the complementary direction**, and this is it: agreement on a finite covering list,
 with no relation whatever assumed off it.
 
-The bridge is `lookupVar_off_keys` — a name that is a key of NEITHER context reads as `0` in
+The bridge is `lookupVar_off_keys` — a name that is a key of neither context reads as `0` in
 both — which lets `S := (keys c1 ++ keys c2).filter (· ∉ V)` discharge `CtxAgreeOff`.
 
 Promoted here from `FormalRV/Examples/Lookup/SegCohArbCtx.lean` §1, where it was first proved; it mentions no
@@ -781,12 +781,12 @@ theorem lookupVar_off_keys (c : Ctx) (s : String) (h : s ∉ c.vars.map Prod.fst
       exact h (by rw [← hp1]; exact List.mem_map_of_mem hmem)
 
 /-- `V` covers everything the congruence can syntactically look at: the block's own names
-    (binders, `assumes`, `ensures`) and every `define` body's names.  Both are BINDER-BLIND, so
+    (binders, `assumes`, `ensures`) and every `define` body's names.  Both are binder-blind, so
     `V` also has to contain names that are always shadowed before they are read. -/
 def CoversOn (V : List String) (b : SpecBlock) (de : DefEnv) : Prop :=
   (∀ s ∈ SpecBlock.varsOf b, s ∈ V) ∧ (∀ p ∈ de, ∀ s ∈ SExpr.varsOf p.2.body, s ∈ V)
 
-/-- **THE WHOLE OBLIGATION TRANSPORTS ACROSS AGREEMENT *ON* A COVERING LIST.**
+/-- **The whole obligation transports across agreement *on* A covering list.**
     No relation between `c1` and `c2` off `V` is assumed — `c1` is arbitrary. -/
 theorem specTriple_of_agreeOn (de : DefEnv) (fuel : Nat) (b : SpecBlock) (V : List String)
     (hcov : CoversOn V b de) (dim : Nat) (C : BaseCom dim) (c1 c2 : Ctx)

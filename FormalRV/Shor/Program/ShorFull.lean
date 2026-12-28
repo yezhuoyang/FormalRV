@@ -20,7 +20,7 @@ open GExpr Circ
 /-- The exponent at phase qubit `j` under the LSB-first convention: `revIndex m j = m-1-j`. -/
 def revIdx : GExpr := sub (sub (var "m") (lit 1)) (var "j")
 
-/-- **THE parametric Shor order-finding program.** FROZEN spec. -/
+/-- **The parametric Shor order-finding program.** Frozen spec. -/
 def shorProgram : Circ :=
   prim "npar_H" [var "m"]
     ⨾ forRange "j" (lit 0) (var "m")

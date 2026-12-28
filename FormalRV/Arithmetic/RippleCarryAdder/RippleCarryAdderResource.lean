@@ -23,7 +23,7 @@ open FormalRV.PaperClaims
 
 /-! ## T-count -/
 
-/-- **Gidney adder — T-count (THE headline).** The full gate-explicit
+/-- **Gidney adder — T-count (the headline).** The full gate-explicit
 no-measurement n-bit adder uses exactly `14·n` T-gates (`n` forward + `n`
 reverse Toffolis at 7 T each; the final-CX cascade is T-free). -/
 theorem gidney_adder_tcount (n : Nat) :
@@ -55,7 +55,7 @@ theorem gidney_adder_RSA2048_tcount :
 
 /-! ## Resource after correctness -/
 
-/-- **Gidney adder — verified-with-resource (resource AFTER correctness).**
+/-- **Gidney adder — verified-with-resource (resource after correctness).**
 
 The single object `gidney_adder (n+2)` is simultaneously:
   1. sum-correct — `target_i = (a+b).testBit i` for all `i < n+2`;

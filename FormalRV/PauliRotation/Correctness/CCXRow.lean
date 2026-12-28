@@ -164,7 +164,7 @@ theorem applyMat_CCX (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t) (ht : t < n
         exact h2.symm
       · rw [ite_eq_right hkt]
 
-/-- Sorting the operand triple does not change the tested bit SET. -/
+/-- Sorting the operand triple does not change the tested bit set. -/
 theorem sort3_bits (f : Nat → Bool) (a b t : Nat) :
     (f (sort3 a b t).1 && f (sort3 a b t).2.1 && f (sort3 a b t).2.2)
       = (f a && f b && f t) := by
@@ -178,7 +178,7 @@ theorem testBit_xor_self_bit (m t : Nat) :
     (m ^^^ 2 ^ t).testBit t = !m.testBit t := by
   rw [Nat.testBit_xor, Nat.testBit_two_pow_self, Bool.xor_true]
 
-/-- **THE CONJUGATION CORE**: conjugating the CCZ diagonal (stated over the
+/-- **The conjugation core**: conjugating the CCZ diagonal (stated over the
 unsorted operand bits) by the unnormalized Hadamard `Z_t + X_t` gives twice
 the Toffoli permutation. -/
 theorem had_conj_core (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t)
@@ -240,7 +240,7 @@ theorem had_conj_core (n a b t : Nat) (hat : a ≠ t) (hbt : b ≠ t)
 
 /-! ## §5. The CCX row, end-to-end. -/
 
-/-- **THE CCX ROW, END-TO-END vs `Gate.applyNat`**: at any pairwise-distinct
+/-- **The CCX row, end-to-end vs `Gate.applyNat`**: at any pairwise-distinct
 wires `a, b, t < n`, the dictionary's thirteen rotations (`H_t ; CCZ ; H_t`)
 denote the Toffoli's Boolean semantics as a matrix, with the explicit
 global phase `−e^{−iπ/8}`. -/

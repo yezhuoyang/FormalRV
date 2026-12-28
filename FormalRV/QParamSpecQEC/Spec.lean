@@ -19,14 +19,14 @@ open FormalRV.QEC.Kernel FormalRV.QParamQEC
 
 /-! ## §1. The counted cost of a `.qec` program. -/
 
-/-- The resource of a parsed `.qec` program.  Every field is a TREE-WALK over the statements the
+/-- The resource of a parsed `.qec` program.  Every field is a tree-walk over the statements the
 parser produced — nothing here is declared, assumed, or transcribed. -/
 structure QECCost where
-  /-- SEAMS opened: ONE per `mergeOp`, `condMerge` **or** `mergeBatch`.  A batch is ONE seam —
+  /-- Seams opened: one per `mergeOp`, `condMerge` **or** `mergeBatch`.  A batch is one seam —
   see `ppms` for the products it measures, and `stmtCost` for why this used to say otherwise. -/
   merges   : Nat
-  /-- LOGICAL PAULI PRODUCTS MEASURED: 1 per `mergeOp`/`condMerge`, `ts.length` per
-  `mergeBatch`.  This is the column a high-rate seam's WIDTH appears in; `merges` is not. -/
+  /-- Logical Pauli products measured: 1 per `mergeOp`/`condMerge`, `ts.length` per
+  `mergeBatch`.  This is the column a high-rate seam's width appears in; `merges` is not. -/
   ppms     : Nat
   /-- syndrome-extraction statements. -/
   extracts : Nat
@@ -46,16 +46,16 @@ def QECCost.add (x y : QECCost) : QECCost :=
 
 /-- One statement's contribution.  Field order: `merges, ppms, extracts, decodes, allocs, magic`.
 
-**A `mergeBatch` IS ONE MERGE, AND THE WIDTH GOES IN `ppms`.**  This arm used to read
+**A `mergeBatch` is one merge, and the width goes in `ppms`.**  This arm used to read
 `⟨tgts.length, …⟩` under a docstring asserting the opposite doctrine — *"`mergeBatch` contributes
-ONE PER TARGET … counting the statement would price a batch as a single seam and make the whole
-point of batching invisible in the number"*.  That flatly CONTRADICTED
+one per target … counting the statement would price a batch as a single seam and make the whole
+point of batching invisible in the number"*.  That flatly contradicted
 `Kernel.Resource.stmtMerges`, which prices `.mergeBatch _ => 1` and is what
 `QParamQEC.File.checkClaims` compares a `resource` line against: the same file would have needed
 `merges: 1` on one rail and `merges: 3` on the other.  It was unreachable only because the ground
-reader had no `mergeBatch` production at all, and it went LIVE the moment that production landed.
+reader had no `mergeBatch` production at all, and it went live the moment that production landed.
 
-The batching IS visible — in the SECOND column, which is the whole reason there are two.  Conflating
+The batching is visible — in the second column, which is the whole reason there are two.  Conflating
 them into one number is what made the width unstatable in the first place. -/
 def stmtCost : QECStmt → QECCost
   | .mergeOp _ _        => ⟨1, 1, 0, 0, 0, 0⟩
@@ -67,14 +67,14 @@ def stmtCost : QECStmt → QECCost
   | .magic _ _ _        => ⟨0, 0, 0, 0, 0, 1⟩
   | _                 => QECCost.zero
 
-/-- **THE READ-OFF.**  Nothing is supplied; every field is counted. -/
+/-- **The read-off.**  Nothing is supplied; every field is counted. -/
 def costOf : QecBody → QECCost
   | []     => QECCost.zero
   | s :: p => QECCost.add (stmtCost s) (costOf p)
 
 /-! ## §2. The `resource` line, read off the same text.
 
-The `.qec` PARSER skips `resource` (`ParserProgram.lean`) because THIS reader owns it — the same
+The `.qec` parser skips `resource` (`ParserProgram.lean`) because this reader owns it — the same
 two-reader split the `.prog` rail uses for its `define` column.  Skipped is not dropped: a file that
 declares a wrong number is refused below. -/
 
@@ -107,9 +107,9 @@ def parseResource (src : String) : List (String × Nat) :=
 def declared (rs : List (String × Nat)) (k : String) : Option Nat :=
   (rs.find? (fun p => p.1 == k)).map Prod.snd
 
-/-- **EVERY KEY THE FILE WRITES MUST EQUAL WHAT THE PROGRAM COUNTS.**
+/-- **Every key the file writes must equal what the program counts.**
 
-A key the file does NOT write is not checked — so a file writing nothing passes.  That is why
+A key the file does not write is not checked — so a file writing nothing passes.  That is why
 `resourceKeysPresent` exists and why no file may be called "checked" without it. -/
 def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
   let c := costOf body
@@ -120,14 +120,14 @@ def specQECCostOK (body : QecBody) (rs : List (String × Nat)) : Bool :=
   ok "merges" c.merges && ok "ppms" c.ppms && ok "extracts" c.extracts && ok "decodes" c.decodes
     && ok "allocs" c.allocs && ok "magic" c.magic
 
-/-- Which of the SIX keys the file actually writes.  The anti-vacuity companion: a file claiming
+/-- Which of the six keys the file actually writes.  The anti-vacuity companion: a file claiming
 nothing satisfies `specQECCostOK` trivially.
 
-**`ppmrank` IS DELIBERATELY ABSENT AND MUST STAY ABSENT.**  `QParamQEC.File`'s rail carries it —
+**`ppmrank` is deliberately absent and must stay absent.**  `QParamQEC.File`'s rail carries it —
 `dim⟨L⟩`, the honest operator count that a duplicated batch cannot inflate — but this rail's
-`costOf : QecBody → QECCost` has NO `env`, and `BatchRank.batchRank` is env-relative because two
+`costOf : QecBody → QECCost` has no `env`, and `BatchRank.batchRank` is env-relative because two
 syntactically different `IdxExpr`s can name the same site.  Feeding it `fun _ => 0` would be the
-exact "an unbound name reads 0" trap.  So this list reports what this rail can actually CHECK, and a
+exact "an unbound name reads 0" trap.  So this list reports what this rail can actually check, and a
 file wanting `ppmrank` checked must go through `File.checkClaims`. -/
 def resourceKeysPresent (rs : List (String × Nat)) : List String :=
   (["merges", "ppms", "extracts", "decodes", "allocs", "magic"]).filter
@@ -140,26 +140,26 @@ def resourceKeysPresent (rs : List (String × Nat)) : List String :=
     def djRes : List (String × Nat) := [("merges", 16), ("extracts", 46), …]
 
 under a comment saying *"the declared numbers below are the ones written in `DJ.qec`"* — and
-nothing checked that they were.  So the obligation compared a cost COUNTED off the file against a
-list TYPED BY A HUMAN, and `DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
+nothing checked that they were.  So the obligation compared a cost counted off the file against a
+list typed by a human, and `DJ.qec:192`'s own `resource { … }` was read by nothing in the tree.
 A file declaring `merges: 999` would have left every gate green.
 
 That is the standing rule violated in the one place it is most expensive: this module's own header
-claims *"the numbers are COUNTED off the parsed program, never supplied"*.  True of the left
+claims *"the numbers are counted off the parsed program, never supplied"*.  True of the left
 operand.  False of the right.
 
-`qec_resource_def` closes it — the constant IS the parse of the file's `resource` line, exactly as
+`qec_resource_def` closes it — the constant is the parse of the file's `resource` line, exactly as
 `qec_def` is the parse of its program.  Both operands then come from the same bytes.
 
-THE STALENESS TRAP APPLIES, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
-so after such an edit make a CONTENT change to the reading `.lean` before believing any result. -/
+The staleness trap applies, as it does to `qec_def`: editing a `.qec` changes nothing Lake tracks,
+so after such an edit make a content change to the reading `.lean` before believing any result. -/
 
--- A file-level `open`, NOT `open … in`: the latter scopes to the NEXT declaration only, so the
+-- A file-level `open`, not `open … in`: the latter scopes to the next declaration only, so the
 --   elaborator below lost `toExpr`/`mkConst`/`throwUnsupportedSyntax`.  Same shape `FromQec.lean`
 --   uses for `qec_def`.
 open Lean Lean.Elab
 
-/-- `qec_resource_def name from "…/f.qec"` — declare `name : List (String × Nat)` AS the parse of
+/-- `qec_resource_def name from "…/f.qec"` — declare `name : List (String × Nat)` as the parse of
 that file's `resource` line.  A missing file is an elaboration error; a file with no `resource` line
 yields `[]`, which is exactly what `resourceKeysPresent` exists to make visible. -/
 syntax (name := qecResourceDef) "qec_resource_def " ident " from " str : command

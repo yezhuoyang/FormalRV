@@ -68,8 +68,8 @@ call-site types: a configuration of `Cfg₂` denotes whatever entry state its
 image under `r` denoted.
 
 This is the missing third dimension of the vocabulary.  §1 of
-`Contract.Transfer` weakens the PRECONDITION and §2 transports across the
-INTERPRETATION; neither moves a certificate between two different *configuration
+`Contract.Transfer` weakens the precondition and §2 transports across the
+interpretation; neither moves a certificate between two different *configuration
 types*.  Real seams do exactly that: a gadget is certified at its own natural
 parameter record (`SegCfg`, a `Spec`, a width) and consumed at a caller's
 configuration, with a function from the latter to the former.  Without this,
@@ -86,7 +86,7 @@ def Interp.comap {Cfg₂ : Type u₂} (r : Cfg₂ → Cfg) (φ : Interp Cfg C S)
 
 /-! ## §2. Functional correctness
 
-The ONLY certificate that mentions what the gadget is supposed to compute.  It
+The only certificate that mentions what the gadget is supposed to compute.  It
 says nothing about workspace, nothing about typing, nothing about cost. -/
 
 /-- **`FunctionalCorrect φ Pre decode eval impl`** — on every configuration
@@ -115,12 +115,12 @@ both are the same thing: a reading `S → Nat` taken off the state.  A single
 wire is the reading `fun s => if s q then 1 else 0`; a register is its decoder.
 This also makes the roles meaningful for states that are not `Nat → Bool`.
 
-**Sets of observations, not lists.**  A role is a PREDICATE on readings, not an
+**Sets of observations, not lists.**  A role is a predicate on readings, not an
 enumeration.  The reason is the frame condition — "every wire outside the
 declared footprint is untouched" — which every gadget proof in this repo
 restates by hand (`Adder.frame`, the `..._oob` lemmas, the per-paper
 `preserves_outside` families) and which is simply `RestoresBorrowed` over an
-INFINITE borrowed set.  A `List`-valued role cannot express it; a predicate
+infinite borrowed set.  A `List`-valued role cannot express it; a predicate
 can, and then the frame condition needs no separate vocabulary.
 `WorkspaceRoles.ofLists` recovers the finite presentation. -/
 
@@ -134,13 +134,13 @@ gadget's own parameters. -/
 structure WorkspaceRoles (Cfg : Type u) (S : Type w) where
   /-- Clean workspace: readings that must come back `0`. -/
   clean : Cfg → (S → Nat) → Prop
-  /-- Borrowed workspace: readings that must come back to their ENTRY value.
+  /-- Borrowed workspace: readings that must come back to their entry value.
   A borrowed wire may be dirty, so `0` is the wrong obligation for it.  The
-  gadget's FRAME — everything outside its footprint — is this role at an
+  gadget's frame — everything outside its footprint — is this role at an
   infinite index set. -/
   borrowed : Cfg → (S → Nat) → Prop
   /-- Measured / reset workspace: readings that are not reversibly restored but
-  end in a DECLARED value, so the wire is safely discardable.  Relates each
+  end in a declared value, so the wire is safely discardable.  Relates each
   reading to the value it is declared to end at. -/
   reset : Cfg → (S → Nat) → Nat → Prop
 
@@ -161,8 +161,8 @@ def WorkspaceRoles.ofLists (clean borrowed : Cfg → List (S → Nat))
   borrowed c o := o ∈ borrowed c
   reset c o v := (o, v) ∈ reset c
 
-/-- **`WorkspaceRoles.pull π roles`** — a role assignment on a COARSE state,
-pulled back along a projection to the FINE state it is a view of.
+/-- **`WorkspaceRoles.pull π roles`** — a role assignment on a coarse state,
+pulled back along a projection to the fine state it is a view of.
 
 Every reading of the coarse state is a reading of the fine one, by composing
 with `π`; `pull` is that image, as a role assignment.  This is what lets a
@@ -184,7 +184,7 @@ def WorkspaceRoles.pull {S₁ : Type w} {S₂ : Type w} (π : S₁ → S₂)
 call-site types, the `WorkspaceRoles` companion of `Interp.comap`.
 
 `pull` and `comap` move in orthogonal directions and compose: `pull` changes the
-STATE a reading observes, `comap` changes the CONFIGURATION the role is declared
+state a reading observes, `comap` changes the configuration the role is declared
 at.  A program-side workspace certificate needs both — the state projection to
 get from the fine `(qubits, classical)` state to the coarse qubit state, and the
 reindexing to get from the gadget's own parameter record to the caller's. -/
@@ -199,9 +199,9 @@ def ReturnsZero (φ : Interp Cfg C S) (Pre : Cfg → Prop)
     (roles : WorkspaceRoles Cfg S) (impl : Cfg → C) : Prop :=
   ∀ c, Pre c → ∀ o, roles.clean c o → o (φ.out impl c) = 0
 
-/-- **`RestoresBorrowed`** — every borrowed reading is returned to its ENTRY
+/-- **`RestoresBorrowed`** — every borrowed reading is returned to its entry
 value.  Stated against `φ.inState`, not against `0`.  At an infinite borrowed
-set this IS the frame condition. -/
+set this is the frame condition. -/
 def RestoresBorrowed (φ : Interp Cfg C S) (Pre : Cfg → Prop)
     (roles : WorkspaceRoles Cfg S) (impl : Cfg → C) : Prop :=
   ∀ c, Pre c → ∀ o, roles.borrowed c o → o (φ.out impl c) = o (φ.inState c)
@@ -213,7 +213,7 @@ def ResetSafe (φ : Interp Cfg C S) (Pre : Cfg → Prop)
     (roles : WorkspaceRoles Cfg S) (impl : Cfg → C) : Prop :=
   ∀ c, Pre c → ∀ o v, roles.reset c o v → o (φ.out impl c) = v
 
-/-- **`PreservesInvariant φ Pre inv impl`** — a DECLARED workspace invariant
+/-- **`PreservesInvariant φ Pre inv impl`** — a declared workspace invariant
 holds again on exit.
 
 The three obligations above are stated through readings, which is right for
@@ -242,7 +242,7 @@ Static obligations.  `LayoutSafe` never mentions `Interp.run`, `decode` or
 consumer import layout without importing semantics. -/
 
 /-- **`LayoutSafe wt Pre impl`** — the emitted circuit satisfies the declared
-STATIC well-formedness predicate at every admissible configuration.
+static well-formedness predicate at every admissible configuration.
 
 `wt` is a parameter rather than a fixed notion because well-formedness is
 IR-specific: `Gate.WellTyped dim` for the reversible IR, `Circ.wellScoped` /
@@ -255,7 +255,7 @@ def LayoutSafe (wt : Cfg → C → Prop) (Pre : Cfg → Prop) (impl : Cfg → C)
 
 Deliberately a layout fact with no typing and no semantics attached, so a space
 estimate does not drag in well-typedness or correctness.  Unlike the three
-workspace obligations, this one does NOT descend along a refinement: a cheaper
+workspace obligations, this one does not descend along a refinement: a cheaper
 circuit may legitimately use a different number of wires. -/
 def SpaceBound (width : Cfg → C → Nat) (Pre : Cfg → Prop) (impl : Cfg → C)
     (q : Nat) : Prop :=
@@ -306,7 +306,7 @@ general form is the load-bearing one: the repo's real refinements cross IRs
 type would not express them. -/
 
 /-- **`SameAction φ₁ φ₂ Pre i₁ i₂`** — two implementations, possibly in
-DIFFERENT IRs under DIFFERENT interpretations, have the same action on the
+different IRs under different interpretations, have the same action on the
 whole state space at every admissible configuration.
 
 This is the contract-level form of the "pointwise agreement lifts everything"
@@ -317,20 +317,20 @@ def SameAction {C₁ : Type v} {C₂ : Type v} (φ₁ : Interp Cfg C₁ S)
     Prop :=
   ∀ c, Pre c → φ₂.run (i₂ c) = φ₁.run (i₁ c)
 
-/-- **`SimulatesVia π φ₁ φ₂ Pre i₁ i₂`** — `i₁`'s action, VIEWED THROUGH the
+/-- **`SimulatesVia π φ₁ φ₂ Pre i₁ i₂`** — `i₁`'s action, viewed through the
 state projection `π`, is `i₂`'s action.  `SameAction` is the case `π = id`
 (`sameAction_iff_simulatesVia_id`, `Contract.Transfer`), so this is one
 vocabulary generalised, not a second one.
 
-`SameAction` demands that the two interpretations share ONE state type, because
-it equates the two `run` FUNCTIONS.  Real seams do not: a program-language
+`SameAction` demands that the two interpretations share one state type, because
+it equates the two `run` functions.  Real seams do not: a program-language
 semantics carrying `(qubits, classical bits)` is related to a measured IR
 carrying qubits alone, and a Boolean IR is related to a density lowering.  In
-every such case the coarse IR is faithful on a PROJECTION of the fine state and
+every such case the coarse IR is faithful on a projection of the fine state and
 on nothing more, and stating that with `SameAction` would require either a
 state coercion that does not exist or a precondition that excludes the gadget.
 
-The simulation is required at EVERY state `s`, not merely at the entry state:
+The simulation is required at every state `s`, not merely at the entry state:
 that is what makes it compose, and it is what the underlying bridge theorems
 actually prove. -/
 def SimulatesVia {C₁ : Type v} {C₂ : Type v} {S₁ : Type w} {S₂ : Type w}
@@ -341,7 +341,7 @@ def SimulatesVia {C₁ : Type v} {C₂ : Type v} {S₁ : Type w} {S₂ : Type w}
 /-- **`Refines φ Pre high low`** — `low` implements `high` in one IR: same
 action, everywhere, on every admissible configuration.
 
-Cost is deliberately NOT preserved — refining to a cheaper circuit is the whole
+Cost is deliberately not preserved — refining to a cheaper circuit is the whole
 point.  Neither is `LayoutSafe` or `SpaceBound`: they are properties of the
 term, not of its action. -/
 def Refines (φ : Interp Cfg C S) (Pre : Cfg → Prop) (high low : Cfg → C) : Prop :=
@@ -351,10 +351,10 @@ def Refines (φ : Interp Cfg C S) (Pre : Cfg → Prop) (high low : Cfg → C) : 
 
 Composition is where a shared contract vocabulary earns its keep, and it is
 IR-specific data: `Gate.seq`, `Circ.seq`, `Com.useq` are different
-constructors obeying the same law.  `SeqOp` names the CONSTRUCTOR; `Sequential`
+constructors obeying the same law.  `SeqOp` names the constructor; `Sequential`
 adds the law relating it to an interpretation.
 
-**Why the split.**  Cost additivity is a property of the emitted TERM and of
+**Why the split.**  Cost additivity is a property of the emitted term and of
 nothing else.  Stated over `Sequential φ`, it could not be mentioned without first
 fixing an `Interp`, and therefore a `Cfg` and a state space `S`: every
 `…Additive` theorem would carry an `inState : Cfg → (Nat → Bool)` parameter that
@@ -364,7 +364,7 @@ That is the same asymmetry §4/§5 record — `CostBound`, `LayoutSafe` and
 over `SeqOp`, which lets the resource column be composed for a whole program with
 no semantics instantiated at all. -/
 
-/-- **`SeqOp C`** — the IR's sequencing constructor, as data, with NO
+/-- **`SeqOp C`** — the IR's sequencing constructor, as data, with no
 interpretation attached.  Note the absence of `Cfg`, `S` and `φ`: this is the
 syntactic half of composition, and it is all the cost column needs. -/
 structure SeqOp (C : Type v) where
@@ -391,20 +391,20 @@ structure Additive {P : Type x} [Add P] (Sq : SeqOp C) (model : CostModel C P) w
 
 /-! ### §7b. Loop structure
 
-`Sequential` is BINARY, and a binary law does not compose a loop.  Every real
+`Sequential` is binary, and a binary law does not compose a loop.  Every real
 program in this repo is a `forRange` over windows, bits or primes, and until now
 each paper carried its own hand-rolled induction over the unrolled fold —
 GE2021's `Fold/Functional.mulAddFold_accumulates` and `Fold/Workspace`'s
 invariant rule are two instances of the same three-line `List.foldl` induction,
 and Gidney2025 needs the same shape.  A note in this repo's own audit records
-"no ancilla LOOP rule anywhere = the real blocker".
+"no ancilla loop rule anywhere = the real blocker".
 
-`foldRun` is the loop's action, as data.  It is deliberately NOT an `Interp`
+`foldRun` is the loop's action, as data.  It is deliberately not an `Interp`
 notion: a loop body is indexed by the loop variable, so what iterates is a
 family `Nat → S → S`, and every IR produces one — `fun k s => φ.run (body k) s`.
 Keeping the index type `Nat` rather than an arbitrary `ι` is a decision, not an
 oversight: both audited papers loop over `List.range n`, and the rules in
-`Contract.Transfer` §4b are stated over an arbitrary index LIST, which is where
+`Contract.Transfer` §4b are stated over an arbitrary index list, which is where
 the generality that gets used actually lives. -/
 
 /-- **`foldRun step ks s`** — the state after running the indexed body once per
@@ -415,7 +415,7 @@ def foldRun {S : Type w} (step : Nat → S → S) (ks : List Nat) (s : S) : S :=
 
 /-! ## §8. The optional aggregate
 
-`CertifiedGadget` merely COLLECTS certificates that already exist.  It is a
+`CertifiedGadget` merely collects certificates that already exist.  It is a
 convenience, never the API — a consumer that needs only cost must be able to
 require only cost, or the separation bought above is given straight back. -/
 
@@ -436,8 +436,8 @@ structure CertifiedGadget {P : Type x} [LE P] (φ : Interp Cfg C S)
 
 /-! ## §9. Compiler certificates
 
-Everything above certifies ONE artifact — a gadget, at a call site, against a
-specification.  A COMPILER is a different object: a *function* from source
+Everything above certifies one artifact — a gadget, at a call site, against a
+specification.  A compiler is a different object: a *function* from source
 programs to target programs, and what must be certified is a property of that
 function, uniformly in the source.  The four obligations below are the
 vocabulary for it, abstracted from a concrete `Circ → Rot → PPM` descent
@@ -453,15 +453,15 @@ vocabulary for it, abstracted from a concrete `Circ → Rot → PPM` descent
 Two design decisions are load-bearing and are recorded here rather than in a
 commit message.
 
-**The obligation is an equation between `Option`s.**  A compiler is PARTIAL —
+**The obligation is an equation between `Option`s.**  A compiler is partial —
 it refuses the constructors outside its fragment — and where the fragment ends
 is the most audit-relevant fact about it.  Stating soundness as
-`f s = (g s).map φ` puts the refusals (`none = none`) INSIDE the theorem;
+`f s = (g s).map φ` puts the refusals (`none = none`) inside the theorem;
 stating it as `f s = some t → …` pushes them into side conditions nobody reads.
 
-**But the biconditional is FALSE, so a one-directional variant is also needed.**
+**But the biconditional is false, so a one-directional variant is also needed.**
 The two routes need not have the same domain of definition: in the descent, an
-EMPTY loop whose body does not compile has `rots? = some []` (the fold never
+empty loop whose body does not compile has `rots? = some []` (the fold never
 runs) while the parametric compiler returns `none`.  `CompilesSoundly` is the
 honest obligation there, `CompilesTo` implies it
 (`CompilesTo.compilesSoundly`), and the converse is refuted by an explicit
@@ -472,13 +472,13 @@ section Compiler
 variable {Ctx : Type u} {Src : Type v} {Tgt : Type v} {Ref : Type v} {Par : Type v}
 
 /-- **`CompilesTo Pre f g φ`** — the compiler `f` agrees, on every admissible
-source program, with a REFERENCE route `g` read through the target-side
+source program, with a reference route `g` read through the target-side
 translation `φ`.
 
 `g` is the source's own semantics-carrying image (in the descent: `toGate?`,
 the `Gate`-IR meaning of a `Circ` program) and `φ` the already-certified
 dictionary out of it (`gateRots ∘ gateShift off`).  Splitting the compiler's
-soundness this way is what lets the target's semantics be INHERITED instead of
+soundness this way is what lets the target's semantics be inherited instead of
 re-proved: every theorem about `g` and `φ` is a theorem about `f`.
 
 `Pre` is the fragment condition (`ctrlFree`, well-scopedness, …).  It is a
@@ -499,11 +499,11 @@ def CompilesSoundly (Pre : Src → Prop) (f : Src → Option Tgt) (g : Src → O
     (φ : Ref → Tgt) : Prop :=
   ∀ s t, Pre s → f s = some t → ∃ r, g s = some r ∧ t = φ r
 
-/-- **`CompilesSeq SqS SqT f`** — `[C-Seq]` as an obligation on the COMPILER
+/-- **`CompilesSeq SqS SqT f`** — `[C-Seq]` as an obligation on the compiler
 itself: sequencing on the source is sequencing on the target, and the compiler
 fails on a composite exactly when it fails on a part.
 
-Stated over `SeqOp` on BOTH sides (§7), so it needs no interpretation on either
+Stated over `SeqOp` on both sides (§7), so it needs no interpretation on either
 — the rule is about the constructors, and the semantics rides along afterwards
 via `CompilesTo.seq`. -/
 def CompilesSeq (SqS : SeqOp Src) (SqT : SeqOp Tgt) (f : Src → Option Tgt) : Prop :=
@@ -513,34 +513,34 @@ def CompilesSeq (SqS : SeqOp Src) (SqT : SeqOp Tgt) (f : Src → Option Tgt) : P
 
 "One lemma per source constructor, each assuming the obligation for its
 subprograms" is a discipline, and a discipline is a convention until it is a
-type.  `SrcGrammar` is the shape of a structured source language — the FIVE
+type.  `SrcGrammar` is the shape of a structured source language — the five
 rule forms every constructor of the descent's `Circ` falls into — and
 `CompilerRules` is the per-compiler obligation over it.
 
-The split matters: `SrcGrammar` and `Generated` are facts about the SOURCE
-LANGUAGE and mention no compiler at all, so they are proved ONCE per IR and
+The split matters: `SrcGrammar` and `Generated` are facts about the source
+language and mention no compiler at all, so they are proved once per IR and
 reused by every compiler out of it.  `CompilerRules` is the only per-compiler
 part, and it has exactly five fields no matter how many constructors the IR
 has. -/
 
 /-- **`SrcGrammar Ctx Src`** — a structured source language, presented by the
-five rule forms its constructors fall into, with a COMPILATION CONTEXT `Ctx`
+five rule forms its constructors fall into, with a compilation context `Ctx`
 (variable environment, qubit offset, …) that the structural forms may move.
 
 * `leaf` — constructors carrying no sub-obligation.  Note this includes the
-  constructors the compiler REFUSES: a rule whose two sides are both `none` has
+  constructors the compiler refuses: a rule whose two sides are both `none` has
   no sub-obligation either, so the fragment boundary is a leaf, not a special
   case.
-* `seqOp` — sequencing, whose rule has two sub-obligations at the SAME context.
+* `seqOp` — sequencing, whose rule has two sub-obligations at the same context.
 * `wrapSrc`/`move` — a context-changing unary wrapper (`embed o b` shifts the
-  offset), whose rule's sub-obligation is at the MOVED context.
-* `branch` — a parameter-level conditional, whose rule needs BOTH arms (which
+  offset), whose rule's sub-obligation is at the moved context.
+* `branch` — a parameter-level conditional, whose rule needs both arms (which
   arm survives is decided at instantiation, not at compile time).
-* `loop`/`enter` — an iteration, whose rule needs the body at EVERY index. -/
+* `loop`/`enter` — an iteration, whose rule needs the body at every index. -/
 structure SrcGrammar (Ctx : Type u) (Src : Type v) where
   /-- The sequencing constructor. -/
   seqOp : SeqOp Src
-  /-- Constructors with no sub-obligation, INCLUDING the refused ones. -/
+  /-- Constructors with no sub-obligation, including the refused ones. -/
   leaf : Src → Prop
   /-- Data of a context-changing unary wrapper. -/
   Wrap : Type v
@@ -571,14 +571,14 @@ def Closed (G : SrcGrammar Ctx Src) (Q : Ctx → Src → Prop) : Prop :=
 /-- **`Generated G ctx s`** — `s` is reachable from the grammar's rule forms:
 every closed predicate holds of it.
 
-This is the COVERAGE obligation, and it is the only place the source language's
+This is the coverage obligation, and it is the only place the source language's
 constructor list appears.  It mentions no compiler, so it is discharged once per
 IR (by that IR's own induction principle) and then every compiler out of that IR
 gets its assembly step for free — `CompilerRules.sound` below. -/
 def Generated (G : SrcGrammar Ctx Src) (ctx : Ctx) (s : Src) : Prop :=
   ∀ Q : Ctx → Src → Prop, Closed G Q → Q ctx s
 
-/-- **`CompilerRules G Ob`** — the per-compiler half: one field per RULE FORM,
+/-- **`CompilerRules G Ob`** — the per-compiler half: one field per rule form,
 each assuming the obligation for its subprograms.
 
 Five fields, whatever the constructor count.  A compiler out of an 18-constructor
@@ -589,24 +589,24 @@ structure CompilerRules (G : SrcGrammar Ctx Src) (Ob : Ctx → Src → Prop) : P
   R_leaf : ∀ ctx s, G.leaf s → Ob ctx s
   /-- `[C-Seq]` — both subprograms, same context. -/
   R_seq : ∀ ctx a b, Ob ctx a → Ob ctx b → Ob ctx (G.seqOp.seq a b)
-  /-- `[C-Wrap]` — the body AT THE MOVED CONTEXT. -/
+  /-- `[C-Wrap]` — the body at the moved context. -/
   R_wrap : ∀ w ctx b, Ob (G.move w ctx) b → Ob ctx (G.wrapSrc w b)
   /-- `[C-Branch]` — both arms. -/
   R_branch : ∀ br ctx a b, Ob ctx a → Ob ctx b → Ob ctx (G.branch br a b)
-  /-- `[C-Loop]` — the body at EVERY index. -/
+  /-- `[C-Loop]` — the body at every index. -/
   R_loop : ∀ l ctx b, (∀ k : Nat, Ob (G.enter l k ctx) b) → Ob ctx (G.loop l b)
 
 /-! ### §9b. The resource anchor
 
 The obligation that makes a compiler's resource column mean anything.  Every
 well-formedness law, every count-composition law and every layout law is
-satisfied by the ERASING compiler that emits nothing; `Anchored` is not,
-because its right-hand side is computed from the SOURCE.  `Transfer` carries the
+satisfied by the erasing compiler that emits nothing; `Anchored` is not,
+because its right-hand side is computed from the source.  `Transfer` carries the
 explicit witness (`erasing_compiler_is_not_anchored`). -/
 
 /-- A total cost model, presented as a partial one.  Compiler anchors compare a
-PARTIAL source-side prediction (the source may have no `Gate` meaning at all)
-against a TOTAL target-side count, so the two sides do not have the same type;
+partial source-side prediction (the source may have no `Gate` meaning at all)
+against a total target-side count, so the two sides do not have the same type;
 this is the coercion, and it is a `def` so that no anchor has to restate it. -/
 def CostModel.asPartial {C : Type v} {P : Type x} (m : CostModel C P) :
     CostModel C (Option P) where
@@ -614,7 +614,7 @@ def CostModel.asPartial {C : Type v} {P : Type x} (m : CostModel C P) :
   eval := fun c => some (m.eval c)
 
 /-- **`Anchored srcCost tgtCost Pre f`** — whenever the compiler produces a
-target program, the target's cost is EXACTLY what the source predicts.
+target program, the target's cost is exactly what the source predicts.
 
 The source model is partial (`Option P`) because a source program outside the
 fragment predicts nothing; the target model is total, because a program that
@@ -623,7 +623,7 @@ def Anchored {P : Type x} (srcCost : CostModel Src (Option P))
     (tgtCost : CostModel Tgt P) (Pre : Src → Prop) (f : Src → Option Tgt) : Prop :=
   ∀ s t, Pre s → f s = some t → srcCost.eval s = some (tgtCost.eval t)
 
-/-- **`AnchoredBy`** — the `≤` companion, for an OPTIMISING compiler: the target
+/-- **`AnchoredBy`** — the `≤` companion, for an optimising compiler: the target
 costs no more than the source predicts.  Still anchored (the bound is computed
 from the source, so erasure is still excluded only if the predicted cost is a
 lower bound the compiler cannot beat), but it is the weaker claim and is named
@@ -635,11 +635,11 @@ def AnchoredBy {P : Type x} [LE P] (srcCost : CostModel Src (Option P))
 /-! ### §9c. Approximate compilation
 
 A compiler that replaces gates by approximations is correct only up to a carried
-error budget.  The deviation is an ABSTRACT parameter `dev : T → T → P` into a
+error budget.  The deviation is an abstract parameter `dev : T → T → P` into a
 preordered `P`, not a norm: this module imports no analysis (invariant 2 of
 `Contract/README.md`), and the abstraction is genuinely more general — the same
 obligation serves an operator norm, a diamond distance, a total-variation
-distance, and the discrete `0/1` deviation under which an EXACT compiler is the
+distance, and the discrete `0/1` deviation under which an exact compiler is the
 `eps = 0` case. -/
 
 /-- **`ApproxCompiles dev f g Pre eps`** — on every admissible source, the
@@ -647,7 +647,7 @@ compiled artifact deviates from the reference by at most the declared budget.
 
 `dev` is a parameter.  Neither symmetry nor the triangle inequality is assumed:
 they are false for some real deviations, and where a composition law needs the
-triangle inequality it takes it as an EXPLICIT hypothesis
+triangle inequality it takes it as an explicit hypothesis
 (`ApproxCompiles.trans`) rather than as a typeclass nobody checks. -/
 def ApproxCompiles {T : Type v} {P : Type x} [Preorder P] (dev : T → T → P)
     (f g : Src → T) (Pre : Src → Prop) (eps : Src → P) : Prop :=
@@ -655,9 +655,9 @@ def ApproxCompiles {T : Type v} {P : Type x} [Preorder P] (dev : T → T → P)
 
 /-! ### §9d. The parametric / ground commuting square
 
-A compiler whose output is a GROUND artifact produces one object per parameter
+A compiler whose output is a ground artifact produces one object per parameter
 tuple, which is the wrong shape for a program whose whole point is that its
-width is a parameter.  A PARAMETRIC compiler maps a parametric source to a
+width is a parameter.  A parametric compiler maps a parametric source to a
 parametric target; `ParametricSquare` is the obligation that instantiating the
 parametric result reproduces the ground one — and hence that every semantic fact
 already proved about the ground route transfers to the parametric route with no
@@ -675,7 +675,7 @@ def ParametricSquare (Pre : Src → Prop) (fp : Src → Option Par) (elaborate :
   ∀ s p, Pre s → fp s = some p → fg s = some (elaborate p)
 
 /-- **`CertifiedCompiler`** — the optional aggregate, exactly as
-`CertifiedGadget` is for a gadget: it COLLECTS a soundness certificate and a
+`CertifiedGadget` is for a gadget: it collects a soundness certificate and a
 resource anchor and creates nothing (`certifiedCompiler_iff`, `Transfer`).  A
 consumer needing only the anchor must require only the anchor. -/
 structure CertifiedCompiler {P : Type x} (Pre : Src → Prop) (f : Src → Option Tgt)

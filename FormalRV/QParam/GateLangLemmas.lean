@@ -16,7 +16,7 @@ namespace FormalRV.Shor.Program.GateLang
 
 open FormalRV.Framework
 
-/-- **A ZERO SHIFT IS THE IDENTITY ON GATES.**  `gateShift` adds its offset on the LEFT of every
+/-- **A zero shift is the identity on gates.**  `gateShift` adds its offset on the left of every
 wire index, so this is `Nat.zero_add` at each leaf and the IH at `seq`. -/
 theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
   induction g with
@@ -26,11 +26,11 @@ theorem gateShift_zero (g : Gate) : gateShift 0 g = g := by
   | CCX a b c => simp [gateShift]
   | seq a b iha ihb => simp [gateShift, iha, ihb]
 
--- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier
+-- the three variable-lookup facts every loop-body proof needs are stated once on the carrier
 -- (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`)
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self)
 
-/-- AND A NONZERO SHIFT IS NOT THE IDENTITY, so `gateShift_zero` is not `gateShift`'s only law. -/
+/-- And a nonzero shift is not the identity, so `gateShift_zero` is not `gateShift`'s only law. -/
 theorem gateShift_succ_ne : gateShift 1 (Gate.X 0) ≠ Gate.X 0 := by decide
 
 /-! ## The CI gates for the shared lemmas. -/

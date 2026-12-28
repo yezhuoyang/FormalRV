@@ -12,9 +12,9 @@ wrapped `define` bodies. It also resolves the files of a corpus unit (`unitDir`,
 
 namespace FormalRV.QParamSpecPPM.SourceSpecs
 
-/-- THE SOURCE `.prog`'s SPEC BLOCKS, BY UNIT, AS TEXT.
+/-- The source `.prog`'s spec blocks, by unit, as text.
 
-WHY TEXT AND NOT `parseSpecBlock`.  The clauses are transferred UNCHANGED, so re-parsing them
+Why text and not `parseSpecBlock`.  The clauses are transferred unchanged, so re-parsing them
 into `Assertion` only to print them back would need an `Assertion` printer that agrees with the
 reader exactly -- a round-trip this corpus has already been bitten by nine times.  Reading the
 lines out and writing the same lines cannot disagree with itself. -/
@@ -37,15 +37,15 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
       acc := []; inRes := false
     else if l.startsWith " " then
       if cur.isSome then
-        -- the `.prog` `resource` line SPANS SEVERAL LINES; skip it and its continuations.
-        --   It prices a CIRCUIT (`toffoli`, `t`, `depth`) and has no meaning at PPM.
+        -- the `.prog` `resource` line spans several lines; skip it and its continuations.
+        --   It prices a circuit (`toffoli`, `t`, `depth`) and has no meaning at PPM.
         if tl.startsWith "resource" then
           inRes := !tl.endsWith "}"
         else if inRes then
           if tl.endsWith "}" then inRes := false
-        -- A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT.  `Render.lean`'s directive is that a
-        --   `.qppm` carries no comments — it is read as a PROGRAM — and the reader enforces that
-        --   by STRIPPING `#` to end-of-line.  Ten commentary lines were being copied verbatim out
+        -- A `#` comment must not ride into the artifact.  `Render.lean`'s directive is that a
+        --   `.qppm` carries no comments — it is read as a program — and the reader enforces that
+        --   by stripping `#` to end-of-line.  Ten commentary lines were being copied verbatim out
         --   of `Gidney2025.prog`'s spec blocks, and the reader then deleted them: the one file
         --   in the corpus that still would not round-trip after the reader was fixed.
         else if !tl.isEmpty && !tl.startsWith "#" then acc := acc ++ ["  " ++ tl]
@@ -55,32 +55,32 @@ def specBlocksOf (src : String) : List (String × List String) := Id.run do
   if let some u := cur then out := out ++ [(u, acc)]
   return out
 
-/-- **THE `amps` LINE AND THE `define` TABLE, AS TEXT — the other half of what a spec MEANS.**
+/-- **The `amps` line and the `define` table, as text — the other half of what a spec means.**
 
-WITHOUT THESE THE TRANSFERRED CLAUSES ARE VACUOUS, AND SILENTLY SO.  `specBlocksOf` moves the
-clause TEXT across unchanged, which is necessary and is not sufficient: a clause is a term over a
+Without these the transferred clauses are vacuous, and silently so.  `specBlocksOf` moves the
+clause text across unchanged, which is necessary and is not sufficient: a clause is a term over a
 `define` table, and `SExpr.evalF`'s `.app` arm is `| none => 0` while `parseAtom` emits `.app f ps`
-for ANY name, declared or not.  So a `.qppm` carrying `ensures {{ Σ x . l1Update(…)(x) * … }}` and
-no table for `l1Update` states that the gadget produces the ZERO VECTOR — with no error, no warning,
-and every TEXT gate still byte-green.
+for any name, declared or not.  So a `.qppm` carrying `ensures {{ Σ x . l1Update(…)(x) * … }}` and
+no table for `l1Update` states that the gadget produces the zero vector — with no error, no warning,
+and every text gate still byte-green.
 
 Measured before the table was carried: 65 of 126 transferred triples had at least one unresolved
 name, including all 8 of `Grover`'s.
 
-VERBATIM TEXT, for `specBlocksOf`'s own reason: folding the table here and re-printing it would
+Verbatim text, for `specBlocksOf`'s own reason: folding the table here and re-printing it would
 need a `Defn` printer agreeing with the reader exactly — the round-trip this corpus has been bitten
-by nine times.  Lines out, same lines in.  The READER folds them.
+by nine times.  Lines out, same lines in.  The reader folds them.
 
-A `define` BODY MAY WRAP.  `Grover.prog`'s `grvAmp` and five lines of `MeasAdder.prog`
+A `define` body may wrap.  `Grover.prog`'s `grvAmp` and five lines of `MeasAdder.prog`
 continue onto an indented next line; taking only the `define` line would truncate the body into a
-DIFFERENT, well-formed expression.  Continuations are collected until the first unindented line. -/
+different, well-formed expression.  Continuations are collected until the first unindented line. -/
 def headerTablesOf (src : String) : List String × List String := Id.run do
   let ls := (src.splitOn "\n").map (fun l => l.replace "\r" "")
   let mut amps : List String := []
   let mut defs : List String := []
   let mut inDef := false
   for l in ls do
-    -- A `#` COMMENT MUST NOT RIDE INTO THE ARTIFACT — `Render.lean`'s directive is that a `.qppm`
+    -- A `#` comment must not ride into the artifact — `Render.lean`'s directive is that a `.qppm`
     --   carries none, and the reader enforces it by stripping `#` to end of line.
     let noc := (l.splitOn "#").headD l
     let tl := noc.trimAscii.copy
@@ -97,11 +97,11 @@ def headerTablesOf (src : String) : List String × List String := Id.run do
       inDef := false
   return (amps.eraseDups, defs)
 
-/-- **THE `Examples/` SUBJECT FOLDER — THE ONE PLACE THAT KNOWS WHERE AN EXAMPLE LIVES.**
+/-- **The `Examples/` subject folder — the one place that knows where an example lives.**
 
 Every example lives in its own folder under `FormalRV/Examples/`.  This file's header states why a
 wrong path matters: *"a stale entry does not fail loudly — it reads as a missing source, which the
-emitter reports and SKIPS, so the artifact silently keeps its old contents."*  The OCaml port of
+emitter reports and skips, so the artifact silently keeps its old contents."*  The OCaml port of
 this table is `compiler/lib/prog_to_qppm/progc.ml`.
 
 `srcOf` and `dstOf` are both derived from this function, so they stay duals: adding an example is
@@ -123,26 +123,26 @@ def subjectOf (nm : String) : String :=
   else if nm == "PauliLoop" then "PauliLoop"
   else if nm == "PauliCond" then "PauliCond"
   else if nm == "PauliCall" then "PauliCall"
-  -- the three PAPERS are a separate lane under `Audit/<Paper>/`
+  -- the three papers are a separate lane under `Audit/<Paper>/`
   else if nm == "GE2021" then "GidneyEkera2021"
   else if nm == "Gidney2025" then "Gidney2025"
   else if nm == "CainXu2026" then "CainXu2026"
   else nm
 
-/-- The three PAPER units live under `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
+/-- The three paper units live under `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
 `Examples/README.md`: *"`FormalRV/Audit/` is a separate lane and is not part of this tree."* -/
 def isPaper (nm : String) : Bool :=
   nm == "GE2021" || nm == "Gidney2025" || nm == "CainXu2026"
 
-/-- The directory every DERIVED artifact of `nm` is written to. -/
+/-- The directory every derived artifact of `nm` is written to. -/
 def unitDir (nm : String) : String :=
   if isPaper nm then s!"FormalRV/Audit/{subjectOf nm}" else s!"FormalRV/Examples/{subjectOf nm}"
 
-/-- WHERE EACH PROGRAM LIVES.  The corpus is NOT one directory: the arithmetic libraries sit
+/-- Where each program lives.  The corpus is not one directory: the arithmetic libraries sit
 beside the code they belong to, each example's programs sit in `FormalRV/Examples/<Subject>/`, and
 the three papers' programs sit in `FormalRV/Audit/<Paper>/` beside the proofs that audit them.
 The routing goes through `subjectOf` above.  A stale entry here does not fail loudly — it reads as
-a missing source, which the emitter reports and SKIPS, so the artifact silently keeps its old
+a missing source, which the emitter reports and skips, so the artifact silently keeps its old
 contents. -/
 def srcOf (nm : String) : String :=
   if nm == "cuccaro" then "FormalRV/Arithmetic/Cuccaro/cuccaro.prog"
@@ -156,13 +156,13 @@ def srcOf (nm : String) : String :=
   -- An exercise lives in `FormalRV/Examples/<Name>/` with everything else belonging to that
   --   example.
   else if nm.endsWith "Legacy" then s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
-  -- THE THREE PAPERS — under `Audit/<Paper>/`, not under the corpus.
+  -- The three papers — under `Audit/<Paper>/`, not under the corpus.
   else if nm == "GE2021" then "FormalRV/Audit/GidneyEkera2021/GE2021.prog"
   else if nm == "Gidney2025" then "FormalRV/Audit/Gidney2025/Gidney2025.prog"
   else if nm == "CainXu2026" then "FormalRV/Audit/CainXu2026/CainXu2026.prog"
   else s!"FormalRV/Examples/{subjectOf nm}/{nm}.prog"
 
-/-- **WHERE EACH ARTIFACT IS WRITTEN — the dual of the source lookup, and it must stay its dual.**
+/-- **Where each artifact is written — the dual of the source lookup, and it must stay its dual.**
 
 The paper artifacts live under `FormalRV/Audit/<Paper>/`, and the emitter writes each compiled
 artifact next to its source through this function rather than a hardcoded directory, so no stale
@@ -186,7 +186,7 @@ def sysprogOf (nm : String) : String := s!"{unitDir nm}/{nm}.sysprog"
 thin wrappers over `srcOf`/`dstOf`: the location table stays in one place, and a resolver that
 searched instead of consulting it would be a second, drifting copy. -/
 
-/-- **THE CORPUS — ONE LIST, AND EVERY PRODUCER AND CHECKER READS IT.**
+/-- **The corpus — one list, and every producer and checker reads it.**
 
 A hand-written list per check script cannot answer "is every artifact checked?": the units it
 omits are exactly the ones nothing looks at, and an omission is invisible because the report only
@@ -202,10 +202,10 @@ def corpusUnits : List String :=
   , "DJLegacy", "GroverLegacy", "LookupLegacy", "MeasAdderLegacy", "ShorLegacy"
   , "Pauli", "PauliSeq", "PauliLoop", "PauliCond", "PauliCall" ]
 
-/-- The `.prog` behind an artifact name, as a path that exists.  NAMES BOTH CANDIDATES on a miss:
+/-- The `.prog` behind an artifact name, as a path that exists.  Names both candidates on a miss:
 a silent fallback is how a stale binding looks like a fresh one.
 
-RETURNS `String`, NOT `System.FilePath`.  Half the callers feed it to
+Returns `String`, not `System.FilePath`.  Half the callers feed it to
 `SourceLoad.loadProg : String → IO String` (which resolves `use` lines) and half to
 `IO.FS.readFile`; `String` serves both, because `FilePath` coerces from it and not to it. -/
 def resolveProg (nm : String) : IO String := do
@@ -214,7 +214,7 @@ def resolveProg (nm : String) : IO String := do
   throw <| IO.userError s!"no `.prog` for `{nm}`: `srcOf` says `{srcOf nm}`, which does not exist \
 (relative to the repo root, the CWD `lake` runs in).  Add `{nm}` to BOTH `srcOf` and `dstOf`."
 
-/-- The compiled `.qppm` for an artifact name.  Consults `dstOf`, the same table the EMITTER
+/-- The compiled `.qppm` for an artifact name.  Consults `dstOf`, the same table the emitter
 writes through, so a probe can never read a different file from the one that was produced. -/
 def resolveQppm (nm : String) : IO String := do
   let p : System.FilePath := dstOf nm

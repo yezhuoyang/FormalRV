@@ -173,7 +173,7 @@ example :
   refine ⟨?_, ?_⟩ <;> (unfold Adder.sumfb Adder.carry; decide)
 
 /-- **Validation on the (7, 1) 4-bit case**: decide-witnesses that
-    the invariant predicate is SATISFIED by the actual forward
+    the invariant predicate is satisfied by the actual forward
     cascade post-state computed by
     `gidney_forward_faithful_full_post_state 4 inputF_7_plus_1`.
 

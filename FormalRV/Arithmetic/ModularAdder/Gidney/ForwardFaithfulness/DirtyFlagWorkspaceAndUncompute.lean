@@ -67,7 +67,7 @@ theorem modAddConstGate_dirtyFlag_after_three_steps_eq
 `modAddConstGate_dirtyFlag` is WellTyped at the enlarged dimension
 `flagIdx + 1`, restores the read register to zero, clears the carry
 register, and places the comparison flag `decide ((x + c) < N)` at
-`flagIdx`.  The flag bit is DIRTY — not restored to false. -/
+`flagIdx`.  The flag bit is dirty — not restored to false. -/
 theorem modAddConstGate_dirtyFlag_workspace
     (bits N c x flagIdx : Nat) (hbits : 1 ≤ bits) (hN_pos : 0 < N)
     (hN : N ≤ 2^bits) (hx : x < N) (hc : c < N)
@@ -188,7 +188,7 @@ The reversible uncompute is a four-step gate:
 4. `addConstGate (bits+1) c` — target restored to `m`.
 
 Read/carry are restored automatically by the add/sub workspace.  This
-implementation uses ONLY existing Gate IR primitives (no controlled-CCX). -/
+implementation uses only existing Gate IR primitives (no controlled-CCX). -/
 
 /-! ### Generalized state-eq for add/sub at width `n`
 
@@ -367,7 +367,7 @@ theorem flagUncomputeGate_wellTyped
 Compose `modAddConstGate_dirtyFlag` with `flagUncomputeGate` to obtain
 the *clean* modular add-constant gate `modAddConstGate`, whose output
 is extensionally `adder_input_F (bits + 1) 0 ((x + c) mod N)` — i.e.,
-target encodes `(x + c) mod N`, ALL workspace restored including the
+target encodes `(x + c) mod N`, all workspace restored including the
 flag bit.
 
 The internal `flagIdx` is fixed at `adder_n_qubits (bits + 1)` (the

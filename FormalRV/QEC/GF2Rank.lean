@@ -75,12 +75,12 @@ example :
       (vec_xor [false, false, false, true, true, true, true]
                [false, true,  true,  false, false, true, true]) = true := by decide
 
--- THE DISCRIMINATING FACT: the all-ones weight-7 vector is NOT in the
+-- The discriminating fact: the all-ones weight-7 vector is not in the
 -- rowspace.  Every rowspace element is even weight; all-ones is odd weight.
--- This is exactly why the all-ones Steane logical is OUTSIDE the stabilizer.
+-- This is exactly why the all-ones Steane logical is outside the stabilizer.
 example : inRowspace steaneH [true, true, true, true, true, true, true] = false := by decide
 
--- Appending the all-ones logical raises the rank by 1: it is INDEPENDENT
+-- Appending the all-ones logical raises the rank by 1: it is independent
 -- modulo the stabilizer rows (a genuine new direction in N(S)\S).
 example : rank (steaneH ++ [[true, true, true, true, true, true, true]]) = 4 := by decide
 

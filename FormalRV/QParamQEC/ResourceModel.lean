@@ -44,7 +44,7 @@ def rowWt (r : List Bool) : Nat := (r.filter id).length
 
 `List.sum`, not `foldl`, deliberately: the parametric laws in §1a are proved by induction, and
 `sum_cons` is the lemma that makes them one-liners.  This module must never need a large matrix
-INSTANTIATED to state a cost — see §1a. -/
+instantiated to state a cost — see §1a. -/
 def matWt (m : List (List Bool)) : Nat := (m.map rowWt).sum
 
 /-- **Checks in one round** — one measurement and one ancilla each. -/
@@ -58,7 +58,7 @@ def stabCx (c : CSSCode) : Nat := matWt c.hx + matWt c.hz
 (`widthC_extractionBlocks`). -/
 def extractionAnc (c : CSSCode) : Nat := checkCount c
 
-/-- **THE RIVAL CONVENTION**, stated not adopted: Cain–Xu measure the two bases sequentially and
+/-- **The rival convention**, stated not adopted: Cain–Xu measure the two bases sequentially and
 charge one basis of ancillas.  Kept here so the choice is explicit and the gap is computable. -/
 def extractionAncOneBasis (c : CSSCode) : Nat := max c.hx.length c.hz.length
 
@@ -71,21 +71,21 @@ def stabMeas (c : CSSCode) : Nat := checkCount c
 
 /-! ## §1a. The parametric laws — never instantiate a large check matrix in Lean.
 
-**Standing rule: PROVE PARAMETRICALLY.**  A `rfl` over `bb18`'s 248×248 matrices CRASHED the Lean
+**Standing rule: prove parametrically.**  A `rfl` over `bb18`'s 248×248 matrices crashed the Lean
 kernel (exit `3221226505`, stack overrun, 647 s, at `maxRecDepth 40000`).  That is not a limit to
 raise — it is the wrong shape of proof.
 
 The division of labour this module adopts:
 
-* **Lean proves the LAW**, parametrically, from a hypothesis about the stabilizer structure;
-* **Python supplies the DATA** and checks the law's hypothesis on the concrete large code
+* **Lean proves the law**, parametrically, from a hypothesis about the stabilizer structure;
+* **Python supplies the data** and checks the law's hypothesis on the concrete large code
   (`scripts/validation/check_qec_resource_model.py`);
-* the number is then a CONSEQUENCE, not a computation the kernel had to grind through.
+* the number is then a consequence, not a computation the kernel had to grind through.
 
 So `bb18`'s `cx = 1488` is not a `rfl`; it is `stabCx_uniform` at `w = 6`, `checks = 248`, with
 Python certifying `∀ r ∈ hx ∪ hz, rowWt r = 6`. -/
 
-/-- **THE UNIFORM-WEIGHT LAW.**  If every check has weight `w`, the summed weight is `w × |m|`. -/
+/-- **The uniform-weight law.**  If every check has weight `w`, the summed weight is `w × |m|`. -/
 theorem matWt_uniform (w : Nat) :
     ∀ m : List (List Bool), (∀ r ∈ m, rowWt r = w) → matWt m = w * m.length
   | [], _ => by simp [matWt]
@@ -96,7 +96,7 @@ theorem matWt_uniform (w : Nat) :
       simp only [matWt, List.map_cons, List.sum_cons, List.length_cons] at *
       rw [hr, hrest, Nat.mul_succ]; omega
 
-/-- **THE CODE-LEVEL LAW.**  A code whose every check has weight `w` costs `w × checks` CNOTs per
+/-- **The code-level law.**  A code whose every check has weight `w` costs `w × checks` CNOTs per
 extraction round.  This is the BB-code fact, stated without touching a 248×248 matrix. -/
 theorem stabCx_uniform (c : CSSCode) (w : Nat)
     (hx : ∀ r ∈ c.hx, rowWt r = w) (hz : ∀ r ∈ c.hz, rowWt r = w) :
@@ -104,7 +104,7 @@ theorem stabCx_uniform (c : CSSCode) (w : Nat)
   unfold stabCx checkCount
   rw [matWt_uniform w c.hx hx, matWt_uniform w c.hz hz, Nat.mul_add]
 
-/-- **THE FOOTPRINT LAW.**  A code with as many checks as data qubits has `phys = 2n` —
+/-- **The footprint law.**  A code with as many checks as data qubits has `phys = 2n` —
 the shape BB codes have, again without instantiating one. -/
 theorem patchPhys_when_checks_eq_n (c : CSSCode) (h : checkCount c = c.n) :
     patchPhys c = 2 * c.n := by
@@ -126,20 +126,20 @@ structure RoundCost where
   meas   : Nat
   deriving DecidableEq, Repr
 
-/-- **THE READ-OFF.**  Every field is computed from the code, none supplied. -/
+/-- **The read-off.**  Every field is computed from the code, none supplied. -/
 def roundCost (c : CSSCode) : RoundCost :=
   { data := c.n, anc := extractionAnc c, phys := patchPhys c,
     cx := stabCx c, prep := stabPrep c, meas := stabMeas c }
 
 /-- Idle patches extract too, so a block's cost over a run is `rounds ×` its per-round cost.
-This is why program DURATION is a QEC-layer quantity: with `B` blocks and `T` rounds the idle
+This is why program duration is a QEC-layer quantity: with `B` blocks and `T` rounds the idle
 term is `B × T`, which dominates whenever few blocks are in surgery. -/
 def idleCx (c : CSSCode) (blocks rounds : Nat) : Nat := blocks * rounds * stabCx c
 
 /-! ## §3. Per-logical-qubit weight — the quantity a gadget's resource depends on.
 
-`logicalX c` returns a BASIS, one vector per logical qubit.  Their weights need not agree, so
-surgery cost depends on WHICH logical qubit is addressed — not on the code alone.  This is the
+`logicalX c` returns a basis, one vector per logical qubit.  Their weights need not agree, so
+surgery cost depends on which logical qubit is addressed — not on the code alone.  This is the
 function `wt(X[q])` in the surface language, and §4 pins that it is genuinely non-constant. -/
 
 /-- Weight of the `i`-th X-logical of `c` — `0` if `i` is out of range, which `wfAddr` (`idx < k`)
@@ -152,17 +152,17 @@ def zLogicalWt (c : CSSCode) (i : Nat) : Nat := rowWt ((LogicalFinder.logicalZ c
 /-- The X-logical weights of every logical qubit in the block. -/
 def xLogicalWts (c : CSSCode) : List Nat := (LogicalFinder.logicalX c).map rowWt
 
-/-- **Ancilla DATA qubits of the chain construction** for a weight-`w` operator: one per gap
+/-- **Ancilla data qubits of the chain construction** for a weight-`w` operator: one per gap
 (ancillas `a₁ … a_{w-1}`).
 
-**A BOUND FOR ONE CONSTRUCTION, NOT A LAW.**  `surface3_x_surgery` measures a weight-3 target
-with ONE ancilla, where this gives 2 — a different, also-correct construction trading ancilla count
-against check weight.  So a `.qec` file DECLARES its ancilla system and the checker verifies it;
+**A bound for one construction, not a law.**  `surface3_x_surgery` measures a weight-3 target
+with one ancilla, where this gives 2 — a different, also-correct construction trading ancilla count
+against check weight.  So a `.qec` file declares its ancilla system and the checker verifies it;
 this function is what a declaration is *compared against*, never a substitute for one. -/
 def chainAncData (w : Nat) : Nat := w - 1
 
-/-- Ancilla CHECK qubits of the chain construction: one per new check.
-An ancilla system has BOTH kinds — the gross code's 103 = 54 data + 49 check. -/
+/-- Ancilla check qubits of the chain construction: one per new check.
+An ancilla system has both kinds — the gross code's 103 = 54 data + 49 check. -/
 def chainAncCheck (w : Nat) : Nat := w
 
 end FormalRV.QParamQEC

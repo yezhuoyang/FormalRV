@@ -26,7 +26,7 @@ def canonicalZSurgery (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     SurgeryGadget :=
   canonicalXSurgery (cssDual qec) ℓ tau bound
 
-/-- The Z-surgery gadget IS the dual's X-surgery gadget — so its structural
+/-- The Z-surgery gadget is the dual's X-surgery gadget — so its structural
 verifier reduces to the dual's (definitionally). -/
 theorem canonicalZSurgery_eq (qec : QECCode) (ℓ : BoolVec) (tau bound : Nat) :
     canonicalZSurgery qec ℓ tau bound

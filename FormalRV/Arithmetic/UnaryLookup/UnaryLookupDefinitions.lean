@@ -138,7 +138,7 @@ def prefix_and_uncompute : Nat → Gate
   | n + 1   => Gate.seq (prefix_and_step n) (prefix_and_uncompute n)
 
 /-- The no-measurement upper bound: forward + reverse cascade uses `2n`
-    Toffolis. This represents the gate-level cost WITHOUT the Gidney-
+    Toffolis. This represents the gate-level cost without the Gidney-
     style measurement trick. The paper's optimization gets the per-
     iteration cost down to `n` (forward only, reverse uses measurements). -/
 def prefix_and_compute_and_uncompute (n : Nat) : Gate :=
@@ -271,7 +271,7 @@ def gray_code_unary_lookup_toffoli_count (n_addr q_a : Nat) : Nat :=
   n_addr + (2 ^ q_a - 1)
 
 /-- **Two-factor decomposition of the lookup gap**: the lookup review
-    gap (12× at q_a=6) decomposes as 2× (Gidney measurement-based AND,
+    gap (12× at q_a=6) decomposes as 2× (Gidney measurement-based and,
     `FormalRV/PPM/Magic/GidneyAND.lean`) × 6× (Gray-code amortization).
     With Gray-code Toffoli count = `n_addr + 2^q_a - 1`, the ratio
     Lean-Gray-code / paper-claim is `(n_addr + 2^q_a - 1) / 2^q_a ≈ 1.08`
@@ -363,7 +363,7 @@ def inputF_lookup_q3_addr_111 : Nat → Bool
       input value (false for clean input).
 -/
 
-/-- **Math AND of `ctrl` with the first `n` bits of `addr`**.
+/-- **Math and of `ctrl` with the first `n` bits of `addr`**.
     `address_and ctrl addr n = ctrl ∧ addr.testBit 0 ∧ ... ∧ addr.testBit (n-1)`. -/
 def Lookup.address_and (ctrl : Bool) (addr : Nat) : Nat → Bool
   | 0     => ctrl
@@ -537,7 +537,7 @@ def Lookup.multi_iteration_xor_value
     Recursively builds a Nat whose i-th bit (for i < n) equals
     `xor (addr.testBit i) (decide (ulookup_address_idx i ∈ flips))`.
 
-    Uses bitwise OR (`|||`) instead of addition. With OR, the testBit
+    Uses bitwise OR (`|||`) instead of addition. With or, the testBit
     characterization (`Lookup.effective_addr_testBit`) is straightforward via `Nat.testBit_or`
     and `Nat.testBit_two_pow`. -/
 def Lookup.effective_addr (addr : Nat) (flips : List Nat) : Nat → Nat

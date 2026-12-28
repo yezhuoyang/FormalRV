@@ -29,11 +29,11 @@ def dataQubits (d : Nat) : Nat := d * d
 /-- Syndrome ancillas of a distance-`d` rotated patch: one per stabilizer, `d² − 1` of them. -/
 def ancillaQubits (d : Nat) : Nat := d * d - 1
 
-/-- **THE PATCH FOOTPRINT**, `2(d+1)²` — GE2021's tile (RSA2048.lean:62).  This is now the ONLY
+/-- **The patch footprint**, `2(d+1)²` — GE2021's tile (RSA2048.lean:62).  This is now the only
 per-patch qubit figure; `PhysicalResource.physQubits`'s `d²` was data-only and is superseded. -/
 def patchQubits (d : Nat) : Nat := 2 * (d + 1) * (d + 1)
 
-/-- **THE FOOTPRINT COVERS DATA *AND* ANCILLAS.**  This is the theorem the earlier model was
+/-- **The footprint covers data *AND* ancillas.**  This is the theorem the earlier model was
 missing: `2(d+1)²` is not an arbitrary constant, it strictly exceeds the data qubits plus the
 syndrome ancillas, with the surplus being the boundary. -/
 theorem patchQubits_covers_data_and_ancilla (d : Nat) :
@@ -43,7 +43,7 @@ theorem patchQubits_covers_data_and_ancilla (d : Nat) :
   rw [hring]
   omega
 
-/-- **AND IT STRICTLY EXCEEDS DATA ALONE** — quantifying the earlier under-count: the old `d²`
+/-- **And it strictly exceeds data alone** — quantifying the earlier under-count: the old `d²`
 model missed at least the ancillas. -/
 theorem patchQubits_exceeds_data_only (d : Nat) : dataQubits d < patchQubits d := by
   unfold dataQubits patchQubits
@@ -56,24 +56,24 @@ def boardQubits (patches d : Nat) : Nat := patches * patchQubits d
 
 /-! ## §2. Idle extraction — the whole board, every cycle. -/
 
-/-- Stabilizer checks measured per ROUND across the whole board: every live patch, not just the
+/-- Stabilizer checks measured per round across the whole board: every live patch, not just the
 ones in the current merge. -/
 def boardChecksPerRound (patches d : Nat) : Nat := patches * ancillaQubits d
 
 /-- A logical cycle is `d` rounds of syndrome extraction. -/
 def roundsPerCycle (d : Nat) : Nat := d
 
-/-- **TOTAL CHECKS OVER THE COMPUTATION.**  `cycles × d rounds × whole-board checks`.  This is
+/-- **Total checks over the computation.**  `cycles × d rounds × whole-board checks`.  This is
 the corrected figure: idle patches are error-corrected too. -/
 def totalBoardChecks (patches d cycles : Nat) : Nat :=
   cycles * roundsPerCycle d * boardChecksPerRound patches d
 
-/-- The OLD model, kept only to state the correction: it charged extraction on the `k` patches
+/-- The old model, kept only to state the correction: it charged extraction on the `k` patches
 participating in the merge, and nothing for the rest of the board. -/
 def surgeryOnlyChecks (participating d cycles : Nat) : Nat :=
   cycles * roundsPerCycle d * (participating * ancillaQubits d)
 
-/-- **THE UNDER-COUNT WAS REAL, AND THIS IS ITS SIZE.**  Whenever the board has more patches
+/-- **The under-count was real, and this is its size.**  Whenever the board has more patches
 than the merge touches, the surgery-only model charges strictly less.  At GE2021 scale the merge
 touches a handful of patches and the board has thousands, so the old figure was low by orders of
 magnitude. -/
@@ -88,7 +88,7 @@ theorem surgery_only_undercounts (patches participating d cycles : Nat)
     Nat.mul_lt_mul_of_pos_right hp hanc
   exact Nat.mul_lt_mul_of_pos_left hin hcd
 
-/-- **THE BOARD COST IS NONZERO EVEN WITH NO SURGERY RUNNING.**  Time passing costs syndrome
+/-- **The board cost is nonzero even with no surgery running.**  Time passing costs syndrome
 extraction — the fact the old model denied. -/
 theorem idling_costs (patches d cycles : Nat) (hp : 0 < patches) (hd : 2 ≤ d) (hc : 0 < cycles) :
     0 < totalBoardChecks patches d cycles := by
@@ -118,13 +118,13 @@ theorem boardOps_cx_derived (patches d cycles w : Nat) :
 `magicSupplyUs F n = ⌈n/count⌉ · periodUs` was defined but never applied.  Here the program's own
 magic demand is fed to it, and the result must fit the wallclock. -/
 
-/-- **THE MAGIC-SUPPLY CONSTRAINT.**  The factory bank must deliver the program's magic demand
+/-- **The magic-supply constraint.**  The factory bank must deliver the program's magic demand
 inside the budget.  This is the predicate that was missing. -/
 def MagicFits (F : TFactorySpec) (demand budgetUs : Nat) : Prop :=
   magicSupplyUs F demand ≤ budgetUs
 
-/-- **THE BANDWIDTH BINDS.**  A demand exceeding what the bank can deliver in the budget is
-REJECTED.  Concretely: one factory with a 12 000 µs period cannot deliver 3 states in 24 000 µs. -/
+/-- **The bandwidth binds.**  A demand exceeding what the bank can deliver in the budget is
+rejected.  Concretely: one factory with a 12 000 µs period cannot deliver 3 states in 24 000 µs. -/
 theorem bandwidth_rejects_excess :
     ¬ MagicFits ⟨"one factory", 2565, 12000, 1⟩ 3 24000 := by
   unfold MagicFits magicSupplyUs
@@ -136,7 +136,7 @@ theorem bandwidth_accepts_feasible :
   unfold MagicFits magicSupplyUs
   norm_num
 
-/-- **THE FULL DEVICE BUDGET**: board (data + ancillas) plus the factory bank. -/
+/-- **The full device budget**: board (data + ancillas) plus the factory bank. -/
 def deviceQubits (F : TFactorySpec) (patches d : Nat) : Nat :=
   boardQubits patches d + factoryQubits F
 
@@ -159,8 +159,8 @@ theorem d25_data_and_ancilla : dataQubits 25 = 625 ∧ ancillaQubits 25 = 624 :=
 /-- Board qubits at GE2021's 6200 patches, d = 25: **8 382 400**. -/
 theorem d25_board : boardQubits 6200 25 = 8_382_400 := by decide
 
-/-- **WHOLE-BOARD CHECKS PER ROUND at d = 25**: 6200 × 624 = **3 868 800** — and this now runs
-EVERY round of the computation, not only during surgeries. -/
+/-- **Whole-board checks per round at d = 25**: 6200 × 624 = **3 868 800** — and this now runs
+every round of the computation, not only during surgeries. -/
 theorem d25_board_checks_per_round : boardChecksPerRound 6200 25 = 3_868_800 := by decide
 
 /-! ## §6. The gate. -/

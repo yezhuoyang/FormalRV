@@ -65,8 +65,8 @@ theorem conj_axis_invol {M N : Matrix m m ℂ} (hM : M * M = 1)
   rw [h1, hM, Matrix.mul_one, hN, smul_neg, neg_mul_neg, Complex.I_mul_I]
   module
 
-/-- **THE PUSH RULE**: a π/4 rotation about `M` moves past a rotation about
-an anticommuting axis `N` (ANY angle) by conjugating the axis to `(−i)·MN`
+/-- **The push rule**: a π/4 rotation about `M` moves past a rotation about
+an anticommuting axis `N` (any angle) by conjugating the axis to `(−i)·MN`
 — the Litinski commutation rule at the matrix level. -/
 theorem rot_quarter_push {M N : Matrix m m ℂ} (hM : M * M = 1)
     (hMN : M * N = -(N * M)) (φ : ℝ) :
@@ -87,7 +87,7 @@ theorem rot_quarter_push {M N : Matrix m m ℂ} (hM : M * M = 1)
 
 /-! ## §3. The braid (generalized Hadamard). -/
 
-/-- **THE BRAID IDENTITY**: for anticommuting involutions,
+/-- **The braid identity**: for anticommuting involutions,
 `M_{π/4} · N_{π/4} · M_{π/4} = (−i) • (M + N)/√2` — the generalized
 Hadamard, derived structurally: push, merge the two `M`-rotations to a
 Pauli, expand the conjugated quarter-rotation.  No entry computations. -/
@@ -129,7 +129,7 @@ theorem hMat_eq_sum :
   fin_cases i <;> fin_cases j <;>
     simp [hMat, Pauli.toMatrix]
 
-/-- **Anticommutation bridge**: an ODD anticommuting-overlap count makes the
+/-- **Anticommutation bridge**: an odd anticommuting-overlap count makes the
 axis matrices anticommute (the odd twin of `axisMat_comm_of_commF`). -/
 theorem axisMat_anticomm (n : Nat) {P Q : PauliProduct}
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)
@@ -145,7 +145,7 @@ theorem acCount_ZX_self (q : Nat) :
     acCount [(⟨q, .z⟩ : PFactor)] [(⟨q, .x⟩ : PFactor)] = 1 := by
   simp [acCount, overlapMismatch]
 
-/-- **THE n-QUBIT H ROW**: at ANY wire `q < n`, the dictionary's three
+/-- **The n-qubit H row**: at any wire `q < n`, the dictionary's three
 π/4 rotations (`hGate q`) denote the generalized Hadamard about
 `(X_q + Z_q)/√2`, with the explicit global phase `−i` — obtained by
 instantiating the braid at the axis matrices.  This is the first full

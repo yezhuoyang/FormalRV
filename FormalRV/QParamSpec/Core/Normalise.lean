@@ -17,8 +17,8 @@ set_option relaxedAutoImplicit false
 
 /-- Constant-fold and apply unit/zero laws to a wire expression.
 
-    EVERY RULE HERE IS ℕ-SOUND, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
-    hold in ℕ, but `a - b + b = a` does NOT, so no such rule appears.  ℕ truncation is the same trap
+    Every rule here is ℕ-sound, and `sub` is where that matters: `0 - b = 0` and `a - 0 = a` both
+    hold in ℕ, but `a - b + b = a` does not, so no such rule appears.  ℕ truncation is the same trap
     `affineOf` refuses `sub` for. -/
 def normE : GExpr → GExpr
   | .var s   => .var s
@@ -60,19 +60,19 @@ def normE : GExpr → GExpr
       | a', b' => .mod a' b'
   | .idx n i => .idx n (normE i)
   | .tableMax n b => .tableMax n (normE b)
-  -- THE CONDITIONAL FOLDS ONLY WHEN THE COMPARISON IS CLOSED — the honest half of
-  -- `Core/PlacementLimit.lean` §1: at a symbolic band width it CANNOT fold, and pretending
+  -- The conditional folds only when the comparison is closed — the honest half of
+  -- `Core/PlacementLimit.lean` §1: at a symbolic band width it cannot fold, and pretending
   -- otherwise is what that file refutes.  Both sides literal ⇒ the branch is decided.
   | .ifLt x y a b =>
       match normE x, normE y with
       | .lit p, .lit q => if p < q then normE a else normE b
       | x', y'         => .ifLt x' y' (normE a) (normE b)
-  -- A RECORD BAND NORMALISES ITS THREE INDEX EXPRESSIONS AND NOTHING ELSE.  There is no fold to
-  -- do at the node: the VALUE depends on the register contents, which no environment here fixes,
+  -- A record band normalises its three index expressions and nothing else.  There is no fold to
+  -- do at the node: the value depends on the register contents, which no environment here fixes,
   -- so folding one would be inventing a reading of a record this pass cannot see.
   | .recBand lo hi st => .recBand (normE lo) (normE hi) (normE st)
 
-/-- **SOUNDNESS — `normE` CHANGES NO VALUE, IN ANY ENVIRONMENT.**  This is what lets the
+/-- **Soundness — `normE` changes no value, in any environment.**  This is what lets the
     elaborator normalise a placed wire without changing what the circuit means. -/
 theorem normE_eval : ∀ (e : GExpr) (env : VarEnv) (aenv : ArrEnv),
     (normE e).eval env aenv = e.eval env aenv := by

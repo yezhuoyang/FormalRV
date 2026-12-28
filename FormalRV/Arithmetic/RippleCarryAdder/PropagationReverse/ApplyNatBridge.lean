@@ -192,7 +192,7 @@ example :
       (Gate.applyNat (gidney_adder_full_faithful_no_measurement 2)
         inputF_1_plus_1_tickD) = 1 := by decide
 
-/-- **Carry register is NOT cleared**: after the full faithful
+/-- **Carry register is not cleared**: after the full faithful
 no-measurement adder, carry = 3 (binary `11`), not 0.  This blocks a
 verified modular adder built on this circuit; the modular adder uses the
 carry-clearing patched adder instead. -/
@@ -374,7 +374,7 @@ theorem gidney_adder_full_faithful_no_measurement_read_correct
               hn ha hb (j + 2) (by omega) hi'
 
 /-- **Carry register not cleared**: the full faithful no-measurement
-Gidney adder does NOT clear the carry register in general.
+Gidney adder does not clear the carry register in general.
 
 Proof: machine-checked counterexample at `(n=2, a=1, b=1, i=0)`.  The
 reverse-cascade analysis proves target-bit correctness and read-register

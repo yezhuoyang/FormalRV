@@ -106,7 +106,7 @@ theorem countMagic_append (p q : PPMProg) :
   unfold countMagic
   rw [countMagicT_append, countMagicCCZ_append]; omega
 
-/-- The classical width IS the measurement count (each measurement binds
+/-- The classical width is the measurement count (each measurement binds
 exactly one outcome slot) — two independent walks reconciled. -/
 theorem cwidth_eq_countMeas (p : PPMProg) :
     PPMProg.cwidth p = countMeas p := by

@@ -62,7 +62,7 @@ def band (i : GExpr) : GExpr :=
 /-- At local wire `0` it does fold — which is why the idea looks like it works. -/
 theorem band_folds_at_zero : normE (band (L 0)) = L 0 := rfl
 
-/-- At local wire `1` it does NOT.  `n` is a parameter, so `1 - (n-1)` is not closed and the
+/-- At local wire `1` it does not.  `n` is a parameter, so `1 - (n-1)` is not closed and the
     indicator survives.  The frozen circuit has the bare wire `1`. -/
 theorem band_does_not_fold_at_one :
     normE (band (L 1))
@@ -93,13 +93,13 @@ def bandRel : GExpr := .add (V "anc") (.sub (V "j") (L 1))
 /-- What the frozen circuit writes (`exerciseGadgets` in `FormalRV/QParamSpec/Oracles.lean`). -/
 def frozenRel : GExpr := .sub (.add (V "anc") (V "j")) (L 1)
 
-/-- THEY ARE DIFFERENT FUNCTIONS.  At `j = 0`, `anc = 5`: `5` against `4`.  ℕ truncation, in
+/-- They are different functions.  At `j = 0`, `anc = 5`: `5` against `4`.  ℕ truncation, in
     the frozen circuit's own wire arithmetic — so no sound normaliser may identify them. -/
 theorem bandRel_ne_frozenRel_at_zero :
     bandRel.eval [("anc", 5), ("j", 0)] [] = 5
       ∧ frozenRel.eval [("anc", 5), ("j", 0)] [] = 4 := ⟨rfl, rfl⟩
 
-/-- …and they DO agree on the loop's actual range, which is why the port is tempting and why the
+/-- …and they do agree on the loop's actual range, which is why the port is tempting and why the
     obstruction is easy to miss: at `j = 1 … 3` both give `anc + j - 1`. -/
 theorem bandRel_agrees_off_zero :
     (bandRel.eval [("anc", 5), ("j", 1)] [] = frozenRel.eval [("anc", 5), ("j", 1)] [])
@@ -108,7 +108,7 @@ theorem bandRel_agrees_off_zero :
   ⟨rfl, rfl, rfl⟩
 
 -- The normaliser's soundness is the load-bearing fact for any placement work: it licenses
--- rewriting a placed wire without changing what the circuit means.  Gated HERE rather than in
+-- rewriting a placed wire without changing what the circuit means.  Gated here rather than in
 -- `Syntax.lean`, which is a base module and does not import the verifier.
 #verify_clean FormalRV.QParamSpec.Core.normE_eval
 #verify_clean FormalRV.QParamSpec.Core.PlacementLimit.band_folds_at_zero

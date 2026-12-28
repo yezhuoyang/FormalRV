@@ -45,13 +45,13 @@ heavy Audit import in a generic Arithmetic gadget.) -/
 
 /-! ## The lookup-addition gadget -/
 
-/-- **PART B — Babbush lookup-ADDITION**: read `T[address]` into a temp register
+/-- **Part B — Babbush lookup-addition**: read `T[address]` into a temp register
 via the shared selection tree, add the temp into the target with the repo's
 Cuccaro `addWidth`-bit adder, then uncompute the read (reversible).
 
 `addr`/`word`/`anc`/`root`/`T` are the read gadget's wires+table (`word` is the
 temp register the read fills); `addWidth`/`q_start` place the Cuccaro adder that
-adds `word` into the target.  GENERIC — no GE2021 specifics. -/
+adds `word` into the target.  Generic — no GE2021 specifics. -/
 def babbushLookupAdd (nAddr nWord : Nat) (addr word anc : Nat → Nat) (root : Nat)
     (T : Nat → Nat) (addWidth q_start : Nat) : Gate :=
   let rd := babbushQROMRead nAddr nWord addr word anc root T
@@ -73,7 +73,7 @@ theorem tcount_babbushLookupAdd (nAddr nWord : Nat) (addr word anc : Nat → Nat
       tcount_babbushQROMRead]
   ring
 
-/-- **PART B headline — the lookup-addition Toffoli count.**
+/-- **Part B headline — the lookup-addition Toffoli count.**
 `toffoliCount(babbushLookupAdd) = 2·(2^nAddr − 1) + 2·addWidth`.
 
 Term-identified with GE2021's per-window cost (main.tex:706): `2·addWidth = 2n`
@@ -92,7 +92,7 @@ theorem babbushLookupAdd_toffoliCount (nAddr nWord : Nat) (addr word anc : Nat �
         = 7 * (2 * (2 ^ nAddr - 1) + 2 * addWidth) by ring]
   exact Nat.mul_div_cancel_left _ (by norm_num)
 
-/-- **PART B improvement — the Babbush per-window read+uncompute is `≤` the repo's
+/-- **Part B improvement — the Babbush per-window read+uncompute is `≤` the repo's
 per-entry cost** (for `1 ≤ addWidth-independent` widths).  The repo's windowed
 multiplier charges `4·w·2^w` Toffoli per window for its two per-entry table
 reads (`WindowedCircuit.windowedMulCircuit_toffoli`); the Babbush shared-tree

@@ -35,7 +35,7 @@ open scoped ComplexOrder
 
 /-! ## §1. The projectors are self-adjoint
 
-THIS FILE DOES NOT PROVE IT LOCALLY: a local copy here would be one more duplicate.  The one
+This file does not prove it locally: a local copy here would be one more duplicate.  The one
 copy is `BaseUCom.proj_conjTranspose` (`Core/UComUnitary.lean` §2b), beside `pad_u_conjTranspose`,
 which is the only lemma its proof uses. -/
 
@@ -57,8 +57,8 @@ inductive ComOK {dim : Nat} : BaseCom dim → Prop
 The `meas` case is where `n < dim` is spent: `tr (P₁ρP₁) + tr (P₀ρP₀) = tr ((P₁ + P₀) ρ)` and the
 projectors sum to `1` only on the device. -/
 
-/-- **EVERY WELL-FORMED `BaseCom` PRESERVES TRACE.**  Total probability is conserved by the
-    whole program, measurements included — because `Com.meas` sums BOTH branches. -/
+/-- **Every well-formed `BaseCom` preserves trace.**  Total probability is conserved by the
+    whole program, measurements included — because `Com.meas` sums both branches. -/
 theorem c_eval_trace_preserving {dim : Nat} :
     ∀ {C : BaseCom dim}, ComOK C → ∀ ρ : DensityMat dim,
       Matrix.trace (c_eval C ρ) = Matrix.trace ρ := by
@@ -96,11 +96,11 @@ theorem c_eval_trace_preserving {dim : Nat} :
 
 /-! ## §4. Positivity, for every well-formed program
 
-Note positivity does NOT need `n < dim` or well-typedness: `A ρ Aᴴ` is PSD for ANY `A`.  The two
+Note positivity does not need `n < dim` or well-typedness: `A ρ Aᴴ` is PSD for any `A`.  The two
 halves are independent, and only trace preservation spends the device bound.  The predicate is shared
 because a caller wants both. -/
 
-/-- **EVERY `BaseCom` PRESERVES POSITIVE-SEMIDEFINITENESS** — no side condition at all. -/
+/-- **Every `BaseCom` preserves positive-semidefiniteness** — no side condition at all. -/
 theorem c_eval_psd_preserving {dim : Nat} :
     ∀ (C : BaseCom dim) (ρ : DensityMat dim), ρ.PosSemidef → (c_eval C ρ).PosSemidef := by
   intro C
@@ -122,10 +122,10 @@ theorem c_eval_psd_preserving {dim : Nat} :
 
 /-! ## §4b. `ComOK` composes over a `useq`-fold
 
-Every loop lowering emits a `useq`-fold, so this is the form a caller needs.  Premise BOUNDED to the
+Every loop lowering emits a `useq`-fold, so this is the form a caller needs.  Premise bounded to the
 indices the fold visits, for the same reason as `BaseComFold` §3/§4: cells are indexed by wires. -/
 
-/-- **A `useq`-FOLD OF WELL-FORMED CELLS IS WELL-FORMED.** -/
+/-- **A `useq`-fold of well-formed cells is well-formed.** -/
 theorem comOK_foldl {dim : Nat} (cells : Nat → BaseCom dim) :
     ∀ (ks : List Nat) (c0 : BaseCom dim), ComOK c0 →
       (∀ k ∈ ks, ComOK (cells k)) →
@@ -156,7 +156,7 @@ theorem comOK_foldr {dim : Nat} (cells : Nat → BaseCom dim) :
 
 /-! ## §5. Controls — the well-formedness premise is load-bearing -/
 
-/-- **THE DEVICE BOUND IS LOAD-BEARING FOR TRACE.**  At `dim = 1` measuring wire `1` — one
+/-- **The device bound is load-bearing for trace.**  At `dim = 1` measuring wire `1` — one
     past the device — the projectors do not sum to the identity: `proj 1 1 true + proj 1 1 false`
     is not `1`.  So `c_eval_trace_preserving`'s `n < dim` premise is not decoration, and a caller who
     drops it is not proving a channel property. -/

@@ -96,7 +96,7 @@ theorem row_combination_length (n : Nat) :
 /-! ## §2. Membership, witnessed. -/
 
 /-- `v` lies in the GF(2) rowspace of `mat`: there is a selection of rows whose sum is `v`.
-This is the MATHEMATICAL statement; `GF2Rank.inRowspace` is a decision procedure for it that
+This is the mathematical statement; `GF2Rank.inRowspace` is a decision procedure for it that
 carries no proof, and nothing below uses that procedure. -/
 def InRowspace (mat : BoolMat) (v : BoolVec) : Prop :=
   ∃ sel : BoolVec, row_combination sel mat = v
@@ -105,7 +105,7 @@ def InRowspace (mat : BoolMat) (v : BoolVec) : Prop :=
 def memWitness (mat : BoolMat) (v sel : BoolVec) : Bool :=
   row_combination sel mat == v
 
-/-- **A MEMBERSHIP WITNESS IS A PROOF.**  No search, no `rowReduce`, no trusted algorithm —
+/-- **A membership witness is a proof.**  No search, no `rowReduce`, no trusted algorithm —
 the certificate carries the combination and the checker recomputes it. -/
 theorem memWitness_sound {mat : BoolMat} {v sel : BoolVec}
     (h : memWitness mat v sel = true) : InRowspace mat v :=
@@ -117,11 +117,11 @@ theorem memWitness_complete {mat : BoolMat} {v sel : BoolVec}
 
 /-! ## §3. Non-membership, witnessed by a separating functional.
 
-This is the direction a rank computation makes expensive and a witness makes free.  `v` is NOT in
+This is the direction a rank computation makes expensive and a witness makes free.  `v` is not in
 the rowspace of `mat` exactly when some functional kills every row of `mat` but not `v`; over
 `GF(2)` the functional is just a vector, paired by `dotBit`. -/
 
-/-- **THE WORKHORSE.**  If `w` annihilates every row of `mat`, it annihilates every combination of
+/-- **The workhorse.**  If `w` annihilates every row of `mat`, it annihilates every combination of
 rows.  ∀ selection.  This is the linearity fact the whole section rests on, and it is where
 `dotBit_vec_xor` is finally used for something. -/
 theorem dotBit_row_combination_of_orthogonal (n : Nat) (w : BoolVec) (hw : w.length = n) :
@@ -168,7 +168,7 @@ theorem dotBit_row_combination_of_orthogonal (n : Nat) (w : BoolVec) (hw : w.len
 def sepWitness (mat : BoolMat) (v w : BoolVec) : Bool :=
   mat.all (fun r => ! dotBit r w) && dotBit v w
 
-/-- **A SEPARATING WITNESS REFUTES MEMBERSHIP.**  For EVERY selection — so this is genuine
+/-- **A separating witness refutes membership.**  For every selection — so this is genuine
 non-membership, not "the search failed". -/
 theorem sepWitness_sound (n : Nat) {mat : BoolMat} {v w : BoolVec}
     (hrect : RectAt n mat) (hw : w.length = n)
@@ -205,7 +205,7 @@ closed instances show both witnesses fire on a real matrix. -/
 /-- The Steane parity-check matrix, as a rectangular GF(2) matrix. -/
 theorem steaneH_rect : RectAt 7 steaneH := rectAtB_sound (by decide)
 
-/-- `0111100` IS in Steane's rowspace: rows 1 and 2 sum to it (`{3,4,5,6}+{1,2,5,6}={1,2,3,4}`). -/
+/-- `0111100` is in Steane's rowspace: rows 1 and 2 sum to it (`{3,4,5,6}+{1,2,5,6}={1,2,3,4}`). -/
 theorem steane_mem :
     memWitness steaneH [false,true,true,true,true,false,false] [true,true,false] = true := by decide
 
@@ -214,7 +214,7 @@ theorem steane_mem_sound :
     InRowspace steaneH [false,true,true,true,true,false,false] :=
   memWitness_sound steane_mem
 
-/-- **AND `1000000` IS NOT** — refuted by a FUNCTIONAL, not by a failed search.  The all-ones
+/-- **And `1000000` is not** — refuted by a functional, not by a failed search.  The all-ones
 vector is a Hamming codeword, so it is orthogonal to every Steane check (all of weight 4); it pairs
 non-trivially with `1000000`.  Every Steane row has even weight, so no rank computation is
 involved anywhere in this refutation. -/
@@ -226,7 +226,7 @@ theorem steane_sep_sound :
     ¬ InRowspace steaneH [true,false,false,false,false,false,false] :=
   sepWitness_sound 7 steaneH_rect (by decide) steane_sep
 
-/-- **AND THE EXCLUSION IS REAL** on this instance: the same functional cannot separate a vector
+/-- **And the exclusion is real** on this instance: the same functional cannot separate a vector
 that a witness has already placed inside the rowspace. -/
 theorem steane_exclusion :
     sepWitness steaneH [false,true,true,true,true,false,false]

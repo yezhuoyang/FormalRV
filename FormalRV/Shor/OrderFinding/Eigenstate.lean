@@ -393,7 +393,7 @@ noncomputable def modmult_eigenstate (a r N n : Nat) (k : Fin r) :
 no `j : Fin r` does `y.val = a^j mod N`), then `ψ_k(y) = 0`.
 
 Trivial consequence of the definition: every summand is zero because
-its indicator is `0`. Does NOT depend on `Order a r N` or orbit
+its indicator is `0`. Does not depend on `Order a r N` or orbit
 distinctness — purely structural. -/
 theorem modmult_eigenstate_off_orbit_zero
     (a r N n : Nat) (k : Fin r) (y : Fin (2^n)) (j_dummy : Fin 1)
@@ -405,7 +405,7 @@ theorem modmult_eigenstate_off_orbit_zero
   rw [ite_eq_right (h_off j), mul_zero]
 
 /-- **On-orbit unique-match support**: if `y = a^{j0} mod N` for some
-`j0 : Fin r` AND `j0` is the unique such index in `Fin r` (no other
+`j0 : Fin r` and `j0` is the unique such index in `Fin r` (no other
 `j : Fin r` satisfies `y = a^j mod N`), then `ψ_k(y) = character_vector
 r k j0`.
 
@@ -473,7 +473,7 @@ theorem modmult_orbit_injective (a r N : Nat)
     Function.Injective (fun j : Fin r => a^j.val % N) := by
   have h_coprime_aN : Nat.gcd a N = 1 :=
     coprime_of_pow_mod_eq_one a r N h_r_pos h_arN
-  -- Reduction: from a^k ≡ a^k' [MOD N] with k ≤ k', derive a^(k'-k) ≡ 1.
+  -- Reduction: from a^k ≡ a^k' [mod N] with k ≤ k', derive a^(k'-k) ≡ 1.
   have h_reduce : ∀ k k' : Nat, k ≤ k' →
       a^k % N = a^k' % N → a^(k' - k) % N = 1 := by
     intros k k' h_le h_eq
@@ -810,7 +810,7 @@ term gives `[y = a^0 % N] = [y = 1]` (using `N > 1`).
 
 The review chain uses this to express the Shor input state
 `basis_vector (2^n) 1` (the integer-1 basis state on the `n`-qubit
-data register) as a sum of orbit eigenstates — the FORWARD direction
+data register) as a sum of orbit eigenstates — the forward direction
 of the orbit-eigenstate / circuit-eigenstate equivalence. -/
 
 /-- **Pointwise orbit decomposition** (Phase 4.C, pointwise form).
@@ -833,7 +833,7 @@ Proof outline:
    `j = ⟨0, h_r_pos⟩` summand, giving `[y = a^0 % N] = [y = 1 % N]
    = [y = 1]` (using `h_N : 1 < N`).
 
-The full Order hypotheses (`h_arN`, `h_min`) and `h_N_lt` are NOT used
+The full Order hypotheses (`h_arN`, `h_min`) and `h_N_lt` are not used
 in this lemma — kept in the signature for API consistency with the
 companion `modmult_eigenstate_orthonormal`. -/
 theorem orbit_decomposition_pointwise (a r N n : Nat)
@@ -1080,7 +1080,7 @@ theorem modmult_eigenstate_as_sum (a r N n : Nat) (k : Fin r) :
 /-- **Positive-sign variant of `exp_mod_r_shift`.** Same statement but
 with `+` in the exponent instead of `-`. Identical proof structure;
 needed for the eigenvalue extraction in `modmult_eigenstate_combined_eigen_lsb`
-where the phase factor has POSITIVE sign (the inverse of `character_vector`'s
+where the phase factor has positive sign (the inverse of `character_vector`'s
 negative-sign convention). -/
 theorem exp_mod_r_shift_pos (r : Nat) (h_r_pos : 0 < r) (k : Fin r) (n : Nat) :
     Complex.exp ((2 * (Real.pi : ℂ) * Complex.I * ((n % r : Nat) * k.val : ℂ)) / (r : ℂ))

@@ -30,7 +30,7 @@ namespace FormalRV.QEC.Codes.Surface
 None of these mentions the surface code; they are the reusable half of the argument. -/
 
 /-- **A predicate and its negation partition a list.**  Stated at the shifted parity
-`(x + k) % 2` so that ONE lemma serves both leftover pairs (`k = 0` on the `a = 0` row,
+`(x + k) % 2` so that one lemma serves both leftover pairs (`k = 0` on the `a = 0` row,
 `k = d` on the `a = d` row). -/
 theorem countP_parity_split (k : Nat) (l : List Nat) :
     l.countP (fun x => (x + k) % 2 == 0) + l.countP (fun x => (x + k) % 2 == 1)
@@ -246,13 +246,13 @@ theorem rotatedSyndromeQubits_eq (d : Nat) : rotatedSyndromeQubits d = d * d - 1
       have p1 := countP_parity_split 0 (List.range' 1 m)
       have p2 := countP_parity_split (m + 1) (List.range' 1 m)
       rw [List.length_range'] at p1 p2 ⊢
-      -- `omega` treats `m * m` and `(m+1) * (m+1)` as UNRELATED atoms; link them by hand.
+      -- `omega` treats `m * m` and `(m+1) * (m+1)` as unrelated atoms; link them by hand.
       have hexp : (m + 1) * (m + 1) = m * m + m + (m + 1) := by
         rw [Nat.mul_succ, Nat.succ_mul]
       simp only [List.map_nil, List.sum_nil, Nat.add_zero] at p1 ⊢
       omega
 
-/-- The `d = 27` instance the VM ships, now a COROLLARY of the parametric count rather than a
+/-- The `d = 27` instance the VM ships, now a corollary of the parametric count rather than a
 separate `decide`. -/
 theorem rotatedSyndromeQubits_27 : rotatedSyndromeQubits 27 = 728 := by
   rw [rotatedSyndromeQubits_eq]

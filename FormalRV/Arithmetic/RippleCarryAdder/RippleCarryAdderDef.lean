@@ -108,7 +108,7 @@ def gidney_adder_forward_faithful_interior : Nat → Gate
                  (gidney_adder_forward_faithful_interior n)
                  (gidney_adder_bit_step_faithful_interior (n + 1))
 
-/-- Cascade of bits `0..n-1`, each WITH propagation (first ; interior ; …). -/
+/-- Cascade of bits `0..n-1`, each with propagation (first ; interior ; …). -/
 def gidney_adder_forward_with_propagation : Nat → Gate
   | 0       => Gate.I
   | 1       => gidney_adder_bit_step_faithful_first
@@ -150,7 +150,7 @@ def gidney_adder_full_faithful_no_measurement : Nat → Gate
                           (gidney_final_cx_cascade (n + 2)))
                 (gidney_adder_forward_faithful_full_reverse (n + 2))
 
-/-- **THE canonical, semantically-correct Gidney ripple-carry adder.** Alias for
+/-- **The canonical, semantically-correct Gidney ripple-carry adder.** Alias for
 `gidney_adder_full_faithful_no_measurement`. This is the adder the Shor cost
 model binds to and the canonical name downstream code uses. -/
 def gidney_adder (n : Nat) : Gate := gidney_adder_full_faithful_no_measurement n

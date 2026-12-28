@@ -42,7 +42,7 @@ For `cuccaro_UMA a b c = CCX a b c ; CX c a ; CX a b`:
 - at `c`: `f c ⊕ (f a AND f b)`.
 - at other `q`: `f q`.
 
-These give the SYMBOLIC formulas needed to compose into chain-level
+These give the symbolic formulas needed to compose into chain-level
 invariants. -/
 
 /-- **MAJ local semantics at the `a` wire.**  Applied to `f`, the

@@ -277,18 +277,18 @@ theorem qpe_prob_peak_bound
     (hφ : |qpe_phase_discrepancy m y θ| ≤ 1 / 2) :
     qpe_prob m y θ ≥ 4 / Real.pi^2 := by
   set φ : ℝ := qpe_phase_discrepancy m y θ with hφ_def
-  -- ─── Standard positivities ─────────────────────────────
+  -- Standard positivities
   have h_pi_pos : (0 : ℝ) < Real.pi := Real.pi_pos
   have h_pi_sq_pos : (0 : ℝ) < Real.pi^2 := pow_pos h_pi_pos 2
   have h_2m_pos : (0 : ℝ) < (2 : ℝ)^m := pow_pos two_pos m
   have h_2m_ne : ((2 : ℝ)^m) ≠ 0 := h_2m_pos.ne'
   have h_2m_ge_one : (1 : ℝ) ≤ (2 : ℝ)^m :=
     one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2)
-  -- ─── Trivial bound 4/π² ≤ 1 ───────────────────────────
+  -- Trivial bound 4/π² ≤ 1
   have h_bound_le_one : 4 / Real.pi^2 ≤ 1 := by
     rw [div_le_one h_pi_sq_pos]
     nlinarith [Real.pi_gt_three]
-  -- ─── Case split on φ = 0 ──────────────────────────────
+  -- Case split on φ = 0
   by_cases hφ0 : φ = 0
   · -- Exact phase: qpe_prob = 1.
     have hθ_eq : θ = (y : ℝ) / (2^m : ℝ) := by
@@ -299,7 +299,7 @@ theorem qpe_prob_peak_bound
       linarith
     rw [qpe_prob_eq_one_of_exact m y θ hθ_eq]
     exact h_bound_le_one
-  · -- ─── φ ≠ 0 ───────────────────────────────────────
+  · -- φ ≠ 0
     have hφ_abs_pos : 0 < |φ| := abs_pos.mpr hφ0
     -- Lower bound: |sin(πφ)| ≥ 2|φ|.
     have h_πφ_abs : |Real.pi * φ| ≤ Real.pi / 2 := by

@@ -26,7 +26,7 @@ open BigOperators
 
     Faithful translation of SQIR's recursive form
     `funbool_to_nat (S n) f = 2 * funbool_to_nat n f + Nat.b2n (f n)`.
-    This is BIG-ENDIAN: `f 0` is the most-significant bit, `f (n-1)` the LSB.
+    This is big-endian: `f 0` is the most-significant bit, `f (n-1)` the LSB.
     With this convention, for a `dim`-qubit register, `f i` is the value of
     qubit `i` in `pad_u`'s MSB-first qubit indexing. -/
 
@@ -316,7 +316,7 @@ theorem funbool_to_nat_block_split (a b : Nat) (f : Nat → Bool) :
       have hab : a + (b + 1) = (a + b) + 1 := by ring
       rw [hab]; simp only [funbool_to_nat]; rw [ih, pow_succ]; ring
 
-/-- **Bit-vector TENSOR SPLIT for basis states** (foundational; no QPE dependency).
+/-- **Bit-vector tensor split for basis states** (foundational; no QPE dependency).
     `f_to_vec (a+b) f = kron_vec (f_to_vec a f) (f_to_vec b (f ∘ (a+·)))` — the high `a` bits ⊗ the low `b`
     bits, matching `kron_vec_combine j k = j·2^b + k`.  The reusable lemma the two-register QFT bridge needs. -/
 theorem f_to_vec_kron_split (a b : Nat) (f : Nat → Bool) :

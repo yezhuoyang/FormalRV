@@ -20,7 +20,7 @@ namespace DefCongr
 
 /-! ## §1 The `define` names an expression can call
 
-DIRECT calls only — the transitive closure is the caller's `DefClosedOn` obligation.  Blind to
+Direct calls only — the transitive closure is the caller's `DefClosedOn` obligation.  Blind to
 binders, exactly as `SExpr.varsOf` is. -/
 
 def SExpr.appsOf : SExpr → List String
@@ -43,7 +43,7 @@ def SExpr.appsOf : SExpr → List String
 def DefAgreeOn (de1 de2 : DefEnv) (S : List String) : Prop :=
   ∀ nm ∈ S, de1.find? (fun p => p.1 == nm) = de2.find? (fun p => p.1 == nm)
 
-/-- …and `S` is CLOSED: nothing reachable through it calls outside it. -/
+/-- …and `S` is closed: nothing reachable through it calls outside it. -/
 def DefClosedOn (de : DefEnv) (S : List String) : Prop :=
   ∀ nm ∈ S, ∀ d : String × Defn, de.find? (fun p => p.1 == nm) = some d →
     ∀ x ∈ SExpr.appsOf d.2.body, x ∈ S
@@ -69,7 +69,7 @@ theorem evalF_app_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as : L
   simp only [SExpr.evalF]
   rfl
 
-/-- …and the `.appFun` arm.  THE AMPLITUDE ARGUMENT IS BOUND THROUGH `d.second`, not through
+/-- …and the `.appFun` arm.  The amplitude argument is bound through `d.second`, not through
 `d.params` — binding it as a plain value would lose the family. -/
 theorem evalF_appFun_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as : List SExpr)
     (x : SExpr) :
@@ -85,7 +85,7 @@ theorem evalF_appFun_unfold (de : DefEnv) (f : Nat) (c : Ctx) (nm : String) (as 
   rfl
 
 set_option maxHeartbeats 1000000 in
-/-- **`evalF` DOES NOT SEE A `DefEnv` BEYOND THE NAMES IT CAN REACH.** -/
+/-- **`evalF` does not see a `DefEnv` beyond the names it can reach.** -/
 theorem evalF_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) :
     ∀ (fuel : Nat) (e : SExpr), CallsWithin S e → ∀ c : Ctx,
@@ -236,7 +236,7 @@ theorem evalF_defEnv_congr (de1 de2 : DefEnv) (S : List String)
 
 /-! ## §3 Anti-vacuity — the hypotheses are inhabited, and `DefAgreeOn` is load-bearing -/
 
-/-- `dbl(x) = x + x`, plus a second entry the two tables DISAGREE on. -/
+/-- `dbl(x) = x + x`, plus a second entry the two tables disagree on. -/
 def deA : DefEnv :=
   [("dbl", { params := ["x"], body := SExpr.add (.var "x") (.var "x") }),
    ("other", { params := ["x"], body := SExpr.lit 1 })]
@@ -278,7 +278,7 @@ theorem other_in_deB (c : Ctx) : SExpr.evalF deB 4 c (.app "other" [.lit 0]) = 9
       = some ("other", { params := ["x"], body := SExpr.lit 99 }) from rfl]
   norm_num [SExpr.evalF]
 
-/-- **THE CONGRUENCE IS NEITHER VACUOUS NOR TRIVIAL**: an expression that really CALLS `dbl`
+/-- **The congruence is neither vacuous nor trivial**: an expression that really calls `dbl`
     evaluates the same in both tables, and to the value `dbl` actually computes — not `0`, which
     is what a table miss or exhausted fuel would give. -/
 theorem evalF_defEnv_congr_is_satisfiable (c : Ctx) :
@@ -288,7 +288,7 @@ theorem evalF_defEnv_congr_is_satisfiable (c : Ctx) :
   ⟨evalF_defEnv_congr deA deB ["dbl"] deA_deB_agree_on_dbl dbl_is_closed 4 _
      (by intro x hx; simpa [SExpr.appsOf] using! hx) c, dbl_in_deA c⟩
 
-/-- **AND `DefAgreeOn` IS REALLY NEEDED** — at a name the two tables disagree on, the same
+/-- **And `DefAgreeOn` is really needed** — at a name the two tables disagree on, the same
     expression evaluates to `1` against one and `99` against the other. -/
 theorem evalF_defEnv_congr_needs_agreement (c : Ctx) :
     SExpr.evalF deA 4 c (.app "other" [.lit 0])
@@ -298,12 +298,12 @@ theorem evalF_defEnv_congr_needs_agreement (c : Ctx) :
 
 /-! ## §4 The lift — `Band` → `Writer` → `Ket` → `Assertion`
 
-**§2 IS NOT USABLE BY A ROW ON ITS OWN.**  A `specTriple` obligation never mentions
+**§2 is not usable by a row on its own.**  A `specTriple` obligation never mentions
 `SExpr.evalF`; it mentions `Assertion.toVec`, which goes through `Ket.denote`, `Writer.denote` and
-`Band.wires` — and EVERY one of those carries the `DefEnv` down to the `evalF` calls buried in a
+`Band.wires` — and every one of those carries the `DefEnv` down to the `evalF` calls buried in a
 band bound, an amplitude or a written value.  So the congruence has to be lifted through the whole
 stack before the transport can quote it.  This is the same shape `QParamCtxCongr` §5 has for the
-CONTEXT, and deliberately so: the two are meant to be used together.
+context, and deliberately so: the two are meant to be used together.
 
 `appsOf` at each level is just the union of the `SExpr.appsOf` of the sub-expressions — the AST
 has no other way to name a `define`. -/
@@ -338,11 +338,11 @@ theorem memL {S l r : List String} (h : ∀ x ∈ l ++ r, x ∈ S) : ∀ x ∈ l
 theorem memR {S l r : List String} (h : ∀ x ∈ l ++ r, x ∈ S) : ∀ x ∈ r, x ∈ S :=
   fun x hx => h x (List.mem_append_right _ hx)
 
--- these are bound EXPLICITLY on every theorem below, not by `variable`: a `variable` used only
--- inside a TACTIC proof is not auto-included, and the whole §4 proof is tactic-mode.
+-- these are bound explicitly on every theorem below, not by `variable`: a `variable` used only
+-- inside a tactic proof is not auto-included, and the whole §4 proof is tactic-mode.
 open FormalRV.QParamSpec.QParamSpec.Meaning
 
-/-- **A BAND NAMES THE SAME WIRES.** -/
+/-- **A band names the same wires.** -/
 theorem band_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
     ∀ b : Band, (∀ x ∈ Band.appsOf b, x ∈ S) → b.wires de1 fuel c = b.wires de2 fuel c := by
@@ -363,7 +363,7 @@ theorem band_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       simp only [Band.appsOf] at hb
       simp only [Band.wires, E n (memL hb) c, E p (memR hb)]
 
-/-- **AND SO DOES A WRITER.** -/
+/-- **And so does a writer.** -/
 theorem writer_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
     ∀ w : Writer, (∀ x ∈ Writer.appsOf w, x ∈ S) →
@@ -384,7 +384,7 @@ theorem writer_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       simp only [Writer.appsOf] at h
       simp only [Writer.wires, ihl (memL h), ihr (memR h)]
 
-/-- **A WRITER DENOTES THE SAME SUPERPOSITION.**  the `.tensor` arm rewrites UNDER a
+/-- **A writer denotes the same superposition.**  the `.tensor` arm rewrites under a
     `flatMap`'s lambda, which is why the induction hypothesis is stated for every `f`. -/
 theorem writer_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (c : Ctx) :
@@ -415,7 +415,7 @@ theorem writer_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       simp only [Writer.appsOf] at h
       simp only [Writer.denote, ihl (memL h), ihr (memR h)]
 
-/-- **AND SO DOES A KET** — the `Σ` and `⊗` arms change the CONTEXT as they go, so the
+/-- **And so does a ket** — the `Σ` and `⊗` arms change the context as they go, so the
     statement is universally quantified over `c` and the induction carries it. -/
 theorem ket_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) :
@@ -450,7 +450,7 @@ theorem ket_denote_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       simp only [Ket.appsOf] at h
       simp only [Ket.denote, E i h c]
 
-/-- **THE ONE A ROW ACTUALLY QUOTES.**  `Assertion.toVec` is what `specTriple`'s `assumes`
+/-- **The one a row actually quotes.**  `Assertion.toVec` is what `specTriple`'s `assumes`
     and `ensures` are, so this is the statement that lets a proof about one artifact's assertion be
     a proof about another's. -/
 theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
@@ -462,13 +462,13 @@ theorem assertion_toVec_defEnv_congr (de1 de2 : DefEnv) (S : List String)
 
 /-! ## §5 Anti-vacuity for the lift — a band whose width is a `define` call
 
-**AN AGREEMENT AT `[]` WOULD PROVE NOTHING.**  Every arm of §4 would hold trivially if both
-sides collapsed — a band whose bound misses the table denotes ZERO wires, and `[] = []` is not
-evidence that the `DefEnv` was carried correctly.  So the witness pins the VALUE too: the band is
-`q[0, dbl(3))`, its width is `6`, and a table MISS would have made it `[]`.
+**An agreement at `[]` would prove nothing.**  Every arm of §4 would hold trivially if both
+sides collapsed — a band whose bound misses the table denotes zero wires, and `[] = []` is not
+evidence that the `DefEnv` was carried correctly.  So the witness pins the value too: the band is
+`q[0, dbl(3))`, its width is `6`, and a table miss would have made it `[]`.
 
 Note which table the second conjunct is about: `deB`.  The point of the congruence is that a row
-proved against `deA` may be quoted against `deB`, so the witness reads the value out of the OTHER
+proved against `deA` may be quoted against `deB`, so the witness reads the value out of the other
 table. -/
 
 /-- `q[0, dbl(3))` — six wires, and only because `dbl` was found. -/
@@ -478,7 +478,7 @@ theorem bandCall_calls_dbl : ∀ x ∈ Band.appsOf bandCall, x ∈ ["dbl"] := by
   intro x hx
   simpa [bandCall, Band.appsOf, SExpr.appsOf] using! hx
 
-/-- **THE LIFT MOVES A REAL VALUE.**  Same six wires under both tables — and six, not zero. -/
+/-- **The lift moves a real value.**  Same six wires under both tables — and six, not zero. -/
 theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
     Band.wires deA 4 c bandCall = Band.wires deB 4 c bandCall
     ∧ Band.wires deB 4 c bandCall = [0, 1, 2, 3, 4, 5] := by
@@ -489,7 +489,7 @@ theorem band_wires_defEnv_congr_is_satisfiable (c : Ctx) :
   norm_num [deB, SExpr.evalF, Ctx.lookupVar, toN, toI]
   rfl
 
-/-- **AND THE WIDTH IS NOT THE MISS.**  A band bound naming an ABSENT define denotes `0`
+/-- **And the width is not the miss.**  A band bound naming an absent define denotes `0`
     silently — `[]` — so this is the control that says §4's agreement was not that. -/
 theorem bandCall_is_not_the_miss (c : Ctx) :
     Band.wires deB 4 c (.range .q (.lit 0) (.app "absent" [.lit 3])) = [] := by
@@ -498,7 +498,7 @@ theorem bandCall_is_not_the_miss (c : Ctx) :
   simp only [Band.wires, evalF_app_unfold deB 3 c "absent" [SExpr.lit 3], hmiss]
   norm_num [toN, toI]
 
-/-- **AND THE LIFT REACHES THE WRITER'S OWN OUTPUT.**  `|0⟩_q[0, dbl(3))` clears six wires in
+/-- **And the lift reaches the writer's own output.**  `|0⟩_q[0, dbl(3))` clears six wires in
     both tables; under the miss it would clear none, so the basis functions genuinely differ. -/
 theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
     Writer.denote deA 4 c (.ketConst false bandCall) f
@@ -512,8 +512,8 @@ theorem writer_denote_defEnv_congr_is_satisfiable (c : Ctx) (f : BasisFn) :
 The `DefEnv` twin of `QParamCtxCongr` §4d–§4e and of `RenameCongr` §6.  Same three plug points
 (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`), same shape.
 
-THE `requires` COLUMN IS NOT HERE, AND THAT IS NOT AN OMISSION: `specTriple` reads `binders`,
-`assumes` and `ensures` ONLY.  `requires` is `SpecBlock.pre`, a separate obligation. -/
+The `requires` column is not here, and that is not an omission: `specTriple` reads `binders`,
+`assumes` and `ensures` only.  `requires` is `SpecBlock.pre`, a separate obligation. -/
 
 open FormalRV.Framework
 open Matrix
@@ -529,7 +529,7 @@ def SpecBlock.appsOf (bl : SpecBlock) : List String :=
   bindersAppsOf bl.binders
     ++ ((bl.assumes.map Assertion.appsOf).getD [] ++ (bl.ensures.map Assertion.appsOf).getD [])
 
-/-- **THE SAME KET NAMES THE SAME WIRES UNDER EITHER TABLE.** -/
+/-- **The same ket names the same wires under either table.** -/
 theorem ket_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) :
     ∀ (k : Ket), (∀ x ∈ Ket.appsOf k, x ∈ S) → ∀ c : Ctx,
@@ -562,7 +562,7 @@ theorem ket_wires_defEnv_congr (de1 de2 : DefEnv) (S : List String)
       intro _ _
       simp only [Ket.wires]
 
-/-- **AND IS THE SAME PROJECTOR.** -/
+/-- **And is the same projector.** -/
 theorem writer_proj_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (dim : Nat) (c : Ctx) :
     ∀ (w : Writer), (∀ x ∈ Writer.appsOf w, x ∈ S) →
@@ -634,8 +634,8 @@ theorem underBinders_defEnv_congr (de1 de2 : DefEnv) (S : List String)
           simp only [underBinders]
           exact forall_congr' (fun g => ih hb k1 k2 hk _)
 
-/-- **THE ROW TRANSPORTS.**  Two artifacts whose `define` tables agree on the names this
-    block can reach impose the SAME obligation on the SAME circuit. -/
+/-- **The row transports.**  Two artifacts whose `define` tables agree on the names this
+    block can reach impose the same obligation on the same circuit. -/
 theorem specTriple_defEnv_congr (de1 de2 : DefEnv) (S : List String)
     (hag : DefAgreeOn de1 de2 S) (hcl : DefClosedOn de1 S) (fuel : Nat) (bl : SpecBlock)
     (hbl : ∀ x ∈ SpecBlock.appsOf bl, x ∈ S) (dim : Nat) (C : BaseCom dim) (c : Ctx) :

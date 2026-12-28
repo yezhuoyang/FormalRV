@@ -21,13 +21,13 @@ namespace FormalRV.Symbolic
 attribute [nexpr_env] ScalarEnv.get_varEnv ScalarEnv.get_fun ScalarEnv.update_varEnv
   ScalarEnv.update_fun
 
-/-- A binding of a DIFFERENT name is skipped. -/
+/-- A binding of a different name is skipped. -/
 @[nexpr_env] theorem NExpr.eval_var_cons_ne {v w : String} (h : (v == w) = false) (m : Nat)
     (env : VarEnv) (aenv : ArrEnv) :
     NExpr.eval ((v, m) :: env) aenv (.var w) = NExpr.eval env aenv (.var w) := by
   simp [NExpr.eval, List.find?, h]
 
-/-- A binding of the SAME name shadows whatever was there. -/
+/-- A binding of the same name shadows whatever was there. -/
 @[nexpr_env] theorem NExpr.eval_var_cons_self (v : String) (m : Nat) (env : VarEnv)
     (aenv : ArrEnv) : NExpr.eval ((v, m) :: env) aenv (.var v) = m := by
   simp [NExpr.eval, List.find?]

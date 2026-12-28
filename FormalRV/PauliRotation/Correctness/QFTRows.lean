@@ -29,7 +29,7 @@ noncomputable def csDagMat (n t : Nat) :
     if (m : Nat).testBit t && (m : Nat).testBit (t + 1)
     then -Complex.I else 1)
 
-/-- **THE CS† ROW**: the banded IQFT's kept ladder gate — three π/8
+/-- **The CS† row**: the banded IQFT's kept ladder gate — three π/8
 rotations — denotes the controlled-S† diagonal, with the explicit global
 phase `e^{iπ/8}`. -/
 theorem csDag_rots_denote (n t : Nat) (ht : t + 1 < n) :

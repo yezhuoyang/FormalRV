@@ -153,7 +153,7 @@ def CNOT {dim : Nat} (c t : Nat) : BaseUCom dim := UCom.app2 BaseUnitary.CNOT c 
 
 /-! ## Derived two- and three-qubit gates (SQIR.v lines 59-80)
 
-    These are circuit-level definitions, NOT new BaseUnitary primitives.
+    These are circuit-level definitions, not new BaseUnitary primitives.
     Their matrix semantics fall out of `uc_eval` automatically. -/
 
 /-- Controlled-Z = H · CNOT · H on the target.

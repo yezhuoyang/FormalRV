@@ -32,7 +32,7 @@ def rref (mat : BoolMat) : BoolMat :=
   let ech := rowReduce mat
   ech.map (fun p => reduceVec (ech.filter (· != p)) p)
 
-/-- A basis of the GF(2) KERNEL of `mat` over `n` columns: one null vector per FREE
+/-- A basis of the GF(2) kernel of `mat` over `n` columns: one null vector per free
     (non-pivot) column.  `kernelBasis` has dimension `n − rank mat`. -/
 def kernelBasis (mat : BoolMat) (n : Nat) : List BoolVec :=
   let R := rref mat
@@ -55,23 +55,23 @@ theorem gf2dot_eq_dotBit (u v : BoolVec) : gf2dot u v = dotBit u v := by
 
 /-! ## §2. The logical-operator finder -/
 
-/-- Logical operators: a basis of `ker(stab)` reduced MODULO `rowspace(coStab)` — the
+/-- Logical operators: a basis of `ker(stab)` reduced modulo `rowspace(coStab)` — the
     `k` generators of N(S)\S in this sector. -/
 def logicalBasis (stab coStab : BoolMat) (n : Nat) : List BoolVec :=
   (kernelBasis stab n).foldl (fun taken v =>
     if (reduceVec (rowReduce (coStab ++ taken)) v).any id then taken ++ [v] else taken) []
 
-/-- The logical Z operators of a CSS code = ker(H_X) / rowspace(H_Z).  These DEFINE
+/-- The logical Z operators of a CSS code = ker(H_X) / rowspace(H_Z).  These define
     the logical qubits: logical qubit `i` is named by `(logicalZ c).get i`. -/
 def logicalZ (c : FormalRV.QEC.CSSCode) : List BoolVec := logicalBasis c.hx c.hz c.n
 
 /-- The logical X operators of a CSS code = ker(H_Z) / rowspace(H_X). -/
 def logicalX (c : FormalRV.QEC.CSSCode) : List BoolVec := logicalBasis c.hz c.hx c.n
 
-/-- The number of logical qubits, DERIVED as the count of logical Z operators found. -/
+/-- The number of logical qubits, derived as the count of logical Z operators found. -/
 def numLogicals (c : FormalRV.QEC.CSSCode) : Nat := (logicalZ c).length
 
-/-- Every computed logical Z is GENUINE: it commutes with all X-checks (in ker H_X)
+/-- Every computed logical Z is genuine: it commutes with all X-checks (in ker H_X)
     and is not a Z-stabilizer (outside rowspace H_Z). -/
 def logicalZ_genuine (c : FormalRV.QEC.CSSCode) : Bool :=
   (logicalZ c).all (fun v => c.hx.all (fun r => ! gf2dot r v) && ! inRowspace c.hz v)
@@ -86,7 +86,7 @@ def logicalX_genuine (c : FormalRV.QEC.CSSCode) : Bool :=
     BB structure, k=2 (high-rate), `decide`-tractable. -/
 def bbSmall : FormalRV.QEC.CSSCode := bivariateBicycle 3 3 [(1,0),(0,1)] [(1,0),(0,2)]
 
-/-- **The BB code has exactly 2 logical qubits, DETERMINED from its matrices** — its
+/-- **The BB code has exactly 2 logical qubits, determined from its matrices** — its
     two logical Z operators are computed, not asserted. -/
 theorem bbSmall_2_logical_qubits : numLogicals bbSmall = 2 := by decide
 
@@ -110,7 +110,7 @@ theorem code422_2_logical : numLogicals code422 = 2 ∧ logicalZ_genuine code422
 
     The computed `logicalX` / `logicalZ` bases need not pair up
     (`gf2dot(X̄_i, Z̄_j) ≠ δ_ij`).  We pair them by relabelling the X basis with the
-    GF(2) INVERSE of the pairing matrix `M_ij = gf2dot(X̄_i, Z̄_j)`: then
+    GF(2) inverse of the pairing matrix `M_ij = gf2dot(X̄_i, Z̄_j)`: then
     `gf2dot(X̄'_i, Z̄_j) = (M⁻¹ M)_ij = δ_ij`, the symplectic identity.  This yields a
     valid `LogicalBasis` — the logical qubits fully defined (Z̄ name + conjugate X̄). -/
 
@@ -140,7 +140,7 @@ def relabel (Minv : BoolMat) (lx : List BoolVec) (n : Nat) : List BoolVec :=
     (row.zip lx).foldl (fun acc (b, v) => if b then vec_xor acc v else acc)
       ((List.range n).map (fun _ => false)))
 
-/-- The logical X basis RELABELLED to pair symplectically with `logicalZ c`. -/
+/-- The logical X basis relabelled to pair symplectically with `logicalZ c`. -/
 def pairedLogicalX (c : FormalRV.QEC.CSSCode) : List BoolVec :=
   match gf2Inverse (pairingMatrix (logicalX c) (logicalZ c)) (numLogicals c) with
   | some Mi => relabel Mi (logicalX c) c.n
@@ -149,13 +149,13 @@ def pairedLogicalX (c : FormalRV.QEC.CSSCode) : List BoolVec :=
 /-! ## §6. The BB code's logical qubits, fully defined and valid -/
 
 /-- A computed `LogicalBasis` for the BB code `[[18,2,d]]`: Z̄_i from `logicalZ`,
-    X̄_i from the symplectically-paired `pairedLogicalX` — both DERIVED from the
+    X̄_i from the symplectically-paired `pairedLogicalX` — both derived from the
     check matrices, defining the 2 logical qubits. -/
 def bbSmallLogicalBasis : FormalRV.QEC.LogicalBasis bbSmall 2 :=
   { lx := fun i => (pairedLogicalX bbSmall).getD i.val []
     lz := fun i => (logicalZ bbSmall).getD i.val [] }
 
-/-- **The BB code's computed logical basis is VALID**: each X̄/Z̄ commutes with the
+/-- **The BB code's computed logical basis is valid**: each X̄/Z̄ commutes with the
     stabilizers and the symplectic form is `δ_ij` — the 2 logical qubits are
     well-defined, computed from the matrices (not asserted).  Kernel-clean by decide. -/
 theorem bbSmallLogicalBasis_valid : bbSmallLogicalBasis.valid = true := by decide

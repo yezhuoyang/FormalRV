@@ -47,7 +47,7 @@ theorem leafWT_embedU_iff {dim : Nat} (u : BaseUCom dim) :
 
 /-! # §1  The composite matrix, the measurement-free fragment, and `ChannelDecomp` -/
 
-/-- **THE COMPOSITE UNITARY MATRIX of a `BaseCom`.**  `cskip ↦ 1` (NOT `SKIP = ID 0`; see the
+/-- **The composite unitary matrix of a `BaseCom`.**  `cskip ↦ 1` (NOT `SKIP = ID 0`; see the
     header), `embedU u ↦ uc_eval u`, `useq a b ↦ (matrix of b) * (matrix of a)` — matrix
     multiplication is right-to-left, and `c_eval (useq a b) ρ = c_eval b (c_eval a ρ)`.
     `meas ↦ 0`: junk on an arm every consumer excludes (`MeasFree`). -/
@@ -78,11 +78,11 @@ theorem measFree_useq_iff {dim : Nat} (a b : BaseCom dim) :
 theorem measFree_meas_iff {dim : Nat} (n : Nat) (a b : BaseCom dim) :
     MeasFree (Com.meas n a b) ↔ False := Iff.rfl
 
-/-- **THE DELIVERABLE'S SHAPE.**  `C`'s channel is conjugation by the single matrix `M`. -/
+/-- **The deliverable's shape.**  `C`'s channel is conjugation by the single matrix `M`. -/
 def ChannelDecomp {dim : Nat} (C : BaseCom dim) (M : Square dim) : Prop :=
   ∀ ρ : DensityMat dim, c_eval C ρ = M * ρ * Mᴴ
 
-/-- On the measurement-free fragment, `comMat` IS the channel. -/
+/-- On the measurement-free fragment, `comMat` is the channel. -/
 theorem channelDecomp_comMat {dim : Nat} :
     ∀ (C : BaseCom dim), MeasFree C → ChannelDecomp C (comMat C) := by
   intro C
@@ -99,7 +99,7 @@ theorem channelDecomp_comMat {dim : Nat} :
 
 /-! # §2  Every side condition is a conclusion of the compile
 
-`Com.control? q C = some C'` is not merely a syntactic fact: the `embedU` arm is GUARDED by
+`Com.control? q C = some C'` is not merely a syntactic fact: the `embedU` arm is guarded by
 `q ∉ u.support` and the `meas` arm returns `none`.  So the three hypotheses one would be
 tempted to assume — leaf freshness, `MeasFree C`, `MeasFree C'` — are all derivable. -/
 
@@ -153,7 +153,7 @@ theorem measFree_tgt_of_control? {dim q : Nat} :
 
 This is `SQIRPort.pad_u_comm_uc_eval_of_fresh` lifted from a `BaseUCom` to a whole
 measurement-free `BaseCom`, along `Com.leafWires`.  It is exactly where `comMat cskip = 1`
-(rather than `uc_eval SKIP`) pays: the `cskip` arm needs NO freshness at all. -/
+(rather than `uc_eval SKIP`) pays: the `cskip` arm needs no freshness at all. -/
 
 theorem pad_u_comm_comMat {dim q : Nat} (U : Matrix (Fin 2) (Fin 2) ℂ) :
     ∀ (C : BaseCom dim), MeasFree C → q ∉ C.leafWires →
@@ -193,17 +193,17 @@ theorem padq_p0_add_p1 {dim q : Nat} (hq : q < dim) :
 
 /-! # §4  The matrix lift (G2-1) — `(P₀+P₁B)(P₀+P₁A) = P₀+P₁(BA)`, lifted over `Com` -/
 
-/-- **THE `useq` STEP, ISOLATED.**  This is the identity `ProgramRow.lean` §13c names as the
+/-- **The `useq` step, isolated.**  This is the identity `ProgramRow.lean` §13c names as the
     missing half of (G2-1), on bare matrices, with its hypotheses explicit.
 
-    **FINDING — THE HYPOTHESIS IS ASYMMETRIC.**  §13c's sketch asks that *both* `A` and `B`
+    **Finding — the hypothesis is asymmetric.**  §13c's sketch asks that *both* `A` and `B`
     commute with the projectors.  Only `B` does any work: `A` never has to move past a
-    projector, because it already sits to the RIGHT of everything.  The two cross terms are
+    projector, because it already sits to the right of everything.  The two cross terms are
     `P₀·(P₁A) = (P₀P₁)A = 0` (pure projector algebra, `A` untouched) and `(P₁B)·P₀ = P₁(BP₀)`
-    (needs `hB0`).  So the freshness demand is on the LATER half of a `useq` only — an `A`
+    (needs `hB0`).  So the freshness demand is on the later half of a `useq` only — an `A`
     that touches the control wire is harmless *at this step* (it is not harmless overall: the
     compiler refuses it at the leaf, and `Framework.control_formula_fails_on_support_wire`
-    shows why).  `hA0` was in the first draft of this lemma and is DELETED, not kept as decor. -/
+    shows why).  `hA0` was in the first draft of this lemma and is deleted, not kept as decor. -/
 theorem proj_decomp_mul {dim q : Nat} (A B : Square dim)
     (hB0 : pad_u dim q proj0 * B = B * pad_u dim q proj0)
     (hB1 : pad_u dim q proj1 * B = B * pad_u dim q proj1) :
@@ -223,9 +223,9 @@ theorem proj_decomp_mul {dim q : Nat} (A B : Square dim)
             padq_p1_p1]]
   abel
 
-/-- **(G2-1), THE MATRIX HALF.**  The compiled term's composite matrix IS the projector
+/-- **(G2-1), the matrix half.**  The compiled term's composite matrix is the projector
     decomposition of the SOURCE's composite matrix.  Four arms mirroring `Com.control?`:
-    `cskip` closes on `P₀ + P₁ = I`, `embedU` on the shipped LEAF adequacy
+    `cskip` closes on `P₀ + P₁ = I`, `embedU` on the shipped leaf adequacy
     (`SQIRPort.control_compile_adequate`), `useq` on `proj_decomp_mul` fed by §3, and `meas`
     is unreachable (the compiler returns `none`). -/
 theorem comMat_control? {dim q : Nat} (hq : q < dim) :
@@ -250,7 +250,7 @@ theorem comMat_control? {dim q : Nat} (hq : q < dim) :
       intro C' h hwt
       obtain ⟨a', b', ha, hb, rfl⟩ := Com.control?_useq_inv q h
       obtain ⟨hwa, hwb⟩ := (leafWT_useq_iff a b).mp hwt
-      -- only the LATER half `b` needs the commutation; see `proj_decomp_mul`'s FINDING.
+      -- only the later half `b` needs the commutation; see `proj_decomp_mul`'s finding.
       have hmfb : MeasFree b := measFree_src_of_control? b b' hb
       have hfrb : q ∉ b.leafWires := not_mem_leafWires_of_control? b b' hb
       rw [comMat_useq, comMat_useq, iha a' ha hwa, ihb b' hb hwb]
@@ -261,10 +261,10 @@ theorem comMat_control? {dim q : Nat} (hq : q < dim) :
 
 /-! # §5  The `ChannelDecomp` deliverable -/
 
-/-- **(G2-1).**  `Com.control? q C = some C'` ⇒ the compiled term's CHANNEL is
+/-- **(G2-1).**  `Com.control? q C = some C'` ⇒ the compiled term's channel is
     conjugation by `M = |0⟩⟨0|_q ⊗ I + |1⟩⟨1|_q ⊗ (composite unitary of C)`.
     Hypotheses: `q < dim`, the compile, and `Com.LeafWT C`.  Freshness and
-    measurement-freeness are DERIVED (§2). -/
+    measurement-freeness are derived (§2). -/
 theorem channelDecomp_control? {dim q : Nat} (hq : q < dim)
     (C C' : BaseCom dim) (h : Com.control? q C = some C') (hwt : Com.LeafWT C) :
     ChannelDecomp C' (pad_u dim q proj0 + pad_u dim q proj1 * comMat C) := by

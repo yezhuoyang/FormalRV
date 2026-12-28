@@ -43,7 +43,7 @@ def valid_commuting (s : StabilizerState) : Bool :=
   s.all (fun g1 => s.all (fun g2 => g1.commutes g2))
 
 /-- A `StabilizerState` is structurally well-formed on `n`
-    qubits iff every generator has length `n` AND all
+    qubits iff every generator has length `n` and all
     generators pairwise commute. -/
 def valid (s : StabilizerState) (n : Nat) : Bool :=
   valid_length s n && valid_commuting s
@@ -66,7 +66,7 @@ def find_anticommuting
       group, or the implementer's outcome assignment is
       definitionally consistent).
     * Otherwise, replace the first anticommuting generator
-      with `P`, and for every OTHER anticommuting generator
+      with `P`, and for every other anticommuting generator
       multiply it by the chosen one (so it commutes with `P`). -/
 def apply_PPM_pos
     (s : StabilizerState) (P : PauliString) : StabilizerState :=

@@ -38,16 +38,16 @@ what give it teeth, and the fourth theorem is the one that matters. -/
 
 theorem demo_addr_ok : addrOK demoDecl ⟨"P", 3, 0⟩ = true := rfl
 
-/-- Block index past the declared count is REFUSED. -/
+/-- Block index past the declared count is refused. -/
 theorem demo_addr_block_out_of_range : addrOK demoDecl ⟨"P", 4, 0⟩ = false := rfl
 
-/-- Logical index past `k` is REFUSED — `k = 1` for a surface patch, so `[1]` does not exist. -/
+/-- Logical index past `k` is refused — `k = 1` for a surface patch, so `[1]` does not exist. -/
 theorem demo_addr_logical_out_of_range : addrOK demoDecl ⟨"P", 0, 1⟩ = false := rfl
 
-/-- An undeclared family is REFUSED. -/
+/-- An undeclared family is refused. -/
 theorem demo_addr_unknown_family : addrOK demoDecl ⟨"Q", 0, 0⟩ = false := rfl
 
-/-- **THE SILENT-ZERO CONTROL.**  An out-of-range logical index yields `none`, NOT a weight of
+/-- **The silent-zero control.**  An out-of-range logical index yields `none`, not a weight of
 `0`.  `xLogicalWt` would return `0` here (`List.getD` past the end), which would price the surgery
 at zero ancillas — free, and wrong.  `Option` makes that unrepresentable. -/
 theorem xWtAt_out_of_range_is_none : xWtAt demoDecl ⟨"P", 0, 1⟩ = none := rfl
@@ -55,7 +55,7 @@ theorem xWtAt_out_of_range_is_none : xWtAt demoDecl ⟨"P", 0, 1⟩ = none := rf
 /-- And the same for an undeclared family, where a flat model would also read `0`. -/
 theorem xWtAt_unknown_family_is_none : xWtAt demoDecl ⟨"Q", 0, 0⟩ = none := rfl
 
-/-- The gap the control closes, made explicit: the RAW function does return `0` out of range. -/
+/-- The gap the control closes, made explicit: the raw function does return `0` out of range. -/
 theorem raw_xLogicalWt_is_zero_out_of_range : xLogicalWt (rotatedSurface 3) 1 = 0 := rfl
 
 /-! ## §3. The scale laws — parametric, so no large code is ever instantiated.

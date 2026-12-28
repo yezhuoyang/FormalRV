@@ -26,7 +26,7 @@ open FormalRV.Framework.Gate
 itself, and word wires with unset/`≥k` bits) untouched.  Requires `sel` to be
 disjoint from the targeted word wires and the word wires to be injective. -/
 
-/-- Value at a NON-target wire `p`: unchanged.  `p` is non-target when it differs
+/-- Value at a non-target wire `p`: unchanged.  `p` is non-target when it differs
     from every `word j` with `j < k` and `w.testBit j`. -/
 theorem leafCopyFrom_frame (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat → Bool)
     (p : Nat) (k : Nat)
@@ -69,7 +69,7 @@ theorem leafCopyFrom_at_word (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat
               seq (leafCopyFrom sel word w m) (Gate.CX sel (word m))
             else leafCopyFrom sel word w m) f (word J) = _
     by_cases hJm : J = m
-    · -- J = m: this is the LAST layer, which fires (w.testBit m = hbit under J=m).
+    · -- J = m: this is the last layer, which fires (w.testBit m = hbit under J=m).
       subst hJm
       rw [ite_eq_left hbit]
       show Gate.applyNat (Gate.CX sel (word J)) (Gate.applyNat (leafCopyFrom sel word w J) f) (word J) = _
@@ -95,7 +95,7 @@ theorem leafCopyFrom_at_word (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat
         exact ih hJm' (fun a b ha hb => hinj a b (Nat.lt_succ_of_lt ha) (Nat.lt_succ_of_lt hb))
           (fun j hj => hsel j (Nat.lt_succ_of_lt hj))
 
-/-- Value at a word wire `word J` (`J < k`) with an UNSET bit (`¬ w.testBit J`):
+/-- Value at a word wire `word J` (`J < k`) with an unset bit (`¬ w.testBit J`):
     unchanged.  Uses injectivity of `word` on `[0,k)` to rule out collision with
     any targeted (set-bit) wire. -/
 theorem leafCopyFrom_at_word_unset (sel : Nat) (word : Nat → Nat) (w : Nat) (f : Nat → Bool)
@@ -109,7 +109,7 @@ theorem leafCopyFrom_at_word_unset (sel : Nat) (word : Nat → Nat) (w : Nat) (f
 
 /-! ## Selection-tree frame
 
-`qromTree d i base sel v` writes ONLY to word wires and to ancilla slots in its
+`qromTree d i base sel v` writes only to word wires and to ancilla slots in its
 own block `[base, base + ancCount d)`.  Any wire outside both is preserved. -/
 
 /-- **Tree frame.**  A wire `p` that is not a word wire and not an ancilla slot
@@ -228,11 +228,11 @@ theorem qromTree_word_action (addr word anc : Nat → Nat) (nWord : Nat) (T : Na
       (0 < d → i = d - 1) →
       (∀ t, t < d → f (addr t) = a.testBit t) →
       (∀ s, base ≤ s → s < base + ancCount d → f (anc s) = false) →
-      -- sel disjoint from ALL word wires (leaf copies):
+      -- sel disjoint from all word wires (leaf copies):
       (∀ j, j < nWord → sel ≠ word j) →
-      -- anc block disjoint from ALL word wires (each subtree's sel is an anc slot):
+      -- anc block disjoint from all word wires (each subtree's sel is an anc slot):
       (∀ s j, base ≤ s → s < base + ancCount d → j < nWord → anc s ≠ word j) →
-      -- address bits disjoint from ALL word wires:
+      -- address bits disjoint from all word wires:
       (∀ t j, t < d → j < nWord → addr t ≠ word j) →
       -- word J disjoint from the controls / block:
       (word J ≠ sel) →

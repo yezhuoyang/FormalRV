@@ -69,7 +69,7 @@ theorem f_to_vec_H_comm_X (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
     Complex.exp products to ±1 or ±exp(iπ/4) etc. This is the
     algebraic heart of the 7-T Toffoli identity.
 
-    Below: the statement is the LEFT-ASSOCIATED 15-gate chain (matching
+    Below: the statement is the left-associated 15-gate chain (matching
     our prefix_X chain). Bridging to SQIR's right-associated `CCX`
     follows from `useq_assoc`; that bridge is not proved here. -/
 
@@ -450,7 +450,7 @@ theorem nat_to_funbool_3_7_one : nat_to_funbool 3 7 1 = true := by
 theorem nat_to_funbool_3_7_two : nat_to_funbool 3 7 2 = true := by
   unfold nat_to_funbool; simp
 
--- NOTE: `CCX_eq_toffoliMatrix_proved` lives in `GateDecompositions.lean`
+-- Note: `CCX_eq_toffoliMatrix_proved` lives in `GateDecompositions.lean`
 -- because it references `toffoliMatrix` which is defined there. Helpers used
 -- there (matrix_eq_of_basis_action, basis_vector_eq_f_to_vec_nat,
 -- nat_to_funbool, nat_to_funbool_3_0_eq_false) are all in this file.
@@ -472,7 +472,7 @@ theorem CCX_CCX_eq_one (dim a b c : Nat)
 /-- UCom.equiv form of `CCX_CCX_eq_one`: at the circuit level,
     `CCX a b c ; CCX a b c ≅ ID 0` whenever `dim ≥ 1`. Useful for
     Toffoli-pair cancellation in circuit-level rewriting.
-    -- SQIR/SQIR/Equivalences.v analog: SKIP-style identity (X_X_id pattern). -/
+    -- SQIR/SQIR/Equivalences.v analog: skip-style identity (X_X_id pattern). -/
 theorem CCX_CCX_id {dim : Nat} (a b c : Nat) (h0 : 0 < dim)
     (ha : a < dim) (hb : b < dim) (hc : c < dim)
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
@@ -752,7 +752,7 @@ theorem f_to_vec_Y_Y_Y_Y_Y (dim n : Nat) (h : n < dim) (f : Nat → Bool) :
 /-- **Matrix-level Y order-5 cyclic identity**: `Y⁵ = Y`. Direct
     consequence of `Y_Y_Y_Y_eq_one` (Y⁴ = 1) plus `Matrix.mul_one`.
     More useful than the f_to_vec form (`f_to_vec_Y_Y_Y_Y_Y`) when the input is
-    NOT a basis state — e.g., during circuit-equivalence rewriting
+    not a basis state — e.g., during circuit-equivalence rewriting
     on arbitrary state vectors. -/
 theorem Y_Y_Y_Y_Y_eq_Y (dim n : Nat) (h : n < dim) :
     uc_eval (UCom.seq (UCom.seq (UCom.seq (UCom.seq

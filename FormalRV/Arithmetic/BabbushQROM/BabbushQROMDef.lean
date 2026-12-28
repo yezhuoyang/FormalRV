@@ -40,17 +40,17 @@ open FormalRV.Framework.Gate
 The select ancillas are numbered by a contiguous preorder walk.  A node at
 address bit `i`, owning the ancilla block starting at offset `base`, gives its
 two children the slots `anc base` (`bit = 1` child) and `anc (base+1)`
-(`bit = 0` child); the two children's SUBTREE blocks then occupy
+(`bit = 0` child); the two children's subtree blocks then occupy
 `[base+2, base+2+ancCount e)` and `[base+2+ancCount e, base+2+2·ancCount e)`.
-All four are pairwise DISJOINT, which the correctness / well-typed inductions
+All four are pairwise disjoint, which the correctness / well-typed inductions
 need.
 
-Two size functions are needed and MUST NOT be conflated:
+Two size functions are needed and must not be conflated:
 
   • `nodeCount d = 2^d − 1` : internal (Toffoli / `CCX`) nodes of a depth-`d`
     subtree — drives the Toffoli count.
-  • `ancCount d = 2^(d+1) − 2` : ancilla WIRES a depth-`d` subtree consumes when
-    its own select wire is supplied from OUTSIDE (each of its two children needs
+  • `ancCount d = 2^(d+1) − 2` : ancilla wires a depth-`d` subtree consumes when
+    its own select wire is supplied from outside (each of its two children needs
     a fresh select wire + its own subtree's ancillas):
     `ancCount (e+1) = 2 + 2·ancCount e`, `ancCount 0 = 0`.
 
@@ -63,7 +63,7 @@ def nodeCount : Nat → Nat
   | 0     => 0
   | d + 1 => 1 + 2 * nodeCount d
 
-/-- Number of ancilla WIRES a depth-`d` subtree consumes when its root select
+/-- Number of ancilla wires a depth-`d` subtree consumes when its root select
 wire is supplied externally: `2^(d+1) − 2`.  Drives the wire layout.  Each
 child needs a fresh select wire (`+2`) plus its own subtree's ancillas
 (`2·ancCount e`). -/
@@ -115,7 +115,7 @@ Ancilla allocation (contiguous from `base`): `c1 = base`, `c0 = base + 1`; the
 `c1` subtree uses `[base+2, base+2+ancCount e)`; the `c0` subtree
 `[base+2+ancCount e, base+2+2·ancCount e)`.  Total slots used =
 `2 + 2·ancCount e = ancCount (e+1)`.  The two child slots and the two child
-subtree blocks are pairwise DISJOINT — the property the correctness/well-typed
+subtree blocks are pairwise disjoint — the property the correctness/well-typed
 inductions rely on. -/
 def qromTree (addr word anc : Nat → Nat) (nWord : Nat) (T : Nat → Nat)
     : Nat → Nat → Nat → Nat → Nat → Gate

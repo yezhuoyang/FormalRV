@@ -30,13 +30,13 @@ open FormalRV.Framework FormalRV.Qualtran
 
 /-! ## (1) The three input classes -/
 
-/-- HARDWARE (user-set, measured): the QEC code-cycle time, in 1/10 μs units
+/-- Hardware (user-set, measured): the QEC code-cycle time, in 1/10 μs units
     (matching `QualtranPhysicalParameters.cycle_time_us_tenths`; 10 ↔ 1 μs). -/
 structure Hardware where
   cycle_time_us_tenths : Nat
   deriving Repr, DecidableEq, Inhabited
 
-/-- WORKLOAD (the algorithm's demand): the Toffoli count and logical-qubit
+/-- Workload (the algorithm's demand): the Toffoli count and logical-qubit
     footprint of the logical Clifford+Toffoli circuit.  A function of the
     problem size, supplied from the L1 (algorithm) / L2 (gadget) layers. -/
 structure Workload where
@@ -46,7 +46,7 @@ structure Workload where
   n_logical : Nat
   deriving Repr, DecidableEq, Inhabited
 
-/-- ARCHITECTURE + ASSUMPTIONS (method + hardware-derived; NOT verified by the
+/-- Architecture + assumptions (method + hardware-derived; not verified by the
     framework — the user/paper supplies and justifies these):
       • `tau_toff_cycles`  : code-cycles to execute one logical Toffoli
                              (lattice-surgery / magic-factory method-dependent).
@@ -62,7 +62,7 @@ structure Architecture where
   factory_qubits   : Nat
   deriving Repr, DecidableEq, Inhabited
 
-/-- The DERIVED estimate: wallclock (1/10 μs units) + total physical qubits. -/
+/-- The derived estimate: wallclock (1/10 μs units) + total physical qubits. -/
 structure ResourceEstimate where
   time_us_tenths : Nat
   qubits         : Nat
@@ -82,7 +82,7 @@ def totalTime (hw : Hardware) (w : Workload) (a : Architecture) : Nat :=
 def totalQubits (w : Workload) (a : Architecture) : Nat :=
   w.n_logical * a.phys_per_logical + a.ancilla_qubits + a.factory_qubits
 
-/-- THE GENERAL RESOURCE ESTIMATE: the same function for every corpus paper. -/
+/-- The general resource estimate: the same function for every corpus paper. -/
 def estimate (hw : Hardware) (w : Workload) (a : Architecture) : ResourceEstimate :=
   { time_us_tenths := totalTime hw w a, qubits := totalQubits w a }
 

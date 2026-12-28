@@ -62,12 +62,12 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
         (windowedModNStep w bits a N (1 + 2 * w) (1 + 2 * w + (2 * bits + 1))
           (1 + 2 * w + (2 * bits + 1) + numWin * w) j) g) := by
   obtain ⟨hF, hD, hC, hG, hV⟩ := hg
-  -- ── Values ─────────────────────────────────────────────────────────────
+  -- Values
   have hv : WindowedArith.window w y j < 2 ^ w := WindowedArith.window_lt w y j
   have ht_lt : WindowedArith.tableValue a N w j (WindowedArith.window w y j) < N := by
     unfold WindowedArith.tableValue
     exact Nat.mod_lt _ hN_pos
-  -- ── Standing position facts ────────────────────────────────────────────
+  -- Standing position facts
   have hjw_le : j * w + w ≤ numWin * w := by
     have h1 : (j + 1) * w ≤ numWin * w := Nat.mul_le_mul_right w (by omega)
     have h2 : (j + 1) * w = j * w + w := by ring
@@ -88,7 +88,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
       1 + 2 * w + 2 * bits + 1 ≤ 1 + 2 * w + (2 * bits + 1) + numWin * w := by
     right
     omega
-  -- ── Pre-step register values, from the invariant ───────────────────────
+  -- Pre-step register values, from the invariant
   have hg_ctrl : g ulookup_ctrl_idx = true := by
     rw [hF ulookup_ctrl_idx (by unfold inBlock ulookup_ctrl_idx; omega)
           (by unfold ulookup_ctrl_idx; omega)]
@@ -115,7 +115,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     rw [hF _ (by unfold inBlock; omega) (by omega)]
     exact mulInputOf_eq_encodeReg cuccaroAdder w bits numWin y _
       (by unfold ulookup_ctrl_idx; omega)
-  -- ── Expose the nine-fold composition ───────────────────────────────────
+  -- Expose the nine-fold composition
   simp only [windowedModNStep, modNLookupAddStep, Gate.applyNat_seq]
   set g1 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + (2 * bits + 1)) j) g with hg1def
@@ -139,7 +139,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
   set g8 : Nat → Bool :=
     Gate.applyNat (lookupReadAt w (addendIdx (1 + 2 * w)) bits
       (WindowedArith.tableValue a N w j)) g7 with hg8def
-  -- ── g₁ = copyWindow: the address register receives the window digit ────
+  -- g₁ = copyWindow: the address register receives the window digit
   have hg1_frame : ∀ p, (∀ i, i < w → p ≠ ulookup_address_idx i) → g1 p = g p :=
     fun p hp => copyWindow_frame w (1 + 2 * w + (2 * bits + 1)) j g p hp
   have hg1_addr : ∀ i, i < w →
@@ -174,7 +174,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg1_frame _ (fun k hk => hctrl_addr i k hi hk)]
     exact hg_y i hi
-  -- ── g₂ = QROM read: the table row lands in the addend register ─────────
+  -- g₂ = QROM read: the table row lands in the addend register
   have hg2_frame : ∀ p, (∀ k, k < bits → p ≠ addendIdx (1 + 2 * w) k) → g2 p = g1 p :=
     fun p hp => lookupReadAt_frame w bits (WindowedArith.tableValue a N w j)
       (addendIdx (1 + 2 * w)) g1 hpos_high p hp
@@ -267,7 +267,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg3_frame _ (by omega)]
     exact hg2_y i hi
-  -- ── g₄ = QROM read again: the addend register is cleared ───────────────
+  -- g₄ = QROM read again: the addend register is cleared
   have hg4_frame : ∀ p, (∀ k, k < bits → p ≠ addendIdx (1 + 2 * w) k) → g4 p = g3 p :=
     fun p hp => lookupReadAt_frame w bits (WindowedArith.tableValue a N w j)
       (addendIdx (1 + 2 * w)) g3 hpos_high p hp
@@ -351,7 +351,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg5_frame _ (by omega) (by omega)]
     exact hg4_y i hi
-  -- ── g₆ = QROM read: the addend register reloads the table row ──────────
+  -- g₆ = QROM read: the addend register reloads the table row
   have hg6_frame : ∀ p, (∀ k, k < bits → p ≠ addendIdx (1 + 2 * w) k) → g6 p = g5 p :=
     fun p hp => lookupReadAt_frame w bits (WindowedArith.tableValue a N w j)
       (addendIdx (1 + 2 * w)) g5 hpos_high p hp
@@ -398,7 +398,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg6_frame _ (fun k hk => by unfold addendIdx; omega)]
     exact hg5_y i hi
-  -- ── g₇ = register-compare: the flag is uncomputed ──────────────────────
+  -- g₇ = register-compare: the flag is uncomputed
   have happ7 : Gate.applyNat (regCompareXor bits (1 + 2 * w)
       (1 + 2 * w + (2 * bits + 1) + numWin * w)) g6
       = update g6 (1 + 2 * w + (2 * bits + 1) + numWin * w) false := by
@@ -461,7 +461,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg7_other _ (by omega)]
     exact hg6_y i hi
-  -- ── g₈ = QROM read: the addend register is cleared again ───────────────
+  -- g₈ = QROM read: the addend register is cleared again
   have hg8_frame : ∀ p, (∀ k, k < bits → p ≠ addendIdx (1 + 2 * w) k) → g8 p = g7 p :=
     fun p hp => lookupReadAt_frame w bits (WindowedArith.tableValue a N w j)
       (addendIdx (1 + 2 * w)) g7 hpos_high p hp
@@ -497,7 +497,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
     intro i hi
     rw [hg8_frame _ (fun k hk => by unfold addendIdx; omega)]
     exact hg7_y i hi
-  -- ── g₉ = copyWindow again: the address register is cleared ─────────────
+  -- g₉ = copyWindow again: the address register is cleared
   have hg9_frame : ∀ p, (∀ i, i < w → p ≠ ulookup_address_idx i) →
       Gate.applyNat (copyWindow w (1 + 2 * w + (2 * bits + 1)) j) g8 p = g8 p :=
     fun p hp => copyWindow_frame w (1 + 2 * w + (2 * bits + 1)) j g8 p hp
@@ -509,7 +509,7 @@ theorem modNStepInv_step (w bits a N numWin y : Nat) (hw : 0 < w)
         hg8_addr i hi, hg8_y i hi,
         encodeReg_window_bit (1 + 2 * w + (2 * bits + 1)) w numWin y j i hi hj,
         Bool.xor_self]
-  -- ── Reassemble the invariant ───────────────────────────────────────────
+  -- Reassemble the invariant
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- (F) frame off the block and the flag.
     intro p hpb hpf

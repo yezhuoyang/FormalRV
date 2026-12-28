@@ -55,7 +55,7 @@ theorem tcount_gidney_adder_forward_faithful_full_reverse_patched (n : Nat) :
       tcount_gidney_adder_forward_with_propagation_reverse_patched (n + 1)]
   omega
 
-/-- **The carry-clean PATCHED Gidney adder has T-count `14·bits`** — the same
+/-- **The carry-clean patched Gidney adder has T-count `14·bits`** — the same
 syntactic object verified by `gidney_adder_correct_full` (the reusable
 modular-adder primitive). -/
 theorem tcount_gidney_adder_full_faithful_no_measurement_patched (n : Nat) :
@@ -144,7 +144,7 @@ theorem tcount_flagUncomputeGate (n c flagIdx : Nat) :
   simp only [tcount, tcount_subConstGate, tcount_addConstGate]
   omega
 
-/-- **THE clean Gidney modular add-constant gate: T-count = 70·(bits+1)** —
+/-- **The clean Gidney modular add-constant gate: T-count = 70·(bits+1)** —
 the object verified by `modAddConstGate`'s correctness bundle
 (dirty-flag pipeline + flag uncompute). -/
 theorem tcount_modAddConstGate (n N c : Nat) :
@@ -155,7 +155,7 @@ theorem tcount_modAddConstGate (n N c : Nat) :
   rw [tcount, tcount_modAddConstGate_dirtyFlag, tcount_flagUncomputeGate]
   omega
 
-/-- **The CONTROLLED Gidney modular add-constant gate:
+/-- **The controlled Gidney modular add-constant gate:
 T-count = 70·(bits+1) + 14** (five conditional adds + two Toffolis). -/
 theorem tcount_controlledModAddConstGate (n N c controlIdx flagIdx : Nat) :
     tcount (controlledModAddConstGate (n + 1) N c controlIdx flagIdx)

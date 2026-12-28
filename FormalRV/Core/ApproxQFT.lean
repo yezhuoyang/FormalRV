@@ -55,8 +55,8 @@ theorem qftRot_drop_error_le (k : ℕ) :
 
     The inverse-QFT phase ladder for one target applies controlled
     rotations `R_z(π/2^m)` for `m = 1 … n-1`; the approximate ("banded")
-    QFT with cutoff `c` DROPS those with `m ≥ c`.  Each drop costs
-    `≤ π/2^m` (`dropRotationError_le`), so the WHOLE error of the cutoff
+    QFT with cutoff `c` drops those with `m ≥ c`.  Each drop costs
+    `≤ π/2^m` (`dropRotationError_le`), so the whole error of the cutoff
     is the geometric tail `Σ_{m=c}^{n-1} π/2^m`, which sums in closed form
     to `≤ 2π/2^c = π/2^(c-1)`.  This is the exact, derived approximation
     error of the AQFT compiler — no operator norm, no assumption. -/

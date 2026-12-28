@@ -31,7 +31,7 @@ open FormalRV.Framework.PauliSem   -- Pauli, PauliString
 /-- A user-declared logical basis for a CSS code `c` with `k` logical qubits.
     `lx i` / `lz i` are the GF(2) supports (length `c.n`) of the logical
     X̄_i / Z̄_i operators — the i-th logical qubit's operators.  This is how a
-    user "defines the logical Z operation" and fixes the logical-qubit INDEX
+    user "defines the logical Z operation" and fixes the logical-qubit index
     within the code block. -/
 structure LogicalBasis (c : CSSCode) (k : Nat) where
   lx : Fin k → BoolVec
@@ -115,7 +115,7 @@ example : steaneCSS.well_shaped = true := by decide
 example : steaneCSS.css_condition = true := by decide
 
 /-- A logical basis for Steane, `k = 1`.  The single logical qubit uses the
-    all-ones weight-7 vector for BOTH X̄ and Z̄:
+    all-ones weight-7 vector for both X̄ and Z̄:
       * overlap with each weight-4 Hamming row = 4 (even) ⇒ commutes with
         every X- and Z-check;
       * overlap of X̄ with Z̄ = 7 (odd) ⇒ they anticommute, giving δ_00. -/

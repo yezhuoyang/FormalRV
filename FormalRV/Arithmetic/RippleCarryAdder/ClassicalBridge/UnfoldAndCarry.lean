@@ -46,7 +46,7 @@ theorem gidney_adder_forward_faithful_full_reverse_correct
     uc_eval (Gate.toUCom dim (gidney_adder_forward_faithful_full_reverse (n + 2)))
       * f_to_vec dim (gidney_forward_faithful_full_post_state (n + 2) f)
       = f_to_vec dim f := by
-  -- Strategy: rewrite the post-state expression via the FORWARD
+  -- Strategy: rewrite the post-state expression via the forward
   -- correctness theorem, then apply the matrix-level
   -- fwd · rev = 1.
   have hfwd := gidney_adder_forward_faithful_full_correct dim hdim f n hbd
@@ -259,7 +259,7 @@ example :
 /-- **Final CX post-state on (1, 1) input**: `target_0 = 0`
     (sum-bit-0 = a XOR b XOR carry_in = 1 ⊕ 1 ⊕ 0 = 0 ✓),
     `target_1 = 0` (at this point target_1 is XOR'd by post-CX
-    read_1=1, so 1 ⊕ 1 = 0 — NOT the sum bit; the reverse cascade
+    read_1=1, so 1 ⊕ 1 = 0 — not the sum bit; the reverse cascade
     is needed to restore target_1 = 1 via the propagation undo). -/
 example :
     let post := gidney_final_cx_cascade_post_state 2
@@ -287,7 +287,7 @@ example :
     := by decide
 
 /-- **Final CX post-state on (3, 1) input**: target = (0, 1, 0) =
-    "010" LSB-first = **2**, NOT the expected sum 4 = "100".
+    "010" LSB-first = **2**, not the expected sum 4 = "100".
     The reverse cascade is required to flip target_2 from 0 to 1
     (via interior_reverse's CX(carry_1, target_2)) to obtain the
     correct sum. Same pattern as the 2-bit (1, 1) example above. -/
@@ -395,7 +395,7 @@ example :
     post-(forward+final-CX) state of the 4-bit (a=7, b=1) adder,
     apply the last-bit reverse at i=3. The chain CX flips carry_3
     from 0 to 1 (since carry_2=1); the CCX undo then conditions on
-    (read_3=1, target_3=0) → AND=false, so carry_3 stays at 1.
+    (read_3=1, target_3=0) → and=false, so carry_3 stays at 1.
     Verify the post-state at all 12 qubits via decide. -/
 example :
     let prev := gidney_final_cx_cascade_post_state 4
@@ -452,7 +452,7 @@ theorem Adder.sumfb_zero (f g : Nat → Bool) :
 
 /-- **Carry recurrence in explicit form**: `Adder.carry b₀ (n+1) f g`
     equals `MAJ(f n, g n, Adder.carry b₀ n f g)` written out via XOR
-    and AND. Auxiliary lemma for downstream proofs that need the
+    and and. Auxiliary lemma for downstream proofs that need the
     recurrence as a rewrite rule (rather than via `unfold`, which
     expands too aggressively). -/
 theorem Adder.carry_succ (b₀ : Bool) (n : Nat) (f g : Nat → Bool) :

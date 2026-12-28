@@ -37,7 +37,7 @@ inductive Tok where
   | plus | minus | star | caret | lpar | rpar
   /-- `/` and `%` -- truncating division and remainder, at `*`'s precedence. -/
   | slash | percent
-  /-- `[` and `]` -- the delimiters of a TABLE READ `name[e]`.  They are their own tokens rather
+  /-- `[` and `]` -- the delimiters of a table read `name[e]`.  They are their own tokens rather
   than part of the identifier, so the index may be an arbitrary expression. -/
   | lbrack | rbrack
   | comma
@@ -49,7 +49,7 @@ private def isIdentCont (c : Char) : Bool := c.isAlphanum || c == '_'
 /-- Fuel decreases once per character consumed, and every branch consumes at least one, so
 `lexAux s.length` is always enough.
 
-**`acc` HOLDS THE TOKENS READ SO FAR, IN REVERSE.**  Every arm is a TAIL CALL, so the stack
+**`acc` holds the tokens read so far, in reverse.**  Every arm is a tail call, so the stack
 depth is 1 whatever the line length — see the module docstring for the very long paper
 line that forced this shape.  `lex` reverses once at the end. -/
 private def lexAux : Nat → List Char → List Tok → Option (List Tok)
@@ -84,8 +84,8 @@ private def lexAux : Nat → List Char → List Tok → Option (List Tok)
 def lex (s : String) : Option (List Tok) := lexAux (s.toList.length + 1) s.toList []
 
 /-- Binding power and associativity of an infix operator, matching `IdxExpr.fmt`: `+`/`-` at 10 and
-`*` at 20 print their right operand one level tighter (LEFT associative); `^` prints its right
-operand at its OWN level and its left one tighter (RIGHT associative). -/
+`*` at 20 print their right operand one level tighter (left associative); `^` prints its right
+operand at its own level and its left one tighter (right associative). -/
 private def opInfo : Tok → Option (Nat × Bool × (IdxExpr → IdxExpr → IdxExpr))
   | .plus  => some (10, false, .add)
   | .minus => some (10, false, .sub)
@@ -111,9 +111,9 @@ private def pExpr (fuel : Nat) (minPrec : Nat) (ts : List Tok) : Option (IdxExpr
       match pExpr f 0 rest with
       | some (bound, .rpar :: rest') => pClimb f minPrec (.tableMax table bound) rest'
       | _ => none
-    -- A NAME FOLLOWED BY `[` IS A TABLE READ, not a variable.  Tested here rather than in the
+    -- A name followed by `[` is a table read, not a variable.  Tested here rather than in the
     --   lexer so the index can be any expression: `tSynth[j+1]` needs the full reader inside the
-    --   brackets.  A `[` with no matching `]` is a REFUSAL, never a silent variable.
+    --   brackets.  A `[` with no matching `]` is a refusal, never a silent variable.
     | .name s :: .lbrack :: rest =>
       match pExpr f 0 rest with
       | some (i, .rbrack :: rest') => pClimb f minPrec (.arr s i) rest'
@@ -154,7 +154,7 @@ def parseIdxChars (cs : List Char) : Option IdxExpr := do
   | some (e, []) => some e
   | _ => none
 
-/-- **AN INDEX EXPRESSION.**  Every token must be consumed — a trailing `)` is a refusal, not a
+/-- **An index expression.**  Every token must be consumed — a trailing `)` is a refusal, not a
 silent truncation. -/
 def parseIdx (s : String) : Option IdxExpr := parseIdxChars s.toList
 

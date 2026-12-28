@@ -137,12 +137,12 @@ theorem Poly.eqB_iff : ∀ p q : Poly, Poly.eqB p q = true ↔ p = q
 
 /-! ## §3 Monomials
 
-A POWER NEVER CARRIES AN EXPONENT ABOVE 1.  `(2^w)^2` is `2^(2·w)`, merged the moment two
+A power never carries an exponent above 1.  `(2^w)^2` is `2^(2·w)`, merged the moment two
 copies of a `pow` atom meet (`insertAtom`) and when a bare `pow` atom is raised (`powConst`,
 `powSym`).  This is not cosmetic: the frozen `.qppm` printer (`GExpr.prettyP`) spells
 `pow (pow 2 w) 2` as `2^(w)^(2)`, which its own parser reads back as `2^(w^2)` — a different
 number.  Merging keeps every printed power a `base^(exponent)` with no nesting, and it is what
-makes `2^(2·w3)` and `2^w3 · 2^w3` ONE atom. -/
+makes `2^(2·w3)` and `2^w3 · 2^w3` one atom. -/
 
 /-- `c · e`, written on the expression: a sum is scaled termwise, a literal coefficient is
     multiplied, anything else gets the coefficient in front.  On a canonical sum this is exactly
@@ -181,7 +181,7 @@ theorem scaleExpr_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (c : N
   | .tableMax n b => by simp [scaleExpr, NExpr.eval]
   | .recBand lo hi st => by simp [scaleExpr, NExpr.eval]
 
-/-- `a^m` as ONE atom with exponent `1` when `a` is a power, else `(a, m)`. -/
+/-- `a^m` as one atom with exponent `1` when `a` is a power, else `(a, m)`. -/
 def mergedPow (a : NExpr) (m : Nat) : NExpr × Nat :=
   match a with
   | .pow base ex => if m = 1 then (a, 1) else (.pow base (scaleExpr m ex), 1)
@@ -265,7 +265,7 @@ theorem Mono.mul_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) :
 
 /-! ## §4 Terms and polynomial addition -/
 
-/-- Insert a term with a POSITIVE coefficient into a sorted polynomial. -/
+/-- Insert a term with a positive coefficient into a sorted polynomial. -/
 def insertTermPos (m : Mono) (c : Nat) : Poly → Poly
   | [] => [(m, c)]
   | (m', c') :: rest =>
@@ -558,7 +558,7 @@ theorem toExprTerms_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (p :
   · next h => simp [listEval]; omega
   · simp [listEval, NExpr.eval]; omega
 
-/-- THE CANONICAL RE-SPELLING, as a left-nested sum. -/
+/-- The canonical re-spelling, as a left-nested sum. -/
 def Poly.toExpr (p : Poly) : NExpr :=
   match toExprTerms p with
   | [] => .lit 0
@@ -953,7 +953,7 @@ theorem Poly.ifLt_eval {E : Type} [ScalarEnv E] (env : E) (aenv : ArrEnv) (x y a
 /-! ## §14 The normaliser and its soundness
 
 One structural pass over the expression (`normStep`), parameterised by the re-normaliser the
-monus rule needs; the re-normaliser is the pass itself at one unit less FUEL (`normF`).  Both
+monus rule needs; the re-normaliser is the pass itself at one unit less fuel (`normF`).  Both
 recursions are structural — on the expression and on the fuel — so the kernel evaluates them.
 Out of fuel, an expression is kept as an opaque atom, which is still sound; the fuel only bounds
 how deeply nested monus chains are flattened, and `norm` gives it the expression's size, which
@@ -1032,10 +1032,10 @@ def NExpr.size : NExpr → Nat
   | .tableMax _ bound => bound.size + 1
   | .recBand lo hi st => lo.size + hi.size + st.size + 1
 
-/-- THE NORMALISER. -/
+/-- The normaliser. -/
 def norm (e : NExpr) : Poly := normF e.size e
 
-/-- **`norm` CHANGES NO VALUE, IN ANY ENVIRONMENT.** -/
+/-- **`norm` changes no value, in any environment.** -/
 theorem norm_eval (e : NExpr) {E : Type} [ScalarEnv E] :
     ∀ (env : E) (aenv : ArrEnv), Poly.eval env aenv (norm e) = e.eval env aenv :=
   fun env aenv => normF_eval e.size e env aenv

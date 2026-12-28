@@ -61,7 +61,7 @@ theorem gflat_tcount (g : Gate) : ((gflat g).map Gate.tcount).sum = Gate.tcount 
   | CX a b => rfl
   | CCX a b c => rfl
 
-/-- **The T-count IS a function of the atom list.** -/
+/-- **The T-count is a function of the atom list.** -/
 theorem eflat_tcount (e : EGate) : ((eflat e).map atomTcount).sum = EGate.tcount e := by
   induction e with
   | base g =>
@@ -76,14 +76,14 @@ theorem eflat_tcount (e : EGate) : ((eflat e).map atomTcount).sum = EGate.tcount
 /-- **Same atoms ⇒ same T-count.**  The cost half of `LowersToReader`: any `eflat` equality —
 which is exactly what `LowersToReader` asserts — transports a T-count across it with no re-proof.
 
-The TOFFOLI analogue already exists as `CircEGateRail.toffoli_eq_of_eflat_eq`, proved through
+The Toffoli analogue already exists as `CircEGateRail.toffoli_eq_of_eflat_eq`, proved through
 `numCCX`.  This is the `tcount` companion, which had no equivalent — `tcount` counts rotations too,
 so it does not factor through `numCCX`. -/
 theorem tcount_eq_of_eflat_eq {a b : EGate} (h : eflat a = eflat b) :
     EGate.tcount a = EGate.tcount b := by
   rw [← eflat_tcount a, ← eflat_tcount b, h]
 
--- NO Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
+-- No Toffoli bridge here: `CircEGateRail.toffoli_eq_of_eflat_eq` (`CircEGateRail.lean:432`)
 -- already proves it, via `numCCX` rather than via `tcount`.  Use that one.
 
 /-- The action of a single atom. -/
@@ -112,7 +112,7 @@ theorem applyNat_eq_eapply_gflat (g : Gate) (f : Nat → Bool) :
           eapply_append, ← iha, ← ihb]
 
 /-- **Flattener soundness.**  The atom list has the same action as the term it came from — so a
-LIST equality is an ACTION equality, at every state. -/
+list equality is an action equality, at every state. -/
 theorem applyNat_eq_eapply_eflat (g : EGate) (f : Nat → Bool) :
     EGate.applyNat g f = eapply (eflat g) f := by
   induction g generalizing f with
@@ -122,14 +122,14 @@ theorem applyNat_eq_eapply_eflat (g : EGate) (f : Nat → Bool) :
       show EGate.applyNat b (EGate.applyNat a f) = _
       rw [show eflat (EGate.seq a b) = eflat a ++ eflat b from rfl, eapply_append, ← iha, ← ihb]
 
-/-- **The transport principle.**  Equal atom lists ⟹ equal actions at EVERY state.  This is the
+/-- **The transport principle.**  Equal atom lists ⟹ equal actions at every state.  This is the
 lemma that makes the shipped program's identification a kernel `decide` on 43 list elements instead
 of an impossible `decide` on an exponential closure chain. -/
 theorem applyNat_eq_of_eflat_eq {g h : EGate} (hf : eflat g = eflat h) (f : Nat → Bool) :
     EGate.applyNat g f = EGate.applyNat h f := by
   rw [applyNat_eq_eapply_eflat g f, applyNat_eq_eapply_eflat h f, hf]
 
-/-- **`eflat` is NOT injective, and that is the point.**  Two DIFFERENT `EGate` terms — the two
+/-- **`eflat` is not injective, and that is the point.**  Two different `EGate` terms — the two
 `.seq` associations, and an `I`-padded leaf — flatten to the same list.  Without this the shipped
 program could not be identified with `unaryQROMAt` at all (the terms genuinely differ). -/
 theorem eflat_quotients_association_and_padding :
@@ -141,7 +141,7 @@ theorem eflat_quotients_association_and_padding :
 /-! ## Loop infrastructure for forall-parameter flattening arguments
 
 Two general facts, added because every `∀`-parameter lowering proof over a `forRange` needs them
-and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a LEFT FOLD of
+and both were absent.  `Circ.toGate` / `toEGate` / `toBaseCom` all emit a loop as a left fold of
 their sequencing constructor, so a flattening argument about a loop is a flattening argument about
 a fold — and the descending-index reindex (`W-1-j`, which the frozen program uses wherever the
 repo's own recursion is tail-first) is exactly `List.reverse`. -/
@@ -162,7 +162,7 @@ theorem eflat_foldl_seq (g : Nat → EGate) :
       show (eflat g0 ++ eflat (g k)) ++ _ = _
       rw [List.flatMap_cons, List.append_assoc]
 
-/-- **The descending reindex IS `List.reverse`.**  `(range W).map (W-1-·) = (range W).reverse`.
+/-- **The descending reindex is `List.reverse`.**  `(range W).map (W-1-·) = (range W).reverse`.
 
 The frozen program hand-encodes descent as `W-1-j` over an ascending `forRange` in several places
 (`unaryQROMSeg`'s leaf, `relocUmaChainRev`), while the repo's own chains recurse tail-first.  This

@@ -302,7 +302,7 @@ theorem cuccaro_addConstGate_carry_in_bit
 
 /-! ## Decoded correctness for the addConstGate. -/
 
-/-- **HEADLINE — decoded target correctness.**  After running
+/-- **Headline — decoded target correctness.**  After running
 `cuccaro_addConstGate bits q_start c` on
 `cuccaro_input_F q_start false 0 x`, the target register decodes to
 `(x + c) % 2^bits`. -/
@@ -346,7 +346,7 @@ theorem cuccaro_addConstGate_wellTyped
   · exact cuccaro_n_bit_adder_full_wellTyped bits q_start dim h
   · exact cuccaro_prepareConstRead_wellTyped bits q_start c dim h
 
-/-- **HEADLINE — packaged Cuccaro add-constant primitive.**
+/-- **Headline — packaged Cuccaro add-constant primitive.**
 For any `bits`, `q_start`, `c < 2^bits`, and `x`, the addConstGate:
 - is WellTyped at dimension `q_start + (2*bits + 1)`;
 - writes `(x + c) % 2^bits` into the target register;

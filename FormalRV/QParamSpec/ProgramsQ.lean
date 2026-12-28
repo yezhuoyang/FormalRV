@@ -43,7 +43,7 @@ theorem measAdder_gadgets_are_the_parsed_file : gadgetsAgree measAdderGadgets = 
 theorem lookup_gadgets_are_the_parsed_file    : gadgetsAgree lookupGadgets    = true := rfl
 theorem shor_gadgets_are_the_parsed_file      : gadgetsAgree shorGadgets      = true := rfl
 
-/-- ANTI-VACUITY: the environments are NOT empty, so `List.all` is not passing on nothing.
+/-- Anti-vacuity: the environments are not empty, so `List.all` is not passing on nothing.
     These are the files' own `gadget` block counts, and they match what
     `FormalRV/QParamSpec/ParserCheck.lean` reports independently. -/
 theorem parsed_gadget_counts :

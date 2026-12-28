@@ -38,21 +38,21 @@ open FormalRV.Shor.MeasUncompute
 
 /-! ## §1. Value correctness (uncontrolled): the faithful sum `(a+b) % 2^bits`. -/
 
-/-- **Value correctness of the measured adder — FAITHFUL `a + b`.**  On the clean
+/-- **Value correctness of the measured adder — faithful `a + b`.**  On the clean
 two-operand input `adder_input_F (n+2) a b`, the measured Gidney adder writes the
-true sum bits `(a + b).testBit i` to the target register for every `i < n+2`, AND
+true sum bits `(a + b).testBit i` to the target register for every `i < n+2`, and
 releases every carry ancilla to `false`:
 
   • `target[i] = (a + b).testBit i`   (= `adder_sum_bit_classical a b i`),
   • `carry[i]  = false`.
 
-The target value is REUSED verbatim from the reversible adder's correctness
+The target value is reused verbatim from the reversible adder's correctness
 (`gidney_adder_full_faithful_no_measurement_target_correct`): the measured reverse
 agrees with the reversible reverse on every `target` position
 (`gidneyMeasFullReverse_rt`), and the reversible adder's target is the sum.  The
 carries are released by the measurement-uncompute (`gidneyMeasFullReverse_carry_clear`).
 At fire time each carry holds `read ∧ ¬target` (post-final-CX), so the quantum
-(density-layer) justification of that reset is the NEGATED-input form of the measured
+(density-layer) justification of that reset is the negated-input form of the measured
 AND-uncompute; the plain `measANDUncompute_perfect` model does not literally apply. -/
 theorem gidneyAdderMeasured_correct
     (n a b q_start : Nat) (ha : a < 2 ^ (n + 2)) (hb : b < 2 ^ (n + 2)) :
@@ -100,22 +100,22 @@ theorem gidneyAdderMeasured_target_val
 /-! ## §2. Value correctness (controlled) — the controlled sum `ctrl ? (a+b) : b`.
 
 We split the controlled adder as `mask ; measured-adder`.  The mask turns the
-clean input into `adder_input_F (n+2) (if cval=1 then a else 0) b` ON the adder
+clean input into `adder_input_F (n+2) (if cval=1 then a else 0) b` on the adder
 block (`ctrlMaskRead_eq_adder_input`); the measured adder only touches the block
 (`gidneyAdderMeasured_boundedBy`), so by index-congruence (`EGate.applyNat_congr_lt`)
 its target/carry outputs equal those on the literal `adder_input_F`.  We then
-REUSE `gidneyAdderMeasured_correct` verbatim — the arithmetic is NOT re-proved. -/
+reuse `gidneyAdderMeasured_correct` verbatim — the arithmetic is not re-proved. -/
 
-/-- **Value correctness of the controlled measured adder — the CONTROLLED sum.**
+/-- **Value correctness of the controlled measured adder — the controlled sum.**
 With the control register placed above the adder block (`adder_n_qubits (n+2) ≤
 ctrl`) and the classical control bit `cval`, on the clean input
 `ctrlAdder_input_F (n+2) a b ctrl cval` the controlled measured Gidney adder writes
 to the target register, for every `i < n+2`,
 
-  • `target[i] = (if cval = 1 then a + b else b).testBit i`   (the CONTROLLED sum),
+  • `target[i] = (if cval = 1 then a + b else b).testBit i`   (the controlled sum),
   • `carry[i]  = false`                                        (carries released).
 
-The target value is the measured adder's faithful sum of `b` with the GATED addend
+The target value is the measured adder's faithful sum of `b` with the gated addend
 `if cval = 1 then a else 0`, reused from `gidneyAdderMeasured_correct`. -/
 theorem gidneyAdderMeasuredControlled_correct
     (n a b q_start ctrl cval : Nat)
@@ -161,7 +161,7 @@ theorem gidneyAdderMeasuredControlled_correct
 /-- **Decoded value form: the target register holds `if cval = 1 then (a+b) else b`
 mod `2^(n+2)`.**  The LSB-first `gidney_target_val` decoder of the controlled
 measured adder's output equals `(if cval = 1 then a + b else b) % 2^(n+2)` — the
-faithful CONTROLLED sum: the arithmetic sum `(a+b) % 2^bits` when the control is
+faithful controlled sum: the arithmetic sum `(a+b) % 2^bits` when the control is
 set, and the unchanged accumulator `b % 2^bits` when it is not.  Derived from the
 per-bit `gidneyAdderMeasuredControlled_correct` via
 `gidney_target_val_eq_sum_when_bits_match`. -/

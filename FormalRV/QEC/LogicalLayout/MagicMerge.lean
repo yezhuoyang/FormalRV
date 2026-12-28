@@ -40,22 +40,22 @@ theorem compositeOf_n : ∀ (blocks : List CodeBlock),
       rw [compositeOf_n rest]
       simp
 
-/-- **THE MULTI-BLOCK MERGE GADGET**: a joint logical-X̄ measurement across
-the patches `blocks`, realized as ONE lattice-surgery merge on the
+/-- **The multi-block merge gadget**: a joint logical-X̄ measurement across
+the patches `blocks`, realized as one lattice-surgery merge on the
 composite code with the joint support `jointSupp` (the per-block X-supports
 concatenated).  Runs `d` rounds (`tau_s = d`) for fault tolerance. -/
 def mergeGadget (blocks : List CodeBlock) (jointSupp : BoolVec)
     (d bound : Nat) : SurgeryGadget :=
   canonicalXSurgery ((compositeOf blocks).toQECCode 1 d) jointSupp d bound
 
-/-- **THE DETAILED PHYSICAL MERGE CIRCUIT**: `d` rounds of the merged-code
+/-- **The detailed physical merge circuit**: `d` rounds of the merged-code
 syndrome extraction — actual `prep`/`cx`/`meas` over virtual physical
 qubits (Stim-emittable via `toStim`). -/
 def mergeCircuit (blocks : List CodeBlock) (jointSupp : BoolVec)
     (d bound : Nat) : PhysCircuit :=
   (mergeGadget blocks jointSupp d bound).extractionCircuit
 
-/-- The merge gadget targets EXACTLY the joint logical operator
+/-- The merge gadget targets exactly the joint logical operator
 (zero-extended onto the single surgery ancilla). -/
 theorem mergeGadget_target (blocks : List CodeBlock) (jointSupp : BoolVec)
     (d bound : Nat) :
@@ -117,7 +117,7 @@ theorem useTCircuit_rounds (dataPatch magicPatch : CodeBlock)
 /-! ## §4. useCCZ — the three-merge CCZ teleport block. -/
 
 /-- **The useCCZ physical circuit**: the verified CCZ-teleport block as
-THREE joint logical measurements (lattice surgeries), one per data/magic
+three joint logical measurements (lattice surgeries), one per data/magic
 pair, each `d` rounds.  (The `|CCZ⟩` magic state on the three magic patches
 is supplied; the corrections are frame updates.)  Three merge circuits
 concatenated, the magic patches following the data patches on the board so
@@ -131,7 +131,7 @@ def useCCZCircuit (dA dB dC mA mB mC : CodeBlock)
     ++ mergeCircuit [dC, mC]
       (jointSupport [dC, mC] (fun i => if i = 0 then zC else zMC)) d bound
 
-/-- useCCZ consumes exactly THREE lattice-surgery merges. -/
+/-- useCCZ consumes exactly three lattice-surgery merges. -/
 theorem useCCZ_three_merges (dA dB dC mA mB mC : CodeBlock)
     (zA zB zC zMA zMB zMC : BoolVec) (d bound : Nat) :
     measCountC (useCCZCircuit dA dB dC mA mB mC zA zB zC zMA zMB zMC d bound)
@@ -155,7 +155,7 @@ private theorem replicate_round_measCount (r : Round) (t : Nat) :
       rw [List.replicate_succ, List.flatMap_cons, measCountC_append, ih]
       ring
 
-/-- **A SURGERY MERGE'S MEASUREMENT COUNT** (any gadget): `tau_s` rounds, one
+/-- **A surgery merge's measurement count** (any gadget): `tau_s` rounds, one
 measurement per merged check. -/
 theorem surgeryExtraction_measCount (g : SurgeryGadget) :
     measCountC (SurgeryGadget.extractionCircuit g)
@@ -166,8 +166,8 @@ theorem surgeryExtraction_measCount (g : SurgeryGadget) :
   unfold SurgeryGadget.extractionRound
   rw [extractionBlocks_length]
 
-/-- **THE MERGE MEASUREMENT COUNT**: `d · (|H̃x| + |H̃z|)` — `d` rounds, one
-measurement per merged check.  On the SAME circuit whose correctness is
+/-- **The merge measurement count**: `d · (|H̃x| + |H̃z|)` — `d` rounds, one
+measurement per merged check.  On the same circuit whose correctness is
 `surgery_implements_logical_measurement` (when the verifier passes). -/
 theorem mergeCircuit_measCount (blocks : List CodeBlock) (jointSupp : BoolVec)
     (d bound : Nat) :
@@ -177,8 +177,8 @@ theorem mergeCircuit_measCount (blocks : List CodeBlock) (jointSupp : BoolVec)
   show measCountC (SurgeryGadget.extractionCircuit (mergeGadget _ _ d bound)) = _
   rw [surgeryExtraction_measCount, mergeGadget_rounds]
 
-/-- **PILLAR (merge correctness)**: a multi-block merge that passes the
-decidable surgery verifier measures EXACTLY its joint logical Pauli — the
+/-- **Pillar (merge correctness)**: a multi-block merge that passes the
+decidable surgery verifier measures exactly its joint logical Pauli — the
 eigenvalue is the parity of the selected merged-X-check outcomes.  Reuses
 `surgery_implements_logical_measurement` directly. -/
 theorem mergeCircuit_correct (blocks : List CodeBlock) (jointSupp : BoolVec)

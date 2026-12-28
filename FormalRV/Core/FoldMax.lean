@@ -21,7 +21,7 @@ different statement, monotonicity with an offset
 
 namespace FormalRV.Core
 
-/-- **FOLDING `max` OVER A LIST STAYS UNDER A BOUND.**  Start under `m`, keep every element's value
+/-- **Folding `max` over a list stays under a bound.**  Start under `m`, keep every element's value
 under `m`, and the fold never escapes.  Polymorphic in the element type. -/
 theorem foldl_max_le {α : Type _} (f : α → Nat) :
     ∀ (l : List α) (i m : Nat), i ≤ m → (∀ a ∈ l, f a ≤ m) →
@@ -32,12 +32,12 @@ theorem foldl_max_le {α : Type _} (f : α → Nat) :
   | cons a l ih =>
       intro i m hi h
       rw [List.foldl_cons]
-      -- NOT `max_le`: the goal's `⊔` is `Nat.instMax`, not `LinearOrder.toMax`, and the
+      -- Not `max_le`: the goal's `⊔` is `Nat.instMax`, not `LinearOrder.toMax`, and the
       --   generic lemma will not unify against it.
       refine ih _ m ?_ (fun b hb => h b (by simp [hb]))
       exact Nat.max_le.mpr ⟨hi, h a (by simp)⟩
 
-/-- THE GLOBALLY-BOUNDED CALLER'S FORM, derived — so `DepthOne`/`ExG`-shaped call sites do not
+/-- The globally-bounded caller's form, derived — so `DepthOne`/`ExG`-shaped call sites do not
 each re-thread `fun a _ => h a`. -/
 theorem foldl_max_le_of_forall {α : Type _} (f : α → Nat) (m : Nat) (h : ∀ a, f a ≤ m) :
     ∀ (l : List α) (i : Nat), i ≤ m → l.foldl (fun acc x => max acc (f x)) i ≤ m :=
@@ -67,11 +67,11 @@ theorem foldl_congr_fn {α β : Type} (f g : α → β → α) (h : ∀ a b, f a
 
 /-! ## Anti-vacuity — the bound is real, and the hypotheses are load-bearing. -/
 
-/-- THE FOLD ACTUALLY REACHES THE BOUND, so the `≤` is not slack in disguise. -/
+/-- The fold actually reaches the bound, so the `≤` is not slack in disguise. -/
 theorem foldl_max_le_is_tight :
     [1, 5, 3].foldl (fun acc x => max acc (id x)) 0 = 5 := by decide
 
-/-- AND IT EXCEEDS ANY SMALLER BOUND — so a weaker element hypothesis would not suffice. -/
+/-- And it exceeds any smaller bound — so a weaker element hypothesis would not suffice. -/
 theorem foldl_max_le_needs_the_hypothesis :
     ¬ ([1, 5, 3].foldl (fun acc x => max acc (id x)) 0 ≤ 4) := by decide
 

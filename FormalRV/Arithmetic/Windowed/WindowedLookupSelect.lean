@@ -186,7 +186,7 @@ theorem mem_wordCnotsAt (pos : Nat → Nat) (W Tv x : Nat) :
     exact ⟨j, List.mem_range.mpr hj, by rw [hbit]; simp⟩
 
 /-- `filterMap` of an "if-some-else-none" function = `map` after `filter`.
-    (Local helper; lets us prove `Nodup` with injectivity only ON the list.) -/
+    (Local helper; lets us prove `Nodup` with injectivity only on the list.) -/
 theorem filterMap_ite_eq_map_filter (p : Nat → Bool) (g : Nat → Nat) :
     ∀ l : List Nat,
       l.filterMap (fun j => if p j then some (g j) else none)
@@ -507,14 +507,14 @@ theorem lookupReadAt_frame
           (rowIters_flip_addr w pos W T) (rowIters_word w pos W T hpos_high)
           f k hk
 
-/-- **HEADLINE — QROM-read selection lemma.**  The babbush2018 unary-iteration
+/-- **Headline — QROM-read selection lemma.**  The babbush2018 unary-iteration
     QROM `unary_lookup_multi_iteration`, instantiated with the windowed
     iteration data (`lookupReadAt w pos W T`), reads exactly the addressed
     table row: with ctrl set, the address register holding `v < 2^w`, and the
     AND-ancillas clean,
 
     1. each word position `pos j` (`j < W`) is XOR'd with `(T v).testBit j`, and
-    2. every position that is NOT a word target is unchanged (ctrl, address,
+    2. every position that is not a word target is unchanged (ctrl, address,
        AND-ancillas restored; everything else untouched). -/
 theorem lookupReadAt_selects
     (w W : Nat) (T : Nat → Nat) (pos : Nat → Nat) (f : Nat → Bool) (v : Nat)

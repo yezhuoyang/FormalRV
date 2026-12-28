@@ -1,4 +1,4 @@
--- §4's band development, over an ARBITRARY wire family.  This file's §4 IS that
+-- §4's band development, over an arbitrary wire family.  This file's §4 is that
 --   development at `wire i = base + i`, and says so below rather than repeating it.
 import FormalRV.QParam.Ex1_HBandWires
 import FormalRV.QParam.Elab
@@ -32,7 +32,7 @@ both sides rather than omitted. A misspelled width parameter also gives zero tri
 `elab_hLayer_unbound_width`), so a vacuous success is one typo away.
 -/
 
--- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a THEOREM STATEMENT is a vacuity
+-- Same hygiene as `FormalRV/QParam/Elab.lean`: an auto-bound implicit in a theorem statement is a vacuity
 -- hazard (a mistyped identifier silently becomes a fresh universal variable).
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -52,9 +52,9 @@ export FormalRV.QParam.Ex1W (sqrt_two_pow sqrt2_half_eq_inv sqrt2_half_pow)
 
 /-! ## §1. The gadget — syntax only
 
-The owner's gadget, with the three IDENTIFIERS left abstract. Writing
+The owner's gadget, with the three identifiers left abstract. Writing
 `hLayer "base" "n" "i"` recovers the specified program exactly (`hLayer_owner`); keeping the names
-as parameters is what lets §6 state the capture defect as a THEOREM rather than a remark. -/
+as parameters is what lets §6 state the capture defect as a theorem rather than a remark. -/
 
 /-- A parametric layer of Hadamards: `for iv in 0 ..< nv do H (bv + iv)`. -/
 def hLayer (bv nv iv : String) : Circ :=
@@ -67,7 +67,7 @@ theorem hLayer_owner :
 
 /-! ### Environment lookup — the two facts the binder discipline needs -/
 
--- the three variable-lookup facts every loop-body proof needs are stated ONCE on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
+-- the three variable-lookup facts every loop-body proof needs are stated once on the carrier (`Core/Symbolic/EvalSimpEnvSet.lean`, members of `nexpr_env`); this module used to prove its own copies
 export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unbound)
 
 /-! ## §2. Layer 1 — elaboration
@@ -75,10 +75,10 @@ export FormalRV.Symbolic.NExpr (eval_var_cons_ne eval_var_cons_self eval_var_unb
 Every statement in this section is an equation between `Circ`s. Nothing here knows what a qubit
 is; `dim` does not appear, and could not. -/
 
-/-- **THE LAYER-1 THEOREM.** Elaborating `hLayer` gives the ACCUMULATE composition
+/-- **The layer-1 theorem.** Elaborating `hLayer` gives the accumulate composition
     `((skip ⨾ H base) ⨾ H (base+1)) ⨾ … ⨾ H (base + n - 1)`, where `base` and `n` are whatever the
-    ambient environment says. Proved at an ABSTRACT `env`, ABSTRACT `aenv`, ABSTRACT `genv`,
-    ABSTRACT fuel and ABSTRACT identifiers — nothing is instantiated, no loop is unrolled at a
+    ambient environment says. Proved at an abstract `env`, abstract `aenv`, abstract `genv`,
+    abstract fuel and abstract identifiers — nothing is instantiated, no loop is unrolled at a
     number. It is `Elab.elab_forRange` (the core loop rule) composed with `Elab.elab_H`.
 
     The hypothesis `iv ≠ bv` is not decoration: see `elab_hLayer_capture`. -/
@@ -96,7 +96,7 @@ theorem elab_hLayer (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
   show (GExpr.add (.var bv) (.var iv)).eval ((iv, 0 + k) :: env) aenv = _
   simp [nexpr_eval, nexpr_env, hne]
 
-/-- **ZERO TRIP, LAYER 1.** Width `0` elaborates to `skip` — not to a failure, not to an `Option`.
+/-- **Zero trip, layer 1.** Width `0` elaborates to `skip` — not to a failure, not to an `Option`.
     Stated at an abstract environment via the hypothesis, so it is not a toy instance. -/
 theorem elab_hLayer_zero_trip (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv iv : String) (hne : (iv == bv) = false)
@@ -104,8 +104,8 @@ theorem elab_hLayer_zero_trip (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env 
     elabAt genv aenv (f + 2) env (hLayer bv nv iv) = Circ.skip := by
   rw [elab_hLayer genv aenv f env bv nv iv hne, h0, unrollAsc_zero]
 
-/-- **THE PEEL RULE, LAYER 1.** One more wire appends exactly one more `H` at the END, and the
-    rest of the elaboration is untouched. ABSTRACT `n`; this is the induction step every
+/-- **The peel rule, layer 1.** One more wire appends exactly one more `H` at the end, and the
+    rest of the elaboration is untouched. Abstract `n`; this is the induction step every
     "for all widths" argument over this gadget uses. -/
 theorem elab_hLayer_peel (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env env' : VarEnv)
     (bv nv iv : String) (hne : (iv == bv) = false) (base n : Nat)
@@ -126,10 +126,10 @@ noncomputable def hBandCom (dim base : Nat) : Nat → BaseCom dim
   | 0     => Com.cskip
   | k + 1 => Com.useq (hBandCom dim base k) (Com.embedU (BaseUCom.H (base + k)))
 
-/-- **THE LOWERING BRIDGE.** The elaborated band lowers, at an ARBITRARY `off`, to `hBandCom` at
-    the shifted base. Note the `off` accumulator: elaboration did NOT push offsets into the leaves
+/-- **The lowering bridge.** The elaborated band lowers, at an arbitrary `off`, to `hBandCom` at
+    the shifted base. Note the `off` accumulator: elaboration did not push offsets into the leaves
     (`Elab.elab_embed_is_not_flattened`), so the shift happens here, in Layer 2's entry point.
-    ABSTRACT `n`, ABSTRACT `off`, ABSTRACT `dim`. -/
+    Abstract `n`, abstract `off`, abstract `dim`. -/
 theorem toBaseCom_unrollAsc_H (aenv : ArrEnv) (dim b : Nat) (env : VarEnv) (off : Nat) :
     ∀ n, Circ.toBaseCom aenv dim (unrollAsc (fun k => Circ.H (.lit (b + k))) n) env off
         = some (hBandCom dim (off + b) n) := by
@@ -157,17 +157,17 @@ theorem hLayer_lowers (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : Va
 
 /-! ## §4. Layer 2 — the state
 
-Ordinary quantum linear algebra on the target. NOTHING in this section mentions `Circ`, `elabAt`,
+Ordinary quantum linear algebra on the target. Nothing in this section mentions `Circ`, `elabAt`,
 `GExpr` or an environment: delete §1-§3 and §4 still compiles. -/
 
 /-- The wire assignment that writes the `n` bits of `x` onto the band `[base, base+n)` and leaves
     every other wire at `false`.
 
-    `x` is an INDEX, not "the integer stored in the band": bit `i` of `x` lands on wire
+    `x` is an index, not "the integer stored in the band": bit `i` of `x` lands on wire
     `base + i`, and `f_to_vec` reads wire `0` as the most significant, so the correspondence is
     bit-reversed inside the band. That is irrelevant to the claim below, because
-    `bandAssign_inj` shows `x ↦ bandAssign base n x` is INJECTIVE on `x < 2^n`, and
-    `f_to_vec_bandAssign_inj` upgrades that to injectivity into BASIS STATES: the sum really does
+    `bandAssign_inj` shows `x ↦ bandAssign base n x` is injective on `x < 2^n`, and
+    `f_to_vec_bandAssign_inj` upgrades that to injectivity into basis states: the sum really does
     range over all `2^n` distinct band configurations, once each. -/
 def bandAssign (base n x : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit x (j - base) else false
@@ -177,8 +177,8 @@ def bandAssign (base n x : Nat) : Nat → Bool :=
 def bandUpd (base n : Nat) (g : Nat → Bool) (y : Nat) : Nat → Bool :=
   fun j => if base ≤ j ∧ j < base + n then Nat.testBit y (j - base) else g j
 
-/-- **ANTI-COLLAPSE.** Distinct indices give distinct wire assignments, so the `2^n`-term sum below
-    is a sum over `2^n` DISTINCT band configurations and cannot secretly be a shorter sum. -/
+/-- **Anti-collapse.** Distinct indices give distinct wire assignments, so the `2^n`-term sum below
+    is a sum over `2^n` distinct band configurations and cannot secretly be a shorter sum. -/
 theorem bandAssign_inj (base n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)
     (h : bandAssign base n x = bandAssign base n y) : x = y := by
   apply Nat.eq_of_testBit_eq
@@ -195,10 +195,10 @@ theorem bandAssign_inj (base n x y : Nat) (hx : x < 2 ^ n) (hy : y < 2 ^ n)
 
 /-! ### The summands are distinct basis states, not merely distinct assignments
 
-`bandAssign_inj` says the wire ASSIGNMENTS differ. That is not yet enough: `f_to_vec` reads only
+`bandAssign_inj` says the wire assignments differ. That is not yet enough: `f_to_vec` reads only
 wires `[0, dim)`, so two different assignments could still name the same basis vector if they
 differed only outside the register. The three lemmas below close that gap, so "uniform
-superposition over `2^n` states" is a claim about `2^n` DISTINCT computational basis states. -/
+superposition over `2^n` states" is a claim about `2^n` distinct computational basis states. -/
 
 /-- Distinct indices below the dimension name distinct basis vectors. -/
 theorem basis_vector_inj (n j k : Nat) (hj : j < n) (h : basis_vector n j = basis_vector n k) :
@@ -208,7 +208,7 @@ theorem basis_vector_inj (n j k : Nat) (hj : j < n) (h : basis_vector n j = basi
   rw [basis_vector_apply, basis_vector_apply, ite_eq_left rfl, ite_eq_right hne] at hc
   exact one_ne_zero hc
 
-/-- **THE SUM IS OVER `2^n` DISTINCT BASIS STATES.** Together with the `2^(-n/2)` coefficient this
+/-- **The sum is over `2^n` distinct basis states.** Together with the `2^(-n/2)` coefficient this
     is what makes `uniformBand` deserve the name: `2^n` states, each with equal weight. Needs
     `base + n ≤ dim` — the same load-bearing hypothesis as everywhere else. -/
 theorem f_to_vec_bandAssign_inj (dim base n x y : Nat) (hfit : base + n ≤ dim)
@@ -299,7 +299,7 @@ theorem bandMat_zero (dim base : Nat) : bandMat dim base 0 = 1 := rfl
 theorem bandMat_succ (dim base k : Nat) :
     bandMat dim base (k + 1) = pad_u dim (base + k) hMatrix * bandMat dim base k := rfl
 
-/-- **REUSE LINK.** `bandMat` is the repo's existing `npar` column, not a fork of it. -/
+/-- **Reuse link.** `bandMat` is the repo's existing `npar` column, not a fork of it. -/
 theorem bandMat_eq_npar (dim base : Nat) (hd : 0 < dim) :
     ∀ n, bandMat dim base n
         = uc_eval (BaseUCom.npar n (fun k => BaseUCom.H (base + k)) : BaseUCom dim) := by
@@ -311,7 +311,7 @@ theorem bandMat_eq_npar (dim base : Nat) (hd : 0 < dim) :
   | succ n ih =>
       rw [bandMat_succ, ih, BaseUCom.uc_eval_npar_succ, uc_eval_H_eq]
 
-/-- At `base = 0` the band IS the repo's `npar_H`. -/
+/-- At `base = 0` the band is the repo's `npar_H`. -/
 theorem bandMat_zero_base_eq_npar_H (dim : Nat) (hd : 0 < dim) (n : Nat) :
     bandMat dim 0 n = uc_eval (BaseUCom.npar_H n : BaseUCom dim) := by
   rw [bandMat_eq_npar dim 0 hd n]
@@ -321,10 +321,10 @@ theorem bandMat_zero_base_eq_npar_H (dim : Nat) (hd : 0 < dim) (n : Nat) :
   funext k
   rw [Nat.zero_add]
 
-/-- **THE SIDE CONDITION IS NOT DECORATION — NEGATIVE CONTROL, PARAMETRIC IN `n`.** If the band
+/-- **The side condition is not decoration — negative control, parametric in `n`.** If the band
     starts at or past the register width, the circuit's matrix is literally `0`, because
     `pad_u` returns `0` out of range (`pad_u_ill_typed`). So `base + n ≤ dim` in the theorems below
-    is load-bearing, and dropping it makes them FALSE, not vacuous. `Circ` cannot express this
+    is load-bearing, and dropping it makes them false, not vacuous. `Circ` cannot express this
     hypothesis at all — see defect D3 in §6. -/
 theorem bandMat_out_of_range (dim base : Nat) (h : dim ≤ base) (n : Nat) :
     bandMat dim base (n + 1) = 0 := by
@@ -346,7 +346,7 @@ noncomputable def uniformBand (dim base n : Nat) : Matrix (Fin (2 ^ dim)) (Fin 1
   ((1 : ℂ) / (Real.sqrt ((2 : ℝ) ^ n) : ℂ)) •
     ∑ x ∈ Finset.range (2 ^ n), f_to_vec dim (bandAssign base n x)
 
-/-- **ZERO TRIP, LAYER 2.** A zero-width band's "uniform superposition" is |0…0⟩ itself: the
+/-- **Zero trip, layer 2.** A zero-width band's "uniform superposition" is |0…0⟩ itself: the
     normalisation is `2^0 = 1` and the sum has exactly one term. Not vacuous, and true. -/
 theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim := by
   simp only [uniformBand, zeroKet, pow_zero, Real.sqrt_one, Finset.sum_range_one, bandAssign_zero]
@@ -359,9 +359,9 @@ theorem uniformBand_zero (dim base : Nat) : uniformBand dim base 0 = zeroKet dim
 /-! ### §4a The contiguous band is the family at `wire i = base + i`
 
 **The inductions are proved once, for an arbitrary wire family.**  `Ex1_HBandWires` proves them
-for an arbitrary DISTINCT-wire family; the three bridges identify this file's contiguous objects
+for an arbitrary distinct-wire family; the three bridges identify this file's contiguous objects
 with that family's, and the two headline theorems are quotations.  `Gidney2025.prog` lays its
-registers out at STRIDE THREE, so a `base + i` rail could not reach its `scatterBand`. -/
+registers out at stride three, so a `base + i` rail could not reach its `scatterBand`. -/
 
 theorem bandAssign_eq_bandAssignW (base : Nat) :
     ∀ n x, bandAssign base n x = Ex1W.bandAssignW (fun i => base + i) n x := by
@@ -399,9 +399,9 @@ theorem hBandCom_eq_hBandComW (dim base : Nat) :
 
 /-! ### The layer-2 fact -/
 
-/-- **H^⊗n ON |0…0⟩ IS THE UNIFORM SUPERPOSITION OVER THE BAND.** ABSTRACT `dim`, ABSTRACT `base`,
-    ABSTRACT `n`. Induction on `n`, peeling the TOP wire of the band — which is the end the
-    ACCUMULATE (`forRange`) shape peels; see defect D4 in §6.
+/-- **H^⊗n on |0…0⟩ is the uniform superposition over the band.** Abstract `dim`, abstract `base`,
+    abstract `n`. Induction on `n`, peeling the top wire of the band — which is the end the
+    accumulate (`forRange`) shape peels; see defect D4 in §6.
 
     The only quantum input is Core's `f_to_vec_H_proved`; everything else is the bit-indexing
     bookkeeping in `bandAssign_snoc_*` and `Finset.sum_range_add`. -/
@@ -427,8 +427,8 @@ theorem bandMat_on_zeros_norm (dim base n : Nat) (hfit : base + n ≤ dim) :
 /-! ### The band on an arbitrary background
 
 A real program's Hadamard layer does not act on `|0…0⟩`: `Shor.prog`'s `nparH(m, 0)` runs on
-a register whose DATA band already holds `rev(bits,1)`.  These two are `Ex1W`'s
-`bandMatW_on_band_zero` at the contiguous family — the layer only needs the wires IT opens to be
+a register whose data band already holds `rev(bits,1)`.  These two are `Ex1W`'s
+`bandMatW_on_band_zero` at the contiguous family — the layer only needs the wires it opens to be
 `false`, and carries the rest of the register through. -/
 
 theorem bandMat_on_band_zero (dim base : Nat) (bg : Nat → Bool) (n : Nat)
@@ -452,13 +452,13 @@ theorem c_eval_hBandCom (dim base : Nat) :
   intro n ρ
   rw [hBandCom_eq_hBandComW, bandMat_eq_bandMatW, Ex1W.c_eval_hBandComW]
 
-/-- **THE LAYER-2 STATEMENT ABOUT THE LOWERED OBJECT.** -/
+/-- **The layer-2 statement about the lowered object.** -/
 theorem hBandCom_makes_uniform (dim base n : Nat) (hfit : base + n ≤ dim) :
     c_eval (hBandCom dim base n) (zeroKet dim * (zeroKet dim).conjTranspose)
       = uniformBand dim base n * (uniformBand dim base n).conjTranspose := by
   rw [c_eval_hBandCom dim base n, FormalRV.Shor.MeasuredANDUncompute.conj_outer_product, bandMat_on_zeros_norm dim base n hfit]
 
-/-- **THE LOWERED LAYER, ON AN ARBITRARY BACKGROUND.**  This is the `nparH` prefix of a
+/-- **The lowered layer, on an arbitrary background.**  This is the `nparH` prefix of a
     program whose other bands are already loaded — the shape `Shor.prog` actually presents. -/
 theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Nat)
     (hfit : base + n ≤ dim) (hbg : ∀ i, i < n → bg (base + i) = false) :
@@ -474,16 +474,16 @@ theorem hBandCom_makes_uniform_over (dim base : Nat) (bg : Nat → Bool) (n : Na
 /-! ## §5. The gadget theorem — the composition
 
 Layer 1 (§2) says which circuit the parametric term denotes. Layer 3 (§3) sends it through the
-shipped lowering. Layer 2 (§4) says what that circuit does to |0…0⟩. Here they meet — and NOWHERE
-ELSE in this file do a `Circ` and a state appear in the same statement. -/
+shipped lowering. Layer 2 (§4) says what that circuit does to |0…0⟩. Here they meet — and nowhere
+else in this file do a `Circ` and a state appear in the same statement. -/
 
-/-- **EXERCISE 1, CLOSED.** For EVERY register width `dim`, EVERY band base, EVERY band width `n`
-    with `base + n ≤ dim`, EVERY gadget environment, EVERY array environment, EVERY fuel `≥ 2` and
-    EVERY choice of the three identifiers with the binder distinct from the base parameter:
+/-- **Exercise 1, closed.** For every register width `dim`, every band base, every band width `n`
+    with `base + n ≤ dim`, every gadget environment, every array environment, every fuel `≥ 2` and
+    every choice of the three identifiers with the binder distinct from the base parameter:
 
       (1) the gadget elaborates and lowers to the `n`-gate Hadamard band at `base`, and
       (2) that band takes |0…0⟩⟨0…0| to |ψ⟩⟨ψ| with `ψ = 2^(-n/2) Σ_x |x⟩` over the band —
-          `2^n` DISTINCT basis states, each with equal weight (`f_to_vec_bandAssign_inj`).
+          `2^n` distinct basis states, each with equal weight (`f_to_vec_bandAssign_inj`).
 
     Nothing is instantiated: `n` is a variable, and the proof never unrolls a loop at a number. -/
 theorem hLayer_uniform_superposition
@@ -498,7 +498,7 @@ theorem hLayer_uniform_superposition
   ⟨hLayer_lowers genv aenv f dim env bv nv iv hne base n hb hn,
    hBandCom_makes_uniform dim base n hfit⟩
 
-/-- The same theorem at the owner's identifiers. A one-line SPECIALISATION of the parametric
+/-- The same theorem at the owner's identifiers. A one-line specialisation of the parametric
     theorem — not a second proof, and not a `decide`/`rfl` on an instantiated program. -/
 theorem hLayer_uniform_superposition_owner
     (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : VarEnv) (base n : Nat)
@@ -510,7 +510,7 @@ theorem hLayer_uniform_superposition_owner
         = uniformBand dim base n * (uniformBand dim base n).conjTranspose :=
   hLayer_uniform_superposition genv aenv f dim env "base" "n" "i" rfl base n hb hn hfit
 
-/-- **ZERO TRIP, END TO END.** At `n = 0` the gadget lowers to `Com.cskip` and the claimed output
+/-- **Zero trip, end to end.** At `n = 0` the gadget lowers to `Com.cskip` and the claimed output
     state is |0…0⟩⟨0…0| itself. Both sides are computed; nothing is omitted. -/
 theorem hLayer_zero_trip
     (genv : GadgetEnv) (aenv : ArrEnv) (f dim : Nat) (env : VarEnv)
@@ -528,79 +528,79 @@ theorem hLayer_zero_trip
 Each entry names the theorem in this file that witnesses it, or says explicitly that it is a
 reading of the source rather than a proof.
 
-* **D1 — A MISSPELLED WIDTH PARAMETER SILENTLY GIVES THE EMPTY CIRCUIT.**
+* **D1 — A misspelled width parameter silently gives the empty circuit.**
   `GExpr.eval`'s `var` arm ends in `.getD 0`, so an unbound name is `0`, not an error. A loop whose
-  upper bound is an unbound name therefore makes ZERO trips and elaborates to `Circ.skip` —
+  upper bound is an unbound name therefore makes zero trips and elaborates to `Circ.skip` —
   a fully "successful" elaboration of nothing. Witnessed by `elab_hLayer_unbound_width` below.
-  Combined with the fact that `hi - lo` is TRUNCATED `Nat` subtraction, a backwards range
+  Combined with the fact that `hi - lo` is truncated `Nat` subtraction, a backwards range
   (`lo > hi`) is equally invisible. This is the vacuity hazard the zero-trip warning is about, and
-  it is a LANGUAGE defect: the environment lookup cannot fail.
+  it is a language defect: the environment lookup cannot fail.
 
-* **D2 — THE LOOP BINDER CAPTURES A PARAMETER OF THE SAME NAME, SILENTLY.**
+* **D2 — the loop binder captures a parameter of the same name, silently.**
   `instantiate` conses `(v, lo + k)` onto the environment before elaborating the body
   (`Circ.runAt` in `FormalRV/QParam/GateLang/GuardsAndSemantics.lean`), so if the binder name equals a parameter name, the parameter is
-  SHADOWED and the gadget quietly means something else. Witnessed by `elab_hLayer_capture`:
+  shadowed and the gadget quietly means something else. Witnessed by `elab_hLayer_capture`:
   `hLayer bv nv bv` elaborates to `H (k + k)` — the base parameter has been replaced by the loop
   index, and nothing anywhere reports it. `elab_hLayer`'s `iv ≠ bv` hypothesis is exactly this
   hazard made explicit; the language provides no such check.
 
-* **D3 — THE WIRE-RANGE SIDE CONDITION CANNOT BE STATED IN `Circ` AT ALL.**
+* **D3 — the wire-range side condition cannot be stated in `Circ` at all.**
   Nothing in `Circ` carries a register width, so `base + n ≤ dim` is unstatable at Layer 1 and has
   to be carried as an external hypothesis into every Layer-2 theorem. It is load-bearing:
   `bandMat_out_of_range` proves the circuit's matrix is literally `0` when the band starts past
-  the register, so a gadget theorem that forgot the hypothesis would be FALSE. `pad_u`'s
+  the register, so a gadget theorem that forgot the hypothesis would be false. `pad_u`'s
   out-of-range convention (return `0`) means the failure is silent at the matrix level too.
 
-* **D4 — TWO LOOP CONSTRUCTORS THAT ARE "IDENTICAL IN ACTION" FORCE TWO DIFFERENT PROOFS.**
+* **D4 — two loop constructors that are "identical in action" force two different proofs.**
   `Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` documents `forRange` and `forRangeH` as identical in action, and at
-  Layer 2 they are. At Layer 1 they are NOT (`Elab.unrollAsc_ne_unrollHead`), so no theorem in
+  Layer 2 they are. At Layer 1 they are not (`Elab.unrollAsc_ne_unrollHead`), so no theorem in
   this file transfers to the `forRangeH` spelling of the same gadget. Worse, the shapes dictate
-  the Layer-2 combinatorics: `unrollAsc` peels the LAST cell, which forced the induction in
-  `bandMat_on_zeros` to peel the TOP wire of the band and therefore to use the `2^n + x` bit
-  split (`Nat.testBit_two_pow_add_eq`). The `forRangeH` version would peel the BOTTOM wire and
+  the Layer-2 combinatorics: `unrollAsc` peels the last cell, which forced the induction in
+  `bandMat_on_zeros` to peel the top wire of the band and therefore to use the `2^n + x` bit
+  split (`Nat.testBit_two_pow_add_eq`). The `forRangeH` version would peel the bottom wire and
   need a different bit split. A purely presentational choice at Layer 1 propagates into the
   arithmetic of the Layer-2 proof.
 
-* **D5 — THE LANGUAGE'S EMPTY LOOP AND THE CORE LIBRARY'S EMPTY COLUMN DISAGREE.**
+* **D5 — the language's empty loop and the core library's empty column disagree.**
   `Circ.skip` lowers to `Com.cskip`, whose `c_eval` is the identity superoperator for every `dim`.
   Core's `npar 0 = SKIP = UCom.app1 U_I 0`, whose matrix is `pad_u dim 0 σi` — the identity only
-  when `0 < dim`, and the ZERO matrix at `dim = 0`. So the reuse link `bandMat_eq_npar` needs a
+  when `0 < dim`, and the zero matrix at `dim = 0`. So the reuse link `bandMat_eq_npar` needs a
   `0 < dim` hypothesis that the language-side statement does not, and `bandMat` had to be defined
   recursively (base case `1`) rather than as `uc_eval (npar …)` to keep the zero-trip case
   unconditional. A degenerate corner, but it is exactly the corner the zero-trip audit lives in.
 
-* **D6 — THE SHIPPED LOWERING HAS NO UNITARY-FRAGMENT TARGET.**
+* **D6 — the shipped lowering has no unitary-fragment target.**
   This gadget is purely unitary, but `Circ.toBaseCom` emits `Com.useq` of `Com.embedU`, i.e. a
-  `BaseCom`, so the only semantics reachable from the shipped path is the DENSITY semantics
+  `BaseCom`, so the only semantics reachable from the shipped path is the density semantics
   `c_eval`. A `uc_eval` statement about the band is not directly reachable: `c_eval_hBandCom` had
   to re-derive the conjugation `M ρ M†` by hand, and the pure-state form needed `FormalRV.Shor.MeasuredANDUncompute.conj_outer_product`.
   Core does have a two-at-a-time fusion (`c_equiv_useq_embedU_embedU` in `FormalRV/Core/DensitySem.lean`), but no `n`-ary one, so a
   unitary gadget of `n` gates cannot be handed to the unitary layer without a bespoke induction.
-  Consequence for the layer discipline: Layer 2 for ANY unitary gadget is forced through density
+  Consequence for the layer discipline: Layer 2 for any unitary gadget is forced through density
   matrices, or through a hand-written second lowering — which is how seventeen semantics happen.
 
-* **D7 — ELABORATION DOES NOT FLATTEN `embed`, SO THE LOWERING'S `off` IS LOAD-BEARING.**
+* **D7 — elaboration does not flatten `embed`, so the lowering's `off` is load-bearing.**
   Already recorded in `FormalRV/QParam/Elab.lean` (`elab_embed_is_not_flattened`); this file shows the
-  downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an ARBITRARY `off` and lands on
+  downstream cost. `toBaseCom_unrollAsc_H` has to be stated at an arbitrary `off` and lands on
   `hBandCom dim (off + b) n`, so the "ground" circuit's wire numbers are not the wires it acts on.
   The `Nat.zero_add` at the end of `hLayer_lowers` is that seam.
 
-* **D8 — THE REUSABLE LAYER-2 FACT IS TRAPPED BEHIND THE SHOR COLUMN.**
+* **D8 — the reusable layer-2 fact is trapped behind the Shor column.**
   `npar_H_kron_zeros_pure_eq_uniform_sum` (QPE/PhaseKickback) is exactly "H^⊗n on |0…0⟩ = uniform
   superposition", but its module transitively imports `FormalRV.Shor.MainAlgorithm`, so a clean
   language-layer file cannot use it; and it is stated in `kron` coordinates at `base = 0` only, so
   it could not express an arbitrary band inside a wider register in any case. The genuinely
-  reusable piece turned out to be the SINGLE-WIRE fact `f_to_vec_H_proved`, which is in `Core`.
+  reusable piece turned out to be the single-wire fact `f_to_vec_H_proved`, which is in `Core`.
   This is a packaging defect, not a mathematical one — but it is why this file contains an
   induction that the repo had, in a weaker form, already done.
 
-* **D9 — FUEL IS INVISIBLE AT THE CALL SITE.** `elab_hLayer` needs `f + 2` and would silently
-  return the UN-elaborated `forRange` term at fuel `0` or `1` (`Elab.elab_fuel_zero`), with no
+* **D9 — fuel is invisible at the call site.** `elab_hLayer` needs `f + 2` and would silently
+  return the un-elaborated `forRange` term at fuel `0` or `1` (`Elab.elab_fuel_zero`), with no
   error. The `+ 2` here is `Elab.depth (hLayer …)`; there is no way to ask the language for it at
   a call site, and `Elab.elab_saturates` shows a `depth` bound exists only for the call-free
   fragment. -/
 
-/-- **D1, WITNESSED.** An unbound width parameter elaborates the whole gadget to `skip`. -/
+/-- **D1, witnessed.** An unbound width parameter elaborates the whole gadget to `skip`. -/
 theorem elab_hLayer_unbound_width (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv iv : String) (h : env.find? (fun p => p.1 == nv) = none) :
     elabAt genv aenv (f + 2) env (hLayer bv nv iv) = Circ.skip := by
@@ -608,10 +608,10 @@ theorem elab_hLayer_unbound_width (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (
   simp only [nexpr_eval, h, Option.map_none, Option.getD_none, Nat.sub_zero]
   rfl
 
-/-- **D2, WITNESSED — BINDER CAPTURE.** Give the loop binder the same name as the base parameter
-    and the base parameter DISAPPEARS: the gadget elaborates to `H (k + k)` at trip `k`, i.e. the
-    band base has been silently replaced by the loop index. Stated at an ABSTRACT `bv`, an
-    ABSTRACT environment and an ABSTRACT trip count — this is not a toy instance, it is what the
+/-- **D2, witnessed — binder capture.** Give the loop binder the same name as the base parameter
+    and the base parameter disappears: the gadget elaborates to `H (k + k)` at trip `k`, i.e. the
+    band base has been silently replaced by the loop index. Stated at an abstract `bv`, an
+    abstract environment and an abstract trip count — this is not a toy instance, it is what the
     language does for every parameter whose name a binder happens to reuse. -/
 theorem elab_hLayer_capture (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat) (env : VarEnv)
     (bv nv : String) :

@@ -39,7 +39,7 @@ theorem prod_norm_le_one (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤ 1) :
               exact mul_le_mul h1 h2 (norm_nonneg _) zero_le_one
         _ = 1 := one_mul 1
 
-/-- **THE TELESCOPING BOUND.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
+/-- **The telescoping bound.**  Replacing each factor `Uᵢ` of a product by `Vᵢ` changes the
 product by at most `∑ᵢ ‖Uᵢ − Vᵢ‖`, provided every factor has norm at most one.
 
 This is the composition step the AQFT error budget needed and did not have: it turns a
@@ -100,8 +100,8 @@ theorem prod_dist_le_of_bound (hone : ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ ≤
 
 /-! ## The per-gate drop bound, at the matrix level.
 
-`ApproxQFT.dropRotationError_le` bounds the SCALAR `‖e^{iθ} − 1‖`.  What the telescoping lemma
-consumes is the MATRIX norm `‖R_z(θ) − I‖`.  Since `R_z(θ) − I` is diagonal, `l2_opNorm_diagonal`
+`ApproxQFT.dropRotationError_le` bounds the scalar `‖e^{iθ} − 1‖`.  What the telescoping lemma
+consumes is the matrix norm `‖R_z(θ) − I‖`.  Since `R_z(θ) − I` is diagonal, `l2_opNorm_diagonal`
 turns one into the other. -/
 
 open Complex in
@@ -114,7 +114,7 @@ theorem norm_diag_zero_right (z : ℂ) :
     intro i; fin_cases i <;> simp
   · simpa using norm_le_pi_norm ![(0 : ℂ), z] 1
 
-/-- **THE MATRIX-LEVEL DROP BOUND.**  Replacing a phase rotation by the identity moves the
+/-- **The matrix-level drop bound.**  Replacing a phase rotation by the identity moves the
 matrix by at most the angle — the form the telescoping lemma needs. -/
 theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
     (hM : M = Matrix.diagonal ![1, Complex.exp ((θ : ℂ) * Complex.I)]) :
@@ -125,16 +125,16 @@ theorem rotationMat_sub_one_norm_le (θ : ℝ) (M : Matrix (Fin 2) (Fin 2) ℂ)
     fin_cases i <;> fin_cases j <;>
       simp [Matrix.diagonal]
   rw [hdiff, norm_diag_zero_right]
-  -- and the scalar bound is the repo's OWN derived per-rotation error: reuse it verbatim
+  -- and the scalar bound is the repo's own derived per-rotation error: reuse it verbatim
   exact FormalRV.Framework.ApproxQFT.dropRotationError_le θ
 
 /-! ## Claim C, assembled. -/
 
-/-- **CLAIM C — THE CIRCUIT-LEVEL AQFT ERROR BOUND.**
+/-- **Claim C — the circuit-level AQFT error bound.**
 
 If a compiler replaces, inside a product of norm-at-most-one gates, a set of phase rotations
 whose individual drop errors are bounded by the AQFT tail `∑ m ∈ [c, n), π/2^m`, then the
-COMPILED product differs from the EXACT product by at most `2π/2^c`.
+compiled product differs from the exact product by at most `2π/2^c`.
 
 This is the step that was missing.  `ApproxQFT` proved the per-rotation error
 (`dropRotationError_le`) and the arithmetic of the tail (`aqft_ladder_error_budget`); both are

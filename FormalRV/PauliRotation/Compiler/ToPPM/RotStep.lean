@@ -139,7 +139,7 @@ theorem getD_two_fst (outs : List Bool) (x y : Bool) :
 
 /-- **π/8 lowers correctly**: the lowered block on `ψ ⊗ |T^{(†)}⟩` (ancilla
 at wire `n`) equals the explicit branch scalar times `Rot.denote` applied
-to the data, tensored with the collapsed ancilla — on EVERY branch. -/
+to the data, tensored with the collapsed ancilla — on every branch. -/
 theorem lowerRot_denote_eighth (n : Nat) (r : Rot)
     (hang : r.angle = RAngle.piEighth)
     (hs : sortedStrict r.axis = true)
@@ -215,7 +215,7 @@ theorem axisMat_mul_rotOf_quarter (n : Nat) (P : PauliProduct) :
 
 /-- **π/4 lowers correctly**: the lowered S-block on `ψ ⊗ |Y⟩` (ancilla at
 wire `n`) equals the branch scalar times `Rot.denote` applied to the data,
-tensored with the collapsed ancilla — on EVERY branch. -/
+tensored with the collapsed ancilla — on every branch. -/
 theorem lowerRot_denote_quarter (n : Nat) (r : Rot)
     (hang : r.angle = RAngle.piQuarter)
     (hs : sortedStrict r.axis = true)

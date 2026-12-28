@@ -73,7 +73,7 @@ theorem xbar_commutes_zbar (c : CSSCode) (k : Nat) (L : LogicalBasis c k)
 
 /-! ## §4. Non-disturbance of a single logical-Z measurement (∀ CSS code, no `decide`) -/
 
-/-- **A logical-Z measurement preserves every stabilizer — for ANY CSS code.**
+/-- **A logical-Z measurement preserves every stabilizer — for any CSS code.**
     From `z_in_ker_hx` and `apply_PPM_pos_preserves_mem_of_commutes`.  No `decide`, no fixed
     code: bbSmall / lp16 / lp20 are all instances. -/
 theorem logicalZ_preserves_stabilizers (c : CSSCode) (k : Nat) (L : LogicalBasis c k)
@@ -84,7 +84,7 @@ theorem logicalZ_preserves_stabilizers (c : CSSCode) (k : Nat) (L : LogicalBasis
   · exact List.mem_append_left _ hg
   · exact stab_commutes_zbar c k L hzk i g hg
 
-/-- **A logical-Z measurement preserves every OTHER logical qubit — for ANY CSS code.**
+/-- **A logical-Z measurement preserves every other logical qubit — for any CSS code.**
     From `pairs_delta`.  No `decide`. -/
 theorem logicalZ_preserves_other_logicals (c : CSSCode) (k : Nat) (L : LogicalBasis c k)
     (hpd : L.pairs_delta = true) (i j : Fin k) (hij : j ≠ i) :
@@ -96,11 +96,11 @@ theorem logicalZ_preserves_other_logicals (c : CSSCode) (k : Nat) (L : LogicalBa
 
 /-! ## §5. The full modexp (any-length logical-Z sequence) preserves the code — ∀ CSS code -/
 
-/-- **THE FULL MODEXP, SCALE-FREE.**  For ANY CSS code `c` with a logical basis whose
-    `z_in_ker_hx` holds, and ANY sequence `ps` of logical-Z measurements (the full
-    ≈10⁹-PPM modexp included), EVERY stabilizer survives the whole computation
+/-- **The full modexp, scale-free.**  For any CSS code `c` with a logical basis whose
+    `z_in_ker_hx` holds, and any sequence `ps` of logical-Z measurements (the full
+    ≈10⁹-PPM modexp included), every stabilizer survives the whole computation
     `measureChecks ps`.  Proved by induction on `ps` (via `mem_measureChecks_of_commutesAll`)
-    from the generic per-PPM commutation — NO `decide`, NO fixed code, NO scale ceiling.
+    from the generic per-PPM commutation — no `decide`, no fixed code, no scale ceiling.
     lp16 [[2610,…]] and lp20 [[4350,…]] are covered by this single theorem; the only
     per-code obligation is the sparse GF(2) predicate `z_in_ker_hx`. -/
 theorem full_modexp_preserves_code_general (c : CSSCode) (k : Nat) (L : LogicalBasis c k)
@@ -117,10 +117,10 @@ theorem full_modexp_preserves_code_general (c : CSSCode) (k : Nat) (L : LogicalB
 /-! ## §6. Instantiation: the same theorem at every scale
 
     For any concrete LP code, supplying its (cheap) `z_in_ker_hx` discharges the full-modexp
-    code-preservation — at 18 qubits, 2610, or 4350 — from the ONE generic theorem above. -/
+    code-preservation — at 18 qubits, 2610, or 4350 — from the one generic theorem above. -/
 
 /-- The full-modexp code-preservation specialised to a code whose `LogicalBasis` is valid:
-    validity (which includes `z_in_ker_hx`) is the ONLY per-code input. -/
+    validity (which includes `z_in_ker_hx`) is the only per-code input. -/
 theorem full_modexp_preserves_code_of_valid (c : CSSCode) (k : Nat) (L : LogicalBasis c k)
     (hv : L.valid = true) (ps : List PauliString)
     (hps : ∀ P ∈ ps, ∃ i : Fin k, P = L.zbar i)

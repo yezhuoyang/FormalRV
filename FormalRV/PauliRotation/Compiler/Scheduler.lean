@@ -180,7 +180,7 @@ private theorem scheduleList_denote_aux (n : Nat) (rs : List Rot) (acc : RotProg
           insertASAP_denote n r acc hacc, ← Matrix.mul_assoc]
       rfl
 
-/-- **THE SCHEDULER CORRECTNESS THEOREM**: ASAP parallelization preserves the
+/-- **The scheduler correctness theorem**: ASAP parallelization preserves the
 denotation exactly — for every rotation sequence (canonical axes, in width),
 the layered program means the same operator as the sequence. -/
 theorem scheduleList_denote (n : Nat) (rs : List Rot)
@@ -270,7 +270,7 @@ theorem scheduleList_depth_le (rs : List Rot) :
 /-! ## §5. The scheduler in action (kernel-checked). -/
 
 open FormalRV.PPM.Prog in
-/-- The serialized CCZ (depth 7) reschedules to EXACTLY the single parallel
+/-- The serialized CCZ (depth 7) reschedules to exactly the single parallel
 layer — the optimizer discovers `cczLayer` on its own. -/
 example : scheduleList ((cczGate 0 1 2).flatten) = cczLayer 0 1 2 := by decide
 

@@ -64,7 +64,7 @@ def step (s : LasState) : LSPhase → LasState
   | .frame _ => s
   | .condFrameP _ _ => s
 
-/-- **THE PROTOCOL VERIFIER.**  Well formed iff no rule was violated and nothing is left dangling:
+/-- **The protocol verifier.**  Well formed iff no rule was violated and nothing is left dangling:
 no outstanding request, no open seam. -/
 def lasWellFormed (ps : List LSPhase) : Bool :=
   let f := ps.foldl step initState
@@ -86,7 +86,7 @@ theorem wf_useT (S : RoutingSpec) (d mb q : Nat) (hd : 0 < d) :
   | zero => omega
   | succ n => rfl
 
-/-- **`useCCZ` — ONE request, THREE seams, ONE release.**  The protocol accepts a single grant
+/-- **`useCCZ` — one request, three seams, one release.**  The protocol accepts a single grant
 covering three merges, which is what a `|CCZ⟩` on three patches actually is. -/
 theorem wf_useCCZ (S : RoutingSpec) (d mb a b c : Nat) (hd : 0 < d) :
     lasWellFormed (compileStmtP S d mb (.useCCZ a b c)) = true := by
@@ -102,14 +102,14 @@ theorem wf_correct (S : RoutingSpec) (d mb : Nat) (par : List CVar) (thn els : P
 
 /-! ## §3. The assumption, named.
 
-The verifier does NOT check that a route exists, that ancillas are available, or that concurrent
+The verifier does not check that a route exists, that ancillas are available, or that concurrent
 grants do not collide.  Those are the OS's job, and they are assumed. -/
 
-/-- **THE OS CONTRACT.**  Given a well-formed request, the operating system supplies a conflict-free
-route and the ancilla patches, within `routingWidth`.  **ASSUMED, NOT PROVED** — this is the
+/-- **The OS contract.**  Given a well-formed request, the operating system supplies a conflict-free
+route and the ancilla patches, within `routingWidth`.  **Assumed, not proved** — this is the
 system-call boundary, and it is what buys freedom from geometry.
 
-It is deliberately an assumption ABOUT REQUESTS THAT WERE MADE.  A program that never issues the
+It is deliberately an assumption about requests that were made.  A program that never issues the
 request gets no protection from it — which is why §1 rejects a `merge` with no outstanding request,
 and §4 exhibits that rejection. -/
 def RoutingRealizable (S : RoutingSpec) : Prop :=
@@ -126,36 +126,36 @@ Each program below has *balanced counts* and is *rejected* by the protocol verif
 
 def dummyReq : HelperReq := ⟨none, 0, 1⟩
 
-/-- **FORGOT THE SYSCALL.**  A merge with no outstanding request — the exact bug the owner names.
+/-- **Forgot the syscall.**  A merge with no outstanding request — the exact bug the owner names.
 Counts are irrelevant here; the protocol catches it. -/
 theorem rejects_missing_request :
     lasWellFormed [LSPhase.merge PKind.z [.lit 0], .extract 3, .split] = false := by decide
 
-/-- **MISSING SPLIT.**  The seam is opened and never closed — a dangling merge. -/
+/-- **Missing split.**  The seam is opened and never closed — a dangling merge. -/
 theorem rejects_missing_split :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .release dummyReq] = false := by decide
 
-/-- **LEAKED REQUEST.**  Routing and ancillas granted and never returned. -/
+/-- **Leaked request.**  Routing and ancillas granted and never returned. -/
 theorem rejects_unreleased_request :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,
                    .split] = false := by decide
 
-/-- **EXTRACTION WITH NO SEAM.**  Syndrome rounds charged outside any merge. -/
+/-- **Extraction with no seam.**  Syndrome rounds charged outside any merge. -/
 theorem rejects_extract_without_merge :
     lasWellFormed [LSPhase.request dummyReq, .extract 3, .release dummyReq] = false := by decide
 
-/-- **ZERO ROUNDS.**  A "merge" that runs no syndrome extraction is not fault-tolerant. -/
+/-- **Zero rounds.**  A "merge" that runs no syndrome extraction is not fault-tolerant. -/
 theorem rejects_zero_rounds :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 0,
                    .split, .release dummyReq] = false := by decide
 
-/-- **OVERLAPPING SEAMS.**  Two merges open at once on one grant. -/
+/-- **Overlapping seams.**  Two merges open at once on one grant. -/
 theorem rejects_nested_merge :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0],
                    .merge PKind.x [.lit 1], .split, .split, .release dummyReq] = false := by decide
 
-/-- **THE COUNT-BASED CHECK IS STRICTLY WEAKER.**  This program has EQUAL merge and split counts
+/-- **The count-based check is strictly weaker.**  This program has equal merge and split counts
 — so `merge_split_balanced` accepts it — and is malformed.  That is the gap this module closes. -/
 theorem counts_accept_what_protocol_rejects :
     emittedMergeCount [LSPhase.merge PKind.z [.lit 0], .merge PKind.x [.lit 1], .split, .split]
@@ -165,7 +165,7 @@ theorem counts_accept_what_protocol_rejects :
                        .split, .split] = false := by
   refine ⟨by decide, by decide⟩
 
-/-- **THE POSITIVE CONTROL.**  A correct surgery IS accepted — so the verifier is not rejecting
+/-- **The positive control.**  A correct surgery is accepted — so the verifier is not rejecting
 everything. -/
 theorem accepts_wellformed_surgery :
     lasWellFormed [LSPhase.request dummyReq, .merge PKind.z [.lit 0], .extract 3,

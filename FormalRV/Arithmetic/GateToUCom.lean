@@ -7,7 +7,7 @@ import FormalRV.Core.UnitaryOps
 -- gadget/optimizer file — see `scripts/checks/check_layering.py` R3).  Re-imported here so every existing
 -- consumer of `FormalRV.BQAlgo.Gate.toUCom` and the `Gate.toUCom_*` simp lemmas is unaffected.
 import FormalRV.Core.GateToUComDef
--- NOTE: this import is needed for the generic `Gate` optimizer
+-- Note: this import is needed for the generic `Gate` optimizer
 -- (`optimize_ccx_pair_top`, `optimize_full`, `optimize_to_fixpoint`,
 -- `has_ccx_pair`, `assoc_right_step`, ...), which currently lives in
 -- the Cuccaro module file. The Cuccaro-specific corollaries of this
@@ -68,7 +68,7 @@ theorem uc_eval_toUCom_optimize_ccx_pair_top_pair {dim : Nat} (a b c : Nat)
 
 /-! ## Semantic preservation: the no-op cases (rfl-trivial)
 
-    For all gate shapes EXCEPT a matching CCX-CCX pair at the top
+    For all gate shapes except a matching CCX-CCX pair at the top
     level, `optimize_ccx_pair_top` returns the input unchanged. So
     uc_eval is rfl-trivially equal. Five such cases below. -/
 
@@ -435,7 +435,7 @@ decreasing_by exact gcount_optimize_full_strict g (by assumption)
     Closes the certification stack: the unfueled
     `optimize_to_fixpoint` is formally proven to terminate, produce
     pair-free output, decrease both tcount and gcount monotonically,
-    AND preserve uc_eval. -/
+    and preserve uc_eval. -/
 theorem uc_eval_toUCom_optimize_to_fixpoint {dim : Nat}
     (g : Gate) (h_wt : Gate.WellTyped dim g) :
     uc_eval (Gate.toUCom dim (optimize_to_fixpoint g))
@@ -540,7 +540,7 @@ theorem wellTyped_toUCom_of_Gate_WellTyped
       • `CX c t` → `BaseUCom.CNOT c t`, `CNOT_well_typed` from the two bounds + `c ≠ t`;
       • `CCX a b c` → the 7-T H/T/CNOT decomposition tree `BaseUCom.CCX a b c`; its
         well-typedness follows from the 6 wire bounds via the framework's `CCX_well_typed`
-        (which walks the whole decomposition tree — the fiddly CCX case is DISCHARGED, not skipped);
+        (which walks the whole decomposition tree — the fiddly CCX case is discharged, not skipped);
       • `seq` → the two IHs.
     This is a definitional synonym for `wellTyped_toUCom_of_Gate_WellTyped` (same statement),
     under a name in the `Gate` namespace. -/

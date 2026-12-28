@@ -51,7 +51,7 @@ def physOfPhases (P : PhysSpec) (d : Nat) (ps : List LSPhase) : PhysRes :=
 
 /-! ## §3. Whole-program, O(syntax): loops stay loops. -/
 
-/-- **TOTAL PHYSICAL OPERATIONS** of a compiled program — `trips × body`, loop never expanded. -/
+/-- **Total physical operations** of a compiled program — `trips × body`, loop never expanded. -/
 def physProg (P : PhysSpec) (d : Nat) (env : String → Nat) : LSProg → PhysRes
   | .skip => PhysRes.zero
   | .phases ps => physOfPhases P d ps
@@ -61,14 +61,14 @@ def physProg (P : PhysSpec) (d : Nat) (env : String → Nat) : LSProg → PhysRe
       let n := hi.eval env - lo.eval env
       ⟨n * body.preps, n * body.cxs, n * body.measGates⟩
 
-/-- **PEAK PHYSICAL QUBITS.**  Data patches are resident for the whole program; routing and magic
+/-- **Peak physical qubits.**  Data patches are resident for the whole program; routing and magic
 patches are reclaimed on `release`, so the peak is data + the largest simultaneous demand. -/
 def physQubits (P : PhysSpec) (d dataPatches : Nat) (p : LSProg) : Nat :=
   dataPatches * (d * d) + lsRoutingPeak p + lsHelperPeak p * (d * d)
 
 /-! ## §4. The laws. -/
 
-/-- **THE LOOP RULE.**  A loop's physical gate count is `trips ×` its body's — computed from the
+/-- **The loop rule.**  A loop's physical gate count is `trips ×` its body's — computed from the
 syntax, at any trip count. -/
 theorem physProg_forRange (P : PhysSpec) (d : Nat) (env : String → Nat)
     (v : String) (lo hi : IdxExpr) (b : LSProg) :
@@ -76,16 +76,16 @@ theorem physProg_forRange (P : PhysSpec) (d : Nat) (env : String → Nat)
       = (hi.eval env - lo.eval env)
         * (physProg P d (fun t => if t = v then 0 else env t) b).preps := rfl
 
-/-- **PREPS AND MEASUREMENTS BALANCE** at every extract: one ancilla reset and one readout per
+/-- **Preps and measurements balance** at every extract: one ancilla reset and one readout per
 check per round.  A walk that lost a measurement would break this. -/
 theorem extract_prep_eq_meas (P : PhysSpec) (d k r : Nat) :
     (surgeryPhys P k d r).preps = (surgeryPhys P k d r).measGates := rfl
 
-/-- **THE CNOT COUNT IS DERIVED** from the check count and the fan — not typed. -/
+/-- **The CNOT count is derived** from the check count and the fan — not typed. -/
 theorem extract_cx_derived (P : PhysSpec) (d k r : Nat) :
     (surgeryPhys P k d r).cxs = (surgeryPhys P k d r).preps * P.cxPerCheck := rfl
 
-/-- **PHYSICAL OPERATIONS SCALE WITH THE ROUND COUNT**, hence with `d` through `extract d`. -/
+/-- **Physical operations scale with the round count**, hence with `d` through `extract d`. -/
 theorem phys_scales_with_rounds (P : PhysSpec) (d k r₁ r₂ : Nat) (h : r₁ ≤ r₂) :
     (surgeryPhys P k d r₁).preps ≤ (surgeryPhys P k d r₂).preps :=
   Nat.mul_le_mul_right _ h
@@ -101,7 +101,7 @@ def extractRounds : List LSPhase → Nat
   | LSPhase.extract r :: rest => r + extractRounds rest
   | _ :: rest => extractRounds rest
 
-/-- **THE PHYSICAL WALK AND THE SEAM WALK SEE THE SAME EXTRACTS.**  `emittedRounds` is
+/-- **The physical walk and the seam walk see the same extracts.**  `emittedRounds` is
 `SurgeryFlat`'s tally; `extractRounds` is this layer's.  Written independently, proved equal — so a
 drift between the layers is caught rather than averaged. -/
 theorem extractRounds_eq_emittedRounds (ps : List LSPhase) :
@@ -115,7 +115,7 @@ the way down to the hardware. -/
 theorem no_extract_no_cost (P : PhysSpec) (d : Nat) (op : LogicalOp) :
     physOfPhases P d [LSPhase.frame op] = PhysRes.zero := rfl
 
-/-- **THE COST IS PROGRAM-DEPENDENT.**  Two extracts cost strictly more than one, at any nonzero
+/-- **The cost is program-dependent.**  Two extracts cost strictly more than one, at any nonzero
 check count — so a constant tally fails. -/
 theorem phys_cost_program_dependent (P : PhysSpec) (d k r : Nat)
     (hc : 0 < P.checksPerRound k d) (hr : 0 < r) :
@@ -130,11 +130,11 @@ theorem phys_cost_program_dependent (P : PhysSpec) (d k r : Nat)
 
 /-! ## §6. The T factory at the bottom layer.
 
-The factory is a SYSCALL: its construction is out of scope, its qubit cost and finite bandwidth are
+The factory is a syscall: its construction is out of scope, its qubit cost and finite bandwidth are
 modelled (`TFactorySpec`, `ResourceLayers.lean` §6).  What the bottom layer adds is that the factory
-qubits are PHYSICAL and sit alongside the computation's. -/
+qubits are physical and sit alongside the computation's. -/
 
-/-- **TOTAL PHYSICAL QUBITS INCLUDING THE FACTORY BANK.** -/
+/-- **Total physical qubits including the factory bank.** -/
 def physQubitsWithFactory (P : PhysSpec) (F : TFactorySpec) (d dataPatches : Nat)
     (p : LSProg) : Nat :=
   physQubits P d dataPatches p + factoryQubits F

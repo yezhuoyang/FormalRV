@@ -45,7 +45,7 @@ namespace StabilizerCode
 
 /-- Structural validity: every check has length `n` and all checks pairwise
     commute — exactly `StabilizerState.valid`, so a valid code's check list
-    IS a measurable stabilizer state.  NOT checked (documented residue, as
+    is a measurable stabilizer state.  Not checked (documented residue, as
     for CSS `derivedK`): sign-consistency (a generator set like `{+Z, −Z}`
     whose group contains `−I` passes) and generator independence. -/
 def valid (c : StabilizerCode) : Bool :=
@@ -73,7 +73,7 @@ end StabilizerCode
 def CSSCode.toStabilizerCode (c : CSSCode) : StabilizerCode :=
   ⟨c.n, c.toStabilizers⟩
 
-/-- A well-shaped CSS code satisfying the CSS condition embeds as a VALID
+/-- A well-shaped CSS code satisfying the CSS condition embeds as a valid
     stabilizer code (the `syndrome_circuit_implements_code` bridge). -/
 theorem CSSCode.toStabilizerCode_valid (c : CSSCode)
     (hws : c.well_shaped = true) (hcss : c.css_condition = true) :
@@ -87,7 +87,7 @@ example : (CSSCode.toStabilizerCode steaneCSS).isCSSShaped = true := by
 /-! ## The [[5,1,3]] perfect code — genuinely non-CSS -/
 
 /-- The five-qubit code: stabilizers `XZZXI, IXZZX, XIXZZ, ZXIXZ` (cyclic
-    shifts of `XZZXI`), the smallest distance-3 code, and NOT a CSS code. -/
+    shifts of `XZZXI`), the smallest distance-3 code, and not a CSS code. -/
 def code513 : StabilizerCode :=
   ⟨5,
    [⟨Phase.plus, [Pauli.X, Pauli.Z, Pauli.Z, Pauli.X, Pauli.I]⟩,
@@ -99,7 +99,7 @@ def code513 : StabilizerCode :=
     generators) — kernel `decide`, no native evaluation. -/
 theorem code513_valid : code513.valid = true := by decide
 
-/-- The [[5,1,3]] code is NOT CSS-shaped: its first check `XZZXI` mixes X
+/-- The [[5,1,3]] code is not CSS-shaped: its first check `XZZXI` mixes X
     and Z — the user-defined-code framework genuinely exceeds `CSSCode`. -/
 theorem code513_not_css : code513.isCSSShaped = false := by decide
 

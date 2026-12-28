@@ -121,7 +121,7 @@ def aenvExpr : Expr :=
     (mkApp2 (mkConst ``Prod [Level.zero, Level.zero]) (mkConst ``String)
       (mkForall `x .default natTy natTy))
 
-/-- ℕ term of a canonical expression, the atoms substituted back — spelled with the SAME
+/-- ℕ term of a canonical expression, the atoms substituted back — spelled with the same
     instances `NExpr.eval` unfolds to, so the two sides of `canon_eval` are syntactically equal
     after unfolding. -/
 def natBin (op : Name) (inst : Expr) (x y : Expr) : Expr :=
@@ -158,7 +158,7 @@ partial def denote (atoms : Array Expr) : NExpr → MetaM Expr
 
 /-! ## §3 The kernel decision -/
 
-/-- Prove a closed decidable proposition by an auxiliary lemma whose proof the KERNEL checks by
+/-- Prove a closed decidable proposition by an auxiliary lemma whose proof the kernel checks by
     evaluating `decide`; the elaborator never reduces it. -/
 def kernelDecide (p : Expr) : MetaM Expr := do
   let inst ← synthInstance (mkApp (mkConst ``Decidable) p)
@@ -303,7 +303,7 @@ def rewriteTarget (goal : MVarId) (side side' heq : Expr) : MetaM MVarId := goal
   let r ← goal.rewrite (← goal.getType) heq
   goal.replaceTargetEq r.eNew r.eqProof
 
-/-- The canonical version of a hypothesis, as a NEW hypothesis `(type, proof)` — never a
+/-- The canonical version of a hypothesis, as a new hypothesis `(type, proof)` — never a
     replacement: replacing a hypothesis re-introduces everything declared after it under fresh
     variables, which would invalidate the atom table and the other hypotheses. -/
 def canonHyp (goal : MVarId) (fv : FVarId) (lhs lhs' h₁ rhs rhs' h₂ : Expr) :
@@ -317,8 +317,8 @@ def canonHyp (goal : MVarId) (fv : FVarId) (lhs lhs' h₁ rhs rhs' h₂ : Expr) 
   let p₂ ← mkEqMP r₂.eqProof p₁
   return (r₂.eNew, p₂)
 
-/-- `nexpr_prep`: rewrite the goal AND every ℕ relation in the context into canonical form,
-    over ONE shared atom table (so a product is spelled the same way everywhere), and add the
+/-- `nexpr_prep`: rewrite the goal and every ℕ relation in the context into canonical form,
+    over one shared atom table (so a product is spelled the same way everywhere), and add the
     atom facts.  What remains is what `omega` sees. -/
 elab "nexpr_prep" : tactic => withMainContext do
   let goal ← getMainGoal

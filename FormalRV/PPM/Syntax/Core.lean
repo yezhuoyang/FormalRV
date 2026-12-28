@@ -89,7 +89,7 @@ example : (mul .X .Y).1 = .posI ∧ (mul .Y .X).1 = .negI := by decide
 
     Two Pauli operators either commute or anti-commute (a fundamental
     property of the Pauli group). The predicate `commutes p q` holds
-    when `p · q = q · p` (same Pauli product up to the SAME phase).
+    when `p · q = q · p` (same Pauli product up to the same phase).
     `anticommutes p q` holds when `p · q = -(q · p)` (Pauli products
     differ by a sign).
 
@@ -133,7 +133,7 @@ example : anticommutes .Y .Z = true := by decide
 /-- X and Z anti-commute. -/
 example : anticommutes .X .Z = true := by decide
 
-/-- X and Y do NOT commute. -/
+/-- X and Y do not commute. -/
 example : commutes .X .Y = false := by decide
 
 /-- The single-qubit Pauli dichotomy: any two distinct non-identity
@@ -160,7 +160,7 @@ end Pauli
 
     Per qianxu pp. 5-6 + §V, PPMs are the basic stabilizer-measurement
     primitive: each round of QEC measures the parity-check matrix
-    rows as PPMs in parallel. The Gidney measurement-based AND
+    rows as PPMs in parallel. The Gidney measurement-based and
     construction is also a PPM:
     a single-qubit Z-basis measurement on the AND-ancilla followed
     by a classical-controlled CX. -/
@@ -599,7 +599,7 @@ theorem PauliString.commutes_I_left (n : Nat) (P : PauliString) :
         show (PauliString.mul (q :: ps) (.I :: PauliString.id k)).1
             = Pauli.Phase.pos
         -- Pauli.mul q .I = (.pos, q) — needs `cases q` since the match in
-        -- Pauli.mul has the .I pattern in the FIRST arg first.
+        -- Pauli.mul has the .I pattern in the first arg first.
         cases q <;> {
           unfold PauliString.mul
           simp only [Pauli.mul]
@@ -617,7 +617,7 @@ theorem PauliString.commutes_I_right (n : Nat) (P : PauliString) :
   rw [PauliString.commutes_symm]
   exact PauliString.commutes_I_left n P
 
-/-- **Corollary**: for ANY list of stabilizers (or PauliStrings in
+/-- **Corollary**: for any list of stabilizers (or PauliStrings in
     general), the identity PauliString commutes with all of them.
     Useful for verifying that the identity is a member of any
     stabilizer group: the trivial stabilizer `I⊗I⊗...⊗I` always

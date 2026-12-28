@@ -42,7 +42,7 @@ theorem zxRun_append (d1 d2 : ZXDiagram) (s : StabilizerState) :
 
 /-! ## Surface-code schedules -/
 
-/-- A surface-code lattice-surgery SCHEDULE: a list of surgery gadgets executed
+/-- A surface-code lattice-surgery schedule: a list of surgery gadgets executed
     in order (each one logical Pauli-product measurement). -/
 abbrev Schedule := List SurgeryGadget
 
@@ -56,7 +56,7 @@ def scheduleProgramX (sched : Schedule) : ZXDiagram :=
 def runScheduleX (sched : Schedule) (s : StabilizerState) : StabilizerState :=
   sched.foldl (fun st g => measureChecks (merged_stabilizers_X g) st) s
 
-/-- **WHOLE-SCHEDULE REDUCTION (X-type).**  The composed ZX/PPM program of an
+/-- **Whole-schedule reduction (X-type).**  The composed ZX/PPM program of an
     arbitrary-length surface-code schedule runs exactly as the sequence of
     surgery merges — many logical PPMs enumerated into one composed surface
     schedule, verified at the stabilizer-state level.  Axiom-free. -/
@@ -80,7 +80,7 @@ def scheduleProgramZ (sched : Schedule) : ZXDiagram :=
 def runScheduleZ (sched : Schedule) (s : StabilizerState) : StabilizerState :=
   sched.foldl (fun st g => measureChecks (merged_stabilizers_Z g) st) s
 
-/-- **WHOLE-SCHEDULE REDUCTION (Z-type).** -/
+/-- **Whole-schedule reduction (Z-type).** -/
 theorem schedule_runs_as_surgeries_Z (sched : Schedule) (s : StabilizerState) :
     zxRun (scheduleProgramZ sched) s = runScheduleZ sched s := by
   induction sched generalizing s with
@@ -94,7 +94,7 @@ theorem schedule_runs_as_surgeries_Z (sched : Schedule) (s : StabilizerState) :
 /-! ## Schedule resource aggregate (verified-schedule → total syndrome rounds)
 
     Tied to `SurfaceShorResourceCount`: the total number of syndrome rounds the
-    whole VERIFIED schedule runs is the sum of the per-gadget `tau_s`. -/
+    whole verified schedule runs is the sum of the per-gadget `tau_s`. -/
 
 /-- Total syndrome rounds of the schedule (sum of each merge's verified `tau_s`). -/
 def scheduleTotalRounds (sched : Schedule) : Nat :=

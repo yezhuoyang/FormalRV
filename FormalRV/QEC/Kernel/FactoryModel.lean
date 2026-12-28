@@ -33,7 +33,7 @@ open FormalRV.QEC.Codes.Surface
 
 /-! ## §1. The paper's factory bank. -/
 
-/-- Level-2 tiles ONE CCZ factory occupies: `13 × 7` at `d₁ = 15`, `d₂ = 27`.  GE2021's own value. -/
+/-- Level-2 tiles one CCZ factory occupies: `13 × 7` at `d₁ = 15`, `d₂ = 27`.  GE2021's own value. -/
 def factoryTilesEach : Nat := 91
 
 /-- Factories per adder piece, by GE2021's rate match: a factory delivers one CCZ every
@@ -44,13 +44,13 @@ def factoriesPerPiece : Nat := 14
 /-- Adder pieces at `n = 2048`: `ceil(n / runway_sep) = ceil(2048/1024) = 2`. -/
 def piecesAt2048 : Nat := 2
 
-/-- **THE BANK** — every factory the machine runs. -/
+/-- **The bank** — every factory the machine runs. -/
 def bankTiles : Nat := factoriesPerPiece * piecesAt2048 * factoryTilesEach
 
-/-- **THE BANK IS 2 548 LOGICAL TILES**, not 91. -/
+/-- **The bank is 2 548 logical tiles**, not 91. -/
 theorem bank_is_2548 : bankTiles = 2548 := by decide
 
-/-- **THE RATE MATCH IS THE PAPER'S ARITHMETIC.**  `5 · 27 = 135` cycles per CCZ against a 10-cycle
+/-- **The rate match is the paper's arithmetic.**  `5 · 27 = 135` cycles per CCZ against a 10-cycle
 reaction gives `⌈135/10/2⌉ = 7` pairs — the 14 the paper states. -/
 theorem rate_match_gives_14 : 5 * 27 = 135 ∧ 2 * (135 / 10 / 2 + 1) = factoriesPerPiece := by
   refine ⟨rfl, ?_⟩
@@ -61,23 +61,23 @@ theorem rate_match_gives_14 : 5 * 27 = 135 ∧ 2 * (135 / 10 / 2 + 1) = factorie
 /-- Physical qubits of a board of `patches` logical tiles at distance `d`. -/
 def physOf (patches d : Nat) : Nat := patches * (2 * (d + 1) * (d + 1))
 
-/-- **OUR AUDIT CHARGED ONE FACTORY; THE MACHINE RUNS 28.**  The omission is the whole bank. -/
+/-- **Our audit charged one factory; the machine runs 28.**  The omission is the whole bank. -/
 theorem audit_charged_one_factory :
     ge2021Syscalls.magicTiles .cczState = factoryTilesEach
       ∧ bankTiles = 28 * factoryTilesEach := by
   refine ⟨rfl, by decide⟩
 
-/-- **THE OMITTED QUBITS: 3 995 264 ≈ 4 × 10⁶.**  A quarter of the data register's own footprint,
+/-- **The omitted qubits: 3 995 264 ≈ 4 × 10⁶.**  A quarter of the data register's own footprint,
 absent from every physical-qubit figure this layer has reported. -/
 theorem omitted_factory_qubits : physOf bankTiles 27 = 3995264 := by
   rw [bank_is_2548]; decide
 
-/-- **THE CORRECTED RSA-2048 TOTAL: 20 051 584 PHYSICAL QUBITS.**
+/-- **The corrected RSA-2048 total: 20 051 584 physical qubits.**
 
 Data register `10 240` tiles plus the `2 548`-tile factory bank, at `2(d+1)² = 1568` qubits each.
 
 Note what this does to the comparison: our corrected figure is 20.05 M against GE2021's published
-20 M.  That agreement is NOT a validation — the two boards hold different things (ours is unwindowed
+20 M.  That agreement is not a validation — the two boards hold different things (ours is unwindowed
 data, theirs is a windowed register plus its own factories) and it is a coincidence of scale, not a
 match of construction.  Reporting it as agreement would be the error this project keeps catching. -/
 theorem corrected_total_2048 : physOf (10240 + bankTiles) 27 = 20051584 := by
@@ -92,7 +92,7 @@ theorem previous_figure_omitted_the_bank :
 
 /-! ## §3. The factory's own syndrome. -/
 
-/-- **THE FACTORY BANK EMITS SYNDROME TOO.**  Its tiles are logical patches under lattice surgery,
+/-- **The factory bank emits syndrome too.**  Its tiles are logical patches under lattice surgery,
 extracted every round like any other.  Counting them raises the RSA-2048 load from `7 454 720` to
 `9 309 664` checks per round — 25% more.
 
@@ -104,7 +104,7 @@ theorem load_includes_the_bank :
   rw [SyndromeLoad.load_at_27 10240, bank_is_2548, SyndromeLoad.load_at_27 12788]
   exact ⟨by decide, by decide⟩
 
-/-- **AND THE INCREASE IS A QUARTER.**  Stated as arithmetic so the factor travels with the number. -/
+/-- **And the increase is a quarter.**  Stated as arithmetic so the factor travels with the number. -/
 theorem bank_raises_load_by_a_quarter :
     4 * SyndromeLoad.loadOf 10240 (rotatedSurface 27)
       < 4 * SyndromeLoad.loadOf (10240 + bankTiles) (rotatedSurface 27)
@@ -115,7 +115,7 @@ theorem bank_raises_load_by_a_quarter :
 
 /-! ## §4. What is the paper's and what is ours. -/
 
-/-- **THE PAPER'S NUMBERS**: footprint, depth-period and factory count all come from
+/-- **The paper's numbers**: footprint, depth-period and factory count all come from
 `estimate_costs.py`.  Nothing in §1 is invented. -/
 theorem these_are_the_papers_numbers :
     factoryTilesEach = 13 * 7
@@ -124,11 +124,11 @@ theorem these_are_the_papers_numbers :
       ∧ ge2021Syscalls.magicLatency .cczState 1 = 135 := by
   refine ⟨by decide, rfl, rfl, rfl⟩
 
-/-- **AND WHAT IS OURS**: that the factory's syndrome is charged at all.  GE2021 has no syndrome
+/-- **And what is ours**: that the factory's syndrome is charged at all.  GE2021 has no syndrome
 model, so counting the bank's checks is our addition — consistent with its geometry, but not a
 figure the paper states.
 
-Also ours, and in the OPPOSITE direction: GE2021 SUBTRACTS the distillation area from its
+Also ours, and in the opposite direction: GE2021 subtracts the distillation area from its
 topological-error volume, because those errors are already in the distillation term.  We have no
 error model at all, so we neither subtract nor double-count — we simply do not model that error.
 Recorded so the two treatments are not confused. -/
@@ -139,32 +139,32 @@ theorem factory_syndrome_is_our_addition :
 /-! ## §5. The factory as a system parameter — a black box that is charged.
 
 The factory's internals — cultivation, 15-to-1 distillation, the level-1 bank, its own Clifford
-feedback — are NOT modelled here and do not need to be.  What a system-level audit needs is what the
-bank COSTS the rest of the machine: tiles, time, syndrome bits and decoder service.  Those are
+feedback — are not modelled here and do not need to be.  What a system-level audit needs is what the
+bank costs the rest of the machine: tiles, time, syndrome bits and decoder service.  Those are
 contract fields, supplied by whoever specifies the factory, exactly as `SyscallSpec` supplies
 latencies.
 
-`syndromePerRound` and `decoderDemand` are BLACK BOXES BY DESIGN.  We do not verify that a factory
+`syndromePerRound` and `decoderDemand` are black boxes by design.  We do not verify that a factory
 meeting them exists; we require that a machine claiming to run one budgets for them. -/
 
-/-- **THE FACTORY CONTRACT.**  Everything the bank costs the machine, and nothing about how it works. -/
+/-- **The factory contract.**  Everything the bank costs the machine, and nothing about how it works. -/
 structure FactorySpec where
   name : String
-  /-- Level-2 logical tiles ONE factory occupies.  GE2021: 91. -/
+  /-- Level-2 logical tiles one factory occupies.  GE2021: 91. -/
   tilesEach : Nat
   /-- Factories in the bank.  GE2021: 28 at `n = 2048`. -/
   count : Nat
   /-- Cycles between output states, per factory.  GE2021: `depth 5 × d₂ 27 = 135`. -/
   periodCycles : Nat
-  /-- BLACK BOX: stabilizer checks the whole bank emits per round.  Not derived here. -/
+  /-- Black box: stabilizer checks the whole bank emits per round.  Not derived here. -/
   syndromePerRound : Nat
-  /-- BLACK BOX: decoder service the bank alone requires, in checks per cycle. -/
+  /-- Black box: decoder service the bank alone requires, in checks per cycle. -/
   decoderDemand : Nat
 
 /-- Total logical tiles of the bank. -/
 def FactorySpec.bank (F : FactorySpec) : Nat := F.tilesEach * F.count
 
-/-- **GE2021's BANK**, with the two black-box fields filled from its own geometry: 2 548 tiles of
+/-- **GE2021's bank**, with the two black-box fields filled from its own geometry: 2 548 tiles of
 rotated `d = 27` patch emit `2548 · 728` checks per round, and a decoder must retire them. -/
 def ge2021Bank : FactorySpec :=
   { name := "GE2021 CCZ bank (28 × 13×7)"
@@ -174,7 +174,7 @@ def ge2021Bank : FactorySpec :=
     syndromePerRound := 1854944
     decoderDemand := 1854944 }
 
-/-- **THE BANK CONTRACT AGREES WITH THE GEOMETRY.**  Its declared syndrome is exactly what its
+/-- **The bank contract agrees with the geometry.**  Its declared syndrome is exactly what its
 tiles emit — so the black-box field is not free-floating, it is pinned to the code object. -/
 theorem bank_syndrome_matches_geometry :
     ge2021Bank.bank = 2548
@@ -185,7 +185,7 @@ theorem bank_syndrome_matches_geometry :
 
 /-! ### Feasibility with the bank charged. -/
 
-/-- **THE CORRECTED ADMISSION TEST.**  Every conjunct of `Feasible`, plus the bank: its tiles are
+/-- **The corrected admission test.**  Every conjunct of `Feasible`, plus the bank: its tiles are
 on the board, its syndrome is on the link and in the decoder.
 
 This is what `DeviceContract.Feasible` should have been — it charged one factory's tiles through
@@ -199,11 +199,11 @@ def FeasibleWithBank (M : Device) (H : Hardware) (S : Resource.SyscallSpec) (F :
     ∧ F.decoderDemand ≤ H.decoderService
     ∧ wallClockNs H (Audit.audit S env d p) ≤ budgetNs
 
-/-- **PHYSICAL QUBITS, WITH THE BANK.**  Data patches plus factory tiles, at `2(d+1)²` each. -/
+/-- **Physical qubits, with the bank.**  Data patches plus factory tiles, at `2(d+1)²` each. -/
 def physWithBank (patches : Nat) (F : FactorySpec) (d : Nat) : Nat :=
   physOf (patches + F.bank) d
 
-/-- **THE CORRECTED RSA-2048 FIGURE, FROM THE CONTRACT.** -/
+/-- **The corrected RSA-2048 figure, from the contract.** -/
 theorem phys_with_bank_2048 : physWithBank 10240 ge2021Bank 27 = 20051584 := by
   rw [physWithBank, show ge2021Bank.bank = 2548 from by decide]
   decide
@@ -217,7 +217,7 @@ def hugeBank : FactorySpec := { tinyBank with count := 4000 }
 def loudBank : FactorySpec := { tinyBank with syndromePerRound := 100000 }
 def greedyBank : FactorySpec := { tinyBank with decoderDemand := 100000 }
 
-/-- **THE FACTORY COUNT BITES** — a bank of 2 fits a 64-patch board; a bank of 4 000 does not.
+/-- **The factory count bites** — a bank of 2 fits a 64-patch board; a bank of 4 000 does not.
 This is the conjunct the old `Feasible` did not have. -/
 theorem factory_count_flips (M : Device) (env : String → Nat) (p : QECProg)
     (hM : M.maxPatches = 64) :
@@ -225,7 +225,7 @@ theorem factory_count_flips (M : Device) (env : String → Nat) (p : QECProg)
   rw [hM, show hugeBank.bank = 16000 from by decide]
   omega
 
-/-- **THE BANK'S SYNDROME BITES** — a loud factory exceeds a link that a quiet one fits. -/
+/-- **The bank's syndrome bites** — a loud factory exceeds a link that a quiet one fits. -/
 theorem factory_syndrome_flips (dataLoad : Nat) (H : Hardware)
     (hH : H.syndromeBandwidth = 1000) (hd : dataLoad = 100) :
     dataLoad + tinyBank.syndromePerRound ≤ H.syndromeBandwidth
@@ -234,7 +234,7 @@ theorem factory_syndrome_flips (dataLoad : Nat) (H : Hardware)
       show loudBank.syndromePerRound = 100000 from rfl]
   exact ⟨by omega, by omega⟩
 
-/-- **AND THE BANK'S DECODER DEMAND BITES**, independently of the data load — a factory can
+/-- **And the bank's decoder demand bites**, independently of the data load — a factory can
 starve the decoder on its own. -/
 theorem factory_decoder_flips (H : Hardware) (hH : H.decoderService = 1000) :
     tinyBank.decoderDemand ≤ H.decoderService
@@ -243,7 +243,7 @@ theorem factory_decoder_flips (H : Hardware) (hH : H.decoderService = 1000) :
       show greedyBank.decoderDemand = 100000 from rfl]
   exact ⟨by omega, by omega⟩
 
-/-- **AND A POSITIVE INSTANCE** — a machine sized for the bank admits it, so the corrected test is
+/-- **And a positive instance** — a machine sized for the bank admits it, so the corrected test is
 satisfiable and not merely stricter. -/
 theorem bank_feasible_instance :
     FeasibleWithBank ⟨"host", 100, 4096, 8, 100000⟩
@@ -259,15 +259,15 @@ theorem bank_feasible_instance :
 
 /-! ### The old test is strictly weaker — the defect, as a theorem. -/
 
-/-- **`DeviceContract.Feasible` CAN PASS WHERE `FeasibleWithBank` FAILS.**
+/-- **`DeviceContract.Feasible` can pass where `FeasibleWithBank` fails.**
 
-Same machine, same program, same budget: the old test charges ONE factory through
+Same machine, same program, same budget: the old test charges one factory through
 `Resource.progFactoryTiles` and never looks at the count, so a 4 000-factory bank sails through it
 and is refused by the corrected one.
 
 This is why the two must not both be exported as "the feasibility test".  `Feasible` is retained
 because `Sensitivity` and `ShorFeasible` are stated against it and its per-parameter flips remain
-valid; it should be read as SPACE-AND-TIME-ONLY, and `FeasibleWithBank` is the complete test. -/
+valid; it should be read as space-AND-time-only, and `FeasibleWithBank` is the complete test. -/
 theorem old_test_is_strictly_weaker :
     Feasible ⟨"host", 100, 4096, 8, 100000⟩ ⟨"hw", 1000, 10000, 100000, 100000, 1⟩
         ge2021Syscalls ShorFeasible.tinyEnv 27 100 4000000 ShorFeasible.tinyShorB

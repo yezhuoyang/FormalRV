@@ -34,7 +34,7 @@ namespace FormalRV.QParamSpec.QParamSpec.FromProg
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Parser
 
 /-- Read a `QParamSpec` file and return the named spec block, or a diagnostic naming the blocks the
-    file DOES declare — a missing unit is otherwise reported as a bare failure and sends the
+    file does declare — a missing unit is otherwise reported as a bare failure and sends the
     reader hunting in the wrong file. -/
 def blockOf (src : String) (unit : String) : Except String SpecBlock := do
   let f ← parseSpecFile src
@@ -43,16 +43,16 @@ def blockOf (src : String) (unit : String) : Except String SpecBlock := do
   | none =>
       throw s!"no `spec {unit}:` block (this file declares: {f.specs.map (·.unit)})"
 
-/-- **THE FILE'S `define` TABLE.**  Same parse, same file, the other half of the pair. -/
+/-- **The file's `define` table.**  Same parse, same file, the other half of the pair. -/
 def defenvOf (src : String) : Except String DefEnv := do
   let f ← parseSpecFile src
   return f.defenv
 
 /-- `qparmspec_def name from "FormalRV/Examples/Shor/Shor.prog" for "shor"` — declare `name : SpecBlock` as the
-    PARSE of that file's `spec shor:` block.
+    parse of that file's `spec shor:` block.
 
     The whole block, not just `requires`: `assumes`, `ensures`, `outcomes` and `resource` are
-    the S, A and R columns, and the law is that ALL of them are parsed.  `spec_def` could only
+    the S, A and R columns, and the law is that all of them are parsed.  `spec_def` could only
     ever emit `requires`, because those four lines were refused by the shipped parser. -/
 syntax (name := specTemDef) "qparmspec_def " ident " from " str " for " str : command
 
@@ -94,7 +94,7 @@ fails the build. -/
 
 /-- `qparmspec_defs groverDefs from "FormalRV/Examples/Grover/GroverLegacy.prog"` — declare `groverDefs : DefEnv`
     as the folded `define` table of that file.  Same reader, same file, same trust boundary as
-    `qparmspec_def`; what is trusted is the PARSER and the `ToExpr` reflection, and nothing else. -/
+    `qparmspec_def`; what is trusted is the parser and the `ToExpr` reflection, and nothing else. -/
 syntax (name := specTemDefs) "qparmspec_defs " ident " from " str : command
 
 open Lean.Elab.Command in

@@ -39,7 +39,7 @@ def sortedStrict : PauliProduct → Bool
   | [_]          => true
   | a :: b :: t  => decide (a.qubit < b.qubit) && sortedStrict (b :: t)
 
-/-- SPACE of a product: the largest qubit index it touches, plus one. -/
+/-- Space of a product: the largest qubit index it touches, plus one. -/
 def PauliProduct.width : PauliProduct → Nat
   | []      => 0
   | f :: t  => max (f.qubit + 1) (PauliProduct.width t)
@@ -49,11 +49,11 @@ def PauliProduct.width : PauliProduct → Nat
 /-- A PPM outcome slot (`p0, p1, …`): the index of the measurement whose ±1
 outcome it holds (numbered in program order).
 
-**THIS IS THE PPM MACHINE'S OWN REGISTER, AND IT IS NOT THE HIGHER PROGRAM'S.**  Lowering a
+**This is the PPM machine's own register, and it is not the higher program's.**  Lowering a
 single `H` emits three rotations, each of which teleports through an ancilla and binds outcome
-slots that exist only to drive the Pauli frame.  Those are PPM's own bookkeeping.  The SOURCE
+slots that exist only to drive the Pauli frame.  Those are PPM's own bookkeeping.  The source
 program's records — what `measure q ↦ c[j]` writes, the bits an algorithm actually reads — are a
-DIFFERENT register, written `c0, c1, …` and also 0-based; `PPMStmt.record` below is the only thing
+different register, written `c0, c1, …` and also 0-based; `PPMStmt.record` below is the only thing
 that writes it.
 
 Before the split there was one flat register and no way to tell the two apart: in
@@ -70,17 +70,17 @@ inductive PPMStmt where
   next unbound slot). -/
   | measure (dst : CVar) (P : PauliProduct)
   /-- `c<dst> = MeasureIf (c_{i₁} ^^ … ^^ c_{iₖ}) then P₁ else P₀` —
-  SELECTIVE-DESTRUCTION measurement (Litinski): measure `P₁` if the
+  selective-destruction measurement (Litinski): measure `P₁` if the
   XOR-parity of the listed outcomes is `1`, else `P₀`, binding the ±1
-  outcome to slot `dst`.  The branch products are MEASUREMENT AXES — the
+  outcome to slot `dst`.  The branch products are measurement axes — the
   selected projector acts on the state immediately; Pauli corrections stay
-  exclusively in `correct`.  This is the ONE adaptive primitive the π/8
+  exclusively in `correct`.  This is the one adaptive primitive the π/8
   teleport block requires (its two first-outcome branches need corrections
   differing by a π/4 rotation, which no outcome-affine Pauli frame can
   express). -/
   | measureSel (sel : List CVar) (dst : CVar) (Pthen Pels : PauliProduct)
-  /-- `c<dst> = MeasureSel2 (par₁; par₂) P00 P01 P10 P11` — FOUR-WAY
-  selective destruction: the measured axis is selected by TWO outcome
+  /-- `c<dst> = MeasureSel2 (par₁; par₂) P00 P01 P10 P11` — four-way
+  selective destruction: the measured axis is selected by two outcome
   parities (`P_{s₁s₂}` for selector values `(s₁, s₂)`).  This is the
   twisted-basis primitive the CCZ-state teleport block requires: each
   resource-ancilla destruction basis is the plain `X` twisted by `Z`s on
@@ -95,23 +95,23 @@ inductive PPMStmt where
   (`els = []` renders as `skip`). -/
   | correct (parity : List CVar) (thn els : PauliProduct)
   /-- `if Σ⊕ (c_{i₁}·…·c_{iₖ}) == 1 then thn else els` — conditional
-  Pauli-frame correction on an XOR of AND-MONOMIALS of outcomes
+  Pauli-frame correction on an XOR of AND-monomials of outcomes
   (singleton monomials recover `correct`).  Degree-2 monomials are
-  REQUIRED by degree-3 phase-gate injection: the CCZ-block's residual
+  required by degree-3 phase-gate injection: the CCZ-block's residual
   Pauli fires on `b_i ^^ (m_j ∧ m_k)`, and no outcome-affine (XOR-only)
-  frame can express it — classical AND logic in the decoder is intrinsic
+  frame can express it — classical and logic in the decoder is intrinsic
   to CCZ teleportation. -/
   | correctQ (mons : List (List CVar)) (thn els : PauliProduct)
-  /-- `c<dst> := p<src>` — **EXPORT A PPM OUTCOME INTO THE HIGHER PROGRAM'S RECORD REGISTER.**
+  /-- `c<dst> := p<src>` — **export A PPM outcome into the higher program's record register.**
 
-  The one writer of the `c` register (see `CVar`).  It performs NO physical operation, binds no
+  The one writer of the `c` register (see `CVar`).  It performs no physical operation, binds no
   PPM slot, and touches no qubit: it says that the source program's record `dst` is held by PPM
   outcome `src`.  `dst` is 0-based in the order the source program measures, which by
-  `GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in TIME order) is the
+  `GRAMMAR.md` §9.6 (surface slots are 0-based, private, and handed out in time order) is the
   same as the surface index the program wrote.
 
-  WHY A STATEMENT AND NOT A SIDE TABLE.  The allocator already computed this correspondence —
-  `Alloc.cmap` — and then THREW IT AWAY: `lower` returns `.1` and the map is discarded, so nothing
+  Why a statement and not a side table.  The allocator already computed this correspondence —
+  `Alloc.cmap` — and then threw it away: `lower` returns `.1` and the map is discarded, so nothing
   downstream could say which slot held an algorithm's answer. A side table that no consumer reads
   is not a correspondence, it is a comment. As a statement it is in the program, it renders, and
   `rwf` below checks it. -/
@@ -160,8 +160,8 @@ def PPMStmt.wfAt (bound : Nat) : PPMStmt → Bool
         && mons.all (fun mon =>
             !mon.isEmpty && mon.all (fun c => decide (c < bound)))
         && sortedStrict thn && !thn.isEmpty && sortedStrict els
-  -- a record EXPORTS an already-bound PPM outcome; it binds no PPM slot of its own, so the
-  --   `bound` counter is unchanged and only the source has to be in range.  Its OWN register's
+  -- a record exports an already-bound PPM outcome; it binds no PPM slot of its own, so the
+  --   `bound` counter is unchanged and only the source has to be in range.  Its own register's
   --   sequencing is `rwfFrom` below — a separate counter, because the two are separate registers.
   | .record _ src        => decide (src < bound)
   | .useT _              => true
@@ -177,9 +177,9 @@ def PPMProg.wfFrom : Nat → PPMProg → Bool
 Kept as its own counter rather than threaded into `wfFrom`.  `wfFrom`'s recursion, `cwidth`, and
 `wfFrom_append` / `cwidth_append` below are load-bearing for the whole PPM layer; widening them to
 a pair would re-prove all of it to say something about a register they do not describe.  A record
-binds ZERO PPM slots, so the two counters genuinely do not interact. -/
+binds zero PPM slots, so the two counters genuinely do not interact. -/
 
-/-- How many HIGHER-PROGRAM records a statement binds.  Only `record` does. -/
+/-- How many higher-program records a statement binds.  Only `record` does. -/
 def PPMStmt.rbinds : PPMStmt → Nat
   | .record .. => 1
   | _          => 0
@@ -189,7 +189,7 @@ def PPMProg.rwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.rbinds + PPMProg.rwidth p
 
-/-- Record-register well-formedness from a starting count: records bind SEQUENTIALLY from `c0`,
+/-- Record-register well-formedness from a starting count: records bind sequentially from `c0`,
 exactly as PPM slots do.  Without this a program could export `c5` first and the `c` register
 would have holes — an algorithm's answer at an index nothing determines. -/
 def PPMProg.rwfFrom : Nat → PPMProg → Bool
@@ -204,7 +204,7 @@ def PPMProg.wf (p : PPMProg) : Bool := PPMProg.wfFrom 0 p
 /-- **Record-register well-formedness**: the `c` register binds sequentially from `c0`. -/
 def PPMProg.rwf (p : PPMProg) : Bool := PPMProg.rwfFrom 0 p
 
-/-- **BOTH REGISTERS.**  Use this for any program that EXPORTS records — anything out of
+/-- **Both registers.**  Use this for any program that exports records — anything out of
 `FormalRV/Descent/CoherentPPM/Events.lean`'s `alloc`, which emits a `record` per source measurement.
 
 `wf` is deliberately left alone rather than strengthened in place.  It is asserted by `#guard`s
@@ -240,8 +240,8 @@ def PPMProg.cwidth : PPMProg → Nat
   | []     => 0
   | s :: p => s.binds + PPMProg.cwidth p
 
-/-- A nonempty Pauli product is not `isEmpty`.  THE ONE COPY: this was proved identically in
-`Descent/ShorCapstone.lean:305` AND `Descent/ShorCapstoneWF.lean:302`, both of which are unbuildable,
+/-- A nonempty Pauli product is not `isEmpty`.  The one copy: this was proved identically in
+`Descent/ShorCapstone.lean:305` and `Descent/ShorCapstoneWF.lean:302`, both of which are unbuildable,
 so the fact was unreachable from anywhere that could compile.  It belongs beside `PauliProduct`. -/
 theorem isEmpty_eq_false_of_ne {P : PauliProduct} (h : P ≠ []) : P.isEmpty = false := by
   cases P with

@@ -28,7 +28,7 @@ inductive MeasBasis where
   | x
   deriving DecidableEq, Repr, BEq, Inhabited
 
-/-- One physical operation over VIRTUAL qubits (unbounded `Nat` indices).
+/-- One physical operation over virtual qubits (unbounded `Nat` indices).
 
     * `prep b q`  — reset qubit `q` to the `+1` eigenstate of basis `b`
                     (`|0⟩` for `z`, `|+⟩` for `x`);
@@ -41,7 +41,7 @@ inductive PhysOp where
   deriving DecidableEq, Repr, BEq, Inhabited
 
 /-- A physical circuit: a sequential list of operations.  (Parallelism is a
-    LOGICAL-CYCLE-level notion — see `FormalRV/QEC/Time/LogicalCycle.lean` —
+    logical-cycle-level notion — see `FormalRV/QEC/Time/LogicalCycle.lean` —
     not a gate-moment notion; the demand layer never needs hardware moments.) -/
 abbrev PhysCircuit := List PhysOp
 
@@ -217,8 +217,8 @@ theorem rowSupport_length (row : List Bool) :
     support, one measurement.  CNOT orientation per CSS convention (and per
     `StimEmit` / `PPM.CliffordConj`):
 
-      * X-check: ancilla in `|+⟩` is the CONTROL — `CX anc → s`;
-      * Z-check: ancilla in `|0⟩` is the TARGET  — `CX s → anc`. -/
+      * X-check: ancilla in `|+⟩` is the control — `CX anc → s`;
+      * Z-check: ancilla in `|0⟩` is the target  — `CX s → anc`. -/
 
 /-- One syndrome-extraction check block. -/
 structure CheckBlock where
@@ -267,7 +267,7 @@ end Round
 
     The IR serializes to exactly the Stim text the legacy emitter
     (`StimEmit.surgeryToStim`) produces — proven in `SyndromeExtraction.lean`.
-    From this point on, emitted Stim is a VIEW of the verified syntactic
+    From this point on, emitted Stim is a view of the verified syntactic
     object, not an independent artifact. -/
 
 def MeasBasis.prepStim : MeasBasis → String

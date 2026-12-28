@@ -97,7 +97,7 @@ theorem apply_PPM_neg_mem (s : StabilizerState) (P : PauliString) (i : Nat)
 /-! ## §5. The deferred-Pauli-frame law: the outcome affects only signs.
 
     The `+1` and `−1` measurement branches (`apply_PPM_pos` /
-    `apply_PPM_neg`) have IDENTICAL structure — they differ ONLY in the
+    `apply_PPM_neg`) have identical structure — they differ only in the
     sign of the inserted generator (`P` vs `−P`).  Hence the Pauli
     *operators* of the post-measurement stabilizer are completely
     outcome-independent; only the *signs* differ.
@@ -107,7 +107,7 @@ theorem apply_PPM_neg_mem (s : StabilizerState) (P : PauliString) (i : Nat)
     eagerly — the random outcome contributes only a sign, tracked
     classically in the Pauli frame and commuted to readout at negligible
     cost.  It instantly gives the all-measurement-branch correctness of
-    EVERY gadget (the gate's Heisenberg action on the Pauli structure is
+    every gadget (the gate's Heisenberg action on the Pauli structure is
     the same on all branches; the per-branch sign is the frame). -/
 
 theorem apply_PPM_outcome_independent_ops (s : StabilizerState) (P : PauliString) :

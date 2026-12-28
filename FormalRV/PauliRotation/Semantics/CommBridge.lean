@@ -142,7 +142,7 @@ theorem kindFn_eq_I_of_lt_lbound {lo : Nat} {P : PauliProduct}
       rw [kindFn_cons_ne f t i (by omega)]
       exact ih h.2
 
-/-- `pauliAC` against a sparse lookup IS the syntactic `overlapMismatch`. -/
+/-- `pauliAC` against a sparse lookup is the syntactic `overlapMismatch`. -/
 theorem pauliAC_kind_lookup (k : PKind) (Q : PauliProduct) (i : Nat) :
     pauliAC (pkindToBQ k) (kindFn Q i) = overlapMismatch Q ⟨i, k⟩ := by
   unfold kindFn overlapMismatch
@@ -213,7 +213,7 @@ theorem acCount_dense (n : Nat) (P Q : PauliProduct)
 
 /-! ## §4. Assembly: the bridge and the exchange lemma. -/
 
-/-- **THE COMMUTATION BRIDGE**: syntactically commuting axes (`commF`) have
+/-- **The commutation bridge**: syntactically commuting axes (`commF`) have
 commuting matrices.  (`P` canonical and within width — the width bound is
 necessary, since out-of-range factors are invisible to the matrix.) -/
 theorem axisMat_comm_of_commF (n : Nat) {P Q : PauliProduct}
@@ -228,9 +228,9 @@ theorem axisMat_comm_of_commF (n : Nat) {P Q : PauliProduct}
   unfold axisMat
   rw [hsign, Even.neg_one_pow heven, one_smul]
 
-/-- **THE EXCHANGE LEMMA**: adjacent rotations whose axes commute
+/-- **The exchange lemma**: adjacent rotations whose axes commute
 syntactically swap without changing the denotation — the engine behind every
-reorder/parallelization transform.  Only ONE side needs to be canonical and
+reorder/parallelization transform.  Only one side needs to be canonical and
 in-width. -/
 theorem Rot.denote_swap (n : Nat) (r s : Rot)
     (hs : sortedStrict s.axis = true) (hw : PauliProduct.width s.axis ≤ n)
@@ -241,7 +241,7 @@ theorem Rot.denote_swap (n : Nat) (r s : Rot)
 
 /-! ## §5. Smoke: the bridge applied to a concrete overlapping pair. -/
 
-example :  -- X₀X₁ and Z₀Z₁ overlap everywhere yet commute — now at the MATRIX level
+example :  -- X₀X₁ and Z₀Z₁ overlap everywhere yet commute — now at the matrix level
     axisMat 2 [⟨0, .x⟩, ⟨1, .x⟩] * axisMat 2 [⟨0, .z⟩, ⟨1, .z⟩]
       = axisMat 2 [⟨0, .z⟩, ⟨1, .z⟩] * axisMat 2 [⟨0, .x⟩, ⟨1, .x⟩] :=
   axisMat_comm_of_commF 2 (by decide) (by decide) (by decide)

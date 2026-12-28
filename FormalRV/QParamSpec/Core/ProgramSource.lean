@@ -42,7 +42,7 @@ def readBytes (p : System.FilePath) : IO ByteArray := do
   else
     IO.FS.readBinFile p
 
-/-- Write a program stage, keeping the target's form.  A stage FOLDER is re-split from `text` by
+/-- Write a program stage, keeping the target's form.  A stage folder is re-split from `text` by
     `python3 scripts/program_sources.py split` (run from the repo root, the CWD `lake` runs in) into a
     staging folder beside it, swapped in whole, and its join checked against `text`; any other target is
     written as a single file.  Leftovers of an interrupted write are refused, never removed: the set-aside

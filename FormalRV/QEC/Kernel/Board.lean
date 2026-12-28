@@ -26,7 +26,7 @@ open FormalRV.QEC.Kernel.Compile
 
 /-! ## §1. The register plan. -/
 
-/-- **THE REGISTER FILE**, symbolically: `count` logical patches of `width` tiles each, laid side by
+/-- **The register file**, symbolically: `count` logical patches of `width` tiles each, laid side by
 side in row `row`.  Every field is an `IdxExpr`, so a register of `2n` qubits is one object rather
 than a family. -/
 structure RegFile where
@@ -47,7 +47,7 @@ def allocPrologue (RF : RegFile) : QECProg :=
 def freeEpilogue (RF : RegFile) : QECProg :=
   .forRange regVar (.lit 0) RF.count (.stmt .free)
 
-/-- **THE COMPILER WITH A BOARD.** -/
+/-- **The compiler with a board.** -/
 def compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) : QECProg :=
   .seq (allocPrologue RF) (.seq (compileK L d q) (freeEpilogue RF))
 
@@ -78,7 +78,7 @@ theorem epilogue_ledger (RF : RegFile) (env : String → Nat) (n : Nat) (hn : RF
   simp only [freeEpilogue, Residency.progLedger, nexpr_eval, hn, Nat.sub_zero]
   exact ledgerOver_free 0 (n + 1)
 
-/-- **THE BOARD IS EXACTLY THE REGISTER FILE.**  The compiled program needs `count` logical
+/-- **The board is exactly the register file.**  The compiled program needs `count` logical
 patches resident at once — at every count, every width, and every source program, read off the
 syntax with no loop entered.
 
@@ -93,7 +93,7 @@ theorem board_of_compileB (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProg
       hbody, Residency.comp_id_left, prologue_ledger RF env n hn, epilogue_ledger RF env n hn]
   simp [Residency.Ledger.comp, Residency.Ledger.boardPatches]
 
-/-- **THE NON-VACUITY CONTROL.**  The same source, compiled WITHOUT the prologue, has a board of
+/-- **The non-vacuity control.**  The same source, compiled without the prologue, has a board of
 zero.  So `board_of_compileB` is attributable to the prologue and not to the counting. -/
 theorem board_is_not_zero (L : Layout) (d : IdxExpr) (q : QecProgS) (env : String → Nat)
     (hq : Residency.touchesBoard (compileK L d q) = false) :
@@ -104,14 +104,14 @@ theorem board_is_not_zero (L : Layout) (d : IdxExpr) (q : QecProgS) (env : Strin
 
 `alloc` and `free` are transparent to both scans — deliberately, and here is the proof. -/
 
-/-- **THE EXTRACTION/DECODE DISCIPLINE SURVIVES.**  Adding the register does not open a seam or
+/-- **The extraction/decode discipline survives.**  Adding the register does not open a seam or
 owe a decode, so every seam is still extracted for `d` rounds and decoded. -/
 theorem compileB_extractionOK (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS) :
     Discipline.extractionOK d (compileB RF L d q) = true := by
   simp [Discipline.extractionOK, compileB, allocPrologue, freeEpilogue,
         Discipline.scanE, Discipline.stmtScanE, Discipline.compileK_scan L d q]
 
-/-- **AND SO DOES THE CORRIDOR DISCIPLINE** — no grant is held across the prologue, so by
+/-- **And so does the corridor discipline** — no grant is held across the prologue, so by
 `Syscall.no_leak` the program still returns every corridor it takes. -/
 theorem compileB_syscallOK (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecProgS)
     (hq : Syscall.syscallOK (compileK L d q) = true) :
@@ -124,7 +124,7 @@ theorem compileB_syscallOK (RF : RegFile) (L : Layout) (d : IdxExpr) (q : QecPro
 `Wellformed` proved this of the semantic layout; here it is at the footprints the prologue actually
 allocates, so the two halves are joined rather than merely adjacent. -/
 
-/-- **NO TWO ALLOCATED SLOTS SHARE A PHYSICAL TILE.**  At every slot count and every width, the
+/-- **No two allocated slots share a physical tile.**  At every slot count and every width, the
 register file the prologue brings online is pairwise disjoint — so `canAlloc`'s `disjointAll` clause
 holds for the whole file, not at a numeral. -/
 theorem slots_pairwise_disjoint (RF : RegFile) (env : String → Nat) (k : Nat) :
@@ -132,7 +132,7 @@ theorem slots_pairwise_disjoint (RF : RegFile) (env : String → Nat) (k : Nat) 
       (Wellformed.regFile (RF.row.eval env) (RF.width.eval env) k) = true :=
   Wellformed.regFile_pairwiseDisjoint _ _ k
 
-/-- ...and slot `i` as the prologue writes it IS the `i`-th region of that file. -/
+/-- ...and slot `i` as the prologue writes it is the `i`-th region of that file. -/
 theorem slot_matches_regFile (RF : RegFile) (env : String → Nat) (i : Nat) :
     evalRegion (Symbolic.Env.update env regVar i) (Wellformed.slotE RF.row RF.width (.var regVar))
       = rowCells ((RF.row).eval (Symbolic.Env.update env regVar i)) (i * (RF.width).eval (Symbolic.Env.update env regVar i))
@@ -140,7 +140,7 @@ theorem slot_matches_regFile (RF : RegFile) (env : String → Nat) (i : Nat) :
   rw [Wellformed.evalRegion_slotE]
   simp [nexpr_eval, Symbolic.Env.update]
 
-/-- **THE FILE'S AREA READS BOTH PARAMETERS** — `k` slots of `w` tiles is `k·w` tiles, so the board
+/-- **The file's area reads both parameters** — `k` slots of `w` tiles is `k·w` tiles, so the board
 figure is not secretly constant. -/
 theorem board_area (RF : RegFile) (env : String → Nat) (k : Nat) :
     cellsOf (Wellformed.regFile (RF.row.eval env) (RF.width.eval env) k)

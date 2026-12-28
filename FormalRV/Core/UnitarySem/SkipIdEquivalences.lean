@@ -1,9 +1,9 @@
 import FormalRV.Core.UnitarySem.CircuitEquivalences
 
 /-!
-# SKIP and ID laws and powers of padded gates
+# Skip and ID laws and powers of padded gates
 
-This module proves that `pad_u` of the identity is the identity (`pad_u_id`, `pad_u_one`), that ID and SKIP
+This module proves that `pad_u` of the identity is the identity (`pad_u_id`, `pad_u_one`), that ID and skip
 evaluate to the identity and are units of sequencing (`uc_eval_ID_eq_one`, `useq_ID_l`, `uc_eval_SKIP_eq_one`,
 `useq_SKIP_l`), and that `pad_u` commutes with matrix powers (`pad_u_pow`). It derives padded identities for Rz
 composition and inverses (`pad_u_rotation_Rz_compose`, `pad_u_rotation_Rz_neg_inv`), Pauli squares
@@ -113,21 +113,21 @@ theorem useq_ID_r {dim q : Nat} (hq : q < dim) (c : BaseUCom dim) :
   rw [uc_eval_ID_eq_one hq, Matrix.one_mul]
 
 open BaseUCom in
-/-- `uc_eval (SKIP) = 1` when `0 < dim`. SKIP is `ID 0` definitionally,
+/-- `uc_eval (SKIP) = 1` when `0 < dim`. Skip is `ID 0` definitionally,
     so this is `uc_eval_ID_eq_one` with q = 0. -/
 theorem uc_eval_SKIP_eq_one {dim : Nat} (h : 0 < dim) :
     uc_eval (SKIP : BaseUCom dim) = (1 : Square dim) :=
   uc_eval_ID_eq_one h
 
 open BaseUCom in
-/-- `useq SKIP c ≡ c` — SKIP is a left-identity of useq (when `0 < dim`).
+/-- `useq SKIP c ≡ c` — skip is a left-identity of useq (when `0 < dim`).
     Direct corollary of `useq_ID_l` with q = 0. -/
 theorem useq_SKIP_l {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
     UCom.equiv (UCom.seq SKIP c) c :=
   useq_ID_l hd c
 
 open BaseUCom in
-/-- `useq c SKIP ≡ c` — SKIP is a right-identity of useq. -/
+/-- `useq c SKIP ≡ c` — skip is a right-identity of useq. -/
 theorem useq_SKIP_r {dim : Nat} (hd : 0 < dim) (c : BaseUCom dim) :
     UCom.equiv (UCom.seq c SKIP) c :=
   useq_ID_r hd c

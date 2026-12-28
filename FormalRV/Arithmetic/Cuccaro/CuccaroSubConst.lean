@@ -57,7 +57,7 @@ theorem cuccaro_subConstSpec_of_lt
 
 /-! ## Subtract correctness (target decode + clean) -/
 
-/-- **HEADLINE — subtract-constant target decode.**  After
+/-- **Headline — subtract-constant target decode.**  After
 `cuccaro_subConstGate bits q_start N` on `cuccaro_input_F q_start
 false 0 x`, the target register decodes to `cuccaro_subConstSpec bits N x`. -/
 theorem cuccaro_subConstGate_target_decode
@@ -79,7 +79,7 @@ theorem cuccaro_subConstGate_wellTyped
   unfold cuccaro_subConstGate
   exact cuccaro_addConstGate_wellTyped bits q_start (2^bits - N) dim h
 
-/-- **HEADLINE — packaged clean subtract-constant primitive.**
+/-- **Headline — packaged clean subtract-constant primitive.**
 - WellTyped at dimension `q_start + (2*bits + 1)`;
 - target decode = `cuccaro_subConstSpec bits N x`;
 - read register restored to 0;

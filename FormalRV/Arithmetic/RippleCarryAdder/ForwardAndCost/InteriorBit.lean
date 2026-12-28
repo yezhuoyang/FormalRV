@@ -113,7 +113,7 @@ example : tcount (gidney_adder_forward_faithful_interior 33) = 231 := by decide
 example : gcount (gidney_adder_forward_faithful_interior 33) = 132 := by decide
 
 /-- The faithful cascade matches the simplified cascade's T-count
-    (both 7n) but NOT its gate count (simplified: ~2n; faithful: 4n).
+    (both 7n) but not its gate count (simplified: ~2n; faithful: 4n).
     In words: the paper's "q_A Toffolis" count
     is preserved by either encoding, but only the faithful encoding
     correctly implements the carry. -/
@@ -312,7 +312,7 @@ theorem bit_disjointness_of_dim_bound (dim i : Nat)
 
 /-- **Cascade-level dim bound** suffices to derive BitDisjointness at
     every i in 1..n: a single `3*n + 5 ≤ dim` assumption covers all
-    interior bits. Reduces the cascade-correctness interface to ONE
+    interior bits. Reduces the cascade-correctness interface to one
     quantifier-free hypothesis. -/
 theorem bit_disjointness_for_cascade (dim n : Nat) (h : 3 * n + 5 ≤ dim) :
     ∀ i, 1 ≤ i → i ≤ n → BitDisjointness dim i := by

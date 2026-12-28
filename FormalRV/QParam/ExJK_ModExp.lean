@@ -53,7 +53,7 @@ controlled on wire `j` and multiplies by `a^(2^(m−1−j)) mod N` (`revIdx = m 
 `Circ.runAt`, ...) is used. No `sorry`, `admit`, `decide`, `native_decide` or new axiom.
 -/
 
--- An auto-bound implicit in a THEOREM STATEMENT is a vacuity hazard: a mistyped identifier
+-- An auto-bound implicit in a theorem statement is a vacuity hazard: a mistyped identifier
 -- silently becomes a fresh universal variable.  Off, as in `FormalRV/QParam/Elab.lean`.
 set_option autoImplicit false
 set_option relaxedAutoImplicit false
@@ -63,23 +63,23 @@ namespace FormalRV.QParam.ExJK
 open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework (Gate)
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §0. THE PROGRAM — taken from the frozen source, not invented here
+/-!
+## §0. The program — taken from the frozen source, not invented here
 
 `SPEC_NORM.md` rule 2 and the standing rule *"never prove a paper-unfaithful program"* both say the
 object is fixed.  It is `FormalRV/Shor/Program/ShorFull.lean : shorProgram`.  §0 names its two
-arithmetic pieces and then PINS them: `shorProgram_factors` is `rfl`, so nothing below is about a
+arithmetic pieces and then pins them: `shorProgram_factors` is `rfl`, so nothing below is about a
 private lookalike.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+-/
 
 /-- The exponent index at phase qubit `j`, LSB-first: `m − 1 − j`.  Verbatim `ShorFull.revIdx`. -/
 def revIdx : GExpr := .sub (.sub (.var "m") (.lit 1)) (.var "j")
 
-/-- **J — ONE CONTROLLED MODULAR MULTIPLICATION**, at an ABSTRACT multiplier body `M`.
+/-- **J — one controlled modular multiplication**, at an abstract multiplier body `M`.
 
     The body is abstract on purpose, and that is the opposite of naming a reference circuit: every
-    theorem in §1, §3 and §4 then holds for ANY multiplier implementation, the shipped one included
-    (`shorMulCall`, pinned below).  What J1 is about structurally is the CONTROL-AND-PLACE wrapper;
+    theorem in §1, §3 and §4 then holds for any multiplier implementation, the shipped one included
+    (`shorMulCall`, pinned below).  What J1 is about structurally is the control-AND-place wrapper;
     the multiplier's own arithmetic is J1's `S`, and that lives circuit-free in §2. -/
 def ctrlMulCell (M : Circ) : Circ := .ctrl (.var "j") (.embed (.var "m") M)
 
@@ -91,10 +91,10 @@ def shorMulCall : Circ :=
     , .mod (.pow (.var "a")    (.pow (.lit 2) revIdx)) (.var "N")
     , .mod (.pow (.var "ainv") (.pow (.lit 2) revIdx)) (.var "N") ] MapExpr.idM
 
-/-- **K — MODULAR EXPONENTIATION**, as the composition of J over the exponent register. -/
+/-- **K — modular exponentiation**, as the composition of J over the exponent register. -/
 def modExpStage (M : Circ) : Circ := .forRange "j" (.lit 0) (.var "m") (ctrlMulCell M)
 
-/-- **THE PIN.**  The frozen vanilla-Shor program factors with `modExpStage shorMulCall` as its
+/-- **The pin.**  The frozen vanilla-Shor program factors with `modExpStage shorMulCall` as its
     arithmetic stage — by `rfl`.  Every theorem below about `modExpStage` is therefore a theorem
     about the shipped program's stage, not about a lookalike. -/
 theorem shorProgram_factors :
@@ -104,17 +104,17 @@ theorem shorProgram_factors :
           ⨾ Circ.prim "QFTinv" [.var "m"]
           ⨾ Circ.prim "measure_phase" [.var "m"]) := rfl
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §1. LAYER 1 — ELABORATION.  `Circ → Circ`.  Nothing quantum can be said with anything here.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+/-!
+## §1. Layer 1 — elaboration.  `Circ → Circ`.  Nothing quantum can be said with anything here.
+-/
 
 variable (genv : GadgetEnv) (aenv : ArrEnv) (env : VarEnv) (f : Nat)
 
-/-- **THE ELABORATED J CELL** — a control on wire `jv`, over the multiplier placed at offset `off`.
+/-- **The elaborated J cell** — a control on wire `jv`, over the multiplier placed at offset `off`.
     Named once so §1, §3 and §4 all talk about the same object. -/
 def groundCell (jv off : Nat) (Mg : Circ) : Circ := .ctrl (.lit jv) (.embed (.lit off) Mg)
 
-/-- **J ELABORATES — ∀ abstract multiplier body, ∀ environment, ∀ fuel ≥ 2.**
+/-- **J elaborates — ∀ abstract multiplier body, ∀ environment, ∀ fuel ≥ 2.**
 
     Two rules, `elab_ctrl` then `elab_embed`, and nothing is evaluated: the control index and the
     placement offset are literalised in the environment they are read in, and the body is
@@ -127,13 +127,13 @@ theorem elab_ctrlMulCell (M : Circ) :
   rw [elab_ctrl genv aenv (f + 1) env, elab_embed genv aenv f env]
   rfl
 
-/-- **THE J CELL AT A TRIP.**  With the loop binder bound to `k` the control lands on wire `k`,
-    while the placement offset still reads the exponent WIDTH.
+/-- **The J cell at a trip.**  With the loop binder bound to `k` the control lands on wire `k`,
+    while the placement offset still reads the exponent width.
 
     That second half is the load-bearing one and it is exactly D1's `W` condition (*"for `ctrl`
     over a loop the control index must avoid the loop binder, because `instantiate` evaluates the
-    control in the EXTENDED environment"*).  Here the binder is `"j"` and the offset is `"m"`: if
-    the two names collided, the multiplier would be placed at the TRIP INDEX and every later claim
+    control in the extended environment"*).  Here the binder is `"j"` and the offset is `"m"`: if
+    the two names collided, the multiplier would be placed at the trip index and every later claim
     would be about a different circuit.  The `rfl` below is where that is checked. -/
 theorem elab_ctrlMulCell_at (M : Circ) (k : Nat) :
     elabAt genv aenv (f + 2) (("j", k) :: env) (ctrlMulCell M)
@@ -142,11 +142,11 @@ theorem elab_ctrlMulCell_at (M : Circ) (k : Nat) :
   rw [elab_ctrlMulCell genv aenv (("j", k) :: env) f M]
   rfl
 
-/-- **K IS J COMPOSED OVER THE EXPONENT BITS — ∀ EXPONENT WIDTH.**
+/-- **K is J composed over the exponent bits — ∀ exponent width.**
 
     The width is an abstract `Nat` read out of the environment; nothing is unrolled by evaluation.
     `elab_forRange` turns the loop constructor into the accumulate shape and `elab_ctrlMulCell_at`
-    fills in each cell, so the whole equation is by RULES at an abstract body — which is what makes
+    fills in each cell, so the whole equation is by rules at an abstract body — which is what makes
     it a specification rather than a test at one size. -/
 theorem elab_modExpStage (M : Circ) :
     elabAt genv aenv (f + 3) env (modExpStage M)
@@ -163,8 +163,8 @@ theorem elab_modExpStage (M : Circ) :
   funext k
   rw [Nat.zero_add, elab_ctrlMulCell_at genv aenv env f M k]
 
-/-- **THE INDUCTIVE STEP.**  One more exponent bit appends exactly one more controlled
-    multiplication at the END and leaves every earlier trip untouched — the shape an induction on
+/-- **The inductive step.**  One more exponent bit appends exactly one more controlled
+    multiplication at the end and leaves every earlier trip untouched — the shape an induction on
     the exponent width actually consumes.  `unrollAsc_succ`, applied. -/
 theorem modExpStage_peel (M : Circ) (n : Nat) :
     unrollAsc (fun k => groundCell k ((GExpr.var "m").eval env aenv)
@@ -182,7 +182,7 @@ theorem modExpStage_zero (M : Circ) (hm : (GExpr.var "m").eval env aenv = 0) :
   rw [elab_modExpStage genv aenv env f M, hm]
   rfl
 
-/-- **THE CONSTANT AT TRIP `k` IS `a^(2^(m−1−k)) mod N`** — LSB-first, so trip `0` carries the most
+/-- **The constant at trip `k` is `a^(2^(m−1−k)) mod N`** — LSB-first, so trip `0` carries the most
     significant exponent bit's power.  ∀ m, ∀ k, ∀ environment.  This is the whole content of the
     `revIdx` convention and the place a bit-order error would show up. -/
 theorem cellConst_eval (env' : VarEnv) (aenv' : ArrEnv) (m a N k : Nat)
@@ -197,35 +197,35 @@ theorem cellConst_eval (env' : VarEnv) (aenv' : ArrEnv) (m a N k : Nat)
         % N = _
   rw [hm, hj]
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §2. LAYER 2 — THE TARGET.  `Circ` DOES NOT APPEAR ANYWHERE IN §2.
+/-!
+## §2. Layer 2 — the target.  `Circ` does not appear anywhere in §2.
 
 §2.1-§2.2 are pure `Nat` arithmetic: the circuit-free reference object J1 and K1 are specified
-AGAINST (`SPEC_NORM.md` rule 2 — *"where a post-condition needs a reference it is the paper's
+against (`SPEC_NORM.md` rule 2 — *"where a post-condition needs a reference it is the paper's
 circuit-free object"*).  §2.3 is about the quantum IR alone.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+-/
 
 /-! ### §2.1 J1's `S`, circuit-free -/
 
-/-- **J1's `S`, LITERALLY: `x ↦ x · a^c mod N`.**  `c` is the control bit as a `Nat`, so the
+/-- **J1's `S`, literally: `x ↦ x · a^c mod N`.**  `c` is the control bit as a `Nat`, so the
     definition is the spec's own formula with nothing reinterpreted. -/
 def ctrlMulVal (a N c x : Nat) : Nat := x * a ^ c % N
 
-/-- Control OFF: the identity on residues. -/
+/-- Control off: the identity on residues. -/
 theorem ctrlMulVal_zero (a N x : Nat) : ctrlMulVal a N 0 x = x % N := by
   simp [ctrlMulVal]
 
-/-- Control ON: one modular multiplication. -/
+/-- Control on: one modular multiplication. -/
 theorem ctrlMulVal_one (a N x : Nat) : ctrlMulVal a N 1 x = x * a % N := by
   simp [ctrlMulVal]
 
-/-- **J1's `N` line, positive half — `c = 1, x = 1 ↦ a`.**  The gadget MOVES a state, ∀ a, ∀ N with
+/-- **J1's `N` line, positive half — `c = 1, x = 1 ↦ a`.**  The gadget moves a state, ∀ a, ∀ N with
     `a < N`; not a claim at one modulus. -/
 theorem ctrlMulVal_moves (a N : Nat) (h : a < N) : ctrlMulVal a N 1 1 = a := by
   rw [ctrlMulVal_one, Nat.one_mul, Nat.mod_eq_of_lt h]
 
-/-- **J1's `W` EARNS ITS KEEP.**  `gcd(a,N) = 1`, supplied in its usable form as an inverse
-    `a·ainv ≡ 1 (mod N)`, makes the ON branch INVERTIBLE on `[0,N)`.  Without it the "map" of J1's
+/-- **J1's `W` earns its keep.**  `gcd(a,N) = 1`, supplied in its usable form as an inverse
+    `a·ainv ≡ 1 (mod N)`, makes the on branch invertible on `[0,N)`.  Without it the "map" of J1's
     `S` is not a permutation and the gadget is not reversible at all. -/
 theorem ctrlMul_left_inverse (a ainv N x : Nat) (hx : x < N) (hinv : a * ainv % N = 1) :
     ctrlMulVal ainv N 1 (ctrlMulVal a N 1 x) = x := by
@@ -234,13 +234,13 @@ theorem ctrlMul_left_inverse (a ainv N x : Nat) (hx : x < N) (hinv : a * ainv % 
     Nat.mul_assoc, Nat.mul_mod x (a * ainv) N, hinv, Nat.mul_one,
     Nat.mod_mod_of_dvd _ (dvd_refl N), Nat.mod_eq_of_lt hx]
 
-/-- **J1's `N` line, NEGATIVE half — ∀-PARAMETRIC, not a toy counterexample.**
+/-- **J1's `N` line, negative half — ∀-parametric, not a toy counterexample.**
 
-    Drop `gcd(a,N) = 1` and the map stops being injective.  Stated at any COMMON DIVISOR `d > 1`
+    Drop `gcd(a,N) = 1` and the map stops being injective.  Stated at any common divisor `d > 1`
     (`a = d·a'`, `N = d·N'`), which is strictly more general than `gcd(a,N) > 1` and needs no gcd
     API: the two distinct residues `N'` and `0` of `[0,N)` collide at `0`.
 
-    ⇒ J1's `S` is FALSE exactly where its `W` says it is, and the failure is exhibited rather than
+    ⇒ J1's `S` is false exactly where its `W` says it is, and the failure is exhibited rather than
     asserted. -/
 theorem ctrlMul_not_injective_of_common_divisor (a N d N' a' : Nat) (hN : 0 < N) (hd : 1 < d)
     (ha : a = d * a') (hNN : N = d * N') :
@@ -260,15 +260,15 @@ theorem ctrlMul_not_injective_of_common_divisor (a N d N' a' : Nat) (hN : 0 < N)
 /-! ### §2.2 K1's `S`, circuit-free — the exponent ladder
 
 The reference object: fold one controlled multiplication per exponent bit over the accumulator `1`,
-MOST-significant bit first (the LSB-first phase-qubit convention of `revIdx`), and read the final
+most-significant bit first (the LSB-first phase-qubit convention of `revIdx`), and read the final
 accumulator.  K1's `S` is that this fold is `g^e mod N`. -/
 
-/-- Bit `d` of `e`, as a `Nat` so it can be an exponent directly.  Deliberately NOT `Nat.testBit`:
+/-- Bit `d` of `e`, as a `Nat` so it can be an exponent directly.  Deliberately not `Nat.testBit`:
     writing it as `e / 2^d % 2` keeps the whole ladder proof inside `Nat.div_add_mod`, with no bit
     API to get wrong. -/
 def bitAt (e d : Nat) : Nat := e / 2 ^ d % 2
 
-/-- **THE EXPONENT LADDER.**  `ladder g N m e t` is the accumulator after the first `t` trips of a
+/-- **The exponent ladder.**  `ladder g N m e t` is the accumulator after the first `t` trips of a
     width-`m` exponent register holding `e`: trip `k` multiplies by `g^(2^(m−1−k)) mod N` exactly
     when exponent bit `m−1−k` is set.  Trip order matches `unrollAsc` (trip `0` first), i.e. it
     matches §1's `elab_modExpStage` exactly. -/
@@ -303,7 +303,7 @@ private theorem ladder_step_pow (g N d c E : Nat) :
     _ = g ^ (E + 2 ^ d * c) % N := by rw [← pow_add]
     _ = g ^ (E + c * 2 ^ d) % N := by rw [Nat.mul_comm]
 
-/-- **THE LADDER INVARIANT.**  After `t` trips the accumulator is `g` raised to the TOP `t` BITS of
+/-- **The ladder invariant.**  After `t` trips the accumulator is `g` raised to the top `t` bits of
     `e` (read as a number), reduced mod `N`.  ∀ width, ∀ exponent, ∀ trip count `t ≤ m`. -/
 theorem ladder_invariant (g N m e : Nat) (hN : 1 < N) (he : e < 2 ^ m) :
     ∀ t, t ≤ m → ladder g N m e t = g ^ (e / 2 ^ (m - t) * 2 ^ (m - t)) % N := by
@@ -321,13 +321,13 @@ theorem ladder_invariant (g N m e : Nat) (hN : 1 < N) (he : e < 2 ^ m) :
       show ctrlMulVal (g ^ 2 ^ (m - 1 - t) % N) N (bitAt e (m - 1 - t)) (ladder g N m e t) = _
       rw [ih (by omega), hd', hd, ladder_step_pow, ← exp_split]
 
-/-- **K1's `S`, CIRCUIT-FREE AND ∀-PARAMETRIC.**
+/-- **K1's `S`, circuit-free and ∀-parametric.**
 
         |e⟩|1⟩ ↦ |e⟩|g^e mod N⟩ ,   ∀ exponent width m, ∀ e < 2^m, ∀ N > 1, ∀ g.
 
     The accumulator starts at `1` (K1's `W`), one controlled multiplication is applied per exponent
     bit most-significant first, and the result is `g^e mod N`.  Nothing here names a circuit: this
-    is the object J1 and K1 are specified AGAINST. -/
+    is the object J1 and K1 are specified against. -/
 theorem ladder_eq_pow (g N m e : Nat) (hN : 1 < N) (he : e < 2 ^ m) :
     ladder g N m e m = g ^ e % N := by
   rw [ladder_invariant g N m e hN he m (Nat.le_refl m)]
@@ -343,7 +343,7 @@ theorem ladder_moves (g N m : Nat) (hN : 1 < N) (hg : g < N) (hm : 1 ≤ m) :
     omega
   rw [ladder_eq_pow g N m 1 hN h2, pow_one, Nat.mod_eq_of_lt hg]
 
-/-- **K1's `N` line, negative half — the ladder claim is FALSE at `N = 1`.**  Every residue is `0`
+/-- **K1's `N` line, negative half — the ladder claim is false at `N = 1`.**  Every residue is `0`
     there, so `g^e mod N = 0` for every `e`, while the accumulator starts at `1`.  ⇒ `1 < N` in `W`
     is not decoration: the invariant genuinely fails there, it is not merely unproved. -/
 theorem ladder_false_at_N_one (g m : Nat) : ladder g 1 m 0 0 ≠ g ^ 0 % 1 := by
@@ -352,12 +352,12 @@ theorem ladder_false_at_N_one (g m : Nat) : ladder g 1 m 0 0 ≠ g ^ 0 % 1 := by
 /-! ### §2.3 The target-side arrow — `BaseUCom.control`, and why it loses nothing
 
 Still the quantum IR only; `Circ` does not appear.  This subsection is what makes lowering
-`.ctrl` through `control` (§3.4) SOUND rather than merely plausible. -/
+`.ctrl` through `control` (§3.4) sound rather than merely plausible. -/
 
 open FormalRV.Framework
 open FormalRV.Framework.BaseUCom (control)
 
-/-- Does a `BaseUCom` contain a three-qubit PRIMITIVE application?  `control`'s only lossy arm
+/-- Does a `BaseUCom` contain a three-qubit primitive application?  `control`'s only lossy arm
     (`app3 ↦ SKIP`, `control` in `FormalRV/Core/UnitaryOps.lean`) is exactly there, so this is the predicate a user of
     `control` owes a proof about. -/
 def ucomHasApp3 {dim : Nat} : BaseUCom dim → Bool
@@ -365,15 +365,15 @@ def ucomHasApp3 {dim : Nat} : BaseUCom dim → Bool
   | UCom.seq a b      => ucomHasApp3 a || ucomHasApp3 b
   | _                 => false
 
-/-- **`BaseUnitary 3` IS EMPTY.**  The gate set has `R : BaseUnitary 1` and `CNOT : BaseUnitary 2`
+/-- **`BaseUnitary 3` is empty.**  The gate set has `R : BaseUnitary 1` and `CNOT : BaseUnitary 2`
     and nothing else, so no `UCom.app3` over `BaseUnitary` can ever be built. -/
 theorem baseUnitary_three_is_empty (u : BaseUnitary 3) : False := by cases u
 
-/-- **`control` NEVER REACHES ITS LOSSY ARM — on ANY `BaseUCom`, at any width.**
+/-- **`control` never reaches its lossy arm — on any `BaseUCom`, at any width.**
 
-    ⇒ controlling on the TARGET is total and lossless, so a Toffoli under a control is perfectly
+    ⇒ controlling on the target is total and lossless, so a Toffoli under a control is perfectly
     expressible there.  §3's refusal is therefore a property of the intermediate `Gate` hop
-    (`Gate.ctrlBy`'s missing three-control gate), NOT of the quantum IR. -/
+    (`Gate.ctrlBy`'s missing three-control gate), not of the quantum IR. -/
 theorem ucomHasApp3_eq_false {dim : Nat} : ∀ u : BaseUCom dim, ucomHasApp3 u = false := by
   intro u
   induction u with
@@ -389,14 +389,14 @@ theorem ucomHasApp3_eq_false {dim : Nat} : ∀ u : BaseUCom dim, ucomHasApp3 u =
 theorem toUCom_no_app3 (dim : Nat) (g : Gate) :
     ucomHasApp3 (FormalRV.Arithmetic.Gate.toUCom dim g) = false := ucomHasApp3_eq_false _
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §3. COMPOSITION — THE C-SPEC, AND THE `Gate` HOP
+/-!
+## §3. Composition — the C-spec, and the `Gate` hop
 
 The exercise asks for one theorem joining §1 and §2, and this file does not prove it.  §3.1–§3.3
 prove that the `Gate` IR cannot carry a controlled Toffoli (`Gate.ctrlBy` refuses it, at every
 width, offset, environment and fuel).  `Circ.toBaseCom`'s `.ctrl` arm does not go through `Gate`
 (§3.3's closing note), so this is a fact about `Circ.toGate?`, not a refusal of the lowering.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+-/
 
 /-! ### §3.1 "contains a Toffoli", on both IRs -/
 
@@ -406,10 +406,10 @@ def gateHasToffoli : Gate → Bool
   | .seq g h   => gateHasToffoli g || gateHasToffoli h
   | _          => false
 
-/-- A GROUND `Circ` containing a `CCX`.
+/-- A ground `Circ` containing a `CCX`.
 
-    Deliberately CONSERVATIVE on the loop and `ite` arms — they report `false`.  On a ground
-    circuit those constructors are already gone, and answering `true` for a LOOP would be wrong at
+    Deliberately conservative on the loop and `ite` arms — they report `false`.  On a ground
+    circuit those constructors are already gone, and answering `true` for a loop would be wrong at
     zero trips: that is the `rots? = some []` vacuity pattern, avoided here by construction rather
     than by hoping the trip count is positive. -/
 def hasToffoli : Circ → Bool
@@ -430,10 +430,10 @@ private theorem gateHasToffoli_gateShift (o : Nat) :
 
 /-! ### §3.2 `Gate.ctrlBy` — the arm that refuses a controlled Toffoli -/
 
-/-- **`Gate.ctrlBy` REFUSES ANY GATE CONTAINING A TOFFOLI — ∀ control wire, ∀ gate.**
+/-- **`Gate.ctrlBy` refuses any gate containing a Toffoli — ∀ control wire, ∀ gate.**
 
     `Gate` is `{I, X, CX, CCX, seq}`: a control raises `X ↦ CX ↦ CCX` and there is no next step, so
-    the lowering is HONEST and returns `none` rather than dropping the control.  It is why
+    the lowering is honest and returns `none` rather than dropping the control.  It is why
     `Circ.toBaseCom`'s `.ctrl` arm does not use `Gate`. -/
 theorem ctrlBy_eq_none_of_gateHasToffoli (c : Nat) :
     ∀ g : Gate, gateHasToffoli g = true → Gate.ctrlBy c g = none := by
@@ -565,15 +565,15 @@ theorem toGate?_ctrl_eq_none (q : GExpr) (b : Circ) (h : hasToffoli b = true)
 /-! ### The `.ctrl` arm of `toBaseCom` — through `Com.control?`, not `Gate`
 
 `GateLangLower.lean` lowers the general `.ctrl` arm through `Com.control?`, which lowers the body
-RECURSIVELY and controls it per `embedU` leaf.  `Gate`'s missing three-control arm is not on that
-path, so a Toffoli-carrying body under a control LOWERS.  Nothing here proves J1's or K1's `S`;
+recursively and controls it per `embedU` leaf.  `Gate`'s missing three-control arm is not on that
+path, so a Toffoli-carrying body under a control lowers.  Nothing here proves J1's or K1's `S`;
 the file does not assert they are impossible.
 
 The resource path agrees: `costN?` and `costSymN` price the controlled Toffoli at what
 `Com.control?` → `BaseUCom.control` emits per `embedU` leaf (§5's `ctrl_majCell_cost`), and
 `FormalRV.QParamSpec.cost_is_total_on_lowerable` says **a term the compiler accepts has a cost.** -/
 
-/-- **THE GENERAL `.ctrl` ARM** — §4 and §5 below name it.
+/-- **The general `.ctrl` arm** — §4 and §5 below name it.
     The body is lowered first and the result controlled; the `.ctrl q (.Rz t k)` arm precedes it,
     so the body must be shown not to be an `.Rz`. -/
 theorem toBaseCom_ctrl_arm {dim : Nat} (aenv' : ArrEnv) (q : GExpr) (b : Circ)
@@ -599,9 +599,9 @@ Two theorems above say why lowering `.ctrl` through `control` loses nothing:
 
 K1's `A` has two clauses and they have different fates.
 
-**Clause 2, COHERENCE** — *"`S` must hold simultaneously for every `e` in superposition, which
-follows from linearity ONLY IF the stage is measurement-free, or else through the measured
-channel"*.  That side condition is decidable on the SYNTAX and it is discharged here: the stage
+**Clause 2, coherence** — *"`S` must hold simultaneously for every `e` in superposition, which
+follows from linearity only if the stage is measurement-free, or else through the measured
+channel"*.  That side condition is decidable on the syntax and it is discharged here: the stage
 and every gadget the shipped library can inline into it are in `FormalRV/QParam/Unitary.lean`'s `unitaryFrag`
 (no `.measure`, no `.cif`), and `unitaryFrag_elabAt` carries that through elaboration at ∀ fuel and
 ∀ environment.  ⇒ **the coherence obligation reduces to linearity; no measured channel is needed.**
@@ -611,16 +611,16 @@ windowed stage `gModExpIdealLoaded` as **not** measurement-free (it measures, at
 environment), so its coherence obligation cannot take this route.  Here it can, and the difference
 is a Boolean fact about the syntax rather than a judgement call.
 
-**Clause 1, CLEANLINESS** — *"all workspace returns to `|0⟩`"* — is a claim about the STATE, so it
-lives past `toBaseCom`, with `S`.  It is NOT proved here, and no weaker stand-in is offered in
+**Clause 1, cleanliness** — *"all workspace returns to `|0⟩`"* — is a claim about the state, so it
+lives past `toBaseCom`, with `S`.  It is not proved here, and no weaker stand-in is offered in
 its place. -/
 
-/-- **THE STAGE IS IN THE UNITARY FRAGMENT, AT THE SOURCE** — no `.measure` and no `.cif`, ∀
+/-- **The stage is in the unitary fragment, at the source** — no `.measure` and no `.cif`, ∀
     multiplier body that is itself in the fragment. -/
 theorem unitaryFrag_modExpStage (M : Circ) (hM : unitaryFrag M = true) :
     unitaryFrag (modExpStage M) = true := hM
 
-/-- **THE SHIPPED GADGET LIBRARY IS IN THE FRAGMENT** — every one of its bodies, so a `.call` can
+/-- **The shipped gadget library is in the fragment** — every one of its bodies, so a `.call` can
     never inline a measurement into the stage.  This is the hypothesis `unitaryFrag_elabAt` calls
     load-bearing: elaboration is the only place in the pipeline where a measurement can appear from
     nowhere. -/
@@ -629,10 +629,10 @@ theorem shorGadgets_unitaryFrag :
   have h : FormalRV.Shor.Program.Gadgets.shorGadgets.all (fun d => unitaryFrag d.body) = true := rfl
   exact fun d hd => List.all_eq_true.mp h d hd
 
-/-- **K1's `A`, COHERENCE CLAUSE — THE ELABORATED STAGE IS MEASUREMENT-FREE.**  ∀ fuel, ∀
-    environment, over the SHIPPED gadget library.
+/-- **K1's `A`, coherence clause — the elaborated stage is measurement-free.**  ∀ fuel, ∀
+    environment, over the shipped gadget library.
 
-    ⇒ `S` holding on each basis `|e⟩` extends to every superposition of exponents by LINEARITY; the
+    ⇒ `S` holding on each basis `|e⟩` extends to every superposition of exponents by linearity; the
     stage does not have to be argued through a measured channel.  (The other clause of `A`, the
     workspace returning to `|0⟩`, is a state claim and is not proved here — see §3.5's note.) -/
 theorem modExpStage_measurement_free (fuel : Nat) (env' : VarEnv) (aenv' : ArrEnv) :
@@ -642,26 +642,26 @@ theorem modExpStage_measurement_free (fuel : Nat) (env' : VarEnv) (aenv' : ArrEn
   unitaryFrag_elabAt FormalRV.Shor.Program.Gadgets.shorGadgets aenv' shorGadgets_unitaryFrag
     fuel env' (modExpStage shorMulCall) rfl
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §4. RESOURCE — the R-spec.  INDEPENDENT of §1-§3: nothing below mentions a state or a matrix.
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+/-!
+## §4. Resource — the R-spec.  Independent of §1-§3: nothing below mentions a state or a matrix.
+-/
 
 /-! ### §4.1 Count — a controlled Toffoli has a cost
 
 `Circ.toBaseCom` lowers a controlled Toffoli through `Com.control?`, which controls each `embedU`
-LEAF with `BaseUCom.control` over `{R, CNOT}` — a closed set.  The cost model prices what is
-emitted (`GateLang` §9a), so the counts below are REAL, not refusals, and the resource path and
+leaf with `BaseUCom.control` over `{R, CNOT}` — a closed set.  The cost model prices what is
+emitted (`GateLang` §9a), so the counts below are real, not refusals, and the resource path and
 the lowering agree on the controlled cell. -/
 
-/-- **A GATE COUNT UNDER A CONTROL, AT EVERY DEPTH — the CCX arm, ∀ controls.**
+/-- **A gate count under a control, at every depth — the CCX arm, ∀ controls.**
 
     A `.CCX` under `n + 1` accumulated controls is
     `xCtrlCost (n + 3)`, and that is the `CCX` tree with `n + 1` further per-leaf controls applied:
     `blocksCost (ctrlBlocks (n + 1) (0, 1))`.
 
-    The statement is about the ARM, not about `hasToffoli` bodies: no positive theorem of that
+    The statement is about the arm, not about `hasToffoli` bodies: no positive theorem of that
     shape is true, because `hasToffoli (CCX ⨾ call f) = true` while the
-    `call` still refuses.  The honest statement is about the ARM, and the composition rules
+    `call` still refuses.  The honest statement is about the arm, and the composition rules
     (`.seq`, `.embed`, `.ctrl`, the loop folds) carry it upward — which is what
     `FormalRV.QParamSpec.cost_is_total_on_lowerable` does once and for all. -/
 theorem costN?_ctrl_CCX (n : Nat) (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
@@ -669,15 +669,15 @@ theorem costN?_ctrl_CCX (n : Nat) (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExp
       = some (blocksCost (ctrlBlocks (n + 1) (0, 1))) := rfl
 
 /-- The headline value: **one control over a Toffoli is 6 Toffolis and 9 controlled rotations**,
-    with NO borrowed ancilla.  (`Descent/CtrlElim.lean`'s `R_CtrlCCX` gives 3 Toffolis with a
-    borrowed ancilla — a DIFFERENT circuit, which `toBaseCom` does not emit and this does not
+    with no borrowed ancilla.  (`Descent/CtrlElim.lean`'s `R_CtrlCCX` gives 3 Toffolis with a
+    borrowed ancilla — a different circuit, which `toBaseCom` does not emit and this does not
     price.) -/
 theorem costN?_ctrl_CCX_one (env' : VarEnv) (aenv' : ArrEnv) (a b c : GExpr) :
     Circ.costN? 1 env' aenv' (Circ.CCX a b c)
       = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
-/-- **J's COUNT REDUCES TO ITS BODY'S**, at zero accumulated controls — the elaborated controlled
-    cell is the body costed at control depth ONE, under the `embed` offset. -/
+/-- **J's count reduces to its body's**, at zero accumulated controls — the elaborated controlled
+    cell is the body costed at control depth one, under the `embed` offset. -/
 theorem cost?_ctrlCell_eq_body (M : Circ) :
     Circ.cost? env aenv (elabAt genv aenv (f + 2) env (ctrlMulCell M))
       = Circ.costN? 1 env aenv
@@ -687,7 +687,7 @@ theorem cost?_ctrlCell_eq_body (M : Circ) :
 
 /-! ### §4.2 Count — the rule K1 actually asks for, proved
 
-K1's `R` is *"`n_e` controlled multiplications"*.  That is a statement about the LOOP, and it is
+K1's `R` is *"`n_e` controlled multiplications"*.  That is a statement about the loop, and it is
 provable at an abstract trip count independently of the cell's cost.  §4.2 proves it; §4.1
 gives the controlled cell its cost. -/
 
@@ -696,9 +696,9 @@ def nsmulCost : Nat → Cost → Cost
   | 0,     _ => {}
   | n + 1, c => nsmulCost n c + c
 
-/-- **THE LOOP COUNT RULE — the sum over the trips, at an ABSTRACT trip count.**  If every
+/-- **The loop count rule — the sum over the trips, at an abstract trip count.**  If every
     trip of an unrolled ascending loop costs `c`, the loop costs `n · c`.  Proved by induction on
-    the trip count at an abstract body: this IS K1's *"`n_e` controlled multiplications"*, and it
+    the trip count at an abstract body: this is K1's *"`n_e` controlled multiplications"*, and it
     is reusable by every loop-shaped gadget in the repo. -/
 theorem costN?_unrollAsc_const (g : Nat → Circ) (c : Cost) (n' : Nat)
     (env' : VarEnv) (aenv' : ArrEnv) (hg : ∀ k, Circ.costN? n' env' aenv' (g k) = some c) :
@@ -717,21 +717,21 @@ theorem costN?_unrollAsc_const (g : Nat → Circ) (c : Cost) (n' : Nat)
 /-! ### §4.3 Depth — the parallelism obligation, discharged in the negative direction
 
 `SPEC_NORM.md` §4: *"where depth is below the gate count, the wire-disjointness is part of the
-obligation"*.  For K the answer is that the disjointness argument FAILS, and §4.3 proves it does:
-every trip places the multiplier at the SAME offset, so any wire the multiplier touches is touched
+obligation"*.  For K the answer is that the disjointness argument fails, and §4.3 proves it does:
+every trip places the multiplier at the same offset, so any wire the multiplier touches is touched
 by every trip, and no two trips can share a layer.
 
-**The depth NUMBER is a PATH GAP and is not claimed here.**  `Shor/Program/Layering.lean` does
+**The depth number is a path gap and is not claimed here.**  `Shor/Program/Layering.lean` does
 have a scheduler (`toffoliDepth`, `layerWidths`, `maxLayerWidth`), but there is no rule for it at an
 abstract trip count, so `depth K = n_e · depth J` is not provable today — it would need an
-induction over the scheduler state that does not exist.  What IS provable is the disjointness
+induction over the scheduler state that does not exist.  What is provable is the disjointness
 premise any such rule would rest on, and that is what follows. -/
 
-/-- **THE TRIPS ARE NOT WIRE-DISJOINT.**  If the multiplier touches wire `w` at every trip,
-    then EVERY trip of K touches `off + w`.  ∀ trip indices, ∀ width, ∀ offset.
+/-- **The trips are not wire-disjoint.**  If the multiplier touches wire `w` at every trip,
+    then every trip of K touches `off + w`.  ∀ trip indices, ∀ width, ∀ offset.
 
-    ⇒ B1's argument (*"the wires are pairwise disjoint, so depth 1"*) is unavailable here BY A
-    THEOREM rather than by omission — the I1/J1 case the spec demands be shown, not assumed. -/
+    ⇒ B1's argument (*"the wires are pairwise disjoint, so depth 1"*) is unavailable here by a
+    theorem rather than by omission — the I1/J1 case the spec demands be shown, not assumed. -/
 theorem modExpStage_trips_share_a_wire (M : Circ) (off w : Nat)
     (hw : ∀ k, w ∈ Circ.wires env aenv (elabAt genv aenv f (("j", k) :: env) M)) (k k' : Nat) :
     (off + w) ∈ Circ.wires env aenv (groundCell k off (elabAt genv aenv f (("j", k) :: env) M))
@@ -747,12 +747,12 @@ theorem modExpStage_trips_share_a_wire (M : Circ) (off w : Nat)
 
 /-! ### §4.4 Space — is the exponent register recycled?  The ge2021 question, in miniature -/
 
-/-- **THE EXACT WIRE SET OF THE ELABORATED K STAGE.**
+/-- **The exact wire set of the elaborated K stage.**
 
-    A wire below the exponent width is in the footprint IFF it is an exponent wire; every wire the
+    A wire below the exponent width is in the footprint iff it is an exponent wire; every wire the
     multiplier touches is shifted at or above the exponent width by the `embed`.
 
-    An `iff`, so it is coverage AND confinement — a development that proves only coverage has been
+    An `iff`, so it is coverage and confinement — a development that proves only coverage has been
     caught shipping the vacuous half.  ∀ exponent width, ∀ environment, ∀ multiplier body. -/
 theorem modExpStage_wires_iff (M : Circ) (x : Nat) :
     x ∈ Circ.wires env aenv
@@ -785,7 +785,7 @@ theorem modExpStage_wires_iff (M : Circ) (x : Nat) :
     · exact Or.inr ⟨k, List.mem_range.mpr hk,
         by rw [hcw k]; exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨w, hw, rfl⟩)⟩
 
-/-- **THE EXPONENT REGISTER IS *NOT* RECYCLED.**  Every one of the `n_e` exponent wires is
+/-- **The exponent register is *not* recycled.**  Every one of the `n_e` exponent wires is
     live in the stage — a distinct control qubit per trip — ∀ exponent width. -/
 theorem modExpStage_exponent_band_live (M : Circ) (k : Nat)
     (hk : k < (GExpr.var "m").eval env aenv) :
@@ -795,7 +795,7 @@ theorem modExpStage_exponent_band_live (M : Circ) (k : Nat)
             ((GExpr.var "m").eval env aenv)) :=
   (modExpStage_wires_iff genv aenv env f M k).mpr (Or.inl hk)
 
-/-- …and the multiplier's own band is DISJOINT from the exponent band: every stage wire that is not
+/-- …and the multiplier's own band is disjoint from the exponent band: every stage wire that is not
     an exponent wire sits at or above the exponent width, because the `embed` puts it there.
     ⇒ the width is `n_e + width(multiplier)`, with no sharing and no reuse. -/
 theorem modExpStage_arith_band_disjoint (M : Circ) (x : Nat)
@@ -809,11 +809,11 @@ theorem modExpStage_arith_band_disjoint (M : Circ) (x : Nat)
   · exact absurd h hnot
   · exact Nat.le_add_right _ w
 
-/-- **THE COUNTERFACTUAL — the RECYCLED stage.**  Hold the control on ONE fixed wire (what a
+/-- **The counterfactual — the recycled stage.**  Hold the control on one fixed wire (what a
     semi-classical measure-and-reuse exponent register does) and the exponent cost collapses to a
     single qubit, ∀ exponent width.
 
-    Placed beside `modExpStage_exponent_band_live`, this pair IS the GE2021 space claim in
+    Placed beside `modExpStage_exponent_band_live`, this pair is the GE2021 space claim in
     miniature: the coherent stage pays `n_e` qubits the recycled one does not, and the two circuits
     are distinguished by their wire sets rather than by prose. -/
 theorem modExpStage_recycled_wires_iff (M : Circ) (c : Nat) (x : Nat) :
@@ -847,19 +847,19 @@ theorem modExpStage_recycled_wires_iff (M : Circ) (c : Nat) (x : Nat) :
     · exact Or.inr ⟨k, List.mem_range.mpr hk,
         by rw [hcw k]; exact List.mem_cons_of_mem _ (List.mem_map.mpr ⟨w, hw, rfl⟩)⟩
 
-/-! ════════════════════════════════════════════════════════════════════════════════════════════
-## §5. NON-VACUITY — every hypothesis met, and every claim falsified somewhere
-════════════════════════════════════════════════════════════════════════════════════════════ -/
+/-!
+## §5. Non-vacuity — every hypothesis met, and every claim falsified somewhere
+-/
 
 /-- The Cuccaro majority cell, verbatim from `Gadgets.shorGadgets`' `"MAJ"` entry at literal wires —
     the smallest faithful witness that a multiplier body carries a Toffoli. -/
 def majCellGround (a b c : Nat) : Circ :=
   .CX (.lit c) (.lit b) ⨾ .CX (.lit c) (.lit a) ⨾ .CCX (.lit a) (.lit b) (.lit c)
 
-/-- NOT VACUOUS — `hasToffoli` holds of the repo's own adder cell, ∀ wires. -/
+/-- Not vacuous — `hasToffoli` holds of the repo's own adder cell, ∀ wires. -/
 theorem hasToffoli_majCellGround (a b c : Nat) : hasToffoli (majCellGround a b c) = true := rfl
 
-/-- **THE CONTROLLED MAJORITY CELL COSTS.**  The cell LOWERS and the resource path prices it;
+/-- **The controlled majority cell costs.**  The cell lowers and the resource path prices it;
     the number is what `Com.control?` emits.
 
     `majCellGround` is `CX ⨾ CX ⨾ CCX`.  Under one control that is two `CCX` trees (7 T, 1 Toffoli
@@ -868,14 +868,14 @@ theorem ctrl_majCell_cost (aenv' : ArrEnv) (q : GExpr) (a b c : Nat) (env' : Var
     Circ.cost? env' aenv' (Circ.ctrl q (majCellGround a b c))
       = some { t := 56, toff := 8, cliff := 18, rot := 36 } := rfl
 
-/-- **ATTRIBUTABLE — the control is what costs, and by how much.**  The very same cell WITHOUT
+/-- **Attributable — the control is what costs, and by how much.**  The very same cell without
     the outer control is one Toffoli (7 T) plus two Cliffords; with it, `ctrl_majCell_cost` above.
-    The pair is now a MEASUREMENT of the control's price (8 Toffolis against 1, plus 36 rotations
+    The pair is now a measurement of the control's price (8 Toffolis against 1, plus 36 rotations
     that did not exist). -/
 theorem majCell_alone_is_fine (aenv' : ArrEnv) (a b c : Nat) (env' : VarEnv) :
     Circ.cost? env' aenv' (majCellGround a b c) = some { t := 7, toff := 1, cliff := 2 } := rfl
 
-/-- NOT VACUOUS — §4.2's loop rule fires on a real COSTABLE cell: `n` Toffolis on disjoint
+/-- Not vacuous — §4.2's loop rule fires on a real costable cell: `n` Toffolis on disjoint
     triples cost `n · (7 T + 1 Toffoli)`, ∀ n.  This is the exact shape K1's `R` count takes. -/
 theorem costN?_unrollAsc_toffoli_chain (env' : VarEnv) (aenv' : ArrEnv) (n : Nat) :
     Circ.costN? 0 env' aenv'
@@ -887,8 +887,8 @@ theorem costN?_unrollAsc_toffoli_chain (env' : VarEnv) (aenv' : ArrEnv) (n : Nat
 theorem elabAt_skip : elabAt genv aenv f env Circ.skip = Circ.skip := by
   cases f <;> rfl
 
-/-- NOT VACUOUS, AND THE `iff` IS NOT ONE-SIDED — at a `skip` multiplier the stage's wire set is
-    EXACTLY the exponent band, so `modExpStage_wires_iff`'s second disjunct really is empty there
+/-- Not vacuous, and the `iff` is not one-sided — at a `skip` multiplier the stage's wire set is
+    exactly the exponent band, so `modExpStage_wires_iff`'s second disjunct really is empty there
     and the first really is everything. -/
 theorem modExpStage_wires_skip (x : Nat) :
     x ∈ Circ.wires env aenv
@@ -903,7 +903,7 @@ theorem modExpStage_wires_skip (x : Nat) :
     · rw [elabAt_skip, wires_skip] at hw; simp at hw
   · exact Or.inl
 
-/-- NOT VACUOUS — §4.3's "the multiplier touches wire `w` at every trip" hypothesis is
+/-- Not vacuous — §4.3's "the multiplier touches wire `w` at every trip" hypothesis is
     satisfiable at abstract parameters: a body whose wires do not mention the loop binder touches
     the same wire at every trip. -/
 theorem trips_share_hypothesis_inhabited (k f' : Nat) :
@@ -914,9 +914,9 @@ theorem trips_share_hypothesis_inhabited (k f' : Nat) :
 
 /-! ### §5.1 The untrusted column — one `#guard`, and nothing depends on it
 
-Everything above is kernel-checked and ∀-parametric.  The one thing that is NOT provable at
-abstract width is *"the SHIPPED multiplier's elaborate carries a Toffoli"* — at `bits = 0` every
-loop in `modMulMCP` is empty and it does not.  The check below is therefore a CONCRETE evaluation
+Everything above is kernel-checked and ∀-parametric.  The one thing that is not provable at
+abstract width is *"the shipped multiplier's elaborate carries a Toffoli"* — at `bits = 0` every
+loop in `modMulMCP` is empty and it does not.  The check below is therefore a concrete evaluation
 at `bits = 1` over the shipped `Gadgets.shorGadgets`, reported as what it is: a computation, not a
 theorem.  It is what licenses the claim that `shorProgram`'s arithmetic stage puts a Toffoli
 under a control; no declaration above uses it. -/
@@ -924,7 +924,7 @@ under a control; no declaration above uses it. -/
 /-- A minimal concrete parameter binding for the shipped multiplier. -/
 def probeEnv : VarEnv := [("bits", 1), ("N", 3), ("a", 2), ("ainv", 2), ("m", 1), ("j", 0)]
 
--- UNTRUSTED (evaluation, not a kernel proof): the shipped `modMulMCP` inlines to a
+-- Untrusted (evaluation, not a kernel proof): the shipped `modMulMCP` inlines to a
 -- Toffoli-carrying circuit, so `shorProgram`'s own arithmetic stage puts a Toffoli under a control.
 #guard hasToffoli
   (elabAt FormalRV.Shor.Program.Gadgets.shorGadgets [] 24 probeEnv shorMulCall) = true

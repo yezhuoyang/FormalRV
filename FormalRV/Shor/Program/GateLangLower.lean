@@ -29,7 +29,7 @@ open FormalRV.Framework
 open FormalRV.Arithmetic (Gate.toUCom)
 
 /-- The fragment `toBaseCom` accepts: anything except an un-inlined `call`, an unresolved
-    `inv`, or a `prim` (a NAMED unitary has no `BaseCom` body — lowering it would silently
+    `inv`, or a `prim` (a named unitary has no `BaseCom` body — lowering it would silently
     emit nothing).  (Unlike `toGate?`, `H`/`Rz`/`measure`/`cif` are all in range here.) -/
 def Circ.comReady : Circ → Bool
   | .call _ _ _       => false
@@ -43,8 +43,8 @@ def Circ.comReady : Circ → Bool
 
 /-- **Lowering into the repo's `BaseCom`.**  `off` accumulates `embed` shifts, exactly as in
     `runAt`.  Returns `none` only when the program still contains an un-inlined `call`/`inv`
-    or a `prim`, or a quantum `ctrl` whose body either does not itself lower, LOWERS TO A
-    MEASUREMENT (a controlled measurement is not a controlled unitary — refusing is the
+    or a `prim`, or a quantum `ctrl` whose body either does not itself lower, lowers to a
+    measurement (a controlled measurement is not a controlled unitary — refusing is the
     correct semantics, not a limitation), or has the control wire inside one of its own
     gates' wire footprints (where the projector semantics of a control is provably false —
     `Framework.control_formula_fails_on_support_wire`).
@@ -85,18 +85,18 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   | .measure q c, env, off =>
       some (Com.meas (off + q.eval env aenv)
               (Com.embedU (BaseUCom.X (c.eval env aenv))) Com.cskip)
-  -- classical feedback: `meas c body cskip` runs `body` exactly when RECORD `c` reads 1.
-  -- THE GUARD MUST USE THE SAME RESOLUTION AS THE WRITE ABOVE, or a `cif` reads a wire the
+  -- classical feedback: `meas c body cskip` runs `body` exactly when record `c` reads 1.
+  -- The guard must use the same resolution as the write above, or a `cif` reads a wire the
   -- `measure` never wrote.
   | .cif c b,   env, off =>
       match b.toBaseCom aenv dim env off with
       | some b' => some (Com.meas (c.eval env aenv) b' Com.cskip)
       | none    => none
-  -- A RECORD PARITY LOWERS PER RECORD — the reviewed lowering (RECORD_PARITY_GUARD.md §7):
+  -- A record parity lowers per record — the reviewed lowering (RECORD_PARITY_GUARD.md §7):
   --   `Com.meas rec(k) B' cskip` for every selected `k < n`, in order, `cskip` for the rest — the
   --   image of `forRange v 0 n (ite cond (cif rec body) skip)`.  For an involutive body the
   --   product is the body applied once iff the parity is 1.  No fresh wire.
-  --   ONLY OVER A `Circ.parBody` BODY — one unitary leaf — so a lowered parity always carries its
+  --   Only over a `Circ.parBody` body — one unitary leaf — so a lowered parity always carries its
   --   body's lowering (and cost), selected record or not; any other body is refused.
   | .cifPar v n c q b, env, off =>
       match Circ.parBody b with
@@ -112,21 +112,21 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
           | some x, some y => some (Com.useq x y)
           | _, _ => none)
         (some Com.cskip)
-  -- CONTROLLED PHASE — this arm must precede the general `.ctrl` arm below.
+  -- Controlled phase — this arm must precede the general `.ctrl` arm below.
   --
   -- `Circ.CZ a b = .ctrl a (.Rz b 0)` and `Circ.cphase a b k = .ctrl a (.Rz b k)`
   -- (`Circ.CZ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`/204).  The general `.ctrl` arm routes its body through
   -- `toGate?`, which is `none` on `.Rz` (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) because `Gate` is
-  -- `{I,X,CX,CCX,seq}` with no Z.  So before this arm existed, EVERY controlled
+  -- `{I,X,CX,CCX,seq}` with no Z.  So before this arm existed, every controlled
   -- phase in the language lowered to `none` -- and since `toBaseCom!` is
   -- `.getD Com.cskip`, any weld through it over a program containing a `CZ` was a
-  -- true theorem about the IDENTITY.  That is the paper's own `maskedPhaseFlips`
+  -- true theorem about the identity.  That is the paper's own `maskedPhaseFlips`
   -- (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`) and therefore `phaseupPP`.
   --
-  -- The emitted term is DEFINITIONALLY `FormalRV.Framework.BaseUCom.controlled_Rz`
+  -- The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz`
   -- (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) at the same arguments, so the link to the proved
   -- controlled-phase theory is `rfl` in any module that can see both.  It is
-  -- written out rather than imported because this module sits in the FROZEN
+  -- written out rather than imported because this module sits in the frozen
   -- program layer (check_layering R8) with a 4-module import closure, and QPE is
   -- neither `Core/*` nor part of that layer.
   | .ctrl q (.Rz t k), env, off =>
@@ -191,10 +191,10 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
           | _, _ => none)
         (some Com.cskip)
   | .call _ _ _, _,  _   => none
-  -- a NAMED unitary has no `BaseCom` body; refuse rather than emit nothing
+  -- a named unitary has no `BaseCom` body; refuse rather than emit nothing
   | .prim _ _,  _,   _   => none
 
-/-- An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to ONE
+/-- An admitted record-parity body (`Circ.parBody`) lowers, at every environment and offset, to one
     unitary leaf. -/
 theorem Circ.toBaseCom_of_parBody (aenv : ArrEnv) (dim : Nat) {b : Circ} (hb : Circ.parBody b = true)
     (env : VarEnv) (off : Nat) : ∃ U, b.toBaseCom aenv dim env off = some (Com.embedU U) := by

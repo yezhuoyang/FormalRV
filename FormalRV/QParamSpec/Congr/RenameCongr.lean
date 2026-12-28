@@ -83,22 +83,22 @@ def SExpr.rename (a b : String) : SExpr → SExpr
       .iteCmp op (SExpr.rename a b l) (SExpr.rename a b r)
         (SExpr.rename a b x) (SExpr.rename a b y)
 
-/-- the two contexts differ in ONE name: `c₁` reads `b` where `c₂` reads `a`, and they agree
-    everywhere else.  This is `CtxAgreeOff [a, b]` PLUS the one crossing equation. -/
+/-- the two contexts differ in one name: `c₁` reads `b` where `c₂` reads `a`, and they agree
+    everywhere else.  This is `CtxAgreeOff [a, b]` plus the one crossing equation. -/
 structure Renamed (a b : String) (c1 c2 : Ctx) : Prop where
   /-- the crossing equation — the whole point. -/
   hit : c1.lookupVar b = c2.lookupVar a
   /-- and nothing else moves. -/
   off : CtxAgreeOff [a, b] c1 c2
 
-/-- **THE INVARIANT SURVIVES A BINDER — BUT ONLY IF THE BINDER IS NOT `b`.**  Without `hvb` this
-    is FALSE, and that is the capture case, not a technicality: at `v = b` the left side binds `b`
+/-- **The invariant survives a binder — but only if the binder is not `b`.**  Without `hvb` this
+    is false, and that is the capture case, not a technicality: at `v = b` the left side binds `b`
     to the loop value while the right side still reads `c₂`'s `a`, so `hit` breaks outright.  The
-    `.sum` arm below has `b ∉ varsOf (Σ v < bd . bo)` and `varsOf` LISTS the binder, so it can
+    `.sum` arm below has `b ∉ varsOf (Σ v < bd . bo)` and `varsOf` lists the binder, so it can
     supply exactly this.
 
     Both remaining cases matter: the loop variable may itself be the renamed name (then the two
-    sides bind DIFFERENT strings to the same value) or not. -/
+    sides bind different strings to the same value) or not. -/
 theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : String)
     (hvb : v ≠ b) (j : ℂ) :
     Renamed a b (c1.withVar (if v = a then b else v) j) (c2.withVar v j) where
@@ -126,12 +126,12 @@ theorem Renamed.bind {a b : String} {c1 c2 : Ctx} (h : Renamed a b c1 c2) (v : S
 /-! ## §2 The congruence on `SExpr` -/
 
 set_option maxHeartbeats 1000000 in
-/-- **A RENAMED EXPRESSION IN A RENAMED CONTEXT DENOTES THE SAME VALUE.**
+/-- **A renamed expression in a renamed context denotes the same value.**
 
-The induction is on the EXPRESSION with `fuel` and both contexts universally quantified inside —
-not on fuel.  The `.app` arm never needs an induction hypothesis for the callee's BODY (the body is
+The induction is on the expression with `fuel` and both contexts universally quantified inside —
+not on fuel.  The `.app` arm never needs an induction hypothesis for the callee's body (the body is
 not renamed, and `DefEnvFresh` says it cannot see either name, so `evalF_congr_off` closes it); it
-needs one for the ARGUMENTS, which are evaluated one fuel DOWN.  A fuel induction would not give
+needs one for the arguments, which are evaluated one fuel down.  A fuel induction would not give
 that, and a structural induction with the fuel fixed would not either. -/
 theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (e : SExpr), b ∉ SExpr.varsOf e →
@@ -186,7 +186,7 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
   | sum v bd bo ihbd ihbo | prod v bd bo ihbd ihbo =>
       intro hb fuel c1 c2 h
       simp only [SExpr.varsOf, List.mem_cons, List.mem_append, not_or] at hb
-      -- the body's IH must be a `∀ fuel`-lemma with NO metavariable, or `simp` cannot fire it
+      -- the body's IH must be a `∀ fuel`-lemma with no metavariable, or `simp` cannot fire it
       -- under the `foldl`'s binder.
       have hbo : ∀ (fl : Nat) (j : ℂ),
           SExpr.evalF de fl (c1.withVar (if v = a then b else v) j) (SExpr.rename a b bo)
@@ -215,7 +215,7 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
           cases hfd : de.find? (fun p => p.1 == nm) with
           | none => rfl
           | some d =>
-              -- the BODY is not renamed; `DefEnvFresh` is what says it cannot see either name.
+              -- the body is not renamed; `DefEnvFresh` is what says it cannot see either name.
               exact evalF_congr_off de [a, b] hde f d.2.body
                 (hde d (List.mem_of_find?_eq_some hfd)) _ _ (h.off.prependVars _)
   | appFun nm as x ihs ihx =>
@@ -249,8 +249,8 @@ theorem evalF_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) 
 Mirrors `DefEnvCongr` §4 exactly, and for the same reason: a `specTriple` obligation never mentions
 `SExpr.evalF`, it mentions `Assertion.toVec`.
 
-THE `err` FIELD IS NOT RENAMED, DELIBERATELY.  `Assertion.varsOf` and `Assertion.toVec` both read
-`.ket` ONLY — the `within ||.|| <= e` bound is a separate obligation with its own column — so
+The `err` field is not renamed, deliberately.  `Assertion.varsOf` and `Assertion.toVec` both read
+`.ket` only — the `within ||.|| <= e` bound is a separate obligation with its own column — so
 renaming it here would be renaming something this theorem does not talk about. -/
 
 def Band.rename (a b : String) : Band → Band
@@ -281,7 +281,7 @@ def Ket.rename (a b : String) : Ket → Ket
 def Assertion.rename (a b : String) (as : Assertion) : Assertion :=
   { as with ket := Ket.rename a b as.ket }
 
-/-- **A RENAMED BAND NAMES THE SAME WIRES.** -/
+/-- **A renamed band names the same wires.** -/
 theorem band_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (bd : Band), b ∉ Band.varsOf bd → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
       Band.wires de fuel c1 (Band.rename a b bd) = Band.wires de fuel c2 bd := by
@@ -308,7 +308,7 @@ theorem band_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
       simp only [Band.rename, Band.wires, Ctx.recBase, h.off.rbase,
         E n hbd.2.1 fuel c1 c2 h, hp]
 
-/-- **AND SO DOES A RENAMED WRITER.** -/
+/-- **And so does a renamed writer.** -/
 theorem writer_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (w : Writer), b ∉ Writer.varsOf w → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
       Writer.wires de fuel c1 (Writer.rename a b w) = Writer.wires de fuel c2 w := by
@@ -336,7 +336,7 @@ theorem writer_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [
       simp only [Writer.varsOf, List.mem_append, not_or] at hw
       simp only [Writer.rename, Writer.wires, ihl hw.1 fuel c1 c2 h, ihr hw.2 fuel c1 c2 h]
 
-/-- **A RENAMED WRITER DENOTES THE SAME SUPERPOSITION.** -/
+/-- **A renamed writer denotes the same superposition.** -/
 theorem writer_denote_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (w : Writer), b ∉ Writer.varsOf w → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
       ∀ f : BasisFn,
@@ -372,8 +372,8 @@ theorem writer_denote_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de 
         fun g => ihr hw.2 fuel c1 c2 h g
       simp only [Writer.rename, Writer.denote, hl, hr]
 
-/-- **AND SO DOES A RENAMED KET.**  the `Σ`/`⊗` arms rebind, so they need
-    `Renamed.bind` — and its `v ≠ b` side condition comes from `Ket.varsOf`, which LISTS the
+/-- **And so does a renamed ket.**  the `Σ`/`⊗` arms rebind, so they need
+    `Renamed.bind` — and its `v ≠ b` side condition comes from `Ket.varsOf`, which lists the
     binder. -/
 theorem ket_denote_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (k : Ket), b ∉ Ket.varsOf k → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
@@ -416,8 +416,8 @@ theorem ket_denote_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a,
       simp only [Ket.varsOf] at hk
       simp only [Ket.rename, Ket.denote, E i hk fuel c1 c2 h, h.off.lookupAmp]
 
-/-- **THE ONE A ROW ACTUALLY QUOTES.**  Two artifacts whose `assumes`/`ensures` differ only
-    in the SPELLING of one binder state the same thing about the same wires. -/
+/-- **The one a row actually quotes.**  Two artifacts whose `assumes`/`ensures` differ only
+    in the spelling of one binder state the same thing about the same wires. -/
 theorem assertion_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
     (as : Assertion) (has : b ∉ Assertion.varsOf as) (fuel : Nat) (c1 c2 : Ctx)
     (h : Renamed a b c1 c2) (dim : Nat) :
@@ -428,9 +428,9 @@ theorem assertion_toVec_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh d
 
 /-! ## §4 Anti-vacuity — the rename moves a value, and the freshness side condition is load-bearing
 
-**A RENAME THEOREM IS EASY TO STATE VACUOUSLY.**  If both sides evaluated to `0` — an unbound
+**A rename theorem is easy to state vacuously.**  If both sides evaluated to `0` — an unbound
 name reads `0`, silently — every arm of §2 and §3 would hold and none of them would mean anything.
-So the witnesses below pin the VALUE, and pin it at the two names this file exists for.
+So the witnesses below pin the value, and pin it at the two names this file exists for.
 
 The two contexts are the real situation: `Lookup.prog` binds the control wire as `ctlW`,
 `GE2021.prog` binds the same wire as `ctrl`. -/
@@ -451,7 +451,7 @@ theorem cLK_cGE_renamed : Renamed "ctrl" "ctlW" cLK cGE where
     simp [Ctx.lookupVar, cLK, cGE, h1, h2]
 
 /-- the two lookups, computed once.  `SExpr.evalF` is mutual and noncomputable, so `rfl` has
-    to come AFTER `simp only [SExpr.evalF]` — it cannot open the `match` itself. -/
+    to come after `simp only [SExpr.evalF]` — it cannot open the `match` itself. -/
 theorem cLK_ctlW : cLK.lookupVar "ctlW" = (7 : ℂ) := rfl
 
 theorem cGE_ctrl : cGE.lookupVar "ctrl" = (7 : ℂ) := rfl
@@ -459,7 +459,7 @@ theorem cGE_ctrl : cGE.lookupVar "ctrl" = (7 : ℂ) := rfl
 /-- the one string comparison every `List.find?` below turns on; `simp` will not do it alone. -/
 theorem ctlW_ne_ctrl : (("ctlW" : String) == "ctrl") = false := rfl
 
-/-- **THE RENAME MOVES A REAL VALUE.**  `ctrl` renamed to `ctlW` reads `7` out of Lookup's
+/-- **The rename moves a real value.**  `ctrl` renamed to `ctlW` reads `7` out of Lookup's
     context, which is what GE2021's `ctrl` reads out of its own — and `7`, not `0`, which is what
     an unbound name would silently give. -/
 theorem evalF_rename_is_satisfiable :
@@ -471,10 +471,10 @@ theorem evalF_rename_is_satisfiable :
   simp only [SExpr.evalF]
   exact cGE_ctrl
 
-/-- **AND `b ∉ e.varsOf` IS NOT BOOKKEEPING — DROP IT AND THE THEOREM IS FALSE.**
+/-- **And `b ∉ e.varsOf` is not bookkeeping — drop it and the theorem is false.**
 
-`Σ ctlW < 2 . ctrl` renamed `ctrl ↦ ctlW` becomes `Σ ctlW < 2 . ctlW`, whose body is now CAPTURED
-by the binder: it sums the loop index, `0 + 1 = 1`.  The original sums the control VALUE twice and
+`Σ ctlW < 2 . ctrl` renamed `ctrl ↦ ctlW` becomes `Σ ctlW < 2 . ctlW`, whose body is now captured
+by the binder: it sums the loop index, `0 + 1 = 1`.  The original sums the control value twice and
 is `14`.  This is exactly the case `Renamed.bind`'s `v ≠ b` hypothesis excludes. -/
 theorem evalF_rename_needs_freshness :
     SExpr.evalF [] 4 cLK (SExpr.rename "ctrl" "ctlW" (.sum "ctlW" (.lit 2) (.var "ctrl")))
@@ -489,7 +489,7 @@ theorem evalF_rename_needs_freshness :
   rw [hl, hr]
   norm_num
 
-/-- **AND THE `Renamed` HYPOTHESIS IS LOAD-BEARING TOO** — against a context that binds `ctlW`
+/-- **And the `Renamed` hypothesis is load-bearing too** — against a context that binds `ctlW`
     to something else, the renamed expression reads that something else. -/
 theorem evalF_rename_needs_the_crossing :
     SExpr.evalF [] 4 { (default : Ctx) with vars := [("ctlW", (9 : ℂ))] }
@@ -507,20 +507,20 @@ theorem evalF_rename_needs_the_crossing :
 
 /-! ## §6 The whole obligation transports — `specTriple` under a rename
 
-Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a THIRD way two
+Structurally identical to `QParamCtxCongr` §4d–§4e, which is the point: a rename is a third way two
 artifacts can state the same thing, alongside a different context and a different `DefEnv`, and it
 plugs into the same three places (`underBinders`, `satisfiesWriter`, `satisfiesKetStab`).
 
-THE `requires` COLUMN IS NOT HERE, AND THAT IS NOT AN OMISSION: `specTriple` reads `binders`,
-`assumes` and `ensures` ONLY.  `requires` is `SpecBlock.pre`, a separate obligation. -/
+The `requires` column is not here, and that is not an omission: `specTriple` reads `binders`,
+`assumes` and `ensures` only.  `requires` is `SpecBlock.pre`, a separate obligation. -/
 
 def bindersRename (a b : String) :
     List (String × Option SExpr) → List (String × Option SExpr)
   | []                 => []
   | (v, some bd) :: bs =>
       ((if v = a then b else v), some (SExpr.rename a b bd)) :: bindersRename a b bs
-  -- THE `∀α` BINDER IS **NOT** RENAMED, AND THAT IS THE CORRECT CHOICE, NOT THE EASY ONE.
-  -- Amplitude and array names live in a DIFFERENT namespace from variables (`Ctx.amps` /
+  -- The `∀α` binder is **not** renamed, and that is the correct choice, not the easy one.
+  -- Amplitude and array names live in a different namespace from variables (`Ctx.amps` /
   -- `Ctx.arrs`, looked up by `.amp`/`.idx`, which `SExpr.rename` leaves untouched by design).
   -- Renaming the binder here while the body's `α(…)` references stay put would silently unbind
   -- every one of them — and an unbound amplitude reads `0`.
@@ -532,7 +532,7 @@ def SpecBlock.rename (a b : String) (bl : SpecBlock) : SpecBlock :=
     assumes := bl.assumes.map (Assertion.rename a b),
     ensures := bl.ensures.map (Assertion.rename a b) }
 
-/-- **A RENAMED KET NAMES THE SAME WIRES.** -/
+/-- **A renamed ket names the same wires.** -/
 theorem ket_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b]) :
     ∀ (k : Ket), b ∉ Ket.varsOf k → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
       Ket.wires de fuel c1 (Ket.rename a b k) = Ket.wires de fuel c2 k := by
@@ -572,7 +572,7 @@ theorem ket_wires_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, 
       intro _ fuel _ _ _
       simp only [Ket.rename, Ket.wires]
 
-/-- **AND A RENAMED WRITER IS THE SAME PROJECTOR.** -/
+/-- **And a renamed writer is the same projector.** -/
 theorem writer_proj_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
     (dim : Nat) :
     ∀ (w : Writer), b ∉ Writer.varsOf w → ∀ (fuel : Nat) (c1 c2 : Ctx), Renamed a b c1 c2 →
@@ -622,7 +622,7 @@ theorem satisfiesKetStab_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh 
   simp only [satisfiesKetStab, ket_wires_rename de a b hde k hk fuel c1 c2 h,
     ket_toVec_rename de a b hde dim k hk fuel c1 c2 h]
 
-/-- the binder prefix renames too, and each binder REBINDS — so this walks the list carrying
+/-- the binder prefix renames too, and each binder rebinds — so this walks the list carrying
     `Renamed` forward exactly as `Renamed.bind` allows. -/
 theorem underBinders_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
     (fuel : Nat) :
@@ -664,8 +664,8 @@ theorem asWriter_rename (a b : String) (as : Assertion) :
   | add l r => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
   | ampAt nm i => simp only [Assertion.asWriter, Assertion.rename, hk, Ket.rename, Option.map_none]
 
-/-- **THE ROW TRANSPORTS.**  Two artifacts declaring the same gadget with one parameter
-    spelled differently impose the SAME obligation on the SAME circuit. -/
+/-- **The row transports.**  Two artifacts declaring the same gadget with one parameter
+    spelled differently impose the same obligation on the same circuit. -/
 theorem specTriple_rename (de : DefEnv) (a b : String) (hde : DefEnvFresh de [a, b])
     (fuel : Nat) (bl : SpecBlock) (hbl : b ∉ SpecBlock.varsOf bl) (dim : Nat)
     (C : BaseCom dim) (c1 c2 : Ctx) (h : Renamed a b c1 c2) :

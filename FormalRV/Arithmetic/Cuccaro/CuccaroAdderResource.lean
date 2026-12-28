@@ -17,7 +17,7 @@ namespace FormalRV.Arithmetic
 open FormalRV.Framework
 open FormalRV.Framework.Gate
 
-/-- **Cuccaro adder — verified-with-resource (resource AFTER correctness).**
+/-- **Cuccaro adder — verified-with-resource (resource after correctness).**
 
 The single object `cuccaro_n_bit_adder_full bits q_start` is simultaneously:
   1. semantically correct — writes `(a+b) % 2^bits`, preserves `a`, restores

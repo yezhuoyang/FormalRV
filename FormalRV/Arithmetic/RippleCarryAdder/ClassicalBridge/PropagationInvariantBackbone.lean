@@ -22,7 +22,7 @@ open FormalRV.BQCode
 
     For cascade composition we need to know which positions each
     step-type modifies. Each step's post-state def is a chain of
-    `update` calls; positions OUTSIDE the touched set retain the
+    `update` calls; positions outside the touched set retain the
     input value (via `update_neq`).
 
     These frame conditions are building blocks for the
@@ -55,7 +55,7 @@ theorem gidney_last_bit_post_state_preserves_outside
     `gidney_last_bit_post_state_in_bits` to the carry recurrence.
     Simpler than interior (no propagation).
 
-    Given a state `f` satisfying the "step (i-1) END invariant"
+    Given a state `f` satisfying the "step (i-1) end invariant"
     (i.e., position i-1 fully processed, position i clean):
     - `f(read_i) = a_i ⊕ c`, `f(target_i) = b_i ⊕ c`
     - `f(carry_{i-1}) = c` where `c = Adder.carry false i a.testBit b.testBit`
@@ -177,14 +177,14 @@ theorem gidney_interior_bit_post_state_in_bits
     `gidney_interior_bit_post_state_in_bits` to the
     classical-carry-recurrence form.
 
-    Given a state `f` satisfying the "step (i-1) END invariant":
+    Given a state `f` satisfying the "step (i-1) end invariant":
     - `f(read_i) = a_i ⊕ c`, `f(target_i) = b_i ⊕ c` (propagated by prev step)
     - `f(carry_{i-1}) = c` (carry from prev step)
     - `f(carry_i) = false` (carry register unmodified up to position i)
     - `f(read_{i+1}) = a_{i+1}`, `f(target_{i+1}) = b_{i+1}` (unchanged from input)
 
     Applying `gidney_bit_step_faithful_post_state i` yields a state
-    satisfying the "step i END invariant":
+    satisfying the "step i end invariant":
     - `post(carry_i) = c_{i+1} = Adder.carry false (i+1) a.testBit b.testBit`
     - `post(read_{i+1}) = a_{i+1} ⊕ c_{i+1}`
     - `post(target_{i+1}) = b_{i+1} ⊕ c_{i+1}`
@@ -236,7 +236,7 @@ theorem gidney_interior_bit_preserves (i a b : Nat) (hi : 0 < i) (f : Nat → Bo
     on an arbitrary input function `f`, parameterized by the 5
     relevant bit values at positions 0, 1, 2, 3, 4.
 
-    Bit-extraction pattern: take Bool values as inputs, NOT a
+    Bit-extraction pattern: take Bool values as inputs, not a
     free Nat. This avoids the
     "decide on free Nat vars" obstacle entirely — the proof is
     pure Bool case-analysis (16 sub-goals over the 4 free Bool
@@ -580,7 +580,7 @@ example :
 /-- **Decide-witness for `post_last_bit_invariant` on (n=2, a=1, b=1)**.
     Validates that after forward cascade only (no
     final-CX), `target_1 = b_1 ⊕ c_1 = 0 ⊕ 1 = 1` (still propagated,
-    not yet canceled). This is the state BEFORE the final-CX layer. -/
+    not yet canceled). This is the state before the final-CX layer. -/
 example :
     Gidney.post_last_bit_invariant 2 1 1
       (gidney_forward_faithful_full_post_state 2 (adder_input_F 2 1 1)) := by

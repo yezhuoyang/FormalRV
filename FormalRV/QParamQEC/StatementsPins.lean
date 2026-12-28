@@ -47,7 +47,7 @@ theorem d1_merge_shape :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩]
       = some (QECStmt.mergeOp [⟨.lit 0, .lit 0, PKind.z⟩, ⟨.lit 1, .lit 0, PKind.z⟩]) := rfl
 
-/-- Its operator weight is the SUM of the two addressed logical weights — `3 + 3 = 6` at `d = 3`. -/
+/-- Its operator weight is the sum of the two addressed logical weights — `3 + 3 = 6` at `d = 3`. -/
 theorem d1_merge_weight : mergeWt d1 [⟨"P", 0, 0⟩, ⟨"P", 1, 0⟩] = some 6 := rfl
 
 /-- So the chain construction wants `w−1 = 5` ancilla data and `w = 6` ancilla check qubits. -/
@@ -57,10 +57,10 @@ theorem d1_merge_ancillas :
 
 /-! ## §4. A cross-code merge costs differently — surface(3) ⊗ Steane.
 
-`P[0][0]` has X-weight 3, `S[0][0]` has X-weight 3 as well here, but the two live in DIFFERENT
+`P[0][0]` has X-weight 3, `S[0][0]` has X-weight 3 as well here, but the two live in different
 codes, and §5 of `QEC_SURFACE_DESIGN.md` records that a cross-code joint measurement needs two
-ancilla systems plus a BRIDGE.  `mergeWt` below prices only the operator weight; the bridge is
-NOT yet modelled, and this theorem is therefore an UNDER-count, stated so it is visible. -/
+ancilla systems plus a bridge.  `mergeWt` below prices only the operator weight; the bridge is
+not yet modelled, and this theorem is therefore an under-count, stated so it is visible. -/
 
 theorem d1_cross_code_merge_weight :
     mergeWt d1 [⟨"P", 0, 0⟩, ⟨"S", 0, 0⟩] = some 6 := rfl
@@ -79,14 +79,14 @@ theorem merge_refuses_bad_block :
 theorem merge_refuses_unknown_family :
     mergeAt d1 PKind.z [⟨"Q", 0, 0⟩] = none := rfl
 
-/-- **AND THE COST IS `none`, NOT `some 0`.**  This is the theorem that stops an illegal merge
+/-- **And the cost is `none`, not `some 0`.**  This is the theorem that stops an illegal merge
 looking free: `xLogicalWt` returns `0` out of range, so a non-`Option` model would price this
 surgery at zero ancillas and pass every inequality-shaped check. -/
 theorem bad_address_has_no_cost_not_zero_cost :
     mergeWt d1 [⟨"P", 0, 1⟩] = none
     ∧ mergeAncData d1 [⟨"P", 0, 1⟩] = none := ⟨rfl, rfl⟩
 
-/-- The refusal is ATTRIBUTABLE: the sibling address IS accepted, so §5 is discriminating rather
+/-- The refusal is attributable: the sibling address is accepted, so §5 is discriminating rather
 than a builder that refuses everything. -/
 theorem the_sibling_address_is_accepted :
     mergeAt d1 PKind.z [⟨"P", 0, 0⟩]

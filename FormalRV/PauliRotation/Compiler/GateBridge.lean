@@ -77,7 +77,7 @@ theorem gateRots_countPi8 (g : Gate) :
       show ((gateRots g) ++ (gateRots h)).countP _ = Gate.tcount g + Gate.tcount h
       rw [List.countP_append, ihg, ihh]
 
-/-- Total rotation count, in terms of the INDEPENDENT `Resource/` walkers. -/
+/-- Total rotation count, in terms of the independent `Resource/` walkers. -/
 theorem gateRots_length (g : Gate) :
     (gateRots g).length
       = countX g + 3 * countCNOT g + 13 * countToffoli g := by
@@ -175,9 +175,9 @@ theorem gateRots_bounded (g : Gate) (hops : opsOK g = true) :
 
 /-! ## §4. The end-to-end theorems every gadget inherits. -/
 
-/-- **GADGET CORRECTNESS (optimizer leg)**: for any well-operand Gate-IR
+/-- **Gadget correctness (optimizer leg)**: for any well-operand Gate-IR
 gadget within width `n`, the ASAP-parallelized rotation program denotes
-EXACTLY the naive gate-by-gate rotation sequence. -/
+exactly the naive gate-by-gate rotation sequence. -/
 theorem gateRotSchedule_denote (n : Nat) (g : Gate)
     (hops : opsOK g = true) (hw : width g ≤ n) :
     RotProg.denote n (gateRotSchedule g) = seqDenote n (gateRots g) :=
@@ -185,7 +185,7 @@ theorem gateRotSchedule_denote (n : Nat) (g : Gate)
     ⟨(gateRots_bounded g hops r hr).1,
      le_trans (gateRots_bounded g hops r hr).2 hw⟩)
 
-/-- **GADGET T-COUNT**: the parallelized program's π/8 count IS the gadget's
+/-- **Gadget T-count**: the parallelized program's π/8 count is the gadget's
 `Gate.tcount` — compose with any existing per-gadget `tcount` theorem. -/
 theorem gateRotSchedule_countPi8 (g : Gate) :
     countPi8 (gateRotSchedule g) = Gate.tcount g := by
@@ -207,7 +207,7 @@ example :
 example :  -- operands distinct, fits in 3 qubits: the semantic theorem applies
     opsOK (.seq (.CX 2 1) (.seq (.CX 2 0) (.CCX 0 1 2))) = true
       ∧ width (.seq (.CX 2 1) (.seq (.CX 2 0) (.CCX 0 1 2))) ≤ 3 := by decide
-example :  -- CCX with operands in ANY order compiles (CCZ symmetric, sort₃)
+example :  -- CCX with operands in any order compiles (CCZ symmetric, sort₃)
     countPi8 (gateRotSchedule (.CCX 5 2 4)) = 7 := by decide
 
 end FormalRV.PauliRotation

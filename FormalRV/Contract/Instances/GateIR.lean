@@ -29,7 +29,7 @@ variable {Cfg : Type u}
 /-! ## §1. The interpretation
 
 A `Gate`-level certificate is parameterised only by how a call-site
-configuration encodes its ENTRY state; the action is always `Gate.applyNat`. -/
+configuration encodes its entry state; the action is always `Gate.applyNat`. -/
 
 /-- **The `Gate` interpretation.**  `inState` is the only per-gadget datum: the
 encoding of the configuration's arguments (and the caller's borrowed wires)

@@ -36,7 +36,7 @@ namespace FormalRV.Shor.Program.Gidney2025PaperCost
 
     This used to read `2^a − 1` here, justified by main.tex:1204's "need at least
     `2^6 − 6 − 1 = 57` CCZ states" being read as a *lower bound* in a timing argument rather than
-    as the cost. main.tex:996 states the same expression flatly as THE cost of the operation, in
+    as the cost. main.tex:996 states the same expression flatly as the cost of the operation, in
     the section that defines the cost model. The `− a` is the standard unary-iteration saving of
     one AND per address level. -/
 def lookupCost (a : Nat) : Nat := 2 ^ a - a - 1
@@ -97,29 +97,29 @@ def W4 (r : Row) : Nat := ceilDiv r.ell r.w4
     (main.tex:1013), which for `ℓ`-bit primes is `ℓ·|P| ≥ n·m/w₁`. -/
 def PP (r : Row) : Nat := ceilDiv (r.n * r.m) (r.ell * r.w1)
 
-/-- The loop3/unloop3 BODY address: the MERGED two windows the reference code reads. -/
+/-- The loop3/unloop3 body address: the merged two windows the reference code reads. -/
 def bodyAddr (r : Row) : Nat := 2 * r.w3
 
 /-! ## §3. tbl:subroutine-tallies, row by row
 
 Fractional operation counts are the paper's own (loop4 "1.5 additions", "2.5 lookups"); every
-row is carried in HALVES so no row loses precision to `Nat` truncation, and the sum is halved
+row is carried in halves so no row loses precision to `Nat` truncation, and the sum is halved
 once at the end. -/
 
-/-! The structure below is the paper's CODE (`assets/gen/detailed_example_code.py`), not its
+/-! The structure below is the paper's code (`assets/gen/detailed_example_code.py`), not its
 tbl:subroutine-tallies. Where the two disagree the code wins — it is the algorithm, the table is a
 summary of it. Three places disagree:
 
-  * **loop2/unloop2** (py:144-153) is a binary long division whose register SHRINKS one bit per
+  * **loop2/unloop2** (py:144-153) is a binary long division whose register shrinks one bit per
     step, so step `t` costs `add(R-t) + add(R-t-1)`, not `2·add(R)` for every step.
   * **loop4** (py:233-247) performs 2.5 additions and 1.5 lookups per window; the table's row
     lists 1.5 and 2.5 — the two columns are swapped. (unloop3's row, 2.5/1.5, matches its own code,
     which is how the inversion is visible.)
-  * **the loop1 vent clearing** (py:94-96) is `W1` phaseups at `w1`, once per shot. It sits OUTSIDE
-    the prime loop, so it appears in NO row of the table at all.
+  * **the loop1 vent clearing** (py:94-96) is `W1` phaseups at `w1`, once per shot. It sits outside
+    the prime loop, so it appears in no row of the table at all.
 
 This is not a judgement call about which reading is nicer: on the code's structure the model
-reproduces the paper's own published Toffoli column slightly BETTER than on the table's
+reproduces the paper's own published Toffoli column slightly better than on the table's
 (1.0036 vs 1.0098 at n = 2048, and comparably across the other six rows). Both readings agree with
 the paper to ~2%; the code's is the one the paper's number was actually generated from. -/
 
@@ -146,7 +146,7 @@ def rowsOf (r : Row) : List (String × Nat × Nat) :=
     -- outside the prime loop entirely, and outside tbl:subroutine-tallies
   , ("ventClear", W1 r,                      2 * phaseupCost r.w1) ]
 
-/-- **THE PAPER'S PER-SHOT TOFFOLI COUNT** for one row of its cost table. -/
+/-- **The paper's per-shot Toffoli count** for one row of its cost table. -/
 def perShot (r : Row) : Nat :=
   ((rowsOf r).map (fun x => x.2.1 * x.2.2)).foldl (· + ·) 0 / 2
 
@@ -194,8 +194,8 @@ def withinPct (pct target ours : Nat) : Bool :=
     rep s!"n={r.n}: model {t} vs paper {r.paperToffoli} (per-shot {perShot r})"
       (withinPct 3 r.paperToffoli t)
 
--- ...and the FAILURE mode is recorded too: reading the loop3-body address as the table's `w₃`
--- instead of the code's `2·w₃` misses every row LOW, by a drifting amount.  Kept as a guard so
+-- ...and the failure mode is recorded too: reading the loop3-body address as the table's `w₃`
+-- instead of the code's `2·w₃` misses every row low, by a drifting amount.  Kept as a guard so
 -- the resolution above cannot be quietly reverted.
 #guard
   let wrong (r : Row) : Nat :=
@@ -217,7 +217,7 @@ def withinPct (pct target ours : Nat) : Bool :=
 
 def rsa2048 : Row := table[2]!
 
-/-- **THE TARGET.** The paper's per-shot Toffoli count at RSA-2048. -/
+/-- **The target.** The paper's per-shot Toffoli count at RSA-2048. -/
 def paperPerShotToffoli : Nat := perShot rsa2048
 
 #guard rep s!"paper per-shot at n=2048 = {paperPerShotToffoli}" (paperPerShotToffoli == 709068218)
@@ -229,7 +229,7 @@ def paperPerShotToffoli : Nat := perShot rsa2048
 def withinFactor (k ours : Nat) : Bool :=
   decide (paperPerShotToffoli ≤ ours * k) && decide (ours ≤ paperPerShotToffoli * k)
 
-/-- The deleted program's count, kept ONLY as a regression witness: it must NOT pass. -/
+/-- The deleted program's count, kept only as a regression witness: it must not pass. -/
 def deletedProgramPerShot : Nat := 69697938880
 
 #guard
@@ -261,11 +261,11 @@ def oldSplitPhaseupCost (a : Nat) : Nat :=
 
 /-- **Our phaseup, as the program builds it** — `phaseupPP` (`gidneyGadgets` in `FormalRV/Shor/Program/GidneyPrograms/GadgetLibrary.lean`), which
     is the paper's own construction (main.tex:1455-1462): split the address in half, expand each
-    half into its POWER PRODUCT with AND gates, apply the masked phase flips as CZs, release both
+    half into its power product with AND gates, apply the masked phase flips as CZs, release both
     products by measurement. The two power products are the entire Toffoli cost.
 
-    It meets `phaseupCost` — the paper's `⌊√(2^a)⌋` — EXACTLY at `a = 5` and `a = 6`, which are
-    the only two widths this algorithm ever uses (`w₄ = 5`; `2·w₃ = 6`; `w₁ = 6`). It does NOT
+    It meets `phaseupCost` — the paper's `⌊√(2^a)⌋` — exactly at `a = 5` and `a = 6`, which are
+    the only two widths this algorithm ever uses (`w₄ = 5`; `2·w₃ = 6`; `w₁ = 6`). It does not
     agree at other widths, and the reason is a genuine inconsistency inside the paper — see the
     guards below. -/
 def ourPhaseupCost (a : Nat) : Nat :=
@@ -274,7 +274,7 @@ def ourPhaseupCost (a : Nat) : Nat :=
 #guard rep s!"per-gadget deltas at the sizes that matter: lookup(6) {ourLookupCost 6} vs {lookupCost 6}; add(33) {ourAddCost 33} vs {addCost 33}; phaseup(6) {ourPhaseupCost 6} vs {phaseupCost 6}"
   (ourLookupCost 6 == 63 && ourAddCost 33 == 33 && ourPhaseupCost 6 == 8)
 
--- THE PHASEUP GAP IS CLOSED AT THE WIDTHS THE ALGORITHM USES — and only there.
+-- The phaseup gap is closed at the widths the algorithm uses — and only there.
 --
 -- `w₄ = 5`, `2·w₃ = 6`, `w₁ = 6` are the only address widths any phaseup in this algorithm is
 -- given (tbl:logical-costs; the other six rows of the cost table use w₄ ∈ {5,6}, w₃ = 3, w₁ = 6,
@@ -284,10 +284,10 @@ def ourPhaseupCost (a : Nat) : Nat :=
     (ourPhaseupCost 5 == phaseupCost 5 && ourPhaseupCost 6 == phaseupCost 6
       && ourPhaseupCost 5 == 5 && ourPhaseupCost 6 == 8)
 
--- ...and NOT asymptotically. THE PAPER CONTRADICTS ITSELF ON THE PHASEUP BY A FACTOR OF ~2.
+-- ...and not asymptotically. The paper contradicts itself on the phaseup by a factor of ~2.
 --
 --   * main.tex:998  (the cost model)  — a phaseup has "a Toffoli cost of √(2^n) ± O(n)".
---   * main.tex:1523 (the appendix that CONSTRUCTS it) — "a phaseup can be done with 2√(2^n) AND
+--   * main.tex:1523 (the appendix that constructs it) — "a phaseup can be done with 2√(2^n) and
 --     gates, 2√(2^n) workspace qubits, and √(2^n) multi-target CZ gates".
 --
 -- An AND gate costs one Toffoli, so the appendix says 2√(2^n) Toffoli and the cost model says
@@ -295,7 +295,7 @@ def ourPhaseupCost (a : Nat) : Nat :=
 -- which is `2√(2^a) − a − 2` for even `a`. The two readings coincide at a = 5,6 only because the
 -- linear term `− a − 2` happens to cancel the factor 2 at exactly those widths.
 --
--- Recorded, not resolved, and NOT used to adjust anything: at a ∈ {5,6} the question does not
+-- Recorded, not resolved, and not used to adjust anything: at a ∈ {5,6} the question does not
 -- arise, and those are the only widths that occur. Anyone extending this to larger windows must
 -- decide which of the paper's two statements to follow.
 #guard
@@ -310,12 +310,12 @@ def ourPhaseupCost (a : Nat) : Nat :=
     (oldSplitPhaseupCost 5 == 34 && oldSplitPhaseupCost 6 == 42
       && ourPhaseupCost 5 == 5 && ourPhaseupCost 6 == 8)
 
-/-- The same eight-row tally, evaluated at OUR gadget costs instead of the paper's. This is what
+/-- The same eight-row tally, evaluated at our gadget costs instead of the paper's. This is what
     an AST walk of the program must reproduce. -/
 def ourPerShot (r : Row) : Nat :=
   let R := r.ell + lenm r
   let ba := bodyAddr r
-  -- loop2/unloop2: the long-division register SHRINKS one bit per step
+  -- loop2/unloop2: the long-division register shrinks one bit per step
   -- (detailed_example_code.py:144-153), so step `t` costs `add(R-t) + add(R-t-1)`.
   let loop2 : Nat :=
     ((List.range (lenm r)).map (fun t => ourAddCost (R - t) + ourAddCost (R - t - 1))).foldl (· + ·) 0
@@ -323,7 +323,7 @@ def ourPerShot (r : Row) : Nat :=
    + PP r * (2 * loop2) * 2
    + PP r * (2 * ourLookupCost (2 * r.w3))
    + PP r * (W3 r - 2) * W3 r * (2 * (2 * ourAddCost r.ell + ourLookupCost ba))
-   -- loop4: the CODE has 2.5 additions / 1.5 lookups per window (py:233-247); the table's
+   -- loop4: the code has 2.5 additions / 1.5 lookups per window (py:233-247); the table's
    -- 1.5/2.5 has the two columns swapped.
    + PP r * W4 r * (5 * ourAddCost r.f + 3 * ourLookupCost r.w4 + 2 * ourPhaseupCost r.w4)
    + PP r * (W3 r - 2) * 2 * W3 r

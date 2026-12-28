@@ -131,7 +131,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
       T) g3 with hg4def
   set g5 : Nat → Bool :=
     Gate.applyNat (copyWindow w (1 + 2 * w + A.span bits) j) g4 with hg5def
-  -- ── Standing zone facts ────────────────────────────────────────────────
+  -- Standing zone facts
   -- CX controls (y-wires) are never address wires.
   have hctrl_addr : ∀ i k, i < w → k < w →
       (1 + 2 * w + A.span bits) + j * w + i ≠ ulookup_address_idx k :=
@@ -205,7 +205,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
     have := hpos_high i hi
     unfold ulookup_address_idx
     omega
-  -- ── g (pre-step) register values, from the frame conjunct ─────────────
+  -- g (pre-step) register values, from the frame conjunct
   have hg_addr_clean : ∀ i, i < w → g (ulookup_address_idx i) = false := by
     intro i hi
     rw [hF _ (haddr_out i hi)]
@@ -245,7 +245,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
   have hg1_aug : ∀ i, i < bits →
       g1 (A.augendIdx (1 + 2 * w) i) = g (A.augendIdx (1 + 2 * w) i) :=
     fun i hi => hg1_frame _ (fun k hk => haug_ne_addr i hi k hk)
-  -- ── g₂ = QROM read: the table row lands in the addend register ────────
+  -- g₂ = QROM read: the table row lands in the addend register
   have hvlt : WindowedArith.window w y j < 2 ^ w := WindowedArith.window_lt w y j
   have hg2_addend : ∀ i, i < bits →
       g2 (A.addendIdx (1 + 2 * w) i)
@@ -317,7 +317,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
     intro i hi
     rw [hg3_frame _ (hand_out i hi)]
     exact hg2_and i hi
-  -- ── g₄ = QROM read again: the addend register is cleared ──────────────
+  -- g₄ = QROM read again: the addend register is cleared
   have hg4_addend : ∀ i, i < bits → g4 (A.addendIdx (1 + 2 * w) i) = false := by
     intro i hi
     rw [hg4def,
@@ -350,7 +350,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
         hg2_frame _ (hy_ne_pos i hi),
         hg1_frame _ (fun k hk => hctrl_addr i k hi hk)]
     exact hg_y i hi
-  -- ── g₅ = copyWindow again: the address register is cleared ────────────
+  -- g₅ = copyWindow again: the address register is cleared
   have hg5_addr : ∀ i, i < w → g5 (ulookup_address_idx i) = false := by
     intro i hi
     rw [hg5def,
@@ -360,7 +360,7 @@ theorem stepInv_stepT (A : Adder) (w bits : Nat) (T : Nat → Nat) (numWin y : N
         Bool.xor_self]
   have hg5_frame : ∀ p, (∀ i, i < w → p ≠ ulookup_address_idx i) → g5 p = g4 p :=
     fun p hp => copyWindow_frame w (1 + 2 * w + A.span bits) j g4 p hp
-  -- ── Reassemble the invariant for g₅ ───────────────────────────────────
+  -- Reassemble the invariant for g₅
   refine ⟨?_, ?_, ?_, ?_⟩
   · -- (F) frame off the block.
     intro p hp
@@ -460,8 +460,8 @@ theorem stepInv_fold (A : Adder) (w bits a numWin y : Nat) (hw : 0 < w)
 
 /-! ## §6. The headline: adder-generic windowed-multiplier value correctness. -/
 
-/-- **HEADLINE — adder-generic windowed-multiplier VALUE theorem.**
-    For ANY adder `A` (Cuccaro, Gidney, …), the full windowed multiplier
+/-- **Headline — adder-generic windowed-multiplier value theorem.**
+    For any adder `A` (Cuccaro, Gidney, …), the full windowed multiplier
     `windowedMulCircuitOf A w bits a numWin`, run on the encoded input
     `mulInputOf A w bits numWin y` (ctrl set, `y` in the y-register,
     everything else clean), leaves `(a·y) mod 2^bits` in the accumulator —

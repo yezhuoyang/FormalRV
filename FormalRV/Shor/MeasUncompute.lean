@@ -69,7 +69,7 @@ theorem tcount_mzList (L : List Nat) : EGate.tcount (mzList L) = 0 := by
   | cons q qs ih => simp [mzList, EGate.tcount, ih]
 
 /-- **Measurement-uncompute lookup-add** (Gidney l.276 with measurement-based uncompute):
-    read `T[a]` into the temp (= adder addend), `acc += temp`, then MEASURE-clear the temp
+    read `T[a]` into the temp (= adder addend), `acc += temp`, then measure-clear the temp
     instead of a second read. -/
 def measLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) : EGate :=
   EGate.seq (EGate.seq
@@ -78,7 +78,7 @@ def measLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) : EGate :=
     (mzList ((List.range W).map (addendIdx q_start)))
 
 /-- **Structural Toffoli count of the measurement-uncompute lookup-add**: `2·w·2^w + 2·bits`
-    — exactly HALF the lookup-read cost of the double-read `lookupAddAt`
+    — exactly half the lookup-read cost of the double-read `lookupAddAt`
     (`4·w·2^w + 2·bits`).  The measurement removes the second read (`mzList` is Toffoli-free),
     so the `4·w·2^w → 2·w·2^w` reduction is read off the verified `EGate` structure. -/
 theorem toffoli_measLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) :
@@ -108,7 +108,7 @@ AND-ancillas drops the per-row cost to `w`, halving the whole read to `w·2^w` �
 structural step toward the paper's `2^w` (the last factor `w` is the babbush Gray-code
 amortization, cited at l.594). -/
 
-/-- Compute-only unary-lookup iteration: `flips·cascade·cnots·flips`, with NO unitary
+/-- Compute-only unary-lookup iteration: `flips·cascade·cnots·flips`, with no unitary
     uncompute (the AND-ancillas are cleared by measurement afterwards). -/
 def unaryIterationCompute (w : Nat) (flips cnots : List Nat) : Gate :=
   Gate.seq (Gate.seq (Gate.seq (x_gates_from_indices flips) (prefix_and_cascade w))
@@ -136,7 +136,7 @@ def measUnaryRead (w : Nat) : List (List Nat × List Nat) → EGate
   | []            => EGate.base Gate.I
   | (f, c) :: rest => EGate.seq (measUnaryRead w rest) (measUnaryIteration w f c)
 
-/-- **Read cost `w·2^w` (= `7·w·#rows` T), HALF the unitary `unary_lookup_multi_iteration`
+/-- **Read cost `w·2^w` (= `7·w·#rows` T), half the unitary `unary_lookup_multi_iteration`
     (`2w·2^w`)** — the per-row uncompute is replaced by a Toffoli-free measurement. -/
 theorem tcount_measUnaryRead (w : Nat) (iters : List (List Nat × List Nat)) :
     EGate.tcount (measUnaryRead w iters) = 7 * w * iters.length := by
@@ -169,10 +169,10 @@ theorem toffoli_optLookupAdd (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) 
 /-! ## The babbush2018 unary-iteration QROM — `2^w − 1` Toffolis, no black box.
 
 Babbush et al. (arXiv:1805.03662, §III.A "Unary Iteration", §III.C "QROM"): build the
-one-hot index indicators by MERGING adjacent ANDs (representative-reuse), giving exactly
+one-hot index indicators by merging adjacent ANDs (representative-reuse), giving exactly
 `L − 1 = 2^w − 1` AND/Toffoli gates with `w = log L` ancillas (T-count `4L−4`), independent
 of the word width.  We construct it directly as an `EGate`: at each node compute one AND
-(`CCX`), REUSE it for both halves via a `CX` flip (`ctrl∧b ↦ ctrl∧¬b`), recurse, then
+(`CCX`), reuse it for both halves via a `CX` flip (`ctrl∧b ↦ ctrl∧¬b`), recurse, then
 measure-uncompute the AND (Toffoli-free).  The recursion `T(w) = 2·T(w−1) + 1` gives exactly
 `2^w − 1` Toffolis.  This is the construction the paper cites — now first-class and emittable. -/
 
@@ -212,15 +212,15 @@ theorem toffoli_unaryQROM (W : Nat) (T : Nat → Nat) (addrBase ancBase outBase 
   rw [tcount_unaryQROM, Nat.mul_div_cancel_left _ (by norm_num)]
 
 /-- **The fully-optimized lookup-add reaches the paper's `2^w − 1 + 2·bits` Toffolis**, with
-    NO black box: babbush unary read (`2^w − 1`) · Cuccaro add (`2·bits`) · measure-clear.
+    no black box: babbush unary read (`2^w − 1`) · Cuccaro add (`2·bits`) · measure-clear.
     This closes the Gray-code/amortization factor structurally — the lookup cost is now
     `≈ 2^w + 2·bits`, matching Gidney–Ekerå's `2^{c_mul+c_exp}` lookup.
 
-    WARNING (value semantics): this circuit has a PROVEN value-level LAYOUT defect for
+    Warning (value semantics): this circuit has a proven value-level layout defect for
     `W ≥ 2` — `babbushLookupAddValueSpec_unsatisfiable` and `babbushLookupAdd_misses_table`
     in `FormalRV.Shor.MeasUncomputeValue` show no decoder pair can make it implement the
     table lookup-add.  The Toffoli-count theorems below remain valid (counts are
-    layout-independent).  For the layout-corrected, value-CORRECT variant import
+    layout-independent).  For the layout-corrected, value-correct variant import
     `FormalRV.Shor.MeasUncomputeAt` and use `babbushLookupAddAt`. -/
 def babbushLookupAdd (w W : Nat) (T : Nat → Nat) (bits addrBase ancBase outBase q_start : Nat) : EGate :=
   EGate.seq (EGate.seq
@@ -243,7 +243,7 @@ theorem toffoli_babbushLookupAdd (w W : Nat) (T : Nat → Nat)
 /-! ## Value-correctness of the measurement-uncompute step.
 
 The measurement clears the temp register without disturbing the accumulator, so
-`measLookupAdd` computes the SAME accumulator as the (proven-correct) unitary read+adder. -/
+`measLookupAdd` computes the same accumulator as the (proven-correct) unitary read+adder. -/
 
 theorem applyNat_mzList_clears (L : List Nat) (f : Nat → Bool) {p : Nat} (hp : p ∈ L) :
     EGate.applyNat (mzList L) f p = false := by

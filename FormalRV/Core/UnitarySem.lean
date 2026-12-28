@@ -15,7 +15,7 @@ as a `2^dim × 2^dim` complex matrix through `uc_eval`. It gathers the `UnitaryS
 Kronecker products and a reindex, `pad_ctrl`, built from the projector decomposition, and `pad_u_mul_pad_u`),
 `UnitarySemantics` (disjoint-qubit commutation of padded gates, `uc_eval` and circuit equivalence `UCom.equiv`),
 `CircuitEquivalences` (single-qubit circuit identities after SQIR's `Equivalences.v`), `SkipIdEquivalences`
-(SKIP and ID laws, `pad_u_id` and padded powers) and `PadCtrlAndCongruence` (`pad_ctrl` identities and
+(skip and ID laws, `pad_u_id` and padded powers) and `PadCtrlAndCongruence` (`pad_ctrl` identities and
 congruence of sequencing). Resource counts use the gate-level `Framework.Gate` instead; this matrix layer serves
 algorithm-correctness proofs.
 -/

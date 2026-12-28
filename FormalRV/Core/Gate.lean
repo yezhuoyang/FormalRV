@@ -40,7 +40,7 @@ small instances; usable as the right-hand side of `paper_claim_*` proofs. -/
 /-- T-gate count under the textbook 7-T Toffoli decomposition.
     Cliffords (X, CX) and identity are free. Optimizations like
     Gidney 2018's logical-AND (4-T per Toffoli) appear as separate
-    Gate variants, NOT by mutating tcount. -/
+    Gate variants, not by mutating tcount. -/
 def tcount : Gate → Nat
   | I            => 0
   | X _          => 0

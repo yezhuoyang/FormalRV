@@ -81,7 +81,7 @@ theorem controlled_X_acts_on_basis (n q t : Nat) (f : Nat → Bool)
 
 /-! ## Step 4: `controlled_Rz` — the controlled-Z-axis-phase gate
 
-This is the smallest NONTRIVIAL controlled-rotation. Rotation convention
+This is the smallest nontrivial controlled-rotation. Rotation convention
 verified by inspection of `Framework/UnitarySem.lean:170`:
 
   `rotation θ φ λ = !![cos(θ/2),       -exp(iλ)·sin(θ/2);
@@ -406,7 +406,7 @@ private theorem proj1_mul_rotation_phase (α : ℝ) :
 /-- **Control-phase absorption** (Task 2 / L1 of the user's plan).
 
 When the control-side phase `pad_u q (rotation 0 0 α) = P(α)_q` is
-applied AFTER (right-multiplied by) a `pad_ctrl q t M`, it gets absorbed
+applied after (right-multiplied by) a `pad_ctrl q t M`, it gets absorbed
 as a scalar `exp(iα)` on the inner target matrix:
 
     pad_ctrl dim q t M  *  pad_u dim q (rotation 0 0 α)
@@ -629,7 +629,7 @@ private theorem rotation_ABC_eq_one (θ φ lam : ℝ) :
          Complex.exp (((-↑lam - ↑φ) / 2 : ℂ) * Complex.I) *
          Complex.exp (((↑lam - ↑φ) / 2 : ℂ) * Complex.I)) * hsc + h_phase_cancel
 
-/-- **MATRIX-EQUALITY THEOREM for `controlled_R`** (the L3 capstone
+/-- **Matrix-equality theorem for `controlled_R`** (the L3 capstone
 of the user's plan): the matrix semantics of the `controlled_R q t
 θ φ λ` circuit equals the projector-decomposition form
 `pad_ctrl dim q t (rotation θ φ λ)`.
@@ -740,7 +740,7 @@ theorem uc_eval_control_app2_CNOT_eq_proj_decomp {dim : Nat} (q m n : Nat)
 /-! ## Step 15: freshness-commutation + general controlled-circuit theorem
 
 The last structural piece: for any well-typed `BaseUCom` whose qubit-set
-avoids `q`, `uc_eval c` commutes with `pad_u dim q U` for ANY `U`. This
+avoids `q`, `uc_eval c` commutes with `pad_u dim q U` for any `U`. This
 is the key sub-lemma for the inductive proof of the structural
 controlled-circuit theorem below. -/
 
@@ -798,7 +798,7 @@ private theorem padq_proj1_mul_proj0 (dim q : Nat) :
     pad_u dim q proj1 * pad_u dim q proj0 = 0 := by
   rw [pad_u_mul_pad_u dim q proj0 proj1, proj1_mul_proj0, pad_u_zero]
 
-/-- **GENERAL CONTROLLED-CIRCUIT SEMANTIC THEOREM**.
+/-- **General controlled-circuit semantic theorem**.
 
 For any well-typed `BaseUCom dim` `c` and any fresh control qubit `q`,
 the matrix semantics of the controlled circuit `control q c` is the
@@ -968,7 +968,7 @@ theorem phase_projector_apply {dim : Nat} (i : Nat) (ζ : ℂ)
 
 /-- **Recursive phase-projector product**, ordered to match
 `uc_eval (controlled_powers f m)`: the latest projector is on the
-LEFT (because `uc_eval (UCom.seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`
+left (because `uc_eval (UCom.seq c₁ c₂) = uc_eval c₂ * uc_eval c₁`
 and `controlled_powers f (n+1) = seq (controlled_powers f n) (control n (f n))`). -/
 noncomputable def phase_projector_product {dim : Nat}
     (ζ : Nat → ℂ) : Nat → Matrix (Fin (2^dim)) (Fin (2^dim)) ℂ

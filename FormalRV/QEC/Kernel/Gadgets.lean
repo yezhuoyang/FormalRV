@@ -37,14 +37,14 @@ open FormalRV.QEC.Kernel.Resource
 /-! ## §1. Syndrome extraction, charged as a circuit.
 
 One `prep` and one `meas` per check per round, `cxPerCheck` CNOTs per check.  Since preps and
-measurements are equal and CNOTs are derived from them, ONE walk carries all three columns. -/
+measurements are equal and CNOTs are derived from them, one walk carries all three columns. -/
 
 /-- Stabilizer checks one statement measures, at merge arity `k` and distance `d`. -/
 def stmtChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECStmt → Nat
   | .extract r _ => r.eval env * P.checksPerRound k d
   | _ => 0
 
-/-- **CHECKS MEASURED BY A PROGRAM**, summed exactly over the loop. -/
+/-- **Checks measured by a program**, summed exactly over the loop. -/
 def progChecks (P : PhysSpec) (d k : Nat) (env : String → Nat) : QECProg → Nat
   | .skip => 0
   | .stmt s => stmtChecks P d k env s
@@ -63,13 +63,13 @@ def progPreps (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : 
 def progMeas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p
 
-/-- CNOTs: the check count times the fan.  DERIVED, not typed. -/
+/-- CNOTs: the check count times the fan.  Derived, not typed. -/
 def progCX (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) : Nat :=
   progChecks P d k env p * P.cxPerCheck
 
 /-! ## §2. The charge is the repo's own circuit model. -/
 
-/-- **ONE `extract` COSTS EXACTLY `ResourceLayers.surgeryPhys`.**  So this is the existing
+/-- **One `extract` costs exactly `ResourceLayers.surgeryPhys`.**  So this is the existing
 circuit model instantiated on the AST, not a competing account of what a syndrome round costs. -/
 theorem stmtChecks_is_surgeryPhys (P : PhysSpec) (d k : Nat) (env : String → Nat) (r : IdxExpr) :
     stmtChecks P d k env (.extract r) = (surgeryPhys P k d (r.eval env)).preps := rfl
@@ -80,11 +80,11 @@ theorem extract_columns_agree (P : PhysSpec) (d k : Nat) (env : String → Nat) 
       ∧ progMeas P d k env (.stmt (.extract r)) = (surgeryPhys P k d (r.eval env)).measGates :=
   ⟨rfl, rfl⟩
 
-/-- **PREPS AND MEASUREMENTS BALANCE**, at every program — one reset and one readout per check. -/
+/-- **Preps and measurements balance**, at every program — one reset and one readout per check. -/
 theorem preps_eq_meas (P : PhysSpec) (d k : Nat) (env : String → Nat) (p : QECProg) :
     progPreps P d k env p = progMeas P d k env p := rfl
 
-/-- **AND EXTRACTION IS NOT FREE.**  A `d`-round extraction on a 2-patch merge at `d = 25`
+/-- **And extraction is not free.**  A `d`-round extraction on a 2-patch merge at `d = 25`
 measures `2(d²−1)+1 = 1249` checks per round, so `31 225` checks, `31 225` preps, `31 225`
 measurements and `124 900` CNOTs. -/
 theorem extraction_is_not_free :
@@ -92,7 +92,7 @@ theorem extraction_is_not_free :
       ∧ progCX rotatedPhys 25 2 (fun _ => 0) (.stmt (.extract (.lit 25))) = 124900 := by
   refine ⟨by decide, by decide⟩
 
-/-- **AND A NON-EXTRACTING STATEMENT COSTS NOTHING** — the control. -/
+/-- **And a non-extracting statement costs nothing** — the control. -/
 theorem syscalls_emit_no_checks (P : PhysSpec) (d k : Nat) (env : String → Nat) (g : RegionE) :
     progChecks P d k env (.stmt (.request g)) = 0
       ∧ progChecks P d k env (.stmt .release) = 0
@@ -103,7 +103,7 @@ theorem syscalls_emit_no_checks (P : PhysSpec) (d k : Nat) (env : String → Nat
 
 Without these, discharging a per-gadget constant forces `whnf` through the whole compiled block,
 which exhausts the elaborator once eight surgery blocks are nested.  Stating the `seq`/`stmt` arms
-as rewrite rules makes the same constant a few `simp` steps.  This is a TOOLING fix, not a change of
+as rewrite rules makes the same constant a few `simp` steps.  This is a tooling fix, not a change of
 model: every lemma below is `rfl`. -/
 
 @[simp] theorem progChecks_seq (P : PhysSpec) (d k : Nat) (env : String → Nat) (a b : QECProg) :
@@ -142,7 +142,7 @@ back, decode.  The `S` correction is a Clifford and is tracked in the frame — 
 /-- The routing corridor for the teleportation merge. -/
 def teleCorridor : RegionE := (.cells [(.lit 0, .lit 1)])
 
-/-- **ONE `T` GATE**, consuming one system-supplied `|T⟩`. -/
+/-- **One `T` gate**, consuming one system-supplied `|T⟩`. -/
 def tGadget (data magicPatch : IdxExpr) (d : IdxExpr) : QECProg :=
   .seq (.stmt (.magic .tState (.lit 1)))
     (.seq (.stmt (.request teleCorridor))
@@ -151,11 +151,11 @@ def tGadget (data magicPatch : IdxExpr) (d : IdxExpr) : QECProg :=
           (.seq (.stmt .split)
             (.seq (.stmt .release) (.stmt (.decode d)))))))
 
-/-- **THE T GADGET IS SYSCALL-DISCIPLINED** — it returns the corridor it takes. -/
+/-- **The T gadget is syscall-disciplined** — it returns the corridor it takes. -/
 theorem tGadget_syscallOK :
     Syscall.syscallOK (tGadget (.lit 0) (.lit 1) (.lit 25)) = true := by decide
 
-/-- **ITS COST.**  One magic state, one seam, and four system calls — magic, request, release and
+/-- **Its cost.**  One magic state, one seam, and four system calls — magic, request, release and
 decode.  The decode is what a feed-forward correction must wait for. -/
 theorem tGadget_cost (env : String → Nat) (data mp : IdxExpr) (d : IdxExpr) :
     Resource.progMagic env (tGadget data mp d) = 1
@@ -164,23 +164,23 @@ theorem tGadget_cost (env : String → Nat) (data mp : IdxExpr) (d : IdxExpr) :
       ∧ Resource.progCycles env (tGadget data mp d) = d.eval env :=
   ⟨rfl, rfl, rfl, by simp [tGadget, Resource.progCycles, Resource.stmtCycles]⟩
 
-/-- **AND ITS CONCRETE EXTRACTION CIRCUIT** at `d = 25` on the two-patch merge. -/
+/-- **And its concrete extraction circuit** at `d = 25` on the two-patch merge. -/
 theorem tGadget_checks :
     progChecks rotatedPhys 25 2 (fun _ => 0) (tGadget (.lit 0) (.lit 1) (.lit 25)) = 31225 := by
   decide
 
 /-! ## §4. `CCZ` from eight `|T⟩` — the Cain–Xu gadget's resource shape. -/
 
-/-- **THE `CCZ` GADGET**: eight T-teleportations.  Written as a LOOP, so its printed size does not
+/-- **The `CCZ` gadget**: eight T-teleportations.  Written as a loop, so its printed size does not
 depend on the eight. -/
 def cczFrom8T (d : IdxExpr) : QECProg :=
   .forRange "u" (.lit 0) (.lit 8) (tGadget (.var "u") (.add (.var "u") (.lit 100)) d)
 
-/-- **THE `CCZ` GADGET IS SYSCALL-DISCIPLINED**, including across the loop — its body is
+/-- **The `CCZ` gadget is syscall-disciplined**, including across the loop — its body is
 balanced, so eight trips leak nothing. -/
 theorem cczFrom8T_syscallOK : Syscall.syscallOK (cczFrom8T (.lit 25)) = true := by decide
 
-/-- **IT CONSUMES EXACTLY EIGHT MAGIC STATES**, opens eight seams and issues 32 system calls. -/
+/-- **It consumes exactly eight magic states**, opens eight seams and issues 32 system calls. -/
 theorem cczFrom8T_cost (d : IdxExpr) (env : String → Nat) :
     Resource.progMagic env (cczFrom8T d) = 8
       ∧ Resource.progMerges env (cczFrom8T d) = 8
@@ -189,14 +189,14 @@ theorem cczFrom8T_cost (d : IdxExpr) (env : String → Nat) :
     simp [cczFrom8T, tGadget, Resource.progMagic, Resource.progMerges, Resource.progSyscalls,
           Resource.stmtMagic, Resource.stmtMerges, Resource.stmtSyscalls, sumOver, nexpr_eval]
 
-/-- **ITS RUNTIME IS EIGHT EXTRACTIONS** — the T-teleportations are sequential here, so the gadget
+/-- **Its runtime is eight extractions** — the T-teleportations are sequential here, so the gadget
 costs `8d` cycles.  A parallelised factory would do better; this models the serial gadget. -/
 theorem cczFrom8T_cycles (D : Nat) (env : String → Nat) :
     Resource.progCycles env (cczFrom8T (.lit D)) = 8 * D := by
   simp [cczFrom8T, tGadget, Resource.progCycles, Resource.stmtCycles, sumOver, nexpr_eval]
   ring
 
-/-- **AND ITS CONCRETE SYNDROME-EXTRACTION CIRCUIT** at `d = 25`: eight two-patch merges of 25
+/-- **And its concrete syndrome-extraction circuit** at `d = 25`: eight two-patch merges of 25
 rounds each, `8 × 31 225 = 249 800` checks — so `249 800` preps, `249 800` measurements and
 `999 200` CNOTs for one `CCZ`. -/
 theorem cczFrom8T_checks :
@@ -204,7 +204,7 @@ theorem cczFrom8T_checks :
       ∧ progCX rotatedPhys 25 2 (fun _ => 0) (cczFrom8T (.lit 25)) = 999200 := by
   refine ⟨by decide, by decide⟩
 
-/-- **THE SYSCALL LATENCY OF ONE `CCZ`.**  Under `demoSyscalls`: eight magic draws at 10 cycles,
+/-- **The syscall latency of one `CCZ`.**  Under `demoSyscalls`: eight magic draws at 10 cycles,
 eight corridor round-trips at 2, eight decodes at `25 + 10`.  A gadget whose syscalls were free
 would report zero here. -/
 theorem cczFrom8T_latency (env : String → Nat) :
@@ -212,7 +212,7 @@ theorem cczFrom8T_latency (env : String → Nat) :
   simp [cczFrom8T, tGadget, Resource.progSyscallLatency, Resource.stmtSyscallLatency,
         demoSyscalls, sumOver, nexpr_eval]
 
-/-- **THE FACTORY BANK IS A PEAK, NOT A SUM** — eight draws reuse one bank, so the gadget occupies
+/-- **The factory bank is a peak, not a sum** — eight draws reuse one bank, so the gadget occupies
 four factory tiles, not thirty-two. -/
 theorem cczFrom8T_factory_is_peak :
     Resource.progFactoryTiles demoSyscalls (cczFrom8T (.lit 25)) = 4 := rfl

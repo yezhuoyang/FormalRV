@@ -63,7 +63,7 @@ theorem lookupAdditionCount_eq (n n_e : ℚ) :
 
 /-! ## Exact closed forms (with `n_e = 1.5 n`). -/
 
-/-- The EXACT Toffoli count of the paper's model at `n_e = 1.5 n`:
+/-- The exact Toffoli count of the paper's model at `n_e = 1.5 n`:
     `123/512 · n³ + 369/1048576 · n³ lg n + 1230/1048576 · n³ + 123 · n²`. -/
 theorem toffoliCount_closed (n L : ℚ) :
     toffoliCount n (3 * n / 2) L
@@ -140,7 +140,7 @@ invent what the paper does not state as a formula). -/
 
 /-- The three `n`-qubit work registers of the windowed modular exponentiation: the running
     product (`productreg`, l.508), the multiplier/input factor, and the target/scratch.
-    The exponent register is recycled via the semiclassical QFT (l.486) and so does NOT
+    The exponent register is recycled via the semiclassical QFT (l.486) and so does not
     contribute to the steady-state space — which is why the leading qubit count is `3n`,
     not `3n + n_e`. -/
 def workRegisterQubits (n : ℕ) : ℕ := n + n + n
@@ -161,10 +161,10 @@ def perAddDeviation (n n_e : ℚ) : ℚ := n / (1024 * (n ^ 2 * n_e * 1024))
     (subadditivity, Gidney Thm 2.10). -/
 def totalDeviation (n n_e : ℚ) : ℚ := lookupAdditionCount n n_e * perAddDeviation n n_e
 
-/-- **The total approximation deviation is a CONSTANT `41/536870912 ≈ 7.64·10⁻⁸`,
+/-- **The total approximation deviation is a constant `41/536870912 ≈ 7.64·10⁻⁸`,
     independent of `n` and `n_e`** — the `n²·n_e` factors cancel.  This verifies the paper's
     `TotalDeviation ≈ 10⁻⁷` (main.tex:753): the padding `g_pad ∝ lg n` is engineered exactly
-    so the approximation error does NOT grow with the problem size.  (Honest note: this is
+    so the approximation error does not grow with the problem size.  (Honest note: this is
     the precise reason the resource counts carry the `+lg n` terms — the per-shot `lg n`
     overhead is the price of keeping the fidelity, hence the shot count, constant in `n`.) -/
 theorem totalDeviation_eq_const (n n_e : ℚ) (hn : n ≠ 0) (hne : n_e ≠ 0) :

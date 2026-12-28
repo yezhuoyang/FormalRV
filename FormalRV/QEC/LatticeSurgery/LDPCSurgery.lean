@@ -149,7 +149,7 @@ def dimensions_consistent (g : SurgeryGadget) : Bool :=
     equals the GF(2) sum of the rows of merged_hx selected by
     span_witness.  This is the qianxu kernel-condition
     `⟨ℒ⟩ = f_X'ᵀ · ker(H_X'ᵀ)` restated as a row-span identity
-    over the MERGED matrix, decidable on concrete instances. -/
+    over the merged matrix, decidable on concrete instances. -/
 def targets_logical_correctly (g : SurgeryGadget) : Bool :=
   decide (row_combination g.span_witness g.merged_hx = g.target_pauli)
 
@@ -197,7 +197,7 @@ def verify_surgery_gadget (g : SurgeryGadget) : Bool :=
 
 /-! ## Schedule-level verifier
 
-    A real Cuccaro N-bit submission's PPM stream is a SEQUENCE
+    A real Cuccaro N-bit submission's PPM stream is a sequence
     of surgery gadgets.  The framework verifies each gadget
     independently.  Compositional fault tolerance follows from
     standard FT-circuit construction theorems (the implementer

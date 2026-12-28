@@ -576,7 +576,7 @@ theorem prefix_and_cascade_correct
     **Verified-tier review chain (lookup side)** — composition
     of the n-step forward cascade (`prefix_and_cascade_correct`) with its uncomputation
     is the identity matrix. Confirms that without measurement-based
-    uncomputation, the lookup ancillas ARE faithfully reset to zero
+    uncomputation, the lookup ancillas are faithfully reset to zero
     on the basis-state image. -/
 theorem prefix_and_cascade_uncompute_eq_one
     (dim : Nat) (hdim : 0 < dim) :
@@ -614,7 +614,7 @@ theorem prefix_and_cascade_uncompute_eq_one
               * uc_eval (Gate.toUCom dim (prefix_and_cascade n))) = 1
       rw [hstep, Matrix.one_mul]
       -- Now: uc_eval (toUCom uncompute n) * uc_eval (toUCom cascade n) = 1.
-      -- This IS uc_eval (toUCom (seq cascade n uncompute n)) by defeq.
+      -- This is uc_eval (toUCom (seq cascade n uncompute n)) by defeq.
       exact ih
 
 /-! ## Bridge to PaperClaims
@@ -670,7 +670,7 @@ example : gray_code_residual_ratio 6 6 = (69, 64) := by decide
     Toffolis of cascade setup are amortized away (or attributed to a
     previous lookup), the Gray-code count matches the paper exactly.
 
-    With both the Gidney measurement-based AND and the Gray-code
+    With both the Gidney measurement-based and and the Gray-code
     amortization, the lookup-side gap reduces to this single
     `n_addr - 1` initial-cascade term. -/
 
@@ -697,7 +697,7 @@ example :
   gray_code_residual_eq_n_addr_minus_one 6 6 (by decide) (by decide)
 
 /-- **Lookup-side review closure**: the Lean count exceeds the paper
-    count by EXACTLY `n_addr - 1` Toffolis (the initial-cascade setup).
+    count by exactly `n_addr - 1` Toffolis (the initial-cascade setup).
     Combined with the Gidney closure, the 12× gap at
     q_a=6 is **fully attributed**: 6× from Gray-code (formalized,
     residual `n_addr - 1 = 5`), 2× from Gidney (closed). -/
@@ -1130,7 +1130,7 @@ theorem Lookup.x_flip_post_state_frame
     exact ih h_tail
 
 /-- **CNOT-layer frame condition**: positions not in the target list
-    AND not equal to the control are unchanged. (The control itself
+    and not equal to the control are unchanged. (The control itself
     is preserved by a separate lemma since CX never targets ctrl.) -/
 theorem Lookup.cnot_layer_post_state_frame
     (ctrl : Nat) (xs : List Nat) (f : Nat → Bool) (j : Nat) (h : j ∉ xs) :
@@ -1204,7 +1204,7 @@ theorem Lookup.x_flip_post_state_at
       exact ih (List.nodup_cons.mp h_nodup).2 h_tail
 
 /-- **CNOT-layer value-at-element**: for `tgt ∈ xs` with `xs.Nodup`
-    AND `ctrl ∉ xs` (so the control wire is preserved), the layer
+    and `ctrl ∉ xs` (so the control wire is preserved), the layer
     XORs `f tgt` with `f ctrl` exactly once. -/
 theorem Lookup.cnot_layer_post_state_at
     (ctrl : Nat) (xs : List Nat) (h_nodup : xs.Nodup)
@@ -1320,8 +1320,8 @@ theorem prefix_and_step_post_state_at_and_succ
 /-- **Boolean-level step involution**: applying `prefix_and_step_post_state k`
     twice yields the identity. The step's only write is to `ulookup_and_idx k`,
     XORing it with a frame (`f ctrl ∧ f addr_0` for k=0, `f and_{k-1} ∧ f addr_k`
-    for k>0). The frame depends only on positions OTHER than `and_k`, so the
-    second application sees the SAME frame value, and the XOR cancels.
+    for k>0). The frame depends only on positions other than `and_k`, so the
+    second application sees the same frame value, and the XOR cancels.
 
     Holds for arbitrary `f` — no clean-state hypothesis. -/
 theorem prefix_and_step_post_state_involution

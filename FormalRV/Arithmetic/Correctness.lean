@@ -307,7 +307,7 @@ theorem Gate.applyNat_oob
       rw [ih₂ hwt₂ (Gate.applyNat g₁ f)]
       exact ih₁ hwt₁ f
 
-/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends ONLY on the
+/-- **Input locality.**  A `dim`-well-typed gate's action on every qubit `< dim` depends only on the
     input restricted to `[0, dim)` — it never reads or writes outside its declared register. -/
 theorem applyNat_congr_lt (dim : Nat) :
     ∀ (g : Gate), Gate.WellTyped dim g → ∀ (f f' : Nat → Bool),

@@ -54,7 +54,7 @@ def conjOp : PhysOp → PauliString → PauliString
   | .prep _ _, p => p
   | .meas _ _, p => p
 
-/-- Conjugate an observable through a circuit, folding in FORWARD op order.
+/-- Conjugate an observable through a circuit, folding in forward op order.
 
     Convention note: textbook back-conjugation of a final observable through
     `g₁; …; g_k` applies `g_k` first; this forward fold agrees with it
@@ -76,7 +76,7 @@ def MeasBasis.toPauli : MeasBasis → Pauli
 def ancillaObs (b : MeasBasis) (w anc : Nat) : PauliString :=
   ⟨Phase.plus, (List.replicate w Pauli.I).set anc b.toPauli⟩
 
-/-- What a check block MEASURES on the `w`-qubit register (Heisenberg
+/-- What a check block measures on the `w`-qubit register (Heisenberg
     picture): its ancilla observable conjugated back through its ops. -/
 def CheckBlock.measuredObs (w : Nat) (b : CheckBlock) : PauliString :=
   conjOps b.ops (ancillaObs b.basis w b.anc)
@@ -175,7 +175,7 @@ private theorem map_bit_getD (f : Bool → Pauli) (row : List Bool) (j : Nat)
 
 /-- **Z-check block semantics.**  The data-register part of what the block
     `(prep |0⟩ anc; CX s→anc for s ∈ supp(row); meas Z anc)` measures is
-    EXACTLY the check's Pauli lowering `zStab row` — parametric in the row,
+    exactly the check's Pauli lowering `zStab row` — parametric in the row,
     the ancilla position (at or above the data register), and the register
     width. -/
 theorem measuredObs_zBlock (w n anc : Nat) (row : List Bool)
@@ -331,7 +331,7 @@ private theorem measuredDataObs_zBlocksFrom (n w : Nat) (rows : BoolMat) :
       (fun r hr => hrows r (List.mem_cons_of_mem _ hr))
     simpa [Round.measuredDataObs] using this
 
-/-- **HEADLINE.**  The compiled syndrome-extraction round of ANY well-shaped
+/-- **Headline.**  The compiled syndrome-extraction round of any well-shaped
     CSS code measures, on the data register, exactly the code's lowered
     stabilizer list `c.toStabilizers` — the parametric generalization of the
     `GateSyndromeWorkedExample` [[4,2,2]] `decide` demo.  Combined with
@@ -369,7 +369,7 @@ theorem xRow_eq_xStab (l : List Bool) :
 theorem zRow_eq_zStab (l : List Bool) :
     FormalRV.Framework.SurgeryCorrect.zRow l = FormalRV.QEC.CSSCode.zStab l := rfl
 
-/-- The compiled extraction round of a surgery gadget's MERGED code measures
+/-- The compiled extraction round of a surgery gadget's merged code measures
     exactly the merged stabilizers (X-checks then Z-checks) — the operators
     whose `measureChecks` fold is the verified lattice-surgery merge. -/
 theorem extractionRound_measures_merged (g : SurgeryGadget)
@@ -391,11 +391,11 @@ theorem extractionRound_measures_merged (g : SurgeryGadget)
       List.map_congr_left (fun l _ => zRow_eq_zStab l)]
 
 /-- **The chain-capstone.**  Running the measured data observables of the
-    compiled circuit through the Gottesman PPM update IS the lattice-surgery
+    compiled circuit through the Gottesman PPM update is the lattice-surgery
     merge: `measureChecks` of the merged X-checks then the merged Z-checks —
     the state-map whose single-type stages are the subjects of
     `SurgeryCorrect`'s (R)-readout identity and (N)-preservation theorems.
-    The COMPOSED (N) for this full fold is `extraction_preserves_commuting`
+    The composed (N) for this full fold is `extraction_preserves_commuting`
     below; the (R) identity applies to the circuit's X-prefix via
     `extraction_measures_readout`. -/
 theorem extraction_implements_merge (g : SurgeryGadget)
@@ -413,11 +413,11 @@ theorem extraction_implements_merge (g : SurgeryGadget)
   unfold FormalRV.Framework.SurgeryCorrect.measureChecks
   exact List.foldl_append ..
 
-/-- **Composed non-disturbance (N) for the COMPILED CIRCUIT.**  Any operator
+/-- **Composed non-disturbance (N) for the compiled circuit.**  Any operator
     of the pre-merge stabilizer state that commutes with every observable the
     compiled circuit measures is preserved through the circuit's whole
     state-map — `mem_measureChecks_of_commutesAll` applied to the measured
-    list, made a statement about the SYNTACTIC object via
+    list, made a statement about the syntactic object via
     `extractionRound_measures_merged`. -/
 theorem extraction_preserves_commuting (g : SurgeryGadget)
     (hxr : ∀ row ∈ g.merged_hx, row.length = g.merged_n)
@@ -434,7 +434,7 @@ theorem extraction_preserves_commuting (g : SurgeryGadget)
   exact FormalRV.Framework.SurgeryCorrect.mem_measureChecks_of_commutesAll
     _ L s hmem hcomm
 
-/-- **Readout (R) on the COMPILED CIRCUIT.**  The first `|merged_hx|`
+/-- **Readout (R) on the compiled circuit.**  The first `|merged_hx|`
     observables the compiled circuit measures are exactly the merged
     X-checks (a syntactic prefix identity), and the span-witness-selected
     signed product of those checks reads the target logical Pauli — the

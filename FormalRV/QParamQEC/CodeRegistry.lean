@@ -68,11 +68,11 @@ def canon : String → Option String
   | "LPTiny" | "lpTiny" | "lptiny"   => some "LPTiny"
   | _                                => none
 
-/-- Every canonical registry name.  THE ANTI-DRIFT ANCHOR — the `#guard`s at the foot of this
+/-- Every canonical registry name.  The anti-drift anchor — the `#guard`s at the foot of this
 module quantify over it, so a name added to one chain and forgotten in another fails the build. -/
 def names : List String := ["LP16", "LP20", "LP24", "LPProc", "LPTiny"]
 
-/-- The CONSTRUCTION.  A `match` arm, not a table field: evaluating a non-taken arm costs
+/-- The construction.  A `match` arm, not a table field: evaluating a non-taken arm costs
 nothing, and `Instances.lp20` costs ~15 s to force. -/
 def code? (nm : String) : Option CSSCode :=
   match canon nm with
@@ -85,8 +85,8 @@ def code? (nm : String) : Option CSSCode :=
 
 /-- `(n, k)` — the two numbers `[[n,k,d]]` is checked against.
 
-**`k` IS THE REGISTRY'S, NOT `derivedK`'s, AND THAT IS A WEAKER CHECK.**  `derivedK c` is
-`n − rank Hx − rank Hz`; MEASURED, `rank lp20.hx` ALONE is 222 s, so `derivedK lp20` is ~7.5 min and
+**`k` is the registry's, not `derivedK`'s, and that is a weaker check.**  `derivedK c` is
+`n − rank Hx − rank Hz`; measured, `rank lp20.hx` alone is 222 s, so `derivedK lp20` is ~7.5 min and
 would be paid by every parse of every file naming the code.  The number below is `lxBits.length`,
 tied to it by the `#guard` on lengths.  Nothing in the build ties it to `derivedK`, which is the
 honest residual risk of this module. -/
@@ -99,7 +99,7 @@ def nk? (nm : String) : Option (Nat × Nat) :=
   | some "LPTiny" => some (  15,    3)
   | _             => none
 
-/-- `(logX bitsets, logZ bitsets)`, positionally indexed: entry `j` IS logical `j`. -/
+/-- `(logX bitsets, logZ bitsets)`, positionally indexed: entry `j` is logical `j`. -/
 def bits? (nm : String) : Option (List Nat × List Nat) :=
   match canon nm with
   | some "LP16"   => some (lp16Imported_lxBits,   lp16Imported_lzBits)
@@ -109,44 +109,44 @@ def bits? (nm : String) : Option (List Nat × List Nat) :=
   | some "LPTiny" => some (lpTinyImported_lxBits, lpTinyImported_lzBits)
   | _             => none
 
-/-- The names, for a refusal message: a reader who wrote `LP21` learns what WOULD have worked. -/
+/-- The names, for a refusal message: a reader who wrote `LP21` learns what would have worked. -/
 def nameList : String := String.intercalate ", " names
 
 /-! ## §R.  The build-time obligations.
 
 These are `#guard`s, not runtime checks, on purpose.  A runtime check would run once per
 `resolveRegs` call — once per gadget signature plus once for the program — and clause (a) alone is
-MEASURED at 1.43 s for `lp20`, so an eight-gadget file would pay ~11 s for data that cannot change
-between calls.  A `#guard` pays once, at build, and CANNOT be skipped by a witness point that
+measured at 1.43 s for `lp20`, so an eight-gadget file would pay ~11 s for data that cannot change
+between calls.  A `#guard` pays once, at build, and cannot be skipped by a witness point that
 never reaches the code. -/
 
-/-! THE THREE CHAINS AGREE ABOUT WHICH NAMES EXIST. -/
+/-! The three chains agree about which names exist. -/
 #guard names.all (fun nm =>
   (canon nm).isSome && (code? nm).isSome && (nk? nm).isSome && (bits? nm).isSome)
 
-/-! …AND NOTHING ELSE IS IN THE REGISTRY, so `Surface`/`bb18` really do stay out (RISK 1). -/
+/-! …and nothing else is in the registry, so `Surface`/`bb18` really do stay out (risk 1). -/
 #guard ["Surface", "steane", "lp39", "bb18", "NotACode", "LP21"].all
   (fun nm => (canon nm).isNone && (nk? nm).isNone && (bits? nm).isNone)
 
-/-! CLAUSES (b) and (c) — `k` logicals on each axis, positionally indexed.  This is what ties
-the registry's `k` to the DATA rather than to a comment. -/
+/-! Clauses (b) and (c) — `k` logicals on each axis, positionally indexed.  This is what ties
+the registry's `k` to the data rather than to a comment. -/
 #guard names.all (fun nm =>
   match nk? nm, bits? nm with
   | some (_, k), some (lx, lz) => lx.length == k && lz.length == k
   | _, _ => false)
 
-/-! CLAUSE (a) — no basis vector names a qubit `≥ n`.
+/-! Clause (a) — no basis vector names a qubit `≥ n`.
 
-NOT decoration, and not merely hygiene.  A support bit outside the block is data corruption: the
+Not decoration, and not merely hygiene.  A support bit outside the block is data corruption: the
 mask would claim a physical qubit that does not exist, and C11 compares masks with `&&&`, so two
-corrupt vectors sharing a phantom bit would REFUSE a legal seam while a single one would inflate a
-support the paper's ancilla graph is built on.  MEASURED: 1.43 s for `lp20`'s 2448 vectors. -/
+corrupt vectors sharing a phantom bit would refuse a legal seam while a single one would inflate a
+support the paper's ancilla graph is built on.  Measured: 1.43 s for `lp20`'s 2448 vectors. -/
 #guard names.all (fun nm =>
   match nk? nm, bits? nm with
   | some (n, _), some (lx, lz) => (lx ++ lz).all (fun m => (m >>> n) == 0)
   | _, _ => false)
 
-/-! AND THE GUARD ABOVE IS NOT VACUOUS — a vector WITH a bit at `n` fails it. -/
+/-! And the guard above is not vacuous — a vector with a bit at `n` fails it. -/
 #guard !([(1 <<< 15 : Nat)].all (fun m => (m >>> 15) == 0))
 
 /-! `LPTiny` is the pin fixture, with its basis from

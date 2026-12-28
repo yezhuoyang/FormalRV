@@ -24,7 +24,7 @@ noncomputable def fourierEigenstate {d : Nat} (r : Nat)
     Matrix (Fin d) (Fin 1) ℂ :=
   ∑ j : Fin r, character_vector r k j • φ j
 
-/-- **BASIS-GENERIC eigenvalue theorem.**  If `M` cyclically shifts the orbit
+/-- **Basis-generic eigenvalue theorem.**  If `M` cyclically shifts the orbit
     basis `φ` by `s` (`M · φ_j = φ_{(s+j) mod r}`), then the Fourier eigenstate is
     an eigenstate of `M` with the LSB-first eigenvalue `exp(2π·i · s · k / r)`.
 

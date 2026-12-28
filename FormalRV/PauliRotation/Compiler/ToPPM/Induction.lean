@@ -27,9 +27,9 @@ def ampsWidth (m : Nat) : List ℂ → Nat
   | [] => m
   | _ :: as => ampsWidth (m + 1) as
 
-/-- `ψ ⊗ (1, b₁) ⊗ … ⊗ (1, b_k)` with the WIDTH indexed by the skeleton
+/-- `ψ ⊗ (1, b₁) ⊗ … ⊗ (1, b_k)` with the width indexed by the skeleton
 `skel` alone — so input and output states of the preservation theorem
-(same skeleton, different amplitudes) share one type DEFINITIONALLY. -/
+(same skeleton, different amplitudes) share one type definitionally. -/
 noncomputable def stateOver :
     (skel : List ℂ) → (amps : List ℂ) → (m : Nat) → (Fin (2 ^ m) → ℂ)
       → (Fin (2 ^ ampsWidth m skel) → ℂ)
@@ -318,10 +318,10 @@ theorem lowerRot_low (m c : Nat) (r : Rot)
 
 /-! ## §6. The preservation theorem. -/
 
-/-- **EVERY ROTATION PROGRAM LOWERS TO PPM SEMANTICS-PRESERVINGLY**: on
+/-- **Every rotation program lowers to PPM semantics-preservingly**: on
 each outcome branch, the lowered PPM program applied to
 `ψ ⊗ (input ancillas)` equals the explicit branch scalar times
-`(seqDenote m rs · ψ) ⊗ (collapsed ancillas)` — the rotation layer's OWN
+`(seqDenote m rs · ψ) ⊗ (collapsed ancillas)` — the rotation layer's own
 matrix semantics on the data. -/
 theorem lowerFlat_denote :
     ∀ (rs : List Rot) (m : Nat) (ψ : Fin (2 ^ m) → ℂ)

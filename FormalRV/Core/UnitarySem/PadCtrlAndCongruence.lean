@@ -7,7 +7,7 @@ This module proves the basic identities of `pad_ctrl`: identity, zero, scaling, 
 subtraction (`pad_ctrl_id`, `pad_ctrl_add`, ...), its out-of-range cases (`pad_ctrl_target_oob`,
 `pad_ctrl_control_oob`), and `pad_ctrl_same_qubit`, which collapses it to `pad_u dim n (proj0 + proj1 * A)` when
 control and target coincide. It also proves
-cubes of the padded Paulis and H, `ID_equiv_SKIP` with the SKIP unit laws `SKIP_id_l` and `SKIP_id_r`, and that
+cubes of the padded Paulis and H, `ID_equiv_SKIP` with the skip unit laws `SKIP_id_l` and `SKIP_id_r`, and that
 sequencing is congruent for circuit equivalence (`useq_congruence`).
 -/
 

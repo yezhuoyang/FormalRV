@@ -36,10 +36,10 @@ open Matrix
 
 /-! ## §2. The record -/
 
-/-- **ONE GADGET, ONE SPEC, FIVE CATEGORIES, EVERY LINE A FIELD.**
+/-- **One gadget, one spec, five categories, every line a field.**
 
 `SPEC_NORM.md`'s priority order, top to bottom.  `none` is expressible (`W := fun _ _ => True`,
-`A := fun _ _ => True` for "none borrowed") but OMISSION IS NOT: a lane that skips `A` cannot
+`A := fun _ _ => True` for "none borrowed") but omission is not: a lane that skips `A` cannot
 construct the record.
 
 The circuit is a field, and so is the environment that resolves its `call`s — that second half is
@@ -47,75 +47,75 @@ what `LoweringCert` got wrong by baking in `envReady`. -/
 structure GadgetSpec where
   /-- The gadget's name.  The norm's theorem names are `<name>_W` … `<name>_N`. -/
   name : String
-  /-- **THE CIRCUIT.**  A field, not an afterthought. -/
+  /-- **The circuit.**  A field, not an afterthought. -/
   prog : Circ
-  /-- **WHERE ITS `call`s RESOLVE.**  A field — `LoweringCert` hard-coded this and became
+  /-- **Where its `call`s resolve.**  A field — `LoweringCert` hard-coded this and became
       uninhabitable outside one column. -/
   genv : GadgetEnv
   /-- Array parameters (`§4 Lookup`'s table `T`).  A field for the same reason. -/
   aenv : ArrEnv
   /-- Elaboration fuel at each parameter point.  `Lang.circUnitary?`'s proved-sufficient default is
-      `depth prog`; a lane that needs more says so HERE rather than inside a proof. -/
+      `depth prog`; a lane that needs more says so here rather than inside a proof. -/
   fuel : VarEnv → Nat
 
-  -- ══ `W` — WELL-FORMEDNESS, HIGHEST PRIORITY ══
-  /-- **THE PRECONDITION**, as a FIELD over `(dim, env)`: reading the record tells you which
+  -- ══ `W` — well-formedness, highest priority ══
+  /-- **The precondition**, as a field over `(dim, env)`: reading the record tells you which
       parameter points the spec claims, without reading any proof (`GadgetCert`'s one good idea).
       Wire distinctness, band-fits-`dim`, arity, `n ≥ 1` all live here.  The language cannot state
       them, so absent from this field means absent, full stop. -/
   W : Nat → VarEnv → Prop
 
-  -- ══ `S` — SEMANTIC ACTION, ON THE CANONICAL PATH ══
-  /-- **THE GUARANTEE**, about the LOWERING of `prog` — not about a map that happens to be
+  -- ══ `S` — semantic action, on the canonical path ══
+  /-- **The guarantee**, about the lowering of `prog` — not about a map that happens to be
       mentioned nearby.  `CircuitCert.realizes` is the precedent: the obligation's type names the
       circuit, so the circuit cannot be decoration. -/
   S : ∀ dim : Nat, VarEnv → BaseCom dim → Prop
-  /-- **THE ANTI-VACUITY GUARD FOR `S`, AND IT IS MANDATORY.**  `S_holds` alone is vacuous if the
+  /-- **The anti-vacuity guard for `S`, and it is mandatory.**  `S_holds` alone is vacuous if the
       lowering is `none` (`LoweringCert` D1: `none = none`) or `cskip` (D2/D3: a zero-trip loop, and
       a `useq` chain of `cskip`s passes both retired shape tests). -/
   lowers : ∀ (dim : Nat) (env : VarEnv), W dim env →
     ∃ C : BaseCom dim,
       (elabAt genv aenv (fuel env) env prog).toBaseCom aenv dim env 0 = some C ∧ 0 < comOps C
-  /-- **AND NO LOOP IS EMPTY AT A `W`-ADMITTED POINT** (`LoweringCert` D5).  Without this a lane
+  /-- **And no loop is empty at a `W`-admitted point** (`LoweringCert` D5).  Without this a lane
       can take `W := True` and "prove" `S` at `n = 0`, where four of the repo's six G25 loops already
       succeed vacuously.  This is what forces `W` to exclude the degenerate parameter points. -/
   loopsLive : ∀ (dim : Nat) (env : VarEnv), W dim env →
     loopsRun aenv env (elabAt genv aenv (fuel env) env prog) = true
-  /-- **THE `S` OBLIGATION.**  ∀-parametric in `dim` and `env` by construction. -/
+  /-- **The `S` obligation.**  ∀-parametric in `dim` and `env` by construction. -/
   S_holds : ∀ (dim : Nat) (env : VarEnv), W dim env → ∀ C : BaseCom dim,
     (elabAt genv aenv (fuel env) env prog).toBaseCom aenv dim env 0 = some C → S dim env C
 
-  -- ══ `A` — ANCILLA CLEANLINESS, MANDATORY, NEVER FOLDED INTO `S` ══
-  /-- **WHAT MUST BE CLEAN.**  Its own field because no value proof detects its failure.
+  -- ══ `A` — ancilla cleanliness, mandatory, never folded into `S` ══
+  /-- **What must be clean.**  Its own field because no value proof detects its failure.
       "None borrowed" is written `fun _ _ => True` — explicitly.  Omission is not the same as none,
       and here omission does not typecheck. -/
   A : Nat → VarEnv → Prop
   A_holds : ∀ (dim : Nat) (env : VarEnv), W dim env → A dim env
 
-  -- ══ `R` — RESOURCE, AN INDEPENDENT PATH SHARING ONLY THE PROGRAM ══
+  -- ══ `R` — resource, an independent path sharing only the program ══
   /-- Parameters fixed at compile time for costing (window widths; `§4 Lookup`'s recursion guard).
-      **THE LOOP BOUNDS MUST NOT BE HERE** — `peval1` folds only `known`-decidable `ite`s and
+      **The loop bounds must not be here** — `peval1` folds only `known`-decidable `ite`s and
       leaves every loop symbolic, which is what keeps `R` a spec rather than a per-size test. -/
   rknown : VarEnv
   /-- Call-inlining fuel for `pevalAt`.  Unrelated to `fuel`: that one elaborates, this one does not. -/
   rfuel : Nat
-  /-- **THE COUNT**, as a predicate on the SYMBOLIC cost.  Nothing in this field's type mentions
+  /-- **The count**, as a predicate on the symbolic cost.  Nothing in this field's type mentions
       `BaseCom`, `c_eval` or a matrix — that is the independence of the two paths, structurally. -/
   R_count : CostExpr → Prop
   R_holds : ∃ ce : CostExpr,
     Circ.costSym (Circ.pevalAt genv aenv rknown rfuel prog) = some ce ∧ R_count ce
-  /-- **DEPTH IS A PARALLELISM CLAIM** and gets its own field, because where depth is below the
-      gate count the wire-disjointness argument IS the obligation.  `nested_R_depth` in `FormalRV/QParam/ExG_NestedShape.lean` and
+  /-- **Depth is a parallelism claim** and gets its own field, because where depth is below the
+      gate count the wire-disjointness argument is the obligation.  `nested_R_depth` in `FormalRV/QParam/ExG_NestedShape.lean` and
       `ExI_Adder`'s two-sided layering model are the shapes to reuse; "none claimed" is `True`. -/
   R_depth : Prop
   R_depth_holds : R_depth
 
-  -- ══ `N` — NON-VACUITY, GUARDS ALL OF THE ABOVE ══
-  /-- **A STATE THE GADGET MOVES.**  An ∃-statement; a `∀ f, f = f` here is the defect
+  -- ══ `N` — non-vacuity, guards all of the above ══
+  /-- **A state the gadget moves.**  An ∃-statement; a `∀ f, f = f` here is the defect
       `GadgetSpecLedger.lean:305` documents. -/
   N_moves : Prop
   N_moves_holds : N_moves
-  /-- **A NAMED CONFIGURATION WHERE THE SPEC IS FALSE**, stated so that the FIELD IS ITS REFUTATION
+  /-- **A named configuration where the spec is false**, stated so that the field is its refutation
       (`G25ProgramSpec`'s `hHead_can_fail`, `flipCert_does_not_match_itself`).  A lane that cannot
       name one has not written a spec. -/
   N_false_at : Prop
@@ -123,9 +123,9 @@ structure GadgetSpec where
 
 /-! ## §3. The record is load-bearing — what any `GadgetSpec` yields, with no extra hypothesis -/
 
-/-- **`S` HOLDS ON THE PROGRAM'S OWN LOWERING, AND THAT LOWERING DOES SOMETHING.**
+/-- **`S` holds on the program's own lowering, and that lowering does something.**
 
-From an ARBITRARY `GadgetSpec` at any `W`-admitted point: the elaboration of `prog` lowers, the
+From an arbitrary `GadgetSpec` at any `W`-admitted point: the elaboration of `prog` lowers, the
 result performs at least one operation, and `S` holds of it.  This is the theorem that cannot be
 stated for `GadgetCert` — it has no circuit to name — and it is the formal content of "the spec is
 proved on the real circuit". -/
@@ -138,13 +138,13 @@ theorem GadgetSpec.S_on_the_circuit (G : GadgetSpec) (dim : Nat) (env : VarEnv)
   obtain ⟨C, hC, hops⟩ := G.lowers dim env hw
   exact ⟨C, hC, hops, G.S_holds dim env hw C hC⟩
 
-/-- **THE `R` FIELD IS ∀-PARAMETRIC BY CONSTRUCTION.**
+/-- **The `R` field is ∀-parametric by construction.**
 
 One symbolic cost expression satisfies `R_count`, and it computes the shipped concrete count
-`Circ.costN?` at EVERY environment and EVERY array environment.  So an R-spec discharged through
+`Circ.costN?` at every environment and every array environment.  So an R-spec discharged through
 this field is a statement about all sizes, not a measurement at one.
 
-REUSE: `CostSym.costSymN_sound`, unchanged.  Nothing here elaborates. -/
+Reuse: `CostSym.costSymN_sound`, unchanged.  Nothing here elaborates. -/
 theorem GadgetSpec.R_holds_at_every_env (G : GadgetSpec) :
     ∃ ce : CostExpr, G.R_count ce ∧
       ∀ (env' : VarEnv) (aenv' : ArrEnv),
@@ -157,14 +157,14 @@ theorem GadgetSpec.R_holds_at_every_env (G : GadgetSpec) :
 /-! ## §4. Non-vacuity — the bar admits a real gadget
 
 `LoweringCert`'s lesson: a structure nothing can satisfy blocks defects by blocking everything.
-The witness below is deliberately the SMALLEST honest one — one `CNOT`, at ABSTRACT `dim`, mirroring
-`SignedLoweringCert.lean:185`'s `cxCert`.  It is an INHABITATION check, not a spec: rule 3 says
+The witness below is deliberately the smallest honest one — one `CNOT`, at abstract `dim`, mirroring
+`SignedLoweringCert.lean:185`'s `cxCert`.  It is an inhabitation check, not a spec: rule 3 says
 instantiation is a sanity check and never the claim. -/
 
 /-- The probe program: one `CNOT`, wires `0` and `1`. -/
 def probeProg : Circ := Circ.CX (.lit 0) (.lit 1)
 
-/-- **EVERY FIELD DISCHARGED, INCLUDING THE FOUR ANTI-VACUITY ONES.**
+/-- **Every field discharged, including the four anti-vacuity ones.**
 
 `lowers` needs a concrete `BaseCom` with `0 < comOps` — a `cskip` or a gateless `useq` cannot supply
 it.  `N_refuted` needs a configuration that is actually false. -/
@@ -191,15 +191,15 @@ noncomputable def probeSpec : GadgetSpec where
   R_holds := ⟨.lit { cliff := 1 }, rfl, rfl⟩
   R_depth := True                          -- one gate: no parallelism claimed
   R_depth_holds := trivial
-  -- A PROBE STANDS IN FOR THE STATE-MOVEMENT CLAIM.  A real lane MUST state `N_moves` on
+  -- A probe stands in for the state-movement claim.  A real lane must state `N_moves` on
   -- `c_eval` (or on `uc_eval` through `Lang.circUnitary?`).  Here it is only "the lowering is not
   -- the empty program", which is the weakest honest reading and is marked as such.
-  -- `Circ.applyNat` is DELIBERATELY not used: `SEMANTICS_ALLOWLIST` tags it LEGACY and
+  -- `Circ.applyNat` is deliberately not used: `SEMANTICS_ALLOWLIST` tags it legacy and
   -- `ExI_Adder.lean:56` records that no legacy rail may appear in an obligation.
   N_moves := ∃ C : BaseCom 2,
     (elabAt [] [] 1 [] probeProg).toBaseCom [] 2 [] 0 = some C ∧ 0 < comOps C
   N_moves_holds := ⟨Com.embedU (BaseUCom.CNOT 0 1), rfl, Nat.zero_lt_one⟩
-  -- THE DISCRIMINATION CHECK ON `R_count`: it must NOT also accept a two-Clifford cost.
+  -- The discrimination check on `R_count`: it must not also accept a two-Clifford cost.
   N_false_at := (CostExpr.lit { cliff := 2 }).eval [] [] = ({ cliff := 1 } : Cost)
   N_refuted := by
     intro h
@@ -209,7 +209,7 @@ noncomputable def probeSpec : GadgetSpec where
 /-- …and the witness really is the probe program, not a lookalike. -/
 theorem probeSpec_prog : probeSpec.prog = probeProg := rfl
 
-/-- **THE GUARD FIELDS ARE NOT FREE.**  The degenerate witnesses that fooled earlier rounds —
+/-- **The guard fields are not free.**  The degenerate witnesses that fooled earlier rounds —
 `cskip`, and a `useq` chain of `cskip`s — both have `comOps = 0`, so neither can supply `lowers`;
 and a zero-trip loop fails `loopsLive`.  This is the bar `SignedLoweringCert` set, re-erected here. -/
 theorem probeSpec_guards_are_real {dim : Nat} :
@@ -235,7 +235,7 @@ body, so the cost walks see ordinary gates.
 and all five are call-based — which is why `R_holds` is stated on `Circ.pevalAt … prog` and not on
 `prog`. -/
 
-/-- **RESIDUAL (c), AS A COMPILED FACT.**  A `.call` has no symbolic cost, so `R` must be stated
+/-- **Residual (c), as a compiled fact.**  A `.call` has no symbolic cost, so `R` must be stated
 downstream of `pevalAt` — the reason the record carries `rknown` and `rfuel` at all. -/
 theorem call_blocks_the_symbolic_cost :
     Circ.costSym (Circ.call "anything" [] MapExpr.idM) = none := rfl

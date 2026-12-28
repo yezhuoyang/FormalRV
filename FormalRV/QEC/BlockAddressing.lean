@@ -36,8 +36,8 @@ open FormalRV.QEC.Circuit
 
 /-! ## Named code blocks and the user-supplied index map -/
 
-/-- A NAMED code block: the code, its logical-qubit count, and the
-    USER-DECLARED logical operators giving each in-block logical qubit a
+/-- A named code block: the code, its logical-qubit count, and the
+    user-declared logical operators giving each in-block logical qubit a
     unique index `0 .. k−1`. -/
 structure CodeBlock where
   name  : String
@@ -51,7 +51,7 @@ structure LogicalAddr where
   idx   : Nat
   deriving DecidableEq, Repr
 
-/-- The layout: the named blocks plus the USER-SUPPLIED map from virtual
+/-- The layout: the named blocks plus the user-supplied map from virtual
     logical index `i` to `map[i] : LogicalAddr`. -/
 structure BlockLayout where
   blocks : List CodeBlock
@@ -74,8 +74,8 @@ def wfAddr (L : BlockLayout) (a : LogicalAddr) : Bool :=
   | some b => decide (a.idx < b.k)
   | none   => false
 
-/-- The STRUCTURAL half of the layout obligation: every mapped address in
-    range and the map INJECTIVE — cheap to decide at any scale. -/
+/-- The structural half of the layout obligation: every mapped address in
+    range and the map injective — cheap to decide at any scale. -/
 def wfStructural (L : BlockLayout) : Bool :=
   L.map.all L.wfAddr && decide L.map.Nodup
 
@@ -97,7 +97,7 @@ theorem wf_of (L : BlockLayout) (hs : L.wfStructural = true)
 
 /-! ## The explicit syntax: virtual PPMs and their block-resolved form -/
 
-/-- A PPM term list over VIRTUAL logical indices:
+/-- A PPM term list over virtual logical indices:
     `Measure X[2]Z[3]` = `[(2, .x), (3, .z)]`. -/
 abbrev VirtualPPM := List (Nat × MeasBasis)
 
@@ -133,7 +133,7 @@ def CodeBlock.logicalSupport (blk : CodeBlock) (b : MeasBasis) (i : Nat) : BoolV
     | .z => blk.basis.lz ⟨i, h⟩
   else zero_vec blk.code.n
 
-/-- One resolved term as a GLOBAL Pauli string over the layout's
+/-- One resolved term as a global Pauli string over the layout's
     `totalN` virtual data qubits (identity outside the addressed block). -/
 def globalPauli (L : BlockLayout) (a : LogicalAddr) (b : MeasBasis) : PauliString :=
   ⟨Phase.plus,
@@ -143,20 +143,20 @@ def globalPauli (L : BlockLayout) (a : LogicalAddr) (b : MeasBasis) : PauliStrin
          (fun bit => if bit then b.toPauli else Pauli.I)
      else List.replicate bj.1.code.n Pauli.I)⟩
 
-/-- The JOINT Pauli of the whole PPM term list (legacy `PauliString.mul`,
+/-- The joint Pauli of the whole PPM term list (legacy `PauliString.mul`,
     phases tracked). -/
 def jointPauli (L : BlockLayout) (p : VirtualPPM) : PauliString :=
   (L.resolve p).foldl (fun acc t => acc.mul (globalPauli L t.1 t.2))
     (PauliString.identity L.totalN)
 
 /-- The composite code of the layout: the direct sum of all blocks
-    (REUSES `CSSCode.directSum`; validity preserved by
+    (reuses `CSSCode.directSum`; validity preserved by
     `directSum_valid`). -/
 def compositeCode (L : BlockLayout) : CSSCode :=
   L.blocks.foldl (fun acc blk => acc.directSum blk.code) ⟨0, [], []⟩
 
 /-- **The PPM-level verification obligation**: the joint Pauli the resolved
-    PPM measures commutes with EVERY stabilizer of the composite code — it
+    PPM measures commutes with every stabilizer of the composite code — it
     is a joint logical operator of the layout (per-block genuineness is the
     `wf` bases' `valid` legs). -/
 def ppmTargetsLogical (L : BlockLayout) (p : VirtualPPM) : Bool :=
@@ -214,8 +214,8 @@ private theorem naiveMap_nodup (Q k : Nat) :
   omega
 
 /-- **Parametric structural well-formedness** of the uniform naive layout:
-    every address in range and the map injective, for EVERY block type and
-    EVERY demand `Q` — the allocation scales without kernel evaluation. -/
+    every address in range and the map injective, for every block type and
+    every demand `Q` — the allocation scales without kernel evaluation. -/
 theorem uniformLayout_wfStructural (b : CodeBlock) (Q : Nat) (hk : 0 < b.k) :
     (uniformLayout b Q).wfStructural = true := by
   rw [BlockLayout.wfStructural, Bool.and_eq_true]
@@ -257,7 +257,7 @@ end BlockLayout
 
 /-! ## Worked example — the user's story at kernel-checkable scale
 
-    Two blocks `B0, B1` of the SAME code type (here `bbSmall` [[18,2,·]] with
+    Two blocks `B0, B1` of the same code type (here `bbSmall` [[18,2,·]] with
     its certified `bbSmallLogicalBasis`; the LP[144,12,12]-style story is the
     same shape), 4 virtual logicals, user map `[B0(0), B1(0), B0(1), B1(1)]`.
     The PPM `Measure X[2]Z[3]` resolves to `Measure X[B0(1)] Z[B1(1)]` —

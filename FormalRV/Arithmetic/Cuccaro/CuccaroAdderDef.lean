@@ -48,8 +48,8 @@ def cuccaro_uma_chain_reverse : Nat → Nat → Gate
 
 /-! ## The adder -/
 
-/-- **THE n-bit Cuccaro adder** (boundary-corrected): forward MAJ chain
-then REVERSE UMA chain, on `2*n + 1` qubits from `q_start`, computing
+/-- **The n-bit Cuccaro adder** (boundary-corrected): forward MAJ chain
+then reverse UMA chain, on `2*n + 1` qubits from `q_start`, computing
 `target := (a + b + c_in) mod 2^n` in place.
 
 Correctness: `cuccaro_adder_correct` (CuccaroAdderCorrectness).

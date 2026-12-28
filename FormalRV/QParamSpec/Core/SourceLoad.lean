@@ -11,17 +11,17 @@ This module turns a `.prog` path into the string a parser sees, for both the pro
 
 namespace FormalRV.QParamSpec.Core.SourceLoad
 
-/-- **RESOLVE A `.prog` PATH — REPO ROOT FIRST, `FormalRV/Examples/` SECOND.**
+/-- **Resolve a `.prog` path — repo root first, `FormalRV/Examples/` second.**
 
-**THIS FUNCTION IS WHAT LETS A `.prog` FILE LIVE ANYWHERE.**  A reader that opened a fixed prefix
+**This function is what lets a `.prog` file live anywhere.**  A reader that opened a fixed prefix
 `dir ++ p` unconditionally would make a `.prog` beside the algorithm it describes, at
 `FormalRV/Shor/Program/…` or `FormalRV/Audit/…`, unnameable by construction.
 
-Order is REPO-ROOT-FIRST so a caller writes the honest path it can see in the file tree (as in
+Order is repo-root-first so a caller writes the honest path it can see in the file tree (as in
 `prog_def dj from "FormalRV/Examples/DJ/DJLegacy.prog"`); the `FormalRV/Examples/` fallback
 resolves a path relative to the example suite.
 
-**A MISS NAMES BOTH CANDIDATES.**  Falling back silently would report "file not found" against
+**A miss names both candidates.**  Falling back silently would report "file not found" against
 whichever path was tried last, which is how a typo becomes a mystery — and how a binding that reads
 nothing looks like a binding that read something. -/
 def resolveProgPath (p : String) : IO System.FilePath := do
@@ -62,7 +62,7 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
     throw <| IO.userError
       s!"`use` cycle: `{p}` is already in scope via {String.intercalate " → " seen.reverse}"
   let src ← FormalRV.ProgramSource.readText p
-  -- the using file's directory, WITH its trailing separator, or "" when `p` has no directory part
+  -- the using file's directory, with its trailing separator, or "" when `p` has no directory part
   let cs := p.toList
   let dir : String :=
     (String.ofList (cs.take (cs.length - (cs.reverse.takeWhile (fun c => c != '/' && c != '\\')).length)))
@@ -71,7 +71,7 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   let targets := (lines.filter isUse).map (fun l => (String.ofList (l.trimAscii.copy.toList.drop 4)).trimAscii.copy)
   let mut acc : String := ""
   for t in targets do
-    -- sibling-relative FIRST (what the corpus writes), then repo-root-relative
+    -- sibling-relative first (what the corpus writes), then repo-root-relative
     let sib := dir ++ t
     let sibOk ← System.FilePath.pathExists (System.FilePath.mk sib)
     let rootOk ← System.FilePath.pathExists (System.FilePath.mk t)
@@ -79,15 +79,15 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
     if !sibOk && !rootOk then
       throw <| IO.userError s!"`use {t}` in `{p}`: no such file — tried `{sib}` and `{t}`"
     acc := acc ++ (← expandUses (fuel - 1) (p :: seen) tgt) ++ "\n"
-  -- **HEADERS MERGE; BODIES CONCATENATE.  A FLAT `acc ++ body` IS WRONG.**
-  -- `parseFile` pass 1 reads the header (`params`/`arrays`/`define`/`amps`/`map`) and STOPS at
-  -- the first `gadget`/`program` line.  Splicing the used file WHOLE put its gadgets ahead of the
+  -- **Headers merge; bodies concatenate.  A flat `acc ++ body` is wrong.**
+  -- `parseFile` pass 1 reads the header (`params`/`arrays`/`define`/`amps`/`map`) and stops at
+  -- the first `gadget`/`program` line.  Splicing the used file whole put its gadgets ahead of the
   -- using file's own `params`, so `DJ.prog` reported `got: params  n, a` — its header had
   -- landed in the body.  ⇒ every file's header is hoisted above every file's body.
   let mine := lines.filter (fun l => !isUse l)
   let isBodyHead (l : String) : Bool :=
-    -- `spec ` IS A BODY START TOO.  A pure SPECIFICATION file (`DJLegacy.spec`) has no `gadget`
-    --   and no `program`; without this its blocks were classed as HEADER and hoisted ABOVE the
+    -- `spec ` is a body start too.  A pure specification file (`DJLegacy.spec`) has no `gadget`
+    --   and no `program`; without this its blocks were classed as header and hoisted above the
     --   used file's gadgets, where `parseFile` pass 1 meets them and refuses them as
     --   header-position specs.  Splitting the suite into `.prog` + `.spec` is precisely the
     --   shape that exposes it.
@@ -101,7 +101,7 @@ partial def expandUses (fuel : Nat) (seen : List String) (p : String) : IO Strin
   let (myHdr, myBody)     := splitFile mine
   return String.intercalate "\n" (usedHdr ++ myHdr ++ usedBody ++ myBody)
 
-/-- **THE ONE ENTRY POINT BOTH RAILS CALL.**  Resolve the path, then follow every `use`.
+/-- **The one entry point both rails call.**  Resolve the path, then follow every `use`.
     A reader that opens a `.prog` any other way is a second rail. -/
 def loadProg (p : String) : IO String := do
   let path ← resolveProgPath p

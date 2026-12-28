@@ -90,8 +90,8 @@ noncomputable def QFTinv {dim : Nat} (n : Nat) : BaseUCom dim :=
 Hadamard column is `npar_H`), so no cancellation theorem is stated. `QFTinv 0` still collapses to
 the identity (`uc_eval_QFTinv_zero_eq_one`). -/
 
-/-- `QFTinv 0 = real_QFTinv_layer 0 = bit_reversal_swaps 0 ; SKIP =
-    SKIP ; SKIP` (a definitional simplification). Distinct from the
+/-- `QFTinv 0 = real_QFTinv_layer 0 = bit_reversal_swaps 0 ; skip =
+    skip ; skip` (a definitional simplification). Distinct from the
     prior stub which gave `QFTinv 0 = SKIP` directly. Use
     `uc_eval_QFTinv_zero_eq_one` for the matrix-level identity. -/
 theorem QFTinv_zero_unfold {dim : Nat} :
@@ -114,7 +114,7 @@ theorem uc_eval_QFTinv_zero_eq_one {dim : Nat} (h : 0 < dim) :
   rw [uc_eval_ID_eq_one h, Matrix.one_mul]
 
 /-- The inverse QFT is WellTyped on `dim` qubits when `n ≤ dim` (so
-    all gates fit) and `0 < dim` (so the SKIP base cases are valid).
+    all gates fit) and `0 < dim` (so the skip base cases are valid).
     Proven via well-typedness of `real_QFTinv_layer`, which is
     established in `FormalRV/QFT/IQFTRecursiveArbitrary.lean` as
     `wellTyped_real_QFTinv_layer`. To avoid an import cycle, this
@@ -146,7 +146,7 @@ noncomputable def controlled_powers {dim : Nat} (f : Nat → BaseUCom dim) (n : 
     controlled_powers f (n + 1)
       = UCom.seq (controlled_powers f n) (control n (f n)) := rfl
 
-/-- Matrix form of controlled_powers' zero base case: equals SKIP. -/
+/-- Matrix form of controlled_powers' zero base case: equals skip. -/
 theorem uc_eval_controlled_powers_zero {dim : Nat} (f : Nat → BaseUCom dim) :
     uc_eval (controlled_powers f 0) = uc_eval (SKIP : BaseUCom dim) := rfl
 

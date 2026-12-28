@@ -64,8 +64,8 @@ instantiating `A := cuccaroAdder`. -/
 def decodeAccOf (A : Adder) (f : Nat → Bool) (q_start bits : Nat) : Nat :=
   decodeReg (A.augendIdx q_start) bits f
 
-/-- **Generic lookup-ADDITION.**  Gidney l.276 read·add·unread, with the lookup
-    word register laid out AS adder `A`'s addend register (`A.addendIdx q_start`)
+/-- **Generic lookup-addition.**  Gidney l.276 read·add·unread, with the lookup
+    word register laid out as adder `A`'s addend register (`A.addendIdx q_start`)
     so the read·add·unread composes. -/
 def lookupAddAtOf (A : Adder) (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) : Gate :=
   Gate.seq (Gate.seq (lookupReadAt w (A.addendIdx q_start) W T)
@@ -95,13 +95,13 @@ def windowedMulCircuitOf (A : Adder) (w bits a numWin : Nat) : Gate :=
 /-! ### Table-generic surface: the windowed multiplier over an arbitrary lookup table.
 
 The defs above hard-wire the table `fun v => a·(2^w)^j·v` (giving `a·y mod 2^bits`).
-The `…TOf` variants below take the per-window table as a free parameter, so the SAME
+The `…TOf` variants below take the per-window table as a free parameter, so the same
 circuit + value proof serve both the standard multiplier (`Tfam j := fun v => a·(2^w)^j·v`)
-and the mod-`N`-REDUCED coset multiplier (`Tfam := tableValue a N w`, entries `< N`).
-The hard-wired defs are recovered DEFINITIONALLY as the standard-table instances, so all
+and the mod-`N`-reduced coset multiplier (`Tfam := tableValue a N w`, entries `< N`).
+The hard-wired defs are recovered definitionally as the standard-table instances, so all
 existing call sites and proofs are unchanged. -/
 
-/-- **Table-generic window step.**  Like `windowStepOf` but with an ARBITRARY lookup
+/-- **Table-generic window step.**  Like `windowStepOf` but with an arbitrary lookup
     table `T : Nat → Nat` for this window (instead of the hard-wired
     `fun v => a·(2^w)^j·v`). -/
 def windowStepTOf (A : Adder) (w W : Nat) (T : Nat → Nat) (bits q_start yBase j : Nat) : Gate :=
@@ -129,7 +129,7 @@ def windowedMulCircuitTOf (A : Adder) (w bits : Nat) (Tfam : Nat → Nat → Nat
 The original names are now the `A := cuccaroAdder` instances of the generic engine.
 Because `cuccaroAdder.augendIdx q i = q+2i+1`, `cuccaroAdder.addendIdx q i = q+2i+2`,
 `cuccaroAdder.span n = 2n+1`, and `cuccaroAdder.circuit n q = cuccaro_n_bit_adder_full n q`
-all hold *definitionally*, every Cuccaro-specialized def below is DEFEQ to its old
+all hold *definitionally*, every Cuccaro-specialized def below is defeq to its old
 hard-wired definition, so all existing proofs and downstream consumers keep working
 unchanged (no defeq-bridge lemma is needed). -/
 
@@ -138,7 +138,7 @@ unchanged (no defeq-bridge lemma is needed). -/
 def decodeAcc (f : Nat → Bool) (q_start bits : Nat) : Nat :=
   decodeAccOf cuccaroAdder f q_start bits
 
-/-- One lookup-ADDITION targeting the Cuccaro adder at `q_start` (Gidney l.276,
+/-- One lookup-addition targeting the Cuccaro adder at `q_start` (Gidney l.276,
     read·add·unread), with the word register = the addend register.
     (= `lookupAddAtOf cuccaroAdder`, defeq to the old hard-wired version.) -/
 def lookupAddAt (w W : Nat) (T : Nat → Nat) (bits q_start : Nat) : Gate :=
@@ -187,7 +187,7 @@ theorem tcount_foldl_seq_const {α : Type} (step : α → Gate) (C : Nat)
     simp only [tcount, hstep, List.length_cons]
     ring
 
-/-- Generic T-count of a left-fold of `seq`-appended steps with VARYING per-step cost:
+/-- Generic T-count of a left-fold of `seq`-appended steps with varying per-step cost:
     the total is the sum of the per-step `tcount`s (plus the initial gate).  Companion of
     `tcount_foldl_seq_const` for when the step gate's structure — hence `tcount` — depends on the
     fold index (e.g. a per-step controlled multiply by a data-dependent constant). -/
@@ -285,13 +285,13 @@ theorem windowedMulCircuit_toffoli (w bits a numWin : Nat) :
       show numWin * (28 * w * 2 ^ w + 14 * bits) = numWin * (4 * w * 2 ^ w + 2 * bits) * 7 by ring,
       Nat.mul_div_cancel _ (by norm_num)]
 
-/-- **The `lg n` Toffoli factor comes from the verified STRUCTURE, not a coefficient.**
+/-- **The `lg n` Toffoli factor comes from the verified structure, not a coefficient.**
     On a register padded to width `n + pad` (the coset representation needs
     `pad = g_pad ≈ 3 lg n` padding qubits), the structurally-derived count
     (`windowedMulCircuit_toffoli`, proven by `tcount` recursion on the actual `Gate`) gains
     `2·pad` Toffolis per window — the Cuccaro adder structurally processing the padding
     qubits.  With `pad = 3 lg n` the contribution `6·numWin·lg n` is read off the verified
-    structure; it is NOT inserted by hand. -/
+    structure; it is not inserted by hand. -/
 theorem windowedMulCircuit_toffoli_padded (w n pad a numWin : Nat) :
     toffoliCount (windowedMulCircuit w (n + pad) a numWin)
       = numWin * (4 * w * 2 ^ w + 2 * n + 2 * pad) := by
@@ -308,7 +308,7 @@ def maxIdx : Gate → Nat
   | .seq g₁ g₂  => max (maxIdx g₁) (maxIdx g₂)
 
 /-- The structural qubit count (width) of a circuit: one more than the highest index it
-    acts on.  This is COMPUTED from the `Gate` term, so any padding qubits the circuit
+    acts on.  This is computed from the `Gate` term, so any padding qubits the circuit
     actually touches are counted — the qubit count reflects the real circuit. -/
 def width (g : Gate) : Nat := maxIdx g + 1
 
@@ -319,7 +319,7 @@ theorem width_windowedMulCircuit_2_4_3_2 :
 
 /-- **Padding qubits are counted by the structure** (kernel `decide`): padding the register
     by `pad = 3` (the coset representation's `g_pad ≈ 3 lg n` padding) makes the verified
-    circuit structurally `2·pad = 6` qubits WIDER — the `lg n` qubit term is not a formula
+    circuit structurally `2·pad = 6` qubits wider — the `lg n` qubit term is not a formula
     coefficient, it is the padding qubits the `Gate` actually acts on. -/
 theorem width_windowedMulCircuit_padding :
     width (windowedMulCircuit 2 (4 + 3) 3 2) = width (windowedMulCircuit 2 4 3 2) + 2 * 3 := by
@@ -329,7 +329,7 @@ theorem width_windowedMulCircuit_padding :
 
 The full modular exponentiation is `numMults` controlled multiplications, each a
 sequence of `windowedMulCircuit` building blocks.  Composing them and counting the
-result STRUCTURALLY (via `tcount` on the composite `Gate`) yields `numMults ×` the
+result structurally (via `tcount` on the composite `Gate`) yields `numMults ×` the
 per-block count — so the full count is circuit-derived, not a separate formula. -/
 
 /-- `numMults` copies of the windowed multiplier in sequence (the modular-exponentiation
@@ -348,7 +348,7 @@ theorem tcount_composedModExp (numMults w bits a numWin : Nat) :
 /-- **Structural Toffoli count of the full (unoptimized) modular exponentiation**, derived
     by `tcount` recursion on the composed `Gate`: `numMults · numWin · (4·w·2^w + 2·bits)`.
     With `numMults = n_e`, `numWin = n/w`, `bits = n + g_pad`, this is the genuine
-    circuit-level count of THIS construction (≈ `6 n³` at `w = lg n`, the no-optimization
+    circuit-level count of this construction (≈ `6 n³` at `w = lg n`, the no-optimization
     value); the paper's `0.3 n³` requires Gray-code + measurement-uncompute (the `4·w·2^w
     → 2^w` lookup optimization) and oblivious runways, which this building block omits. -/
 theorem composedModExp_toffoli (numMults w bits a numWin : Nat) :

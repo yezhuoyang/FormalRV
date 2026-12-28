@@ -34,12 +34,12 @@ theorem toffoli_gidneyAdderMeasured (n q_start : Nat) :
              tcount_gidney_adder_forward_faithful_full, tcount_gidney_final_cx_cascade]
   rw [Nat.mul_div_cancel_left _ (by norm_num)]
 
-/-- **HEADLINE — the measurement-uncompute HALVES the adder Toffoli count.**  The
-measured Gidney adder costs exactly HALF the Toffolis of the reversible faithful
+/-- **Headline — the measurement-uncompute halves the adder Toffoli count.**  The
+measured Gidney adder costs exactly half the Toffolis of the reversible faithful
 `gidney_adder_full_faithful_no_measurement` (`n+2` vs `2·(n+2)`) — the verified
 statement that Gidney's measurement-based carry-uncompute realises Cain–Xu's
 `n`-Toffoli-per-add adder, closing the factor-2 of the reversible version, while
-STILL computing the FAITHFUL sum `(a+b) % 2^bits` (`gidneyAdderMeasured_correct`). -/
+still computing the faithful sum `(a+b) % 2^bits` (`gidneyAdderMeasured_correct`). -/
 theorem gidneyAdderMeasured_halves (n q_start : Nat) :
     EGate.toffoli (gidneyAdderMeasured (n + 2) q_start)
       = tcount (gidney_adder_full_faithful_no_measurement (n + 2)) / 7 / 2 := by
@@ -52,7 +52,7 @@ theorem gidneyAdderMeasured_halves (n q_start : Nat) :
 /-- **Toffoli count of the controlled measured adder is exactly `2·(n+2)`** at
 width `n+2`: the controlled mask contributes `n+2` (one CCX per addend bit) and
 the reused measured adder contributes `n+2`; their sum is `2·(n+2)`.  This is the
-verified `E3 (n) → E4 (2n)` jump: the control DOUBLES the adder Toffoli cost vs the
+verified `E3 (n) → E4 (2n)` jump: the control doubles the adder Toffoli cost vs the
 uncontrolled measured adder `gidneyAdderMeasured` (`toffoli_gidneyAdderMeasured`). -/
 theorem toffoli_gidneyAdderMeasuredControlled (n q_start ctrl : Nat) :
     EGate.toffoli (gidneyAdderMeasuredControlled (n + 2) q_start ctrl) = 2 * (n + 2) := by
@@ -69,8 +69,8 @@ theorem toffoli_gidneyAdderMeasuredControlled (n q_start ctrl : Nat) :
   rw [show 7 * (n + 2) + 7 * (n + 2) = 2 * (n + 2) * 7 by ring,
       Nat.mul_div_cancel _ (by norm_num)]
 
-/-- **The control DOUBLES the measured-adder Toffoli count (E3 → E4).**  The
-controlled measured adder costs exactly TWICE the uncontrolled measured Gidney
+/-- **The control doubles the measured-adder Toffoli count (E3 → E4).**  The
+controlled measured adder costs exactly twice the uncontrolled measured Gidney
 adder `gidneyAdderMeasured` — Cain–Xu's `30 q_A = 2·q_A` (E4) vs `25 q_A = q_A`
 (E3) controlled-adder factor-2, on verified objects. -/
 theorem gidneyAdderMeasuredControlled_doubles (n q_start ctrl : Nat) :

@@ -159,7 +159,7 @@ theorem gidney_last_bit_reverse_post_state_preserves_outside
     only `carry_idx i`, so it is the identity on every `target_idx j`
     and `read_idx j`.
 
-    The frame holds universally (for ALL i, j) because the qubit
+    The frame holds universally (for all i, j) because the qubit
     layout `read_j = 3j`, `target_j = 3j + 1`, `carry_j = 3j + 2`
     gives disjoint mod-3 residues — `target_idx j ≠ carry_idx i`
     and `read_idx j ≠ carry_idx i` for any (i, j). No `j < n` bound

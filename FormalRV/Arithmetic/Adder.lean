@@ -65,7 +65,7 @@ structure Adder where
   /-- Augend and addend positions never collide (writing the addend never
       disturbs the running sum). -/
   augend_addend_disjoint : ∀ q i j, augendIdx q i ≠ addendIdx q j
-  /-- `ancClean` looks only at IN-BLOCK non-data positions: two states that
+  /-- `ancClean` looks only at in-block non-data positions: two states that
       agree on every block position off the augend/addend registers agree on
       cleanliness (out-of-block positions are irrelevant to it). -/
   ancClean_ext : ∀ n q f g,
@@ -158,7 +158,7 @@ theorem decodeReg_lt_two_pow (idx : Nat → Nat) (n : Nat) (f : Nat → Bool) :
 /-- **Decode determines the bits.**  Bit `i` of `decodeReg idx n f` is exactly
     the state bit at `idx i` — the converse of `decodeReg_eq_mod_of_testBit`,
     by uniqueness of binary digits.  (No injectivity of `idx` needed: the
-    decode SUM indexes over `i`, reading `f (idx i)` once per `i`.) -/
+    decode sum indexes over `i`, reading `f (idx i)` once per `i`.) -/
 theorem decodeReg_testBit (idx : Nat → Nat) (n : Nat) (f : Nat → Bool)
     (i : Nat) (hi : i < n) :
     (decodeReg idx n f).testBit i = f (idx i) := by

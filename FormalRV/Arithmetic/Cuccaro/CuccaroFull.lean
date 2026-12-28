@@ -111,7 +111,7 @@ theorem cuccaro_uma_chain_reverse_wellTyped
       · omega
       · omega
 
-/-- **HEADLINE: Full Cuccaro adder is well-typed.**  In any dimension
+/-- **Headline: Full Cuccaro adder is well-typed.**  In any dimension
 `dim ≥ q_start + 2n + 1` (covers all touched qubits, the highest being
 `q_start + 2n` for n ≥ 1), the corrected full adder is structurally
 well-typed.  Proved by structural composition of MAJ-chain WellTyped
@@ -263,13 +263,13 @@ theorem cuccaro_n_bit_adder_full_frame_above
 /-! ## First MAJ-chain step lemma (symbolic, parametric).
 
 After applying `cuccaro_maj_chain (n+1) q_start` to `f`:
-- Position `q_start` holds the result of the FIRST MAJ on its `a` wire,
+- Position `q_start` holds the result of the first MAJ on its `a` wire,
   with the recursive chain leaving it untouched (since the recursive
   chain starts at `q_start + 2`).
-  → equals `xor (f q_start) (f (q_start + 2))`, NOT just `f q_start`.
+  → equals `xor (f q_start) (f (q_start + 2))`, not just `f q_start`.
 
 The key step lemma: the first three positions of a non-empty MAJ chain
-are determined by the FIRST `cuccaro_MAJ` alone, since the recursive
+are determined by the first `cuccaro_MAJ` alone, since the recursive
 sub-chain starts at `q_start + 2` and frames everything below.
 
 We expose `q_start` (first MAJ's `a` wire) and `q_start + 1` (first
@@ -485,7 +485,7 @@ where (after the MAJ chain + previous reverse UMAs) the state is:
   later reverse UMAs have restored it (subtle — we'll prove this
   carefully).
 
-For the FIRST reverse UMA step (which is UMA_{n-1} acting on the
+For the first reverse UMA step (which is UMA_{n-1} acting on the
 post-MAJ state), the c-wire (pos `q_start + 2n`) holds `c_n`. The
 UMA's action restores the original `a_{n-1}` there and writes the sum
 bit `c_{n-1} ⊕ b_{n-1} ⊕ a_{n-1}` to position `q_start + 2n - 1`.
@@ -800,7 +800,7 @@ frame already proved.  This is the symbolic semantic correctness of
 `cuccaro_n_bit_adder_full`, validating the Python simulation
 externally. -/
 
-/-- **HEADLINE — symbolic correctness of the full Cuccaro adder.**
+/-- **Headline — symbolic correctness of the full Cuccaro adder.**
 For any input state `f`, the full Cuccaro adder of length `n`
 starting at `q_start`:
 - restores the carry-in at position `q_start`;

@@ -24,23 +24,23 @@ open FormalRV.PPM.Prog
 The compiler asks; the VM supplies. Everything about placement, routing and reuse lives behind
 this request and is assumed to succeed. -/
 
-/-- **THE MAGIC SPECIES.**  A `|T⟩` and a `|CCZ⟩` come from different factories at different cost,
-so they must never be summed into one number.  Keeping them apart in the SYNTAX is what makes an
+/-- **The magic species.**  A `|T⟩` and a `|CCZ⟩` come from different factories at different cost,
+so they must never be summed into one number.  Keeping them apart in the syntax is what makes an
 accurate factory count possible downstream. -/
 inductive MagicKind where
-  /-- One `|T⟩` state, occupying ONE logical patch. -/
+  /-- One `|T⟩` state, occupying one logical patch. -/
   | tState
-  /-- One `|CCZ⟩` state, occupying THREE logical patches. -/
+  /-- One `|CCZ⟩` state, occupying three logical patches. -/
   | cczState
   deriving DecidableEq, Repr, Inhabited
 
-/-- Logical patches one magic state occupies.  A `|CCZ⟩` is ONE state on THREE patches — states
+/-- Logical patches one magic state occupies.  A `|CCZ⟩` is one state on three patches — states
 and patches are different quantities and conflating them triples the factory demand. -/
 def MagicKind.patches : MagicKind → Nat
   | .tState => 1
   | .cczState => 3
 
-/-- **THE SYSCALL PAYLOAD.**  What the VM must supply for one surgery: at most one magic STATE (of
+/-- **The syscall payload.**  What the VM must supply for one surgery: at most one magic state (of
 a named species), the logical patches it occupies, and routing channels wide enough to join the
 merge's patches at distance `d`. -/
 structure HelperReq where
@@ -55,11 +55,11 @@ structure HelperReq where
 /-! ## §2. Explicit lattice-surgery phases.
 
 `merge` and `split` are separate constructors, and `extract` carries the round count, so the
-syndrome extraction is present in the SYNTAX and cannot be silently dropped. -/
+syndrome extraction is present in the syntax and cannot be silently dropped. -/
 
 /-- One phase of explicitly compiled lattice surgery. -/
 inductive LSPhase where
-  /-- SYSCALL: ask the VM for helper patches and routing. -/
+  /-- Syscall: ask the VM for helper patches and routing. -/
   | request (h : HelperReq)
   /-- Open the seam: join `patches` along the boundary of type `axis`. -/
   | merge (axis : PKind) (patches : List IdxExpr)
@@ -71,15 +71,15 @@ inductive LSPhase where
   | extract (rounds : Nat)
   /-- Close the seam. -/
   | split
-  /-- SYSCALL: hand the helpers back. -/
+  /-- Syscall: hand the helpers back. -/
   | release (h : HelperReq)
-  /-- Classical Pauli-frame update — ZERO physical operations. -/
+  /-- Classical Pauli-frame update — zero physical operations. -/
   | frame (op : LogicalOp)
-  /-- Outcome-conditioned classical Pauli-frame update — ZERO physical operations. -/
+  /-- Outcome-conditioned classical Pauli-frame update — zero physical operations. -/
   | condFrameP (parity : List IdxExpr) (op : LogicalOp)
   deriving DecidableEq, Repr, Inhabited
 
-/-- The compiled program: the SAME shape as `QecProgS`, so loops stay loops. -/
+/-- The compiled program: the same shape as `QecProgS`, so loops stay loops. -/
 inductive LSProg where
   | skip
   | phases (ps : List LSPhase)
@@ -93,7 +93,7 @@ One surgery = `request ⨾ merge ⨾ extract d ⨾ split ⨾ release`.  A `useCC
 Frame updates emit no surgery at all. -/
 
 /-- The helper request for a merge spanning `k` patches at distance `d`, priced by the routing
-contract.  The magic patch count is DERIVED from the species, never supplied. -/
+contract.  The magic patch count is derived from the species, never supplied. -/
 def reqFor (S : RoutingSpec) (d : Nat) (m : Option MagicKind) (k : Nat) : HelperReq :=
   { magic := m
     magicPatches := match m with | none => 0 | some kd => kd.patches
@@ -109,7 +109,7 @@ def oneSurgery (S : RoutingSpec) (d : Nat) (m : Option MagicKind) (axis : PKind)
   let h := reqFor S d m patches.length
   [ .request h ] ++ mergeBlock d axis patches ++ [ .release h ]
 
-/-- **THE COMPILER, PER STATEMENT.**  Dispatches on all six constructors. -/
+/-- **The compiler, per statement.**  Dispatches on all six constructors. -/
 def compileStmt (S : RoutingSpec) (d : Nat) : QecStmtS → List LSPhase
   | .meas _ op => oneSurgery S d none op.axis op.wires
   | .measSel _ sel opT opE =>
@@ -119,10 +119,10 @@ def compileStmt (S : RoutingSpec) (d : Nat) : QecStmtS → List LSPhase
       , .condMerge sel opT.axis opT.wires opE.axis opE.wires
       , .extract d, .split, .release h ]
   | .magicT q m =>
-      -- gate teleportation: ONE |T⟩, one joint Z̄⊗Z̄ merge, then the S-correction
+      -- gate teleportation: one |T⟩, one joint Z̄⊗Z̄ merge, then the S-correction
       oneSurgery S d (some .tState) PKind.z [q, m] ++ [ .condFrameP [q] ⟨PKind.z, [q]⟩ ]
   | .magicCCZ a b c mA mB mC =>
-      -- ONE |CCZ⟩ state on THREE patches, consumed by THREE merges that SHARE it.
+      -- One |CCZ⟩ state on three patches, consumed by three merges that share it.
       -- One request/release for the state; three merge blocks against it.
       let h := reqFor S d (some .cczState) 2
       [ .request h ]
@@ -133,7 +133,7 @@ def compileStmt (S : RoutingSpec) (d : Nat) : QecStmtS → List LSPhase
   | .frameUpd op => [ .frame op ]
   | .condFrame par op => [ .condFrameP par op ]
 
-/-- **THE COMPILER.**  Structure-preserving: `seq ↦ seq`, and `forRange` keeps its loop variable and
+/-- **The compiler.**  Structure-preserving: `seq ↦ seq`, and `forRange` keeps its loop variable and
 its symbolic bounds.  The loop is not touched. -/
 def compile (S : RoutingSpec) (d : Nat) : QecProgS → LSProg
   | .skip => .skip
@@ -143,10 +143,10 @@ def compile (S : RoutingSpec) (d : Nat) : QecProgS → LSProg
 
 /-! ## §4. Reading the compiled object back.
 
-Resource and attribution are computed FROM the emitted phases, not from the source — so a count
+Resource and attribution are computed from the emitted phases, not from the source — so a count
 cannot silently ignore the compiler. -/
 
-/-- The merges a phase list actually opens, as (axis, patches).  A `condMerge` contributes BOTH
+/-- The merges a phase list actually opens, as (axis, patches).  A `condMerge` contributes both
 branches, since either may be the one executed. -/
 def emittedMerges : List LSPhase → List (PKind × List IdxExpr)
   | [] => []
@@ -154,7 +154,7 @@ def emittedMerges : List LSPhase → List (PKind × List IdxExpr)
   | .condMerge _ aT pT aE pE :: rest => (aT, pT) :: (aE, pE) :: emittedMerges rest
   | _ :: rest => emittedMerges rest
 
-/-- The merges a SOURCE statement intends to perform. -/
+/-- The merges a source statement intends to perform. -/
 def intendedMerges : QecStmtS → List (PKind × List IdxExpr)
   | .meas _ op => [(op.axis, op.wires)]
   | .measSel _ _ opT opE => [(opT.axis, opT.wires), (opE.axis, opE.wires)]
@@ -194,14 +194,14 @@ def emittedHelperPeak : List LSPhase → Nat
   | .request h :: rest => max h.magicPatches (emittedHelperPeak rest)
   | _ :: rest => emittedHelperPeak rest
 
-/-- **|T⟩ STATES CONSUMED** by a phase list — one per `request` naming `tState`. -/
+/-- **|T⟩ states consumed** by a phase list — one per `request` naming `tState`. -/
 def emittedTStates : List LSPhase → Nat
   | [] => 0
   | .request h :: rest =>
       (match h.magic with | some .tState => 1 | _ => 0) + emittedTStates rest
   | _ :: rest => emittedTStates rest
 
-/-- **|CCZ⟩ STATES CONSUMED** by a phase list.  Counted SEPARATELY from `|T⟩`: different factory,
+/-- **|CCZ⟩ states consumed** by a phase list.  Counted separately from `|T⟩`: different factory,
 different cost, and summing them would silently pick a CCZ→T conversion factor. -/
 def emittedCczStates : List LSPhase → Nat
   | [] => 0

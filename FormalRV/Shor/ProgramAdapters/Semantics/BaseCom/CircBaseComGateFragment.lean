@@ -92,11 +92,11 @@ def straightLine : Circ → Bool
 
 /-! ## §2. The one missing leaf identity
 
-`Com.cskip` and `Com.embedU (BaseUCom.ID 0)` are different TERMS that denote the same channel.  The
+`Com.cskip` and `Com.embedU (BaseUCom.ID 0)` are different terms that denote the same channel.  The
 repo has `c_equiv_useq_embedU_ID_l`/`_r` (`Core/DensitySem.lean:148`, `:158`) for `ID` inside a
 `useq`, but not the bare identification — this is it. -/
 
-/-- `cskip` and the embedded identity are the same CHANNEL, when the padded wire is in range. -/
+/-- `cskip` and the embedded identity are the same channel, when the padded wire is in range. -/
 theorem cskip_c_equiv_embedU_ID {dim : Nat} (q : Nat) (hq : q < dim) :
     BaseCom.c_equiv (Com.cskip : BaseCom dim) (Com.embedU (BaseUCom.ID q)) := by
   funext ρ
@@ -118,7 +118,7 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
   match hga : a.toGate? env aenv, hgb : b.toGate? env aenv with
   | some ga, some gb =>
       rw [hga, hgb] at h'
-      -- `match h : e with` GENERALIZES the goal over `e`, so in this branch the goal's
+      -- `match h : e with` generalizes the goal over `e`, so in this branch the goal's
       -- `a.toGate? env aenv` is literally `some ga` and the two equations are `rfl`.  Passing `hga`
       -- here is a type error, which is how this was found.
       exact ⟨ga, gb, rfl, rfl, (Option.some.inj h').symm⟩
@@ -128,11 +128,11 @@ theorem toGate_seq_split (env : VarEnv) (aenv : ArrEnv) (a b : Circ) (g : Gate)
 /-! ## §2b'. The two generic fold lemmas
 
 `toBaseCom`'s loop arm (`FormalRV/Shor/Program/GateLangLower.lean`) and `toGate?`'s (`FormalRV/QParam/GateLang/GuardsAndSemantics.lean`) are
-the SAME accumulate fold over the SAME range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
+the same accumulate fold over the same range, seeded at `some Com.cskip` and `some Gate.I`.  So the loop
 case of everything below is one induction over `List.foldl`, done twice generically here rather than
 inline three times. -/
 
-/-! **Both lemmas abstract over the STEP FUNCTION, and that is forced.**
+/-! **Both lemmas abstract over the step function, and that is forced.**
 
 A first draft wrote the step out as `fun acc k => match acc, cell k with | some x, some y => …`, matching
 the two program arms character for character.  It did not typecheck at either call site: **every `match`
@@ -157,15 +157,15 @@ theorem foldl_pair_some {β : Type} (step : Option β → Nat → Option β)
       simp only [List.foldl_cons, hy]
       exact ih y
 
-/-- **THE `toGate?` LOOP FOLD — the `Option`-eliminating twin of
+/-- **The `toGate?` loop fold — the `Option`-eliminating twin of
 `CircBaseComBridge.toBaseCom_forRange_foldl`.**
 
 This is the lemma that makes the loop case possible at all, and the reason is the match-auxiliary
 trap noted above: as long as either side carries an inline `match`, nothing composes across
 declarations.  `toBaseCom_forRange_foldl` already eliminates the match on the density side; this does
-the same on the `Gate` side.  With both sides match-FREE the collapse is a three-line induction.
+the same on the `Gate` side.  With both sides match-free the collapse is a three-line induction.
 
-`CircGateBridge.toGate_forRange_fixed` does NOT serve: it is about the TOTAL `Circ.toGate`, which
+`CircGateBridge.toGate_forRange_fixed` does not serve: it is about the total `Circ.toGate`, which
 cannot express "the body translates", so it has no `Option` to eliminate. -/
 theorem toGate_forRange_foldl (env : VarEnv) (aenv : ArrEnv)
     (v : String) (lo hi : GExpr) (b : Circ) (cell : Nat → Gate)
@@ -186,7 +186,7 @@ theorem toGate_forRange_foldl (env : VarEnv) (aenv : ArrEnv)
     | cons k ks ih => intro g0; simp only [List.foldl_cons, hbody k]; exact ih _
   exact step _ _
 
-/-- The `forRangeDown` twin: a `foldl` over the REVERSED range, binding `k` directly (no `lo`). -/
+/-- The `forRangeDown` twin: a `foldl` over the reversed range, binding `k` directly (no `lo`). -/
 theorem toGate_forRangeDown_foldl (env : VarEnv) (aenv : ArrEnv)
     (v : String) (hi : GExpr) (b : Circ) (cell : Nat → Gate)
     (hbody : ∀ k, b.toGate? ((v, k) :: env) aenv = some (cell k)) :
@@ -206,7 +206,7 @@ theorem toGate_forRangeDown_foldl (env : VarEnv) (aenv : ArrEnv)
     | cons k ks ih => intro g0; simp only [List.foldl_cons, hbody k]; exact ih _
   exact step _ _
 
-/-- The `forRangeH` twin: a `foldr`, so the association is HEAD-FIRST (`cell₀ ; (cell₁ ; … )`). -/
+/-- The `forRangeH` twin: a `foldr`, so the association is head-first (`cell₀ ; (cell₁ ; … )`). -/
 theorem toGate_forRangeH_foldr (env : VarEnv) (aenv : ArrEnv)
     (v : String) (lo hi : GExpr) (b : Circ) (cell : Nat → Gate)
     (hbody : ∀ k, b.toGate? ((v, lo.eval env aenv + k) :: env) aenv = some (cell k)) :
@@ -253,7 +253,7 @@ theorem foldl_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG
       exact ih _ _ ((BaseCom.c_useq_congr _ _ _ _ h0 (hcell k)).trans
         (BaseCom.c_equiv_useq_embedU_embedU _ _))
 
-/-- Head-first collapse — `forRangeH`.  The `useq` is built on the LEFT of the recursion, so the
+/-- Head-first collapse — `forRangeH`.  The `useq` is built on the left of the recursion, so the
 congruence takes the cell first and the recursive result second. -/
 theorem foldr_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG : Nat → Gate)
     (hcell : ∀ k, BaseCom.c_equiv (cellC k)
@@ -275,7 +275,7 @@ theorem foldr_collapse_free (dim off : Nat) (cellC : Nat → BaseCom dim) (cellG
 /-! ## §2b''. The fragment always translates
 
 Needed by the loop case below: the per-`k` cells must be known `some`, and at a loop that cannot be read
-off the whole fold's hypothesis without inverting the fold.  Getting it UPWARD from the fragment instead
+off the whole fold's hypothesis without inverting the fold.  Getting it upward from the fragment instead
 is both easier and stronger. -/
 
 /-- **Every straight-line reversible `Circ` translates to a `Gate`.** -/
@@ -356,7 +356,7 @@ Needed by §3's `seq` case — `toBaseCom_seq` wants the halves' terms, not just
 independently useful: it is the totality fact for the fragment, and it is the hypothesis
 `CircBaseComBridge.comReady_not_sound` shows `comReady` cannot supply. -/
 
-/-- **A straight-line reversible `Circ` that translates also LOWERS.** -/
+/-- **A straight-line reversible `Circ` that translates also lowers.** -/
 theorem straightLine_lowers (dim : Nat) (aenv : ArrEnv) :
     ∀ (c : Circ), straightLine c = true → ∀ (env : VarEnv) (off : Nat) (g : Gate),
       c.toGate? env aenv = some g → (c.toBaseCom aenv dim env off).isSome = true := by
@@ -435,11 +435,11 @@ For a straight-line reversible `Circ`, the density image of `toBaseCom` is chann
 density image of the `Gate` the same term translates to — shifted by the same `off`.
 
 The four leaves are `c_equiv_refl`: `toBaseCom`'s emitted `BaseUCom` and
-`Gate.toUCom dim (gateShift off ·)` are the SAME term at `X`/`CX`/`CCX` (compare
+`Gate.toUCom dim (gateShift off ·)` are the same term at `X`/`CX`/`CCX` (compare
 `Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean` with `gateShift` in `FormalRV/QParam/GateLang/CircAndGadgets.lean` and `Gate.toUCom` in `FormalRV/Core/GateToUComDef.lean`).  All the
 work is in `seq`, and it is one application of the repo's own merge identity. -/
 
-/-- **`toBaseCom` of a straight-line reversible `Circ` collapses to ONE `embedU`.**
+/-- **`toBaseCom` of a straight-line reversible `Circ` collapses to one `embedU`.**
 
 ⇒ Any `Gate`-level theorem about GE2021's modular arithmetic becomes a `BaseCom`-level one by `rw`. -/
 theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) :
@@ -480,7 +480,7 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
         have := hfrag; simp only [straightLine, Bool.and_eq_true] at this; exact this.2
       obtain ⟨ga, gb, hga, hgb, hgsplit⟩ := toGate_seq_split env aenv a b g hg
       subst hgsplit
-      -- both halves LOWER, since each is in the fragment and translates (§2c)
+      -- both halves lower, since each is in the fragment and translates (§2c)
       obtain ⟨x, hx⟩ := Option.isSome_iff_exists.mp
         (straightLine_lowers dim aenv a hfa env off ga hga)
       obtain ⟨y, hy⟩ := Option.isSome_iff_exists.mp
@@ -608,13 +608,13 @@ theorem toBaseCom_c_equiv_embedU_toGate (dim : Nat) (hd : 0 < dim) (aenv : ArrEn
   | ctrl _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
   | embed _ _ _ => intro hfrag; exact absurd hfrag (by simp [straightLine])
 
-/-- **THE USABLE FORM — no hypothesis but membership of the fragment.**
+/-- **The usable form — no hypothesis but membership of the fragment.**
 
-§3 takes `toGate? = some g` because that is what an inductive proof needs.  A CALLER has a program and a
+§3 takes `toGate? = some g` because that is what an inductive proof needs.  A caller has a program and a
 `rfl`, not a `g`: §2b'' supplies the `g`, so packaging the two is what every consumer actually wants and
 it removes the only awkward hypothesis.
 
-⇒ For any `Circ` in the fragment: it translates, and its density image collapses to ONE embedded `Gate`.
+⇒ For any `Circ` in the fragment: it translates, and its density image collapses to one embedded `Gate`.
 `toGate_forRange_foldl` characterises that `Gate` explicitly when a consumer needs the term rather than
 its existence. -/
 theorem straightLine_collapses (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (c : Circ)
@@ -637,7 +637,7 @@ as `gidneyFirst`, `gidneyInterior`, `gidneyLast` and `powerProduct` (the last a 
 theorem straightLine_is_inhabited :
     straightLine (Circ.seq (Circ.X (.lit 0)) (Circ.CX (.lit 0) (.lit 1))) = true := by decide
 
-/-- …and the collapse FIRES on one: a two-gate cascade's lowering is channel-equal to the single
+/-- …and the collapse fires on one: a two-gate cascade's lowering is channel-equal to the single
 embedded `Gate.seq`.  This is the shape every arithmetic gadget's leaf level has. -/
 theorem collapse_fires (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv) (off : Nat) :
     BaseCom.c_equiv
@@ -646,7 +646,7 @@ theorem collapse_fires (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv)
       (Com.embedU (Gate.toUCom dim (gateShift off (Gate.seq (Gate.X 0) (Gate.CX 0 1))))) :=
   toBaseCom_c_equiv_embedU_toGate dim hd aenv _ (by decide) env off _ rfl
 
-/-- **THE LOOP IS NOW IN THE FRAGMENT** — the shape every GE2021 arithmetic gadget has.
+/-- **The loop is now in the fragment** — the shape every GE2021 arithmetic gadget has.
 
 The previous version of this theorem recorded the opposite (`… = false`) as the module's honest limit.
 The `forRange` arm closed it. -/
@@ -654,7 +654,7 @@ theorem straightLine_accepts_a_loop :
     straightLine (Circ.forRange "i" (.lit 0) (.lit 3) (Circ.CX (.lit 0) (.var "i"))) = true := by
   decide
 
-/-- …and the collapse FIRES on a loop: a ∀-parameter CX cascade's lowering is channel-equal to one
+/-- …and the collapse fires on a loop: a ∀-parameter CX cascade's lowering is channel-equal to one
 embedded `Gate`.  This is the first statement on the density rail in this repo that is neither an
 `isSome` nor at a numeral. -/
 theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env : VarEnv)
@@ -667,10 +667,10 @@ theorem collapse_fires_on_a_loop (dim : Nat) (hd : 0 < dim) (aenv : ArrEnv) (env
   -- Going through `straightLine_collapses` derives the `toGate? = some g` witness rather than
   -- assuming it, which is what makes this a non-vacuity result.
   -- `rfl`, not `decide`: `straightLine` of a `forRange` never inspects the bound, so the free
-  -- `hiE` is no obstacle — but `decide` needs a CLOSED proposition and refuses.
+  -- `hiE` is no obstacle — but `decide` needs a closed proposition and refuses.
   straightLine_collapses dim hd aenv _ rfl env off
 
-/-- **THE LIMIT — and it IS on the GE2021 path.**
+/-- **The limit — and it is on the GE2021 path.**
 
 `forRangeH`, `forRangeDown`, `embed`, `ctrl` and every non-reversible constructor remain out.  An earlier
 version of this docstring said a survey had verified none of them was on Step 11's path; **that was false
@@ -687,7 +687,7 @@ theorem straightLine_still_excludes :
     ∧ straightLine (Circ.call "g" [] MapExpr.idM) = false := by
   refine ⟨by decide, by decide, by decide, by decide⟩
 
-/-- **ALL THREE LOOP CONSTRUCTORS ARE NOW IN** — so the fragment reaches the shipped
+/-- **All three loop constructors are now in** — so the fragment reaches the shipped
 carry-runway adder's two halves, `cuccaroMajChain` (a `forRangeH`) and `cuccaroUmaChainRev` (a
 `forRangeDown`), and `powerProductRelease` (a second `forRangeDown`).
 

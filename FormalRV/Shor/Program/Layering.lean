@@ -48,11 +48,11 @@ rows depends on the lookup through gates that are not Toffolis.  A Toffoli-only 
 that edge and reports the two stages running concurrently — which is how an early version of this
 module measured the lookup-addition's depth as `max(lookup, adder)` rather than their sum.
 
-So the walk emits EVERY costable operation with a `isToff` flag.  Cliffords occupy no layer (the
-paper neglects their time — main.tex:760) but they PROPAGATE ready-times, which is exactly the
+So the walk emits every costable operation with a `isToff` flag.  Cliffords occupy no layer (the
+paper neglects their time — main.tex:760) but they propagate ready-times, which is exactly the
 "free but not instantaneous-in-causal-order" treatment their own model implies. -/
 
-/-- **The supports one control-compiled operation contributes**, one entry per emitted BLOCK.
+/-- **The supports one control-compiled operation contributes**, one entry per emitted block.
 
     `p = (r, x)` is `GateLang.ctrlBlocks`' census: `x` `CCX` trees (each a Toffoli, tagged `true`,
     each occupying a layer) and `r` `controlled_R` blocks (Clifford+rotation, tagged `false`,
@@ -60,16 +60,16 @@ paper neglects their time — main.tex:760) but they PROPAGATE ready-times, whic
     exactly `(GateLang.blocksCost p).toff` — that equation is what keeps
     `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff` true after the widening.
 
-    **THE DECLARED COARSENESS.**  Every emitted block is given the SAME support `s` (target
+    **The declared coarseness.**  Every emitted block is given the same support `s` (target
     wires ∪ controls ∪ classical deps).  The real `CCX` tree touches only three of those wires and
-    the real `controlled_R` only two, so the schedule this produces SERIALISES blocks that a
+    the real `controlled_R` only two, so the schedule this produces serialises blocks that a
     wire-exact model would let share a layer.  That is the conservative direction for a depth
     claim, and it is the same granularity the walk already used for a single `CCX`. -/
 def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
   List.replicate p.2 (true, s) ++ List.replicate p.1 (false, s)
 
-/-- **THE BRIDGE THAT KEEPS THE THREE WALKS PAIRED.**  The tagged-operation count of a block
-    census IS its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
+/-- **The bridge that keeps the three walks paired.**  The tagged-operation count of a block
+    census is its `Cost.toff`.  Every new arm of `opSupports` is a `blockSupports` of exactly the
     `ctrlBlocks` census its `costN?` twin prices, so this single lemma discharges all five of the
     widened cases of `FormalRV.Examples.Grover.Spec.opSupports_countP_eq_costN_toff`. -/
 @[simp] theorem countP_blockSupports (s : List Nat) (p : Nat × Nat) :
@@ -82,7 +82,7 @@ def blockSupports (s : List Nat) (p : Nat × Nat) : List (Bool × List Nat) :=
 theorem blockSupports_one_toffoli (s : List Nat) :
     blockSupports s (ctrlBlocks 0 (0, 1)) = [(true, s)] := rfl
 
-/-- **EVERY BLOCK CARRIES THE SAME SUPPORT.**  The coarseness declared in `blockSupports`'
+/-- **Every block carries the same support.**  The coarseness declared in `blockSupports`'
     docstring, as the lemma downstream wire-provenance proofs need: a control-compiled leaf
     contributes many operations but no new wires. -/
 theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List Nat}
@@ -117,8 +117,8 @@ theorem mem_blockSupports_snd {s : List Nat} {p : Nat × Nat} {e : Bool × List 
 def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat) :
     Circ → Option (List (Bool × List Nat))
   | .skip        => some []
-  -- **EVERY ARM THE OLD WALK ACCEPTED IS WRITTEN OUT VERBATIM, NOT ROUTED THROUGH
-  -- `blockSupports`.**  The `blockSupports` form is DEFINITIONALLY equal at those depths
+  -- **Every arm the old walk accepted is written out verbatim, not routed through
+  -- `blockSupports`.**  The `blockSupports` form is definitionally equal at those depths
   -- (`blockSupports_one_toffoli`), but it is not `simp`-transparent, and ~15 shipped proofs in
   -- `FormalRV/QParamSpec/{Grover,MeasAdder}Depth.lean` close their supports goals with `simp; rfl`.
   -- Keeping the accepted domain textually identical is what makes "no existing supports list
@@ -144,7 +144,7 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
   | .H q         =>
       match ctrls.length with
       | 0     => some [(false, (off + q.eval env aenv) :: deps)]
-      -- ONE `controlled_R` block: Clifford + rotations, no Toffoli layer, but the control wire
+      -- One `controlled_R` block: Clifford + rotations, no Toffoli layer, but the control wire
       -- is now in the support and therefore in the schedule.
       | 1     => some [(false, (off + q.eval env aenv) :: (ctrls ++ deps))]
       | n + 2 =>
@@ -160,12 +160,12 @@ def opSupports (env : VarEnv) (aenv : ArrEnv) (off : Nat) (ctrls deps : List Nat
         some [(false, (off + q.eval env aenv) :: (off + c.eval env aenv) :: deps)] else none
   | .prim _ _    => none
   | .call _ _ _  => none
-  -- PAIRED with the two cost walks: `opSupports_countP_eq_costN_toff`
+  -- Paired with the two cost walks: `opSupports_countP_eq_costN_toff`
   -- (`FormalRV/Examples/Grover/GadgetSpec.lean`) relates this to `costN?`, so leaving this at `none` while
-  -- `costN?` charges the body would REFUTE that theorem at `.inv (.CCX a b d)`.
+  -- `costN?` charges the body would refute that theorem at `.inv (.CCX a b d)`.
   | .cif c b     =>
       if ctrls.isEmpty then opSupports env aenv off [] ((off + c.eval env aenv) :: deps) b else none
-  -- PAIRED with `costN?`'s `.cifPar` arm: the body ONCE, depending on every selected record.
+  -- Paired with `costN?`'s `.cifPar` arm: the body once, depending on every selected record.
   --   The body under the binder, as the one-trip loop `v ∈ [0, 1)` the cost walk charges, at the
   --   same control depth.
   | .cifPar v n c q b =>
@@ -218,10 +218,10 @@ structure SchedSt where
   ready  : Array Nat
   counts : Array Nat
 
-/-- Schedule ONE operation.
+/-- Schedule one operation.
 
     A Toffoli runs one tick after the latest wire it touches and occupies a layer.  A Clifford
-    occupies no layer but PROPAGATES the latest ready-time across its support, so a dependency
+    occupies no layer but propagates the latest ready-time across its support, so a dependency
     routed through CNOTs still serialises the Toffolis on either side of it. -/
 def stepSched (st : SchedSt) (op : Bool × List Nat) : SchedSt :=
   let s := op.2
@@ -238,7 +238,7 @@ def stepSched (st : SchedSt) (op : Bool × List Nat) : SchedSt :=
 /-- **The layer-width histogram**: `w_ℓ` for `ℓ = 1 … depth`, in order.
 
     `bound` must exceed every wire the circuit touches — pass `Circ.wireBound`.  Wires at or above
-    it are silently not tracked, which would UNDER-report depth, so §4's `sum = toff` check and the
+    it are silently not tracked, which would under-report depth, so §4's `sum = toff` check and the
     explicit bound check below are what keep this honest. -/
 def layerWidthsOf (bound : Nat) (sups : List (Bool × List Nat)) : List Nat :=
   (sups.foldl stepSched { ready := Array.replicate bound 0, counts := #[] }).counts.toList
@@ -287,7 +287,7 @@ private def rep (name : String) (ok : Bool) : Bool :=
 
 open GExpr Circ
 
-/-- A chain of `n` Toffolis all writing the SAME target: fully serial, depth `n`, every width 1. -/
+/-- A chain of `n` Toffolis all writing the same target: fully serial, depth `n`, every width 1. -/
 private def serialChain (n : Nat) : Circ :=
   (List.range n).foldl (fun acc i => Circ.seq acc (Circ.CCX (lit (2 * i + 1)) (lit (2 * i + 2)) (lit 0)))
     Circ.skip
@@ -304,15 +304,15 @@ private def disjointCXLayer (n : Nat) : Circ :=
     (fun acc i => Circ.seq acc (Circ.CX (lit (3 * i)) (lit (3 * i + 1))))
     Circ.skip
 
-/-- The same `n` disjoint `CX`s under ONE shared quantum control — so `n` Toffolis, exactly as many
+/-- The same `n` disjoint `CX`s under one shared quantum control — so `n` Toffolis, exactly as many
     as `disjointLayer n`, but every one of them touching wire 9999.
 
     This is the controlled-adder situation in miniature, and the reason `toffSupports` carries
-    `ctrls`: the gates still commute, but they are no longer DISJOINT, so no two can share a layer. -/
+    `ctrls`: the gates still commute, but they are no longer disjoint, so no two can share a layer. -/
 private def sharedControlLayer (n : Nat) : Circ :=
   Circ.ctrl (lit 9999) (disjointCXLayer n)
 
--- SERIAL is serial: depth n, every layer width 1.
+-- Serial is serial: depth n, every layer width 1.
 #guard
   (List.range 8).all fun i =>
     let n := i + 1
@@ -320,7 +320,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       (toffoliDepth [] [] (serialChain n) == n
         && maxLayerWidth [] [] (serialChain n) == 1)
 
--- DISJOINT is parallel: depth 1, one layer of width n.
+-- Disjoint is parallel: depth 1, one layer of width n.
 #guard
   (List.range 8).all fun i =>
     let n := i + 1
@@ -328,9 +328,9 @@ private def sharedControlLayer (n : Nat) : Circ :=
       (toffoliDepth [] [] (disjointLayer n) == 1
         && maxLayerWidth [] [] (disjointLayer n) == n)
 
--- ATTRIBUTABLE NEGATIVE CONTROL.  Adding ONE shared control to the fully-parallel layer
+-- Attributable negative control.  Adding one shared control to the fully-parallel layer
 --    collapses it to fully serial.  Naming the shared wire (9999) is what makes the failure
---    attributable: the depth changes because of THAT wire and nothing else.  An extractor that
+--    attributable: the depth changes because of that wire and nothing else.  An extractor that
 --    dropped `ctrl` would report depth 1 here and every controlled-adder claim built on it would
 --    be a claim about an uncontrolled circuit.
 #guard
@@ -339,7 +339,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
     rep s!"shared control n={n}: depth={toffoliDepth [] [] (sharedControlLayer n)} (disjoint version: {toffoliDepth [] [] (disjointLayer n)})"
       (toffoliDepth [] [] (sharedControlLayer n) == n
         && maxLayerWidth [] [] (sharedControlLayer n) == 1
-        -- same Toffoli COUNT as the disjoint version, so the collapse is about the shared wire
+        -- same Toffoli count as the disjoint version, so the collapse is about the shared wire
         && toffTotal [] [] (sharedControlLayer n) == toffTotal [] [] (disjointLayer n)
         && (n == 1 || toffoliDepth [] [] (sharedControlLayer n) != toffoliDepth [] [] (disjointLayer n)))
 
@@ -363,7 +363,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       -- and the layering walk emits exactly the 6 Toffoli blocks the ledger charges
       && toffTotal [] [] ctrlToff == 6)
 
--- THE CLIFFORD-DEPENDENCY REGRESSION.  Two disjoint Toffolis run in one layer; route a CNOT
+-- The Clifford-dependency regression.  Two disjoint Toffolis run in one layer; route a CNOT
 --     between their targets and they must serialise, even though the CNOT costs nothing and
 --     occupies no layer.  This is the edge an earlier Toffoli-only walk could not see, and it is
 --     the edge that carries GE2021's lookup output into its adder.
@@ -376,7 +376,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       && toffoliDepth [] [] linked == 2 && maxLayerWidth [] [] linked == 1
       && toffTotal [] [] indep == toffTotal [] [] linked)
 
--- THE ANTI-VACUITY LINK: total width = the cost model's Toffoli count, on every test circuit.
+-- The anti-vacuity link: total width = the cost model's Toffoli count, on every test circuit.
 --     Without this the histogram could describe a different circuit than the resource ledger.
 #guard
   (List.range 8).all fun i =>
@@ -385,7 +385,7 @@ private def sharedControlLayer (n : Nat) : Circ :=
       rep s!"width sum = toff count (n={n}): {toffTotal [] [] c} vs {(Circ.cost [] [] c).toff}"
         (toffTotal [] [] c == (Circ.cost [] [] c).toff || (Circ.cost [] [] c).toff == 0)
 
--- BATCHING.  A single layer of width `w` needs `⌈w/P⌉` batches, so the naive "one batch per
+-- Batching.  A single layer of width `w` needs `⌈w/P⌉` batches, so the naive "one batch per
 --    layer" reading under-counts by exactly `⌈w/P⌉ − 1` whenever `w > P`.
 #guard
   rep s!"batching: 2048-wide layer at P=1160 needs {batchCount 1160 [2048]} batches, not 1"
@@ -423,16 +423,16 @@ def asapFrom : (Nat → Nat) → List (List Nat) → Nat
   | _,     []     => 0
   | ready, s :: r => max (tickOf ready s) (asapFrom (readyAfter ready s) r)
 
-/-- **THE ASAP DEPTH** of an operation list, from an idle machine. -/
+/-- **The ASAP depth** of an operation list, from an idle machine. -/
 def asapDepth (l : List (List Nat)) : Nat := asapFrom (fun _ => 0) l
 
-/-- The same schedule as an ACCUMULATOR run — the shape `ExH` uses.  `.1` is the running depth,
+/-- The same schedule as an accumulator run — the shape `ExH` uses.  `.1` is the running depth,
     `.2` the ready times. -/
 def asapAcc : Nat × (Nat → Nat) → List (List Nat) → Nat × (Nat → Nat)
   | p,          []     => p
   | (d, ready), s :: r => asapAcc (max d (tickOf ready s), readyAfter ready s) r
 
-/-- THE BRIDGE between the two presentations, at an ARBITRARY starting accumulator — which is
+/-- The bridge between the two presentations, at an arbitrary starting accumulator — which is
     what makes the induction in `DepthOne.exH_circDepth_eq` go through. -/
 theorem asapAcc_fst : ∀ (l : List (List Nat)) (d : Nat) (ready : Nat → Nat),
     (asapAcc (d, ready) l).1 = max d (asapFrom ready l) := by
@@ -446,12 +446,12 @@ theorem asapAcc_fst : ∀ (l : List (List Nat)) (d : Nat) (ready : Nat → Nat),
       show _ = max d (max (tickOf ready s) (asapFrom (readyAfter ready s) r))
       omega
 
-/-- …and at the idle start, the accumulator run IS the ASAP depth. -/
+/-- …and at the idle start, the accumulator run is the ASAP depth. -/
 theorem asapDepth_eq_acc (l : List (List Nat)) :
     asapDepth l = (asapAcc (0, fun _ => 0) l).1 := by
   rw [asapAcc_fst, asapDepth]; omega
 
-/-- **THE DEPTH OF A `Circ`** — `none` exactly where `opSupports` refuses (an un-inlined `call`, an
+/-- **The depth of a `Circ`** — `none` exactly where `opSupports` refuses (an un-inlined `call`, an
     unresolved `inv`, a `prim`, or a control pattern `Gate` cannot express).  There is no `getD 0`:
     a refused program must never report depth `0`. -/
 def circDepth? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Nat :=

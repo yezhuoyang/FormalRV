@@ -105,7 +105,7 @@ noncomputable def cczMat (n x y z : Nat) :
     if (m : Nat).testBit x && (m : Nat).testBit y && (m : Nat).testBit z
     then -1 else 1)
 
-/-- **THE CCZ ROW**: the dictionary's seven π/8 rotations denote the CCZ
+/-- **The CCZ row**: the dictionary's seven π/8 rotations denote the CCZ
 diagonal, with the explicit global phase `e^{−iπ/8}` — the matrix-level
 content of the seven-rotation phase polynomial. -/
 theorem ccz_rots_denote (n x y z : Nat) (hxy : x < y) (hyz : y < z)

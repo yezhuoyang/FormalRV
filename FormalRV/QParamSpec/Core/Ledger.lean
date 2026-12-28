@@ -34,10 +34,10 @@ universe u
 
 /-! ## §1. The carrier-generic ledger -/
 
-/-- **A LEDGER OVER `M`**: a `Prop`-valued reading of a circuit into `M`, plus exactly the two
+/-- **A ledger over `M`**: a `Prop`-valued reading of a circuit into `M`, plus exactly the two
     facts that make it a fold over the elaborated `Circ`'s `skip`/`⨾` skeleton.
 
-    `one_mul` is the ONLY algebraic law required, and only §2's head/rest peel uses it. -/
+    `one_mul` is the only algebraic law required, and only §2's head/rest peel uses it. -/
 structure Ledger (M : Type u) where
   /-- The reading: `P c x` says circuit `c` has ledger value `x`. -/
   P : Circ → M → Prop
@@ -49,21 +49,21 @@ structure Ledger (M : Type u) where
   skip : P Circ.skip one
   /-- `⨾` reads as `mul`. -/
   seq : ∀ {a b : Circ} {x y : M}, P a x → P b y → P (a ⨾ b) (mul x y)
-  /-- `one` is a LEFT unit.  Needed only to state the head/rest peel at `G 0 = x₀`. -/
+  /-- `one` is a left unit.  Needed only to state the head/rest peel at `G 0 = x₀`. -/
   one_mul : ∀ x : M, mul one x = x
 
 variable {M : Type u}
 
 /-! ## §2. The two loop rules, derived once
 
-`elabAt` turns `Circ.forRange` into `FormalRV.QParam.unrollAsc`, whose peel is at the TAIL
+`elabAt` turns `Circ.forRange` into `FormalRV.QParam.unrollAsc`, whose peel is at the tail
 (`unrollAsc_succ`).  So a loop's ledger value is the left-nested fold `G`, given by its own
-recursion `G 0 = one`, `G (m+1) = mul (G m) (F m)` — supplied by the caller as a CLOSED FORM plus
+recursion `G 0 = one`, `G (m+1) = mul (G m) (F m)` — supplied by the caller as a closed form plus
 the two equations it satisfies, which is what lets every instance state its answer in the shape
 its lane already uses (`m * c`, `wCas n`, `(l1Update n s)^[m]`, …) rather than as an opaque fold.
 -/
 
-/-- **THE LOOP RULE.**  Abstract trip count `m`: nothing is unrolled at a number. -/
+/-- **The loop rule.**  Abstract trip count `m`: nothing is unrolled at a number. -/
 theorem Ledger.unrollAsc (L : Ledger M) {g : Nat → Circ} (F G : Nat → M)
     (h0 : G 0 = L.one) (hs : ∀ m, G (m + 1) = L.mul (G m) (F m)) :
     ∀ m, (∀ k, k < m → L.P (g k) (F k)) → L.P (FormalRV.QParam.unrollAsc g m) (G m) := by
@@ -75,7 +75,7 @@ theorem Ledger.unrollAsc (L : Ledger M) {g : Nat → Circ} (F G : Nat → M)
       rw [FormalRV.QParam.unrollAsc_succ, hs k]
       exact L.seq (ih (fun j hj => hg j (Nat.lt_succ_of_lt hj))) (hg k (Nat.lt_succ_self k))
 
-/-- **THE HEAD/REST LOOP RULE.**  For the one loop shape in the suite whose FIRST cell differs
+/-- **The head/rest loop rule.**  For the one loop shape in the suite whose first cell differs
     from the rest (`measAdder`'s forward propagation: `gidneyFirst` at `i = 0`, `gidneyInterior`
     after).  `G 0 = x₀` rather than `one`, which is exactly where `one_mul` is spent. -/
 theorem Ledger.unrollAsc_head_rest (L : Ledger M) {g : Nat → Circ} (x₀ : M) (F G : Nat → M)
@@ -98,27 +98,27 @@ theorem Ledger.unrollAsc_head_rest (L : Ledger M) {g : Nat → Circ} (x₀ : M) 
 
 /-! ## §3. The compile-time branch, once
 
-`Circ.ite`'s predicate reads PARAMETERS only, so the branch is resolved during elaboration and
+`Circ.ite`'s predicate reads parameters only, so the branch is resolved during elaboration and
 never reaches the circuit.  Both arms are therefore pure `elabAt` rewrites and are generic in an
-ARBITRARY `Q : Circ → Prop` — no ledger, no carrier, no monoid.  Six private copies of these two
+arbitrary `Q : Circ → Prop` — no ledger, no carrier, no monoid.  Six private copies of these two
 lemmas existed across `MeasAdder{Resource,Depth,Space,State}`.
 -/
 
-/-- A compile-time branch whose predicate is TRUE reads as its `then` arm. -/
+/-- A compile-time branch whose predicate is true reads as its `then` arm. -/
 theorem Ledger.elab_ite_pos {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (eenv : VarEnv) {p : GPred} (a b : Circ) (hp : p.eval eenv aenv = true)
     (ha : Q (elabAt genv aenv f eenv a)) :
     Q (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) := by
   rw [FormalRV.QParam.elab_ite_true genv aenv f eenv hp]; exact ha
 
-/-- …and a FALSE predicate as its `else` arm. -/
+/-- …and a false predicate as its `else` arm. -/
 theorem Ledger.elab_ite_neg {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (eenv : VarEnv) {p : GPred} (a b : Circ) (hp : p.eval eenv aenv = false)
     (hb : Q (elabAt genv aenv f eenv b)) :
     Q (elabAt genv aenv (f + 1) eenv (Circ.ite p a b)) := by
   rw [FormalRV.QParam.elab_ite_false genv aenv f eenv hp]; exact hb
 
-/-- When BOTH arms read the same, the branch reads that way without deciding the predicate. -/
+/-- When both arms read the same, the branch reads that way without deciding the predicate. -/
 theorem Ledger.elab_ite_any {Q : Circ → Prop} (genv : GadgetEnv) (aenv : ArrEnv) (f : Nat)
     (eenv : VarEnv) (p : GPred) (a b : Circ)
     (ha : Q (elabAt genv aenv f eenv a)) (hb : Q (elabAt genv aenv f eenv b)) :
@@ -133,7 +133,7 @@ Six of the eight instances are one of these two monoids; naming them here keeps 
 sites to a single line and makes the `one_mul` obligation impossible to forget.
 -/
 
-/-- The LIST-CONCATENATION ledger — `WirL`, `QubL`, `SloL`, `SupW`. -/
+/-- The list-concatenation ledger — `WirL`, `QubL`, `SloL`, `SupW`. -/
 def Ledger.ofList {α : Type u} (P : Circ → List α → Prop) (hskip : P Circ.skip [])
     (hseq : ∀ {a b : Circ} {x y : List α}, P a x → P b y → P (a ⨾ b) (x ++ y)) :
     Ledger (List α) where
@@ -144,7 +144,7 @@ def Ledger.ofList {α : Type u} (P : Circ → List α → Prop) (hskip : P Circ.
   seq := hseq
   one_mul := List.nil_append
 
-/-- The `Nat`-ADDITION ledger — `KSk` (iterate count), `SupLen` (operation count). -/
+/-- The `Nat`-addition ledger — `KSk` (iterate count), `SupLen` (operation count). -/
 def Ledger.ofNat (P : Circ → Nat → Prop) (hskip : P Circ.skip 0)
     (hseq : ∀ {a b : Circ} {x y : Nat}, P a x → P b y → P (a ⨾ b) (x + y)) :
     Ledger Nat where
@@ -155,7 +155,7 @@ def Ledger.ofNat (P : Circ → Nat → Prop) (hskip : P Circ.skip 0)
   seq := hseq
   one_mul := Nat.zero_add
 
-/-- The TRIVIAL ledger — a property with no transported value (`KZ`).  The carrier is `Unit`: the
+/-- The trivial ledger — a property with no transported value (`KZ`).  The carrier is `Unit`: the
     walk still has to happen, there is just nothing to accumulate. -/
 def Ledger.ofProp (P : Circ → Prop) (hskip : P Circ.skip)
     (hseq : ∀ {a b : Circ}, P a → P b → P (a ⨾ b)) : Ledger Unit where
@@ -166,7 +166,7 @@ def Ledger.ofProp (P : Circ → Prop) (hskip : P Circ.skip)
   seq := hseq
   one_mul := fun _ => rfl
 
-/-- The ENDOMORPHISM ledger — `StL`'s basis-state map.  `mul` is DIAGONAL-ORDER composition
+/-- The endomorphism ledger — `StL`'s basis-state map.  `mul` is diagonal-order composition
     (`a` first, then `b`), matching the order `c_eval` applies a `⨾`. -/
 def Ledger.ofEndo {α : Type u} (P : Circ → (α → α) → Prop) (hskip : P Circ.skip (fun x => x))
     (hseq : ∀ {a b : Circ} {F G : α → α}, P a F → P b G → P (a ⨾ b) (fun x => G (F x))) :

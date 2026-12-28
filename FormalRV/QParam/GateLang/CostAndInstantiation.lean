@@ -17,7 +17,7 @@ namespace FormalRV.Shor.Program.GateLang
 /-- Cost by gate class. -/
 structure Cost where
   t     : Nat := 0   -- T gates (7 per Toffoli, the repo's convention)
-  /-- TOFFOLI gates specifically.  `t` alone cannot serve: with `Rz` costed by index a `T` gate
+  /-- Toffoli gates specifically.  `t` alone cannot serve: with `Rz` costed by index a `T` gate
       contributes `t = 1` without being a Toffoli, so `t / 7` is not the Toffoli count in any
       program containing rotations — and the semi-classical QFT is nothing but rotations.  The
       papers' headline metric is Toffolis, so it needs its own field. -/
@@ -94,14 +94,14 @@ def ctrlBlocks : Nat → Nat × Nat → Nat × Nat
     its 2 `H` and 6 `CNOT` frame folded into that convention exactly as `xCtrlCost 2` always did.
     A `controlled_R` block is charged its literal leaf census: 4 single-qubit rotations + 2 CNOTs.
 
-    **THE DECLARED APPROXIMATION.**  `controlled_R`'s four `app1`s are `Rz((φ+λ)/2)`,
+    **The declared approximation.**  `controlled_R`'s four `app1`s are `Rz((φ+λ)/2)`,
     `Rz((λ−φ)/2)`, `R(−θ/2, 0, −(φ+λ)/2)` and `R(θ/2, φ, 0)`.  When the source leaf is a `Z`-type
     rotation (`θ = 0`, which is every `Rz`, `T`, `T†`, `S`) the fourth is `R 0 0 0 = I` and the
     other three are genuine `Rz`s; when it is an `H` or an `X` (`θ ≠ 0`) two of them are **not**
     `Z`-rotations at all, so `rzCost` — whose entire domain is the angle `−π/2^k` — has nothing to
     say about them and no index-faithful price exists inside `Nat → Option Cost`.  We therefore
-    charge every `controlled_R` block uniformly as `rot := 4, cliff := 2`.  This OVER-charges `rot`
-    and UNDER-charges `cliff` on the special-angle leaves (`H`, `X`, `S`), and is exact on none of
+    charge every `controlled_R` block uniformly as `rot := 4, cliff := 2`.  This over-charges `rot`
+    and under-charges `cliff` on the special-angle leaves (`H`, `X`, `S`), and is exact on none of
     them.  It is a convention, declared here, not a measurement. -/
 def blocksCost : Nat × Nat → Cost
   | (r, x) => { t := 7 * x, toff := x, cliff := 2 * r, rot := 4 * r }
@@ -109,7 +109,7 @@ def blocksCost : Nat × Nat → Cost
 /-- **An `X` under `n` quantum controls — the price of what `Com.control?` emits.**
 
     `costN?` reaches this from three call sites via an offset (`.X ↦ n`, `.CX ↦ n+1`,
-    `.CCX ↦ n+2`), which ASSERTS that the three lineages coincide as circuits.  Two of them
+    `.CCX ↦ n+2`), which asserts that the three lineages coincide as circuits.  Two of them
     genuinely do: `control q (CNOT m n) = CCX q m n` **definitionally**, so a `.CX` under `n−1`
     controls and a `.CCX` under `n−2` controls are the *same term*, and the recursion below is
     exact for both at every `n`.
@@ -130,7 +130,7 @@ def xCtrlCost : Nat → Option Cost
   | 1     => some { cliff := 1 }                       -- CX
   | n + 2 => some (blocksCost (ctrlBlocks n (0, 1)))   -- CCX tree under `n` further controls
 
-/-- **An `H` under `n` quantum controls.**  `.H q` lowers to ONE `app1` leaf
+/-- **An `H` under `n` quantum controls.**  `.H q` lowers to one `app1` leaf
     (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), so `n ≥ 1` controls emit `ctrlBlocks (n−1) (1, 0)` blocks.
     `n = 0` is the frozen `{ cliff := 1 }`.
 
@@ -139,7 +139,7 @@ def hCtrlCost : Nat → Option Cost
   | 0     => some { cliff := 1 }                       -- H
   | n + 1 => some (blocksCost (ctrlBlocks n (1, 0)))   -- controlled_R block under `n` further ctls
 
-/-- **An `Rz q k`** — phase `-π/2^k` on `|1⟩` — costed BY ITS INDEX.
+/-- **An `Rz q k`** — phase `-π/2^k` on `|1⟩` — costed by its index.
 
     `k = 0` is `Z` and `k = 1` is `S`: both Clifford, neither a rotation. `k = 2` is `T`: one T
     gate. Only `k ≥ 3` needs synthesis and is a genuine `rot`. Discarding `k` would file every
@@ -162,7 +162,7 @@ theorem crzCost_one : crzCost 1 = { t := 2, cliff := 2 } := rfl
 
 /-- **An `Rz` under `n ≥ 2` quantum controls**; the argument is `n − 2`.
 
-    The INNERMOST control does not go through `Com.control?` at all: `.ctrl q (.Rz t k)` has its
+    The innermost control does not go through `Com.control?` at all: `.ctrl q (.Rz t k)` has its
     own lowering arm (`Circ.toBaseCom` in `FormalRV/Shor/Program/GateLangLower.lean`), a single `embedU` holding the 5-leaf term
     `Rz(λ/2) cq ⨾ CNOT ⨾ Rz(−λ/2) ct ⨾ CNOT ⨾ Rz(λ/2) ct` — **3 `app1` + 2 `app2`**.  The remaining
     `n − 1` controls are per-leaf, so the block census is `ctrlBlocks (n−2) (3, 2)`.
@@ -193,23 +193,23 @@ def Circ.loopBinders : Circ → List String
   | .cifPar v _ _ _ b => v :: Circ.loopBinders b
   | _ => []
 
-/-- **WHEN `.inv b` COSTS EXACTLY WHAT `b` COSTS.**
+/-- **When `.inv b` costs exactly what `b` costs.**
 
     `Circ.reverse` is cost-preserving except on three shapes, and this is the decision procedure
     for "none of them occurs":
 
-    * a NESTED `.inv` — `Circ.reverse (.inv b) = b` PEELS the node, so the two sides differ;
-    * an ASCENDING loop whose bounds READ ITS OWN BINDER, or whose bounds mention a name the body
+    * a nested `.inv` — `Circ.reverse (.inv b) = b` peels the node, so the two sides differ;
+    * an ascending loop whose bounds read its own binder, or whose bounds mention a name the body
       rebinds.  `Circ.reverse` mirrors the trip index by substituting `v ↦ (lo + hi) - 1 - v`, and
-      that expression is evaluated INSIDE the loop, where an inner loop may have rebound one of
+      that expression is evaluated inside the loop, where an inner loop may have rebound one of
       `lo`/`hi`'s variables.
 
-    `forRangeDown` needs NEITHER loop condition — its reverse carries no substitution at all,
+    `forRangeDown` needs neither loop condition — its reverse carries no substitution at all,
     which is the payoff of keeping the descending constructor.
 
-    THIS IS NOT `Circ.reverseOk` (§8 above).  That one asks whether a term is REVERSIBLE AT ALL
-    (it refuses `measure`, `Rz`, `call`, `prim`); this one asks whether reversal preserves the COST
-    TALLY, which is a weaker and different question — `Rz` reverses to a different angle but the
+    This is not `Circ.reverseOk` (§8 above).  That one asks whether a term is reversible at all
+    (it refuses `measure`, `Rz`, `call`, `prim`); this one asks whether reversal preserves the cost
+    tally, which is a weaker and different question — `Rz` reverses to a different angle but the
     same `rot` count. -/
 def Circ.revCostOk : Circ → Bool
   | .cif _ b | .ctrl _ b | .embed _ b => Circ.revCostOk b
@@ -227,9 +227,9 @@ def Circ.revCostOk : Circ → Bool
         && Circ.revCostOk b
   | _ => true
 
-/-- **PLACEMENT PRESERVES THE LOOP BINDERS.**  `Circ.place` maps WIRE expressions and leaves
-    every loop binder and bound untouched ("BOUNDS ARE NOT WIRES; only the body is placed"), so a
-    placed term binds exactly what its source bound.  The `embed` arm DROPS its node — `place`
+/-- **Placement preserves the loop binders.**  `Circ.place` maps wire expressions and leaves
+    every loop binder and bound untouched ("bounds are not wires; only the body is placed"), so a
+    placed term binds exactly what its source bound.  The `embed` arm drops its node — `place`
     composes the shift into the map — and that is still fine here, because
     `loopBinders (.embed o b) = loopBinders b`. -/
 theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
@@ -239,12 +239,12 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | skip | X _ | H _ | CX _ _ | CCX _ _ _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ _ =>
       intro c m h
       simp only [Circ.place] at h
-      -- Every base case yields a LEAF for `c`, so both sides are the leaf value; the three shapes
+      -- Every base case yields a leaf for `c`, so both sides are the leaf value; the three shapes
       -- are: a constant `some`, an `Option.map`, and a multi-way `match`.
       first
         | (cases h; rfl)
         | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
-        -- THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- The success branch must be tried first.  `exact absurd h (by simp)` succeeds
         -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
         -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
         | (simp at h)
@@ -269,7 +269,7 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
+      -- a `ctrl`'s index is a qubit wire, so it does move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>
@@ -336,11 +336,11 @@ theorem Circ.loopBinders_place : ∀ (b c : Circ) (m : MapExpr),
       obtain ⟨c', hc', rfl⟩ := h
       simp only [Circ.loopBinders, ih c' m hc']
 
-/-- **PLACEMENT PRESERVES REVERSAL-SAFETY.**  This is the obligation the `.inv` widening
-    CREATES: `Circ.costN?`'s `.inv` arm now reads `revCostOk` of its body, so a theorem relating
-    `costN?` of a PLACED term to `costN?` of its source needs the guard to survive placement.  It
+/-- **Placement preserves reversal-safety.**  This is the obligation the `.inv` widening
+    Creates: `Circ.costN?`'s `.inv` arm now reads `revCostOk` of its body, so a theorem relating
+    `costN?` of a placed term to `costN?` of its source needs the guard to survive placement.  It
     does, and for the same reason as `loopBinders_place`: `place` touches wires, and every clause
-    of `revCostOk` reads binders and BOUNDS. -/
+    of `revCostOk` reads binders and bounds. -/
 theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
     Circ.place m b = some c → c.revCostOk = b.revCostOk := by
   intro b
@@ -348,12 +348,12 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | skip | X _ | H _ | CX _ _ | CCX _ _ _ | Rz _ _ | measure _ _ | prim _ _ | call _ _ _ =>
       intro c m h
       simp only [Circ.place] at h
-      -- Every base case yields a LEAF for `c`, so both sides are the leaf value; the three shapes
+      -- Every base case yields a leaf for `c`, so both sides are the leaf value; the three shapes
       -- are: a constant `some`, an `Option.map`, and a multi-way `match`.
       first
         | (cases h; rfl)
         | (simp only [Option.map_eq_some_iff] at h; obtain ⟨_, _, rfl⟩ := h; rfl)
-        -- THE SUCCESS BRANCH MUST BE TRIED FIRST.  `exact absurd h (by simp)` SUCCEEDS
+        -- The success branch must be tried first.  `exact absurd h (by simp)` succeeds
         -- structurally on the success branch too and leaves `¬ CX a' b' = c` behind, which `first`
         -- does not backtrack out of.  `simp at h` closes the refusal branches by itself.
         | (simp at h)
@@ -377,7 +377,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
   | ctrl c0 b ih =>
       intro c m h
       simp only [Circ.place] at h
-      -- a `ctrl`'s index IS a qubit wire, so it DOES move — unlike the `cif` guard above.
+      -- a `ctrl`'s index is a qubit wire, so it does move — unlike the `cif` guard above.
       cases hq : m.apply c0 with
       | none => rw [hq] at h; simp at h
       | some c' =>
@@ -453,7 +453,7 @@ theorem Circ.revCostOk_place : ∀ (b c : Circ) (m : MapExpr),
     lowered fine yet had no cost) and refused `Rz` under a control, which silently zeroed every
     `CZ` and `cphase` — both defined as `ctrl _ (Rz _ _)`.
 
-    A control RAISES the gate class: `X ↦ CX` stays Clifford but `CX ↦ CCX` is seven T. Costing
+    A control raises the gate class: `X ↦ CX` stays Clifford but `CX ↦ CCX` is seven T. Costing
     the body unchanged under-counts every controlled `CX` by a whole Toffoli, the wrong direction
     in a repo whose deliverable is a Toffoli count. -/
 def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
@@ -470,20 +470,20 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
   | .measure _ _ => if n == 0 then some { meas := 1 } else none
   | .prim _ _    => none
   | .call _ _ _    => none
-  -- REVERSAL PRESERVES THE TALLY, so an `.inv` over a reversal-safe body costs its body.  This
-  -- arm used to be `none` outright, which made `Circ.costSym` REFUSE every uncompute — the reason
+  -- Reversal preserves the tally, so an `.inv` over a reversal-safe body costs its body.  This
+  -- arm used to be `none` outright, which made `Circ.costSym` refuse every uncompute — the reason
   -- `FormalRV/QParamSpec/Grover.lean`'s `grover_R_count_symbolic` is open, since `mcz` uncomputes its
-  -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is FALSE on a nested `.inv`
+  -- AND-chain with `.inv`.  The guard is not decoration: `revCostOk` is false on a nested `.inv`
   -- and on a loop whose bounds read a rebound name, and on those `Circ.reverse` really does change
   -- the tally.
   | .cif _ b     => if n == 0 then b.costN? 0 env aenv else none
-  -- A RECORD PARITY CHARGES ITS BODY ONCE — the compiler emits one classical `parity` step and
-  --   ONE `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
+  -- A record parity charges its body once — the compiler emits one classical `parity` step and
+  --   One `when`, and a `when` charges its body unconditionally.  This arm is why `cifPar` is a
   --   constructor (RECORD_PARITY_GUARD.md §7): its per-record lowering would charge the body once
   --   per selected record, a table-dependent count of an operation that runs once.  Unlike `cif` it
   --   is priced at every control depth: its body is a `Circ.parBody` leaf, which has a price there.
   --   The body sits under the binder like every other `cifPar` arm, so it is charged as the
-  --   ONE-TRIP loop `v ∈ [0, 1)` — exactly `forRange v 0 1 b`'s fold — which is what lets every
+  --   One-trip loop `v ∈ [0, 1)` — exactly `forRange v 0 1 b`'s fold — which is what lets every
   --   loop lemma (the symbolic walk's soundness, environment congruence, substitution) apply as is.
   | .cifPar v _ _ _ b =>
       (List.range 1).foldl
@@ -514,7 +514,7 @@ def Circ.costN? (n : Nat) (env : VarEnv) (aenv : ArrEnv) : Circ → Option Cost
           | _, _ => none)
         (some {})
 
-/-- Legacy name: cost of a body under ONE extra control. -/
+/-- Legacy name: cost of a body under one extra control. -/
 def Circ.ctrlCost? (env : VarEnv) (aenv : ArrEnv) (c : Circ) : Option Cost := c.costN? 1 env aenv
 
 /-- **Cost of a program, or `none`.**  Zero accumulated controls.
@@ -546,19 +546,19 @@ Not pinned here, because their own consumers pin them: `rzCost`, `crzCost`, `Cos
 structural arm (`.skip`, `.seq`, `.ite`, `.embed`, `.ctrl`, `.cif`-at-0, `.measure`-at-0, `.inv`,
 the three loop arms). -/
 
-/-- `X` at zero controls — FROZEN. -/
+/-- `X` at zero controls — frozen. -/
 theorem xCtrlCost_zero : xCtrlCost 0 = some { cliff := 1 } := rfl
 
-/-- `CX` — FROZEN. -/
+/-- `CX` — frozen. -/
 theorem xCtrlCost_one : xCtrlCost 1 = some { cliff := 1 } := rfl
 
-/-- `CCX` — FROZEN, and now the `k = 0` instance of `ctrlBlocks`. -/
+/-- `CCX` — frozen, and now the `k = 0` instance of `ctrlBlocks`. -/
 theorem xCtrlCost_two : xCtrlCost 2 = some { t := 7, toff := 1 } := rfl
 
-/-- `H` at zero controls — FROZEN. -/
+/-- `H` at zero controls — frozen. -/
 theorem hCtrlCost_zero : hCtrlCost 0 = some { cliff := 1 } := rfl
 
-/-- **THE WIDENING IS CONSERVATIVE ON `xCtrlCost`'s OLD DOMAIN.**  Stated as an inclusion over
+/-- **The widening is conservative on `xCtrlCost`'s old domain.**  Stated as an inclusion over
     the old domain `{0, 1, 2}` — which is exactly what "no published number moved" means for the
     arm that carried three quarters of the tree's cost equations. -/
 theorem xCtrlCost_agrees_on_old_domain :
@@ -580,15 +580,15 @@ theorem costN?_H_zero (q : GExpr) (env : VarEnv) (aenv : ArrEnv) :
 theorem costN?_Rz_zero (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.Rz q k).costN? 0 env aenv = some (rzCost (k.eval env aenv)) := rfl
 
-/-- `Rz`'s indexed cost at ONE control, through the walk — still `crzCost`, still index-sensitive.
+/-- `Rz`'s indexed cost at one control, through the walk — still `crzCost`, still index-sensitive.
     Only `n ≥ 2` is new. -/
 theorem costN?_Rz_one (q k : GExpr) (env : VarEnv) (aenv : ArrEnv) :
     (Circ.Rz q k).costN? 1 env aenv = some (crzCost (k.eval env aenv)) := rfl
 
 /-! ### §9d. The new values, pinned so a later edit to `ctrlBlocks` cannot move them silently. -/
 
-/-- **A CONTROLLED TOFFOLI COSTS 6 TOFFOLIS AND 9 CONTROLLED ROTATIONS — NO ANCILLA.**
-    (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a BORROWED ANCILLA.  That is
+/-- **A controlled Toffoli costs 6 Toffolis and 9 controlled rotations — no ancilla.**
+    (Contrast `Descent/CtrlElim.lean`'s `R_CtrlCCX`: 3 Toffolis with a borrowed ancilla.  That is
     a different circuit and `toBaseCom` does not emit it.) -/
 theorem xCtrlCost_three : xCtrlCost 3 = some { t := 42, toff := 6, cliff := 18, rot := 36 } := rfl
 
@@ -607,17 +607,17 @@ theorem rzCtrlCost_zero : rzCtrlCost 0 = { t := 14, toff := 2, cliff := 6, rot :
 
 theorem rzCtrlCost_one : rzCtrlCost 1 = { t := 126, toff := 18, cliff := 60, rot := 120 } := rfl
 
-/-- **THE THREE WIDENED ARMS ARE NOW TOTAL.**  Together with the `.CCX`/`.CX` offsets this is
+/-- **The three widened arms are now total.**  Together with the `.CCX`/`.CX` offsets this is
     what makes `FormalRV.QParamSpec.Norm.cost_is_total_on_lowerable` reachable: no leaf the compiler
     accepts is refused by depth any more.  The `none`s that remain — `.prim`, `.call`,
-    `.measure`/`.cif` under a control — are refusals the LOWERING shares. -/
+    `.measure`/`.cif` under a control — are refusals the lowering shares. -/
 theorem xCtrlCost_isSome (n : Nat) : (xCtrlCost n).isSome := by
   match n with
   | 0 => rfl
   | 1 => rfl
   | _ + 2 => rfl
 
-/-- An admitted record-parity body (`Circ.parBody`) has a price at EVERY control depth — which is
+/-- An admitted record-parity body (`Circ.parBody`) has a price at every control depth — which is
     why `costN?` can charge a `cifPar` at the ambient depth. -/
 theorem Circ.costN?_isSome_of_parBody {b : Circ} (hb : Circ.parBody b = true)
     (n : Nat) (env : VarEnv) (aenv : ArrEnv) : (b.costN? n env aenv).isSome = true := by
@@ -661,25 +661,25 @@ theorem hCtrlCost_isSome (n : Nat) : (hCtrlCost n).isSome := by
 
 section GroundnessControls
 
-/-! **A GUARD WITH NO NEGATIVE CONTROL IS A GUARD NOBODY CAN TRUST.**  Both directions are
+/-! **A guard with no negative control is a guard nobody can trust.**  Both directions are
 checked here, on terms small enough that nothing about them is in doubt. -/
 
-/-- **THE NEGATIVE CONTROL — call-free, and NOT ground.**  A free name in a loop BOUND. -/
+/-- **The negative control — call-free, and not ground.**  A free name in a loop bound. -/
 private def freeLoopBound : Circ :=
   Circ.forRange "i" (GExpr.lit 0) (GExpr.var "nope") (Circ.X (GExpr.lit 0))
 
--- `hasCall` ACCEPTS it — this is the defect, exhibited.
+-- `hasCall` accepts it — this is the defect, exhibited.
 #guard freeLoopBound.hasCall = false
--- …and `groundClosed` REFUSES it.  If this line ever reads `true`, the guard is dead.
+-- …and `groundClosed` refuses it.  If this line ever reads `true`, the guard is dead.
 #guard freeLoopBound.groundClosed = false
--- AND THE NUMBER IT LETS THROUGH IS WRONG, NOT MERELY UNKNOWN — zero trips, silently.
+-- And the number it lets through is wrong, not merely unknown — zero trips, silently.
 #guard (Circ.cost? [] [] freeLoopBound).map (fun c => c.cliff) = some 0
 #guard (Circ.cost? [("nope", 7)] [] freeLoopBound).map (fun c => c.cliff) = some 7
--- …and under the environment that SUPPLIES `nope`, `groundIn` accepts — `known` is the point.
+-- …and under the environment that supplies `nope`, `groundIn` accepts — `known` is the point.
 #guard freeLoopBound.groundIn ["nope"] = true
 
-/-- THE SECOND NEGATIVE CONTROL — a free name in a WIRE index.  The cost is right and the
-    WIRES are wrong, which is the `qclaCtrlInPlace` shape. -/
+/-- The second negative control — a free name in a wire index.  The cost is right and the
+    wires are wrong, which is the `qclaCtrlInPlace` shape. -/
 private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
 
 #guard freeWireIndex.hasCall = false
@@ -687,7 +687,7 @@ private def freeWireIndex : Circ := Circ.X (GExpr.var "nope")
 #guard (Circ.cost? [] [] freeWireIndex).map (fun c => c.cliff) = some 1   -- cost blind to it
 #guard Circ.wires [] [] freeWireIndex = [0]                              -- wire silently `0`
 
-/-- THE POSITIVE CONTROL — a genuinely ground term is ACCEPTED, so the guard is not
+/-- The positive control — a genuinely ground term is accepted, so the guard is not
     vacuously-false.  Without this the two `= false` lines above would also pass on a `groundIn`
     that returned `false` for everything. -/
 private def reallyGround : Circ :=
@@ -697,7 +697,7 @@ private def reallyGround : Circ :=
 #guard reallyGround.groundClosed = true
 #guard (Circ.cost? [] [] reallyGround).map (fun c => c.cliff) = some 3
 
--- AND A CALL IS STILL REFUSED — `groundIn` did not lose the half `hasCall` already had.
+-- And a call is still refused — `groundIn` did not lose the half `hasCall` already had.
 #guard (Circ.call "anything" [] MapExpr.idM).groundClosed = false
 
 end GroundnessControls
@@ -705,37 +705,37 @@ end GroundnessControls
 /-! ## §10. Instantiation — the parametric ⟶ concrete boundary -/
 
 /-- **Instantiate**: inline calls, resolve `ite`, unroll loops at concrete bounds, and resolve
-    `inv` by reversing the ALREADY-inlined body. This is the boundary between the PARAMETRIC
-    program (what gets frozen and hashed) and a CONCRETE circuit (what can be run, counted or
+    `inv` by reversing the already-inlined body. This is the boundary between the parametric
+    program (what gets frozen and hashed) and a concrete circuit (what can be run, counted or
     compared). It is required — not merely convenient — because a recursive gadget whose depth
     is a symbolic expression (the QROM's `w[s]`) can never have its base-case guard resolved
     until the loops around it are concrete. `fuel` bounds nesting depth only.
 
     Unlike `expand` (which works without an environment and is therefore hygiene-by-naming-
-    convention), this is capture-SAFE: call arguments are evaluated to literals before
+    convention), this is capture-safe: call arguments are evaluated to literals before
     substitution, so no free variable ever crosses into a callee that rebinds it. -/
 def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Circ → Circ
   | 0,      _,   c => c
   | fuel+1, env, c =>
     match c with
     | .call n args m =>
-        -- A REVERSED CALL RESOLVES BY INLINING THE FORWARD GADGET AND REVERSING THE RESULT —
-        -- the ordering, BY CONSTRUCTION.  The body is present before `Circ.reverse` touches it, so the
+        -- A reversed call resolves by inlining the forward gadget and reversing the result —
+        -- the ordering, by construction.  The body is present before `Circ.reverse` touches it, so the
         -- case `Circ.reverse` cannot handle (reversing an un-expanded call) never arises, and
-        -- `Circ.reverse` flips any NESTED calls so the direction carries on down.
+        -- `Circ.reverse` flips any nested calls so the direction carries on down.
         match genv.find (if isRev n then dropRev n else n) with
         | some d =>
             let args' := args.map (fun e => GExpr.lit (e.eval env aenv))
             let body := d.body.substE (d.params.zip args')
             let inst := Circ.instantiate genv aenv fuel env
-              -- THE FALLBACK STRIPS THE MARKER, AND IT MUST.  When `Circ.place` REFUSES, this
-              -- hands the un-inlined call back to the RECURSION.  If it kept the `!rev!` prefix
-              -- the inner step would flip the direction AGAIN, and the outer flip below would
-              -- flip it a third time — so the result would depend on the PARITY OF REMAINING FUEL
-              -- (measured: true,false,true,false,… at fuel 0,1,2,3).  Handing back the FORWARD
+              -- The fallback strips the marker, and it must.  When `Circ.place` refuses, this
+              -- hands the un-inlined call back to the recursion.  If it kept the `!rev!` prefix
+              -- the inner step would flip the direction again, and the outer flip below would
+              -- flip it a third time — so the result would depend on the parity of remaining fuel
+              -- (measured: true,false,true,false,… at fuel 0,1,2,3).  Handing back the forward
               -- call means the inner recursion adds no reversal of its own and the single outer
               -- flip applies exactly once.  This is surface-reachable: `FormalRV/QParamSpec/Parser.lean`
-              -- makes a placement MANDATORY on every `uncompute`.
+              -- makes a placement mandatory on every `uncompute`.
               (if m.isId then body else
                 (Circ.place (m.freeze env aenv) body).getD
                   (.call (if isRev n then dropRev n else n) args m))
@@ -755,7 +755,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .seq a b   => .seq (Circ.instantiate genv aenv fuel env a)
                          (Circ.instantiate genv aenv fuel env b)
     | .cif c b   => .cif (.lit (c.eval env aenv)) (Circ.instantiate genv aenv fuel env b)
-    -- AN ADMITTED PARITY STAYS ONE NODE.  Its count is literalised and its per-record record
+    -- An admitted parity stays one node.  Its count is literalised and its per-record record
     --   index and selection become literal tables over the binder, so `costN?` still charges the
     --   body once and the lowering is the per-record chain it always was.  A body that is not a
     --   parity leaf, or reads the binder, keeps the per-record `cif` chain (the image of
@@ -795,7 +795,7 @@ def Circ.instantiate (genv : GadgetEnv) (aenv : ArrEnv) : Nat → VarEnv → Cir
     | .Rz q k    => .Rz (.lit (q.eval env aenv)) (.lit (k.eval env aenv))
     | .measure q c => .measure (.lit (q.eval env aenv)) (.lit (c.eval env aenv))
     | .skip      => .skip
-    -- inline and resolve the body FIRST, reverse the RESULT.  Reversing before inlining
+    -- inline and resolve the body first, reverse the result.  Reversing before inlining
     -- silently yields the forward circuit, because `reverse` cannot enter a `call`.
 
 end FormalRV.Shor.Program.GateLang

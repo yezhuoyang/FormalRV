@@ -42,7 +42,7 @@ namespace LogicalBasis
 /-! ## 1. Subset selection = GF(2) sum of the selected logical supports
 
     Addressing a subset `S ⊆ {0,…,k-1}` of the block's logical qubits is
-    the support of the Pauli PRODUCT of the addressed logicals.  Because
+    the support of the Pauli product of the addressed logicals.  Because
     every logical-Z operator is a Z/I string, their product's support is
     the componentwise GF(2) sum (`vec_xor`) of the individual supports. -/
 

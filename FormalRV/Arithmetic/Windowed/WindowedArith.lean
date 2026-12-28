@@ -73,7 +73,7 @@ theorem window_lt (w x j : Nat) : window w x j < 2 ^ w :=
 Everything above (`window`, `windowed_mul`, `windowed_modProductAdd`) is parametric in
 the window size `w` — set `w := c_mul` for the multiplication level.  The *exponentiation*
 level windows the exponent into `c_exp`-bit windows; because the exponent appears in an
-exponent, the decomposition is MULTIPLICATIVE (a product of partial multiplicands), the
+exponent, the decomposition is multiplicative (a product of partial multiplicands), the
 exact analogue of `windowed_mul`.  Both levels are arbitrary-window. -/
 
 /-- **`c_exp` exponentiation windowing (arbitrary `c_exp`), proved.**  `g^e` factors over
@@ -149,7 +149,7 @@ theorem windowedLookupFold_modProductAdd (a N w n y acc : Nat) (hacc : acc < N)
 /-- **Interface to the Shor oracle contract `MultiplyCircuitProperty`.**  Starting from
     a zero accumulator, the windowed multiplier computes exactly `(a·x) mod N` — the
     value `MultiplyCircuitProperty a N` requires of a modular-multiplication oracle.
-    So the parametric windowed circuit produces the SAME modmul value the existing
+    So the parametric windowed circuit produces the same modmul value the existing
     `ModMulImpl`/`VerifiedModMulFamily` interface consumes (lifted to `uc_eval` via the
     `Gate → BaseUCom` basis-action adapter). -/
 theorem windowedLookupFold_eq_modmul (a N w n x : Nat) (hN : 0 < N) (hx : x < (2 ^ w) ^ n) :
@@ -160,7 +160,7 @@ theorem windowedLookupFold_eq_modmul (a N w n x : Nat) (hN : 0 < N) (hx : x < (2
 
 The second windowing level (`c_exp`, 8-hours `main.tex:581–583`; 1905.07682 l.467–493)
 makes the multiplicand itself looked-up: the lookup address concatenates an exponent
-window `ei` (high bits) with a factor window `mi` (low bits), so the SAME lookup
+window `ei` (high bits) with a factor window `mi` (low bits), so the same lookup
 primitive reads a 2-argument table `T[ei, mi]`.  The address split is elementary. -/
 
 /-- **c_exp address concatenation (proved).**  An address built as `ei·2^{mWin} + mi`
@@ -180,7 +180,7 @@ def modPow (g e N : Nat) : Nat := g ^ e % N
 
 /-- **Named obligation — Gidney 1905.07682 l.502** ("we have tested that the above code
     returns the correct result in randomly chosen cases").  A value map `windowedExp`
-    realizes windowed modular EXPONENTIATION when, on input `x` and exponent `e`, it
+    realizes windowed modular exponentiation when, on input `x` and exponent `e`, it
     yields `(x · g^e) mod N`: the composition over all `n_e/c_exp` windows
     (per-pass accumulator hand-off + inverse-clear + swap), the
     empirically-validated fact of Gidney l.502. -/

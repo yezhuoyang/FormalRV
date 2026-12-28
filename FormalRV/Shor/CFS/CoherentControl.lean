@@ -28,7 +28,7 @@ def Avoids (q : Nat) : Gate → Prop
   | Gate.seq g₁ g₂ => Avoids q g₁ ∧ Avoids q g₂
 
 /-- A qubit at or above a well-typed gate's dimension is disjoint from it — the standard way to obtain
-    `Avoids` for a flag/ancilla placed ABOVE a circuit's register. -/
+    `Avoids` for a flag/ancilla placed above a circuit's register. -/
 theorem wellTyped_avoids (dim q : Nat) (hq : dim ≤ q) :
     ∀ (g : Gate), Gate.WellTyped dim g → Avoids q g
   | Gate.I, _ => trivial
@@ -93,7 +93,7 @@ def controlTcount : Gate → Nat
   | Gate.CCX _ _ _ => 21
   | Gate.seq g₁ g₂ => controlTcount g₁ + controlTcount g₂
 
-/-- **CONTROL SEMANTICS .**  `controlGate flag anc g` acts as `g` when the flag is set and as the
+/-- **Control semantics .**  `controlGate flag anc g` acts as `g` when the flag is set and as the
     identity when it is clear, on any well-typed `g` disjoint from `flag`/`anc` with `anc` clean. -/
 theorem controlGate_applyNat (dim flag anc : Nat) :
     ∀ (g : Gate), Gate.WellTyped dim g → Avoids flag g → Avoids anc g → anc ≠ flag →

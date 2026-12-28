@@ -53,21 +53,21 @@ theorem steane_cx_is_four_per_check : stabCx steaneCSS = 4 * checkCount steaneCS
 /-! ## §2a. A large code's cost, without instantiating it.
 
 **Standing rule: prove parametrically.**  `bb18` is 248 data qubits and 248 checks; a `rfl` over
-matrices that size crashed the kernel.  So Lean states the CONDITIONAL and
+matrices that size crashed the kernel.  So Lean states the conditional and
 `scripts/validation/check_qec_resource_model.py` discharges its hypothesis by rebuilding the code from its
 polynomial seed and checking every row — a second implementation, sharing no code with this one.
 
-⇒ The number `1488` below is a THEOREM about any uniformly-weight-6 code with 248 checks, and
+⇒ The number `1488` below is a theorem about any uniformly-weight-6 code with 248 checks, and
 `bb18` is certified to be one.  Nothing here needs the matrix. -/
 
-/-- **THE BB COST, CONDITIONALLY.**  Python certifies the two hypotheses for `bb18`
+/-- **The BB cost, conditionally.**  Python certifies the two hypotheses for `bb18`
 (*"every check has weight 6 (248 checks)"*); this turns them into the resource number. -/
 theorem bb_cost_from_law (c : CSSCode)
     (h6x : ∀ r ∈ c.hx, rowWt r = 6) (h6z : ∀ r ∈ c.hz, rowWt r = 6)
     (hc : checkCount c = 248) : stabCx c = 1488 := by
   rw [stabCx_uniform c 6 h6x h6z, hc]
 
-/-- **THE BB FOOTPRINT, CONDITIONALLY.**  A code with as many checks as data qubits is `2n`. -/
+/-- **The BB footprint, conditionally.**  A code with as many checks as data qubits is `2n`. -/
 theorem bb_phys_from_law (c : CSSCode) (h : checkCount c = c.n) (hn : c.n = 248) :
     patchPhys c = 496 := by
   rw [patchPhys_when_checks_eq_n c h, hn]
@@ -86,7 +86,7 @@ theorem steane_costs_more_cx_per_qubit :
 
 /-! ## §4. Control two — the cost depends on which logical qubit, inside one block.
 
-Proved by REUSING `T5d_lp39_weight_spread` rather than recomputing: `lp39`'s logical basis needs
+Proved by reusing `T5d_lp39_weight_spread` rather than recomputing: `lp39`'s logical basis needs
 Gaussian elimination, and the existing proof already paid for it at `maxRecDepth 16384`. -/
 
 open FormalRV.QEC.Codes.LP.CostModel FormalRV.QEC.LogicalFinder in
@@ -96,7 +96,7 @@ theorem lp39_weight_depends_on_logical_index :
   ⟨T5d_lp39_weight_spread.1, T5d_lp39_weight_spread.2.2⟩
 
 open FormalRV.QEC.Codes.LP.CostModel in
-/-- **THE INEQUALITY THAT KILLS A CODE-ONLY MODEL.**  Same code, same distance, same block. -/
+/-- **The inequality that kills a code-only model.**  Same code, same distance, same block. -/
 theorem lp39_surgery_cost_is_logical_index_dependent :
     xLogicalWt lp39 1 ≠ xLogicalWt lp39 6 := by
   rw [lp39_weight_depends_on_logical_index.1, lp39_weight_depends_on_logical_index.2]

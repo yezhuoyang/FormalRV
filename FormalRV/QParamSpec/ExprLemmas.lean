@@ -23,7 +23,7 @@ open Complex
 
 /-! ## §1. `Ctx` — reading a variable past an unrelated binding -/
 
-/-- **A `withVar` UNDER A DIFFERENT NAME IS INVISIBLE TO `lookupVar`.**  The `BEq` form, which is
+/-- **A `withVar` under a different name is invisible to `lookupVar`.**  The `BEq` form, which is
 what `simp` leaves behind after `List.find?_cons`. -/
 theorem lookupVar_withVar_ne (c : Ctx) (v s : String) (z : ℂ) (h : (v == s) = false) :
     (c.withVar v z).lookupVar s = c.lookupVar s := by
@@ -36,13 +36,13 @@ theorem lookupVar_withVar_ne' (c : Ctx) (v s : String) (z : ℂ) (h : v ≠ s) :
 
 /-! ## §2. `toN` — a natural that went through `ℂ` comes back unchanged -/
 
-/-- **`toN` INVERTS THE CAST `ℕ → ℂ`.**  Every resource column that compares a parsed numeral
+/-- **`toN` inverts the cast `ℕ → ℂ`.**  Every resource column that compares a parsed numeral
 against a `Nat` bound needs this. -/
 theorem toN_natCast (m : Nat) : toN ((m : ℕ) : ℂ) = m := by simp [toN, toI]
 
 /-! ## §3. `BasisFn` — a sweep of `setAt _ false` cannot set a bit -/
 
-/-- **THE STRONGEST SHAPE: the zero is assumed only AT THE POINT CONCLUDED ABOUT.**  Folding
+/-- **The strongest shape: the zero is assumed only at the point concluded about.**  Folding
 `setAt · · false` over any list of wires keeps wire `w` false whenever it started false — the other
 wires in the list are irrelevant, which is what lets the `∀`-hypothesis callers instantiate it. -/
 theorem foldl_setAt_false : ∀ (L : List Nat) (h : BasisFn) (w : Nat), h w = false →
@@ -57,12 +57,12 @@ theorem foldl_setAt_false : ∀ (L : List Nat) (h : BasisFn) (w : Nat), h w = fa
       simp only [setAt]
       split <;> simp [hh]
 
-/-- The POINTWISE-`∀` shape (`Examples/DJ/Parsed`'s), derived. -/
+/-- The pointwise-`∀` shape (`Examples/DJ/Parsed`'s), derived. -/
 theorem foldl_setAt_false_forall : ∀ (ws : List Nat) (f : BasisFn), (∀ k, f k = false) →
     ∀ k, (ws.foldl (fun g w => setAt g w false) f) k = false :=
   fun ws f hf k => foldl_setAt_false ws f k (hf k)
 
-/-- The FUNCTION-EQUALITY shape (`QParamSpec/Basis/Rail`'s), derived by `funext`. -/
+/-- The function-equality shape (`QParamSpec/Basis/Rail`'s), derived by `funext`. -/
 theorem foldl_setAt_false_eq : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = false) →
     ws.foldl (fun h w => setAt h w false) g = g := by
   intro ws g hg
@@ -71,12 +71,12 @@ theorem foldl_setAt_false_eq : ∀ (ws : List Nat) (g : BasisFn), (∀ j, g j = 
 
 /-! ## Anti-vacuity — the hypotheses are load-bearing. -/
 
-/-- WITHOUT the zero at `w` the conclusion is FALSE: a fold that never touches `w` returns what
+/-- Without the zero at `w` the conclusion is false: a fold that never touches `w` returns what
 was there, and what was there can be `true`. -/
 theorem foldl_setAt_false_needs_the_hypothesis :
     [1, 2].foldl (fun g v => setAt g v false) (fun _ => true) 0 = true := by decide
 
-/-- AND `lookupVar_withVar_ne` genuinely needs `v ≠ s`: at `v = s` the binding SHADOWS. -/
+/-- And `lookupVar_withVar_ne` genuinely needs `v ≠ s`: at `v = s` the binding shadows. -/
 theorem lookupVar_withVar_shadows (c : Ctx) (s : String) (z : ℂ) :
     (c.withVar s z).lookupVar s = z := by
   simp [Ctx.withVar, Ctx.lookupVar]

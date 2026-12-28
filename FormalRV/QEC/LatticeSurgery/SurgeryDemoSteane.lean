@@ -103,7 +103,7 @@ def steane_x_surgery_WRONG : SurgeryGadget :=
   { steane_x_surgery with
     target_pauli :=
       [ true, false, false, false, false, false, false, false ]
-    -- Claims L̄_X = X_0, which is NOT a logical X of Steane
+    -- Claims L̄_X = X_0, which is not a logical X of Steane
     -- (single-qubit X_0 anticommutes with Z-stabiliser S^Z_2).
   }
 

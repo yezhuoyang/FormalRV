@@ -46,7 +46,7 @@ open FormalRV.Framework.LDPC
 
 A CSS lattice surgery measures a product of logical `X`s or a product of logical `Z`s.  Three
 things put a `PPMStmt` outside that: a `Y` factor, a wire with no patch, and a block in which the
-product acts with BOTH kinds.  `addrOf` (`FormalRV/QEC/LogicalLayout/GlobalIndex.lean`) is TOTAL — an off-board wire
+product acts with both kinds.  `addrOf` (`FormalRV/QEC/LogicalLayout/GlobalIndex.lean`) is total — an off-board wire
 silently returns `⟨blocks.length, _⟩` — so the off-board case must be checked explicitly or it
 lowers to a merge whose target is the identity. -/
 
@@ -80,11 +80,11 @@ def firstMixedBlock (blocks : List CodeBlock) (P : PauliProduct) : Option Nat :=
     let ks := (slotsInBlock blocks P b).map Prod.snd
     !(ks.all (fun k => k == PKind.x) || ks.all (fun k => k == PKind.z)))
 
-/-- **Block `b`'s contribution to the joint support**: the GF(2) sum, over EVERY slot of `P`
+/-- **Block `b`'s contribution to the joint support**: the GF(2) sum, over every slot of `P`
 inside block `b`, of that slot's addressed logical operator (`lx` for an `X` factor, `lz` for a
 `Z` factor).
 
-The fold runs over ALL slots.  Taking only the head would silently lower a joint in-block
+The fold runs over all slots.  Taking only the head would silently lower a joint in-block
 operator `Z̄₀Z̄₁` to `Z̄₀` while every well-formedness check still passed. -/
 def blockSupp (blocks : List CodeBlock) (P : PauliProduct) (b : Nat) : BoolVec :=
   match blocks[b]? with
@@ -111,9 +111,9 @@ One `PPMStmt` becomes one `QecStmt`.  The physical content is the list of joint 
 merged; the classical content (outcome slots, selectors, frame updates) is retained so the printed
 program shows it and so a later layer can connect selectors to the measurements they read. -/
 
-/-- The lowered form of ONE PPM statement.
+/-- The lowered form of one PPM statement.
 
-`dst` and the selector lists are RETAINED: they are the only thing that could ever connect a later
+`dst` and the selector lists are retained: they are the only thing that could ever connect a later
 `measureSel`'s selector to the earlier measurement whose outcome it reads.  Dropping them would
 make that residue permanently undischargeable rather than merely open. -/
 inductive QecStmt where
@@ -127,15 +127,15 @@ inductive QecStmt where
   | magicT (q magic : Nat) (supp : BoolVec)
   /-- `useCCZ a b c` — three joint measurements, one per data/magic pair. -/
   | magicCCZ (a b c : Nat) (suppA suppB suppC : BoolVec)
-  /-- `frame P` — a Pauli-frame update: ZERO physical operations. -/
+  /-- `frame P` — a Pauli-frame update: zero physical operations. -/
   | frameUpd (P : PauliProduct)
-  /-- Conditional frame update on an XOR-parity: ZERO physical operations. -/
+  /-- Conditional frame update on an XOR-parity: zero physical operations. -/
   | condFrame (parity : List CVar) (thn els : PauliProduct)
-  /-- Conditional frame update on an XOR of AND-monomials: ZERO physical operations. -/
+  /-- Conditional frame update on an XOR of AND-monomials: zero physical operations. -/
   | condFrameQ (mons : List (List CVar)) (thn els : PauliProduct)
   /-- `c<dst> := p<src>` — export a PPM outcome into the higher program's record register:
-  ZERO physical operations.  It is carried rather than dropped because it is the only statement
-  that says where an ALGORITHM'S ANSWER lives; a lowering that discarded it would hand the QEC
+  zero physical operations.  It is carried rather than dropped because it is the only statement
+  that says where an algorithm's answer lives; a lowering that discarded it would hand the QEC
   layer a program whose result is anonymous again. -/
   | record (dst : Nat) (src : CVar)
   /-- The statement is outside the CSS-surgery fragment. -/
@@ -147,7 +147,7 @@ abbrev QecProg := List QecStmt
 
 /-! ## §4. The lowering.
 
-The magic counter `m` is threaded so each `useT` gets its OWN patch and each `useCCZ` three of its
+The magic counter `m` is threaded so each `useT` gets its own patch and each `useCCZ` three of its
 own — unlimited virtual ancillas, so no reuse and no scheduling constraint. -/
 
 /-- The board wire of the `j`-th magic patch: magic patches are appended to the board after the
@@ -167,7 +167,7 @@ def suppOrFail (blocks : List CodeBlock) (P : PauliProduct) : LowerFail ⊕ Bool
       | some b => Sum.inl (.mixedKindInBlock b)
       | none => Sum.inr (boardSupp blocks P)
 
-/-- **THE STATEMENT-DEPENDENT LOWERING.**  Returns the lowered statement and the advanced magic
+/-- **The statement-dependent lowering.**  Returns the lowered statement and the advanced magic
 counter.  Contrast `compilePPM` (`FormalRV/QParamSpecPPM/Surface/PPMCompileNorm.lean`), which returns the same circuit for every
 constructor it calls physical. -/
 def lowerStmt (blocks : List CodeBlock) (magicBase : Nat) :
@@ -218,7 +218,7 @@ def lowerProg (blocks : List CodeBlock) (magicBase : Nat) :
 
 `PhysOp` has exactly three constructors `prep | cx | meas` over bare `Nat` (`FormalRV/QEC/Circuit/PhysCircuit.lean`)
 and `toStim` emits only `R/RX/CX/M/MX` — **there is no classical control at the physical layer**.
-The adaptive constructors are therefore resolved ONE LEVEL UP, here, against an outcome oracle;
+The adaptive constructors are therefore resolved one level up, here, against an outcome oracle;
 `PhysOp` is left untouched, so every existing counter and `toStim` applies verbatim. -/
 
 /-- XOR-parity of the listed outcome slots. -/
@@ -226,7 +226,7 @@ def parityOf (outs : CVar → Bool) (sel : List CVar) : Bool :=
   sel.foldr (fun c acc => xor (outs c) acc) false
 
 /-- The joint supports this statement actually merges, given the classical outcomes.  Frame
-updates contribute NOTHING — a Pauli-frame update is classical bookkeeping, not a physical gate. -/
+updates contribute nothing — a Pauli-frame update is classical bookkeeping, not a physical gate. -/
 def QecStmt.selected (outs : CVar → Bool) : QecStmt → List BoolVec
   | .meas _ s => [s]
   | .measSel _ sel st se => [if parityOf outs sel then st else se]
@@ -245,13 +245,13 @@ def QecStmt.selected (outs : CVar → Bool) : QecStmt → List BoolVec
   | .record _ _ => []
   | .failed _ => []
 
-/-- **THE PHYSICAL CIRCUIT OF ONE LOWERED STATEMENT** — each merged support becomes `d` rounds of
+/-- **The physical circuit of one lowered statement** — each merged support becomes `d` rounds of
 merged-code syndrome extraction over the whole-board composite. -/
 def expandStmt (blocks : List CodeBlock) (d bound : Nat) (outs : CVar → Bool)
     (s : QecStmt) : PhysCircuit :=
   (s.selected outs).flatMap (fun supp => mergeCircuit blocks supp d bound)
 
-/-- **THE PHYSICAL CIRCUIT OF A LOWERED PROGRAM.** -/
+/-- **The physical circuit of a lowered program.** -/
 def expandProg (blocks : List CodeBlock) (d bound : Nat) (outs : CVar → Bool)
     (p : QecProg) : PhysCircuit :=
   p.flatMap (expandStmt blocks d bound outs)

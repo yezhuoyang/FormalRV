@@ -38,7 +38,7 @@ noncomputable def Rot.theta (r : Rot) : ℝ :=
 
 /-! ## §2. The rotation operator over an involutive matrix.
 
-For `M² = 1` the exponential `e^{-iθM}` is EXACTLY `cos θ • 1 − (i sin θ) • M`
+For `M² = 1` the exponential `e^{-iθM}` is exactly `cos θ • 1 − (i sin θ) • M`
 (split the series into even/odd powers), so we take the closed form as the
 definition — no analysis needed, and the algebra below is complete. -/
 
@@ -69,7 +69,7 @@ theorem rotOf_neg_pi_div_two (M : Matrix m m ℂ) :
   rw [Real.cos_neg, Real.sin_neg, Real.cos_pi_div_two, Real.sin_pi_div_two]
   module
 
-/-- **The merge law**: same-axis rotations compose by ADDING angles.
+/-- **The merge law**: same-axis rotations compose by adding angles.
 This is the engine of rotation-merging optimization. -/
 theorem rotOf_mul_same [Fintype m] {M : Matrix m m ℂ} (hM : M * M = 1) (θ φ : ℝ) :
     rotOf θ M * rotOf φ M = rotOf (θ + φ) M := by
@@ -124,7 +124,7 @@ def toDenseOps (n : Nat) (P : PauliProduct) : PauliString :=
 /-- The `2^n × 2^n` Kronecker interpretation of a dense qubit-indexed Pauli
 assignment — the same recursion shape as the proven
 `BQCode.PauliString.toMatrix` (qubit 0 is the innermost factor), but indexed
-by a FUNCTION `Nat → Pauli`, so that two axes can be inducted on
+by a function `Nat → Pauli`, so that two axes can be inducted on
 simultaneously without dependent-length friction. -/
 noncomputable def opsMat : (n : Nat) → (Nat → Pauli) → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ
   | 0,     _ => 1
@@ -175,8 +175,8 @@ noncomputable def RotLayer.denote (n : Nat) (L : RotLayer) :
     Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ :=
   (L.map (Rot.denote n)).prod
 
-/-- A program as the composition of its layers.  CONVENTION: programs
-execute left-to-right, so later layers multiply on the LEFT
+/-- A program as the composition of its layers.  Convention: programs
+execute left-to-right, so later layers multiply on the left
 (`⟦L :: p⟧ = ⟦p⟧ ⬝ ⟦L⟧`, matching `(U_k ⋯ U_1)ψ`). -/
 noncomputable def RotProg.denote (n : Nat) : RotProg → Matrix (Fin (2 ^ n)) (Fin (2 ^ n)) ℂ
   | []     => 1

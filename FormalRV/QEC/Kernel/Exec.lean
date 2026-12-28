@@ -29,12 +29,12 @@ def iterate (f : Nat → Kern → Option Kern) (start : Nat) : Nat → Kern → 
                 | none => none
                 | some t => iterate f (start + 1) n t
 
-/-- **THE INTERPRETER.**  `stmt` grounds the symbolic statement and hands it to the reference
+/-- **The interpreter.**  `stmt` grounds the symbolic statement and hands it to the reference
 monitor; `forRange` binds the loop variable to each trip value in turn. -/
 def exec (M : Device) (env : String → Nat) : QECProg → Kern → Option Kern
-  -- A CALL IS **REFUSED**, NOT STEPPED OVER.  `QECProg.call` carries a name and no body, so
+  -- A call is **refused**, not stepped over.  `QECProg.call` carries a name and no body, so
   --   there is nothing here to execute; returning `some s` would silently execute the callee as a
-  --   NO-OP and every safety theorem below would then hold of a program that skipped it.  Resolve
+  --   No-op and every safety theorem below would then hold of a program that skipped it.  Resolve
   --   first (`QParamQEC.File.resolveProg`) — `QECProg.hasCall` is the discipline.  Same direction
   --   as `Decode.ffScan`: a semantics declines rather than certifies.
   | .call _ _, _ => none
@@ -62,7 +62,7 @@ theorem iterate_preserves (M : Device) (f : Nat → Kern → Option Kern)
           rw [hfs] at h
           exact iterate_preserves M f hf n (start + 1) t s' (hf start s t hinv hfs) h
 
-/-- **SAFETY FOR ANY PARAMETRIC PROGRAM.**  Structural induction on the AST; the loop case is an
+/-- **Safety for any parametric program.**  Structural induction on the AST; the loop case is an
 induction on the trip count at arbitrary trip count.  Nested loops with dependent bounds are covered
 by the same proof term as a straight line of statements. -/
 theorem exec_preserves (M : Device) : ∀ (p : QECProg) (env : String → Nat) (s s' : Kern),
@@ -82,21 +82,21 @@ theorem exec_preserves (M : Device) : ∀ (p : QECProg) (env : String → Nat) (
       exact iterate_preserves M _
         (fun i x y hx hxy => exec_preserves M body (Symbolic.Env.update env v i) x y hx hxy) _ _ s s' hinv h
 
-/-- **THE DEVICE IS NEVER OVER-COMMITTED**, for any program. -/
+/-- **The device is never over-committed**, for any program. -/
 theorem exec_respects_device (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
     (hinv : KernOK M s) (h : exec M env p s = some s') :
     s'.live.length ≤ M.maxPatches ∧ used s' ≤ M.maxCells :=
   let k := exec_preserves M p env s s' hinv h
   ⟨k.patches, k.area⟩
 
-/-- **PATCHES NEVER OVERLAP**, for any program. -/
+/-- **Patches never overlap**, for any program. -/
 theorem exec_no_overlap (M : Device) (p : QECProg) (env : String → Nat) (s s' : Kern)
     (hinv : KernOK M s) (h : exec M env p s = some s') : pairwiseDisjoint s'.live = true :=
   (exec_preserves M p env s s' hinv h).disj
 
 /-! ## §3. The QPE ladder as a parametric program.
 
-The loop is now a NODE of the program, its bound is the symbolic parameter `k`, and the code
+The loop is now a node of the program, its bound is the symbolic parameter `k`, and the code
 distance is the symbolic parameter `d`.  The whole program is six statements of source at every
 modulus size. -/
 
@@ -114,7 +114,7 @@ def qpeBody : QECProg :=
       (.seq (.stmt (.extract (.var "d")))
         (.seq (.stmt .split) (.stmt .release))))
 
-/-- **THE QPE LADDER**: `for j in 0 .. k: <one round>`.  Parametric in the round count `k` and the
+/-- **The QPE ladder**: `for j in 0 .. k: <one round>`.  Parametric in the round count `k` and the
 code distance `d`; its printed size does not depend on either. -/
 def qpeProg : QECProg := .forRange "j" (.lit 0) (.var "k") qpeBody
 
@@ -144,7 +144,7 @@ theorem iterate_const (f : Nat → Kern → Option Kern) (d : Nat)
       have hr : c + d + n * d = c + (n + 1) * d := by ring
       rw [hr]
 
-/-- **THE CLOSED FORM, ON THE AST.**  `k` QPE rounds at distance `d` leave the machine in its
+/-- **The closed form, on the AST.**  `k` QPE rounds at distance `d` leave the machine in its
 starting configuration having run exactly `k * d` syndrome cycles — proved for every `k` and every
 `d > 0`, by induction on the trip count, with the loop a node of the program. -/
 theorem qpe_closed_form (k d : Nat) (hd : 0 < d) :
@@ -156,13 +156,13 @@ theorem qpe_closed_form (k d : Nat) (hd : 0 < d) :
         (fun i c => qpeBody_exec k d c hd i) k 0 0]
   simp
 
-/-- **PROGRESS — the non-vacuity control.**  The ladder never gets stuck, at any round count.
+/-- **Progress — the non-vacuity control.**  The ladder never gets stuck, at any round count.
 Without this every safety theorem above would be satisfied by a monitor that refused everything. -/
 theorem qpe_runs (k d : Nat) (hd : 0 < d) :
     (exec tinyBoard (qpeEnv k d) qpeProg (bootState 0)).isSome = true := by
   rw [qpe_closed_form k d hd]; rfl
 
-/-- **AND THE INVARIANT HOLDS AT THE END**, at any round count. -/
+/-- **And the invariant holds at the end**, at any round count. -/
 theorem qpe_safe (k d : Nat) (hd : 0 < d) : KernOK tinyBoard (bootState (k * d)) := by
   refine exec_preserves tinyBoard qpeProg (qpeEnv k d) (bootState 0) _ ?_ (qpe_closed_form k d hd)
   exact ⟨by decide, by intro g hg; exact absurd hg (by simp [bootState]), by decide, by decide,
@@ -170,13 +170,13 @@ theorem qpe_safe (k d : Nat) (hd : 0 < d) : KernOK tinyBoard (bootState (k * d))
 
 /-! ## §4. Separating obligations. -/
 
-/-- **THE PROGRAM IS NOT THE EMPTY ONE.**  A zero-cycle ladder would satisfy §3 trivially; this
+/-- **The program is not the empty one.**  A zero-cycle ladder would satisfy §3 trivially; this
 one runs `d` cycles per round. -/
 theorem qpe_does_real_work (d : Nat) (hd : 0 < d) :
     exec tinyBoard (qpeEnv 1 d) qpeProg (bootState 0) = some (bootState d) := by
   rw [qpe_closed_form 1 d hd]; simp
 
-/-- **THE EXECUTION READS THE PARAMETERS.**  Two round counts give different final states, so the
+/-- **The execution reads the parameters.**  Two round counts give different final states, so the
 semantics is not ignoring its environment. -/
 theorem qpe_reads_round_count :
     exec tinyBoard (qpeEnv 2 3) qpeProg (bootState 0)
@@ -191,7 +191,7 @@ theorem qpe_reads_distance :
   rw [qpe_closed_form 2 3 (by decide), qpe_closed_form 2 5 (by decide)]
   simp [bootState]
 
-/-- **A MALFORMED PROGRAM IS REFUSED.**  The same ladder with the merge dropped to ONE patch is
+/-- **A malformed program is refused.**  The same ladder with the merge dropped to one patch is
 rejected — so `exec` is not accepting everything. -/
 def qpeBodyBad : QECProg :=
   .seq (.stmt (.request corridorE))

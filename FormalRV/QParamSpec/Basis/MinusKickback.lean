@@ -21,7 +21,7 @@ namespace FormalRV.QParamSpec.Basis
 
 open FormalRV.Framework
 
-/-- `|−⟩` on wire `c`, `|f⟩` everywhere else.  `f c` is IGNORED (both branches overwrite it),
+/-- `|−⟩` on wire `c`, `|f⟩` everywhere else.  `f c` is ignored (both branches overwrite it),
     which is what makes the update lemmas below unconditional. -/
 noncomputable def minusAt (dim c : Nat) (f : Nat → Bool) : Matrix (Fin (2 ^ dim)) (Fin 1) ℂ :=
   (Real.sqrt 2 / 2 : ℂ) • f_to_vec dim (update f c false)
@@ -32,7 +32,7 @@ theorem minusAt_update_self (dim c : Nat) (f : Nat → Bool) (v : Bool) :
     minusAt dim c (update f c v) = minusAt dim c f := by
   simp only [minusAt, update_idem]
 
-/-- **THE KICKBACK.**  A `CNOT` whose TARGET is in `|−⟩` does not entangle: it multiplies by
+/-- **The kickback.**  A `CNOT` whose target is in `|−⟩` does not entangle: it multiplies by
     `(−1)^{control}` and leaves the state alone. -/
 theorem cnot_minusAt (dim b c : Nat) (hb : b < dim) (hc : c < dim) (hbc : b ≠ c)
     (f : Nat → Bool) :
@@ -48,7 +48,7 @@ theorem cnot_minusAt (dim b c : Nat) (hb : b < dim) (hc : c < dim) (hbc : b ≠ 
   · simp only [h, Bool.false_xor, Bool.true_xor, Bool.not_false, Bool.false_eq_true, ite_false]
     module
 
-/-- …and a `Z` on the SAME control wire does exactly the same thing. -/
+/-- …and a `Z` on the same control wire does exactly the same thing. -/
 theorem z_minusAt (dim b c : Nat) (hb : b < dim) (hbc : b ≠ c) (f : Nat → Bool) :
     uc_eval (BaseUCom.Z b : BaseUCom dim) * minusAt dim c f
       = (if f b then (-1 : ℂ) else 1) • minusAt dim c f := by

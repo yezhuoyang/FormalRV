@@ -29,16 +29,16 @@ qec_def cnotBody from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
 claiming to be "the ones written in `DJ.qec`" is checked against nothing: if nothing reads the
 file's own `resource { … }` line, a file declaring `merges: 999` stays green.  `qec_resource_def`
-binds the claim AS the parse, so both operands come from the same bytes. -/
+binds the claim as the parse, so both operands come from the same bytes. -/
 
 qec_resource_def cnotRes from "FormalRV/Examples/QECLanguage/cnot_surface_d3.qec"
 
-/-! THE READ IS NOT EMPTY.  A `qec_resource_def` that silently produced `[]` would satisfy
+/-! The read is not empty.  A `qec_resource_def` that silently produced `[]` would satisfy
 `specQECCostOK` vacuously — the exact failure `resourceKeysPresent` exists to expose — so the keys
-are pinned BEFORE the obligation is quoted. -/
+are pinned before the obligation is quoted. -/
 #guard resourceKeysPresent cnotRes == ["merges", "extracts", "decodes", "magic"]
 
-/-! AND IT IS THE FILE'S ACTUAL NUMBERS.  Pinning only the KEY LIST would pass on a reader that
+/-! And it is the file's actual numbers.  Pinning only the key list would pass on a reader that
 returned every key with the wrong value. -/
 #guard cnotRes == [("merges", 2), ("extracts", 3), ("decodes", 3), ("magic", 0)]
 
@@ -50,20 +50,20 @@ single-patch `extract/decode`.  Ten statements — so 2 merges, 3 extractions, 3
 #guard costOf cnotBody == ⟨2, 2, 3, 3, 0, 0⟩
 #guard specQECCostOK cnotBody cnotRes == true
 
-/-! **`merges` AND `ppms` AGREE ON EVERY BATCH-FREE FILE**, and that is the property that makes
+/-! **`merges` and `ppms` agree on every batch-free file**, and that is the property that makes
 the new column safe to add: `09` has no `mergeBatch`, so the second number is the first.  A batch is
-the ONLY statement where they differ, and that difference IS the high-rate-surgery speedup.
+the only statement where they differ, and that difference is the high-rate-surgery speedup.
 A file that declares neither still passes vacuously — `resourceKeysPresent` above is the guard. -/
 #guard (costOf cnotBody).merges == (costOf cnotBody).ppms
 
-/-! AND THE BATCH SEPARATES THEM.  ONE seam, THREE products.  Before this arm was corrected
+/-! And the batch separates them.  One seam, three products.  Before this arm was corrected
 it read `⟨tgts.length, …⟩` in `merges` — the opposite doctrine from `Kernel.Resource.stmtMerges`,
 which `QParamQEC.File.checkClaims` uses, so one file would have needed two different `merges:`. -/
 private def bt3 : LTarget := [⟨.lit 0, .lit 0, FormalRV.PPM.Prog.PKind.z⟩]
 #guard (costOf [QECStmt.mergeBatch [bt3, bt3, bt3]]).merges == 1
 #guard (costOf [QECStmt.mergeBatch [bt3, bt3, bt3]]).ppms   == 3
 
-/-! AND THIS RAIL DOES NOT ADVERTISE A KEY IT CANNOT CHECK — `ppmrank` is env-relative and
+/-! And this rail does not advertise a key it cannot check — `ppmrank` is env-relative and
 `costOf` has no env, so it is `File.checkClaims`'s column only. -/
 #guard resourceKeysPresent [("ppms", 3)]    == ["ppms"]
 #guard resourceKeysPresent [("ppmrank", 3)] == []
@@ -81,11 +81,11 @@ first. -/
 
 /-! ## §4. `allocs` is refusal-satisfiable on every `.qec` file — pinned as a warning.
 
-`09` writes TWO `alloc anc[lo,hi)` lines and the count is ZERO.  The flat parser records those lines
-in `allocd`/`ancTotal` to check the `anc:` header and emits NO `QECStmt` for them, so
+`09` writes two `alloc anc[lo,hi)` lines and the count is zero.  The flat parser records those lines
+in `allocd`/`ancTotal` to check the `anc:` header and emits no `QECStmt` for them, so
 `QECStmt.alloc` never appears in a parsed `.qec` program.
 
-THIS IS THE DEFECT THE SCOPED `alloc anc[lo,hi):` PRODUCTION EXISTS TO CLOSE — see
+This is the defect the scoped `alloc anc[lo,hi):` production exists to close — see
 `FormalRV/Examples/QECLanguage/loop_seam.qec`.  Until the parametric reader lands the column stays dead,
 and no file may quote `allocs` as evidence. -/
 
@@ -93,7 +93,7 @@ and no file may quote `allocs` as evidence. -/
 
 /-! ## §5. The vacuity, named.
 
-A file writing NO `resource` line satisfies the obligation.  That is not a defect in the checker —
+A file writing no `resource` line satisfies the obligation.  That is not a defect in the checker —
 it is why `resourceKeysPresent` must be quoted beside it.  Examples 01–08 carry no `resource`
 block at all, so all eight satisfy `specQECCostOK` vacuously; `09` is the only one held to a claim,
 which is why the `resource` line was added there rather than anywhere else. -/

@@ -25,7 +25,7 @@ private def v (s : String) : GExpr := var s
 private def n0 : GExpr := lit 0
 private def n1 : GExpr := lit 1
 private def n2 : GExpr := lit 2
-/-- Call gadget `nm` with `args` AT THE IDENTITY PLACEMENT (construction-only; never a pattern). -/
+/-- Call gadget `nm` with `args` at the identity placement (construction-only; never a pattern). -/
 private def gcall (nm : String) (args : List GExpr) : Circ := Circ.call nm args MapExpr.idM
 
 /-- `mult_control_idx bits j = 2 + (2·bits + 1) + j` (absolute; placement is via `embed`). -/
@@ -62,7 +62,7 @@ def shorGadgets : GadgetEnv :=
                              , add (add (v "q") (mul n2 (v "k"))) n1
                              , add (add (v "q") (mul n2 (v "k"))) n2 ]) }
 
-    -- ── THE adder ──
+    -- ── the adder ──
   , { name := "adder", params := ["n","q"], doc := "n-bit Cuccaro ripple-carry adder at q",
       body := gcall "majChain" [v "n", v "q"] ⨾ gcall "umaChainRev" [v "n", v "q"] }
 
@@ -123,7 +123,7 @@ def shorGadgets : GadgetEnv :=
   , { name := "encodeAdapter", params := ["bits"], doc := "data register ↔ multiplier register layout",
       body := gcall "revRegSwap" [ v "bits", n0, add (v "bits") (ctrlIdx (v "bits") n0) ] }
 
-    -- ── THE modular multiplier ──
+    -- ── the modular multiplier ──
   , { name := "modMulConst", params := ["bits","N","a"],
       doc := "accumulator += a·x mod N  (shift-and-add over the multiplier bits)",
       body := forRange "w" n0 (v "bits")

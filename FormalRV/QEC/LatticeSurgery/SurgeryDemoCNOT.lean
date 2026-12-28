@@ -41,7 +41,7 @@ def supp_Z1Z2Z3 : BoolVec := supp036 ++ supp036 ++ supp036
 /-! ## §2. The ZZ-merge (joint Z̄₁Z̄₂) — the CNOT's Z-merge -/
 
 /-- **The ZZ-merge** of a lattice-surgery CNOT: measure the joint logical Z̄₁Z̄₂, built as an
-    X-surgery on the CSS-dual code — discharged by the SAME `verify_surgery_gadget`. -/
+    X-surgery on the CSS-dual code — discharged by the same `verify_surgery_gadget`. -/
 def surface3_zz_merge : SurgeryGadget :=
   { data_code          := surface3x2_dual
     ancilla_n          := 1
@@ -93,7 +93,7 @@ theorem surface3_zzz_merge_verifies :
 
 /-! ## §5. CCX (Toffoli) magic injection — assuming a logical magic state at a port
 
-    Model: a logical |C̄CZ̄⟩ (equivalently four |T̄⟩) is ASSUMED present at the PORT patch.
+    Model: a logical |C̄CZ̄⟩ (equivalently four |T̄⟩) is assumed present at the port patch.
     The injection is the verified joint Z̄Z̄Z̄ measurement (`surface3_zzz_merge`) coupling the
     data to the port — the `measure ZZZ` step of the PPM-level CCX lowering
     `compileArithmeticGateToPPM (CCX a b t) = [useMagicT t, measurePauliKind Z [a,b,t],

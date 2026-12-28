@@ -280,7 +280,7 @@ theorem widthC_extractionBlocks (n : Nat) (hx hz : BoolMat)
 
 /-- **Physical-qubit theorem.**  The independent width counter, on the
     compiled extraction round, returns exactly `surgeryPhysQubits g` —
-    the syndrome-ancilla overhead the top layer neglects is IN the syntax
+    the syndrome-ancilla overhead the top layer neglects is in the syntax
     tree and counted. -/
 theorem widthC_extractionRound (g : SurgeryGadget)
     (hxr : ∀ row ∈ g.merged_hx, row.length ≤ g.merged_n)
@@ -314,7 +314,7 @@ theorem measCountC_extractionCircuit (g : SurgeryGadget) :
 /-! ## Corpus cross-checks (kernel evaluation on the objects, beside the parametric route)
 
     The surface3 X̄-surgery extraction round, counted by the independent
-    tree-walk counters on the SYNTACTIC object, reproduces Part B of
+    tree-walk counters on the syntactic object, reproduces Part B of
     `SurfaceShorResourceCount` — 28 qubits / 45 CNOTs / 14 measurements. -/
 
 theorem surface3_extraction_width :
@@ -330,7 +330,7 @@ theorem surface3_extraction_meas :
   decide +kernel
 
 /-- The serialized surface3 extraction round reproduces the legacy Stim
-    emitter, so that Stim string is certified to be a view of THIS
+    emitter, so that Stim string is certified to be a view of this
     syntactic object. -/
 theorem surface3_extraction_stim_eq :
     toStim (Round.ops (SurgeryGadget.extractionRound surface3_x_surgery))

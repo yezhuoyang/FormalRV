@@ -25,23 +25,23 @@ to parse anything (§5).
 namespace FormalRV.QParamSys.RoundTrip
 
 open FormalRV.System.SysProg FormalRV.QParamSys.Parser FormalRV.QEC.Parametric
--- `parseIdx` LIVES IN `QParamQEC` NOW, NOT HERE.  `Parser.lean` §1 records the move ("MOVED, NOT
---   COPIED … the reader belongs to the LANGUAGE, not to the IR"), and this file's §3 — the pins
+-- `parseIdx` lives in `QParamQEC` now, not here.  `Parser.lean` §1 records the move ("moved, not
+--   Copied … the reader belongs to the language, not to the IR"), and this file's §3 — the pins
 --   holding `IdxExpr.fmt` and its reader to being inverse — was left naming an identifier that had
---   gone.  It went unnoticed because NOTHING IN THE TREE IMPORTS THIS FILE, so the one place the
+--   gone.  It went unnoticed because nothing in the tree imports this file, so the one place the
 --   printer/reader pair is checked at all was silently not compiling.
 open FormalRV.QParamQEC
 
 /-! ## §0. The two directions. -/
 
-/-- **THE ROUND-TRIP.**  Print, read back, compare as TREES. -/
+/-- **The round-trip.**  Print, read back, compare as trees. -/
 def rt (p : SysProg) : Bool :=
   match Parser.parseProg p.pretty with
   | .ok q => q == seqNorm p
   | .error _ => false
 
 /-- The weaker string-level check, kept because it needs no normal form: whatever the reader
-returns must PRINT the same listing it was given. -/
+returns must print the same listing it was given. -/
 def rtText (p : SysProg) : Bool :=
   match Parser.parseProg p.pretty with
   | .ok q => q.pretty == p.pretty
@@ -79,7 +79,7 @@ def pAllOps : SysProg :=
 
 /-! ## §2. The clauses no shipped listing uses.
 
-`writes`/`reads` are the fields that make decode volume DATA rather than a reconstruction from
+`writes`/`reads` are the fields that make decode volume data rather than a reconstruction from
 machine parameters — `SysProg.lean` records that the VM's syndrome figure was invariant to an 8×
 swing in decode volume precisely because the listing did not state it.  A reader that dropped these
 would restore that defect silently. -/
@@ -92,16 +92,16 @@ def pClauses : SysProg :=
     .op { kind := .decodeSyndrome (.var "d"),
           qubits := ([.lit 0] : List IdxExpr).map Site.dataAt, startAt := cy 39,
           reads := [⟨.lit 0, .mul (.var "d") (.var "checks"), .syndrome⟩] },
-    -- AN OP WITH NO SITES AT ALL, which the older reader refused outright
+    -- An op with no sites at all, which the older reader refused outright
     --   ("instruction names no sites") and every listing that schedules magic contains.
     .op { kind := .requestMagic 1, qubits := [], startAt := cy 66 } ]
 
 #guard rt pClauses
 #guard rtText pClauses
 
-/-! A FRAME UPDATE IS A PAULI PRODUCT, and the axis is PER FACTOR.
+/-! A frame update is a Pauli product, and the axis is per factor.
 
-THE MIXED CASE IS THE ONE THAT MATTERS.  `Z data[0:8]` beside `X data[9:17]` must NOT collapse
+The mixed case is the one that matters.  `Z data[0:8]` beside `X data[9:17]` must not collapse
 into `data[0:17]` — that is an operator neither factor names, and it is exactly what the printer
 did before a site carried its axis.  318 statements in the shipped corpus mix `Z` and `X` in one
 product; if the run-collapse ignored the axis every one of them would print the same as its
@@ -118,7 +118,7 @@ def pFramePauli : SysProg :=
 #guard rt pFramePauli
 #guard rtText pFramePauli
 #guard pFramePauli.pretty == "@7 µs  c[1] -> pauli_frame_update  Z data[0:8], X data[9:17], Z ancilla[0:8]"
--- AN UNKNOWN AXIS IS REFUSED, not read as an unlabelled site.
+-- An unknown axis is refused, not read as an unlabelled site.
 #guard refuses "@0 µs  pauli_frame_update  Q data[0]"
 
 /-! ## §3. `IdxExpr` precedence — the cases that need parentheses. -/
@@ -146,8 +146,8 @@ still pass (both sides would change together) while the listing became ambiguous
 #guard parseIdx e5.pretty == some e5
 #guard parseIdx e6.pretty == some e6
 
-/-! AND THE TWO ASSOCIATIONS ARE DIFFERENT TREES, so the checks above are not comparing a term
-with itself: `a^b^c` and `(a^b)^c` print differently AND parse apart. -/
+/-! And the two associations are different trees, so the checks above are not comparing a term
+with itself: `a^b^c` and `(a^b)^c` print differently and parse apart. -/
 #guard e4 != e5
 #guard e2 != e3
 
@@ -177,7 +177,7 @@ def pLoops : SysProg :=
 #guard rt pLoops
 #guard rtText pLoops
 
-/-! The loop really is printed ONCE — the property `SysProg.pretty` exists for.  A reader that
+/-! The loop really is printed once — the property `SysProg.pretty` exists for.  A reader that
 silently unrolled would blow this up. -/
 #guard (pLoops.pretty.splitOn "\n").length == 9
 
@@ -201,21 +201,21 @@ those too. -/
 
 #guard refuses "@0 µs  frobnicate  data[0]"            -- unknown opcode
 #guard refuses "0 µs  measure  basis=X  data[0]"       -- no `@`
-#guard refuses "@0  measure  basis=X  data[0]"        -- a bare number is NOT a time
--- [!] "NAMES NO SITES" IS NOT A REFUSAL, and that is the grammar, not a weak check:
+#guard refuses "@0  measure  basis=X  data[0]"        -- a bare number is not a time
+-- [!] "Names no sites" is not a refusal, and that is the grammar, not a weak check:
 --   `request_magic  state=|T>` draws from a supply and touches no qubit, and every listing
 --   that schedules magic contains one.  A reader that refused them could not read those
---   listings at all.  The sharper control is an opcode whose ARGUMENT is malformed, which no
+--   listings at all.  The sharper control is an opcode whose argument is malformed, which no
 --   listing may contain.
-#guard !refuses "@0 µs  request_magic  state=|T>"     -- an op MAY name no sites
--- THE STATE IS NOT OPTIONAL: `factory=0` alone does not parse.  A reader that accepted a
+#guard !refuses "@0 µs  request_magic  state=|T>"     -- an op may name no sites
+-- The state is not optional: `factory=0` alone does not parse.  A reader that accepted a
 --   `factory=` label carrying the state code would silently read a `|CCZ>` listing as a `|T>`
 --   one.
 #guard refuses "@0 µs  request_magic  factory=0"
--- AND A FACTORY INDEX IS NOT A FIELD OF THIS INSTRUCTION.  A factory is a virtual supply,
+-- And a factory index is not a field of this instruction.  A factory is a virtual supply,
 --   counted by `machine { factories: N }`; naming a bank position was a placement claim.
 #guard refuses "@0 µs  request_magic  state=|T>  factory=0"
--- AND AN UNKNOWN STATE IS REFUSED, not defaulted to `|T>`.
+-- And an unknown state is refused, not defaulted to `|T>`.
 #guard refuses "@0 µs  request_magic  state=|W>"
 #guard refuses "@0 µs  measure  basis=Q  data[0]"     -- `Q` is not a basis
 #guard refuses "@0 µs  measure  data[0]"               -- `basis=` missing
@@ -229,28 +229,28 @@ those too. -/
 #guard refuses "for 0 ≤ i < 4 27cy:\n  skip"         -- no `every` period
 #guard refuses "for 0 ≤ i < 4 every 27cy\n  skip"    -- no trailing colon
 
-/-! AND IT ACCEPTS THE MINIMAL WELL-FORMED CASES — a reader that refused everything would pass
+/-! And it accepts the minimal well-formed cases — a reader that refused everything would pass
 every line above. -/
 #guard !refuses "skip"
 #guard !refuses "@0 µs  measure  basis=X  data[0]"
 #guard !refuses "for 0 ≤ i < 4 every 27 µs:\n  skip"
 #guard !refuses ""
 
-/-! THE `<=` SPELLING IS ACCEPTED TOO, because this reader normalises `≤` to `<=` before
+/-! The `<=` spelling is accepted too, because this reader normalises `≤` to `<=` before
 splitting — exactly as the `.prog` reader does.  That reader records what happens without the
-normalisation: splitting on `"<"` made the Unicode form yield THREE parts and refused every corpus
+normalisation: splitting on `"<"` made the Unicode form yield three parts and refused every corpus
 file. -/
 #guard !refuses "for 0 <= i < 4 every 27 µs:\n  skip"
 
-/-! AND THE RETIRED `..<` SPELLING IS REFUSED.  `QParamSpec/Parser.lean`'s grammar table dropped
-it at the `.prog` layer — "`..<` is gone; BOTH bounds are always written" — so a listing written in
-the abandoned form fails here rather than being accepted by a SECOND grammar for one concept. -/
+/-! And the retired `..<` spelling is refused.  `QParamSpec/Parser.lean`'s grammar table dropped
+it at the `.prog` layer — "`..<` is gone; both bounds are always written" — so a listing written in
+the abandoned form fails here rather than being accepted by a second grammar for one concept. -/
 #guard refuses "for i in 0 ..< 4 every 27 µs:\n  skip"
 
 /-! ## §5b. The new productions — `params`, `witness`, `gadget` and `call`.
 
-A PRODUCTION ADDED WITHOUT A CONTROL IS A PRODUCTION NOBODY HAS SEEN REFUSE ANYTHING, and at this
-layer the failure mode is not a parse error but a SILENT ZERO: every cost column charges an
+A production added without a control is a production nobody has seen refuse anything, and at this
+layer the failure mode is not a parse error but a silent zero: every cost column charges an
 unresolved call nothing, so a call the reader mis-read would cost exactly as much as a call it read
 correctly — which is to say nothing at all. -/
 
@@ -261,8 +261,8 @@ private def oneGadget : String :=
   "  @3 µs  measure  basis=X  data[b]\n" ++
   "@0 µs  call g(1, 2)"
 
-/-- `refuses` runs `parseProg`, which returns only the BODY — a listing whose gadget block was
-silently dropped would still parse.  This asks the FILE reader, which carries the table. -/
+/-- `refuses` runs `parseProg`, which returns only the body — a listing whose gadget block was
+silently dropped would still parse.  This asks the file reader, which carries the table. -/
 private def refusesFile (src : String) : Bool :=
   match Parser.parseFile src with
   | .ok _ => false
@@ -270,26 +270,26 @@ private def refusesFile (src : String) : Bool :=
 
 #guard !refusesFile oneGadget
 
-/-! AND THE GADGET REALLY ARRIVED — a reader that skipped the block entirely would satisfy the
+/-! And the gadget really arrived — a reader that skipped the block entirely would satisfy the
 line above. -/
 #guard (Parser.parseFile oneGadget).toOption.map (fun f => f.gadgets.length) == some 1
 #guard (Parser.parseFile oneGadget).toOption.map (fun f => Parser.countCallsOf f.body) == some 1
 
-/-! **A CALL TO AN UNDECLARED GADGET IS REFUSED**, not costed as zero.  This is the control for
+/-! **A call to an undeclared gadget is refused**, not costed as zero.  This is the control for
 the sharpest silent-zero on this rail: a typo'd callee would otherwise produce a listing that parses,
 prices at nothing, and states a `resource` line agreeing with its own mistake. -/
 #guard refusesFile "@0 µs  call nosuch(1)"
-/-! AND A CALL MAY NOT NAME A GADGET DECLARED **LATER** — which is what makes expansion terminate
+/-! And a call may not name a gadget declared **later** — which is what makes expansion terminate
 structurally rather than by fuel.  Same text, blocks in the other order. -/
 #guard refusesFile ("@0 µs  call g(1, 2)\n" ++
                     "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, b) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]")
-/-! ARITY IS CHECKED.  A call with the wrong number of arguments would bind formals to the wrong
-expressions — the mis-binding a COUNT cannot see, since the instruction total is the same either
+/-! Arity is checked.  A call with the wrong number of arguments would bind formals to the wrong
+expressions — the mis-binding a count cannot see, since the instruction total is the same either
 way. -/
 #guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a, b) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n@0 µs  call g(1)"
 #guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n@0 µs  call g(1, 2)"
 
-/-! AND THE HEADER ITSELF IS CHECKED: a duplicate gadget, a repeated formal, an empty body, and a
+/-! And the header itself is checked: a duplicate gadget, a repeated formal, an empty body, and a
 missing `spans` are all refusals. -/
 #guard refusesFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
                     "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](b) spans 6 µs:\n  @0 µs  measure  basis=X  data[b]")
@@ -297,9 +297,9 @@ missing `spans` are all refusals. -/
 #guard refusesFile "gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:"
 #guard refusesFile "gadget g(a):\n  @0 µs  measure  basis=X  data[a]"
 
-/-! **AN ARGUMENT MAY CONTAIN PARENTHESES**, and this is a REGRESSION CONTROL rather than a
+/-! **An argument may contain parentheses**, and this is a regression control rather than a
 hypothetical.  `IdxExpr.fmt` emits them whenever precedence demands — `9*(Qbase + 1)` — and a reader
-that split on EVERY `(` refused every such call as an *unknown opcode*.  `QParamQEC/File.lean`
+that split on every `(` refused every such call as an *unknown opcode*.  `QParamQEC/File.lean`
 records the identical defect one layer up ("`.qppm`'s `parseCall` found this by parsing its own
 printer's output"), and it recurred here anyway. -/
 #guard !refusesFile ("gadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 3 µs:\n  @0 µs  measure  basis=X  data[a]\n" ++
@@ -308,16 +308,16 @@ printer's output"), and it recurred here anyway. -/
                           "@0 µs  call g(9*(1 + 2))")).toOption.map
          (fun f => (Parser.callsOf f.body).length) == some 1
 
-/-! `witness` MUST BIND ONLY DECLARED NAMES — without this a stray binding is ignored and the
+/-! `witness` must bind only declared names — without this a stray binding is ignored and the
 variable it was meant to set silently evaluates to `0`. -/
 #guard refusesFile "params  n\nwitness m=2\nskip"
 #guard !refusesFile "params  n\nwitness n=2\nskip"
-/-! AND A LISTING HAS **ONE** PARAMETER POINT: two `witness` lines are two schedules. -/
+/-! And a listing has **one** parameter point: two `witness` lines are two schedules. -/
 #guard refusesFile "params  n\nwitness n=2\nwitness n=3\nskip"
 
-/-! A `gadget` BLOCK AFTER THE PROGRAM BODY IS DIAGNOSED, NOT MISREAD.  Falling through to
+/-! A `gadget` block after the program body is diagnosed, not misread.  Falling through to
 `parseOp` would report it as an *unknown opcode*, which points a reader at the wrong thing entirely:
-the file is well-formed, it is ORDERED wrong. -/
+the file is well-formed, it is ordered wrong. -/
 #guard refusesFile "skip\ngadget g[data: 16, ancilla: 16, c: 16, syndrome: 16](a) spans 6 µs:\n  @0 µs  measure  basis=X  data[a]"
 
 /-! ## §6. The fuel, exercised.
@@ -350,8 +350,8 @@ private def deepLoops : Nat → SysProg
 
 /-! ## §7. What the listing cannot carry, pinned.
 
-`seq` association is not in the text.  These two programs are DIFFERENT TREES that print the SAME
-LISTING, which is exactly why §0 compares against `seqNorm`.  Pinning it here means the day someone
+`seq` association is not in the text.  These two programs are different trees that print the same
+listing, which is exactly why §0 compares against `seqNorm`.  Pinning it here means the day someone
 claims a bare `parse ∘ pretty = id`, this file contradicts them. -/
 
 private def a1 : SysProg := op (.measure 0) [.lit 0] 0
@@ -362,12 +362,12 @@ private def leftNest  : SysProg := .seq (.seq a1 a2) a3
 private def rightNest : SysProg := .seq a1 (.seq a2 a3)
 
 #guard leftNest != rightNest                         -- genuinely different trees
-#guard leftNest.pretty == rightNest.pretty           -- …and the SAME text
+#guard leftNest.pretty == rightNest.pretty           -- …and the same text
 #guard seqNorm leftNest == rightNest                 -- the reader's representative
 #guard rt leftNest
 #guard rt rightNest
 
-/-! AND NORMALISING CHANGES NO CHARACTER OF THE LISTING — so the normal form loses nothing that
+/-! And normalising changes no character of the listing — so the normal form loses nothing that
 the system layer's audit artifact records. -/
 #guard (seqNorm leftNest).pretty == leftNest.pretty
 #guard (seqNorm pLoops).pretty == pLoops.pretty

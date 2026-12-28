@@ -49,7 +49,7 @@ def CheckBlock.shift (off : Nat) (b : CheckBlock) : CheckBlock :=
 def Round.shift (off : Nat) (r : Round) : Round :=
   r.map (CheckBlock.shift off)
 
-/-- A shifted block's ops ARE the block's ops, relabeled (the structure is
+/-- A shifted block's ops are the block's ops, relabeled (the structure is
 preserved — only qubit indices move). -/
 theorem CheckBlock.shift_ops (off : Nat) (b : CheckBlock) :
     (CheckBlock.shift off b).ops = physShift off b.ops := by
@@ -146,7 +146,7 @@ def boardExtraction : List CodeBlock → Nat → Nat → PhysCircuit
       physShift off (CSSCode.extractionCircuitN blk.code rounds)
         ++ boardExtraction rest (off + patchPhysQubits blk) rounds
 
-/-- **THE BOARD MEASUREMENT COUNT**: total syndrome measurements per
+/-- **The board measurement count**: total syndrome measurements per
 logical cycle = `rounds · Σ_i (|hx_i| + |hz_i|)` — every patch's every
 check, every round, counted on the physical circuit. -/
 theorem boardExtraction_measCount :
@@ -174,7 +174,7 @@ def blockSlotIndices (blocks : List CodeBlock)
     (P : FormalRV.PPM.Prog.PauliProduct) (b : Nat) : List Nat :=
   (slotsInBlock blocks P b).map (·.1)
 
-/-- **THE SURGERY GADGET of a single-block logical-X̄ measurement**: the
+/-- **The surgery gadget of a single-block logical-X̄ measurement**: the
 verified `canonicalXSurgery` merge whose `target_pauli` is the addressed
 logical-X support `selectX` of the slots, over `tau` surgery rounds.  Its
 merged-code extraction circuit (`SurgeryGadget.extractionRound`) is the
@@ -184,7 +184,7 @@ def logicalXMeasurementGadget {c : CSSCode} {k : Nat}
     (tau bound : Nat) : Framework.LDPC.SurgeryGadget :=
   canonicalXSurgery (c.toQECCode kdims dd) (L.selectX S) tau bound
 
-/-- The surgery gadget's `target_pauli` IS the addressed logical-X operator
+/-- The surgery gadget's `target_pauli` is the addressed logical-X operator
 (zero-extended onto the single surgery ancilla) — so the merge measures
 exactly `∏_{i∈S} X̄_i`. -/
 theorem logicalXMeasurementGadget_target {c : CSSCode} {k : Nat}
@@ -196,20 +196,20 @@ theorem logicalXMeasurementGadget_target {c : CSSCode} {k : Nat}
   rfl
 
 /-- The physical circuit of the surgery (the merged-code syndrome
-extraction over `tau_s` rounds — the detailed lattice MERGE; the SPLIT is
+extraction over `tau_s` rounds — the detailed lattice merge; the split is
 the symmetric ancilla detachment, the same extraction structure). -/
 def surgeryPhysicalCircuit (g : Framework.LDPC.SurgeryGadget) : PhysCircuit :=
   g.extractionCircuit
 
 /-! ## §5. The Stim-emittable board circuit.
 
-  The output level (per John's spec): FULL physical, detailed syndrome
-  extraction and detailed merge/split — emittable to Stim — over VIRTUAL
+  The output level (per John's spec): full physical, detailed syndrome
+  extraction and detailed merge/split — emittable to Stim — over virtual
   physical qubits (`Nat` indices, the IR's charter: not real hardware, and
-  with no factory/ancilla SUPPLY concern: magic states and surgery
+  with no factory/ancilla supply concern: magic states and surgery
   ancillas are simply fresh physical qubits). -/
 
-/-- **THE BOARD AS ONE STIM PROGRAM**: one logical cycle of every patch's
+/-- **The board as one Stim program**: one logical cycle of every patch's
 detailed syndrome extraction, serialized to a Stim circuit string. -/
 def boardStim (blocks : List CodeBlock) (rounds : Nat) : String :=
   toStim (boardExtraction blocks 0 rounds)
@@ -244,25 +244,25 @@ example :
 /-! ## §7. Resource counts on verified-correct circuits.
 
   Per the audit discipline: the syntactic circuit whose resources we count
-  must be PROVEN to do the right thing.  The two correctness pillars —
+  must be proven to do the right thing.  The two correctness pillars —
   reused from the existing semantics layer — are:
 
-    1. SYNDROME EXTRACTION is correct: the detailed `prep/cx/meas` round we
-       count measures EXACTLY the patch's stabilizers
-       (`extractionRound_measures_code`), discharged PARAMETRICALLY for the
+    1. Syndrome extraction is correct: the detailed `prep/cx/meas` round we
+       count measures exactly the patch's stabilizers
+       (`extractionRound_measures_code`), discharged parametrically for the
        rotated surface patch at every distance (incl. 27) by
        `rotatedSurface_well_shaped`.
-    2. MERGE/SPLIT + LOGICAL MEASUREMENT is correct: the surgery gadget we
-       emit measures EXACTLY its target logical Pauli, with the eigenvalue =
+    2. Merge/split + logical measurement is correct: the surgery gadget we
+       emit measures exactly its target logical Pauli, with the eigenvalue =
        parity of the selected merged-X-check outcomes
        (`surgery_implements_logical_measurement`).
 
   The resource theorems (`extractionCircuitN_measCount`,
-  `boardExtraction_measCount`, the surgery counters) are then counts ON
+  `boardExtraction_measCount`, the surgery counters) are then counts on
   these verified-correct objects. -/
 
-/-- **PILLAR 1 (parametric): the rotated-patch syndrome extraction is
-correct at EVERY distance** — the detailed extraction round we count
+/-- **Pillar 1 (parametric): the rotated-patch syndrome extraction is
+correct at every distance** — the detailed extraction round we count
 measures exactly the `[[d²,1,d]]` stabilizers.  The `well_shaped`
 hypothesis is discharged by the parametric `rotatedSurface_well_shaped`,
 so this holds at `d = 27` (the GE2021 patch) with no `native_decide`. -/
@@ -276,7 +276,7 @@ theorem rotatedExtraction_measures_stabilizers (d : Nat) :
       = (Codes.Surface.rotatedSurface d).toStabilizers :=
   extractionRound_measures_code _ (Codes.Surface.rotatedSurface_well_shaped d)
 
-/-- **The counted per-cycle circuit IS built from the verified round**: each
+/-- **The counted per-cycle circuit is built from the verified round**: each
 of the `rounds` cycles of `extractionCircuitN` is exactly the
 stabilizer-measuring `extractionRound` — so the count is on the correct
 circuit. -/
@@ -285,10 +285,10 @@ theorem extractionCircuitN_uses_verified_round (c : CSSCode) (rounds : Nat) :
       = (List.replicate rounds (CSSCode.extractionRound c)).flatMap Round.ops :=
   rfl
 
-/-- **A VERIFIED-CORRECT, RESOURCE-COUNTED syndrome-extraction circuit** for
+/-- **A verified-correct, resource-counted syndrome-extraction circuit** for
 the GE2021 rotated patch (`d = 27`): the physical circuit measures the
-[[729,1,27]] stabilizers each round AND has exactly `27·728` measurements
-over a logical cycle of 27 rounds — correctness and count on the SAME
+[[729,1,27]] stabilizers each round and has exactly `27·728` measurements
+over a logical cycle of 27 rounds — correctness and count on the same
 object. -/
 theorem ge2021_patch_verified_and_counted :
     -- (correctness) the round measures the code's stabilizers
@@ -307,7 +307,7 @@ theorem ge2021_patch_verified_and_counted :
   rw [(Codes.Surface.rotatedSurface27_counts).2.1,
       (Codes.Surface.rotatedSurface27_counts).2.2]
 
-/-- **PILLAR 2: merge/split + logical measurement is correct** — for any
+/-- **Pillar 2: merge/split + logical measurement is correct** — for any
 single-block logical-X̄ surgery gadget that passes the (decidable) verifier,
 the merged-code extraction measures exactly the target logical Pauli, with
 the eigenvalue = parity of the selected merged-X-check outcomes (the
@@ -328,9 +328,9 @@ theorem logicalXMeasurement_correct
 
 /-! ## §8. The uniform board — proved once for all patches.
 
-  In GE2021 every logical qubit is the SAME surface code at the SAME
+  In GE2021 every logical qubit is the same surface code at the same
   distance, so the board is `replicate count patch`.  The syndrome-
-  extraction CORRECTNESS is a SINGLE theorem
+  extraction correctness is a single theorem
   (`rotatedExtraction_measures_stabilizers 27`) that covers every one of the
   thousands of patches — no per-patch reproof — and the resource counts
   scale by a clean multiplication. -/
@@ -378,13 +378,13 @@ def ge2021Patch : CodeBlock :=
 def ge2021Board : List CodeBlock := uniformBoard ge2021Patch 14238
 
 set_option maxRecDepth 100000 in
-/-- **THE WHOLE GE2021 BOARD, VERIFIED AND COUNTED — ONCE.**
-  • CORRECTNESS (one theorem, all 14238 patches): each patch's detailed
+/-- **The whole GE2021 board, verified and counted — once.**
+  • correctness (one theorem, all 14238 patches): each patch's detailed
     syndrome extraction measures the `[[729,1,27]]` stabilizers.
-  • PHYSICAL QUBITS: `14238 · 1457 = 20,744,766` (data + syndrome; the
+  • physical qubits: `14238 · 1457 = 20,744,766` (data + syndrome; the
     paper's `1568`/patch adds routing spacing).
-  • MEASUREMENTS / logical cycle: `14238 · 27 · 728 = 279,862,128`.
-  Correctness and counts on the SAME verified physical circuit. -/
+  • measurements / logical cycle: `14238 · 27 · 728 = 279,862,128`.
+  Correctness and counts on the same verified physical circuit. -/
 theorem ge2021_board_verified_and_counted :
     (Round.measuredDataObs
         ((Codes.Surface.rotatedSurface 27).n

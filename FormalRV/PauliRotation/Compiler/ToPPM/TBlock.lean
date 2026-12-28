@@ -199,18 +199,18 @@ theorem tBlock_branch_10 (n : Nat) (P : PauliProduct)
 
 /-! ### The two `X`-on-the-`a=1`-branch cases — what the emitter does, not what `lowerRot` does.
 
-`lowerRot`'s π/8 arm measures a TWISTED basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
+`lowerRot`'s π/8 arm measures a twisted basis on the `a = 1` branch (`measureSel [c] (Y | X)`), which
 is what `tBlock_branch_10`/`_11` above are about.  `CoherentPPM`'s `injectTRot` cannot express that —
 the parametric AST has `cond` but no negated `cond`, so it cannot select between two axes — and it
-measures `X` on BOTH branches instead, repairing the difference with a gated `quarterRot`.
+measures `X` on both branches instead, repairing the difference with a gated `quarterRot`.
 
-THE REPAIR IS NECESSARY, AND THESE TWO LEMMAS ARE WHY: measuring `X` on the `a = 1` branch lands
-on `rotOf (−π/8)`, the rotation with the WRONG SIGN.  Composing with the gated π/4 gives
+The repair is necessary, and these two lemmas are why: measuring `X` on the `a = 1` branch lands
+on `rotOf (−π/8)`, the rotation with the wrong sign.  Composing with the gated π/4 gives
 `exp(+iπP/8)·exp(−iπP/4) = exp(−iπP/8)`, which is the intended rotation — so the emitter's extra
 gadget is not redundancy, it is the correction for this sign. -/
 
 /-- **Branch (a=1, b=0), X-destruction** — the emitter's route.  `rotOf (−π/8)`: the sign is
-INVERTED relative to `tBlock_branch_00`, and that inversion is exactly what the gated `quarterRot`
+inverted relative to `tBlock_branch_00`, and that inversion is exactly what the gated `quarterRot`
 repairs. -/
 theorem tBlock_branch_10_X (n : Nat) (P : PauliProduct)
     (hs : sortedStrict P = true) (hw : PauliProduct.width P ≤ n)

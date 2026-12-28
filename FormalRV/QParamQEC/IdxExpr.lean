@@ -30,7 +30,7 @@ namespace FormalRV.QEC.Parametric
 
 /-! ## §1. Symbolic index expressions.
 
-Named loop variables and symbolic offsets — NOT de Bruijn indices.  This is forced by the
+Named loop variables and symbolic offsets — not de Bruijn indices.  This is forced by the
 printability requirement: `sd3[j+1]` is checkable by a human, `sd3[#0+1]` is not. -/
 
 /-- The `.qec` index expression: the one carrier.  Constructors: `lit var add sub mul pow arr
@@ -40,7 +40,7 @@ abbrev IdxExpr : Type := FormalRV.Symbolic.NExpr
 
 namespace IdxExpr
 
-/-! The constructor names of the carrier, as REAL declarations in this namespace (a `@[match_pattern]`
+/-! The constructor names of the carrier, as real declarations in this namespace (a `@[match_pattern]`
 abbreviation resolves in patterns and in terms, and — unlike an `export` alias — through a
 restricted `open … (IdxExpr)`).  The binders are typed `IdxExpr`, not `NExpr`: field notation on a
 receiver typed `IdxExpr` (`recE.add x`) accepts a function only if one of its parameters is typed literally
@@ -64,10 +64,10 @@ like the receiver. -/
 -- supplied table is assumed.
 export FormalRV.Symbolic (tableMaximum)
 
-/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  THE ONE EVALUATOR,
-`FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is DEFAULTED, so every
+/-- Instantiate the parameters.  Truncated subtraction, matching `Nat`.  The one evaluator,
+`FormalRV.Symbolic.NExpr.eval`, on this layer's function environment; `aenv` is defaulted, so every
 existing call site compiles unchanged; `simp [nexpr_eval, …]` (the equations below) gives
-every proof the shapes it was written against.  A TOKEN, not a declaration, for the reason
+every proof the shapes it was written against.  A token, not a declaration, for the reason
 `GateLang.lean` gives: every spelling elaborates to the one constant.
 An unbound table reads `0`, exactly as an unbound `var` does.  That is a silent default and the
 reason `witness` must declare every table a file mentions; the parser is what refuses the gap, not
@@ -128,7 +128,7 @@ theorem eval_recBand (env : String → Nat) (aenv : FormalRV.Symbolic.ArrEnv) (l
 /-- Parenthesise when the context binds tighter than the operator. -/
 def wrapP (b : Bool) (s : String) : String := if b then "(" ++ s ++ ")" else s
 
-/-- **PRECEDENCE-AWARE INFIX PRINTER.**  `prec` is the binding power of the CONTEXT.  Left
+/-- **Precedence-aware infix printer.**  `prec` is the binding power of the context.  Left
 operands print at the operator's own level (left associativity), right operands one level tighter,
 so `A - (t+1)` keeps its parentheses and `A - t + 1` does not gain any. -/
 def fmt (prec : Nat) : IdxExpr → String
@@ -141,9 +141,9 @@ def fmt (prec : Nat) : IdxExpr → String
   -- The reader remains right-associative; the extra exponent parentheses preserve that AST.
   | .pow a b => wrapP (prec > 30) (fmt 31 a ++ "^" ++ fmt 31 b)
   -- A table read binds tighter than every operator and needs no parentheses of its own: the
-  --   brackets ARE the delimiter.  Printed at prec 0 INSIDE them, so `tSynth[j+1]` keeps its `+`.
+  --   brackets are the delimiter.  Printed at prec 0 inside them, so `tSynth[j+1]` keeps its `+`.
   | .idx nm i => nm ++ "[" ++ fmt 0 i ++ "]"
-  -- `/` and `%` bind exactly as `*` does (level 20, LEFT associative), matching every
+  -- `/` and `%` bind exactly as `*` does (level 20, left associative), matching every
   -- conventional reading of `a / b * c`.  The reader's `opInfo` carries the same table.
   | .div a b => wrapP (prec > 20) (fmt 20 a ++ "/" ++ fmt 21 b)
   | .mod a b => wrapP (prec > 20) (fmt 20 a ++ "%" ++ fmt 21 b)

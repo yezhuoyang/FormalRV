@@ -123,7 +123,7 @@ theorem commutes_symm (p q : PauliString) (h : p.ops.length = q.ops.length) :
 
 /-! ## L4: symplectic bilinearity for PauliStrings -/
 
-/-- The single-position anticommutation predicate, as a NAMED
+/-- The single-position anticommutation predicate, as a named
     constant defdefinitionally equal to the pattern-lambda inside
     `PauliString.commutes`.  Naming it stops `simp` from rewriting
     it into projection form mid-induction (which would desync the
@@ -196,7 +196,7 @@ theorem neg_commutes_right (p q : PauliString) : q.commutes (p.neg) = q.commutes
 
     The Gottesman update replaces the first anticommuting generator
     `g_anti` by the measured operator (`P` for the `+` branch, `P.neg`
-    for the `−` branch), and multiplies every OTHER anticommuting
+    for the `−` branch), and multiplies every other anticommuting
     generator by `g_anti` so it commutes with `P`.  We prove the
     (length + pairwise-commuting) validity invariant is preserved.
 
@@ -211,7 +211,7 @@ theorem neg_commutes_right (p q : PauliString) : q.commutes (p.neg) = q.commutes
     generator `g` at position `j`: it is the inserted value `V` (if
     `j = i_anti`), the generator itself `g` (if it already commutes
     with `P`), or its product `g · g_anti` (otherwise).  This lemma
-    shows ANY two such images commute, using only symplectic
+    shows any two such images commute, using only symplectic
     bilinearity (`commutes_mul_left`), symmetry, and the facts that
     `g_anti` anticommutes with `P` while `V` mirrors `P`'s commutation. -/
 theorem pair_commutes

@@ -143,8 +143,8 @@ def identity (n : Nat) : PauliString :=
   ⟨.plus, List.replicate n .I⟩
 
 /-- Two PauliStrings of the same length commute iff the
-    number of POSITIONS where their single-qubit Paulis
-    anticommute is EVEN.
+    number of positions where their single-qubit Paulis
+    anticommute is even.
 
     This is the classic stabilizer-formalism fact: the global
     sign change under swap is (−1)^k where k is the

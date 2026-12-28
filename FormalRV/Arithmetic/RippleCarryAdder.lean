@@ -14,8 +14,8 @@ import FormalRV.Arithmetic.RippleCarryAdder.RippleCarryAdderResource
 # FormalRV.Arithmetic.RippleCarryAdder
 
 The verified **Gidney** ripple-carry adder gadget. Auditors should read the
-thin spine — `RippleCarryAdderDef` (THE definition `gidney_adder`),
-`RippleCarryAdderCorrectness` (THE correctness theorems), and
+thin spine — `RippleCarryAdderDef` (the definition `gidney_adder`),
+`RippleCarryAdderCorrectness` (the correctness theorems), and
 `RippleCarryAdderResource` (T-count / qubits / RSA-2048) — plus the
 folder `README.md`. The remaining files are heavy supporting proofs.
 -/

@@ -57,7 +57,7 @@ theorem gateShift_eq_shiftGate (off : Nat) : ∀ g : Gate, gateShift off g = shi
   | CCX _ _ _ => simp only [gateShift, shiftGate, Nat.add_comm]
   | seq _ _ ih₁ ih₂ => simp only [gateShift, shiftGate, ih₁, ih₂]
 
-/-- `Gate.applyNat` distributes over a LEFT fold of `Gate.seq` — the ACCUMULATE loop shape
+/-- `Gate.applyNat` distributes over a left fold of `Gate.seq` — the accumulate loop shape
 (`forRange`, `forRangeDown`). -/
 theorem applyNat_foldl_seq (h : Nat → Gate) :
     ∀ (ks : List Nat) (g0 : Gate) (f : Nat → Bool),
@@ -68,8 +68,8 @@ theorem applyNat_foldl_seq (h : Nat → Gate) :
   | nil => intro g0 f; rfl
   | cons k ks ih => intro g0 f; simpa using! ih (Gate.seq g0 (h k)) f
 
-/-- `Gate.applyNat` distributes over a RIGHT fold of `Gate.seq` — the HEAD-FIRST loop shape
-(`forRangeH`).  Note the right-hand side is the SAME left fold as above: the two association shapes
+/-- `Gate.applyNat` distributes over a right fold of `Gate.seq` — the head-first loop shape
+(`forRangeH`).  Note the right-hand side is the same left fold as above: the two association shapes
 have the same action, which is the whole point. -/
 theorem applyNat_foldr_seq (h : Nat → Gate) :
     ∀ (ks : List Nat) (f : Nat → Bool),
@@ -82,11 +82,11 @@ theorem applyNat_foldr_seq (h : Nat → Gate) :
 
 /-! ## §2. The bridge -/
 
-/-- **THE BRIDGE.**  On the reversible, control-free fragment, the program language's
-basis-state semantics IS the repo `Gate`'s.
+/-- **The bridge.**  On the reversible, control-free fragment, the program language's
+basis-state semantics is the repo `Gate`'s.
 
 This is the statement every weld in `Shor/Program/` was trying to express, obtained as a `Prop`
-quantified over ALL parameters rather than as a `#guard` at one tuple — and provable precisely
+quantified over all parameters rather than as a `#guard` at one tuple — and provable precisely
 because it never mentions `flatC`. -/
 theorem applyNat_eq_toGate :
     ∀ (c : Circ), c.basisDefined = true → c.classicalFree = true → c.ctrlFree = true →
@@ -183,15 +183,15 @@ theorem applyNat_eq_toGate :
 /-! ## §2b. Loop rules for a fixed body — what a gadget library actually needs
 
 `ProgramAdapters.Equiv`'s loop rules take the body as `bodyOf : Nat → Circ` and demand the body
-equation for EVERY base `q`.  A gadget library cannot supply that: its loop body is ONE fixed term
+equation for every base `q`.  A gadget library cannot supply that: its loop body is one fixed term
 whose base is whatever expression the caller passed.  These are the same inductions with the body
 fixed and the base supplied once — the form `cuccaroMajChain` and `gRunwayAdd` have.
 
-They also accept NON-LITERAL bounds.  `Equiv.toGate_forRangeH` requires `.lit n`, but a program's
+They also accept non-literal bounds.  `Equiv.toGate_forRangeH` requires `.lit n`, but a program's
 loop bound is an expression (`gRunwayAdd`'s is `(bits + gSep - 1) / gSep`), so the literal-only form
 does not apply to the shipped object at all. -/
 
-/-- Loop BOUNDS normalise to literals: `toGate` only ever uses `hi.eval env`.
+/-- Loop bounds normalise to literals: `toGate` only ever uses `hi.eval env`.
 
 Only `hi`.  `lo` must be left alone — the loop binder is `lo.eval env + k`, so rewriting `lo` to
 `.lit 0` changes the circuit.  `lo_normalisation_is_false` below is the counterexample, kept as a
@@ -208,7 +208,7 @@ theorem toGate_forRangeDown_hi (env : VarEnv) (v : String) (hi : GExpr) (b : Cir
     Circ.toGate env (.forRangeDown v hi b)
       = Circ.toGate env (.forRangeDown v (.lit (hi.eval env)) b) := rfl
 
-/-- **The `lo`-normalisation is FALSE** — machine-checked, so it stays refuted.  At
+/-- **The `lo`-normalisation is false** — machine-checked, so it stays refuted.  At
 `lo = 1, hi = 2` the binder is `k := 1`; at `lo = 0, hi = 1` it is `k := 0`. -/
 theorem lo_normalisation_is_false :
     Circ.toGate [] (.forRangeH "k" (.lit 1) (.lit 2) (.X (.var "k")))
@@ -253,7 +253,7 @@ theorem toGate_forRangeH_fixed (env : VarEnv) (v : String) (lo hi : GExpr) (b : 
   rw [hf]
   exact foldr_range_stride2_head cell rec h0 hS _ q
 
-/-- **Accumulate loop rule, fixed body, arbitrary bounds** — the OUTER loop shape.  `gRunwayAdd`'s
+/-- **Accumulate loop rule, fixed body, arbitrary bounds** — the outer loop shape.  `gRunwayAdd`'s
 piece loop is exactly this, and `RunwayAdderFunctional.KSegment.runwayAddK` is exactly the `rec` it
 wants (`rec 0 = I`, `rec (k+1) = seq (rec k) (cell k)`), with `h0`/`hS` by `rfl`. -/
 theorem toGate_forRange_fixed (env : VarEnv) (v : String) (lo hi : GExpr) (b : Circ)
@@ -295,7 +295,7 @@ theorem applyNat_eq_of_toGate_eq {env : VarEnv} {c : Circ} {g : Gate}
 
 end FormalRV.Shor.ProgramAdapters.CircGateBridge
 
--- Axiom-cleanliness gates.  These are the FIRST proof gates anywhere on the `Circ`↔`Gate` seam:
+-- Axiom-cleanliness gates.  These are the first proof gates anywhere on the `Circ`↔`Gate` seam:
 -- `Shor/Program/` carries zero `#verify_clean` (and zero theorems), so until now a `sorry` on this
 -- seam would have built green.  A `#guard` cannot be gated — it creates no declaration for
 -- `collectAxioms` to inspect — which is exactly why the guards could never have played this role.

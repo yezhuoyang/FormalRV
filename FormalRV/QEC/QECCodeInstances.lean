@@ -66,7 +66,7 @@ def lp_144_18_12 : QECCode :=
     and `Hz` equal the [7, 4] Hamming-code parity check.  Three
     stabilizer generators each, weight-4 each. -/
 
-/-- Steane [[7, 1, 3]] code WITH concrete parity matrices.
+/-- Steane [[7, 1, 3]] code with concrete parity matrices.
     Used for the demonstrative Cuccaro-on-Steane submission. -/
 def steane_713_with_parity : QECCode :=
   { n := 7, k := 1, d := 3

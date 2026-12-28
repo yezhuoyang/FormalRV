@@ -43,7 +43,7 @@ namespace FormalRV.QParamQEC.Parser
 open FormalRV.QEC FormalRV.QEC.Parametric FormalRV.QEC.Kernel FormalRV.QParamQEC QecDecl
 open FormalRV.PPM.Prog
 
-/-- The `program[q: .., c: .., anc: ..]` header — the resource the file DECLARES it uses. -/
+/-- The `program[q: .., c: .., anc: ..]` header — the resource the file declares it uses. -/
 structure Header where
   logical : Nat
   cbits   : Nat
@@ -54,14 +54,14 @@ structure Header where
 
 `qec_def` binds `01`–`09` through `parseProgram`, so if only the newer reader learned the grammar
 the corpus would be split across two spellings of the same thing — which is exactly how two rails
-start disagreeing about what a file means.  `codes:` here lists TYPES; the program header's
-`(Surface[2] P, …)` list declares the blocks; and the family table is the SECOND resolved against
-the FIRST, so a register whose type `codes:` does not list is refused. -/
+start disagreeing about what a file means.  `codes:` here lists types; the program header's
+`(Surface[2] P, …)` list declares the blocks; and the family table is the second resolved against
+the first, so a register whose type `codes:` does not list is refused. -/
 
-/-- `Surface [[9,1,3]]` — a `codes:` TYPE line.  A line naming a register is refused: that named
+/-- `Surface [[9,1,3]]` — a `codes:` type line.  A line naming a register is refused: that named
 global block is what a gadget must not be able to reach. -/
 def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat) :=
-  -- A TRAILING `:` OPENS A §0c GROUP BLOCK — it does not name a register.  Strip it first, then
+  -- A trailing `:` opens a §0c group block — it does not name a register.  Strip it first, then
   --   the register test below still catches a real `Surface[2] P` entry.
   let t0 := l.trimAscii.copy
   let t := if t0.endsWith ":" then (t0.dropEnd 1).copy.trimAscii.copy else t0
@@ -76,21 +76,21 @@ def parseCodeTypeP (l : String) : Except String (String × CSSCode × Nat × Nat
             | some dn, some dk =>
                 let nm := nm.trimAscii.copy
                 match codeOfName nm ((dS.trimAscii.copy.toNat?).getD 0) with
-                -- CONSTRUCTIBLE — `[[n,k,d]]` is checked against the registry.
+                -- Constructible — `[[n,k,d]]` is checked against the registry.
                 | some c =>
                     if c.n != dn then .error s!"declared [[{dn},…]] but `{nm}` has n = {c.n}"
                     else if FormalRV.QEC.derivedK c != dk then
                       .error s!"declared [[{dn},{dk},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
                     else .ok (nm, c, dk, dn)
-                -- DECLARED ONLY — a merged block cannot be constructed.  `default` is never used
-                --   as a code: `parseRegDeclP`'s caller refuses a declared-only type for a REGISTER,
+                -- Declared only — a merged block cannot be constructed.  `default` is never used
+                --   as a code: `parseRegDeclP`'s caller refuses a declared-only type for a register,
                 --   and a merge binding reads only `n`/`k`.
                 | none => .ok (nm, default, dk, dn)
             | _, _ => .error s!"expected [[n,k,d]] with numeric n and k in `{t}`"
         | _ => .error s!"expected [[n,k,d]] in `{t}`"
     | _ => .error s!"expected `Name [[n,k,d]]` in `{t}`"
 
-/-- `Surface[2] P` — one register a unit declares.  The count is a NUMERAL here: this reader is the
+/-- `Surface[2] P` — one register a unit declares.  The count is a numeral here: this reader is the
 ground rail (`Header` is all `Nat`), which is why the parametric files live on the other one. -/
 def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
   let t := l.trimAscii.copy
@@ -106,10 +106,10 @@ def parseRegDeclP (l : String) : Except String (String × Nat × String) :=
       | _ => .error s!"expected `Type[count] Name` in `{t}`"
   | _ => .error s!"expected `Type[count] Name` in `{t}`"
 
-/-- A MERGE BINDING NAMES A TYPE `codes:` DECLARES.  Owner: *"you should declare code type
+/-- A merge binding names a type `codes:` declares.  Owner: *"you should declare code type
 `mergedSurface[[18,1,3]]` in the code declaration"*.  This reader gets the same rule as
 `File.lean`'s, or the two rails disagree about what a merge line means.
-`n` is still verified against the operands by `mergeAt`; the DECLARATION moved, the obligation
+`n` is still verified against the operands by `mergeAt`; the declaration moved, the obligation
 did not. -/
 def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
     Except String (String × Nat × Nat) :=
@@ -117,11 +117,11 @@ def mergedTyP (tys : List (String × CSSCode × Nat × Nat)) (nm : String) :
   | some (n', _, dk, dn) => .ok (n', dn, dk)
   | none => .error s!"merge binds code type `{nm.trimAscii.copy}`, which the `codes:` section does not declare"
 
-/-- STRIP A TRAILING `uses c: N, anc: M, q: K` DECLARATION.
+/-- Strip a trailing `uses c: N, anc: M, q: K` declaration.
 
 The owner requires every gadget and program header to declare its totals — *"this is helpful for
 reviewing/checking our SSA convention/index bounding, also helpful for our resource verification"*.
-It is a SUFFIX, so every production that looked at the END of a header line saw it instead of what
+It is a suffix, so every production that looked at the end of a header line saw it instead of what
 it was looking for. -/
 def dropUses (t : String) : String :=
   match t.splitOn " uses " with
@@ -130,7 +130,7 @@ def dropUses (t : String) : String :=
 
 /-- The register list of a `program[…] (regs):` header, unparsed; `""` when there is none. -/
 def headerRegs (l : String) : String :=
-  -- `dropUses` BEFORE the `endsWith ")"` test.  With the suffix present the tail reads
+  -- `dropUses` before the `endsWith ")"` test.  With the suffix present the tail reads
   --   `(Q[1] Q) uses c: 1, anc: 10, q: 3` — it starts with `(` and ends with `3`, so this returned
   --   `""` and the file was refused for "declaring no registers": a message about the one thing
   --   the line demonstrably did declare.
@@ -142,7 +142,7 @@ def headerRegs (l : String) : String :=
   | _ => ""
 
 /-- Parse `program[q: 2, c: 24, anc: 10] (Surface[2] P):`.
-The bracketed fields end at the FIRST `]`; the register list follows it. -/
+The bracketed fields end at the first `]`; the register list follows it. -/
 def parseHeader (l : String) : Option Header :=
   if !(l.startsWith "program[" && l.endsWith ":") then none else
   let t := dropUses ((l.dropEnd 1).copy.trimAscii.copy)
@@ -153,15 +153,15 @@ def parseHeader (l : String) : Option Header :=
   let get (k : String) : Option Nat :=
     (fields.find? (fun f => f.startsWith (k ++ ":"))).bind
       (fun f => (f.drop (k.length + 1)).toString.trimAscii.copy.toNat?)
-  -- `anc` IS OPTIONAL, AND ITS ABSENCE MEANS ZERO — not "unparseable".  The emitter omits a
+  -- `anc` is optional, and its absence means zero — not "unparseable".  The emitter omits a
   --   field whose value is absent rather than writing `anc: 0`, so demanding all three refused
   --   every program that allocates no ancilla patches at the top level.  `q` and `c` stay
   --   mandatory: a program declaring no logical register has nothing to run on.
-  -- `ancilla:` IS THE SPELLING; `anc:` is accepted only so the shipped corpus keeps
+  -- `ancilla:` is the spelling; `anc:` is accepted only so the shipped corpus keeps
   --   parsing.  Owner: *"Please use ancilla directly, not anc!"*
-  -- `data:` IS THE FIELD NAME, after the register it counts; `q:` is accepted so
+  -- `data:` is the field name, after the register it counts; `q:` is accepted so
   --   the shipped corpus and `.prog` keep parsing.
-  -- At the QEC layer the field counts CODE BLOCKS, so `LogicData:` is its name;
+  -- At the QEC layer the field counts code blocks, so `LogicData:` is its name;
   -- `data:` and `q:` are read too, for the shipped corpus and for `.prog`.
   match ((get "LogicData").orElse (fun _ => (get "data").orElse (fun _ => get "q"))),
         get "c" with
@@ -170,13 +170,13 @@ def parseHeader (l : String) : Option Header :=
         (get "ancilla").orElse (fun _ => get "anc"))).getD 0⟩
   | _, _ => none
 
-/-- **THE MERGED BLOCK'S PARAMETERS, DECLARED — because it cannot be CONSTRUCTED.**
+/-- **The merged block's parameters, declared — because it cannot be constructed.**
 
 A merged code is not in the registry and cannot be: two `rotatedSurface[[9,1,3]]` patches merge to
 `n = 18`, and no `d` gives `rotatedSurface` 18 data qubits.  So the merged block's `[[n,k,d]]` is
-read as a DECLARATION, and only `n` is verified — against the sum of the operands' data qubits.
+read as a declaration, and only `n` is verified — against the sum of the operands' data qubits.
 
-Its CHECK COUNT is MODELLED as the sum of the operands' checks.  That is a first-order model, not
+Its check count is modelled as the sum of the operands' checks.  That is a first-order model, not
 a derivation: a real merged code gains seam stabilizers and loses boundary ones.  Every syndrome
 width taken on a merged block inherits that approximation, and this comment is the only warning a
 reader gets — so it is stated here rather than buried. -/
@@ -195,24 +195,24 @@ def parseDeclaredParams (s : String) : Except String (String × Nat × Nat) :=
 range parser, not two. -/
 def parseAncRange (s : String) : Option CRange :=
   let t := s.trimAscii.copy
-  -- THE LONG SPELLING FIRST, AND THE ORDER IS LOAD-BEARING.  `"ancilla[0,5)"` DOES start with
+  -- The long spelling first, AND the order is load-bearing.  `"ancilla[0,5)"` does start with
   --   `"anc"`, so the old body took it, dropped exactly three characters, and asked `parseCRange`
   --   for `"cilla[0,5)"` — which fails on `startsWith "c["`.  The emitted `.qec` therefore died at
   --   its first `alloc ancilla[0,5)` with `expected `alloc anc[lo,hi)``: a message naming the one
   --   spelling the owner had banned.
-  -- LONGEST FIRST, and `LogicalAncilla[` leads: every shorter spelling is a prefix
+  -- Longest first, and `LogicalAncilla[` leads: every shorter spelling is a prefix
   -- hazard of the same kind that made `ancilla[0,5)` parse as `cilla[0,5)`.
   if t.startsWith "LogicalAncilla[" then parseCRange ("c[" ++ (t.drop 15).toString)
   else if t.startsWith "ancilla[" then parseCRange ("c[" ++ (t.drop 8).toString)
   else if t.startsWith "anc[" then parseCRange ("c[" ++ (t.drop 4).toString)
   else none
 
-/-- **THE PARSE.** -/
+/-- **The parse.** -/
 def parseProgram (src : String) :
     Except String (QecDecl × List QECStmt × List CRange × Header) := do
   let ls := logicalLines src
   let mut fams : List BlockFamily := []
-  -- `codes:` fills THIS; the program header's register list turns it into `fams`.
+  -- `codes:` fills this; the program header's register list turns it into `fams`.
   let mut tys : List (String × CSSCode × Nat × Nat) := []
   let mut stmts : List QECStmt := []
   let mut rngs : List CRange := []
@@ -229,7 +229,7 @@ def parseProgram (src : String) :
       match parseHeader l with
       | none   => throw s!"line {ln}: expected `program[q: n, c: n, anc: n] (Type[N] Name, …):`"
       | some h =>
-        -- THE REGISTERS ARE THE FILE'S BLOCKS.  Resolved against `codes:`, in declaration
+        -- The registers are the file's blocks.  Resolved against `codes:`, in declaration
         --    order, so the flat patch layout is the order the header writes.
         let rs := ((headerRegs l).splitOn ",").map (·.trimAscii.copy)
                     |>.filter (fun x => !x.isEmpty)
@@ -247,14 +247,14 @@ def parseProgram (src : String) :
               else fams := fams ++ [⟨nm, cnt, cd, k⟩]
         hdr := some h; sect := "program"
     else if sect == "codes" then
-      -- §0c CONTINUATION LINES.  A type may carry a declared stabilizer group, written as
-      --   INDENTED `stab` / `logX[j]` / `logZ[j]` lines under a header ending in `:`.  This is the
-      --   GROUND reader: it does not check the group — `File.stabOK` / `File.declMatchesCode` own
-      --   that, and this reader has no `StabDecl` to put it in — but it MUST step over the lines
+      -- §0c continuation lines.  A type may carry a declared stabilizer group, written as
+      --   Indented `stab` / `logX[j]` / `logZ[j]` lines under a header ending in `:`.  This is the
+      --   Ground reader: it does not check the group — `File.stabOK` / `File.declMatchesCode` own
+      --   that, and this reader has no `StabDecl` to put it in — but it must step over the lines
       --   rather than hand each one to `parseCodeTypeP`.
       --   `parseCodeTypeP` reads any `:` as "this line names a register", so handing it these
       --   lines would refuse every `qec_def` binding of `FormalRV/Examples/QECLanguage/Proof.lean`.
-      --   A `.qec` edit does NOT invalidate the olean of the module that parses it: `touch` that
+      --   A `.qec` edit does not invalidate the olean of the module that parses it: `touch` that
       --   module before believing a green build.
       if (l.trimAscii.copy.startsWith "stab" || l.trimAscii.copy.startsWith "logX" || l.trimAscii.copy.startsWith "logZ") then
         pure ()
@@ -271,7 +271,7 @@ def parseProgram (src : String) :
         match parseAncRange (l.drop 6).toString with
         | some r => allocd := allocd ++ [r]; ancTotal := ancTotal + (r.hi - r.lo)
         | none   => throw s!"line {ln}: expected `alloc LogicalAncilla[lo,hi)`"
-      -- `syscall magic |T> xN` / `syscall magic |CCZ> xN` — THE MAGIC DRAW.
+      -- `syscall magic |T> xN` / `syscall magic |CCZ> xN` — the magic draw.
       -- Spelled exactly as `QECStmt.pretty` prints it, so the printed form is readable back.
       --   Before this production existed, `QECStmt.magic` was a node no `.qec` file could contain
       --   and `QECCost.magic` was a column that could only ever read 0.
@@ -291,10 +291,10 @@ def parseProgram (src : String) :
             else stmts := stmts ++ [magicStmt kk nn]
           | _, _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
         | _ => throw s!"line {ln}: expected `syscall magic |T> xn` or `syscall magic |CCZ> xn`"
-      -- THE FRAME PRODUCTIONS.  Spelled exactly as `QECStmt.pretty` and
+      -- The frame productions.  Spelled exactly as `QECStmt.pretty` and
       --    `Render.stmtItems` print them, so the printed form reads back — which is what makes a
-      --    theorem about the TERM a theorem about the FILE.
-      -- `frame on parity[` IS TESTED FIRST: `frame ` is a prefix of it, and a careless reorder
+      --    theorem about the term a theorem about the file.
+      -- `frame on parity[` is tested first: `frame ` is a prefix of it, and a careless reorder
       --   would parse a conditional frame as an unconditional one — silently dropping the guard.
       else if l.startsWith "frame on parity[" then
         match (l.drop 16).toString.splitOn "]" with
@@ -314,7 +314,7 @@ def parseProgram (src : String) :
           | some st => stmts := stmts ++ [st]
           | none => throw s!"line {ln}: `frame` names an address the codes: section does not declare"
         | none => throw s!"line {ln}: expected `frame <P>`"
-      -- `syscall release` — the corridor handed back.  `request` is NOT accepted: it carries a
+      -- `syscall release` — the corridor handed back.  `request` is not accepted: it carries a
       --   RegionE the reader has no floorplan to resolve, and inventing one would put a fabricated
       --   corridor into every parsed program.  Refused by name rather than guessed at.
       else if l.trimAscii.copy == "syscall release" then
@@ -365,14 +365,14 @@ def parseProgram (src : String) :
           | some (nm, mergedAs, _) =>
             if blk.trimAscii.copy != nm then
               throw s!"line {ln}: `split {blk.trimAscii.copy}` but the open merged block is `{nm}`"
-            -- ADDRESS-ONLY, NOT `commonAxis`.  The uniform-axis demand forced the WHOLE yield
-            --   list onto ONE axis; a `mergeBatch` of several products need not share one, so a
-            --   mixed-axis batch was UNCLOSABLE — and `File.lean` accepts exactly that text.
-            --   NOTHING IS LOST: the `merge` line itself still goes through `commonAxis`, and the
-            --   axis of a SPLIT was never compared with the axis of its MERGE, so this clause only
+            -- Address-only, not `commonAxis`.  The uniform-axis demand forced the whole yield
+            --   list onto one axis; a `mergeBatch` of several products need not share one, so a
+            --   mixed-axis batch was unclosable — and `File.lean` accepts exactly that text.
+            --   Nothing is lost: the `merge` line itself still goes through `commonAxis`, and the
+            --   axis of a split was never compared with the axis of its merge, so this clause only
             --   ever constrained the split line against itself.  The obligation it exists for —
             --   "a split yields exactly the operands that were merged" — is unchanged and still
-            --   checked, on the ADDRESSES, which is what `mergedAs` holds.
+            --   checked, on the addresses, which is what `mergedAs` holds.
             else match parseFactors lhsF with
               | some fs =>
                 if fs.map Prod.snd != mergedAs then
@@ -382,26 +382,26 @@ def parseProgram (src : String) :
                   openMerge := none
               | none => throw s!"line {ln}: bad factor list on the left of `= split`"
         | _ => throw s!"line {ln}: expected `<factors> = split <block>`"
-      -- THE PARALLEL SEAM — Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at
-      --   once.  Without this production `qec_def` could bind NO file containing a batch:
+      -- The parallel seam — Cain–Xu 2026 App. C.1: one gadget measures `t` logical products at
+      --   once.  Without this production `qec_def` could bind no file containing a batch:
       --   `QECStmt.mergeBatch` would be a node this reader's grammar has no way to produce.
-      -- FLAT, AND THAT IS FORCED.  `logicalLines` TRIMS every line, so this reader cannot see
-      --   indentation and `File.lean`'s BLOCK form (`… with anc[lo,hi):` + indented body) is
+      -- Flat, and that is forced.  `logicalLines` trims every line, so this reader cannot see
+      --   indentation and `File.lean`'s block form (`… with anc[lo,hi):` + indented body) is
       --   unreadable here.  The flat form is what both readers can agree on — the same choice
       --   `merge` already made, and `loop_seam.qec:38` writes one.
-      -- PER-FACTOR AXIS, no `commonAxis`: matches `File.targetAt` exactly.  Two readers that
+      -- Per-factor axis, no `commonAxis`: matches `File.targetAt` exactly.  Two readers that
       --   disagree about one text is a defect in itself.
-      -- `k` IS DELIBERATELY NOT CHECKED HERE — this reader's own header states that a merged
+      -- `k` is deliberately not checked here — this reader's own header states that a merged
       --   block's `k` and `d` are the author's claim, and `File.obMergedK` owns the rule.  Stating
       --   it in a second home would let a width-blind `k` disagree with physics in one place and
       --   not the other.
-      -- `mergeBatchHR` — the HYPERGRAPH gadget (main.tex:439).  SAME NODE, same costs; the two
-      --   forms differ ONLY in which non-interference condition `File.lean` checks (C11′ logical
+      -- `mergeBatchHR` — the hypergraph gadget (main.tex:439).  Same node, same costs; the two
+      --   forms differ only in which non-interference condition `File.lean` checks (C11′ logical
       --   disjointness vs C11 physical-support disjointness).
-      -- THIS READER CHECKS NEITHER, and that is the point of writing it down: `Parser.parseProgram`
-      --   runs NO obligations at all, so a `qec_def`-bound constant carries the batch's SHAPE and
+      -- This reader checks neither, and that is the point of writing it down: `Parser.parseProgram`
+      --   runs no obligations at all, so a `qec_def`-bound constant carries the batch's shape and
       --   none of its conditions.  `File.parseQecFile` is the rail that checks.  What this
-      --   production buys is that the two readers do not DISAGREE ABOUT A TEXT — without it,
+      --   production buys is that the two readers do not disagree about a text — without it,
       --   `File.lean` would accept `mergeBatchHR` and this reader would answer `unknown statement`,
       --   a defect in itself regardless of which one checks more.
       else if (l.splitOn " = mergeBatchHR ").length == 2 then
@@ -423,8 +423,8 @@ def parseProgram (src : String) :
                   | .error e, _ => throw s!"line {ln}: {e}"
                   | _, none => throw s!"line {ln}: address out of range"
                   | .ok (_, mn, _), some st =>
-                    -- SUM OVER DISTINCT PATCHES, NOT OPERANDS — the same rule `merge` follows,
-                    --   and it must be, because a batch may name two logicals of ONE block.
+                    -- Sum over distinct patches, not operands — the same rule `merge` follows,
+                    --   and it must be, because a batch may name two logicals of one block.
                     let patches := (addrs.map (fun a => (a.family, a.block))).eraseDups
                     let opCodes := patches.filterMap (fun (f, b) => QecDecl.codeOf D ⟨f, b, 0⟩)
                     let dataSum := (opCodes.map CSSCode.n).foldl (· + ·) 0
@@ -457,8 +457,8 @@ def parseProgram (src : String) :
                   | .error e, _ => throw s!"line {ln}: {e}"
                   | _, none => throw s!"line {ln}: address out of range"
                   | .ok (_, mn, _), some st =>
-                    -- SUM OVER DISTINCT PATCHES, NOT OPERANDS — the same rule `merge` follows,
-                    --   and it must be, because a batch may name two logicals of ONE block.
+                    -- Sum over distinct patches, not operands — the same rule `merge` follows,
+                    --   and it must be, because a batch may name two logicals of one block.
                     let patches := (addrs.map (fun a => (a.family, a.block))).eraseDups
                     let opCodes := patches.filterMap (fun (f, b) => QecDecl.codeOf D ⟨f, b, 0⟩)
                     let dataSum := (opCodes.map CSSCode.n).foldl (· + ·) 0
@@ -489,8 +489,8 @@ def parseProgram (src : String) :
                   | .error e, _ => throw s!"line {ln}: {e}"
                   | _, none => throw s!"line {ln}: address out of range"
                   | .ok (_, mn, _), some st =>
-                    -- SUM OVER DISTINCT PATCHES, NOT OPERANDS.  An INTRA-block merge joins two
-                    -- logical qubits of ONE block: the data qubits are counted once, because
+                    -- Sum over distinct patches, not operands.  An intra-block merge joins two
+                    -- logical qubits of one block: the data qubits are counted once, because
                     -- merging two logicals inside a block adds no data.  Summing per operand
                     -- double-counted it, and the `n` check above is what caught that.
                     let patches := (as.map (fun a => (a.family, a.block))).eraseDups
@@ -506,11 +506,11 @@ def parseProgram (src : String) :
             | _ => throw s!"line {ln}: expected `... with anc[lo,hi)`"
           | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = merge ...`"
         | _ => throw s!"line {ln}: expected `<code[[n,k,d]]> <name> = merge ...`"
-      -- A `resource` LINE IS SKIPPED HERE BECAUSE ANOTHER READER OWNS IT.
+      -- A `resource` line is skipped here because another reader owns it.
       --   `QParamSpecQEC.Spec.parseResource` reads the same file for it, exactly as the `.prog`
-      --   rail splits `define`/`assumes` between two readers.  SKIPPED IS NOT DROPPED: the
+      --   rail splits `define`/`assumes` between two readers.  Skipped is not dropped: the
       --   spec layer refuses a file whose declared cost disagrees with the compiled one, and
-      --   `resourceKeysPresent` refuses to call a file that declares NOTHING evidence.
+      --   `resourceKeysPresent` refuses to call a file that declares nothing evidence.
       else if l.startsWith "resource" then pure ()
       else throw s!"line {ln}: unknown statement `{l}`"
     else throw s!"line {ln}: text before any section header"

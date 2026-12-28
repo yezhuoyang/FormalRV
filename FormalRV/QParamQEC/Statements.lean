@@ -42,7 +42,7 @@ where
     | [], acc => acc
     | f :: rest, acc => if f.name == nm then acc else go rest (acc + famLogical f)
 
-/-- **THE RESOLUTION.**  `none` on an illegal address — never a silent `0`. -/
+/-- **The resolution.**  `none` on an illegal address — never a silent `0`. -/
 def flatIdx (D : QecDecl) (a : Addr) : Option Nat :=
   if addrOK D a then
     (D.find? a.family).map (fun f => famOffset D a.family + a.block * f.k + a.logical)
@@ -63,20 +63,20 @@ Measured: **neither QEC IR alone can express that.**
 | magic draw | `magicT`/`magicCCZ` | ✅ `magic (kind) (count)` |
 | Pauli frame | ✅ `frameUpd`/`condFrame` | ❌ none |
 
-⇒ `QECStmt` is the target: it is the only one where extraction and decoding are NODES rather than
+⇒ `QECStmt` is the target: it is the only one where extraction and decoding are nodes rather than
 implications.  Its own `decode` docstring gives the argument — *"Making it a node rather than an
 implicit background service is what lets both be counted, and lets `decodeBeforeFeedforward` state
 the discipline that a conditional operation may not run on undecoded syndrome."*
 
-**AND THAT COSTS THE PAULI-FRAME ARM — deliberately, with the citation.**  `QECStmt` has no frame
-node because a Pauli-frame update is classical bookkeeping costing ZERO physical operations, and
-this is a RESOURCE-ONLY layer.  The tree already rules the same way: `Kernel/Compile.compileStmt`
+**And that costs the Pauli-frame arm — deliberately, with the citation.**  `QECStmt` has no frame
+node because a Pauli-frame update is classical bookkeeping costing zero physical operations, and
+this is a resource-only layer.  The tree already rules the same way: `Kernel/Compile.compileStmt`
 sends both `frameUpd` and `condFrame` to `.skip`, under a docstring saying *"the two classical ones
 emit no surgery, which is correct rather than a gap"*.  Frame corrections therefore belong to the
 PPM layer above, where they are not free.  If that reading is wrong the fix is a `QECStmt` frame
 arm, not a silent re-encoding here.
 
-`LFactor` carries `patch` AND `logical` separately, so the block/logical split survives into the
+`LFactor` carries `patch` and `logical` separately, so the block/logical split survives into the
 IR — better than the flat index `QecStmtS.LogicalOp` would have forced. -/
 
 /-- Patches contributed by all families declared before `nm`. -/
@@ -87,7 +87,7 @@ where
     | [], acc => acc
     | f :: rest, acc => if f.name == nm then acc else go rest (acc + f.count)
 
-/-- **Flat PATCH index of an address** — `none` when illegal, never a silent `0`. -/
+/-- **Flat patch index of an address** — `none` when illegal, never a silent `0`. -/
 def flatPatch (D : QecDecl) (a : Addr) : Option Nat :=
   if addrOK D a then some (famPatchOffset D a.family + a.block) else none
 
@@ -103,29 +103,29 @@ def targetAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option LTarget :=
 def mergeAt (D : QecDecl) (axis : PKind) (as : List Addr) : Option QECStmt :=
   (targetAt D axis as).map QECStmt.mergeOp
 
-/-- One target of a batch, WITH PER-FACTOR AXES.
+/-- One target of a batch, with per-factor axes.
 
-Deliberately NOT `commonAxis`-based: `File.lean`'s `targetAt` (`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt`
+Deliberately not `commonAxis`-based: `File.lean`'s `targetAt` (`FormalRV/QParamQEC/File/Addresses.lean`) maps `factorAt`
 per factor, so forcing a uniform axis here would make the two readers disagree about the same text
 — which is a defect in itself. -/
 def targetOfFactors (D : QecDecl) (fs : List (PKind × Addr)) : Option LTarget :=
   fs.mapM (fun p => factorAt D p.1 p.2)
 
-/-- **`mergeBatch <F> & <F>`** — ONE seam measuring SEVERAL logical Pauli products at once
+/-- **`mergeBatch <F> & <F>`** — one seam measuring several logical Pauli products at once
 (Cain–Xu 2026 App. C.1, `QECStmt` in `FormalRV/QEC/Kernel/Syntax.lean`).
 
-IT BUILDS THE NODE AND NOTHING MORE.  Pairwise disjointness of the targets' PHYSICAL support is
+It builds the node and nothing more.  Pairwise disjointness of the targets' physical support is
 a well-formedness obligation — `QParamQEC.File`'s `obBatchDisjoint`/`obBatchIndep` (§9a) own it, and
 they need the §0c declared basis, which this reader has no `StabDecl` to hold.  **So a batch that
-parses HERE is not thereby a batch that is physical**, and nothing in this module makes a width-`t`
+parses here is not thereby a batch that is physical**, and nothing in this module makes a width-`t`
 seam a verified operation.
 
-ELABORATION NOTE: writing this as one nested `mapM` fails with *"Invalid field notation: Type of t
+Elaboration note: writing this as one nested `mapM` fails with *"Invalid field notation: Type of t
 is not known; cannot resolve field mapM"* — hence the split into two definitions. -/
 def mergeBatchAt (D : QecDecl) (tgts : List (List (PKind × Addr))) : Option QECStmt :=
   (tgts.mapM (targetOfFactors D)).map QECStmt.mergeBatch
 
-/-- **`extract rounds=r`** — SYNDROME EXTRACTION, as a node. -/
+/-- **`extract rounds=r`** — syndrome extraction, as a node. -/
 def extractStmt (r : Nat) : QECStmt := QECStmt.extract (.lit r)
 
 /-- **`split`** — close the seam. -/
@@ -134,27 +134,27 @@ def splitStmt : QECStmt := QECStmt.split
 /-- **`decode rounds=r`** — submit syndrome to the decoder, as a node. -/
 def decodeStmt (r : Nat) : QECStmt := QECStmt.decode (.lit r)
 
-/-- **`syscall magic |T> xn`** — DRAW `n` MAGIC STATES FROM THE FACTORY BANK.
+/-- **`syscall magic |T> xn`** — draw `n` magic states from the factory bank.
 
-`QECStmt.magic` and `QECCost.magic` both existed and the `.qec` GRAMMAR had no production for
+`QECStmt.magic` and `QECCost.magic` both existed and the `.qec` grammar had no production for
 them, so every generated `.qec` declared `magic: 0` while its own header recorded the injections
 its source needed — `GE2021.qec` said 378 and wrote none.  A cost model that counts a node no
 surface syntax can produce charges nothing, which is exactly what `QECStmt.magic`'s own docstring
 says this node exists to prevent. -/
 def magicStmt (k : MagicKind) (n : Nat) : QECStmt := QECStmt.magic k (.lit n)
 
-/-- **`frame <P>`** — A PAULI-FRAME UPDATE, as a node.
+/-- **`frame <P>`** — A Pauli-frame update, as a node.
 
-THE SAME DEFECT `magicStmt` ABOVE RECORDS, ONE CONSTRUCTOR OVER.  `QECStmt.frameUpd` exists and
-the `.qec` GRAMMAR had no production for it, so a frame was a node no `.qec` file could contain —
-which is why the corpus carried 2978 frame statements at `.qppm`, ZERO at `.qec`, and 2291 at
+The same defect `magicStmt` above records, one constructor over.  `QECStmt.frameUpd` exists and
+the `.qec` grammar had no production for it, so a frame was a node no `.qec` file could contain —
+which is why the corpus carried 2978 frame statements at `.qppm`, zero at `.qec`, and 2291 at
 `.sysprog`, the bottom layer's frames being manufactured from data its own source did not hold.
 A grammar that cannot express its own IR's constructor is not a smaller language; it is a language
 with a hole that something else routes around. -/
 def frameStmt (D : QecDecl) (fs : List (PKind × Addr)) : Option QECStmt :=
   (targetOfFactors D fs).map QECStmt.frameUpd
 
-/-- **`frame on parity[e, …] <P>`** — the OUTCOME-CONDITIONED frame update.
+/-- **`frame on parity[e, …] <P>`** — the outcome-conditioned frame update.
 803 of the corpus's 880 `when` bodies are frame-only, so this is the arm that carries most of the
 adaptive structure — and every one of them erased to `.skip` before the constructor existed. -/
 def condFrameStmt (D : QecDecl) (sel : List Nat) (fs : List (PKind × Addr)) : Option QECStmt :=
@@ -163,21 +163,21 @@ def condFrameStmt (D : QecDecl) (sel : List Nat) (fs : List (PKind × Addr)) : O
 /-! ## §3. The surgery cost of a built statement, from the declaration.
 
 These are the quantities the `resource` line reads.  They are `Option`-valued for the same
-reason the builders are: an unresolvable address has no cost, it is an ERROR. -/
+reason the builders are: an unresolvable address has no cost, it is an error. -/
 
 /-- Weight of the operator a `merge` measures = Σ of its addressed logical weights.
 This is the quantity surgery ancillas scale with, and
 `ResourceModelPins.lp39_surgery_cost_is_logical_index_dependent` is why it must be summed over the
-ADDRESSES rather than read off the code. -/
+addresses rather than read off the code. -/
 def mergeWt (D : QecDecl) (as : List Addr) : Option Nat :=
   (as.mapM (xWtAt D)).map (fun ws => ws.foldl (· + ·) 0)
 
-/-- Ancilla DATA qubits the chain construction needs for that merge (`w − 1`).
-A BOUND FOR ONE CONSTRUCTION — see `ResourceModel.chainAncData`. -/
+/-- Ancilla data qubits the chain construction needs for that merge (`w − 1`).
+A bound for one construction — see `ResourceModel.chainAncData`. -/
 def mergeAncData (D : QecDecl) (as : List Addr) : Option Nat :=
   (mergeWt D as).map chainAncData
 
-/-- Ancilla CHECK qubits for that merge (`w`).  An ancilla system has both kinds. -/
+/-- Ancilla check qubits for that merge (`w`).  An ancilla system has both kinds. -/
 def mergeAncCheck (D : QecDecl) (as : List Addr) : Option Nat :=
   (mergeWt D as).map chainAncCheck
 

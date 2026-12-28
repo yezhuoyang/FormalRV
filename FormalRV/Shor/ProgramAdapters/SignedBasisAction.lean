@@ -2,7 +2,7 @@ import FormalRV.Shor.ProgramAdapters.Semantics.Gate.CircTwoRailBridge
 import FormalRV.Verifier.ProofGate
 
 /-!
-# THE SIGNED BASIS ACTION — the semantics the vent needs, and the one the repo lacked
+# The signed basis action — the semantics the vent needs, and the one the repo lacked
 
 ## The gap this closes, stated as a theorem rather than as prose
 
@@ -19,9 +19,9 @@ whose conclusion is about `pureOf` can constrain a sign, no matter how many hypo
 `sign_is_invisible_to_pureOf` (§6) proves exactly that, and
 `Direct.DensityParametric.dSem_cannot_see_controlled_phase` is its syntactic shadow.
 
-It is ALSO not enough to move to vectors and keep a single basis state.  On `|f⟩` there is only
-ONE branch, so any sign is a GLOBAL phase and is physically meaningless.  A sign becomes observable
-only across a SUPERPOSITION.  That is why §4, not §2, is the load-bearing section, and why
+It is also not enough to move to vectors and keep a single basis state.  On `|f⟩` there is only
+one branch, so any sign is a global phase and is physically meaningless.  A sign becomes observable
+only across a superposition.  That is why §4, not §2, is the load-bearing section, and why
 `sign_is_visible_on_a_superposition` (§6) is the control that shows this layer is not redundant.
 
 ## The definition
@@ -33,12 +33,12 @@ only across a SUPERPOSITION.  That is why §4, not §2, is the load-bearing sect
 
 ## What this buys, and what it does not
 
-BUYS: a compositional, sign-carrying account of the reversible-plus-diagonal fragment, transported
+Buys: a compositional, sign-carrying account of the reversible-plus-diagonal fragment, transported
 to arbitrary superpositions (§4), with a `PhaseCleanOn` predicate (§5) that is the formal analogue
 of the paper's own `qpu.verify_clean_finish()` (`main.tex:1293`) — the guard the author's simulator
 runs but, by his own statement at `main.tex:1295`, cannot actually check for interference.
 
-DOES NOT BUY: anything about `measure` or `cif`.  This module is UNITARY.  Gidney's `mx_rz` cell is
+Does not buy: anything about `measure` or `cif`.  This module is unitary.  Gidney's `mx_rz` cell is
 an X-basis measurement, and the honest statement about it is per-outcome-branch; that is the next
 increment and it is deliberately absent here rather than faked.  Nothing below mentions `Circ`, so
 nothing below can be mistaken for a claim about the frozen program.
@@ -63,7 +63,7 @@ set_option autoImplicit false
 /-- The sign carried by a boolean, as a scalar. -/
 @[reducible] def sgn (b : Bool) : ℂ := if b then (-1 : ℂ) else 1
 
-/-- **A unitary acts on every computational basis vector as a SIGN times a basis vector.**
+/-- **A unitary acts on every computational basis vector as a sign times a basis vector.**
 
 `π` is the bit-value action (what `dSem` records); `σ` is the sign (what `dSem` discards). -/
 def SignedBasisAction {dim : Nat} (u : BaseUCom dim)
@@ -73,14 +73,14 @@ def SignedBasisAction {dim : Nat} (u : BaseUCom dim)
 theorem sgn_false : sgn false = 1 := rfl
 theorem sgn_true : sgn true = -1 := rfl
 
-/-- `sgn` turns `xor` into multiplication — the reason signs COMPOSE. -/
+/-- `sgn` turns `xor` into multiplication — the reason signs compose. -/
 theorem sgn_xor (a b : Bool) : sgn (xor a b) = sgn a * sgn b := by
   cases a <;> cases b <;> simp [sgn]
 
 /-! ## §2. The leaves
 
 Each is a one-line wrapper over a basis-action lemma that already existed.  The point of the
-wrappers is that they now all have the SAME shape, so §3 can compose them. -/
+wrappers is that they now all have the same shape, so §3 can compose them. -/
 
 /-- `X` — a permutation, no sign. -/
 theorem signed_X (dim n : Nat) (h : n < dim) :
@@ -107,7 +107,7 @@ theorem signed_CCX (dim a b c : Nat) (ha : a < dim) (hb : b < dim) (hc : c < dim
   rw [f_to_vec_CCX_proved dim a b c ha hb hc hab hac hbc f]
   simp [sgn]
 
-/-- **`Z` — the identity on bit values, and a NON-TRIVIAL sign.**
+/-- **`Z` — the identity on bit values, and a non-trivial sign.**
 
 This is the whole point.  `π` is `id`, so every bit-value semantics in the repo — `applyNat`,
 `denote`, `dSem` — sends this gate to `skip`.  `σ` is `fun f => f n`, which is not constantly
@@ -121,7 +121,7 @@ theorem signed_Z (dim n : Nat) (h : n < dim) :
 /-! ## §3. Composition
 
 `uc_eval (UCom.seq u₁ u₂) = uc_eval u₂ * uc_eval u₁` (`FormalRV/Core/UnitarySem/UnitarySemantics.lean`), i.e. `u₁` runs
-FIRST.  The sign of the composite is the XOR of the two, with the second one read at the state the
+first.  The sign of the composite is the XOR of the two, with the second one read at the state the
 first one produced — this is exactly the accumulation the paper's vent performs. -/
 
 theorem signed_seq {dim : Nat} {u₁ u₂ : BaseUCom dim} {σ₁ σ₂ π₁ π₂}
@@ -135,7 +135,7 @@ theorem signed_seq {dim : Nat} {u₁ u₂ : BaseUCom dim} {σ₁ σ₂ π₁ π�
 /-! ## §4. Transport to a superposition — the load-bearing section
 
 §2 and §3 are still one-branch statements, and a sign on one branch is a global phase.  Here the
-sign becomes a RELATIVE phase: each branch of the superposition picks up its own `σ`. -/
+sign becomes a relative phase: each branch of the superposition picks up its own `σ`. -/
 
 theorem signed_superposition {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
     (h : SignedBasisAction u σ π) (S : Finset ι) (x : ι → (Nat → Bool)) (α : ι → ℂ) :
@@ -149,15 +149,15 @@ theorem signed_superposition {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
 
 /-- The sign is trivial on every branch actually present in the state.
 
-Bounded to `S` on purpose.  A `∀ f, σ f = false` version would be FALSE for every gadget that
+Bounded to `S` on purpose.  A `∀ f, σ f = false` version would be false for every gadget that
 contains a `Z`, and is not what the algorithm needs: the paper's vent does not make the phase
-trivial everywhere, it makes it trivial ON THE SUPPORT the algorithm reaches. -/
+trivial everywhere, it makes it trivial on the support the algorithm reaches. -/
 def PhaseCleanOn {ι : Type} (σ : (Nat → Bool) → Bool) (S : Finset ι)
     (x : ι → (Nat → Bool)) : Prop :=
   ∀ i ∈ S, σ (x i) = false
 
-/-- **THE PAYOFF.**  A phase-clean unitary transports a superposition with its amplitudes
-INTACT — no relative phase is introduced.  This is the statement `pureOf`-level theorems provably
+/-- **The payoff.**  A phase-clean unitary transports a superposition with its amplitudes
+intact — no relative phase is introduced.  This is the statement `pureOf`-level theorems provably
 cannot make. -/
 theorem signed_superposition_of_phaseClean {dim : Nat} {ι : Type} {u : BaseUCom dim} {σ π}
     (h : SignedBasisAction u σ π) (S : Finset ι) (x : ι → (Nat → Bool)) (α : ι → ℂ)
@@ -169,7 +169,7 @@ theorem signed_superposition_of_phaseClean {dim : Nat} {ι : Type} {u : BaseUCom
   rw [hclean i hi, sgn_false, one_mul]
 
 /-- Phase-cleanliness composes: if the first factor is clean on the support and the second is clean
-on the IMAGE of that support, the composite is clean.  This is the induction step a stage theorem
+on the image of that support, the composite is clean.  This is the induction step a stage theorem
 will run along `loop1 ⨾ loop2 ⨾ …`. -/
 theorem phaseCleanOn_seq {ι : Type} {σ₁ σ₂ : (Nat → Bool) → Bool}
     {π₁ : (Nat → Bool) → (Nat → Bool)} (S : Finset ι) (x : ι → (Nat → Bool))
@@ -182,17 +182,17 @@ theorem phaseCleanOn_seq {ι : Type} {σ₁ σ₂ : (Nat → Bool) → Bool}
 
 /-! ## §6. Non-vacuity witness, and the attributable negative control
 
-Project rule: a non-vacuity witness AND an attributable negative control in the SAME increment.
+Project rule: a non-vacuity witness and an attributable negative control in the same increment.
 Here the negative control has to do real work — it must show that this layer is not redundant, i.e.
 that the existing `pureOf` column genuinely cannot make the statements of §4/§5. -/
 
-/-- NON-VACUITY: the phase-clean predicate is inhabited at a non-degenerate instance — a `CNOT`,
+/-- Non-vacuity: the phase-clean predicate is inhabited at a non-degenerate instance — a `CNOT`,
 which really does move bits, on a two-element support. -/
 theorem phaseCleanOn_witness (x : Fin 2 → (Nat → Bool)) :
     PhaseCleanOn (fun _ => false) (Finset.univ : Finset (Fin 2)) x := by
   intro _ _; rfl
 
-/-- …and the sign predicate is NOT constantly false, so `PhaseCleanOn` is not a tautology: at any
+/-- …and the sign predicate is not constantly false, so `PhaseCleanOn` is not a tautology: at any
 state with wire `n` set, `Z`'s sign fires. -/
 theorem signed_Z_sign_is_not_always_false (n : Nat) :
     ¬ PhaseCleanOn (fun f => f n) (Finset.univ : Finset (Fin 1))
@@ -201,14 +201,14 @@ theorem signed_Z_sign_is_not_always_false (n : Nat) :
   have := h 0 (Finset.mem_univ 0)
   simp at this
 
-/-- **NEGATIVE CONTROL, PART 1 — the density DIAGONAL IS BLIND TO `σ`, ALWAYS.**
+/-- **Negative control, part 1 — the density diagonal is blind to `σ`, always.**
 
-Not just for `Z`: for EVERY signed action whatsoever, the `pureOf` channel sees only `π`.  The sign
+Not just for `Z`: for every signed action whatsoever, the `pureOf` channel sees only `π`.  The sign
 cancels against its own conjugate in `u ρ uᴴ`, which is the whole content of the obstruction that
 `DensityParametric.lean:4395-4400` describes in prose.
 
 ⇒ every theorem in this repo whose conclusion has the shape `c_eval C (pureOf dim f) = pureOf dim g`
-is, by this theorem, incapable of constraining a vent phase.  That is a statement about the SHAPE,
+is, by this theorem, incapable of constraining a vent phase.  That is a statement about the shape,
 so no amount of extra layout hypotheses can repair it. -/
 theorem pureOf_is_blind_to_the_sign {dim : Nat} {u : BaseUCom dim} {σ π}
     (h : SignedBasisAction u σ π) (f : Nat → Bool) :
@@ -229,10 +229,10 @@ theorem sign_is_invisible_to_pureOf (dim n : Nat) (h : n < dim) (f : Nat → Boo
     c_eval (Com.embedU (BaseUCom.Z n : BaseUCom dim)) (pureOf dim f) = pureOf dim f :=
   pureOf_is_blind_to_the_sign (signed_Z dim n h) f
 
-/-- **NEGATIVE CONTROL, PART 2 — and on a SUPERPOSITION it is visible.**
+/-- **Negative control, part 2 — and on a superposition it is visible.**
 
-The same `Z`, on any two-branch superposition whose branches differ at wire `n`, maps the SUM to the
-DIFFERENCE.  Part 1 says the diagonal cannot tell this apart from the identity; this says the vector
+The same `Z`, on any two-branch superposition whose branches differ at wire `n`, maps the sum to the
+difference.  Part 1 says the diagonal cannot tell this apart from the identity; this says the vector
 rail can.  Together they attribute the gap to the `pureOf` conclusion shape and nothing else. -/
 theorem sign_is_visible_on_a_superposition (dim n : Nat) (h : n < dim) (f0 f1 : Nat → Bool)
     (h0 : f0 n = false) (h1 : f1 n = true) :

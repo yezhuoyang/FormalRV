@@ -340,11 +340,11 @@ theorem gidneyMeasFullReverse_carry_clear
 /-! ## §6. The measured adder. -/
 
 /-- **The measured Gidney ripple-carry adder** (`n`-bit, `n` Toffoli): the faithful
-forward carry sweep, the sum-stamping final-CX cascade, then the MEASURED reverse
+forward carry sweep, the sum-stamping final-CX cascade, then the measured reverse
 cascade (`gidneyMeasFullReverse`) — the reversible reverse with each carry
 AND-uncompute `CCX` swapped for a measurement `mz`.  The forward sweep computes
 the carries (`n` Toffolis); the final-CX and the measured reverse are Toffoli-free,
-so the total is the forward's `n` — HALF the reversible
+so the total is the forward's `n` — half the reversible
 `gidney_adder_full_faithful_no_measurement`.  Computes `(a+b) % 2^n` on the
 target with the carry register released. -/
 def gidneyAdderMeasured (n _q_start : Nat) : EGate :=
@@ -371,7 +371,7 @@ theorem gidneyAdderMeasured_applyNat (n q_start : Nat) (f : Nat → Bool) :
 A circuit whose gates only reference indices `< B` produces, at any index `< B`,
 an output that depends only on the input restricted to indices `< B`.  We capture
 "all referenced indices `< B`" by `Gate.boundedBy` / `EGate.boundedBy` and prove
-the two congruence lemmas.  These are the ONLY new pieces of infrastructure; they
+the two congruence lemmas.  These are the only new pieces of infrastructure; they
 let us discharge the high-index junk (control + source register) and reuse the
 uncontrolled adder's correctness verbatim. -/
 
@@ -580,9 +580,9 @@ theorem gidneyAdderMeasured_boundedBy (n q_start : Nat) :
   · unfold adder_n_qubits
     exact Gate.boundedBy_mono (by omega) _ (final_cx_cascade_bounded (n + 2))
 
-/-- **TIGHT locality bound: the uncontrolled measured Gidney adder touches only indices
+/-- **Tight locality bound: the uncontrolled measured Gidney adder touches only indices
 `< 3*(n+2)`.**  The `adder_n_qubits (n+2) = 3*(n+2)+2` total leaves the two slack indices
-`3*(n+2)` and `3*(n+2)+1` UNTOUCHED — every gate references a read/target/carry index of bit
+`3*(n+2)` and `3*(n+2)+1` untouched — every gate references a read/target/carry index of bit
 `i ≤ n+1`, i.e. `≤ carry_idx (n+1) = 3*(n+1)+2 < 3*(n+2)`.  This tighter bound lets a caller frame
 those two slack indices (and anything above) with a single `EGate.boundedBy`-above argument. -/
 theorem gidneyAdderMeasured_boundedBy_tight (n q_start : Nat) :
@@ -607,12 +607,12 @@ theorem gidneyAdderMeasured_boundedBy_tight (n q_start : Nat) :
 /-! ## §9. The controlled core: register layout, source register, and CCX mask.
 
 The control qubit lives at index `ctrl` and the addend `a` lives in a dedicated
-SOURCE register `srcA_idx ctrl i = ctrl + 1 + i`.  Both are placed ABOVE the
+source register `srcA_idx ctrl i = ctrl + 1 + i`.  Both are placed above the
 adder block (`ctrl ≥ adder_n_qubits (n+2)`), so the measured adder never touches
 them.  The CCX mask `read_idx i := ctrl ∧ a.testBit i` is the controlled,
 genuinely-Toffoli core that the control forces (`n` Toffoli). -/
 
-/-- Qubit index of the `i`-th bit of the SOURCE register holding the addend `a`
+/-- Qubit index of the `i`-th bit of the source register holding the addend `a`
 (placed just above the control qubit). -/
 def srcA_idx (ctrl i : Nat) : Nat := ctrl + 1 + i
 
@@ -639,8 +639,8 @@ theorem tcount_ctrlMaskRead (ctrl : Nat) : ∀ k, Gate.tcount (ctrlMaskRead ctrl
   • source register `srcA_idx ctrl i` (`i < n`) := `a.testBit i`;
   • everything else `false`.
 
-The `cval` argument is the classical control BIT.  The construction `ctrl ∈ ℕ`
-is the qubit INDEX. -/
+The `cval` argument is the classical control bit.  The construction `ctrl ∈ ℕ`
+is the qubit index. -/
 
 /-- The clean two-operand + control + source input for the controlled adder. -/
 def ctrlAdder_input_F (n a b ctrl cval : Nat) (k : Nat) : Bool :=
@@ -655,7 +655,7 @@ clean input equals `adder_input_F (n+2) (if cval=1 then a else 0) b` on every
 adder-block index. -/
 
 /-- The mask cascade of length `k` leaves any index `q` disjoint from its read
-targets (`q ≠ read_idx j` for `j < k`) unchanged.  (PUBLIC: reused by
+targets (`q ≠ read_idx j` for `j < k`) unchanged.  (Public: reused by
 `Shor.GidneyCheapControlledModMul` to frame the mask off the fixup-flag ancilla when composing the
 mask with the modular keystone; keep the public API of `ctrlMaskRead` internals narrow.) -/
 theorem ctrlMaskRead_preserves_non_read (ctrl : Nat) :
@@ -688,7 +688,7 @@ private theorem ctrlMaskRead_preserves_high_read (ctrl : Nat) :
 /-- The mask cascade sets `read_idx j` (for `j < k`) to
 `f (read_idx j) ⊕ (f ctrl ∧ f (srcA_idx ctrl j))`, provided `ctrl` and the source
 register are disjoint from every read index (`ctrl, srcA_idx ctrl _ ≠ read_idx _`),
-which holds when `ctrl` is above the block.  (PUBLIC: reused by
+which holds when `ctrl` is above the block.  (Public: reused by
 `Shor.GidneyCheapControlledModMul` to bridge a QROM-loaded source register into the controlled
 keystone's input footprint — the mask's action on a read target as a function of `{read, ctrl, src}`.) -/
 theorem ctrlMaskRead_read (ctrl : Nat) :
@@ -801,7 +801,7 @@ theorem ctrlMaskRead_eq_adder_input
 qubit lives at index `ctrl` (placed above the adder block) and the addend `a`
 lives in the source register `srcA_idx ctrl i`.  The gate is the controlled core
 `ctrlMaskRead` (`n` CCX = `n` Toffoli) — which gates the addend into the read
-register under `ctrl` — followed by the REUSED uncontrolled measured Gidney adder
+register under `ctrl` — followed by the reused uncontrolled measured Gidney adder
 `gidneyAdderMeasured` (`n` Toffoli).  Net Toffoli = `2n`, realising Cain–Xu E4.
 
 When `ctrl = 1` it adds the addend (`target := a + b`); when `ctrl = 0` the read

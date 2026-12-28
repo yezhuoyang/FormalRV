@@ -157,7 +157,7 @@ normal form required to chain into the next gate. -/
 /-- **Strong normal-form for step 1**: `addConstGate (bits + 1) c`
 applied to the clean input `adder_input_F (bits + 1) 0 x` produces a
 function extensionally equal to `adder_input_F (bits + 1) 0 (x + c)`.
-This supersedes the WEAK `_state_normal` form above. -/
+This supersedes the weak `_state_normal` form above. -/
 theorem addConstGate_modAdd_step1_state_eq
     (bits N c x : Nat) (hbits : 1 ≤ bits) (hN : N ≤ 2^bits)
     (hx : x < N) (hc : c < N) :
@@ -245,7 +245,7 @@ four-step pipeline and prove decoded target correctness.
 Pipeline: `addConstGate (bits+1) c  ;  subConstGate (bits+1) N  ;
 copyTargetHighBitToFlag bits flagIdx  ;  conditionalAddConstGate (bits+1) N flagIdx`.
 
-The OUT-OF-BAND flag bit at `flagIdx` is left DIRTY at the value
+The out-of-band flag bit at `flagIdx` is left dirty at the value
 `decide ((x + c) < N)`; flag uncomputation is `flagUncomputeGate_correct`
 (`DirtyFlagWorkspaceAndUncompute.lean`). -/
 

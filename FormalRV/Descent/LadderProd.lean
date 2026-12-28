@@ -7,14 +7,14 @@ import FormalRV.Verifier.ProofGate
 /-!
   # `FormalRV.Descent.LadderProd` — gaps (C2) and (C3) of the AQFT error chain
 
-  `FormalRV/Descent/ApproxError.lean` proved the TELESCOPING step (`prod_dist_le`): replacing
+  `FormalRV/Descent/ApproxError.lean` proved the telescoping step (`prod_dist_le`): replacing
   factors inside a product of norm-≤-1 matrices moves the product by at most the sum of the
-  per-factor moves.  To USE it on the actual compiler output
+  per-factor moves.  To use it on the actual compiler output
   (`FormalRV.Framework.AQFTCompile.compileLadder`) three things were missing:
 
   * **(C1)** each factor has `‖·‖ ≤ 1`;
   * **(C2)** `uc_eval (compileLadder c rs)` written as a `List.prod`;
-  * **(C3)** the per-gate drop bound `‖uc_eval (controlled_Rz q t λ) − 1‖ ≤ |λ|` at the FULL
+  * **(C3)** the per-gate drop bound `‖uc_eval (controlled_Rz q t λ) − 1‖ ≤ |λ|` at the full
     dimension `2^dim` (not the `2 × 2` toy version already in `ApproxError`).
 
   This file closes all three, **for the gates that actually occur in `compileLadder`**, and
@@ -22,7 +22,7 @@ import FormalRV.Verifier.ProofGate
 
   ## Route
 
-  (C3) is the one with content.  `controlled_Rz` is a controlled PHASE, hence diagonal in the
+  (C3) is the one with content.  `controlled_Rz` is a controlled phase, hence diagonal in the
   computational basis.  The repo already proves its basis-vector action
   (`FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct` : it scales `f_to_vec dim f` by
   `if f q ∧ f t then e^{iλ} else 1`).  Combining that with the big-endian decoder
@@ -31,11 +31,11 @@ import FormalRV.Verifier.ProofGate
   From there `Matrix.l2_opNorm_diagonal` reduces every operator-norm question about the gate to a
   sup over its (explicit) diagonal entries, and `ApproxQFT.dropRotationError_le` finishes.
 
-  The SAME diagonal form gives (C1) for free: the entries are unimodular, so `‖·‖ = 1`.
+  The same diagonal form gives (C1) for free: the entries are unimodular, so `‖·‖ = 1`.
 
   ## Endianness
 
-  `funbool_to_nat` is documented BIG-ENDIAN (`FormalRV/Core/QuantumLib.lean` — `f 0` is the
+  `funbool_to_nat` is documented big-endian (`FormalRV/Core/QuantumLib.lean` — `f 0` is the
   most-significant bit) and `nat_to_funbool n j i = (j / 2^(n-1-i)) % 2 = 1` is its inverse.
   `crzDiag` is stated in terms of `nat_to_funbool`, so it inherits exactly that convention; no
   independent bit-order choice is made here.
@@ -44,7 +44,7 @@ import FormalRV.Verifier.ProofGate
 
   Genuinely impossible for these objects: `uc_eval` is `noncomputable` (it goes through
   `Complex.exp` and `Matrix.reindex`), so `#eval`/`#guard` cannot touch it.  In place of numeric
-  spot-checks the file carries SYMBOLIC spot-checks (`ladder_prod_spot_check_*`) that pin the
+  spot-checks the file carries symbolic spot-checks (`ladder_prod_spot_check_*`) that pin the
   (C2) orientation on 0-, 1- and 2-element ladders — the thing a numeric check would have caught.
 -/
 
@@ -116,11 +116,11 @@ noncomputable def crzDiag (dim q t : ℕ) (lam : ℝ) : Fin (2 ^ dim) → ℂ :=
       Complex.exp ((lam : ℂ) * Complex.I)
     else 1
 
-/-- **(C3a) `controlled_Rz` IS DIAGONAL.**  The five-gate decomposition
+/-- **(C3a) `controlled_Rz` is diagonal.**  The five-gate decomposition
 `Rz(λ/2) q ; CNOT q t ; Rz(−λ/2) t ; CNOT q t ; Rz(λ/2) t` has, at dimension `2^dim`, the matrix
 semantics `Matrix.diagonal (crzDiag dim q t λ)`.
 
-This upgrades the repo's existing basis-VECTOR action theorem
+This upgrades the repo's existing basis-vector action theorem
 (`SQIRPort.controlled_Rz_acts_on_basis_correct`) into a matrix identity, which is what any
 operator-norm argument needs.  Proof: agree on every basis column, using the big-endian decoder
 `basis_vector_eq_f_to_vec_nat` to move between `basis_vector` and `f_to_vec`. -/
@@ -136,7 +136,7 @@ theorem uc_eval_controlled_Rz_diagonal {dim : ℕ} (q t : ℕ)
   rw [FormalRV.SQIRPort.controlled_Rz_acts_on_basis_correct dim q t hq ht hqt lam _]
   rfl
 
-/-- **(C3) THE PER-GATE DROP BOUND AT FULL DIMENSION.**
+/-- **(C3) the per-gate drop bound at full dimension.**
 
     `‖uc_eval (controlled_Rz q t λ : BaseUCom dim) − 1‖ ≤ |λ|`
 
@@ -160,7 +160,7 @@ theorem norm_uc_eval_controlled_Rz_sub_one {dim : ℕ} (q t : ℕ)
   · rw [ite_eq_right h]
     simp [abs_nonneg lam]
 
-/-- **(C1) for the ladder's gates.**  `controlled_Rz` is diagonal with UNIMODULAR entries, hence
+/-- **(C1) for the ladder's gates.**  `controlled_Rz` is diagonal with unimodular entries, hence
 has operator norm at most one.  This discharges — for exactly the gates `compileLadder` emits —
 the `hU`/`hV` side conditions of `Approx.prod_dist_le`, with no appeal to a general
 "well-typed ⟹ unitary ⟹ ‖·‖ ≤ 1" chain. -/
@@ -179,11 +179,11 @@ theorem norm_uc_eval_controlled_Rz_le_one {dim : ℕ} (q t : ℕ)
 /-! ## §2. (C2) — the compiled ladder as a `List.prod`.
 
 `uc_eval (UCom.seq a b) = uc_eval b * uc_eval a` (SQIR's right-to-left convention; verified by
-`rfl` below, NOT assumed), and `compileLadder c rs = rs.foldr (seq ∘ compileRot c) SKIP`.  So the
-ladder's matrix is the product of the per-rotation matrices in REVERSED list order. -/
+`rfl` below, not assumed), and `compileLadder c rs = rs.foldr (seq ∘ compileRot c) SKIP`.  So the
+ladder's matrix is the product of the per-rotation matrices in reversed list order. -/
 
-/-- **(C2) THE LADDER IS A PRODUCT.**  The compiled cutoff-`c` ladder's matrix semantics is the
-`List.prod` of its per-rotation matrices, taken over the REVERSED rotation list (SQIR sequences
+/-- **(C2) the ladder is a product.**  The compiled cutoff-`c` ladder's matrix semantics is the
+`List.prod` of its per-rotation matrices, taken over the reversed rotation list (SQIR sequences
 left-to-right, matrices compose right-to-left).
 
 Requires `0 < dim` only because the ladder's `SKIP` terminator is `ID 0`, whose semantics is the
@@ -211,7 +211,7 @@ theorem uc_eval_compileLadder_prod' {dim : ℕ} (hd : 0 < dim) (c : ℕ) (rs : L
 /-! ### Symbolic spot-checks pinning the (C2) orientation.
 
 `uc_eval` is `noncomputable`, so `#eval`/`#guard` are unavailable; these `example`s are the
-executable-in-spirit substitute.  They pin the ORDER — the thing a numeric check would catch. -/
+executable-in-spirit substitute.  They pin the order — the thing a numeric check would catch. -/
 
 example {dim : ℕ} (hd : 0 < dim) (c : ℕ) :
     (uc_eval (compileLadder c ([] : List PhaseRot) : BaseUCom dim) : Square dim) = 1 := by
@@ -222,7 +222,7 @@ example {dim : ℕ} (hd : 0 < dim) (c : ℕ) (r : PhaseRot) :
       = uc_eval (compileRot c r : BaseUCom dim) := by
   rw [uc_eval_compileLadder_prod hd c [r]]; simp
 
-/-- Two-element case: the SECOND rotation of the list multiplies on the LEFT. -/
+/-- Two-element case: the second rotation of the list multiplies on the left. -/
 example {dim : ℕ} (hd : 0 < dim) (c : ℕ) (r₀ r₁ : PhaseRot) :
     (uc_eval (compileLadder c [r₀, r₁] : BaseUCom dim) : Square dim)
       = uc_eval (compileRot c r₁ : BaseUCom dim) * uc_eval (compileRot c r₀ : BaseUCom dim) := by
@@ -243,13 +243,13 @@ theorem norm_uc_eval_compileRot_le_one {dim : ℕ} (hd : 0 < dim) (c : ℕ) (r :
   · rw [ite_eq_right h, uc_eval_SKIP_eq_one hd]
     exact norm_one_le_one
 
-/-- **THE PER-POSITION COMPILER ERROR.**  At depth `m`, the cutoff-`c` compiler either KEEPS the
-rotation (`m < c`, zero error) or DROPS it (`m ≥ c`, error at most `π/2^m`).  Exactly the summand
+/-- **The per-position compiler error.**  At depth `m`, the cutoff-`c` compiler either keeps the
+rotation (`m < c`, zero error) or drops it (`m ≥ c`, error at most `π/2^m`).  Exactly the summand
 that `ApproxQFT.aqft_ladder_error_budget` sums.
 
 Note the "exact" gate is written `compileRot c' r` for any cutoff `c'` above the depth — no new
 definition of "the exact ladder" is introduced; `compileLadder c' rs` with `∀ r ∈ rs, r.m < c'`
-IS the exact ladder. -/
+is the exact ladder. -/
 theorem norm_uc_eval_compileRot_sub_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (r : PhaseRot)
     (hwt : r.q < dim ∧ r.t < dim ∧ r.q ≠ r.t) (hc' : r.m < c') :
     ‖(uc_eval (compileRot c' r : BaseUCom dim) : Square dim)
@@ -264,9 +264,9 @@ theorem norm_uc_eval_compileRot_sub_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (
       (-(Real.pi / 2 ^ r.m))
     rwa [abs_neg, abs_of_nonneg (by positivity : (0:ℝ) ≤ Real.pi / 2 ^ r.m)] at hb
 
-/-- **THE ASSEMBLED CIRCUIT-LEVEL BOUND.**  The cutoff-`c` compiled ladder differs from the
+/-- **The assembled circuit-level bound.**  The cutoff-`c` compiled ladder differs from the
 exact ladder (= the cutoff-`c'` ladder, for any `c'` above every depth in `rs`) by at most the sum
-of the DROPPED rotations' angles.
+of the dropped rotations' angles.
 
 This is (C1)+(C2)+(C3) plugged into `FormalRV.Descent.Approx.prod_dist_le`.  Every hypothesis is
 structural (`0 < dim`, each rotation acts on two distinct in-range wires, `c'` above every depth);
@@ -299,7 +299,7 @@ theorem compileLadder_drop_error_le {dim : ℕ} (hd : 0 < dim) (c c' : ℕ) (rs 
     intro r hr
     exact norm_uc_eval_compileRot_sub_le hd c c' r (hwt r hr) (hc' r hr)
 
-/-- **CLAIM C, on the actual compiler output.**  Combining the assembled bound with the
+/-- **Claim C, on the actual compiler output.**  Combining the assembled bound with the
 repo's geometric tail `ApproxQFT.aqft_ladder_error_budget`: if the ladder's dropped depths lie in
 `[c, n)` and each depth occurs at most once (both packaged as the single hypothesis `hsum`, which
 `aqft_ladder_error_budget` then closes), the compiled ladder is within `2π/2^c` of the exact one. -/
@@ -319,7 +319,7 @@ theorem compileLadder_error_le_tail {dim : ℕ} (hd : 0 < dim) (c c' n : ℕ) (h
 
 `#verify_clean` checks axioms, not satisfiability.  The two headline theorems above carry four
 hypotheses (`0 < dim`, in-range distinct wires, `c'` above every depth, and the tail comparison);
-this exhibits a JOINT witness in which a rotation is genuinely DROPPED, so the bound is not
+this exhibits a joint witness in which a rotation is genuinely dropped, so the bound is not
 being proved about an empty hypothesis set or about a ladder where nothing is approximated. -/
 
 /-- Joint witness: `dim = 2`, a two-rotation ladder on wires `0 → 1` at depths `0` and `3`,

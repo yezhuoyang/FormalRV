@@ -1,11 +1,11 @@
 import FormalRV.QParamQEC.ParserProgram
 import FormalRV.QParamQEC.IdxRead
 import FormalRV.QParamQEC.DelimitedText
--- The COUNTED columns the `resource` obligation (§14b) compares against.  Imported explicitly:
+-- The counted columns the `resource` obligation (§14b) compares against.  Imported explicitly:
 --   the check must use the canonical columns, never a private re-count.
 import FormalRV.QEC.Kernel.Resource
 import FormalRV.QEC.Kernel.DecodeColumn
--- `ppmrank` — `dim⟨L⟩`, the HONEST operator count of a parallel seam.  A rank needs `GF2Rank`,
+-- `ppmrank` — `dim⟨L⟩`, the honest operator count of a parallel seam.  A rank needs `GF2Rank`,
 --   which `Kernel/Resource.lean` may not import (its documented invariant is `Kernel.Syntax` only),
 --   so the column lives in `Semantics/BatchRank.lean` and is imported here.  Verified: no cycle.
 import FormalRV.QEC.Semantics.BatchRank
@@ -28,27 +28,27 @@ open FormalRV.PPM.Prog FormalRV.QParamQEC.Parser
 
 /-! ## §0. The one splitter — depth-counting, and every split in this file uses it.
 
-**A SEPARATOR INSIDE BRACKETS IS NOT A SEPARATOR — AND THAT IS TRUE OF THE SPACE, NOT JUST THE
-COMMA.**  This file used to define a depth-counting splitter for `,` (because `witness n=2,
+**A separator inside brackets is not a separator — and that is true of the space, not just the
+comma.**  This file used to define a depth-counting splitter for `,` (because `witness n=2,
 tSynth=[0,0,1]` and `when parity[c[i], c[j]]` carry commas that belong to a bracketed sub-term) and
-then split on `" "` with `String.splitOn` at EIGHT sites.  The hazard is identical:
+then split on `" "` with `String.splitOn` at eight sites.  The hazard is identical:
 
     decode  rounds=3   c[48*i, 48*i+48)
 
-has a space after the comma, inside the range, so a plain space-split yields THREE tokens —
+has a space after the comma, inside the range, so a plain space-split yields three tokens —
 `rounds=3`, `c[48*i,`, `48*i+48)` — and the `decode` production, which expects two, refuses.
 
-**That refused NINE of the ten hand-written `FormalRV/QEC/Examples`.**  And it refused the tenth,
-`wrong_resource_control`, for the SAME reason — so the corpus's one NEGATIVE CONTROL was passing
+**That refused nine of the ten hand-written `FormalRV/QEC/Examples`.**  And it refused the tenth,
+`wrong_resource_control`, for the same reason — so the corpus's one negative control was passing
 while testing nothing: it is supposed to be refused because `extracts: 5` contradicts a loop that
 extracts `r` times, and it was actually being refused for a space.  A control refused for the wrong
 reason is indistinguishable from a control that works, and it stays that way until something else
 starts passing.
 
-So there is ONE splitter, it counts depth over `[` and `(`, and both the comma sites and the
+So there is one splitter, it counts depth over `[` and `(`, and both the comma sites and the
 whitespace sites call it.  A run of spaces yields empty pieces, which every caller already filters. -/
 
-/-- Split `s` at occurrences of `sep` that are at BRACKET DEPTH ZERO.
+/-- Split `s` at occurrences of `sep` that are at bracket depth zero.
 
 `[`/`(` both open and `]`/`)` both close, deliberately: a half-open range is written `c[lo,hi)`,
 opening with `[` and closing with `)`, and a splitter that insisted the kinds match would count it
@@ -98,19 +98,19 @@ Independence is not checked.  `n - k` generators that are not independent genera
 group, and deciding that needs GF(2) rank over a symplectic representation this section does not
 build; the count is checked, the independence is not. -/
 
-/-- One Pauli factor on a PHYSICAL qubit — `X[1]`. -/
+/-- One Pauli factor on a physical qubit — `X[1]`. -/
 abbrev PFac := PKind × Nat
 
-/-- A Pauli operator as written: `X[1]Z[2]`.  NO SIGN.  `LTarget` has no sign either, so
+/-- A Pauli operator as written: `X[1]Z[2]`.  No sign.  `LTarget` has no sign either, so
 admitting one here would let a file state a phase nothing downstream can carry. -/
 abbrev PauliW := List PFac
 
-/-- `X[1]Z[2]` → `[(x,1), (z,2)]`.  TOTAL: a trailing or malformed factor is `none`, never a
+/-- `X[1]Z[2]` → `[(x,1), (z,2)]`.  Total: a trailing or malformed factor is `none`, never a
 silently shorter operator — a stabilizer missing a factor still commutes with plenty. -/
 def parsePauliW (s : String) : Option PauliW :=
   let t := s.trimAscii.copy
   if t.isEmpty then none else
-  -- FUEL, and it is the STRING'S LENGTH — every factor consumes at least `P[` `]`, so the list
+  -- Fuel, and it is the string's length — every factor consumes at least `P[` `]`, so the list
   --   cannot be longer than the input.  A structural recursion is not available here because the
   --   tail comes from `dropWhile`, which Lean cannot see as a subterm.
   let rec go : Nat → List Char → Option PauliW
@@ -133,7 +133,7 @@ def parsePauliW (s : String) : Option PauliW :=
           | _ => none
   go (t.length + 1) t.toList
 
-/-- Do two Pauli operators commute?  Count the positions where BOTH act and their kinds DIFFER;
+/-- Do two Pauli operators commute?  Count the positions where both act and their kinds differ;
 they commute iff that count is even.  This is the symplectic form, and it is why a mixed generator
 needs a real test rather than "same axis, therefore fine". -/
 def commutes (a b : PauliW) : Bool :=
@@ -151,8 +151,8 @@ def parseStabLine (l : String) : Option StabLine :=
   else
     let idxOf (kw : String) : Option (Nat × String) :=
       if !t.startsWith (kw ++ "[") then none else
-      -- UP TO THE **FIRST** `]`, NOT `splitOn "]"`.  The body is a Pauli operator and is FULL of
-      --   brackets — `logX[0] X[0]X[1]X[2]` splits into FIVE pieces, so the two-piece match failed
+      -- Up to the **first** `]`, not `splitOn "]"`.  The body is a Pauli operator and is full of
+      --   brackets — `logX[0] X[0]X[1]X[2]` splits into five pieces, so the two-piece match failed
       --   and the whole block was refused with a message about its shape.  Fourth instance of this
       --   exact defect in this file (`parseRegDecl`, `splitProgHeader`, `parseRangeE`'s siblings).
       let rest := ((t.drop (kw.length + 1)).toString).toList
@@ -173,59 +173,59 @@ structure StabDecl where
   logX  : List (Nat × PauliW) := []
   logZ  : List (Nat × PauliW) := []
 
-/-- Kind-blind support of a Pauli word as a bitmask over ONE block's physical qubits.  UNION:
-cancellation is invisible, so this OVER-approximates.  For a refusal criterion that is the safe
+/-- Kind-blind support of a Pauli word as a bitmask over one block's physical qubits.  Union:
+cancellation is invisible, so this over-approximates.  For a refusal criterion that is the safe
 direction — it can only refuse more, never accept an overlap.  C12 is what covers the gap.
 
-It lives HERE, beside `StabDecl`, and not beside its consumer in §9a, because `BasisMasks` below
+It lives here, beside `StabDecl`, and not beside its consumer in §9a, because `BasisMasks` below
 is built at `resolveRegs` time — hundreds of lines before C11 ever runs. -/
 def suppMask (p : PauliW) : Nat := p.foldl (fun m f => m ||| (1 <<< f.2)) 0
 
-/-- **THE LOGICAL BASIS, REDUCED TO THE ONE THING A PHYSICAL-SUPPORT CHECK READS.**
+/-- **The logical basis, reduced to the one thing a physical-support check reads.**
 
-For each axis, `(logical index, support MASK over the block's physical qubits)`.  That is the ENTIRE
+For each axis, `(logical index, support MASK over the block's physical qubits)`.  That is the entire
 content C11 (`obBatchDisjoint`) extracts from a `StabDecl`: `logRep` then `suppMask`, and nothing
 else in this file ever looked at a register's basis.
 
-**WHY THIS IS A SEPARATE TYPE AND NOT JUST `StabDecl`, AND IT IS NOT AN OPTIMISATION.**
+**Why this is a separate type and not just `StabDecl`, and it is not an optimisation.**
 
-* A REGISTRY-supplied basis (§0d) is STORED as `Nat` bitsets — `LP20BasisImport.lean`'s
-  `lp20Imported_lxBits` — so on that path the mask IS the datum.  Building `BasisMasks` from it is a
-  `zipIdx`: MEASURED 5 ms for `lp20`'s 1224 logicals.  Decoding the same basis into `PauliW`
-  (`List (PKind × Nat)`, mean weight 411) costs 16.7 s and 1.37M cons cells, EVERY TIME
+* A registry-supplied basis (§0d) is stored as `Nat` bitsets — `LP20BasisImport.lean`'s
+  `lp20Imported_lxBits` — so on that path the mask is the datum.  Building `BasisMasks` from it is a
+  `zipIdx`: measured 5 ms for `lp20`'s 1224 logicals.  Decoding the same basis into `PauliW`
+  (`List (PKind × Nat)`, mean weight 411) costs 16.7 s and 1.37M cons cells, every time
   `resolveRegs` runs — once per gadget signature plus once for the program, so ~2.5 min for an
   eight-gadget file, for identical data.  Lean is call-by-value and there is no memo table here, so
   that cost is not avoidable by hoisting into a `def` unless the `def` is nullary and unconditional,
-  which would make EVERY importer pay it.  The mask form removes the question.
-* It is also FASTER where the basis is written by hand, for free: C11 at seam width `t = 64` costs
-  257 ms through `PauliW` and 1 ms on the masks (MEASURED, 250×).  At Cain–Xu's `t ≈ 894`, per
+  which would make every importer pay it.  The mask form removes the question.
+* It is also faster where the basis is written by hand, for free: C11 at seam width `t = 64` costs
+  257 ms through `PauliW` and 1 ms on the masks (measured, 250×).  At Cain–Xu's `t ≈ 894`, per
   obligation per unrolled witness environment, and `envCap` admits 4096 environments — so this is
   load-bearing at paper scale, not a nicety.
-* And it is LOSSLESS on what C11 consumes: `suppMask (wordOfBits kd n m) = m` was MEASURED for all
-  1224 `lp20` logX and all 1224 logZ.  The decode is the LOSSY direction, not this one — a
+* And it is lossless on what C11 consumes: `suppMask (wordOfBits kd n m) = m` was measured for all
+  1224 `lp20` logX and all 1224 logZ.  The decode is the lossy direction, not this one — a
   `PauliW` built by `(List.range n).filterMap …` silently drops a bit at index ≥ n.
 
-The GROUP does not come along, and it is not missing: `FamilyE.code : CSSCode` already carries
+The group does not come along, and it is not missing: `FamilyE.code : CSSCode` already carries
 `hx`/`hz`, which is what `obMergedN` and the resource columns read.  `StabDecl` survives untouched
-as the DECLARED, `stabOK`-checked object on `CodeType`, and `Render` still prints from it. -/
+as the declared, `stabOK`-checked object on `CodeType`, and `Render` still prints from it. -/
 structure BasisMasks where
-  /-- `logX[j]`'s physical support, as a bitmask.  Positional entry `(j, mask)`, NOT an array
+  /-- `logX[j]`'s physical support, as a bitmask.  Positional entry `(j, mask)`, not an array
   indexed by `j`: a written block may declare its logicals in any order. -/
   x : List (Nat × Nat) := []
   /-- `logZ[j]`'s physical support, as a bitmask. -/
   z : List (Nat × Nat) := []
 
-/-- A WRITTEN block's basis, as masks.  Runs only on a block `stabOK` has already accepted, so
+/-- A written block's basis, as masks.  Runs only on a block `stabOK` has already accepted, so
 every index is `< n` and the two lists are exactly `0 … k−1`. -/
 def BasisMasks.ofDecl (d : StabDecl) : BasisMasks :=
   ⟨d.logX.map (fun p => (p.1, suppMask p.2)), d.logZ.map (fun p => (p.1, suppMask p.2))⟩
 
-/-- The support of the DECLARED representative of `axis` on logical `j`.
+/-- The support of the declared representative of `axis` on logical `j`.
 
-`none` must REFUSE, and it is REACHABLE: `stabOK` checks the LENGTH of `logX`/`logZ` against `k`
+`none` must refuse, and it is reachable: `stabOK` checks the length of `logX`/`logZ` against `k`
 and — before the index-set clause was added — not that the written indices are a permutation of
 `0 … k−1`, so a lookup here can genuinely fail.  Any caller treating "no representative" as "empty
-support" would silently call an overlapping pair DISJOINT.
+support" would silently call an overlapping pair disjoint.
 
 The `.y` arm ORs the two masks, which is exactly what the `PauliW` form did: `logRep`'s `.y` arm
 returned `px ++ pz`, whose `suppMask` is `maskX ||| maskZ`. -/
@@ -237,30 +237,30 @@ def BasisMasks.rep (b : BasisMasks) (ax : PKind) (j : Nat) : Option Nat :=
              let mz ← (b.z.find? (fun p => p.1 == j)).map Prod.snd
              pure (mx ||| mz)
 
-/-- **A DECLARED GROUP AS A `CSSCode`, when every generator is homogeneous.**
+/-- **A declared group as a `CSSCode`, when every generator is homogeneous.**
 
-This is what makes the syntax USEFUL rather than documentary: a type the registry does not build
-becomes usable the moment the file says what it IS.  `Repetition [[3,1,1]]` with `Z[0]Z[1]`,
+This is what makes the syntax useful rather than documentary: a type the registry does not build
+becomes usable the moment the file says what it is.  `Repetition [[3,1,1]]` with `Z[0]Z[1]`,
 `Z[1]Z[2]` is a real code and can now back a register.
 
-`none` for a MIXED generator, and that is not a gap to paper over: `CSSCode`'s generators are
-matrix ROWS, so a row is pure-X or pure-Z by construction.  A mixed group is still CHECKED by
+`none` for a mixed generator, and that is not a gap to paper over: `CSSCode`'s generators are
+matrix rows, so a row is pure-X or pure-Z by construction.  A mixed group is still checked by
 `stabOK` and still carried; what it cannot do is become a `CSSCode`.  Refusing is the honest answer
-— inventing an `hx`/`hz` pair for `X[1]Z[2]` would put a DIFFERENT code into the file. -/
+— inventing an `hx`/`hz` pair for `X[1]Z[2]` would put a different code into the file. -/
 def cssOfDecl (n : Nat) (d : StabDecl) : Option CSSCode :=
   let row (p : PauliW) : List Bool := (List.range n).map (fun i => p.any (fun f => f.2 == i))
   let homo (k : PKind) (p : PauliW) : Bool := p.all (fun f => f.1 == k)
   if d.stabs.any (fun p => !(homo PKind.x p) && !(homo PKind.z p)) then none
   else some ⟨n, (d.stabs.filter (homo PKind.x)).map row, (d.stabs.filter (homo PKind.z)).map row⟩
 
-/-- **A DECLARED GROUP MUST MATCH THE CONSTRUCTED ONE.**
+/-- **A declared group must match the constructed one.**
 
-This is the anti-vacuity for the whole feature.  Where the registry BUILDS the code, the file's
+This is the anti-vacuity for the whole feature.  Where the registry builds the code, the file's
 block and the construction are two independent statements of the same object — so they are compared,
 generator by generator, as sets of supports.  A block that agreed with nothing would be a comment
 with a keyword in front of it.
 
-Compared as SETS: `hx`/`hz` fix an order the file has no reason to reproduce, and demanding one
+Compared as sets: `hx`/`hz` fix an order the file has no reason to reproduce, and demanding one
 would make a correct declaration fail for the order it was written in. -/
 def declMatchesCode (ty : String) (c : CSSCode) (d : StabDecl) : Option String :=
   let suppOf (v : List Bool) : List Nat :=
@@ -280,7 +280,7 @@ def declMatchesCode (ty : String) (c : CSSCode) (d : StabDecl) : Option String :
     | some x => some s!"`{ty}`: the block declares a generator the registry does not build — {(match x.1 with | PKind.x => "X" | PKind.z => "Z" | PKind.y => "Y")} on {x.2}"
     | none => none
 
-/-- A Pauli word as a symplectic bit-vector, packed into ONE `Nat`: bit `i` is the `X` part on
+/-- A Pauli word as a symplectic bit-vector, packed into one `Nat`: bit `i` is the `X` part on
 qubit `i`, bit `n + i` the `Z` part.  A `Y` sets both — which is what makes the packing faithful. -/
 def symVec (n : Nat) (p : PauliW) : Nat :=
   p.foldl (fun acc f =>
@@ -289,8 +289,8 @@ def symVec (n : Nat) (p : PauliW) : Nat :=
     | PKind.z => acc ||| (1 <<< (n + f.2))
     | PKind.y => acc ||| (1 <<< f.2) ||| (1 <<< (n + f.2))) 0
 
-/-- GF(2) rank by XOR-basis insertion.  The basis is kept sorted by pivot DESCENDING with distinct
-pivots, so reducing a new row against it in one pass IS Gaussian elimination: `xor w b` can only
+/-- GF(2) rank by XOR-basis insertion.  The basis is kept sorted by pivot descending with distinct
+pivots, so reducing a new row against it in one pass is Gaussian elimination: `xor w b` can only
 disturb bits at or below `b`'s pivot, and those pivots are still ahead of us. -/
 def gf2Rank (rows : List Nat) : Nat :=
   (rows.foldl (fun basis v =>
@@ -301,16 +301,16 @@ def gf2Rank (rows : List Nat) : Nat :=
 /-! ### §0c′.  Deriving a declaration from a construction.
 
 `declMatchesCode` checks a written block against the registry.  This is the other direction: given a
-`CSSCode`, produce the block a file would have to write.  The COMPILER needs it — a `.qec` it emits
+`CSSCode`, produce the block a file would have to write.  The compiler needs it — a `.qec` it emits
 must now declare the codes it uses, and pasting a group in by hand is exactly the unchecked data
 this rail exists to keep out.
 
-The logical basis is COMPUTED, not read off the construction: `X̄` spans `ker Hz` modulo the rows
+The logical basis is computed, not read off the construction: `X̄` spans `ker Hz` modulo the rows
 of `Hx`, `Z̄` spans `ker Hx` modulo `Hz`, and the two are then put into symplectic correspondence by
 Gram–Schmidt so that `⟨X̄ᵢ, Z̄ⱼ⟩ = δᵢⱼ`.  Without that last step the two lists are bases of the
-right quotients and NOTHING MORE — `stabOK`'s basis condition rejects them, correctly. -/
+right quotients and nothing more — `stabOK`'s basis condition rejects them, correctly. -/
 
-/-- Population count, fuel-bounded on the bit width — the physical WEIGHT of a packed support. -/
+/-- Population count, fuel-bounded on the bit width — the physical weight of a packed support. -/
 def popCountN : Nat → Nat → Nat
   | 0, _ => 0
   | _ + 1, 0 => 0
@@ -322,7 +322,7 @@ def popPar : Nat → Nat → Bool
   | _ + 1, 0 => false
   | f + 1, x => Bool.xor (x % 2 == 1) (popPar f (x / 2))
 
-/-- Reduce `v` against a basis held with distinct pivots, DESCENDING. -/
+/-- Reduce `v` against a basis held with distinct pivots, descending. -/
 def redVec (basis : List Nat) (v : Nat) : Nat :=
   basis.foldl (fun w b => if b != 0 && w.testBit (Nat.log2 b) then w ^^^ b else w) v
 
@@ -336,7 +336,7 @@ def spanOf (rows : List Nat) : List Nat :=
 
 /-- Kernel of the matrix whose rows are `rows`, bitmasks over `n` columns.
 
-The elimination runs on the COLUMNS, each tagged with the unit vector it came from: a combination of
+The elimination runs on the columns, each tagged with the unit vector it came from: a combination of
 columns that reduces to zero is exactly a vector the matrix kills, and its tag is that vector. -/
 def kernelOf (n : Nat) (rows : List Nat) : List Nat :=
   let cols : List (Nat × Nat) :=
@@ -385,7 +385,7 @@ def pairUp (fuel : Nat) (xs0 zs0 : List Nat) : Option (List Nat × List Nat) :=
             if b != i && popPar fuel (xi &&& zb) then zb ^^^ zi else zb)
           some (xs', zs')) (some (xs0, zs0))
 
-/-- **THE BLOCK A FILE MUST WRITE FOR `c`.**  `none` only when the pairing fails. -/
+/-- **The block a file must write for `c`.**  `none` only when the pairing fails. -/
 def declOfCode (c : CSSCode) : Option StabDecl :=
   let n := c.n
   let mask (v : List Bool) : Nat :=
@@ -405,9 +405,9 @@ def declOfCode (c : CSSCode) : Option StabDecl :=
            logX  := lx.zipIdx.map (fun p => (p.2, word PKind.x p.1)),
            logZ  := lz.zipIdx.map (fun p => (p.2, word PKind.z p.1)) }
 
-/-- **THE GROUP CHECK.**  `none` is acceptance.
+/-- **The group check.**  `none` is acceptance.
 
-**THE SIZE TEST IS ON RANK, NOT LENGTH.**  It began as `stabs.length == n - k`, which demands a
+**The size test is on rank, not length.**  It began as `stabs.length == n - k`, which demands a
 *minimal* generating set — and that is wrong for exactly the family this repository targets:
 `LP39`'s construction ships **36 checks of GF(2) rank 32**, so a length test refuses the real code
 while accepting any 32 rows that happen to be miscopied.  Redundant generators are not a defect in
@@ -420,12 +420,12 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
     some s!"`{ty}`: {d.stabs.length} declared generators have GF(2) rank {gf2Rank (d.stabs.map (symVec n))} but [[{n},{k},…]] needs rank n - k = {n - k}"
   else if d.logX.length != k || d.logZ.length != k then
     some s!"`{ty}`: declared {d.logX.length} logX and {d.logZ.length} logZ but k = {k}"
-  -- **THE INDEX SET, NOT JUST THE COUNT.**  A LENGTH test accepts `logX[0]` written TWICE with
-  --   `logX[1]` never declared: the count is right, and index 1 then has NO representative.  That
+  -- **The index set, not just the count.**  A length test accepts `logX[0]` written twice with
+  --   `logX[1]` never declared: the count is right, and index 1 then has no representative.  That
   --   is not a harmless omission — `BasisMasks.rep` returns `none` for it, and any check that reads a
   --   logical's support (C11's physical-support disjointness) either refuses a legal program or,
   --   if some caller ever treats "no representative" as "empty support", silently calls an
-  --   overlapping pair DISJOINT.  Found by an adversarial sweep, not by a passing test.
+  --   overlapping pair disjoint.  Found by an adversarial sweep, not by a passing test.
   else if (List.range k).any (fun j => (d.logX.filter (fun p => p.1 == j)).length != 1) then
     some s!"`{ty}`: the logX indices are not exactly 0…{k-1}, each once — a repeated or missing index leaves a logical with no representative"
   else if (List.range k).any (fun j => (d.logZ.filter (fun p => p.1 == j)).length != 1) then
@@ -435,7 +435,7 @@ def stabOK (ty : String) (n k : Nat) (d : StabDecl) : Option String :=
   else if !(allOps.all (fun o => d.stabs.all (fun g => commutes o g))) then
     some s!"`{ty}`: a logical operator does not commute with every generator"
   else
-    -- THE BASIS CONDITION.  `X̄ⱼ` must anticommute with `Z̄ⱼ` and commute with every other `Z̄ᵢ`;
+    -- The basis condition.  `X̄ⱼ` must anticommute with `Z̄ⱼ` and commute with every other `Z̄ᵢ`;
     --   without this the two lists are merely operators that happen to commute with the group.
     match d.logX.find? (fun px =>
             d.logZ.any (fun pz =>
@@ -464,7 +464,7 @@ name; the callee selects within it with ordinary index formals.
 `q:` is redundant with the program's own register declaration and is kept as a cross-check — it
 must equal `Σ count × k` over the program's registers. -/
 
-/-- One entry of `codes:` — a TYPE, with no name and no count. -/
+/-- One entry of `codes:` — a type, with no name and no count. -/
 structure CodeType where
   /-- The construction's name as written, e.g. `Surface`. -/
   tyName : String
@@ -472,24 +472,24 @@ structure CodeType where
   n      : Nat
   /-- Logical qubits per block. -/
   k      : Nat
-  /-- The distance EXACTLY as written — `3`, or `?` where the code has none to state.  Kept as
+  /-- The distance exactly as written — `3`, or `?` where the code has none to state.  Kept as
   text so the `codes:` line round-trips; nothing computes with it. -/
   dStr   : String
-  /-- THE DECLARED STABILIZER GROUP AND LOGICAL BASIS (§0c), when the file writes one.
-  `none` = not declared, which is legal and is NOT the same as an empty group: an empty `StabDecl`
+  /-- The declared stabilizer group and logical basis (§0c), when the file writes one.
+  `none` = not declared, which is legal and is not the same as an empty group: an empty `StabDecl`
   would claim a code with no stabilizers, and `stabOK` would refuse it. -/
   stab   : Option StabDecl := none
-  /-- `some` ⇒ CONSTRUCTIBLE: the registry builds it and `[[n,k,d]]` was CHECKED against it.
-  `none` ⇒ **DECLARED ONLY**.
+  /-- `some` ⇒ constructible: the registry builds it and `[[n,k,d]]` was checked against it.
+  `none` ⇒ **declared only**.
 
-  A MERGED block cannot be constructed — `ParserProgram`'s own header says so: its parameters need
+  A merged block cannot be constructed — `ParserProgram`'s own header says so: its parameters need
   the merged stabilizer group, which this surface does not build.  So `mergedSurface [[18,1,3]]`
-  and `bridged [[48,1,3]]` are declarations, and their `n` is checked where it CAN be: at the merge
-  site, by `obMergedN`, against the operands' data qubits.  A declared-only type may NOT back a
-  REGISTER — a register holds real patches — which is what keeps `madeUpCode` refused. -/
+  and `bridged [[48,1,3]]` are declarations, and their `n` is checked where it can be: at the merge
+  site, by `obMergedN`, against the operands' data qubits.  A declared-only type may not back a
+  register — a register holds real patches — which is what keeps `madeUpCode` refused. -/
   code   : Option CSSCode
 
-/-- `Surface [[9,1,3]]` — a `codes:` line.  NO `name :` and NO `count x`: a `codes:` line that
+/-- `Surface [[9,1,3]]` — a `codes:` line.  No `name :` and no `count x`: a `codes:` line that
 declared either would be the global block this grammar exists to remove. -/
 def parseCodeType (l : String) : Except String CodeType :=
   let t := l.trimAscii.copy
@@ -506,18 +506,18 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                 let nm := nm.trimAscii.copy
                 let d  := dS.trimAscii.copy
                 match codeOfName nm ((d.toNat?).getD 0) with
-                -- CONSTRUCTIBLE: `[[n,k,d]]` is a claim the registry is held to.
+                -- Constructible: `[[n,k,d]]` is a claim the registry is held to.
                 | some c =>
-                    -- **`derivedK` MUST NOT RUN FOR A `CodeRegistry` CODE.**  MEASURED:
-                    --   `rank lp20.hx` ALONE is 222 s, so `derivedK lp20` is ~7.5 min and
+                    -- **`derivedK` must not run for a `CodeRegistry` code.**  Measured:
+                    --   `rank lp20.hx` alone is 222 s, so `derivedK lp20` is ~7.5 min and
                     --   `derivedK lp24` ~13 min — paid by every parse of every file naming the
                     --   code, on every build.  Even `c.n` is ~15 s there, because forcing the
                     --   structure builds the whole 4350-column matrix pair.  So a registry code
-                    --   is checked against the registry's OWN `(n, k)`, where `k` is the length
-                    --   of its logical basis.  WEAKER, and said so in `Parser.parseCode`'s
+                    --   is checked against the registry's own `(n, k)`, where `k` is the length
+                    --   of its logical basis.  Weaker, and said so in `Parser.parseCode`'s
                     --   docstring and in `CodeRegistry.nk?`: it is the range of logical indices
                     --   the file may address, not `n − rank Hx − rank Hz`.
-                    -- Both arms check the SAME TWO CLAIMS.  Neither is a skip.
+                    -- Both arms check the same two claims.  Neither is a skip.
                     match Parser.registryNK nm with
                     | some (rn, rk) =>
                         if rn != n then .error s!"declared [[{n},…]] but `{nm}` has n = {rn}"
@@ -529,7 +529,7 @@ the unit that owns them, as `Surface[count] Name` in its signature."
                       else if FormalRV.QEC.derivedK c != k then
                         .error s!"declared [[{n},{k},…]] but `{nm}` has k = {FormalRV.QEC.derivedK c}"
                       else .ok ⟨nm, n, k, d, none, some c⟩
-                -- DECLARED ONLY.  Legal, and usable ONLY as a merge binding; `resolveRegs`
+                -- Declared only.  Legal, and usable only as a merge binding; `resolveRegs`
                 --   refuses it for a register, which is what keeps an unknown construction from
                 --   becoming a block of real patches.
                 | none => .ok ⟨nm, n, k, d, none, none⟩
@@ -551,9 +551,9 @@ count that had to be a numeral would force the register — and therefore every 
 def parseRegDecl (s : String) : Except String RegDecl :=
   let t := s.trimAscii.copy
   let cs := t.toList
-  -- THE CLOSER IS FOUND BY DEPTH, NOT BY `splitOn "]"`.  A count may itself contain brackets —
+  -- The closer is found by depth, not by `splitOn "]"`.  A count may itself contain brackets —
   --   `Surface[tSynth[0]] P` is a register whose size is a table entry — and `splitOn "]"` yields
-  --   THREE pieces there, so the declaration was refused with a message about its shape.  A pin
+  --   Three pieces there, so the declaration was refused with a message about its shape.  A pin
   --   caught it (§16); the same hazard `closeIdx` exists for on `(`, and `.qppm`'s `ppmrot(` on
   --   its own angle.
   match cs.idxOf '[' with
@@ -581,7 +581,7 @@ def parseRegDecl (s : String) : Except String RegDecl :=
             .error s!"register declaration `{t}` has a count and a name but NO TYPE"
           else .ok ⟨ty.trimAscii.copy, ce, nm.trimAscii.copy⟩
 
-/-- Split a signature's comma-separated parameters into INDEX formals and REGISTER declarations.
+/-- Split a signature's comma-separated parameters into index formals and register declarations.
 
 A parameter is a register declaration exactly when it contains a `[`; there is no keyword, and
 none is needed — `abase` and `Surface[9] Q` are not confusable. -/

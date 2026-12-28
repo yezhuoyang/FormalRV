@@ -40,7 +40,7 @@ open FormalRV.Shor.MeasUncompute
 
 /-! ## §1 Two small frames -/
 
-/-- a function that agrees with `f` off `c` IS `f` updated at `c`.  The shape every
+/-- a function that agrees with `f` off `c` is `f` updated at `c`.  The shape every
     `preserves_outside` lemma turns into. -/
 theorem eq_update_of_preserves_outside {f h : Nat → Bool} {c : Nat}
     (H : ∀ q, q ≠ c → h q = f q) : h = update f c (h c) := by
@@ -49,7 +49,7 @@ theorem eq_update_of_preserves_outside {f h : Nat → Bool} {c : Nat}
   · subst hq; rw [update_eq]
   · rw [update_neq _ _ _ _ hq]; exact H q hq
 
-/-- **THE FINAL-CX CASCADE COMMUTES WITH A WRITE TO A CARRY WIRE.**  It reads only
+/-- **The final-CX cascade commutes with a write to a carry wire.**  It reads only
     `read_idx`/`target_idx` and writes only `target_idx`, so a carry it never looks at simply
     passes through. -/
 theorem cascade_post_update_carry (n k : Nat) (v : Bool) (f : Nat → Bool) :
@@ -93,7 +93,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
   set c := carry_idx (n + 1) with hc
   set g := gidney_propagation_post_state (n + 1) f with hg
   set X := gidney_final_cx_cascade_post_state (n + 2) g with hX
-  -- the forward's LAST step writes only `c`
+  -- the forward's last step writes only `c`
   have hlast : gidney_last_bit_post_state (n + 1) g
       = update g c (gidney_last_bit_post_state (n + 1) g c) :=
     eq_update_of_preserves_outside
@@ -106,7 +106,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
           (gidney_last_bit_post_state (n + 1) g) = _
     rw [hlast, cascade_post_update_carry, ← hX]
     simp only [update_eq, ← hc]
-  -- the reverse's LAST step writes only `c` too, and a second write at `c` absorbs the first
+  -- the reverse's last step writes only `c` too, and a second write at `c` absorbs the first
   set Y := update X c (gidney_last_bit_post_state (n + 1) g c) with hY
   have h1 : gidney_last_bit_reverse_post_state (n + 1) Y
       = update Y c (gidney_last_bit_reverse_post_state (n + 1) Y c) :=
@@ -134,7 +134,7 @@ theorem noCarry_post_eq_full_post (n : Nat) (f : Nat → Bool) (q : Nat)
 `gidneyMeasPropReverse_rt` / `gidneyMeasFullReverse_rt` already say each measured reverse agrees
 with its unitary counterpart off the carry band, so §2 transfers with two rewrites. -/
 
-/-- **THE CARRY-FREE MEASURED ADDER AGREES WITH THE CARRY-COMPUTING ONE** at every
+/-- **The carry-free measured adder agrees with the carry-computing one** at every
     read/target wire — `Gidney2025.prog:1658`'s numerically-checked claim, at every width. -/
 theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
     (hq : ∀ m, q ≠ carry_idx m) :
@@ -149,7 +149,7 @@ theorem measNoCarry_eq_measFull (n : Nat) (f : Nat → Bool) (q : Nat)
 
 /-! ## §V Anti-vacuity
 
-`hq` is LOAD-BEARING: the two adders do NOT agree on the carry band.  The carry-computing form
+`hq` is load-bearing: the two adders do not agree on the carry band.  The carry-computing form
 releases a top carry the carry-free form never computes, which is why they own `n` and `n-1` record
 slots.  Dropping `hq` would make the theorem false, not merely unprovable. -/
 

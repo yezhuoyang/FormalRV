@@ -203,8 +203,8 @@ example : (Pauli.toMatrix .Y * Pauli.toMatrix .Z) 0 1 = Complex.I := by
     Kronecker product of single-qubit Pauli matrices.
 
     **Convention**: `(p :: ps).toMatrix = ps.toMatrix ⊗ p.toMatrix`
-    (qubit at list-position 0 is the LEAST-significant tensor factor —
-    appears on the RIGHT). This is non-standard physics convention,
+    (qubit at list-position 0 is the least-significant tensor factor —
+    appears on the right). This is non-standard physics convention,
     but it lets the dependent-type plumbing close cleanly without
     casts because `Nat.pow_succ` reduces `2^(n+1) = 2^n * 2` (right
     multiplication). The matrix-level semantics are well-defined
@@ -441,7 +441,7 @@ theorem PauliString.toMatrix_projector_orthogonality (P : PauliString) :
     `Π₊ + Π₋ = (1 + P)/2 + (1 - P)/2 = 1`.
 
     **Algebraic content**: `(1 + P) + (1 - P) = 1 + P + 1 - P = 2`.
-    This identity does NOT depend on `P² = 1`; it is a pure
+    This identity does not depend on `P² = 1`; it is a pure
     abelian-group identity, so the proof is `rw [two_smul]; abel`.
 
     **Why it matters**: this is the third (and last) of the three
@@ -465,7 +465,7 @@ theorem PauliString.toMatrix_projector_resolution (P : PauliString) :
 
 /-- **Pointwise commutation predicate**. An inductive
     propositional predicate stating that two PauliStrings `P` and `Q`
-    have equal length AND commute position-by-position in the
+    have equal length and commute position-by-position in the
     underlying Pauli algebra.
 
     **Why an inductive predicate** (rather than `∀ i, commutes (P.get
@@ -598,11 +598,11 @@ theorem PointwisePauliCommutes.disjoint_left_right (P Q : PauliString) :
     line 271): if every position commutes pointwise, then the parity of
     anti-commuting positions is zero (trivially even).
 
-    **Note**: the converse is FALSE — `PauliString.commutes` is the
+    **Note**: the converse is false — `PauliString.commutes` is the
     weaker parity condition (even number of anti-commuting positions
     suffices), so two strings can `commutes` without pointwise-commuting.
     Example: `[X, Y]` and `[Y, X]` both anti-commute pointwise (2
-    anti-commuting positions, even total), so they `commutes` but NOT
+    anti-commuting positions, even total), so they `commutes` but not
     `PointwisePauliCommutes`.
 
     **Why this lemma**: bridges our predicate-level abstraction to the
@@ -959,7 +959,7 @@ def apply_PPM (s : LogicalState_4_2_2_pair) (_ppm : PPM) :
     `+1`- or `-1`-eigenspace projector of a Pauli measurement operator
     to the joint state vector.
 
-    **Signature design**: takes an EXPLICIT `outcome` parameter rather
+    **Signature design**: takes an explicit `outcome` parameter rather
     than computing it from Born's rule. This decouples the projector
     application (deterministic matrix multiplication) from outcome
     selection (probabilistic, requires norm calculation). Downstream
@@ -1012,7 +1012,7 @@ example (s : LogicalState_4_2_2_pair) (ppm : PPM) :
     2. A post-measurement state, before any classical post-
        processing.
 
-    To make the surgery DETERMINISTIC at the logical level (i.e.,
+    To make the surgery deterministic at the logical level (i.e.,
     a unitary on the codespace), the measurement outcomes are
     consumed by a **correction function** that produces a Pauli
     string to apply to the post-state. For the 5-PPM CNOT surgery,

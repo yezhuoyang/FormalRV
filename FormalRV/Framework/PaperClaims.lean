@@ -11,10 +11,10 @@ prove that their derived values meet them; the file itself proves only a few suc
 
 namespace FormalRV.PaperClaims
 
-/-! ============================================================
+/-!
   ## qianxu — Cain, Xu, King, Picard, Levine, Endres, Preskill,
               Huang, Bluvstein 2026 (arXiv:2603.28627v1) — focus paper
-  ============================================================ -/
+-/
 
 /-! ### Code parameters (Extended Data Table II, p. 14) -/
 
@@ -106,7 +106,7 @@ def qianxu_E9_k_p_RSA2048 : Nat := 10
 /-- Preserved as an `_alt_candidate` for posterity: under Nat
     integer division, `(q_w=19, k_p=7)` recovers 71 exactly
     (`15·19/4 = 285/4 = 71`). This is a *valid* parametric
-    solution but NOT the paper's actual choice. -/
+    solution but not the paper's actual choice. -/
 def qianxu_E9_q_w_RSA2048_alt_candidate : Nat := 19
 
 /-- Companion alternate to `_q_w_RSA2048_alt_candidate`. -/
@@ -119,7 +119,7 @@ def qianxu_E9_k_p_RSA2048_alt_candidate : Nat := 7
     implementation (one Toffoli per forward MAJ at each bit + one
     per reverse UMA = 2 per bit). Source: Qrisp's
     `qrisp/src/qrisp/alg_primitives/arithmetic/adders/cuccaro_adder.py`.
-    This is NOT a paper-claim def; it is a gate-derived review anchor.
+    This is not a paper-claim def; it is a gate-derived review anchor.
     See `cuccaro_total_toffolis_n_bit_adder` below for the n-bit
     aggregate. -/
 def cuccaro_adder_toffolis_per_bit_qrisp : Nat := 2
@@ -441,10 +441,10 @@ def qianxu_factory_size_qubits : Nat := 2565
 def qianxu_ancilla_lp_20_3_7_qubits : Nat := 894
 def qianxu_ancilla_lp_24_3_7_qubits : Nat := 924
 
-/-! ============================================================
+/-!
   ## babbush — Babbush, Zalcman, Gidney, Broughton, Khattar, Neven,
               Bergamaschi, Drake, Boneh 2026 — ECC-256 source
-  ============================================================ -/
+-/
 
 /-- Babbush low-qubit ECC-256 variant: ≤1200 logical qubits / ≤90M Toffolis.
     (Babbush §B "Updated Quantum Resource Estimates", p. 7.) -/
@@ -470,10 +470,10 @@ def babbush_ECC256_fastclock_magic_qubits : Nat := 25000
 /-- Slow-clock arch (100µs rounds): 2.5 million physical qubits for magic. -/
 def babbush_ECC256_slowclock_magic_qubits : Nat := 2500000
 
-/-! ============================================================
+/-!
   ## gidney_ekera_2021 — "How to factor 2048 bit RSA in 8 hours
                          using 20 million noisy qubits" (arXiv:1905.09749v3)
-  ============================================================ -/
+-/
 
 /-- Gidney-Ekerå 2021 RSA-2048: 20 megaqubits physical (Tab. 2, last row). -/
 def gidney_ekera_2021_RSA2048_physical_megaqubits : Nat := 20
@@ -500,10 +500,10 @@ def gidney_ekera_2021_cycle_time_microseconds : Nat := 1
 def gidney_ekera_2021_reaction_time_microseconds : Nat := 10
 def gidney_ekera_2021_gate_error_perthousand : Nat := 1  -- 0.1% = 1/1000
 
-/-! ============================================================
+/-!
   ## gidney_2025 — "How to factor 2048 bit RSA with less than a million
                    noisy qubits" (arXiv:2505.15917)
-  ============================================================ -/
+-/
 
 /-- Gidney 2025 RSA-2048: less than 1 million physical qubits. -/
 def gidney_2025_RSA2048_physical_qubits_upper : Nat := 1000000
@@ -516,10 +516,10 @@ def gidney_2025_cycle_time_microseconds : Nat := 1
 def gidney_2025_reaction_time_microseconds : Nat := 10
 def gidney_2025_gate_error_perthousand : Nat := 1
 
-/-! ============================================================
+/-!
   ## gidney_2018 — "Halving the cost of quantum addition"
                    (arXiv:1709.06648v3)
-  ============================================================ -/
+-/
 
 /-- Cuccaro-style n-bit ripple-carry adder T-count: 8n + O(1).
     Stored as the leading coefficient. -/
@@ -532,10 +532,10 @@ def gidney_2018_logical_AND_adder_tcount_per_bit : Nat := 4
 def gidney_2018_logical_AND_compute_tcount   : Nat := 4
 def gidney_2018_logical_AND_uncompute_tcount : Nat := 0
 
-/-! ============================================================
+/-!
   ## draper_2006 — "A Logarithmic-Depth Quantum Carry-Lookahead Adder"
                    (arXiv:quant-ph/0406142)
-  ============================================================ -/
+-/
 
 /-- Carry-lookahead adder depth: O(log n). Coefficient placeholder. -/
 def draper_2006_QCLA_depth_log_factor : Nat := 1  -- depth ≈ const · log n
@@ -543,10 +543,10 @@ def draper_2006_QCLA_depth_log_factor : Nat := 1  -- depth ≈ const · log n
 /-- Carry-lookahead adder ancillary qubits: O(n) (linear in input size). -/
 def draper_2006_QCLA_ancilla_per_bit : Nat := 1  -- ancilla ≈ const · n
 
-/-! ============================================================
+/-!
   ## litinski_2019 — "Magic State Distillation: Not as Costly as You Think"
                      (arXiv:1905.06903)
-  ============================================================ -/
+-/
 
 /-! Selected entries from Litinski's Tab. 1. The columns are
     (p_phys, p_out, qubits, cycles, qubitcycles, full_distance_per_d). -/
@@ -566,10 +566,10 @@ def litinski_8toCCZ_cycles_tenths : Nat := 361  -- 36.1 × 10
 def litinski_8toCCZ_pout_neg_log10 : Nat := 13  -- 7.2e-14 ≈ 1e-13
 def litinski_8toCCZ_full_distance_d : Nat := 21
 
-/-! ============================================================
+/-!
   ## xu_2024 — "Constant-overhead fault-tolerant quantum computation
                with reconfigurable atom arrays" (Nat. Phys. 20, 1084)
-  ============================================================ -/
+-/
 
 /-- LP code physical-qubit savings vs surface code (Tab. 1, k=80 logical):
     LP: 1367 physical, surface: 12862, ratio 9.4×. -/
@@ -581,10 +581,10 @@ def xu_2024_surface_k80_physical_qubits : Nat := 12862
     claims). Stored as the exponent denominator (1/2 = 1/2). -/
 def xu_2024_LP_transport_exponent_denominator : Nat := 2  -- O(n^{1/2})
 
-/-! ============================================================
+/-!
   ## zheng_2025 — "High-Rate Surgery: towards constant-overhead logical
                    operations" (arXiv:2510.08523) — qianxu Ref [52]
-  ============================================================ -/
+-/
 
 /-- High-rate surgery demonstrated on Gross code [[144,12,12]]. -/
 def zheng_2025_gross_n_qubits : Nat := 144
@@ -599,10 +599,10 @@ def zheng_2025_SC_d_distance_upper : Nat := 10
 /-- High-rate surgery measures up to t ≈ k logicals in parallel per round. -/
 def zheng_2025_parallel_logicals_factor : Nat := 1  -- t ≈ k means factor 1
 
-/-! ============================================================
+/-!
   ## cross_2025 — "Improved QLDPC Surgery: Logical Measurements and
                    Bridging Codes" (arXiv:2407.18393v4) — qianxu Ref [49]
-  ============================================================ -/
+-/
 
 /-- For [[144, 12, 12]] Gross code: 103 ancilla qubits, 288 PPMs total. -/
 def cross_2025_gross_ancilla_qubits : Nat := 103
@@ -611,10 +611,10 @@ def cross_2025_gross_total_PPMs : Nat := 288
 /-- Asymptotic ancilla cost: Θ(w) for measuring weight-w logical operator. -/
 def cross_2025_ancilla_per_weight : Nat := 1  -- Θ(w) = 1 · w + lower-order
 
-/-! ============================================================
+/-!
   ## panteleev_2021 — "Quantum LDPC Codes with Almost Linear Minimum
                       Distance" (arXiv:2012.04068v2) — LP code origin
-  ============================================================ -/
+-/
 
 /-- LP code dimension and distance scaling parameters (Theorems 1, 2):
     For α ∈ (0,1): dimension Ω(N^α log N), distance Ω(N^{1-α/2} log N). -/
@@ -627,10 +627,10 @@ def panteleev_2021_distance_exponent_denominator  : Nat := 2  -- = 1/2 when α=1
     For r_A=3, n_A=7 (qianxu's lp_*^{3,7}): d ≤ min(24, 40320) = 24. -/
 def panteleev_2021_lp_3_7_distance_upper : Nat := 24
 
-/-! ============================================================
+/-!
   ## gu_xu_2026 — "QGPU: Parallel logic in quantum LDPC codes"
                   (arXiv:2603.05398) — qianxu Ref [144]
-  ============================================================ -/
+-/
 
 /-- Clustered-cyclic codes presented: [[136, 8, 14]] and [[198, 18, 10]]. -/
 def gu_xu_2026_CC1_n_qubits  : Nat := 136
@@ -644,11 +644,11 @@ def gu_xu_2026_CC2_d_distance : Nat := 10
 /-- Up to ⌊k/2⌋ disjoint Pauli-product measurements per surgery round. -/
 def gu_xu_2026_parallel_PPMs_per_round_denominator : Nat := 2  -- k/2
 
-/-! ============================================================
+/-!
   ## peng_2022 — Peng, Hietala, Tao, Li, Rand, Hicks, Wu
                 "A Formally Certified End-to-End Implementation of
                  Shor's Factorization Algorithm" (arXiv:2204.07112) — SQIR
-  ============================================================ -/
+-/
 
 /-- SQIR's certified gate-count bound for Shor's algorithm
     (`SQIR/examples/shor/ResourceShor.v` line 788, lemma `ugcount_shor_circuit`):
@@ -683,10 +683,10 @@ def peng_2022_modmult_rev_constant_coeff  : Nat := 967
     approximation (55 / 1000). -/
 def peng_2022_success_prob_kappa_permille : Nat := 55
 
-/-! ============================================================
+/-!
   ## gidney-ekera-2021 — Gidney & Ekerå 2021 (arXiv:1905.09749)
                          RSA-2048 baseline, prior state-of-the-art
-  ============================================================ -/
+-/
 
 /-- G-Ek 2021 RSA-2048 physical qubit count: 20 million.
     Source: Gidney–Ekerå 2021 (canonical headline). -/
@@ -742,8 +742,8 @@ example : qianxu_per_toffoli_lookup_se_tau_s = 71 := by decide
 
 /-- **The E10 refutation (the machine-checked Cain–Xu arithmetic error).**  The E10 LHS recomputed
     against the now-explicit E3 and E9 anchors: `0.5·adder + 0.5·lookup = (25 + 71) / 2 = 48`, not the
-    claimed 43.  `decide`-checked HERE (the lemma immediately below), on the named paper-claim
-    constants — this is THE formal home of the refutation. -/
+    claimed 43.  `decide`-checked here (the lemma immediately below), on the named paper-claim
+    constants — this is the formal home of the refutation. -/
 example :
     (qianxu_per_toffoli_adder_se_tau_s + qianxu_per_toffoli_lookup_se_tau_s) / 2
       ≠ qianxu_E10_tau_Toff_RSA_se_tau_s := by decide

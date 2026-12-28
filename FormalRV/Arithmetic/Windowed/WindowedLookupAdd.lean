@@ -43,7 +43,7 @@ def lookupIters (w W : Nat) (T : Nat → Nat) : List (List Nat × List Nat) :=
 def lookupRead (w W : Nat) (T : Nat → Nat) : Gate :=
   unary_lookup_multi_iteration w (lookupIters w W T)
 
-/-- **The lookup-ADDITION gate** — Gidney 1905.07682 l.276, `target += T[address]`:
+/-- **The lookup-addition gate** — Gidney 1905.07682 l.276, `target += T[address]`:
     read `T_a` into the word/temp register, add the temp into the target with the
     proven Cuccaro adder, then read again to uncompute (clear) the temp.
 

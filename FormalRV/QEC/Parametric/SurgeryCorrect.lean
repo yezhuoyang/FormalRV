@@ -49,7 +49,7 @@ open FormalRV.PPM.Prog
 
 /-! ## §1. Attribution — the compiler emits the merges the statement names. -/
 
-/-- **THE CORRECTNESS THEOREM.**  For EVERY statement, every routing contract and every distance,
+/-- **The correctness theorem.**  For every statement, every routing contract and every distance,
 the lattice surgery the compiler emits opens exactly the seams the PPM statement intends — same
 boundary axes, same patches, same order.
 
@@ -60,9 +60,9 @@ theorem attribution (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     emittedMerges (compileStmt S d s) = intendedMerges s := by
   cases s <;> rfl
 
-/-- **THE SEAM COUNT IS THE SURGERY COUNT.**  Stated against `stmtMerges` (`RoutingContract.lean`),
+/-- **The seam count is the surgery count.**  Stated against `stmtMerges` (`RoutingContract.lean`),
 not against `(intendedMerges s).length` — those genuinely differ, and the difference is physical: a
-`measureSel` opens ONE seam whose measured axis is chosen at runtime from TWO candidates, so it
+`measureSel` opens one seam whose measured axis is chosen at runtime from two candidates, so it
 contributes one surgery but two entries to `intendedMerges`.  Conflating them would over-count
 every selective destruction in the program, i.e. every π/8 rotation in Shor. -/
 theorem merge_count_correct (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
@@ -77,7 +77,7 @@ theorem selective_has_one_seam_two_candidates (S : RoutingSpec) (d : Nat)
       ∧ (intendedMerges (.measSel dst sel opT opE)).length = 2 :=
   ⟨rfl, rfl⟩
 
-/-- A frame update emits NO surgery — classical bookkeeping stays classical. -/
+/-- A frame update emits no surgery — classical bookkeeping stays classical. -/
 theorem frame_emits_no_merge (S : RoutingSpec) (d : Nat) (op : LogicalOp) :
     emittedMerges (compileStmt S d (.frameUpd op)) = [] := rfl
 
@@ -87,12 +87,12 @@ theorem frame_emits_no_rounds (S : RoutingSpec) (d : Nat) (op : LogicalOp) :
 
 /-! ## §2. Structure — merge/split balanced, extraction present. -/
 
-/-- **EVERY SEAM OPENED IS CLOSED.**  At every statement, contract and distance. -/
+/-- **Every seam opened is closed.**  At every statement, contract and distance. -/
 theorem merge_split_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     emittedMergeCount (compileStmt S d s) = emittedSplitCount (compileStmt S d s) := by
   cases s <;> simp [compileStmt, oneSurgery, mergeBlock, emittedMergeCount, emittedSplitCount]
 
-/-- **THE SYNDROME EXTRACTION IS THERE, AND IT IS `d` ROUNDS PER SEAM.**  Total rounds = `d` ×
+/-- **The syndrome extraction is there, and it is `d` rounds per seam.**  Total rounds = `d` ×
 the number of seams — so a compiler that dropped the extraction, or ran it once instead of `d`
 times, fails this at every `d`. -/
 theorem extraction_is_d_per_merge (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
@@ -100,7 +100,7 @@ theorem extraction_is_d_per_merge (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
   cases s <;>
     simp [compileStmt, oneSurgery, mergeBlock, emittedRounds, emittedMergeCount]; omega
 
-/-- A quantum statement emits a STRICTLY POSITIVE number of extraction rounds when `d > 0` — the
+/-- A quantum statement emits a strictly positive number of extraction rounds when `d > 0` — the
 anti-degeneracy check that rules out a compiler emitting empty surgeries. -/
 theorem quantum_stmt_extracts (S : RoutingSpec) (d : Nat) (hd : 0 < d)
     (dst : IdxExpr) (op : LogicalOp) :
@@ -108,7 +108,7 @@ theorem quantum_stmt_extracts (S : RoutingSpec) (d : Nat) (hd : 0 < d)
   show 0 < d + 0
   omega
 
-/-- **HELPERS ARE RETURNED.**  Every `request` is matched by a `release` of the same payload, so the
+/-- **Helpers are returned.**  Every `request` is matched by a `release` of the same payload, so the
 VM's ledger balances — the compiler never leaks a helper patch. -/
 theorem helpers_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
     (compileStmt S d s).countP (fun p => match p with | .request _ => true | _ => false)
@@ -117,7 +117,7 @@ theorem helpers_balanced (S : RoutingSpec) (d : Nat) (s : QecStmtS) :
 
 /-! ## §3. Parametricity — the compiler does not touch the loop. -/
 
-/-- **LOOPS PASS THROUGH UNCHANGED**: same loop variable, same symbolic bounds, body compiled once.
+/-- **Loops pass through unchanged**: same loop variable, same symbolic bounds, body compiled once.
 The compiler never unrolls, never evaluates a bound, and never needs to know the trip count. -/
 theorem compile_forRange (S : RoutingSpec) (d : Nat) (v : String) (lo hi : IdxExpr)
     (b : QecProgS) :
@@ -138,7 +138,7 @@ theorem lsRounds_forRange (env : String → Nat) (v : String) (lo hi : IdxExpr) 
     lsRounds env (.forRange v lo hi p)
       = (hi.eval env - lo.eval env) * lsRounds (fun t => if t = v then 0 else env t) p := rfl
 
-/-- **THE ROUTING PEAK DOES NOT GROW WITH THE LOOP** — the VM reclaims on `release`, so a loop needs
+/-- **The routing peak does not grow with the loop** — the VM reclaims on `release`, so a loop needs
 its body's routing, not its body's routing times the trip count. -/
 theorem lsRoutingPeak_forRange (v : String) (lo hi : IdxExpr) (p : LSProg) :
     lsRoutingPeak (.forRange v lo hi p) = lsRoutingPeak p := rfl
@@ -147,7 +147,7 @@ theorem lsRoutingPeak_forRange (v : String) (lo hi : IdxExpr) (p : LSProg) :
 theorem lsHelperPeak_forRange (v : String) (lo hi : IdxExpr) (p : LSProg) :
     lsHelperPeak (.forRange v lo hi p) = lsHelperPeak p := rfl
 
-/-- **ROUNDS = `d` × SEAMS, FOR A WHOLE PROGRAM.**  Lifts §2's per-statement law over `seq` and
+/-- **Rounds = `d` × seams, for a whole program.**  Lifts §2's per-statement law over `seq` and
 `forRange` by induction — so the headline round count is traceable to the per-seam law and the seam
 tally, and to nothing else. -/
 theorem lsRounds_eq_d_mul_merges (S : RoutingSpec) (d : Nat) (env : String → Nat) (p : QecProgS) :
@@ -165,7 +165,7 @@ theorem lsRounds_eq_d_mul_merges (S : RoutingSpec) (d : Nat) (env : String → N
 Each of these fails for a compiler that ignores its input, which is the failure mode `#verify_clean`
 cannot see. -/
 
-/-- A one-patch measurement and a two-patch measurement compile to DIFFERENT surgery. -/
+/-- A one-patch measurement and a two-patch measurement compile to different surgery. -/
 theorem compile_separates_arity (S : RoutingSpec) (d : Nat) :
     emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩))
       ≠ emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0, .lit 1]⟩)) := by
@@ -178,14 +178,14 @@ theorem compile_separates_axis (S : RoutingSpec) (d : Nat) :
       ≠ emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.x, [.lit 0]⟩)) := by
   simp [attribution, intendedMerges]
 
-/-- A `useCCZ` compiles to THREE seams, a `measure` to one. -/
+/-- A `useCCZ` compiles to three seams, a `measure` to one. -/
 theorem compile_separates_ccz (S : RoutingSpec) (d : Nat) :
     emittedMergeCount (compileStmt S d
         (.magicCCZ (.lit 0) (.lit 1) (.lit 2) (.lit 3) (.lit 4) (.lit 5))) = 3
       ∧ emittedMergeCount (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0]⟩)) = 1 :=
   ⟨rfl, rfl⟩
 
-/-- **THE REFUTATION.**  No constant function can satisfy `attribution`: a compiler ignoring its
+/-- **The refutation.**  No constant function can satisfy `attribution`: a compiler ignoring its
 input emits the same merges for a frame update (which intends none) and for a measurement (which
 intends one).  So §1 is not satisfiable by a look-alike. -/
 theorem attribution_refutes_constant_compilers
@@ -207,7 +207,7 @@ def cnotProgS : QecProgS :=
     (.seq (.stmt (.meas (.lit 1) ⟨PKind.x, [.lit 1, .lit 2]⟩))
       (.stmt (.meas (.lit 2) ⟨PKind.z, [.lit 1]⟩)))
 
-/-- **THE COMPILED CNOT OPENS EXACTLY THE THREE SEAMS THE PPM PROGRAM NAMES** — a `Z` merge over
+/-- **The compiled CNOT opens exactly the three seams the PPM program names** — a `Z` merge over
 patches {0,1}, an `X` merge over {1,2}, and the ancilla read on {1}. -/
 theorem cnot_seams (S : RoutingSpec) (d : Nat) :
     emittedMerges (compileStmt S d (.meas (.lit 0) ⟨PKind.z, [.lit 0, .lit 1]⟩))
