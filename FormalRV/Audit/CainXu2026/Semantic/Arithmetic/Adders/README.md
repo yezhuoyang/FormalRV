@@ -6,11 +6,9 @@ These lemmas connect gate-level carry operations to addition on the encoded word
 
 **Reading example:** an n-bit adder should send `(a, b, 0)` to `(a, a+b mod 2^n, 0)`; returning the work band to zero is as important as the sum.
 
-The layout `Layout` of `RelocMajRow`, which GidneyEkera2021's rows reuse, is in
+The two half chains of the relocated adder (`RelocWords`, `RelocMajRow`, `RelocUmaRow`), which GidneyEkera2021's
+rows use too, are in
 [SharedGadgets/Semantic/Arithmetic/Adders](../../../../SharedGadgets/Semantic/Arithmetic/Adders/README.md).
 
 - [Cuccaro](Cuccaro.lean)
 - [RelocAdder](RelocAdder.lean)
-- [RelocMajRow](RelocMajRow.lean)
-- [RelocUmaRow](RelocUmaRow.lean)
-- [RelocWords](RelocWords.lean)

@@ -1,3 +1,4 @@
+import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
 import FormalRV.Audit.CainXu2026.Semantic.Readout.Outcomes.HoareReadoutEvent
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Adders
 import FormalRV.Audit.Semantic.Shared.Composition.ShorSucceedsWithBoundedProbability

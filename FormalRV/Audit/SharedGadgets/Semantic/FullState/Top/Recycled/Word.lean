@@ -1,10 +1,10 @@
-import FormalRV.Audit.Zhou2025.Semantic.Composition.MulFrame
-import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Semiclassical.Reference
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Recycled.MulFrame
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Word
 
 /-!
 # The recycled-window driver's words
 
-Zhou's driver keeps GE2021's two runway registers on `[pb, pb + PL)` and `[wb, wb + PL)`, the
+A recycled-window driver keeps GE2021's two runway registers on `[pb, pb + PL)` and `[wb, wb + PL)`, the
 window wires on `[xw, xw + wE)`, the control set and the readout's records on `[R0, R0 + nE)`:
 its words are the shared recycled-window words (`Semiclassical.qpeWord`) with the control as the
 constant (`zhWord`, `zh_layout`).

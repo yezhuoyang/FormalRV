@@ -28,7 +28,7 @@ open HoareLoop1AdderContract (recordBase adderStatement adderArgs)
 open HoareLoop1ReadoutContract (readoutStatement readoutArgs)
 open FormalRV.Examples.Lookup.SegCohLowering (arrAt toBaseCom_seq_some toBaseCom_cif)
 open FormalRV.Audit.Gidney2025.TableLoop (tblAllCom tblLoopCirc tbl_loop_lower)
-open FormalRV.Audit.Gidney2025.LookupPP (ppLoopE g25_pp_lower)
+open FormalRV.Audit.GidneyEkera2021.SemanticProof (ppLoopE)
 open FormalRV.Audit.Gidney2025.PPRelease (ppReleaseCom lamCZ)
 
 def body : Circ := match GadgetEnv.find gGadgets "gLoop1" with
@@ -170,7 +170,7 @@ theorem pp_call_lower (G dim : Nat) (aenv : ArrEnv) (env : VarEnv)
   rw [hc]
   change (elabAt gGadgets aenv (G + 6) env
     (ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv dim env 0 = _
-  exact g25_pp_lower dim ab pb k G (.lit k) (.lit ab) (.lit pb) aenv env rfl rfl rfl
+  exact GidneyEkera2021.SemanticProof.pp_lower dim ab pb k G (.lit k) (.lit ab) (.lit pb) aenv env rfl rfl rfl
     (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- the release call at general argument expressions -/

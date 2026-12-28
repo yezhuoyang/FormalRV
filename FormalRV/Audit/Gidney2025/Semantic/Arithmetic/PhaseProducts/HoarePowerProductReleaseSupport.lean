@@ -1,5 +1,5 @@
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
 import FormalRV.Audit.Gidney2025.Semantic.Contracts.TransplantedLeafSpecs
+import FormalRV.QParamSpec.Congr.DefEnvCongr
 import FormalRV.QParamSpec.Hoare.PairSupport
 import FormalRV.QParamSpec.QParam.QParamCtxCongr
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.HoarePPReleaseCoh
@@ -39,14 +39,11 @@ def freshRecords : Writer :=
 
 def inputWriter : Writer := pprPre.tensor freshRecords
 
-/-- Source evaluation reuses the other paper's identical ppSpec and bit definitions. -/
+/-- The parsed `assumes` word evaluates to the power-product word. -/
 theorem word_value (F : Nat) (c : Ctx) (k a : Nat)
     (hk : c.lookupVar "k" = (k : ℂ)) (ha : c.lookupVar "a" = (a : ℂ)) :
     SExpr.evalF gDefsHere (F + 2) c pprWordE = (ppWordN a k : ℂ) := by
-  rw [← evalF_defEnv_congr geDefsHere gDefsHere ppNames geDefs_gDefs_agree
-    ppDefinitions_closed (F + 2) pprWordE
-    (by intro nm h; simp_all [pprWordE, SExpr.appsOf, ppNames]) c]
-  exact FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_word_value F c k a hk ha
+  exact FormalRV.Audit.GidneyEkera2021.SemanticProof.pprWord_value gDefsHere rfl rfl F c k a hk ha
 
 def addressCells (k ab a : Nat) : List (Nat × Bool) :=
   (List.range k).map (fun j ↦ (ab + j, a.testBit j))
@@ -235,7 +232,7 @@ theorem parsed_call_lower (fuel dim k ab pp cb : Nat) (aenv : ArrEnv) (env : Var
   change (FormalRV.QParam.elabAt ResourceProof.gGadgets aenv (fuel + 9) env
     (PPRelease.ppRelBody (.lit k) (.lit ab) (.lit pp) (.lit cb))).toBaseCom
       aenv dim env 0 = _
-  exact PPRelease.pprel_body_lower dim k ab pp cb fuel _ _ _ _ aenv env env
+  exact PPRelease.rel_body_lower ResourceProof.gGadgets dim k ab pp cb fuel _ _ _ _ aenv env env
     rfl rfl (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 

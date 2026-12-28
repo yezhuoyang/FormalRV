@@ -37,8 +37,6 @@ def pTreeWordN (L n p : Nat) : Nat := bitWord (pTreeBitB n p L) n
 
 /-! ## §2 The parsed bodies, pinned -/
 
-abbrev bitBody : SExpr := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2)
-
 abbrev pAndBody : SExpr :=
   SExpr.iteCmp CmpOp.eq (.var "m") (.lit 0) (.lit 1)
     (SExpr.mul (SExpr.app "pAnd" [SExpr.sub (.var "m") (.lit 1), .var "p", .var "a"])

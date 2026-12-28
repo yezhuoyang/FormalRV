@@ -506,9 +506,9 @@ theorem pp_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarE
     simp only [List.map_cons, List.map_nil, hk, hab, hpb, nexpr_eval]
   rw [hc]
   change (elabAt gGadgets aenv (G + 6) env
-    (LookupPP.ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv (v "dim") env 0 = _
-  exact LookupPP.g25_pp_lower (v "dim") ab pb k G (.lit k) (.lit ab) (.lit pb) aenv env rfl rfl rfl
-    (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
+    (GidneyEkera2021.SemanticProof.ppLoopE (.lit k) (.lit ab) (.lit pb))).toBaseCom aenv (v "dim") env 0 = _
+  exact GidneyEkera2021.SemanticProof.pp_lower (v "dim") ab pb k G (.lit k) (.lit ab) (.lit pb)
+    aenv env rfl rfl rfl (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- the release call at general argument expressions -/
 theorem release_call_lower (G : Nat) (v : String → Nat) (aenv : ArrEnv) (env : VarEnv)

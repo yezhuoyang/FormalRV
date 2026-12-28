@@ -1,6 +1,6 @@
 import FormalRV.Examples.MeasAdder.Proof
 import FormalRV.Examples.MeasAdder.Shift
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.MeasAdderShared
+import FormalRV.Examples.MeasAdder.CarryFreeCell
 
 /-!
 # The measured adder's reverse-sweep and forward cells at an offset
@@ -30,7 +30,6 @@ open FormalRV.QParamSpec.QParamSpec
 open FormalRV.Examples.MeasAdder.Spec
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.Program.GateLang
-open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
 
 /-! ## §1 The fixup and the release, at a base
 
@@ -240,7 +239,7 @@ theorem MxLC_ncTailAt (dim off J CB : Nat) (hdim : off + (3 * J + 6) ≤ dim)
       ((List.range J).foldl
         (fun acc k => Com.useq acc (ncCell dim off (J + 2) (CB' + 1) k)) Com.cskip)
       (shiftMap off (vRevSeg J J)) := by
-    rw [FormalRV.Audit.Gidney2025.MeasAdderShared.foldl_useq_congr _
+    rw [foldl_useq_congr _
       (fun k => maIntRevComAt dim off (J - k) (CB' + 1 + k)) J hcellEq]
     exact MxLC_revLoopAt (dim := dim) off
       (fun k => maIntRevComAt dim off (J - k) (CB' + 1 + k)) CB' J (by omega)

@@ -1,4 +1,4 @@
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaTreeWords
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.BitWords
 import FormalRV.QParamSpec.Basis.Arithmetic.RelocAdderBasis
 import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
@@ -7,7 +7,7 @@ import FormalRV.Arithmetic.Cuccaro.CuccaroDecoded
 
 This module evaluates the source `define`s that `spec relocMajChain` and `relocUmaChainRev` use to
 name the middle state: `x ⊕ y` on the accumulator band, `geAdderMiddle(n, x, y)` on the addend band
-(carry into `j+1` xor `y`'s bit `j+1`) and `bit(y, 0)` on the carry wire. It pins the parsed bodies
+(carry into `j+1` xor `y`'s bit `j+1`) and `bit(y, 0)` on the carry wire. It states the bodies
 `geAdderCarryBody` and `geAdderMiddleBody`, defines their Lean mirrors `carryB` and `middleN`, and
 bridges the arithmetic carry `((x%2^k)+(y%2^k))//2^k` to the majority recursion of the Cuccaro
 lemmas (`adder_carry_eq_carryB`, `cuccaro_carry_reloc`). It then reads the MAJ half on the relocated
@@ -22,8 +22,7 @@ namespace FormalRV.Audit.CainXu2026.RelocWords
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.Arithmetic
-open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs boolN bitN_eq_boolN bitWord_eq_foldl)
-open FormalRV.Audit.CainXu2026.QclaTreeWords (bitBody)
+open FormalRV.Audit.CainXu2026.SemanticProof (boolN)
 
 /-! ## §1 Lean mirrors -/
 
@@ -44,7 +43,7 @@ theorem carry_div (k x y : Nat) : (x % 2 ^ k + y % 2 ^ k) / 2 ^ k = boolN (carry
   · rw [decide_eq_false h, ite_eq_right Bool.false_ne_true]
     exact Nat.div_eq_of_lt (by omega)
 
-/-! ## §2 The parsed bodies, pinned (the defines are the canonical CainXu ones) -/
+/-! ## §2 The bodies of the defines -/
 
 abbrev geAdderCarryBody : SExpr :=
   SExpr.fdiv
@@ -59,7 +58,7 @@ abbrev geAdderMiddleBody : SExpr :=
         (SExpr.app "bit" [.var "y", SExpr.add (.var "j") (.lit 1)]))
       ((SExpr.lit 2).pow (.var "j")))
 
-/-! ## §4 The arithmetic carry is the majority recursion -/
+/-! ## §3 The arithmetic carry is the majority recursion -/
 
 theorem adder_carry_eq_carryB (x y : Nat) :
     ∀ k, Adder.carry false k (fun i => Nat.testBit x i) (fun i => Nat.testBit y i)
@@ -108,7 +107,7 @@ theorem cuccaro_carry_reloc (n accBase addBase x y : Nat) (hv : accBase + n ≤ 
   · rw [relocate_addend accBase addBase n j (by omega), encReloc_add n accBase addBase x y j
       (by omega)]
 
-/-! ## §5 The parsed MAJ half on the relocated encoding, read at the three bands -/
+/-! ## §4 The MAJ half on the relocated encoding, read at the three bands -/
 
 theorem relocate_gap (accBase addBase n p : Nat) (hv : accBase + n ≤ addBase)
     (h1 : accBase + n ≤ p) (h2 : p < addBase) :

@@ -2,7 +2,7 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaBands
 import FormalRV.QParamSpec.Basis.Arithmetic.CarryTreeBasis
 import FormalRV.QParamSpec.Basis.Arithmetic.CarryAddBridge
 import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
-import FormalRV.QParamSpec.Basis.Readout.ReadoutEvent
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.BitWords
 
 /-!
 # Draper's carry-lookahead tree: the value chain and the P rounds
@@ -72,23 +72,6 @@ theorem cFromPG_unfold (F : Nat) (c : Ctx) (Ke Pe Ge : SExpr) :
           cFromPGBody :=
   evalF_app_any cxDefs F c "cFromPG" "cFromPG" _ _ cx_cFromPG_lookup
 
-/-- the `Nat` a `Bool` occupies in an `SExpr` position. -/
-def boolN (b : Bool) : Nat := if b then 1 else 0
-
-theorem bitN_eq_boolN (x k : Nat) : bitN x k = boolN (Nat.testBit x k) := rfl
-
-theorem boolN_xor (a b : Bool) : Nat.xor (boolN a) (boolN b) = boolN (xor a b) := by
-  cases a <;> cases b <;> rfl
-
-theorem boolN_mul (a b : Bool) : boolN a * boolN b = boolN (a && b) := by
-  cases a <;> cases b <;> rfl
-
-/-- the one `Bool`↔`Nat` step the recursion takes: `⊕` on bits is `Nat.xor` on their codes, and
-`&&` is multiplication.  `*` is only `&&` because both factors are `0` or `1`. -/
-theorem boolN_xor_mul (a b c : Bool) :
-    Nat.xor (boolN a) (boolN b * boolN c) = boolN (xor a (b && c)) := by
-  cases a <;> cases b <;> cases c <;> rfl
-
 /-- **`cFromPG(j, p, g)` is `CarryTreeBasis.cPG`.**
 
 **The fuel is `F + j`, and it has to grow with `j`.**  `cFromPG` recurses on `k − 1`, so
@@ -156,13 +139,6 @@ theorem cx_cFromPG_value (pv gv : Nat) :
         exact valN_xor _ _ _ _ _ _ _ hbg (evalF_mul_nat _ _ _ _ _ _ _ hbp hrec)
 
 /-! ### §2b The word -/
-
-/-- the `List.range` fold `valN_sum` hands back is `Rail.bitWord`. -/
-theorem bitWord_eq_foldl (b : Nat → Bool) : ∀ w,
-    bitWord b w = (List.range w).foldl (fun acc j => acc + boolN (b j) * 2 ^ j) 0 := by
-  intro w
-  simpa only [boolN, ite_mul, one_mul, zero_mul] using
-    FormalRV.QParamSpec.BasisReadoutEvent.bitWord_eq_foldl b w
 
 /-- **`cWordPG(n, p, g)` is the word whose bit `j` is the carry into position `j`.**
 

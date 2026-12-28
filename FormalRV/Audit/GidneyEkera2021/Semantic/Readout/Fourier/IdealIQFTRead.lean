@@ -1,4 +1,3 @@
-import FormalRV.Audit.Textbook.Semantic.Composition.Proof
 import FormalRV.Audit.GidneyEkera2021.Semantic.Bindings.Bindings
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Loops
 import FormalRV.QParamSpec.QParam.QParamCompose

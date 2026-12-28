@@ -102,9 +102,9 @@ import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGLevelRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCLevelRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaGCRoundsRow
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.QCLA.QclaCarryRows
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocWords
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocMajRow
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocUmaRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocWords
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocUmaRow
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Contracts.HoareSharedLeafRows
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Swap.HoareSharedSwapRow
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves

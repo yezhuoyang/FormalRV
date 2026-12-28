@@ -37,9 +37,9 @@ theorem parsed_call_lower (dim k ab pp fuel : Nat) (aenv : ArrEnv) (env venv : V
       (Circ.call "powerProduct" [.lit k, .lit ab, .lit pp] MapExpr.idM)).toBaseCom
         aenv dim venv 0 = some (command dim ab pp k) := by
   rw [parsed_call_elab]
-  exact pp_lower (aenv := aenv) dim ab pp k fuel
-    [("k", k), ("addrBase", ab), ("ppBase", pp)]
-    rfl rfl (fun _ ↦ rfl) (fun _ ↦ rfl) rfl venv
+  exact pp_lower dim ab pp k fuel (.var "k") (.var "addrBase") (.var "ppBase") aenv
+    [("k", k), ("addrBase", ab), ("ppBase", pp)] rfl rfl rfl
+    (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) venv
 
 #verify_clean parsed_call_elab
 

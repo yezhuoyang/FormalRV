@@ -1,5 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Contracts.HoareSharedArithLeaves
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocUmaRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocUmaRow
 
 /-!
 # Cell actions and defines for GE2021's relocated MAJ and UMA chains
@@ -12,7 +12,7 @@ that action. The module gives the cells' specifications (`majSpec`, `umaSpec`, `
 `uma_gate_spec`), the loops' cell wires and geometry (`majA`, `umaA`, `majCell_geom`,
 `umaCell_geom`), and the values of GE2021's defines `geAdderCarry` and `geAdderMiddle`
 (`ge_carry_value`, `ge_middle_value`). The fold's arithmetic, the Cuccaro carry recursion relocated,
-is the paper-neutral rail of `CainXu2026/Semantic/Arithmetic/Adders/RelocWords` and
+is in `SharedGadgets/Semantic/Arithmetic/Adders/RelocWords` and
 `Arithmetic/Adder/RelocatedTransport`. The sections for the state between the halves (§3) and for
 the two chain rows, their vectors, wires and parsed calls (§5-§7) are empty: this module does not
 prove the two chain rows.

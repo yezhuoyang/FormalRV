@@ -46,8 +46,8 @@ theorem relCom_avoids (dim Q0 Q1 A CB q : Nat) (lam : ℝ) (h0 : q ≠ Q0) (h1 :
 
 theorem ncCell_avoids (dim off N CB q k : Nat) (hk : k < N - 1)
     (hoff : ∀ i, i < 3 * N → q ≠ off + i) (hcb : q ≠ CB + k) :
-    ComAvoids q (MeasAdderShared.ncCell dim off N CB k) := by
-  unfold MeasAdderShared.ncCell
+    ComAvoids q (FormalRV.Examples.MeasAdder.ncCell dim off N CB k) := by
+  unfold FormalRV.Examples.MeasAdder.ncCell
   split
   · refine .useq (.embedU _ ((BaseUCom.fresh_CNOT _ _ _).mp ⟨hoff 2 (by omega), hoff 4 (by omega)⟩))
       (.useq (.embedU _ ((BaseUCom.fresh_CNOT _ _ _).mp ⟨hoff 2 (by omega), hoff 3 (by omega)⟩))

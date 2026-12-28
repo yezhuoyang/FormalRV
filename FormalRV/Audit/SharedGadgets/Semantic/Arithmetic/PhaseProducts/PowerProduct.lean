@@ -1,4 +1,5 @@
 import FormalRV.QParamSpec.Basis.Rail
+import FormalRV.Examples.Lookup.SegCohLowering
 
 /-!
 # The `powerProduct` gadget: model, classical act and commands
@@ -8,9 +9,10 @@ into its power-product band the bits `ppSpec(k, a, S)` of the address `a`, witho
 program: the `Nat`/`Bool` model (`ppFactor`, `ppProd`, `ppUpto`, `ppProd_eq`), the body as written
 (`ppSpecBody`, `ppLoop`), the circuit's classical act and its two-level tree induction
 (`ppInnerAct`, `ppOuterAct`, `ppFold_bands`, `ppPrefix_bands`), the commands (`ppInnerCom`,
-`ppOuterCom`) and their action on basis states (`ppWhole_basis`). GidneyEkera2021's
-`Arithmetic/PhaseProducts/PowerProduct` binds them to the parsed `ppSpec` define and lowers the
-parsed body; Gidney2025's lookup rows use the commands.
+`ppOuterCom`) and their action on basis states (`ppWhole_basis`). Two groups of statements hold for
+any program that contains the gadget: the value of `ppSpec` in any define table with these bodies
+(`ppFactor_value`, `ppSpec_value`), and the lowering of the body in any gadget table (`pp_lower`).
+GidneyEkera2021 and Gidney2025 use them at their parsed programs.
 -/
 
 set_option autoImplicit false
@@ -25,6 +27,8 @@ open FormalRV.Shor.Program.GateLang
 open FormalRV.Framework
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.QParam (elabAt)
+open FormalRV.Examples.Lookup.SegCohLowering
+  (toBaseCom_seq_some toBaseCom_CX toBaseCom_CCX toBaseCom_X)
 -- `c_eval` is `FormalRV.Framework.BaseCom.c_eval`; without this open every mention of it in a
 --   `show` becomes an unknown identifier rather than a shape mismatch.
 open FormalRV.Framework.BaseCom
@@ -128,9 +132,9 @@ theorem ppUpto_add_two_pow (a S m : Nat) (hS : S < 2 ^ m) :
 
 /-! ### §6b The value chain — `ppSpec` evaluates to `ppProd`
 
-This is what makes §6 a statement about `GE2021.prog` rather than free-floating arithmetic:
-the `rfl` pin below is the artifact's own `define`, and the theorem after it says the parser's
-`Π` arm computes the model.
+This connects §6 to a program: in any define table whose `bit` and `ppSpec` have the bodies below,
+the evaluator's `Π` arm computes the model. A paper supplies the two hypotheses by `rfl` against its
+parsed file.
 
 Fuel `F + 2`: the `Π` body contains `bit(…)` applications, and `.app` is the one fuel-consuming
 arm.  `valN_prod` reads the body at the same fuel it is handed, so the `bit`s must still have one
@@ -141,6 +145,59 @@ def ppSpecBody : SExpr :=
   SExpr.prod "j" (.var "k")
     (((SExpr.lit 1).sub (SExpr.app "bit" [.var "S", .var "j"])).add
       ((SExpr.app "bit" [.var "S", .var "j"]).mul (SExpr.app "bit" [.var "a", .var "j"])))
+
+/-- one factor of the `Π`, evaluated. -/
+theorem ppFactor_value (de : DefEnv)
+    (hbit : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e", "k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (F : Nat) (c : Ctx) (a S j : Nat)
+    (ha : SExpr.evalF de F c (SExpr.var "a") = (a : ℂ))
+    (hS : SExpr.evalF de F c (SExpr.var "S") = (S : ℂ))
+    (hj : SExpr.evalF de F c (SExpr.var "j") = (j : ℂ)) :
+    SExpr.evalF de (F + 1) c
+        (((SExpr.lit 1).sub (SExpr.app "bit" [.var "S", .var "j"])).add
+          ((SExpr.app "bit" [.var "S", .var "j"]).mul (SExpr.app "bit" [.var "a", .var "j"])))
+      = ((ppFactor a S j : Nat) : ℂ) := by
+  have hbS : SExpr.evalF de (F + 1) c (SExpr.app "bit" [.var "S", .var "j"])
+      = ((bitN S j : Nat) : ℂ) := bit_value_gen de hbit F c _ _ S j hS hj
+  have hba : SExpr.evalF de (F + 1) c (SExpr.app "bit" [.var "a", .var "j"])
+      = ((bitN a j : Nat) : ℂ) := bit_value_gen de hbit F c _ _ a j ha hj
+  refine evalF_add_nat de (F + 1) c _ _ (1 - bitN S j) (bitN S j * bitN a j) ?_ ?_
+  · exact valN_sub de (F + 1) c _ _ 1 (bitN S j) (evalF_lit_any _ _ _ _) hbS
+      (by have := bitN_lt_two S j; omega)
+  · exact evalF_mul_nat de (F + 1) c _ _ _ _ hbS hba
+
+/-- **`ppSpec(K, A, S)` is `ppProd a s k`**, at any argument expressions with these values. The factor
+`1 − bit` is subtracted in ℂ on one side and in ℕ on the other, and the two agree because
+`bitN ≤ 1`. -/
+theorem ppSpec_value (de : DefEnv)
+    (hbit : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e", "k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (hpp : de.find? (fun p => p.1 == "ppSpec")
+      = some ("ppSpec", { params := ["k", "a", "S"], body := ppSpecBody }))
+    (F : Nat) (c : Ctx) (K A S : SExpr) (k a s : Nat)
+    (hk : SExpr.evalF de (F + 1) c K = (k : ℂ))
+    (ha : SExpr.evalF de (F + 1) c A = (a : ℂ))
+    (hs : SExpr.evalF de (F + 1) c S = (s : ℂ)) :
+    SExpr.evalF de (F + 2) c (.app "ppSpec" [K, A, S]) = (ppProd a s k : ℂ) := by
+  have hunf : SExpr.evalF de (F + 2) c (.app "ppSpec" [K, A, S]) =
+      SExpr.evalF de (F + 1)
+        { c with vars := [("k", SExpr.evalF de (F + 1) c K),
+          ("a", SExpr.evalF de (F + 1) c A),
+          ("S", SExpr.evalF de (F + 1) c S)] ++ c.vars } ppSpecBody := by
+    conv_lhs => rw [SExpr.evalF]
+    rw [hpp]
+    rfl
+  rw [hunf, hk, ha, hs]
+  let c' : Ctx := { c with vars := [("k", (k : ℂ)), ("a", (a : ℂ)), ("S", (s : ℂ))] ++ c.vars }
+  change SExpr.evalF de (F + 1) c' ppSpecBody = _
+  rw [ppSpecBody, valN_prod de (F + 1) c' "j" (.var "k") _ k
+    (fun j => ppFactor a s j) (valN_var _ _ _ _ _ rfl) ?_, foldl_ppFactor]
+  intro j hj
+  apply ppFactor_value de hbit F (c'.withVar "j" (j : ℂ)) a s j <;>
+    exact valN_var _ _ _ _ _ (by simp [c', Ctx.withVar, Ctx.lookupVar])
 
 /-! ### §6c The circuit's classical act, and its fold — still no parse
 
@@ -406,18 +463,132 @@ noncomputable def ppOuterCom (dim addrBase ppBase t : Nat) : BaseCom dim :=
     ((List.range (2 ^ (1 + t) - 1)).foldl
       (fun acc s => Com.useq acc (ppInnerCom dim addrBase ppBase (1 + t) s)) Com.cskip)
 
-/-- the parsed body, verbatim. -/
-def ppLoop : Circ :=
-  Circ.seq (Circ.X (.var "ppBase"))
-    (Circ.seq (Circ.CX (.var "addrBase") ((GExpr.var "ppBase").add (.lit 1)))
-      (Circ.forRange "i" (.lit 1) (.var "k")
+/-- `powerProduct`'s body with its three parameters abstract. -/
+def ppLoopE (kE abE pbE : GExpr) : Circ :=
+  Circ.seq (Circ.X pbE)
+    (Circ.seq (Circ.CX abE (pbE.add (GExpr.lit 1)))
+      (Circ.forRange "i" (GExpr.lit 1) kE
         (Circ.seq
-          (Circ.CX ((GExpr.var "addrBase").add (.var "i"))
-            ((GExpr.var "ppBase").add ((GExpr.lit 2).pow (.var "i"))))
-          (Circ.forRange "S" (.lit 1) ((GExpr.lit 2).pow (.var "i"))
-            (Circ.CCX ((GExpr.var "ppBase").add (.var "S"))
-              ((GExpr.var "addrBase").add (.var "i"))
-              (((GExpr.var "ppBase").add (.var "S")).add ((GExpr.lit 2).pow (.var "i"))))))))
+          (Circ.CX (abE.add (GExpr.var "i")) (pbE.add ((GExpr.lit 2).pow (GExpr.var "i"))))
+          (Circ.forRange "S" (GExpr.lit 1) ((GExpr.lit 2).pow (GExpr.var "i"))
+            (Circ.CCX (pbE.add (GExpr.var "S")) (abE.add (GExpr.var "i"))
+              ((pbE.add (GExpr.var "S")).add ((GExpr.lit 2).pow (GExpr.var "i"))))))))
+
+/-- `powerProduct`'s body as written: its parameters are the variables `k`, `addrBase`, `ppBase`. -/
+abbrev ppLoop : Circ := ppLoopE (.var "k") (.var "addrBase") (.var "ppBase")
+
+/-- **The inner loop lowers.**  two environments: `elabAt` reads the loop-extended `eenv`,
+`toBaseCom` reads the gadget's `venv`.  `for 1 ≤ S` re-indexes: trip `s` carries `S = 1 + s`. -/
+theorem pp_inner_lower {G : GadgetEnv} (dim addrBase ppBase i gf : Nat)
+    (abE pbE : GExpr) (aenv : ArrEnv)
+    (eenv venv : VarEnv)
+    (hi0 : (GExpr.var "i").eval eenv aenv = i)
+    (hab : ∀ x : Nat, abE.eval (("S", x) :: eenv) aenv = addrBase)
+    (hpb : ∀ x : Nat, pbE.eval (("S", x) :: eenv) aenv = ppBase)
+    (hi : ∀ x : Nat, (GExpr.var "i").eval (("S", x) :: eenv) aenv = i) :
+    (elabAt G aenv (gf + 2) eenv
+        (Circ.forRange "S" (GExpr.lit 1) ((GExpr.lit 2).pow (GExpr.var "i"))
+          (Circ.CCX (pbE.add (GExpr.var "S")) (abE.add (GExpr.var "i"))
+            ((pbE.add (GExpr.var "S")).add ((GExpr.lit 2).pow (GExpr.var "i")))))).toBaseCom
+        aenv dim venv 0
+      = some ((List.range (2 ^ i - 1)).foldl
+          (fun acc s => Com.useq acc (ppInnerCom dim addrBase ppBase i s)) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  have hcnt : ((GExpr.lit 2).pow (GExpr.var "i")).eval eenv aenv - (GExpr.lit 1).eval eenv aenv
+      = 2 ^ i - 1 := by
+    show 2 ^ ((GExpr.var "i").eval eenv aenv) - 1 = _
+    rw [hi0]
+  have hlo : (GExpr.lit 1).eval eenv aenv = 1 := rfl
+  rw [hcnt, hlo]
+  refine toBaseCom_unrollAsc aenv dim venv 0 _
+    (fun s => ppInnerCom dim addrBase ppBase i s) (fun s => ?_) (2 ^ i - 1)
+  rw [FormalRV.QParam.elab_CCX]
+  have hS : ∀ x : Nat, (GExpr.var "S").eval (("S", x) :: eenv) aenv = x := by
+    intro x; simp [nexpr_eval]
+  have h1 : (pbE.add (GExpr.var "S")).eval (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) := by
+    show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv = _
+    rw [hpb (1 + s), hS (1 + s)]
+  have h2 : (abE.add (GExpr.var "i")).eval (("S", 1 + s) :: eenv) aenv = addrBase + i := by
+    show abE.eval _ aenv + (GExpr.var "i").eval _ aenv = _
+    rw [hab (1 + s), hi (1 + s)]
+  have h3 : ((pbE.add (GExpr.var "S")).add ((GExpr.lit 2).pow (GExpr.var "i"))).eval
+      (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) + 2 ^ i := by
+    show (pbE.add (GExpr.var "S")).eval _ aenv + 2 ^ (GExpr.var "i").eval _ aenv = _
+    rw [h1, hi (1 + s)]
+  rw [h1, h2, h3]
+  exact toBaseCom_CCX aenv dim venv _ _ _
+
+/-- **The outer loop lowers.** -/
+theorem pp_outer_lower {G : GadgetEnv} (dim addrBase ppBase k gf : Nat)
+    (kE abE pbE : GExpr) (aenv : ArrEnv) (env : VarEnv)
+    (hk : kE.eval env aenv = k)
+    (hab : ∀ x y : Nat, abE.eval (("S", y) :: ("i", x) :: env) aenv = addrBase)
+    (hpb : ∀ x y : Nat, pbE.eval (("S", y) :: ("i", x) :: env) aenv = ppBase)
+    (habi : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
+    (hpbi : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase) (venv : VarEnv := env) :
+    (elabAt G aenv (gf + 4) env
+        (Circ.forRange "i" (GExpr.lit 1) kE
+          (Circ.seq
+            (Circ.CX (abE.add (GExpr.var "i")) (pbE.add ((GExpr.lit 2).pow (GExpr.var "i"))))
+            (Circ.forRange "S" (GExpr.lit 1) ((GExpr.lit 2).pow (GExpr.var "i"))
+              (Circ.CCX (pbE.add (GExpr.var "S")) (abE.add (GExpr.var "i"))
+                ((pbE.add (GExpr.var "S")).add
+                  ((GExpr.lit 2).pow (GExpr.var "i")))))))).toBaseCom aenv dim venv 0
+      = some ((List.range (k - 1)).foldl
+          (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip) := by
+  rw [FormalRV.QParam.elab_forRange]
+  have hcnt : kE.eval env aenv - (GExpr.lit 1).eval env aenv = k - 1 := by rw [hk]; rfl
+  have hlo : (GExpr.lit 1).eval env aenv = 1 := rfl
+  rw [hcnt, hlo]
+  refine toBaseCom_unrollAsc aenv dim venv 0 _
+    (fun t => ppOuterCom dim addrBase ppBase t) (fun t => ?_) (k - 1)
+  have hiv : (GExpr.var "i").eval (("i", 1 + t) :: env) aenv = 1 + t := by simp [nexpr_eval]
+  rw [FormalRV.QParam.elab_seq]
+  show _ = some (Com.useq _ _)
+  refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ ?_ ?_
+  · rw [FormalRV.QParam.elab_CX]
+    have h1 : (abE.add (GExpr.var "i")).eval (("i", 1 + t) :: env) aenv = addrBase + (1 + t) := by
+      show abE.eval _ aenv + (GExpr.var "i").eval _ aenv = _
+      rw [habi (1 + t), hiv]
+    have h2 : (pbE.add ((GExpr.lit 2).pow (GExpr.var "i"))).eval (("i", 1 + t) :: env) aenv
+        = ppBase + 2 ^ (1 + t) := by
+      show pbE.eval _ aenv + 2 ^ (GExpr.var "i").eval _ aenv = _
+      rw [hpbi (1 + t), hiv]
+    rw [h1, h2]
+    exact toBaseCom_CX aenv dim venv _ _
+  · exact pp_inner_lower dim addrBase ppBase (1 + t) gf abE pbE aenv (("i", 1 + t) :: env) venv
+      hiv (fun x => hab (1 + t) x) (fun x => hpb (1 + t) x) (fun x => by simp [nexpr_eval])
+
+/-- **`powerProduct`'s whole body lowers** — prefix, then the outer fold.
+The body is right-nested: `seq X (seq CX loop)`, so the lowering is `useq X (useq CX fold)`. -/
+theorem pp_lower {G : GadgetEnv} (dim addrBase ppBase k gf : Nat)
+    (kE abE pbE : GExpr) (aenv : ArrEnv) (env : VarEnv)
+    (hk : kE.eval env aenv = k)
+    (hab0 : abE.eval env aenv = addrBase)
+    (hpb0 : pbE.eval env aenv = ppBase)
+    (habi : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
+    (hpbi : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase)
+    (hab : ∀ x y : Nat, abE.eval (("S", y) :: ("i", x) :: env) aenv = addrBase)
+    (hpb : ∀ x y : Nat, pbE.eval (("S", y) :: ("i", x) :: env) aenv = ppBase)
+    (venv : VarEnv := env) :
+    (elabAt G aenv (gf + 6) env (ppLoopE kE abE pbE)).toBaseCom aenv dim venv 0
+      = some (Com.useq (Com.embedU (BaseUCom.X ppBase))
+          (Com.useq (Com.embedU (BaseUCom.CNOT addrBase (ppBase + 1)))
+            ((List.range (k - 1)).foldl
+              (fun acc t => Com.useq acc (ppOuterCom dim addrBase ppBase t)) Com.cskip))) := by
+  rw [ppLoopE, FormalRV.QParam.elab_seq]
+  refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ ?_ ?_
+  · rw [FormalRV.QParam.elab_X, hpb0]
+    exact toBaseCom_X aenv dim venv _
+  · rw [FormalRV.QParam.elab_seq]
+    refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ ?_ ?_
+    · rw [FormalRV.QParam.elab_CX]
+      have h1 : (pbE.add (GExpr.lit 1)).eval env aenv = ppBase + 1 := by
+        show pbE.eval env aenv + 1 = _
+        rw [hpb0]
+      rw [hab0, h1]
+      exact toBaseCom_CX aenv dim venv _ _
+    · exact pp_outer_lower dim addrBase ppBase k gf kE abE pbE aenv env hk hab hpb habi hpbi venv
 
 /-! ### §6g The act meets the circuit — `BasisRail` §5, at each of the two levels
 

@@ -42,7 +42,8 @@ open FormalRV.Framework
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 open FormalRV.Audit.Gidney2025.PrepGadgets (g_prepConst_lower g_prepMaskedP_lower
   g_prepConst_lowerAt g_prepMaskedP_lowerAt)
-open FormalRV.Audit.Gidney2025.MeasAdderShared (g_addNoCarry_lower ncCell)
+open FormalRV.Audit.Gidney2025.MeasAdderShared (g_addNoCarry_lower)
+open FormalRV.Examples.MeasAdder (ncCell)
 open FormalRV.QParamSpec.BasisRail (gateCom toBaseCom_seq)
 open FormalRV.Examples.MeasAdder (fpCell fpAct fpCell_zero_basis fpCell_succ_basis
   fpAct_fold cas_fold ma_cx_chan maCasCom maCasCom0 maCasCom_zero
@@ -61,7 +62,7 @@ open FormalRV.Examples.MeasAdder.Spec (vCas vFwd vMFirst vRevSeg vAll
   vAll_eq_unitary_off_carry)
 open FormalRV.Arithmetic.MeasuredAdder (gidneyMeasPropReverse_rt noCarry_post_eq_full_post)
 open FormalRV.Arithmetic (carry_idx)
-open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell MxLC_ncTail)
+open FormalRV.Audit.Gidney2025.MeasAdderShared (MxLC_ncTail)
 open FormalRV.QParamSpec.BasisRail (pureOf c_eval_loop_basis c_eval_gateCom)
 open FormalRV.Examples.MeasAdder.Spec (bandMix Frames Frames_id Frames_comp
   Frames_vFwd Frames_vCas Frames_vRevSeg Frames_vMFirst)

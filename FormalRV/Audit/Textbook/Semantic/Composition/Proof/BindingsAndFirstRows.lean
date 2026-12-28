@@ -531,10 +531,6 @@ theorem val_mul_var (de : DefEnv) (fuel : Nat) (c : Ctx) (ju jv : Nat)
   norm_num [toN, toI]
   rw [← Nat.cast_mul, Int.floor_natCast, Int.toNat_natCast]
 
-theorem val_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (j : Nat)
-    (h : c.lookupVar s = (j:ℂ)) : toN (SExpr.evalF de fuel c (SExpr.var s)) = j := by
-  simp only [SExpr.evalF, h]; exact toN_natCast _
-
 theorem uma_correct (de : DefEnv) (fuel : Nat) (c : Ctx) (dim A B CW : Nat)
     (hA : ∀ z1 z2 z3 : ℂ, toN (SExpr.evalF de fuel
             (((c.withVar "u" z1).withVar "v" z2).withVar "w" z3) (SExpr.var "a")) = A)

@@ -15,7 +15,7 @@ Cuccaro chains as loop trees (`cuccaro_maj_chain_eq_headGate`,
 Cuccaro's input encoding (`wires_carry`, `wires_odd`, `wires_even`, `adder_basisOf`); the `maj3` and
 `carryAt` defines are `maj3N` and `carryAtN`, with `maj3N_eq_majority`; the constant-preparation
 cell's fold is `cuccaro_prepareConstRead` (`pcCell`, `pcFold_eq_gateCom`, `wires_pc`); and
-`wires_range2` reads a contiguous band. The declarations keep the namespace
+`wires_range2` reads a contiguous band, and `val_var` a bound variable. The declarations keep the namespace
 `FormalRV.QParamSpec.CorpusShor` of the Textbook binding they come from.
 -/
 
@@ -299,5 +299,10 @@ theorem wires_range2 (de : DefEnv) (F : Nat) (c : Ctx) (lo hi : SExpr) (o n : Na
   rw [wires_range_q de F c lo hi o (o+n) hlo hhi]
   congr 1
   omega
+
+/-- A variable bound to the natural number `j` evaluates to `j`. -/
+theorem val_var (de : DefEnv) (fuel : Nat) (c : Ctx) (s : String) (j : Nat)
+    (h : c.lookupVar s = (j:ℂ)) : toN (SExpr.evalF de fuel c (SExpr.var s)) = j := by
+  simp only [SExpr.evalF, h]; exact toN_natCast _
 
 end FormalRV.QParamSpec.CorpusShor

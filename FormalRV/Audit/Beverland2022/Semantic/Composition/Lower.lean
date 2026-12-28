@@ -1,5 +1,6 @@
 import FormalRV.Audit.Beverland2022.Semantic.Preparation.Coset
-import FormalRV.Audit.Zhou2025.Semantic.Composition.Loop
+import FormalRV.Audit.GidneyEkera2021.Semantic.FullState.ModExp.MulRwCall
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Recycled.Chain
 
 /-!
 # Beverland 2022's driver, as parsed and as lowered
@@ -16,8 +17,7 @@ through the identity placement (`MapExpr.gen (.var "#i")` is `MapExpr.idM`, `idm
 GE2021's `rwMul` row) and the shared `qpeRead` window. `bv_prog_lower`: the program lowers to the
 two preparations (each a `Block` of the coset row), the flip and the shared loop
 `Semiclassical.qpeLoop` with `wE = 5`, `nE = nA + ehL` and the records at `ctrl + 1 + readBase`.
-The environment lemmas are Zhou2025's (`Driver.winEnv`, `win_var`, `stage_var`), which read no
-text.
+The environment lemmas are the shared window's (`winEnv`, `win_var`, `stage_var`).
 -/
 
 set_option autoImplicit false

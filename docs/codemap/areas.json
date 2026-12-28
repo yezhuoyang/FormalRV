@@ -597,7 +597,7 @@
     "name": "ProgramAdapters top level (vanilla adapter, signed rail, BaseCom CPTP)",
     "paths": "FormalRV/Shor/ProgramAdapters/*.lean",
     "status": "active",
-    "purpose": "Vanilla-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). scripts/checks/check_layering.py R10 tiers this tree. BaseComAtoms: atoms/c_eval_atoms/c_eval_eq_of_atoms, two commands with the same atoms have the same channel.",
+    "purpose": "Vanilla-program adapters (Equiv, SpecTransplant, Denote, DenoteU, VanillaRelaxed), BaseCom CPTP and fold rules, and the signed-basis-action rail (Signed*). Rule R10 of compiler/tools/import_rules.ml orders the tiers of this tree. BaseComAtoms: atoms/c_eval_atoms/c_eval_eq_of_atoms, two commands with the same atoms have the same channel.",
     "add_here": "",
     "entry_points": "BaseComCPTP, VanillaRelaxed (Descent, Examples), SpecTransplant, SignedCircBridge, EGateFlatten, BaseComAtoms (atoms, c_eval_atoms: a command's channel is the fold of its non-sequence parts)",
     "level": "component"
@@ -795,7 +795,7 @@
     "name": "Top-level index files",
     "paths": "FormalRV/Examples/{README.md,SYSTEM_SPECIFICATIONS.md,CORPUS_MANIFEST.tsv,PauliLadder.lean} and FormalRV/Examples.lean",
     "status": "core",
-    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples and is noted in scripts/checks/check_layering.py as off the default build path. README still shows the retired <nn>_ prefix naming.",
+    "purpose": "README describes the one-folder-per-example convention and the corpus commands; CORPUS_MANIFEST.tsv registers 51 .qppm sources with expected outcome (read by compiler/test/qec_corpus.ml). FormalRV/Examples.lean aggregates only the algorithm examples; FormalRV/Targets/Examples.lean builds all of them.",
     "add_here": "",
     "entry_points": "",
     "level": "component"
@@ -869,7 +869,7 @@
     "status": "core",
     "purpose": "FullState is the program proof (CxTop.cx_top_semantic), with the decoded lookup's row proved in FullState/Lookup, so no theorem takes a hypothesis about a source row. Arithmetic, ModExp, Readout, Preparation, Composition, Contracts, Bindings, Lookup and Cleanup hold the supporting rows; Compilation holds the artifact theorems and admission; Validation holds the paper point's `requires`.",
     "add_here": "",
-    "entry_points": "FullState/Top/Semantic (root import), Compilation/{PrintedSpec,EndToEnd}, Arithmetic/Adders/RelocUmaRow (used by GE2021)",
+    "entry_points": "FullState/Top/Semantic (root import), Compilation/{PrintedSpec,EndToEnd}",
     "level": "component"
   },
   {
@@ -887,7 +887,7 @@
     "status": "active",
     "purpose": "Gidney 2025, RSA-2048 with residue arithmetic. Root: Gidney2025.prog (with the phase-gradient library), .qppm, .qec and .sysprog, the listing of record on the standard machine (Resource/Inputs/Standard with its machine, compile report and VM verdict). Semantic/ proves the program: Primes (the residue tables), Loops, Lookup, Readout, Composition (Top is the whole-program row, Success the success probability) and Compilation. Semantic/Validation/{BlockTableLaws,BlockTables} state the table laws of the point's block tables, shared with the audits that reuse this program. Resource/Inputs/Counterfactual_* hold alternative machine points, each with its recipe and verdict.",
     "add_here": "A new semantic module goes in the Semantic/ subject folder that codemap.py where names; in a sorted folder, in the subfolder of the row or chain it extends.",
-    "entry_points": "Semantic/Composition/Top/TopNonvacuous (root import, sole root path to 121 modules), Semantic/Arithmetic/Adders/{CxCascade,HoareCascadeFamily,MeasAdderShared}, Semantic/Lookup/{LookupPPValue,LookupPPRow} (imported by GE2021)",
+    "entry_points": "Semantic/Composition/Top/TopNonvacuous (root import, sole root path to 121 modules), Semantic/Arithmetic/Adders/{CxCascade,HoareCascadeFamily,MeasAdderShared}",
     "level": "component"
   },
   {
@@ -1310,7 +1310,7 @@
     "status": "active",
     "purpose": "ARCHITECTURE (layers and import rules), CONVENTIONS (layout, naming, comments) and GLOSSARY (naming vocabulary).",
     "add_here": "",
-    "entry_points": "These were meant to be the code map. CI runs scripts/checks/check_layering.py (lean_action_ci.yml).",
+    "entry_points": "ARCHITECTURE.md; compiler/tools/import_rules.ml checks its import rules (lean_action_ci.yml).",
     "level": "component"
   },
   {

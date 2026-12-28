@@ -18,9 +18,9 @@ outcome clause included:
 
 ```mermaid
 flowchart LR
-  L[Lower: parse = statements, lowered] --> P[Loop: the shared loop, the prefix]
+  L[Lower: parse = statements, lowered] --> P[Recycled/Chain: the shared loop, the prefix]
   K[Shared recycled-window phase estimation] --> P
-  M[GE2021 multiplication row on Zhou's words: State, MulFrame] --> P
+  M[GE2021 multiplication row on the driver's words: Recycled/Word, MulFrame] --> P
   P --> T[Top: requires decoded, qpe_bound, SemanticAt, source contract]
 ```
 
@@ -54,9 +54,9 @@ that distribution (`qpe_bound`).
 | Module | Statement |
 |---|---|
 | [Lower](Lower.lean) | The driver's body is the parsed statements (`driver_body`), its readout the shared readout text (`Semiclassical.rdRead`); a window lowers to its Hadamards, multiplication and readout (`win_lower`, the readout through the shared `rdRead_lower`), the program to the two preparations, the control flip and the window loop, each callee through its parsed row (`prog_lower`). |
-| [MulFrame](MulFrame.lean) | GE2021's multiplication row: its admitted words and output frame (`mulCells_pre`, `mulOut_off`, `mulOut_clrN`, `mulOut_band`). |
-| [State](State.lean) | Zhou's words, `zhWord = qpeWord (2^ctrl) …` and their layout (`zh_layout`); the multiplication row on them (`zhWord_pre`, `zhWord_cells`, `zhWord_mult`). |
-| [Loop](Loop.lean) | The lowered loop is the shared loop (`loopCom_eq`, onto `qpeLoop`; each readout through the shared `rdRead_qpe`); the prefix (`prefix_state`, GE2021's `rw_prefix` with an empty exponent band); the final family (`zh_chain`, from `qpe_loop` with no earlier records, for any preparations, Hadamards and multiplications with the rows' actions; Beverland2022's driver uses it at one piece). |
+| [Recycled/MulFrame](../../../SharedGadgets/Semantic/FullState/Top/Recycled/MulFrame.lean) | GE2021's multiplication row: its admitted words and output frame (`mulCells_pre`, `mulOut_off`, `mulOut_clrN`, `mulOut_band`). |
+| [Recycled/Word](../../../SharedGadgets/Semantic/FullState/Top/Recycled/Word.lean) | The driver's words, `zhWord = qpeWord (2^ctrl) …` and their layout (`zh_layout`); the multiplication row on them (`zhWord_pre`, `zhWord_cells`, `zhWord_mult`). |
+| [Recycled/Chain](../../../SharedGadgets/Semantic/FullState/Top/Recycled/Chain.lean) | The lowered loop is the shared loop (`loopCom_eq`, onto `qpeLoop`; each readout through the shared `rdRead_qpe`); the prefix (`prefix_state`, GE2021's `rw_prefix` with an empty exponent band); the final family (`zh_chain`, from `qpe_loop` with no earlier records, for any preparations, Hadamards and multiplications with the rows' actions; Beverland2022's driver uses it at one piece). |
 | [Top](Top.lean) | The `ensures` as cells; the bound and the trace (`zh_bound`, from `qpe_bound`); the outcome through the shared readout event (`ReadBaseEvent.eventProb_eq_band`); the row (`zh_top_semantic`); `source_contract`. |
 
 ## At the paper point

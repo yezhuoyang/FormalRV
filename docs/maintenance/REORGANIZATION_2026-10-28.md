@@ -63,7 +63,7 @@ later): edits to a moved file follow it to its new path. What is left to do:
    `c_eval_skip`, `c_eval_useq` and `c_eval_embedU_conj`; the single-family `Layout.run_sound` and its
    simulation lemmas are gone (the multi-family `LayoutM` theorems remain); Textbook's `*_from_chain` and
    `*_via_chain` rows are gone (the direct rows in `Semantic/Composition/Proof/` remain).
-4. **Guards.** Run `python3 scripts/check_duplication.py` and `python3 scripts/checks/check_layering.py`.
+4. **Guards.** Run `python3 scripts/check_duplication.py` and `ocaml compiler/tools/import_rules.ml`.
    A baseline key `Module::decl` whose module moved is updated to the new module name; that is not a new
    baseline line.
 5. **Deleted tools.** One-off scripts that no CI job ran were deleted, among them
@@ -134,20 +134,12 @@ Five branches, merged together: 13,779 Lean lines fewer (18,769 deleted, 4,990 a
    `geRateBlock`, `geRateL`, `systemNs`). Left: 59 of the moved theorems depend only on library constants
    (`bitN_*`, `revN_*`, `Frames_*`, matrix isometries, windowed-arithmetic facts) and belong in the library
    modules that define those constants, but they keep paper namespaces (`GEFullStatePilot`, `CxIQFT`,
-   `FormalRV.Audit.GidneyEkera2021.*`), so moving them means renaming them; `CorpusShor.val_var` sits in
-   Textbook's `BindingsAndFirstRows` and CainXu2026 imports Textbook for it; 23 of the 70 remaining imports
-   of a GE2021 module in another audit name no GE2021 fact in the importer and may be stale.
-2. `scripts/checks/check_layering.py`: `KNOWN_TIER_VIOLATIONS` names
-   `FormalRV.Shor.ProgramAdapters.GE2021.Adder.Layout`, deleted earlier; the guard prints `[tighten]`. Its
-   self-test uses the same entry as a fixture, so the entry goes when the guard is ported to OCaml.
-3. Three `Examples` modules import a paper audit: `Examples/Shor/ArtifactIsTheCompilation.lean` and
-   `GroundEndpoint.lean` (Textbook `CtrlDescend`, specific to `Shor.prog`) and
-   `Examples/MeasAdder/ShiftedLedger.lean` (Gidney2025 `MeasAdderShared`).
-4. About 125 comments still cite a line number that names no declaration in the tree (removed files,
+   `FormalRV.Audit.GidneyEkera2021.*`), so moving them means renaming them.
+2. About 125 comments still cite a line number that names no declaration in the tree (removed files,
    paper or SQIR lines, generated files), and a few in `Textbook/Semantic/Composition/` and
    `Gidney2025/Semantic/` (`TwoSemanticsBridge`, `Reports/LOOP1_PAPER_FAITHFUL_GAP.md`). The dated
    reports under `docs/maintenance/` keep theirs as snapshot data.
-5. Report data found stale while moving the library, not changed: the per-file `utf8_sha256` values of
+3. Report data found stale while moving the library, not changed: the per-file `utf8_sha256` values of
    `Beverland2022/Resource/Reports/ArtifactIdentity.json` (captured 2026-10-21) match no committed version
    of those files; Beverland2022's `PSSPC.json` stores an `expanded_source_md5` that differs from
    `load_prog`'s; `point_folder verify` refuses the Zhou2025, Jacinto2026 and GidneyEkera2021Fixed

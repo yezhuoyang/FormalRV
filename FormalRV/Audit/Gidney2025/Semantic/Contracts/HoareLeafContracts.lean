@@ -1,5 +1,4 @@
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.HoareProductFamilyRows
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoarePowerProductCoh
 
 /-!
 # Coherent power-product contract and its parsed call
@@ -63,8 +62,10 @@ theorem powerProduct_parsed_block (F fuel : Nat) (c : Ctx) (v : String → Nat)
           aenv (v "dim") venv 0 = some C ∧
       Block g25PowerProductReq gDefsHere (F + 2) c (v "dim") C := by
   refine ⟨_, ?_, powerProduct_block F c v hv⟩
-  exact GidneyEkera2021.HoarePowerProductCoh.parsed_call_lower
-    (v "dim") (v "k") (v "addrBase") (v "ppBase") fuel aenv env venv
+  exact GidneyEkera2021.SemanticProof.pp_lower (G := ResourceProof.gGadgets) (v "dim")
+    (v "addrBase") (v "ppBase") (v "k") fuel (.var "k") (.var "addrBase") (.var "ppBase") aenv
+    [("k", v "k"), ("addrBase", v "addrBase"), ("ppBase", v "ppBase")] rfl rfl rfl
+    (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) venv
 
 #verify_clean powerProduct_fields
 #verify_clean powerProduct_bounds

@@ -1,7 +1,7 @@
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.MaskedPhaseFlips
 import FormalRV.Audit.GidneyEkera2021.Semantic.Readout.Outcomes.ReadoutOutcomes
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseCell
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.Audit.Semantic.Shared.Readout.Outcomes.DeterministicOutcomes
 import FormalRV.QParamSpec.Basis.BandProjBasis

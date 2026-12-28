@@ -11,8 +11,6 @@ model, the power-product commands, the release command and their coherent action
 `CZ` grid) are in
 [SharedGadgets/Semantic/Arithmetic/PhaseProducts](../../../../SharedGadgets/Semantic/Arithmetic/PhaseProducts/README.md).
 
-- [HoareMaskedPhaseConsume](HoareMaskedPhaseConsume.lean)
-- [HoareMaskedPhaseFamily](HoareMaskedPhaseFamily.lean)
 - [HoareMaskedPhaseFlips](HoareMaskedPhaseFlips.lean)
 - [HoarePowerProductCoh](HoarePowerProductCoh.lean)
 - [HoarePPReleaseCoh](HoarePPReleaseCoh.lean)

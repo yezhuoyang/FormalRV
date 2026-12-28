@@ -1,4 +1,4 @@
-import FormalRV.Examples.MeasAdder.Proof
+import FormalRV.Examples.MeasAdder.CarryFreeCell
 import FormalRV.Audit.Gidney2025.Resource.Logical.Gadgets.Bindings
 
 /-!
@@ -12,9 +12,8 @@ gadgets appear in both programs under the same names with the same bodies (`gidn
 arguments (`gidneyFirst_agrees`, ..., `gidneyAddMeasured_agrees`), so the lowerings transport (§2:
 `g_finalCxCascade_lower`, `g_gidneyForwardProp_lower`, ...). §3 lowers `gidneyAddNoCarry`, which
 MeasAdder does not have (`g_addNoCarry_lower`); §4 shows that the measured adder adds
-(`g_addMeasured_adds`); §5 identifies `ncCell` with MeasAdder's own cell command
-(`ncCell_eq_maCells`); §6 gives the carry-free tail's mixture ledger (`MxLC_ncTail`); §V holds the
-controls.
+(`g_addMeasured_adds`); §5 gives the carry-free tail's mixture ledger (`MxLC_ncTail`); §V holds the
+controls. The tail's cell `ncCell` is in `Examples/MeasAdder/CarryFreeCell`.
 
 ## The one textual difference
 
@@ -41,7 +40,7 @@ namespace FormalRV.Audit.Gidney2025.MeasAdderShared
 
 open FormalRV.Shor.Program.GateLang
 open FormalRV.QParam (elabAt)
-open FormalRV.Examples.MeasAdder (maGadgets)
+open FormalRV.Examples.MeasAdder (maGadgets ncCell ncCell_eq_maCells foldl_useq_congr)
 open FormalRV.Audit.Gidney2025.ResourceProof (gGadgets)
 
 /-! ## §1 The two artifacts emit the same adder, at symbolic arguments
@@ -228,33 +227,6 @@ measured-uncompute loop whose cell is an `if`.  All four callees are shared with
 which depends on the symbolic width and on the trip, so `ncCell` is defined with an `if` and the
 lowering splits on it. -/
 
-/-- the measured-uncompute cell of `gidneyAddNoCarry` at trip `k`: the interior release while
-    `n-2-k` is still positive, the first-cell release when it reaches `0`. -/
-noncomputable def ncCell (dim off N CB k : Nat) : BaseCom dim :=
-  if N - 2 - k = 0 then
-    Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 4)))
-      (Com.useq (Com.embedU (BaseUCom.CNOT (off + 2) (off + 3)))
-        (Com.useq (Com.embedU (BaseUCom.H (off + 2)))
-          (Com.useq (Com.meas (off + 2) (Com.embedU (BaseUCom.X (CB + k))) Com.cskip)
-            (Com.meas (CB + k)
-              (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
-                (Com.useq (Com.embedU
-                    (FormalRV.SQIRPort.controlled_Rz (off + 0) (off + 1)
-                      (-(Real.pi / (2 : ℝ) ^ (0 : Nat)))))
-                  (Com.useq (Com.embedU (BaseUCom.X (off + 1)))
-                            (Com.embedU (BaseUCom.X (off + 2))))))
-              Com.cskip))))
-  else
-    Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * (N - 2 - k) + 2))
-                                        (off + (3 * ((N - 2 - k) + 1) + 1))))
-     (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * (N - 2 - k) + 2))
-                                          (off + (3 * ((N - 2 - k) + 1)))))
-      (Com.useq (Com.embedU (BaseUCom.CNOT (off + (3 * ((N - 2 - k) - 1) + 2))
-                                           (off + (3 * (N - 2 - k) + 2))))
-       (relCom dim (off + (3 * (N - 2 - k))) (off + (3 * (N - 2 - k) + 1))
-               (off + (3 * (N - 2 - k) + 2)) (CB + k)
-               (-(Real.pi / (2 : ℝ) ^ (0 : ℕ))))))
-
 /-- **The carry-free adder, lowered, at a symbolic width.**
 
 The three parts are `MeasAdderLegacy.prog`'s own `fpCell` and `relCom` — nothing is re-derived.
@@ -417,49 +389,15 @@ theorem g_addMeasured_adds (F : Nat) (c : Ctx) (dim J : Nat)
   cases hC
   exact measAdder_correct F c dim J hNc hdim
 
-/-! ## §5 `ncCell` is `MeasAdderLegacy.prog`'s own cell command
-
-The two branches of §3's `ncCell` are `maIntRevComAt` and `maFirstRevComAt` of
-`FormalRV/Examples/MeasAdder/Proof.lean`.
-
-`MxLC dim base k C F` says that a channel `C` acts as the basis map `F` with a mixture over `k`
-record slots at `base`. `Examples/MeasAdder` proves it for these two cells (`MxLC_maIntRev`,
-`MxLC_maFirstRev`) and composes them with `MxLC_seq'` and `MxLC_revLoop`, so these entries apply to
-`gidneyAddNoCarry`'s loop. -/
-
-theorem ncCell_eq_maCells (dim off N CB k : Nat) :
-    ncCell dim off N CB k
-      = if N - 2 - k = 0 then maFirstRevComAt dim off (CB + k)
-        else maIntRevComAt dim off (N - 2 - k) (CB + k) := by
-  by_cases h : N - 2 - k = 0
-  · rw [ncCell, ite_eq_left h, ite_eq_left h]; rfl
-  · rw [ncCell, ite_eq_right h, ite_eq_right h]; rfl
-
-/-! ## §6 The carry-free tail's mixture ledger
+/-! ## §5 The carry-free tail's mixture ledger
 
 `MxLC_maRev` (`Examples/MeasAdder/Proof.lean`) is the same theorem for the carry-computing tail. The
 proof here has no `MxLC_maLastRev` step and its record base is `CB` instead of `CB+1`. This is the
 difference between the two tails: `gidneyMeasReverse` opens with a `gidneyMeasLastRev` on slot `cb`,
 and `gidneyAddNoCarry`'s loop does not.
 
-`MxLC_revLoop` is generic over the cell, and with §5's `ncCell_eq_maCells` the entries
+`MxLC_revLoop` is generic over the cell, and with `ncCell_eq_maCells` the entries
 `MxLC_maIntRev` and `MxLC_maFirstRev` apply unchanged. -/
-
-/-- two cell families agreeing below the trip count fold alike.  `ncCell` carries its guard, so
-    it is not syntactically `maIntRevCom` at any trip; it only agrees with it for `k < J`, and the
-    fold over `List.range J` never looks further. -/
-theorem foldl_useq_congr {dim : Nat} (g h : Nat → BaseCom dim) (m : Nat)
-    (H : ∀ k, k < m → g k = h k) :
-    ∀ acc : BaseCom dim,
-      (List.range m).foldl (fun a k => Com.useq a (g k)) acc
-        = (List.range m).foldl (fun a k => Com.useq a (h k)) acc := by
-  induction m with
-  | zero => intro acc; rfl
-  | succ p ih =>
-      intro acc
-      rw [List.range_succ, List.foldl_append, List.foldl_append,
-          List.foldl_cons, List.foldl_cons, List.foldl_nil, List.foldl_nil,
-          ih (fun k hk => H k (by omega)) acc, H p (by omega)]
 
 /-- **The carry-free measured tail, as a mixture ledger entry.**  `J+1` record slots from
     `CB`, acting on the data as `vMFirst ∘ vRevSeg J J` — the carry-computing tail's map without

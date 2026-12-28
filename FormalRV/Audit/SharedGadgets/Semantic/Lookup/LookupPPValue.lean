@@ -439,4 +439,51 @@ theorem relAct_clears_pp (a addrBase ppBase addr w : Nat) (ha : 0 < a)
           (actFold (relInnerAct ppBase a) a p) ppBase)) (ppBase + w) = false
     rw [update_read_ne _ _ _ _ (by omega), hU, hclear]
 
+/-! ## §8.  One cell of a contiguous band whose base is not `0`.
+
+`BasisRail.writerCells_range_mem` is stated at `Band.range Space.q (lit 0) E` — `lookupPP`'s two
+contiguous bands both start at a variable (`addrBase`, `ppBase`), so it does not apply.  These are
+its two general-base analogues. -/
+
+theorem writerCells_rangeAt_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI e : SExpr)
+    (lo hi v : Nat)
+    (hlo : SExpr.evalF de F c LO = (lo : ℂ)) (hhi : SExpr.evalF de F c HI = (hi : ℂ))
+    (he : SExpr.evalF de F c e = (v : ℂ)) :
+    ∀ p ∈ writerCells de F c (Writer.ketE e (Band.range Space.q LO HI)),
+      ∃ j, j < hi - lo ∧ p.1 = lo + j ∧ p.2 = Nat.testBit v j := by
+  intro p hp
+  simp only [writerCells,
+    FormalRV.QParamSpec.BasisRail.wires_range_q de F c LO HI lo hi hlo hhi,
+    FormalRV.QParamSpec.BasisRail.strideWires,
+    FormalRV.QParamSpec.BasisRail.valN_toN he, List.mem_map] at hp
+  obtain ⟨q, hq, rfl⟩ := hp
+  obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
+  simp only [List.length_map, List.length_range, Nat.zero_add] at hlt
+  refine ⟨q.2, hlt, ?_, by simp⟩
+  simp only [List.getElem_map, List.getElem_range] at hget
+  simp [hget]
+
+theorem writerCells_rangeConst_mem (de : DefEnv) (F : Nat) (c : Ctx) (LO HI : SExpr)
+    (lo hi : Nat) (bit : Bool)
+    (hlo : SExpr.evalF de F c LO = (lo : ℂ)) (hhi : SExpr.evalF de F c HI = (hi : ℂ)) :
+    ∀ p ∈ writerCells de F c (Writer.ketConst bit (Band.range Space.q LO HI)),
+      ∃ j, j < hi - lo ∧ p.1 = lo + j ∧ p.2 = bit := by
+  intro p hp
+  simp only [writerCells,
+    FormalRV.QParamSpec.BasisRail.wires_range_q de F c LO HI lo hi hlo hhi,
+    FormalRV.QParamSpec.BasisRail.strideWires, List.mem_map] at hp
+  obtain ⟨q, hq, rfl⟩ := hp
+  obtain ⟨_, hlt, hget⟩ := List.mem_zipIdx hq
+  simp only [List.length_map, List.length_range, Nat.zero_add] at hlt
+  refine ⟨q.2, hlt, ?_, rfl⟩
+  simp only [List.getElem_map, List.getElem_range] at hget
+  simp [hget]
+
+theorem notMem_strideWires (base st n w : Nat) (h : ∀ i, i < n → w ≠ base + st * i) :
+    w ∉ strideWires base st n := by
+  intro hw
+  rw [FormalRV.QParamSpec.BasisRail.strideWires, List.mem_map] at hw
+  obtain ⟨i, hi, he⟩ := hw
+  exact h i (List.mem_range.mp hi) he.symm
+
 end FormalRV.Audit.Gidney2025.LookupPP

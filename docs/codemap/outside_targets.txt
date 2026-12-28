@@ -11,8 +11,6 @@
 # CI steps that do.
 #
 # Format: one module per line.
-FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseConsume
-FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.HoareMaskedPhaseFamily
 FormalRV.Compile.Extraction.ContractedExtraction
 FormalRV.Compile.Lowering.Loops.DeclarationCeiling
 FormalRV.Compile.System.Physical.EncoderBackwards

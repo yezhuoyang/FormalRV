@@ -1,5 +1,5 @@
 import FormalRV.Audit.Beverland2022.Semantic.Composition.SourceSuccess
-import FormalRV.Audit.Zhou2025.Semantic.Composition.Loop
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Recycled.Chain
 
 /-!
 # Beverland 2022: the final branch family, from the actions of its statements
@@ -9,7 +9,7 @@ Beverland's driver `bvRecycled` is Zhou2025's `zhRecycled` at one piece (`gSep =
 `cosetPrepFromZero(bits + cm, …)` instead of the runway preparation `gePrepareRunways(bits, …)`.
 At one piece the two preparations have the same action: the runway register is one piece of
 `bits + cm` wires, its admitted input the coset preparation's (`bv_prZ0N`) and its branches the
-coset branches `k + j·N`, `j < 2^cm` (`bv_prOut`). So Zhou's chain (`Driver.zh_chain`) gives
+coset branches `k + j·N`, `j < 2^cm` (`bv_prOut`). So the shared chain (`zh_chain`) gives
 Beverland's final branch family from the coset preparations' actions (`bv_chain`), and with it the
 family equation `SourceSuccess` assumed (`bv_source_success_of_actions`).
 

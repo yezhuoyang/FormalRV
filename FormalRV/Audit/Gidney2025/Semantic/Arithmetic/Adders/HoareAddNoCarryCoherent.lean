@@ -27,7 +27,7 @@ open FormalRV.Examples.Lookup.SegCohGeneric FormalRV.QParamSpec.Basis
 open FormalRV.QParamSpec.Basis (xConj)
 open FormalRV.Examples.MeasAdder (relCom fixCom fpCell maIntRevComAt maFirstRevComAt)
 open FormalRV.Examples.MeasAdder.Spec (cxA ccxA relA)
-open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell ncCell_eq_maCells)
+open FormalRV.Examples.MeasAdder (ncCell ncCell_eq_maCells)
 open FormalRV.Audit.Gidney2025.ConstAdders (addNoCarryComAt)
 open FormalRV.Audit.Gidney2025.PPRelease (lamCZ)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (ncCell_avoids)

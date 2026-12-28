@@ -14,6 +14,7 @@ here imports a paper folder. The declarations keep the namespaces they were intr
 
 ## Find a proof by subject
 
+- [Arithmetic/BitWords](Arithmetic/BitWords.lean): bits as numbers, and words as sums of bits
 - [Arithmetic/Adders](Arithmetic/Adders/README.md)
 - [Arithmetic/Contracts](Arithmetic/Contracts/README.md)
 - [Arithmetic/PhaseProducts](Arithmetic/PhaseProducts/README.md)
@@ -29,6 +30,7 @@ here imports a paper folder. The declarations keep the namespaces they were intr
 - [FullState/Readout](FullState/Readout/README.md)
 - [FullState/Runway](FullState/Runway/README.md)
 - [FullState/Top](FullState/Top/README.md)
+- [FullState/Top/Recycled](FullState/Top/Recycled/README.md)
 - [Layout](Layout/README.md)
 - [Lookup](Lookup/README.md)
 - [ModExp](ModExp/README.md)

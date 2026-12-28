@@ -15,7 +15,7 @@ import FormalRV.QParamSpec.Hoare.Coherent.CoherentPairs
 import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Runway.HoareRunwayLowering
 import FormalRV.QParamSpec.Basis.Arithmetic.CcxLevelBasis
 import FormalRV.Examples.Lookup.LookupGeneric
-import FormalRV.Audit.Textbook.Semantic.Composition.Proof.BindingsAndFirstRows
+import FormalRV.Arithmetic.Corpus.CorpusArithCuccaroRail
 
 /-!
 # Cain–Xu full-state leaves: band leaves and carry-tree level leaves

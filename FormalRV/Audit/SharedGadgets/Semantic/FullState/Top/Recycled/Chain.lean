@@ -1,9 +1,13 @@
-import FormalRV.Audit.Zhou2025.Semantic.Composition.State
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Recycled.Word
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Lower
+import FormalRV.Audit.Semantic.Shared.Readout.Semiclassical.Recycled.Reference
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Arithmetic.HoldCtrl
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.TopRwPrefix
 
 /-!
 # The window loop and the prefix, lowered
 
-The lowered loop (`Lower.zLoopCom`) is the shared recycled-window loop (`loopCom_eq`,
+The lowered loop (`zLoopCom`) is the shared recycled-window loop (`loopCom_eq`,
 `Semiclassical.qpeLoop`): window `k` has width `qpeW wE nE k = min(wE, nE − k·wE)` and reads
 from position `k·wE` (`Semiclassical.qpeRead`).  The prefix (the two runway preparations and the
 control flip) leaves the branch family before any window (`prefix_state`), and with the window

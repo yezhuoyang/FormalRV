@@ -4,6 +4,7 @@ import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPRow
 import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupPPValue
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
+import FormalRV.QParamSpec.Basis.Rail.SumAndProduct
 
 /-!
 # The power-product word and the `powerProductRelease` bands
@@ -112,6 +113,35 @@ def pprWordE : SExpr :=
 
 def pprPre : Writer := pprAddrW.tensor (Writer.ketE pprWordE pprPPBand)
 def pprPost : Writer := pprAddrW.tensor (Writer.ketConst false pprPPBand)
+
+open FormalRV.QParamSpec.BasisRail (valN_var valN_pow valN_sum)
+
+/-- **The word the `assumes` names, evaluated** in any define table with these `bit` and `ppSpec`. -/
+theorem pprWord_value (de : DefEnv)
+    (hbit : de.find? (fun p => p.1 == "bit")
+      = some ("bit", { params := ["e", "k"],
+                       body := SExpr.mod (SExpr.shr (.var "e") (.var "k")) (.lit 2) }))
+    (hpp : de.find? (fun p => p.1 == "ppSpec")
+      = some ("ppSpec", { params := ["k", "a", "S"], body := ppSpecBody }))
+    (F : Nat) (cx : Ctx) (k a : Nat)
+    (hkl : cx.lookupVar "k" = ((k : Nat) : ℂ))
+    (hal : cx.lookupVar "a" = ((a : Nat) : ℂ)) :
+    SExpr.evalF de (F + 2) cx pprWordE = ((ppWordN a k : Nat) : ℂ) := by
+  have hkv : SExpr.evalF de (F + 2) cx ((SExpr.lit 2).pow (SExpr.var "k"))
+      = ((2 ^ k : Nat) : ℂ) :=
+    valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hkl)
+  rw [pprWordE]
+  refine (valN_sum de (F + 2) cx "S" _ _ (2 ^ k)
+    (fun S => ppProd a S k * 2 ^ S) hkv ?_).trans rfl
+  intro S _
+  refine evalF_mul_nat de (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
+  · refine ppSpec_value de hbit hpp F (cx.withVar "S" ((S : Nat) : ℂ)) _ _ _ k a S
+      ?_ ?_ ?_
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hkl)
+    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hal)
+    · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
+  · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
+      (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
 
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 

@@ -29,7 +29,7 @@ open FormalRV.Examples.Lookup.SegCohLowering (toBaseCom_seq_some toBaseCom_CX to
 open ResourceProof (gGadgets gQftStage_defines)
 open HoareQftStageContract (stageCom stage_comOK stage_avoids)
 open FormalRV.Audit.Gidney2025.ConstAdders (addNoCarryComAt)
-open FormalRV.Audit.Gidney2025.MeasAdderShared (ncCell)
+open FormalRV.Examples.MeasAdder (ncCell)
 open FormalRV.Examples.MeasAdder (fpCell relCom fixCom)
 open FormalRV.Audit.Gidney2025.HoareAddNoCarryAvoids (addNoCarryComAt_avoids)
 open FormalRV.Audit.Gidney2025.HoareModAddBackPhysical (cRz_wellTyped relCom_comOK fpCell_comOK

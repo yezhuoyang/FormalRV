@@ -1,3 +1,4 @@
+import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableLoop
 import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupTableSyntax
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
 import FormalRV.Audit.SharedGadgets.Semantic.Lookup.LookupTableCircuit

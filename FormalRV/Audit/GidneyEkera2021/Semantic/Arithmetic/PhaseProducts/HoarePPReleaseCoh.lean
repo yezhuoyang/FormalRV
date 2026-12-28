@@ -56,7 +56,7 @@ theorem parsed_call_lower (dim k ab pp cb fuel : Nat) (aenv : ArrEnv) (env venv 
   rw [show fuel + 10 = fuel + 9 + 1 from rfl,
     elab_call_idM ResourceProof.geGadgets aenv (fuel + 9) env hfind
       [.lit k, .lit ab, .lit pp, .lit cb] rfl, hsub]
-  exact ppr_body_lower ResourceProof.geGadgets dim k ab pp cb fuel _ _ _ _ aenv env venv
+  exact Gidney2025.PPRelease.rel_body_lower ResourceProof.geGadgets dim k ab pp cb fuel _ _ _ _ aenv env venv
     rfl rfl (fun _ => rfl) (fun _ => rfl) (fun _ => rfl)
     (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
 

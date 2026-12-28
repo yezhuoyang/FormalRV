@@ -1,7 +1,5 @@
 import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.PhaseProducts.PowerProduct
 import FormalRV.Audit.GidneyEkera2021.Resource.Logical.Gadgets.Chain
-import FormalRV.Audit.Gidney2025.Semantic.Lookup.LookupPPValue
-import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
 import FormalRV.Examples.Lookup.SegCohLowering
 import FormalRV.QParamSpec.Basis.CZBasis
 import FormalRV.Verifier.ProofGate
@@ -14,10 +12,10 @@ The block `powerProductRelease` of `GE2021.prog`, over the gadget with record ba
 `c: cb + 2^k - k - 1`, uncomputes `powerProduct`: the `2^k`-wide power-product tree is measured away
 and the address band comes back untouched, at the cost of `2^k - k - 1` uniform record bits. Its
 `assumes` is not a state the caller prepares from `|0⟩` but the tree `powerProduct` left behind.
-This module proves that GE2021's parse of the body is definitionally Gidney2025's
-(`pprBody_eq_ppRelBody`), lowers the body at an arbitrary gadget environment (`ppr_cell_lower`,
-`ppr_inner_lower`, `ppr_outer_lower`, `ppr_undo_lower`, `ppr_body_lower`), and shows that the parsed
-`assumes` expression evaluates to the power-product word `ppWordN` of
+This module proves that GE2021's parse of the body is the shared body `ppRelBody`
+(`pprBody_eq_ppRelBody`), whose lowering is in
+`SharedGadgets/Semantic/Arithmetic/PhaseProducts/PPReleaseLowering`, and that the parsed `assumes`
+expression evaluates to the power-product word `ppWordN` of
 `SharedGadgets/Semantic/Arithmetic/PhaseProducts/PowerProductRelease` (`ppr_word_value`).
 
 ## The block
@@ -79,169 +77,10 @@ open FormalRV.QParamSpec.BasisRail (toBaseCom_unrollAsc)
 
 /-! ## §R0 The block, bound — the artifact, never a draft and never a hand-built `SpecBlock` -/
 
-/-- The two papers' transcriptions are the same `Circ`.  `pprBody` is GE2021's pinned parse
-(`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`), `ppRelBody` is Gidney-25's;
-they are definitionally equal, which is what lets §R1 reuse `Gidney2025.Semantic.PPReleaseLowering`
-instead of re-deriving it. -/
+/-- GE2021's parse of the body (`pprBody`, pinned in
+`FormalRV/Audit/GidneyEkera2021/Resource/Logical/Gadgets/Chain.lean`) is the shared body
+`ppRelBody`, so the shared lowering `rel_body_lower` applies to it. -/
 theorem pprBody_eq_ppRelBody (K A P CB : GExpr) : pprBody K A P CB = ppRelBody K A P CB := rfl
-
-/-! ## §R1 The lowering, at an arbitrary gadget environment
-
-`FormalRV.Audit.Gidney2025.Semantic.PPReleaseLowering` proves exactly this at `gGadgets`.  The body
-is a leaf (no `Circ.call`), so the gadget environment is inert -- but the shipped statements pin it,
-so the five theorems are re-run here with it abstract.  The proofs are the shipped ones verbatim. -/
-
-theorem ppr_cell_lower (genv : GadgetEnv) (dim k addrBase ppBase cb i s gf : Nat)
-    (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (eenv venv : VarEnv) (hik : i < k)
-    (hk : ∀ x : Nat, kE.eval (("S", x) :: eenv) aenv = k)
-    (hab : ∀ x : Nat, abE.eval (("S", x) :: eenv) aenv = addrBase)
-    (hpb : ∀ x : Nat, pbE.eval (("S", x) :: eenv) aenv = ppBase)
-    (hcbv : ∀ x : Nat, cbE.eval (("S", x) :: eenv) aenv = cb)
-    (hi : ∀ x : Nat, (GExpr.var "i").eval (("S", x) :: eenv) aenv = i) :
-    (elabAt genv aenv (gf + 6) (("S", 1 + s) :: eenv) (relCellCirc kE abE pbE cbE)).toBaseCom
-        aenv dim venv 0
-      = some (relInnerCell dim k addrBase ppBase i (cb + wsum (relW k) i) s lamCZ) := by
-  have hS : (GExpr.var "S").eval (("S", 1 + s) :: eenv) aenv = 1 + s := by simp [nexpr_eval]
-  have hanc : (ancE kE pbE).eval (("S", 1 + s) :: eenv) aenv
-      = ppBase + (1 + s) + 2 ^ (k - 1 - i) := by
-    show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv
-        + 2 ^ (kE.eval _ aenv - 1 - (GExpr.var "i").eval _ aenv) = _
-    rw [hpb (1 + s), hS, hk (1 + s), hi (1 + s)]
-  have hslot : (slotE kE cbE).eval (("S", 1 + s) :: eenv) aenv = cb + wsum (relW k) i + s := by
-    show cbE.eval _ aenv
-        + (2 ^ (GExpr.var "i").eval _ aenv - 1) * 2 ^ (kE.eval _ aenv
-            - (GExpr.var "i").eval _ aenv)
-        - (GExpr.var "i").eval _ aenv + ((GExpr.var "S").eval _ aenv - 1) = _
-    rw [hcbv (1 + s), hk (1 + s), hi (1 + s), hS]
-    exact slot_spelling k cb i s hik
-  have hctl : (czCtlE pbE).eval (("S", 1 + s) :: eenv) aenv = ppBase + (1 + s) := by
-    show pbE.eval _ aenv + (GExpr.var "S").eval _ aenv = _
-    rw [hpb (1 + s), hS]
-  have htgt : (czTgtE kE abE).eval (("S", 1 + s) :: eenv) aenv = addrBase + (k - 1 - i) := by
-    show abE.eval _ aenv + kE.eval _ aenv - 1 - (GExpr.var "i").eval _ aenv = _
-    rw [hab (1 + s), hk (1 + s), hi (1 + s)]
-    omega
-  rw [relCellCirc, FormalRV.QParam.elab_seq, FormalRV.QParam.elab_H, FormalRV.QParam.elab_seq,
-    FormalRV.QParam.elab_measure, FormalRV.QParam.elab_cif, FormalRV.QParam.elab_seq,
-    FormalRV.QParam.elab_ctrl, FormalRV.QParam.elab_Rz, FormalRV.QParam.elab_X,
-    hanc, hslot, hctl, htgt]
-  show (Circ.seq (Circ.H (GExpr.lit _))
-      (Circ.seq (Circ.measure (GExpr.lit _) (GExpr.lit _))
-        (Circ.cif (GExpr.lit _)
-          (Circ.seq (Circ.ctrl (GExpr.lit _) (Circ.Rz (GExpr.lit _) (GExpr.lit 0)))
-            (Circ.X (GExpr.lit _)))))).toBaseCom aenv dim venv 0 = _
-  refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_H aenv dim venv _)
-    (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_measure aenv dim venv _ _)
-      (toBaseCom_cif aenv dim venv _ _ _
-        (toBaseCom_seq_some aenv dim venv 0 _ _ _ _ (toBaseCom_cz dim _ _ aenv venv)
-          (toBaseCom_X aenv dim venv _))))
-
-theorem ppr_inner_lower (genv : GadgetEnv) (dim k addrBase ppBase cb i gf : Nat)
-    (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (eenv venv : VarEnv) (hik : i < k)
-    (hk0 : kE.eval eenv aenv = k)
-    (hi0 : (GExpr.var "i").eval eenv aenv = i)
-    (hk : ∀ x : Nat, kE.eval (("S", x) :: eenv) aenv = k)
-    (hab : ∀ x : Nat, abE.eval (("S", x) :: eenv) aenv = addrBase)
-    (hpb : ∀ x : Nat, pbE.eval (("S", x) :: eenv) aenv = ppBase)
-    (hcbv : ∀ x : Nat, cbE.eval (("S", x) :: eenv) aenv = cb)
-    (hi : ∀ x : Nat, (GExpr.var "i").eval (("S", x) :: eenv) aenv = i) :
-    (elabAt genv aenv (gf + 7) eenv (relInnerCirc kE abE pbE cbE)).toBaseCom aenv dim venv 0
-      = some (relInnerBlk dim k addrBase ppBase i (cb + wsum (relW k) i) lamCZ) := by
-  rw [relInnerCirc, FormalRV.QParam.elab_forRange]
-  have hcnt : ((GExpr.lit 2).pow ((kE.sub (GExpr.lit 1)).sub (GExpr.var "i"))).eval
-        eenv aenv - (GExpr.lit 1).eval eenv aenv = 2 ^ (k - 1 - i) - 1 := by
-    show 2 ^ (kE.eval eenv aenv - 1 - (GExpr.var "i").eval eenv aenv) - 1 = _
-    rw [hk0, hi0]
-  have hlo : (GExpr.lit 1).eval eenv aenv = 1 := rfl
-  rw [hcnt, hlo]
-  exact toBaseCom_unrollAsc aenv dim venv 0 _
-    (fun s => relInnerCell dim k addrBase ppBase i (cb + wsum (relW k) i) s lamCZ)
-    (fun s => ppr_cell_lower genv dim k addrBase ppBase cb i s gf kE abE pbE cbE aenv eenv venv hik
-      hk hab hpb hcbv hi)
-    (2 ^ (k - 1 - i) - 1)
-
-theorem ppr_outer_lower (genv : GadgetEnv) (dim k addrBase ppBase cb gf : Nat)
-    (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
-    (hki : ∀ x : Nat, kE.eval (("i", x) :: env) aenv = k)
-    (hk : ∀ x y : Nat, kE.eval (("S", y) :: ("i", x) :: env) aenv = k)
-    (hab : ∀ x y : Nat, abE.eval (("S", y) :: ("i", x) :: env) aenv = addrBase)
-    (hpb : ∀ x y : Nat, pbE.eval (("S", y) :: ("i", x) :: env) aenv = ppBase)
-    (hcbv : ∀ x y : Nat, cbE.eval (("S", y) :: ("i", x) :: env) aenv = cb) :
-    (elabAt genv aenv (gf + 8) env (relOuterCirc kE abE pbE cbE)).toBaseCom aenv dim venv 0
-      = some (relMeasPhase dim k addrBase ppBase cb lamCZ) := by
-  rw [relOuterCirc, FormalRV.QParam.elab_forRange]
-  have hcnt : kE.eval env aenv - (GExpr.lit 0).eval env aenv = k := by
-    show kE.eval env aenv - 0 = _
-    rw [hk0]
-    omega
-  have hlo : (GExpr.lit 0).eval env aenv = 0 := rfl
-  rw [hcnt, hlo]
-  show _ = some ((List.range k).foldl
-    (fun acc i => Com.useq acc (relInnerBlk dim k addrBase ppBase i (cb + wsum (relW k) i) lamCZ))
-      Com.cskip)
-  refine toBaseCom_unrollAsc_lt aenv dim venv 0 _ _ k (fun i hik => ?_)
-  simp only [Nat.zero_add]
-  have hiv : (GExpr.var "i").eval (("i", i) :: env) aenv = i := by simp [nexpr_eval]
-  exact ppr_inner_lower genv dim k addrBase ppBase cb i gf kE abE pbE cbE aenv (("i", i) :: env)
-    venv hik (hki i) hiv (fun x => hk i x) (fun x => hab i x) (fun x => hpb i x)
-    (fun x => hcbv i x) (fun x => by simp [nexpr_eval])
-
-theorem ppr_undo_lower (genv : GadgetEnv) (dim k addrBase ppBase gf : Nat)
-    (kE abE pbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
-    (hpb0 : pbE.eval env aenv = ppBase)
-    (hab : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
-    (hpb : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase) :
-    (elabAt genv aenv (gf + 8) env (relUndoCirc kE abE pbE)).toBaseCom aenv dim venv 0
-      = some (relUndo dim k addrBase ppBase) := by
-  rw [relUndoCirc, FormalRV.QParam.elab_seq]
-  show _ = some (Com.useq _ _)
-  refine toBaseCom_seq_some aenv dim venv 0 _ _ _ _ ?_ ?_
-  · rw [FormalRV.QParam.elab_forRange]
-    have hcnt : kE.eval env aenv - (GExpr.lit 0).eval env aenv = k := by
-      show kE.eval env aenv - 0 = _
-      rw [hk0]; omega
-    have hlo : (GExpr.lit 0).eval env aenv = 0 := rfl
-    rw [hcnt, hlo]
-    refine toBaseCom_unrollAsc aenv dim venv 0 _
-      (fun i => Com.embedU (BaseUCom.CNOT (addrBase + i) (ppBase + 2 ^ i))) (fun i => ?_) k
-    rw [FormalRV.QParam.elab_CX]
-    have h1 : (abE.add (GExpr.var "i")).eval (("i", 0 + i) :: env) aenv = addrBase + i := by
-      show abE.eval _ aenv + (GExpr.var "i").eval _ aenv = _
-      rw [hab (0 + i)]
-      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [nexpr_eval]
-      rw [hh]
-    have h2 : (pbE.add ((GExpr.lit 2).pow (GExpr.var "i"))).eval (("i", 0 + i) :: env) aenv
-        = ppBase + 2 ^ i := by
-      show pbE.eval _ aenv + 2 ^ (GExpr.var "i").eval _ aenv = _
-      rw [hpb (0 + i)]
-      have hh : (GExpr.var "i").eval (("i", 0 + i) :: env) aenv = i := by simp [nexpr_eval]
-      rw [hh]
-    rw [h1, h2]
-    exact toBaseCom_CX aenv dim venv _ _
-  · rw [FormalRV.QParam.elab_X, hpb0]
-    exact toBaseCom_X aenv dim venv _
-
-theorem ppr_body_lower (genv : GadgetEnv) (dim k addrBase ppBase cb gf : Nat)
-    (kE abE pbE cbE : GExpr) (aenv : ArrEnv) (env venv : VarEnv)
-    (hk0 : kE.eval env aenv = k)
-    (hpb0 : pbE.eval env aenv = ppBase)
-    (habi : ∀ x : Nat, abE.eval (("i", x) :: env) aenv = addrBase)
-    (hpbi : ∀ x : Nat, pbE.eval (("i", x) :: env) aenv = ppBase)
-    (hki : ∀ x : Nat, kE.eval (("i", x) :: env) aenv = k)
-    (hk : ∀ x y : Nat, kE.eval (("S", y) :: ("i", x) :: env) aenv = k)
-    (hab : ∀ x y : Nat, abE.eval (("S", y) :: ("i", x) :: env) aenv = addrBase)
-    (hpb : ∀ x y : Nat, pbE.eval (("S", y) :: ("i", x) :: env) aenv = ppBase)
-    (hcbv : ∀ x y : Nat, cbE.eval (("S", y) :: ("i", x) :: env) aenv = cb) :
-    (elabAt genv aenv (gf + 9) env (pprBody kE abE pbE cbE)).toBaseCom aenv dim venv 0
-      = some (ppReleaseCom dim k addrBase ppBase cb lamCZ) := by
-  rw [pprBody_eq_ppRelBody, ppRelBody, FormalRV.QParam.elab_seq]
-  show _ = some (Com.useq _ _)
-  exact toBaseCom_seq_some aenv dim venv 0 _ _ _ _
-    (ppr_outer_lower genv dim k addrBase ppBase cb gf kE abE pbE cbE aenv env venv
-      hk0 hki hk hab hpb hcbv)
-    (ppr_undo_lower genv dim k addrBase ppBase gf kE abE pbE aenv env venv hk0 hpb0 habi hpbi)
 
 /-! ## §R3 The parse, pinned -/
 
@@ -259,21 +98,8 @@ open FormalRV.Examples.MeasAdder.Spec (bandMix)
 theorem ppr_word_value (F : Nat) (cx : Ctx) (k a : Nat)
     (hkl : cx.lookupVar "k" = ((k : Nat) : ℂ))
     (hal : cx.lookupVar "a" = ((a : Nat) : ℂ)) :
-    SExpr.evalF geDefs (F + 2) cx pprWordE = ((ppWordN a k : Nat) : ℂ) := by
-  have hkv : SExpr.evalF geDefs (F + 2) cx ((SExpr.lit 2).pow (SExpr.var "k"))
-      = ((2 ^ k : Nat) : ℂ) :=
-    valN_pow _ _ _ _ _ 2 k (evalF_lit_any _ _ _ _) (valN_var _ _ _ _ _ hkl)
-  rw [pprWordE]
-  refine (valN_sum geDefs (F + 2) cx "S" _ _ (2 ^ k)
-    (fun S => ppProd a S k * 2 ^ S) hkv ?_).trans rfl
-  intro S _
-  refine evalF_mul_nat geDefs (F + 2) _ _ _ (ppProd a S k) (2 ^ S) ?_ ?_
-  · refine ge_ppSpec_value F (cx.withVar "S" ((S : Nat) : ℂ)) k a S ?_ ?_ ?_
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hkl)
-    · exact valN_var _ _ _ _ _ (by simpa [Ctx.withVar, Ctx.lookupVar] using hal)
-    · exact valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar])
-  · exact valN_pow _ _ _ _ _ 2 S (evalF_lit_any _ _ _ _)
-      (valN_var _ _ _ _ _ (by simp [Ctx.withVar, Ctx.lookupVar]))
+    SExpr.evalF geDefs (F + 2) cx pprWordE = ((ppWordN a k : Nat) : ℂ) :=
+  pprWord_value geDefs ge_bit_lookup ge_ppSpec_lookup F cx k a hkl hal
 
 open FormalRV.Audit.GidneyEkera2021.ResourceProof
   (ppReleaseCost powerProductRelease_elab_cost cliffPPRelease_value_gen measPPRelease_value_gen)
@@ -281,10 +107,5 @@ open FormalRV.Audit.GidneyEkera2021.ResourceProof
 end FormalRV.Audit.GidneyEkera2021.SemanticProof
 
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.pprBody_eq_ppRelBody
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_cell_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_inner_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_outer_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_undo_lower
-#verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_body_lower
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.ppr_word_value
 #verify_clean FormalRV.Audit.GidneyEkera2021.SemanticProof.relAct_clears_pp_at_every_k

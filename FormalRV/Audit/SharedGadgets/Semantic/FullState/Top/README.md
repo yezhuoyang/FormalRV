@@ -21,3 +21,4 @@ states the row on the parse of `GE2021.prog`; Zhou2025's, Jacinto2026's and Cain
   (`RwTopReq`, `clause_of_period_guard`).
 - [TopRwTable](TopRwTable.lean): the arguments and body of the table define `geTableValue` (`tableBodyS`).
 - [TopRwProg](TopRwProg.lean): the runway top program's address bands (`topA0R`, `topA1R`).
+- [Recycled](Recycled/README.md): the drivers that read the exponent window by window on recycled wires.

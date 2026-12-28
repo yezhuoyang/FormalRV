@@ -217,9 +217,9 @@ theorem cascade_command (dim n : Nat) : gateCom dim (HoareForwardSource.cascadeG
 
 /-- the adder's release trip `k` is the call whose row is `row (branch J k)` -/
 theorem release_command (dim J cb k : Nat) :
-    MeasAdderShared.ncCell dim 0 (J+2) cb k =
+    FormalRV.Examples.MeasAdder.ncCell dim 0 (J+2) cb k =
       HoareReverseSource.command (branch J k) (vals dim J cb k) := by
-  rw [MeasAdderShared.ncCell_eq_maCells]
+  rw [FormalRV.Examples.MeasAdder.ncCell_eq_maCells]
   unfold branch
   by_cases h : J - k = 0
   · rw [ite_eq_left (by omega : J + 2 - 2 - k = 0), ite_eq_left h]
@@ -813,9 +813,9 @@ theorem branch_ne_last (J k : Nat) : branch J k ≠ .last := by
   split <;> simp
 
 theorem release_commandP (dim J cb k off : Nat) :
-    MeasAdderShared.ncCell dim off (J+2) cb k =
+    FormalRV.Examples.MeasAdder.ncCell dim off (J+2) cb k =
       commandAt (branch J k) (HoareAddNoCarryChain.vals dim J cb k) off := by
-  rw [MeasAdderShared.ncCell_eq_maCells]
+  rw [FormalRV.Examples.MeasAdder.ncCell_eq_maCells]
   unfold branch
   by_cases h : J - k = 0
   · rw [ite_eq_left (by omega : J + 2 - 2 - k = 0), ite_eq_left h]
@@ -833,7 +833,7 @@ theorem release_commandP (dim J cb k off : Nat) :
 /-- trip `k`'s placed marginal word action, from its placed relation-class row alone -/
 theorem release_pairsP (dim J cb k off : Nat) (c : Ctx) (hk : k < J + 1)
     (hcb : off + 3*(J+2) ≤ cb) (hd : cb + (J+1) ≤ dim) (hoff : off < dim) :
-    MargAction (MeasAdderShared.ncCell dim off (J+2) cb k) (inpP J cb off k) [cb + k]
+    MargAction (FormalRV.Examples.MeasAdder.ncCell dim off (J+2) cb k) (inpP J cb off k) [cb + k]
       (outP J cb off k) := by
   set v := HoareAddNoCarryChain.vals dim J cb k with hvdef
   have hvi : v "i" = J - k := by rw [hvdef]; exact HoareAddNoCarryChain.vals_i dim J cb k
@@ -908,7 +908,7 @@ theorem placed_block (F dim n cb : Nat) (c : Ctx) (h : Vals c dim n cb) :
     · exact h.hcb
   unfold ConstAdders.addNoCarryComAt
   apply block_of_partsP F dim n cb off _ hv (base_value c off) _ _
-    (fun k ↦ MeasAdderShared.ncCell dim off n cb k)
+    (fun k ↦ FormalRV.Examples.MeasAdder.ncCell dim off n cb k)
   intro hn hcb hd
   obtain ⟨J, rfl⟩ : ∃ J, n = J + 2 := ⟨n - 2, by omega⟩
   rw [show J + 2 - 2 = J by omega, show J + 2 - 1 = J + 1 by omega]

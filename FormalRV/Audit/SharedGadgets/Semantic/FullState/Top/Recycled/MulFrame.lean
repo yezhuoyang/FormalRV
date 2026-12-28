@@ -1,4 +1,6 @@
-import FormalRV.Audit.Zhou2025.Semantic.Composition.Lower
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Recycled.Window
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.ModExp.MulRwWords
+import FormalRV.Audit.SharedGadgets.Semantic.FullState.Top.Measure
 
 /-!
 # The multiplication of window `m`, framed for the window loop

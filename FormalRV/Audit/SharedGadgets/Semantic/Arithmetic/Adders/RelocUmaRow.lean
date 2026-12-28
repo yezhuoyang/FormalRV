@@ -1,14 +1,13 @@
-import FormalRV.Audit.CainXu2026.Semantic.Arithmetic.Adders.RelocMajRow
+import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.Adders.RelocMajRow
 
 /-!
-# Setup for the parsed `relocUmaChainRev` row
+# The UMA half of the relocated Cuccaro adder
 
-This module prepares the parsed `relocUmaChainRev` row, the reversed UMA half of the relocated
-Cuccaro adder, whose input is the MAJ half's output and whose output is the sum modulo `2^n` with
-the addend restored and the carry wire clean. It defines the sum word `sumE` and the writer
-`outWriter`, proves that the UMA fold is local and well typed (`umaGate_gIn`, `umaGate_local`,
-`umaGate_wellTyped`), and gives the encoding facts `encReloc_off` and `not_mWin`. The row itself on
-the lowered fold (§3) is not proved in this module.
+The row `relocUmaChainRev` takes the output of the MAJ half to the sum modulo `2^n`, with the addend
+restored and the carry wire clean. This module states what every program's row of it needs: the sum
+`sumE` and the writer `outWriter`. It proves that the UMA fold is local and well typed
+(`umaGate_gIn`, `umaGate_local`, `umaGate_wellTyped`) and gives the encoding facts `encReloc_off`
+and `not_mWin`. No program is read.
 -/
 
 set_option autoImplicit false
@@ -20,12 +19,10 @@ open FormalRV.QParamSpec.QParamSpec.Binding
 open FormalRV.QParamSpec.BasisRail FormalRV.QParamSpec.BasisRelocAdder
 open FormalRV.QParamSpec.CallFrame FormalRV.QParamSpec.Hoare FormalRV.QParamSpec.SeqBasisWriter
 open FormalRV.Shor.Program.GateLang FormalRV.Framework FormalRV.Arithmetic
-open FormalRV.QParam (elabAt)
-open FormalRV.Audit.CainXu2026.SemanticProof (cxDefs cxGadgets relocUmaChainRev_lower)
 open FormalRV.Audit.CainXu2026.RelocWords
 open FormalRV.Audit.CainXu2026.RelocMajRow
 
-/-! ## §0 The binding and the parse pins -/
+/-! ## §0 The output writer -/
 
 def sumE : SExpr := SExpr.mod (SExpr.add (.var "x") (.var "y")) ((SExpr.lit 2).pow (.var "n"))
 /-- `|(x+y)%2^n⟩_acc ⊗ |y⟩_add ⊗ |0⟩_carry` -/

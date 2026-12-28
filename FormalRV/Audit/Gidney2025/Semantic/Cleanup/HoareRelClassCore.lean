@@ -1,7 +1,5 @@
 import FormalRV.Audit.SharedGadgets.Semantic.FullState.Core.WordContract
 import FormalRV.Audit.Gidney2025.Semantic.Arithmetic.Adders.HoareAddNoCarryCoherent
-import FormalRV.Audit.GidneyEkera2021.Semantic.Arithmetic.Adders.HoareSharedRelocChains
-import FormalRV.Audit.GidneyEkera2021.Semantic.Lookup.HoarePhaseTableSource
 import FormalRV.Audit.SharedGadgets.Semantic.ModExp.HoareLoadedStateValue
 import FormalRV.Audit.SharedGadgets.Semantic.Arithmetic.PhaseProducts.PPReleaseLowering
 

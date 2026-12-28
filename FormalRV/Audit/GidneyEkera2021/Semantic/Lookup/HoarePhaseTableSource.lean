@@ -44,29 +44,13 @@ theorem coefficient_lookup : geDefs.find? (fun p => p.1 == "gePhaseCoeff") =
 theorem word_lookup : geDefs.find? (fun p => p.1 == "gePhaseWord") =
     some ("gePhaseWord", { params := ["w", "tOff", "i", "lo"], body := wordBody }) := rfl
 
-/-- The existing power-product evaluator proof, exposed at arbitrary argument
-expressions so callers do not need the callee's internal variable names. -/
+/-- `ppSpec` at arbitrary argument expressions evaluates to `ppProd`. -/
 theorem ppSpec_value_args (F : Nat) (c : Ctx) (K A S : SExpr) (k a s : Nat)
     (hk : SExpr.evalF geDefs (F + 1) c K = (k : ℂ))
     (ha : SExpr.evalF geDefs (F + 1) c A = (a : ℂ))
     (hs : SExpr.evalF geDefs (F + 1) c S = (s : ℂ)) :
-    SExpr.evalF geDefs (F + 2) c (.app "ppSpec" [K, A, S]) = (ppProd a s k : ℂ) := by
-  have hunf : SExpr.evalF geDefs (F + 2) c (.app "ppSpec" [K, A, S]) =
-      SExpr.evalF geDefs (F + 1)
-        { c with vars := [("k", SExpr.evalF geDefs (F + 1) c K),
-          ("a", SExpr.evalF geDefs (F + 1) c A),
-          ("S", SExpr.evalF geDefs (F + 1) c S)] ++ c.vars } ppSpecBody := by
-    conv_lhs => rw [SExpr.evalF]
-    rw [ge_ppSpec_lookup]
-    rfl
-  rw [hunf, hk, ha, hs]
-  let c' : Ctx := { c with vars := [("k", (k : ℂ)), ("a", (a : ℂ)), ("S", (s : ℂ))] ++ c.vars }
-  change SExpr.evalF geDefs (F + 1) c' ppSpecBody = _
-  rw [ppSpecBody, valN_prod geDefs (F + 1) c' "j" (.var "k") _ k
-    (fun j => ppFactor a s j) (valN_var _ _ _ _ _ rfl) ?_, foldl_ppFactor]
-  intro j hj
-  apply ge_ppFactor_value F (c'.withVar "j" (j : ℂ)) a s j <;>
-    exact valN_var _ _ _ _ _ (by simp [c', Ctx.withVar, Ctx.lookupVar])
+    SExpr.evalF geDefs (F + 2) c (.app "ppSpec" [K, A, S]) = (ppProd a s k : ℂ) :=
+  ppSpec_value geDefs ge_bit_lookup ge_ppSpec_lookup F c K A S k a s hk ha hs
 
 /-- Source coefficient evaluation needs a constant amount of application fuel;
 its bounded sum does not recurse through a fuel-truncated table definition. -/

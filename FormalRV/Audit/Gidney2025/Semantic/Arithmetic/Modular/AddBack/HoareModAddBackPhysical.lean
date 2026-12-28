@@ -18,7 +18,7 @@ open FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.BasisRail
 open FormalRV.Shor.ProgramAdapters.BaseComCPTP
 open FormalRV.Examples.MeasAdder (fpCell relCom)
-open MeasAdderShared (ncCell)
+open FormalRV.Examples.MeasAdder (ncCell)
 open ConstAdders (addNoCarryComAt)
 open HoareModAddBackPlacement (Layout command)
 open ModAddBackRow (flagW releaseCell)
