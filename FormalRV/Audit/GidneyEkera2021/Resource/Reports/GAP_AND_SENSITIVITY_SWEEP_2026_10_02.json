@@ -24,7 +24,7 @@
   "compile_s": 815,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\base\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\base\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -89,7 +89,7 @@
   "compile_s": 785,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\all_caps_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\all_caps_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 3385913829501377,
@@ -137,7 +137,7 @@
   "compile_s": 1033,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -185,7 +185,7 @@
   "compile_s": 809,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -233,7 +233,7 @@
   "compile_s": 757,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\ancbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -283,7 +283,7 @@
   "compile_s": 897,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\board_half\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\board_half\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -331,7 +331,7 @@
   "compile_s": 628,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_100GBps\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_100GBps\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1650247764218618,
@@ -445,7 +445,7 @@
   "compile_s": 560,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2120221683213357,
@@ -493,7 +493,7 @@
   "compile_s": 533,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\classbw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -541,7 +541,7 @@
   "compile_s": 885,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1224033060786879,
@@ -589,7 +589,7 @@
   "compile_s": 989,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1641575813498938,
@@ -637,7 +637,7 @@
   "compile_s": 658,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decbw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1213625227463007,
@@ -685,7 +685,7 @@
   "compile_s": 814,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1319130059550307,
@@ -733,7 +733,7 @@
   "compile_s": 752,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_100000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\declat_100000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2347710522260549,
@@ -781,7 +781,7 @@
   "compile_s": 751,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_2000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1428883292809119,
@@ -829,7 +829,7 @@
   "compile_s": 551,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2191036177801278,
@@ -877,7 +877,7 @@
   "compile_s": 658,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\decoders_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1436320572171135,
@@ -925,7 +925,7 @@
   "compile_s": 865,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2045065841721807,
@@ -973,7 +973,7 @@
   "compile_s": 725,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_14\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\factories_14\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -1021,7 +1021,7 @@
   "compile_s": 742,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1343955998703453,
@@ -1069,7 +1069,7 @@
   "compile_s": 882,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_400\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\frame_400\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2185579257288147,
@@ -1117,7 +1117,7 @@
   "compile_s": 734,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1084463282888272,
@@ -1165,7 +1165,7 @@
   "compile_s": 740,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\gates_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2063236295950609,
@@ -1218,7 +1218,7 @@
   "compile_s": 763,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\joint_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\joint_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2611611556122952,
@@ -1266,7 +1266,7 @@
   "compile_s": 738,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_13500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_13500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1278614336558147,
@@ -1314,7 +1314,7 @@
   "compile_s": 671,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_270000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_270000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1637947564422487,
@@ -1375,7 +1375,7 @@
   "compile_s": 674,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_67500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\magic_67500\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1311266442740147,
@@ -1427,7 +1427,7 @@
   "compile_s": 571,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\optimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\optimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 787094606491717,
@@ -1483,7 +1483,7 @@
   "compile_s": 678,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\paper_literal\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\paper_literal\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1118177190291216,
@@ -1544,7 +1544,7 @@
   "compile_s": 783,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_125000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_125000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2045492070088416,
@@ -1592,7 +1592,7 @@
   "compile_s": 735,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_500000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_500000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1603344155893887,
@@ -1673,7 +1673,7 @@
   "compile_s": 817,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.02\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2045065841721807,
@@ -1721,7 +1721,7 @@
   "compile_s": 925,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pargates_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1408696391683647,
@@ -1772,7 +1772,7 @@
   "compile_s": 845,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pessimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\pessimistic\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 3154168919199459,
@@ -1821,7 +1821,7 @@
   "compile_s": 970,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route10_bw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route10_bw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1306192257461309,
@@ -1902,7 +1902,7 @@
   "compile_s": 962,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 3133219151991833,
@@ -1963,7 +1963,7 @@
   "compile_s": 968,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_1000\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2139255728904254,
@@ -2011,7 +2011,7 @@
   "compile_s": 975,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_30\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_30\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1734674939457691,
@@ -2059,7 +2059,7 @@
   "compile_s": 926,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_300\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\route_300\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1454837344586598,
@@ -2107,7 +2107,7 @@
   "compile_s": 890,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.1\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 3358289649013889,
@@ -2168,7 +2168,7 @@
   "compile_s": 724,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.25\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.25\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 2134549477123765,
@@ -2216,7 +2216,7 @@
   "compile_s": 724,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x0.5\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1585764015205203,
@@ -2264,7 +2264,7 @@
   "compile_s": 828,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x10\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1232125517227073,
@@ -2312,7 +2312,7 @@
   "compile_s": 736,
   "log_tail": [
    "C4 group bounds: every group element is provably in bounds",
-   "Compiled C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> C:\\Users\\yezhu\\Documents\\FormalRV\\compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
+   "Compiled compiler\\_scratch\\ge2021-gaps-20261002\\base.qec -> compiler\\_scratch\\ge2021-gaps-20261002\\sweep_v2\\routebw_x2\\out.sysprog (staged). VM admission and Lean certification are separate checks.",
    "System artifact contains unbindable table reads: T, Tbar, synthAnc, synthBits"
   ],
   "runtime_ns": 1320142876890455,

@@ -27,7 +27,7 @@
         "mode": "resource-only-upper-bound",
         "full_resource_validation": true,
         "allocation_lifetimes": "checked_compositionally",
-        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\extraction.sysprog",
+        "source": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\extraction.sysprog",
         "initial_data_qubits": 248,
         "machine": {
           "qubits": {
@@ -124,7 +124,7 @@
         "mode": "resource-only-upper-bound",
         "full_resource_validation": true,
         "allocation_lifetimes": "checked_compositionally",
-        "source": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\repeated.sysprog",
+        "source": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\CainXu2026Codes\\BB18\\repeated.sysprog",
         "initial_data_qubits": 248,
         "machine": {
           "qubits": {

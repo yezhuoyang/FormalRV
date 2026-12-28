@@ -57,7 +57,7 @@
   },
   "cpu_seconds": 3095.890737,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Zhou2025.qec.cert",
+    "file": "scratch/hrs/cert/Zhou2025.qec.cert",
     "md5": "32338378a6de0edb46f712d9398a5f97",
     "unit_schedules": 181,
     "checked": 182

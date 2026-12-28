@@ -56,7 +56,7 @@
   },
   "cpu_seconds": 5035.230283,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Jacinto2026.prog.cert",
+    "file": "scratch/hrs/cert/Jacinto2026.prog.cert",
     "md5": "2815efbf020c4f0c51e8c210cd0a5fbd",
     "unit_schedules": 630,
     "checked": 630

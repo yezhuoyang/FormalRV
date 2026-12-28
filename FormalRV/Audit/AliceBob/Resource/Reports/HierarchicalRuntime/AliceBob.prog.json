@@ -57,7 +57,7 @@
   },
   "cpu_seconds": 1.9498710000000001,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBob.prog.cert",
+    "file": "scratch/repin/cert/AliceBob.prog.cert",
     "md5": "d3ffee5d75c0b4b81c4dcc7fd9bf40be",
     "unit_schedules": 131,
     "checked": 131

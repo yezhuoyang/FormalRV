@@ -125,7 +125,7 @@
       ],
       "legacy_machine": {},
       "sysprog": {
-        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
+        "path": "FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
         "status": "REFUSED",
         "sha256": null,
         "bytes": 0,
@@ -179,7 +179,7 @@
       "qec_candidates": [],
       "legacy_machine": {},
       "sysprog": {
-        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
+        "path": "FormalRV\\Audit\\CainXu2026\\CainXu2026.sysprog",
         "status": "REFUSED",
         "sha256": null,
         "bytes": 0,
@@ -268,7 +268,7 @@
       ],
       "legacy_machine": {},
       "sysprog": {
-        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Gidney2025\\Gidney2025.sysprog",
+        "path": "FormalRV\\Audit\\Gidney2025\\Gidney2025.sysprog",
         "status": "REFUSED",
         "sha256": null,
         "bytes": 0,
@@ -354,7 +354,7 @@
       ],
       "legacy_machine": {},
       "sysprog": {
-        "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\GidneyEkera2021\\GE2021.sysprog",
+        "path": "FormalRV\\Audit\\GidneyEkera2021\\GE2021.sysprog",
         "status": "REFUSED",
         "sha256": null,
         "bytes": 0,

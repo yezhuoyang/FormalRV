@@ -57,7 +57,7 @@
   },
   "cpu_seconds": 10.287179,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Gidney2025Fixed.prog.cert",
+    "file": "scratch/hrs/cert/Gidney2025Fixed.prog.cert",
     "md5": "575fba700721e5cbad80416e84716fe9",
     "unit_schedules": 245,
     "checked": 245

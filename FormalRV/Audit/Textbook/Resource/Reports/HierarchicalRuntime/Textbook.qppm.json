@@ -66,7 +66,7 @@
   },
   "cpu_seconds": 1248.047928,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Textbook.qppm.cert",
+    "file": "scratch/hrs/cert/Textbook.qppm.cert",
     "md5": "3ecb8a442fdd74caebd553d233708204",
     "unit_schedules": 48,
     "checked": 48

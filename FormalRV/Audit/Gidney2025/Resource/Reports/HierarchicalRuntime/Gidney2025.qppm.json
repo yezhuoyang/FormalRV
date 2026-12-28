@@ -68,7 +68,7 @@
   },
   "cpu_seconds": 109.07481600000001,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/477ed2ef-eb24-4dcc-a34e-df2ca8a93446/scratchpad/hrs/cert/Gidney2025.qppm.cert",
+    "file": "scratch/hrs/cert/Gidney2025.qppm.cert",
     "md5": "b3705976367ed6b083f2c47dbf5d25dc",
     "unit_schedules": 304,
     "checked": 304

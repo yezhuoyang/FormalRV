@@ -57,7 +57,7 @@
   },
   "cpu_seconds": 28.08155,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.qec.cert",
+    "file": "scratch/repin/cert/AliceBobLdpc.qec.cert",
     "md5": "ddc0f3a17c2bfd6699a1c074d2fcb187",
     "unit_schedules": 10,
     "checked": 10

@@ -1,6 +1,6 @@
 {
   "status": "PASS",
-  "path": "C:\\Users\\yezhu\\Documents\\FormalRV\\FormalRV\\Audit\\Resource\\PaperInputs\\components\\Gidney2025Surface25Fast\\one.sysprog",
+  "path": "FormalRV\\Audit\\Resource\\PaperInputs\\components\\Gidney2025Surface25Fast\\one.sysprog",
   "source_sha256": "d3c126f2a33cf3c5716a7b8576d102ac5099f14ea2f991186acac7559a29bd02",
   "lower_bound_evidence": {
     "qubits": 625,

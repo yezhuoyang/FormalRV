@@ -65,7 +65,7 @@
   },
   "cpu_seconds": 5.243627999999999,
   "certificate": {
-    "file": "/private/tmp/claude-501/-Users-johnye-Desktop-Github-FormalRV/0003dbd0-5226-49e5-a836-8b2e4d958ead/scratchpad/repin/cert/AliceBobLdpc.qppm.cert",
+    "file": "scratch/repin/cert/AliceBobLdpc.qppm.cert",
     "md5": "13dce5cd9e7d02fb586e7a1b6ef24fe0",
     "unit_schedules": 215,
     "checked": 215
