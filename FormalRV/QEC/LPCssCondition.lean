@@ -1,4 +1,5 @@
 import FormalRV.QEC.FrontendAlgebraic
+import FormalRV.QEC.GF2Tabulate
 import FormalRV.Verifier.ProofGate
 import Mathlib.Tactic.SplitIfs
 
@@ -82,12 +83,6 @@ theorem dagger_contains (ℓ : Nat) (p : Circ) (hp : ∀ e ∈ p, e < ℓ)
 
 /-! ## §3. The matrix-level conjugate-transpose identity -/
 
-/-- `getD` of a mapped range at an in-bounds index. -/
-private theorem map_range_getD {α : Type _} (n i : Nat) (f : Nat → α) (d : α) (hi : i < n) :
-    ((List.range n).map f).getD i d = f i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
-  rfl
-
 /-- **The GF(2) transpose of a lifted circulant equals the lift of the ring conjugate**
     (`circulant ℓ (circDagger ℓ p) = transpose (circulant ℓ p) ℓ`), GENERICALLY for reduced
     `p`.  This is the cancellation fact behind the lifted-product CSS condition; previously
@@ -104,7 +99,7 @@ theorem circulant_circDagger_eq_transpose (ℓ : Nat) (p : Circ) (hp : ∀ e ∈
   have hj : j < ℓ := List.mem_range.mp hj_mem
   show (circDagger ℓ p).contains ((j + ℓ - i % ℓ) % ℓ)
       = ((List.range ℓ).map (fun j' => p.contains ((j' + ℓ - j % ℓ) % ℓ))).getD i false
-  rw [map_range_getD ℓ i _ false hi]
+  rw [getD_map_range ℓ i _ false hi]
   exact dagger_contains ℓ p hp i j hi hj
 
 /-! ## §4. Commutativity of the ring multiplication `circMul` (for the CSS cancellation) -/

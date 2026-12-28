@@ -1,3 +1,4 @@
+import FormalRV.QEC.BBCssCondition
 import FormalRV.QEC.FrontendAlgebraic
 import FormalRV.QEC.Logical
 
@@ -9,8 +10,9 @@ constructors: the `[[4,2,2]]` code `code422` with a verified logical basis `code
 unrotated surface codes `surface3` and `surface5` as hypergraph products, the bivariate-bicycle
 code `bb18` (`[[248, 10, 18]]`), and the lifted-product codes `lp16`, `lp20`, `lp24` and `lpproc`
 from their seeds `A_lp16`, `A_lp20`, `A_lp24` and `A_lpproc`. The small codes are checked CSS by
-`decide` or `native_decide`; for the large lifted-product codes only the qubit count is checked
-here, not the full-matrix `css_condition`. Code distance is out of scope.
+`decide`, and `bb18` is CSS by the theorem for every bivariate-bicycle code; for the large
+lifted-product codes only the qubit count is checked here, not the full-matrix `css_condition`.
+Code distance is out of scope.
 -/
 
 namespace FormalRV.QEC.Instances
@@ -81,9 +83,10 @@ def bb18 : CSSCode :=
 
 example : bb18.n = 248 := by decide                       -- 2 · 31 · 4 = 248
 
-/-- CSS commutation for the BB `[[248, 10, 18]]` code.  `native_decide`
-    (the `248`-column orthogonality check is too large for kernel `decide`). -/
-example : bb18.css_condition = true := by native_decide
+/-- CSS commutation for the BB `[[248, 10, 18]]` code: an instance of the theorem for every
+bivariate-bicycle code. -/
+theorem bb18_css_condition : bb18.css_condition = true :=
+  bivariateBicycle_css_condition _ _ _ _
 
 /-! ## 4. Lifted-product codes (qianxu App. A)
 
