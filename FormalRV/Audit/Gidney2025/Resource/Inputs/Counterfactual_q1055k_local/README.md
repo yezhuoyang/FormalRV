@@ -5,7 +5,7 @@ logical-ancilla blocks' rounds without routes too (14.69 d on 1,056,000 qubits, 
 folder's cold `.qec` and `spec.args` are that point's.
 
 This is [`../Counterfactual_q1051k_stream/`](../Counterfactual_q1051k_stream/README.md) with the hot data
-blocks' extraction rounds taken as local to their block, so their gates request no route (owner decision
+blocks' extraction rounds taken as local to their block, so their gates request no route (our decision
 2026-10-10, "Adopt").
 - **Why it was not so before.** A round on one planar patch needs no route (the staged option `local-rounds`),
   but only where the compiler's round-block check proves that the round call names exactly one block of the

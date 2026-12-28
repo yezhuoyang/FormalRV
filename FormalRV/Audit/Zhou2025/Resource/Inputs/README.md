@@ -8,7 +8,7 @@ These inputs are the system listing's point for the paper's RSA-2048 estimate (T
 the transversal architecture at `d = 27`, `w_exp = 3`, `w_mul = 4`, `r_sep = 96`, `r_pad = 43`, up
 to 192 CCZ factories. The listing is compiled from the encoded stage with transversal logical
 gates ([docs/design/TRANSVERSAL_GATES.md](../../../../../docs/design/TRANSVERSAL_GATES.md)). Atom
-movement is not modelled: a move is the `route` system call, at a constant latency (owner decision
+movement is not modelled: a move is the `route` system call, at a constant latency (our decision
 2026-10-18).
 
 ## `paper.inputs`

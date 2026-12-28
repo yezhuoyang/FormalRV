@@ -19,7 +19,6 @@ program, or is stated about one paper's parsed rows, belongs to that paper.
 | [Lookup](Shared/Lookup) | Unary and flat lookups, lookup-addition, the measured unlookup that clears a looked-up register coherently, and their phase actions | GidneyEkera2021, Gidney2025, Jacinto2026, SharedGadgets |
 | [Preparation](Shared/Preparation) | The semiclassical coset preparation, step by step | Jacinto2026 |
 | [Readout/Outcomes](Shared/Readout/Outcomes) | Measurement records, events and outcome probabilities | GidneyEkera2021, Gidney2025, SharedGadgets |
-| [Readout/Fourier](Shared/Readout/Fourier) | The coherent inverse QFT's `assumes` family | GidneyEkera2021, CainXu2026, SharedGadgets |
 | [Readout/Semiclassical](Shared/Readout/Semiclassical) | The semiclassical inverse QFT's stage amplitudes and ladder kernel; the recycled-window phase estimation (`Recycled/`) and its measuring windows (`Blocks/`) | GidneyEkera2021, Zhou2025, Beverland2022, Jacinto2026, IonQ |
 | [FullState](Shared/FullState) | Word contracts (pair actions, register words, forgetting records), the runway encoding and its register words, prepared amplitudes and composition tools for a top-level program | GidneyEkera2021, Gidney2025, Jacinto2026, IonQ, SharedGadgets |
 

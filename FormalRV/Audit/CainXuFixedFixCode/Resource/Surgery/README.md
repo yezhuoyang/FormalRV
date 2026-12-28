@@ -14,7 +14,7 @@ therefore lowered on the canonical labels, `prepare_qec --wires-per-block 1456`;
 wires a block the pass refuses the window and names the label it found.
 
 **Thickening.** Thickening serves a window's fault distance only, which is outside this study's question
-(owner, 2026-11-10: the correctness of the parallel surgery and its fit in the chain). The
+(the correctness of the parallel surgery and its fit in the chain). The
 [layer](#the-toffoli-layer) and the [adder](#the-adder) run with unthickened windows, one layer and one copy.
 The [single windows](#single-windows) below were built earlier at the thickening the paper's theorem asks of
 this seed: LP24's pivot block is not invertible, the seed is monomial with three rows, and Theorem

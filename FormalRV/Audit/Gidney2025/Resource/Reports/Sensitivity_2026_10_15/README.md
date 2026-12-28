@@ -57,7 +57,7 @@ gave, on the baseline verdict, Λ = 0.55029 (the cold blocks' 373,222,007 outer 
 |T⟩ states of the walked synthesis words instead of the VM's 10,101, −0.00073): at most 13.87 runs per
 pair and 830 d for nine pairs.
 
-Both rules are retired (owner, 2026-10-20): the shot count is proved at the .qppm layer and ends there.
+Both rules are retired (2026-10-20): the shot count is proved at the .qppm layer and ends there.
 Every verdict below it takes the program's attempts, from the .qppm's printed counts at the published
 rates and its idle locations over the PPM row's schedule; the verdicts differ only in the time of an
 attempt. `collect.py` takes those attempts from `export_hierarchy.exe --expected-attempts ROOT OUT

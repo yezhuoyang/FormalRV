@@ -4,7 +4,7 @@ No longer the current point: [`../Counterfactual_q1048k_heavy_route/`](../Counte
 with the staged options `frame-order` and `heavy-route` (8.46 d, the same peak).
 
 This is [`../Counterfactual_q1048k_prompt_releases/`](../Counterfactual_q1048k_prompt_releases/README.md) with
-the cold `.qec` lowered with two more options of `prepare_qec`, `gadget-read` and `reset-read` (owner decision
+the cold `.qec` lowered with two more options of `prepare_qec`, `gadget-read` and `reset-read` (our decision
 2026-10-12: this point was the current one until the same day). The program, the machine, the staged compiler and its option list
 are the same.
 - **What was wrong.** Twice the lowering spent a surgery on a block that is dead right after it.

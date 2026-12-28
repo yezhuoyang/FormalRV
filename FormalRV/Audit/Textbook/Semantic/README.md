@@ -14,4 +14,4 @@ The proof chain grows from addition to modular multiplication, then modular expo
 | Final classical event | [Outcomes](Readout/Outcomes/README.md) |
 | The compiled stage and its printed rows | [Compilation](Compilation/README.md) |
 
-The [tutorial](Reports/TUTORIAL.md) explains the development. It is a historical guide; the current theorem statements specify the actual hypotheses. List the default Hoare target's source bindings with `python3 scripts/build/build_hoare.py --list` from the repository root.
+The [tutorial](Reports/TUTORIAL.md) explains how one line of the program's specification is proved. List the default Hoare target's source bindings with `python3 scripts/build/build_hoare.py --list` from the repository root.

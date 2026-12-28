@@ -48,11 +48,11 @@ result. A figure without a label below takes the label of its row or of the base
 >   | 2 | Two allocations in one loop body whose addresses advance at different strides were never compared across trips | fixed (9351f04a) |
 >   | 3 | Reuse of a gadget's summary by address translation could move or drop a site the gadget addresses at a fixed position | fixed (14fe0459) |
 >   | 4 | Record readiness across trips (forms R1 and R2): a trip reading a record a later trip writes was not checked for its decode | fixed (a10cb1c0) |
->   | 5 | (A) A record read that the trip's own write covers was never compared with other trips' writes and decodes | fix accepted, in the VM owner's gate |
+>   | 5 | (A) A record read that the trip's own write covers was never compared with other trips' writes and decodes | fix accepted, not yet installed |
 >   | 6 | (B) The arms of a `case` statement had their times counted from the wrong origin, so a use inside an arm landed late | fixed (067ead42) |
 >   | 7 | (R3) A call writes a bit and reads it back while another statement rewrites it in between | **open** |
 >
->   All but R3 are fixed or have an accepted fix in the VM owner's gate. The listing installed at the time
+>   All but R3 are fixed or have an accepted fix that is not yet installed. The listing installed at the time
 >   (16.30 d, 2026-10-04, section-2 machine) was re-validated after each fix that was installed, with every
 >   figure identical, so its admission rested on none of them. Design records:
 >   `docs/design/VM_CROSS_TRIP_IDENTITY_SOUNDNESS.md`.
@@ -60,12 +60,11 @@ result. A figure without a label below takes the label of its row or of the base
 >   every machine capacity with the background maintenance reserved, every printed contract against its body,
 >   and the readiness of classical records (defects 4 to 7 above). It does not check quantum semantics. **It
 >   has no independent route check yet**: that every two-qubit gate between patches has a route before it is
->   checked by the compiler (C4, L1) only. A route check for the VM is accepted and in the VM owner's gate.
+>   checked by the compiler (C4, L1) only. A route check for the VM is accepted, not yet installed.
 > - **The previous listing** (16.30 d on the section-2 machine) was VM-admitted in measured-services mode only
 >   (`FORMALRV_VM_ACTUAL_SERVICES=1`, VM 1679a493 and its fixes); in default mode the VM refused it at an
->   authored contract envelope. That mode is no longer used for stored verdicts. Records:
->   [`VM_ADMISSION_RESULTS_2026_10_05.md`](VM_ADMISSION_RESULTS_2026_10_05.md),
->   [`VM_ADMISSION_CHECK_2026_10_05.md`](VM_ADMISSION_CHECK_2026_10_05.md), `docs/design/VM_GE2021_REFINEMENTS.md`.
+>   authored contract envelope. That mode is no longer used for stored verdicts. Design:
+>   `docs/design/VM_GE2021_REFINEMENTS.md`.
 > - **Not covered.** No Lean theorem covers the listing's timing.
 >
 > The findings that do not depend on our schedule stand on their own: the paper's unstated system
@@ -168,7 +167,7 @@ result. A figure without a label below takes the label of its row or of the base
   called instances. Each is printed beside its gadget (`<gadget>.spec.sysprog`); the machine is a separate
   input file printed as the listing's machine member. Design: `docs/design/SYSPROG_GENERATED_CONTRACTS.md`.
 - `local-rounds`: a syndrome round inside one planar patch carries no route; only two-qubit gates between
-  patches are routed (owner decision of 2026-10-04). The round is 1,075 ns instead of 1,175 ns.
+  patches are routed (our decision of 2026-10-04). The round is 1,075 ns instead of 1,175 ns.
 - `reserve-maintenance` and `derive-decoders`: the background maintenance of the data blocks is a printed
   contract (`spec maintenance`, naming its round body `surfaceRound`), its decoder count and decode batch are
   derived from the machine's decode rule and `decoder_window_rounds`, and its load is deducted from every
@@ -209,8 +208,8 @@ compiler's root check; an upper bound, each callee over its whole window; the VM
 | routing bandwidth | 1,858,950 | 1,862,784 | 99.8% | 0 |
 | ancilla bandwidth | 34,524,672 | 35,747,712 | 96.6% | 27,643,616 |
 
-**The stages chain.** formalrv-45 regenerated the installed `GE2021.qec` with the recipe of section 9
-(f5e28e89, approved by the owner). The installed listing is compiled from that `.qec`, so
+**The stages chain.** We regenerated the installed `GE2021.qec` with the recipe of section 9
+(f5e28e89). The installed listing is compiled from that `.qec`, so
 `GE2021.qppm` → `GE2021.qec` → `GE2021.sysprog` reproduces from the audit folder.
 
 ## 3. Which paper number to compare against, and the machine
@@ -230,7 +229,7 @@ This report compares per run, against the script's **5.05 h** and **35.9 ms**: o
 script is what the paper's table reports. Against the section-2 walk-through's 7 h the ratio is
 47. Earlier reports of ours used 5.2 h, 7 h, 8 h and 37 ms in different places.
 
-**The baseline machine** (owner decision of 2026-10-07) is the resource figures behind the title estimate,
+**The baseline machine** (our decision of 2026-10-07) is the resource figures behind the title estimate,
 `Inputs/RuntimeGap/paper_title.machine`:
 
 | Field | Value | Where it comes from |
@@ -245,7 +244,7 @@ script is what the paper's table reports. Against the section-2 walk-through's 7
 | Primitive times | 1q 25, 2q 50, measure 550, reset 250 ns | our split of the paper's 1 µs cycle |
 | Decoder latency (reaction) | 10,000 ns | the paper's 10 µs reaction time (`py:71`) |
 | Decoder bandwidth | 728 bits/µs | ours |
-| Decoder window | 10 rounds | owner decision of 2026-10-06 |
+| Decoder window | 10 rounds | our decision of 2026-10-06 |
 | Frame update | 40 ns | ours |
 | Factories | 28 | the script's factory count |
 | Magic-state latency | 135,000 ns | the paper's CCZ time |
@@ -315,7 +314,7 @@ How the project accounts for logical error. The `.qppm` artifact's noise block s
 logical measurements and |Y+> preparations, and of magic states (count functions in the file, checked by the
 kernel), and N_I = V is the schedule's carrier-rounds (block-rounds), which the compiled schedule must bound.
 This is proved in `Semantic/Compilation/PrintedSpec.lean` on `FormalRV/Descent/Passes/Noise/LocatedNoise.lean`
-(composition `LocationNoise.success_close`); design `docs/design/LOGICAL_NOISE_LOCATIONS.md`. The owner decision
+(composition `LocationNoise.success_close`); design `docs/design/LOGICAL_NOISE_LOCATIONS.md`. Our decision
 of 2026-10-02 names four rates (pM, pY, pT, pI); the installed noise block charges measurements and |Y+>
 preparations one rate pL. At the scheduled layer V, the merge readouts M and the magic states Q are read from
 the VM's location counters, and `compiler/_scratch/noise_loc/location_bound.py` evaluates
@@ -456,8 +455,7 @@ numbers above support neither extreme:
   Our compiler therefore cannot yet say what a faithful schedule of the paper's operations costs to better
   than a factor of several.
 
-The owner should decide which wording the project uses. This report's wording is: unsubstantiated by the
-paper, not refuted by us.
+This report's wording is therefore: unsubstantiated by the paper, not refuted by us.
 
 ## 6. Sensitivity to the machine
 
@@ -597,8 +595,8 @@ measured; section 6.3 sets every parameter beside it):
   10 ns. The contracts charge 1,858,950 and 1,749,600, so the routing bandwidth binds. The number of trips
   in flight then scales with the latency: 86 at 100 ns, 9 at 10 ns. The figures stay sound upper bounds, but
   this charge already binds at the baseline. A time-resolved charge would shorten every listing, so the route
-  rows measure the scheduler's routing model, not a routing gap of the paper. (Reported to the compiler owner
-  as a design item; profiles in the evidence folder.)
+  rows measure the scheduler's routing model, not a routing gap of the paper. (Profiles in the
+  evidence folder.)
 - **Magic-state latency** acts through the adder chains and the unary-iteration nodes (T16): 13.5, 67.5 and
   270 µs give -11.6%, -8.8% and +19.5% (previous listing
   -9.2%, -6.9%, +16.3%).
@@ -832,9 +830,9 @@ Reading:
 
 ### 6.6 Classical memory
 
-**What is modelled.** The machine declares `decoder_window_rounds` (10, owner decision of 2026-10-06) and may
+**What is modelled.** The machine declares `decoder_window_rounds` (10, our decision of 2026-10-06) and may
 declare `classical_memory` (bits); the maintenance contract prints its window buffer (`buffer_bits`, 7,280 bits
-per block). Installed 2026-10-02 (owner decision): in the OCaml VM, records are charged from write to last
+per block). Installed 2026-10-02 (our decision): in the OCaml VM, records are charged from write to last
 read, syndrome until its decode, a window buffer per maintained block, and 2 bits of Pauli frame per live
 qubit, with refusal `CLASSICAL_MEMORY_NOT_ADMITTED` naming the peak; and the static admission calculator.
 Classical bits move as a rate; a syndrome band that waits for a free decoder waits without bound unless a
@@ -888,10 +886,8 @@ an unfabricated ASIC design), the paper's own formula with its design held fixed
 
 ### 6.8 History: the scheduler passes (installed 2026-10-04)
 
-Two compiler causes found by this audit (T15, T19) became general, opt-in scheduler passes. formalrv-71 wrote
-them as a scratch prototype, checked twice by skeptics and once more after a rebase
-(`compiler/_scratch/ge2021-gaps-20261002/tighten`); the scheduler's owner, formalrv-45, reviewed and committed
-them as e3dda447. With the options off every output is byte-identical. On the section-2 machine they took the
+Two compiler causes found by this audit (T15, T19) became general, opt-in scheduler passes. They
+are commit e3dda447. With the options off every output is byte-identical. On the section-2 machine they took the
 listing then installed from 23.94 d to 16.30 d:
 
 | Options added to the 14-option list | GE2021 per run | One lookup addition | Gap vs 5.05 h |
@@ -924,13 +920,13 @@ slots (T18), besides the admitted recursion limitation (T17).
 |---|---|---|
 | U1 | **The baseline's VM verdict**: pending. Sweep points are walked one by one (section 6.2, last column); a point without a verdict rests on the compiler's checks | the runtime and the service peaks of a schedule are confirmed by a second implementation only where the VM has admitted it |
 | U2 | **Contracts and peak qubits are now printed and checked.** Every reachable gadget carries a compiler-generated contract in `<gadget>.spec.sysprog` (62 at the baseline), and the strict VM measures each against its body; the program's contract declares 15,657,397 qubits. Before 2026-10-07, 61 of 66 contracts were authored placeholders and peak qubits were known from the VM only | a smaller board can now be tested by the printed contracts at compile time; the figure is confirmed only where the VM has admitted the listing |
-| U3 | **Rounds inside a patch are unrouted** (owner decision of 2026-10-04; `local-rounds`, in this listing). The compiler checks that the exempt round helpers stay inside one planar patch (L1, L2) | decided and implemented; the VM does not yet check routes at all (U9) |
+| U3 | **Rounds inside a patch are unrouted** (our decision of 2026-10-04; `local-rounds`, in this listing). The compiler checks that the exempt round helpers stay inside one planar patch (L1, L2) | decided and implemented; the VM does not yet check routes at all (U9) |
 | U4 | **Maintenance is a reservation, not a schedule** (`--maintenance background`, `idle_extracts: 0`). It is now a printed contract whose round body the VM measures, and the compiler deducts it from every capacity before scheduling | idle rounds are not placed in time; the reservation charges each block its round's peak for the whole run |
 | U5 | **Flat routing.** Every route takes 100 ns whatever its size or distance | distance and congestion are not modelled |
 | U6 | **The factory service never rejects**: a request is served after its latency. On the supply side this is the paper's omission too (T9). Unlike the paper, our runtime figure has no retry term (E9) | |
 | U7 | **No Lean theorem covers the listing's timing.** The compiler is built from committed HEAD (section 2); the Lean re-check of the scheduler passes' prover certificates has not been run | the `.qec → .sysprog` step rests on the compiler's checks and the VM |
 | U8 | **Printed `.qppm` resource rows are not exact** (`magicT` over- and undercounts; the top row ends `bound: unknown`) | quote the `.prog` row (2,714,641,288 Toffolis) or the `N_T` function |
-| U9 | **The VM has no independent route check yet.** That every two-qubit gate between patches has a route before it is checked by the compiler (C4, L1) only. A route check is accepted and in the VM owner's gate | a missing route would not be refused by the VM |
+| U9 | **The VM has no independent route check yet.** That every two-qubit gate between patches has a route before it is checked by the compiler (C4, L1) only. A route check is accepted, not yet installed | a missing route would not be refused by the VM |
 | U10 | **The VM's defect R3 is open**: a call that writes a bit and reads it back while another statement rewrites it in between is not checked. The fix of defect A is accepted but not yet installed | an admission is provisional on R3 and on A's installation |
 | U12 | **The routing charge is coarse.** A pipelined loop is charged its trip's routing peak once per overlapping trip, and inside `hadamards` the trip peak is about 27 times its true peak; the summed contract rate is 250 to 370 times the summed rate at the listing's pitch. Routing bandwidth then binds at the baseline and makes 10 ns routes slower than 100 ns (section 6.2). Under the compiler owner's investigation as a design item | sound (an over-charge), but the baseline is likely longer than a time-resolved charge would give, and the route and routing-bandwidth rows measure this model |
 | U11 | **The VM walk of this listing is not yet affordable.** A strict walk of the whole listing ran 16 hours (705 CPU-minutes, 16 GB) without a verdict and was stopped; one with `--exact-footprints` ran over 7.5 hours. Profiling a one-call extract of the lookup shows the cost is not strict mode (strict 749 CPU-s, measured 767) but the listing's shape: the same call on the previous listing takes 30 CPU-s for the same 166,457 summary nodes. On the title machine the fan-out takes a more serial arm, and the VM's frame check does about 7 times the work per node. Extrapolated, a full verdict needs about 34 CPU-hours; the VM owner is investigating | until the VM is faster on this arm, the baseline has no VM verdict and every figure here is compiler-checked only |
@@ -941,9 +937,9 @@ Not exhaustive.
 
 | Earlier statement | Correction |
 |---|---|
-| This report, versions of 2026-10-02 and 2026-10-04: the machine `paper_route100.machine` presented as the paper's board | that is the paper's section-2 example board. The baseline is now the resource figures behind the title estimate (`paper_title.machine`, owner decision of 2026-10-07); the section-2 machine is a sensitivity point (section 6.2) |
+| This report, versions of 2026-10-02 and 2026-10-04: the machine `paper_route100.machine` presented as the paper's board | that is the paper's section-2 example board. The baseline is now the resource figures behind the title estimate (`paper_title.machine`, our decision of 2026-10-07); the section-2 machine is a sensitivity point (section 6.2) |
 | Same versions: the factory described by its distillation construction (level-1 distance, tiles of the factory) | the factory is a system service with the paper's stated resource figures (section 3) |
-| Same versions, E1 and summary item 6: "d = 27 is insufficient … a consistent estimate needs distance 31 to 33" | removed: choosing the code distance by an error argument is out of scope (owner ruling of 2026-10-07); d = 27 is an input of the paper's design. E1 now states only what the paper's own law implies at our duration |
+| Same versions, E1 and summary item 6: "d = 27 is insufficient … a consistent estimate needs distance 31 to 33" | removed: choosing the code distance by an error argument is out of scope (decision of 2026-10-07); d = 27 is an input of the paper's design. E1 now states only what the paper's own law implies at our duration |
 | Same versions, E6: the distillation error at level-1 distances 15 and 17 | the factory's internals are out of scope; the paper's per-state figure for the magic-state service is taken as given and enters pT (E6) |
 | Same versions, E7: "the location-based bound is proved but not printed, and is counted only for the readout component" | the located sum L is printed on every `.qppm` row since 2026-10-04 and proved (`PrintedSpec.lean`); E7 evaluates it at the baseline |
 | Same versions, sections 6.1 and 6.7: the paper's optimizer re-run (retry risk; 9.8 to 12.8 h at 49 to 71 µs) | the optimizer chooses distances from error budgets, which are out of scope; the figures with the paper's design held fixed are given (16.7 to 23.2 h) |

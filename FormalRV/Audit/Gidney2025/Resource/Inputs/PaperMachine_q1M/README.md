@@ -2,7 +2,7 @@
 
 This is the cold Gidney2025 program compiled from the committed `.qppm` for the paper machine at its own
 1,000,000 qubits (`../Paper/paper.machine`). In this program the phase gradient lives on the discrete-log
-register's blocks (owner decision 2026-10-10; Lean repaired in `bdd1c8cc`). It replaces
+register's blocks (our decision 2026-10-10; Lean repaired in `bdd1c8cc`). It replaces
 [`../Counterfactual_q1500k_accx/`](../Counterfactual_q1500k_accx/README.md) (19.21 d, which needed 1,500,000
 qubits). The [gap study §3.4](../../Reports/GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)
 records how the point was found and attributes its qubits against the paper's.

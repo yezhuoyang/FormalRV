@@ -18,7 +18,7 @@ point (see the end of this file); the network layer is not representable.
 | `export_jacinto.exe ../FormalRV/Audit/Jacinto2026/Resource/Reports/AuthorModel.json` | Regenerates `AuthorModel.json` byte for byte. |
 | `point_folder verify FormalRV/Audit/Jacinto2026/Resource/Reports/PaperPoint --root . --paper` | PASS (2026-10-21, after `point_folder install-paper --replace` of the listing recompiled from the S-CCX-OPEN stage): the stored files are consistent and the verdict, `RESOURCE_VALIDATED`, comes from the tree's VM sources ([below](#system-listing-and-vm-verdict)). |
 | `export_hierarchy --hrs both` / `--hrs pin` on `Resource/Runtime/Jacinto2026.<stage>.runtime` (2026-10-21) | Program: `ESTABLISHED`, 1,745,982,675,800,000 ns (20.208 d), all 1,591,270,856 census Toffolis scheduled, 630 unit certificates, 3,609 s (planning 3,350 cpu s), 3.4 GB. PPM (`walk marks`, 2026-10-22): `ESTABLISHED`, 149,849,264,450,541,000 ns (1,734.37 d, ×85.8 the program), 154 unit certificates checked, 148,819,495 unit applications with 185,850,651 memo hits, 40,515 s, 10.5 GB, binary MD5 `3837d6e2` from `75641b063`. QEC (`walk loop-runs`, checked beside its generation, 2026-10-22): `ESTABLISHED`, 590,480,569,252,400 ns (6.834 d, ×0.338 the program), all 1,591,270,856 census Toffolis requested as `|CCZ>`, 131 unit certificates checked, 2,573,629,910 unit applications, 42,982 s, 5.9 GB, binary MD5 `3837d6e2` from `75641b063` ([Runtime](../Runtime/README.md#the-qec-row)). |
-| `python3 scripts/check_audit_layout.py` | PASS. The checker judges only the folders in its `PAPERS` list; with `Zhou2025` and `Jacinto2026` added for the run it reported PASS for 6 folders with no errors, the paper point included (62 stored verdicts consistent; the recorded verdict is read from [Sensitivity/README.md](../Sensitivity/README.md)). The list is not extended in the repository: the owner rule of 2026-10-11 forbids extending a Python checker, and an OCaml port is the route for new folders. |
+| `python3 scripts/check_audit_layout.py` | PASS. The checker judges only the folders in its `PAPERS` list; with `Zhou2025` and `Jacinto2026` added for the run it reported PASS for 6 folders with no errors, the paper point included (62 stored verdicts consistent; the recorded verdict is read from [Sensitivity/README.md](../Sensitivity/README.md)). The list is not extended in the repository: Python checkers are not extended (`AGENTS.md`), and an OCaml port is the route for new folders. |
 
 ## Source counts
 
@@ -138,7 +138,7 @@ walks every run, and each of the 56 calls (2 initialisers × 28 rounds) has its 
 the limit raised in a scratch run the walk reached 10 million nodes after 897 cpu seconds and
 13.5 GB, still in the coset gadgets, and was stopped.
 
-The constants are therefore table inputs, `KC[r]` and `KCbar[r] = 2^jL − KC[r]` (user decision
+The constants are therefore table inputs, `KC[r]` and `KCbar[r] = 2^jL − KC[r]` (our decision
 2026-10-18; the gates are unchanged, see the [Semantic guide](../../Semantic/README.md)), declared
 by bound only at the points so that the VM charges each constant-controlled gate as present. That
 alone did not suffice: the compiler placed every later time and ancilla address after a

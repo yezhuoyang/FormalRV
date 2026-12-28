@@ -28,7 +28,7 @@ are not checked.
 ## System listing and VM verdict
 
 **9 November 2026: the listing of record merges by lattice surgery at full distance, on VM `0a2ebfcc`.**
-- **The listing:** recompiled with the recipe below, which adds `lattice-surgery`, `bounded-peaks`, `defer-frames` and `early-readouts` (the owner's regeneration of the listings of record, 4-5 November 2026). Every merge is seam-strip lattice surgery at full distance; the listing before measured products by ladders and cats, not fault-tolerant at full distance. The encoded stage is re-lowered at f0391c323 (#37).
+- **The listing:** recompiled with the recipe below, which adds `lattice-surgery`, `bounded-peaks`, `defer-frames` and `early-readouts` (the regeneration of the listings of record, 4-5 November 2026). Every merge is seam-strip lattice surgery at full distance; the listing before measured products by ladders and cats, not fault-tolerant at full distance. The encoded stage is re-lowered at f0391c323 (#37).
 - **The verdict:** `RESOURCE_VALIDATED` on the VM of record `0a2ebfcc`, whose summary cache can be bounded without changing any result (`docs/design/VM_NEUTRAL_CACHE.md`): 1.9 GB, where VMs `070b95d3` and `3e1d8ee4` passed 18 GB on the listing before ([issue #28](https://github.com/yezhuoyang/FormalRV/issues/28) had made `4323ff7e` refuse it falsely, `ERROR QUBIT_BUSY` in `zhRecycled`'s readout loop).
 - **The listing before** (md5 `bb4ad956`, 4,376.5 days on VMs `0919f047` and `0a2ebfcc`) is the one the per-gadget [RUNTIME_ATTRIBUTION](RUNTIME_ATTRIBUTION.md) and the counterfactual compiles above describe.
 

@@ -32,14 +32,14 @@ Paper source: `Library/2505.15917/source/main.tex` (line numbers below). The yok
 |---|---|---|---|
 | Physical qubits | 897,864, reported as under one million (l.1168–1172) | 1,053,667 peak at the current point (no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, lookup ANDs and release corrections that overlap with a factory's tiles counted once, 2026-10-13), VM-validated in the mode `--memory-tails` on 1,054,000 qubits. Without the last: 1,046,643 on 1,050,000 qubits, in the mode. Without the last two: 1,047,739, VM-validated by the default rule on 1,048,000 qubits; the same peak without the last three, without the last four, without the last six, and without the readouts. With the releases moved late: 1,055,525 on 1,056,000 qubits (2026-10-11). With the logical-ancilla rounds routed: 1,054,214 on 1,055,000 qubits (2026-10-10). With the data rounds routed too: 1,050,388 peak with the yoked outer-check workspace charged, VM-validated on 1,051,000 qubits; the paper's 1,000,000 refuses (baseline 1,006,543). Without that workspace: 994,486 on the paper's own machine (2026-10-10) | A: +152,524 against the paper; the hot registers +341,223, cold storage and on-demand compute below the paper (GAP_ATTRIBUTION §3.3, §3.4) |
 | Logical qubits | at most 1,409 active, under 1,600 including idle hot patches (l.1151, 1163) | 1,695 declared (`top`): 1,280 cold, 415 hot; the phase gradient on the discrete-log blocks since 2026-10-10 | A: see the register layout below |
-| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 6.65 d (the current point recompiled on 2026-10-15 with |Y+> states served by a factory contract, owner decision 2026-10-14; 6.19 d with them encoded by the compiler) with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, and lookup ANDs and release corrections that overlap with a factory's tiles counted once, in the VM's mode `--memory-tails` on 1,054,000 qubits (current point, 2026-10-13). 7.29 d without the last, in the mode on 1,050,000 qubits (2026-10-12). 7.83 d without the last two, by the VM's default rule on 1,048,000 qubits (2026-10-12). 8.19 d without the last three (2026-10-12). 8.46 d without the last four (2026-10-12). 10.60 d without the last six (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
+| Runtime | about 12 hours per shot (l.1151); "less than a week" in total | 6.65 d (the current point recompiled on 2026-10-15 with |Y+> states served by a factory contract, our decision 2026-10-14; 6.19 d with them encoded by the compiler) with no round of the surface code routed, releases not moved late, dead blocks read out, record areas proved apart, the yoked round's heavy checks under one route, cold merges on the inner check phase, a yoked block decoded patch by patch, adder cells that overlap with their ancillas prepared late, and lookup ANDs and release corrections that overlap with a factory's tiles counted once, in the VM's mode `--memory-tails` on 1,054,000 qubits (current point, 2026-10-13). 7.29 d without the last, in the mode on 1,050,000 qubits (2026-10-12). 7.83 d without the last two, by the VM's default rule on 1,048,000 qubits (2026-10-12). 8.19 d without the last three (2026-10-12). 8.46 d without the last four (2026-10-12). 10.60 d without the last six (2026-10-12). 14.68 d without those readouts, on the same machine (2026-10-12). 14.69 d with the releases moved late, on 1,056,000 qubits (2026-10-11). 15.39 d with the logical-ancilla rounds routed, on 1,055,000 qubits (re-recorded 2026-10-11 on the repaired program; 15.35 d before the repair). 16.11 d with those rounds routed, streamed decodes and the yoked workspace charged, on 1,051,000 qubits (19.05 d with batch decodes). 18.86 d on the paper machine at 1,000,000 qubits without the workspace (2026-10-10), VM-validated with the proved fan-out pass, telescoped power-product levels, one record-parity grid per phaseup and Toffolis through `|AutoCCZ>`. On 1.5 M qubits before the gradient moved: 19.21 d. Before the AutoCCZ switch: 28.42 d; before the phaseup rewrite: 39.64 d; before the scheduler fix: 57.17 d | mixed: A (rounds 17.5% longer, 511 hot patches, factories on demand) and open attribution |
 | Toffoli count | 6.5·10⁹ expected per factoring (l.1191; 9.2 shots), i.e. 709,068,218 per shot | 806,994,122 CCZ per shot (VM = source `N_T`, exactly; at the 2026-11-02 instance of 20,980 primes the printed `.qppm` count is 782,383,382 CCZ-type states and 2,849 `|T>`, 782,386,231 in all); 743,913,522 in expectation over the measured fix-ups | F: +4.0% from the actual prime set, +8.9% worst case against expectation, +0.9% ours (one register bit, readout additions); see 2026-10-08 |
 
 ## Program
 
 | Item | Paper | Audit program | Class |
 |---|---|---|---|
-| Parameters | n = 2048, s = 8, ℓ = 21, w1 = 6, w3 = 3, w4 = 5, f = 33, m = 1280 (l.1163) | the same; P = 20,980 residue primes of 21 bits since 2026-11-02 (feature G25 F02, owner's approval; the paper's set has 20,806; largest first, L ≥ N^214), 21,696 from the repair of 2026-10-11 to then (21,640 before, and in every count of this ledger dated earlier), W1 = 214, W3a = W3b = 7, W4 = 5, D = 32, cl = 21, t = 2015, 28 mask bits (`../Inputs/Instance/rsa2048.inputs`) | F |
+| Parameters | n = 2048, s = 8, ℓ = 21, w1 = 6, w3 = 3, w4 = 5, f = 33, m = 1280 (l.1163) | the same; P = 20,980 residue primes of 21 bits since 2026-11-02 (feature G25 F02; the paper's set has 20,806; largest first, L ≥ N^214), 21,696 from the repair of 2026-10-11 to then (21,640 before, and in every count of this ledger dated earlier), W1 = 214, W3a = W3b = 7, W4 = 5, D = 32, cl = 21, t = 2015, 28 mask bits (`../Inputs/Instance/rsa2048.inputs`) | F |
 | Instance | any RSA modulus | the modulus, bases and residue tables are parameters and arrays (`modN`, `baseG`, `baseH`, `shT`, `Pmod`, `Gpr`, `DLW`), and their laws are `requires` clauses. Before 2026-10-01 the program was pinned to a 40-bit fixture. | F after the generalization |
 | Residue-system size | the product of the primes covers the accumulated value | certified: `prod_bound : N^1280 ≤ (∏ p)^6`. `N^214 ≤ ∏ p` is false for this N, so the exact rational-exponent form is the one proved | F |
 | Success probability | Assumption 2 of the paper | `Assumption2 u`, the paper's Assumption 2 on the ideal masked state, a named hypothesis; with it a numeric margin `SuccessMargin u`, proved at the RSA-2048 point (S2 derivation, 2026-10-12) | G-A2: explicit, not proved |
@@ -55,7 +55,7 @@ own board. The derivation table is in [Inputs/Paper/README.md](../Inputs/Paper/R
 |---|---|---|---|
 | Cycle time | 1 µs (l.1223) | 4 × 50 + 550 + 250 ns = 1 µs | F |
 | Code distance, hot patch | d = 25, 2(d+1)² = 1352 qubits (l.1161–1162) | `Surface [[625,1,25]]`; the VM charges 625 data and 624 measure qubits per block, plus explicit workspace | F (finer accounting) |
-| Factories | six, 3 × 4 hot patches each (l.1166) | 6; a factory's workspace is the nine of its twelve tiles that are not its output, 12,168 qubits (the output's three blocks are requested by the listing and held while the factory works; owner decision 2026-10-13, 16,224 until then); `factory_autoccz` likewise nine of its eighteen | F for the footprint; the routing pairs' six tiles are ours |
+| Factories | six, 3 × 4 hot patches each (l.1166) | 6; a factory's workspace is the nine of its twelve tiles that are not its output, 12,168 qubits (the output's three blocks are requested by the listing and held while the factory works; our decision 2026-10-13, 16,224 until then); `factory_autoccz` likewise nine of its eighteen | F for the footprint; the routing pairs' six tiles are ours |
 | CCZ period | 114.7 rounds, rounded up to 150 (l.1185–1189) | 150 µs | F |
 | Cultivated T | 30,000 qubit-rounds (l.1183) | 23 rounds on one patch | F |
 | Reaction time | 10 µs, uniform (l.1223) | not an input. A reaction is derived: syndrome transfer at `decoder_bandwidth`, then the 10 µs per-job decoder latency, then queueing for one of 1,550 decoders | G-react: the paper's uniform figure is tested, not assumed |
@@ -74,7 +74,7 @@ own board. The derivation table is in [Inputs/Paper/README.md](../Inputs/Paper/R
 - **Audit.** Every logical qubit is compiled hot. The data qubits alone are 1,791 × 625 =
   1,119,375, and the VM refuses the one-million-qubit machine with `QUBIT_CAPACITY` before any
   schedule is examined. This refusal is charged to our language, not to the paper.
-- **Being closed.** The owner approved a general extension on 2026-10-02
+- **Being closed.** A general extension was approved on 2026-10-02
   (`docs/design/YOKED_COLD_STORAGE_PROPOSAL.md` §5):
   - check phases on code declarations;
   - symbolic multi-family layouts in the verified chain;
@@ -104,7 +104,7 @@ derivation replaced it (`98c1ca1a`). Since 2 November 2026 the shot count does n
 - **Synthesis.** `E = Σ rv_i < gradBits . synthEps[gradBits − rv_i]`, the certified Clifford+T
   budget of the phase-gradient preparation. That is the only gadget that requests rotation
   synthesis (`PrintedSpec.program_budget`).
-- **Logical error.** Since 2026-10-04 (Phase B, formalrv-46; lake build green, 12,113 jobs), the
+- **Logical error.** Since 2026-10-04 (Phase B; lake build green, 12,113 jobs), the
   printed program spec uses the located noise term.
   - The printed row is `||Tr_anc(.)||_1 <= E + 2·(pL·N_L + pT·N_T + pI·N_I)`, with `N_I = V`, the
     declared idle locations, and every gadget carries its own `within` clause of the same form.
@@ -151,7 +151,7 @@ location counts for the noise bound.
   scratch `g25-sys-20261002`, which used GE2021's option list without `peel-first`.
   The refusal no longer reproduces. The installed `Gidney2025.sysprog` uses
   `pack-calls,unroll-small,pipeline-loops,peel-first`. Recompiled from the corrected `.qec`
-  (2026-10-04, formalrv-45), it is byte-identical, and C4, C5 and C6 accept it (C6: 15,948 trip
+  (2026-10-04), it is byte-identical, and C4, C5 and C6 accept it (C6: 15,948 trip
   pairs, 0 conflicts, 0 unverified).
 - **Carried `requires` were mangled (fixed 2026-10-04, e976e7ad).** Expanding only the base case
   of a case-defined name turned `lookupVal(...) = X` into false facts such as `2^w1 = w1` in
@@ -165,13 +165,13 @@ location counts for the noise bound.
 
 ### Findings added 2026-10-03
 
-- **F31 (formalrv-45): the staged compiler did not compare a symbolic data register with the machine.**
+- **F31: the staged compiler did not compare a symbolic data register with the machine.**
   - **What happened.** The staged compiler compared the data register with the machine's qubits only
     when the register's width was a number. For Gidney2025 the width is `625*top`, so nothing was
     compared, and C2/C4/C6 accepted a listing that the VM refuses at 1,119,375 > 1,000,000.
   - **Now.** The report states the check as not done.
   - **Proposed fix.** Emit the inequality as an obligation and decide it at a supplied parameter point.
-- **No spec for two gadgets (formalrv-46's spec-text check).** `gidneyAddMeasured` and
+- **No spec for two gadgets (spec-text check).** `gidneyAddMeasured` and
   `addConstMeasured` have no `spec` in `Gidney2025.prog`, so nothing states their contracts. This is a
   gap in the authored program, recorded here and not filled with a guessed spec.
 - **The VM's multi-code idle check (`QEC_TO_SYS_PASSES.md` §7).** A dropped idle round of a cold
@@ -198,7 +198,7 @@ location counts for the noise bound.
     logical qubits including idle hot patches (l.1151, l.1163) allows at most about 320.
   - Estimate for the paper's layout, labelled as an estimate and not compiled: 270 × 1,249 + 432,306 =
     769,536 qubits before factories and workspace (831,986 at 320 hot patches), within one million.
-  - Owner decision 2026-10-05: recorded as ours; no program change now.
+  - Our decision 2026-10-05: recorded as ours; no program change now.
 - **The compiler's qubit check was weaker than the VM's; fixed as F50 (01ac3110).**
   - Before the fix, C6 qubits compared the data register plus live ancillas with the machine and
     accepted. It did not add the background-maintenance measurement qubits, which the VM does add.
@@ -214,9 +214,9 @@ location counts for the noise bound.
 - **Runtime: first static attribution** is in [RUNTIME_ATTRIBUTION.md](RUNTIME_ATTRIBUTION.md).
   - One loop-1 iteration is declared at 0.937 s, against about 9.3 ms in the paper's budget.
   - 87–90% of it is the lookup's serial fan-out (ours).
-  - The owner approved porting the existing `fuse-fanout` pass into the verified chain to remove it.
+  - We decided on porting the existing `fuse-fanout` pass into the verified chain to remove it.
 - **The VM cannot yet walk the full cold listing.** It re-walks each of the 21,640 primes, because the
-  per-prime table values are not linear in the prime index. The owner approved a design, to be shown
+  per-prime table values are not linear in the prime index. A design is approved, to be shown
   first, for treating such a table value as an abstract bounded argument.
 
 ### Findings added 2026-10-07 (cold, fused listing on the fixed VM)
@@ -234,8 +234,8 @@ arguments abstracted, so every figure is an upper bound over the table ranges.
 which is not yet installed. Its Lean proof has three open parts:
 1. the empty selection: closed by a guard in the compiler, recompile `fan8` running;
 2. the extraction of unselected family blocks: the generalised extraction lemma is proved, and a
-   locality law instance comes from formalrv-89;
-3. the link from the printed `PROD` merge into the main induction: owner decision of 2026-10-07,
+   locality law instance is needed;
+3. the link from the printed `PROD` merge into the main induction: our decision of 2026-10-07,
    Option A, in progress.
 
 **Located noise at the paper point (counts from this VM run).**
@@ -258,7 +258,7 @@ which is not yet installed. Its Lean proof has three open parts:
   - the paper's count includes the repeated shots.
 - Not a finding until attributed.
 
-**Machine differences found by formalrv-53's audit (A, ours).** Details:
+**Machine differences found by the machine audit (A, ours).** Details:
 [`../Inputs/Paper/README.md`](../Inputs/Paper/README.md), "Known differences".
 - Rounds take 1175 ns against the paper's 1 µs.
 - Hot patches are charged 1249 qubits against 1352.
@@ -275,7 +275,7 @@ which is not yet installed. Its Lean proof has three open parts:
 2026-10-05 and 2026-10-07 (F, G, I, R1/R2, B; A awaits install). Every figure above was re-derived on
 the fixed VM. GE2021's admission was re-validated identically under each fix.
 
-### Findings added 2026-10-08 (Toffoli count attributed; formalrv-cd)
+### Findings added 2026-10-08 (Toffoli count attributed)
 
 **The Toffoli count is attributed exactly.** This closes the 2026-10-07 open discrepancy above.
 
@@ -355,7 +355,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
     them.
   - 1,116,399 is still above the paper machine's 1,000,000. The maintained baseline alone is 1,070,545
     (A-hot, 511 hot patches).
-- **Status.** The rule is a VM change, so it belongs to the VM owner's gate (corpus × configurations,
+- **Status.** The rule is a VM change, so it goes through the VM's gate (corpus × configurations,
   suite, paper listings). It was installed on 2026-10-09 (below); the reported bound is now 1,116,399.
 
 **The S-CCX switch (`1c8b66b3`) downstream.**
@@ -374,7 +374,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   --opt fuse-ccz --opt fuse-hcxh --opt fuse-cx-pair --opt fuse-cx --opt fuse-cz --opt dead-port-read
   --requires`, with no `--specialize`. `Inputs/Paper/{paper.machine,gadgets.sysspec}` regenerate from
   it byte-identically.
-- **The paper-root `Gidney2025.sysprog` cannot be regenerated as it was made (owner decision needed).**
+- **The paper-root `Gidney2025.sysprog` cannot be regenerated as it was made (a decision is needed).**
   - It is the hot-layout listing of 2026-10-03 on `paper.machine`, compiled before the F50 capacity
     fix.
   - `regenerate_paper_listings.py`'s Gidney2025 recipe is now refused at HEAD: `reserve-maintenance`
@@ -384,11 +384,11 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   - Its all-hot layout could not fit `paper.machine` in any case: 1,791 hot blocks × 625 = 1,119,375
     data qubits.
   - The choice is between deleting it and making the root stages the cold point's.
-  - **Owner decision 2026-10-09: deleted.** The audited listing is the 2M-qubit point's.
+  - **Our decision 2026-10-09: deleted.** The audited listing is the 2M-qubit point's.
 
-### Findings added 2026-10-09 (formalrv-cd)
+### Findings added 2026-10-09
 
-- **The skip-arm VM rule is installed (`9dabe3ba`, owner decision 2026-10-09).** On fan8 and fan7 alike:
+- **The skip-arm VM rule is installed (`9dabe3ba`, our decision 2026-10-09).** On fan8 and fan7 alike:
   57.17 d, **1,116,399 peak qubits**, every service unchanged.
   - The listing as compiled for 1,500,000 qubits is now validated on that machine. The first verdict
     refused it on qubits at 1,602,223.
@@ -404,7 +404,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   - With the numbers normalised and the lines sorted, it equals fan8's listing.
   - Checkers: C5 all proved; C6 0 not proved; the same 82 overlapping loops are left to the VM.
   - Installed as the point `../Inputs/Counterfactual_q1500k_sccx/`: validated on the 1.5M machine with fan8's figures (57.17 d, 1,116,399 peak qubits).
-- **The two schedule fixes are under way, on branches.** Both are owner decisions of 2026-10-09.
+- **The two schedule fixes are under way, on branches.** Both are our decisions of 2026-10-09.
   - `sysc-dyadic-pow`: `dyadic-clocks` telescopes a power of two in a level loop.
     - `powerProduct(k)`'s level loop totals `c·(2^k − 2) + (k − 1)·d`; `powerProductRelease(k)`'s
       totals `c'·(2^k − 1)`. Both fit on a test program; C6 and the VM are still to accept them on
@@ -455,7 +455,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   are in `ParityGridPair` (`mppCom_lower`, `mpp_super`, `mppKappa_agree`, …). The semantic consumers
   are being restated over them.
 
-**The phaseup rewrite, installed (2026-10-09, formalrv-e1).**
+**The phaseup rewrite, installed (2026-10-09).**
 - **Program.** Each phaseup is one record-parity grid. The four sites are `gUnloop3Step` and `gLoop4Step` (two
   grids each), `gUnloop3`, and `tailAfterPrimes` (one per window). Each `CZ` is guarded by the parity of the
   records whose table bit is set (`docs/design/GIDNEY2025_PHASEUP_PARITY.md`). `maskedPhaseFlips` had no caller
@@ -479,7 +479,7 @@ the fixed VM. GE2021's admission was re-validated identically under each fix.
   1,563,631 peak qubits. Check the VM build's `resource_vm.ml` against the installed source before quoting a
   verdict.
 
-**The gap study (2026-10-09, formalrv-e1): [GAP_ATTRIBUTION.md](GAP_ATTRIBUTION.md).** Every headline figure
+**The gap study (2026-10-09): [GAP_ATTRIBUTION.md](GAP_ATTRIBUTION.md).** Every headline figure
 of the paper is split into terms against the current point. Two findings are new:
 - **Our cold storage under-counts its outer checks (A, ours).** The yoked code measures each of its 62 outer
   checks with one ancilla qubit. Yoked surface codes measure them through an extra row and column of
@@ -491,7 +491,7 @@ of the paper is split into terms against the current point. Two findings are new
   not 1,409 (l.1167). Its hot count, 3f + 2ℓ + len m, is 152, not 131 (l.1169); at 152 the board is 926,256
   qubits, still under a million.
 
-**The AutoCCZ switch, installed (2026-10-09, owner decision; formalrv-e1).** The gap study measured three
+**The AutoCCZ switch, installed (2026-10-09, our decision).** The gap study measured three
 costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION.md#6-counterfactual-measurements)).
 - **Program.** `progc`'s table compiles Gidney2025 with S-ACCX: each Toffoli window is one teleportation
   through `|AutoCCZ>`, whose fixups are readout bases chosen after the decode, the method the paper cites
@@ -509,7 +509,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   `when !` and `|AutoCCZ>` have no Lean L4/L5 rule yet, so the root `.qec` is not verified end to end until
   that proof lands (as for GE2021); the cold point already was not (its multi-family layout).
 
-**The paper's machine admits a variant of ours (2026-10-09, formalrv-e1; [GAP_ATTRIBUTION §3.4](GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)).**
+**The paper's machine admits a variant of ours (2026-10-09; [GAP_ATTRIBUTION §3.4](GAP_ATTRIBUTION.md#34-on-the-papers-machine-1000000-qubits-measured-2026-10-09)).**
 - **Result.** The variant puts the phase gradient on the discrete-log register's blocks, which the modexp's
   proved `ensures` leaves |0⟩. On the installed paper machine (`Inputs/Paper/paper.machine`, 1,000,000
   qubits), the installed VM `9dabe3ba` returns RESOURCE_VALIDATED: 1,629,848,364,870,939 ns = 18.86 d,
@@ -529,7 +529,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   (`main`, `gGradientPrep`, `gQftMeasure`) are not repaired in Lean. The listing and inputs are on `D:`
   scratch, with md5s in the report.
 
-**The paper's machine, installed (2026-10-10, owner decision; formalrv-e1).** The current point is
+**The paper's machine, installed (2026-10-10, our decision).** The current point is
 [`../Inputs/PaperMachine_q1M/`](../Inputs/PaperMachine_q1M/README.md).
 - **Program.** The phase gradient sits on the discrete-log register's first `gradBits` rail-1 cells
   (`gradBase = dlogBase`). The separate gradient region is gone: 415 hot blocks, 1,695 declared logical
@@ -556,7 +556,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
     1,050,000 qubits, over the paper's machine again; that excess is ours (the three-blocks-per-bit hot
     registers).
 
-**The yoked workspace charged (2026-10-10, formalrv-e1).** The current point is
+**The yoked workspace charged (2026-10-10).** The current point is
 [`../Inputs/Counterfactual_q1051k_ws/`](../Inputs/Counterfactual_q1051k_ws/README.md).
 - **Code.** `scripts/generators/make_yoked_code.py --workspace` declares the extra row and column of 33
   workspace patches that measure the outer checks (2312.04522 l.355–371). Their checks join the inner phase
@@ -570,7 +570,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   peak (−126,507) are below the paper's. The paper's own one-million claim keeps 102,136 of slack; our cold
   storage and compute fit inside its figures.
 
-**Merged surgery rounds and the decoder model (2026-10-10, formalrv-e1).** Measured against the current point
+**Merged surgery rounds and the decoder model (2026-10-10).** Measured against the current point
 (19.05 d); [gap study 2.9, 2.10 and 6](GAP_ATTRIBUTION.md#29-merged-surgery-rounds-and-the-decoder-model-measured-2026-10-10).
 - **Merged rounds.** In the compiler since `bd1f014c` (off by default; the current point does not use it): `prepare_qec --opt merge-windows` measures 70
   top-level product groups by surgery windows (merged-code rounds, certified), and `qec_sys_staged --opt
@@ -593,7 +593,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Still open.** The paper's adder block, wandering ANDs (the lookup release, 47.4 of a 6-bit lookup's
   104.4 ms), cold accesses that merge only the accessed patch, and the L2b proof for the surface helpers.
 
-**Streamed decodes installed (2026-10-10, owner decision; formalrv-47).** The current point is
+**Streamed decodes installed (2026-10-10, our decision).** The current point is
 [`../Inputs/Counterfactual_q1051k_stream/`](../Inputs/Counterfactual_q1051k_stream/README.md).
 - **Model.** A machine may declare `decoder_latency_model: F ns`, the latency of a decoding job of `n` bits as
   a nondecreasing expression in `n` (naturals, `+`, `*`, division by a constant, powers, `log2`;
@@ -610,7 +610,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   bound on the rounds' time while no rounds loop runs faster than its helper; all 490 rounds loops of the
   listing satisfy it. The VM checks only that the window lies inside the decode's frame.
 
-**Data rounds proved local (2026-10-10; formalrv-47).** [Gap study 6](GAP_ATTRIBUTION.md#6-counterfactual-measurements).
+**Data rounds proved local (2026-10-10).** [Gap study 6](GAP_ATTRIBUTION.md#6-counterfactual-measurements).
 - **Cause.** The layout pass proves, when it places a gadget in a code family, that the gadget's whole
   footprint lies in the family, but the `.qec` carried the footprint's lower end only. The round-block check
   (L2b) therefore could not bound `rv_database + base + 3*q` below the hot family's end, and the data round
@@ -622,7 +622,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
 - **Result.** All 183 calls of the data round helper are proved. With it unrouted the stream point's listing
   is refused on 1,051,000 qubits (peak 1,054,214) and validated on a raised machine line at **15.35 d**
   (−0.75 d).
-- **Adopted (owner decision 2026-10-10).** The current point is
+- **Adopted (our decision 2026-10-10).** The current point is
   [`../Inputs/Counterfactual_q1055k_local/`](../Inputs/Counterfactual_q1055k_local/README.md): compiled for
   1,055,000 qubits, the listing (`b93a846d`) is validated as compiled at 1,326,484,148,796,855 ns =
   **15.35 d and 1,054,214 peak qubits** (VM `33982b32`), 5.4% over the paper's one million.
@@ -641,7 +641,7 @@ costs of ours and the switch removes them ([GAP_ATTRIBUTION §6](GAP_ATTRIBUTION
   block is requested without the `patch` tag, a compiler defect fixed on 2026-10-11, see the findings of
   that day below; 18 in `powerProductRelease` and `tailAfterPrimes` where two calls are not proved apart).
 
-### Findings added 2026-10-11 (inside one AND; formalrv-47)
+### Findings added 2026-10-11 (inside one AND)
 
 Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
 [`GAP_ATTRIBUTION.md` section 2.11](GAP_ATTRIBUTION.md#211-inside-one-and-at-the-current-point-measured-2026-10-11).
@@ -682,7 +682,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     15.39 d; the same peak (1,054,214 qubits) and service reservations.
   - The other point folders were recorded before the fix and have the same early guards; they are not
     compiled or validated again. GidneyEkera2021's listing has them too (139 of its 140 guards).
-- **The logical-ancilla rounds proved local; the current point (2026-10-11, owner decision).** The
+- **The logical-ancilla rounds proved local; the current point (2026-10-11, our decision).** The
   round-block check did not prove 18 calls of the logical-ancilla round helper, so that helper kept every
   route. Nothing was wrong with the calls: the check lacked two arguments (compiler `5e6ae851`, passes document
   F68).
@@ -698,14 +698,14 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     [`../Inputs/Counterfactual_q1056k_ancilla_local/`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md), the current point until 2026-10-12.
   - What it rests on: the check's proofs are the compiler's own; the Lean side has the arithmetic facts the
     prover uses, not the check. The VM of the verdict does not check that a round is local.
-- **Releases not moved late; the current point (2026-10-12, owner decision).** The scheduler's late placement
+- **Releases not moved late; the current point (2026-10-12, our decision).** The scheduler's late placement
   (`late-items`) moved every item that holds no ancillas of its own as late as the items after it allow,
   releases included. A release moved later frees nothing sooner; it keeps its ancillas live, and counted in
   the peak, for longer: the adder cell held its factory's workspace (24,336 qubits) for the whole cell,
   490 µs, where the state is delivered after 150 µs. That excess was ours.
   - The staged option `prompt-releases` (compiler `eb915f5c`, passes document F69) leaves a release where the
     list scheduler put it. Without the option every listing is byte for byte what it was (seven reference
-    listings, formalrv-17's round).
+    listings).
   - With it, the recipe of the point before validates with 7,786 fewer qubits at the peak, on three machines:
     1,048,000 qubits at 1,268,697,381,020,629 ns = **14.68 d and 1,047,739 peak qubits**, 1,131 decoders;
     1,056,000 qubits at 1,268,361,976,047,829 ns; 1,064,000 qubits at 1,268,224,813,020,629 ns; the same
@@ -714,7 +714,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - The time does not fall (-0.04%): the adder cells do not overlap on any of the three machines.
   - The compile-time check of overlapping loops (C6) leaves 155 loops to the VM where it left 92; none is
     not proved, and the VM checks the allocation lifetimes on its own.
-- **Dead blocks read out; the current point (2026-10-12, owner decision).** Twice the `.qppm` → `.qec`
+- **Dead blocks read out; the current point (2026-10-12, our decision).** Twice the `.qppm` → `.qec`
   lowering spent a surgery on a block that is dead right after it. That excess was ours.
   - A fused CNOT, CZ or fan-out measures the block it prepared for itself last. Without a layout file that
     is a transversal readout, as the Lean rule has it (`LayoutRules.fusedBlock`); with a layout file the
@@ -735,7 +735,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     already has. The lowering with a layout file is not verified end to end, as before.
   - Not taken by `reset-read`: five gadgets whose `H` has a quarter with a trailing unconditional frame
     (`gLoop4Step`, `gUnloop3Step`, `gUnloop3`, `mxDescending`, `gidneyModAddBackRec`; a few uses per prime).
-- **Record areas proved apart, heavy checks under one route; the current point (2026-10-12, owner
+- **Record areas proved apart, heavy checks under one route; the current point (2026-10-12, our
   decision).** Twice the scheduler ran independent things one after another. That excess was ours.
   - A unit's records are in two areas, the `.qec`'s and the compiler's own; the allocation keeps them
     apart, and the scheduler could not prove it where a `.qec` offset is a product of a formal and a loop
@@ -757,7 +757,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     of the yoked block, the yokes among them, where the paper has the streaming "interleaved with the
     required yoke checks" (l.1178–1179); and the last decode window of the block goes through one decoder
     (0.57 ms a transfer), where the paper assumes a 10 µs reaction time.
-- **Cold merges on the inner check phase (2026-10-12, owner decision: "take what is
+- **Cold merges on the inner check phase (2026-10-12, our decision: "take what is
   consistent with the paper").** The first of the two items above is no longer charged.
   - The yoked block declares its 34,680 inner checks every round and its 95 yoke checks every 4,444 rounds.
     A merge's extraction measured every check of every parent block in each round, by rule. The rule now
@@ -776,7 +776,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     rounds of 35,304 syndrome bits through one 624 bits/µs decoder, 0.57 ms of a transfer's 0.79 ms. Our
     decoder model gave one job to a whole block; the paper assumes a 10 µs reaction time. Decided the same
     day: the next entry.
-- **A yoked block decoded patch by patch (2026-10-12, owner decision: yes, within the
+- **A yoked block decoded patch by patch (2026-10-12, our decision: yes, within the
   VM's design, consistent with the paper, and no design specific to this paper).** The second of the two
   items is no longer charged in full.
   - The decode of a merge was one job per parent block. The yoked block's every-round phase is 289 surface
@@ -802,7 +802,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     VM checks that it lies inside the decode's frame); in this listing every rounds loop of a merge with a
     cold block runs its trips one span of the block's round apart, and none is among the loops the
     compiler's trip-order check leaves open. `cell-decode` has no Lean statement.
-- **Adder cells that overlap (2026-10-12, owner decisions: a VM rule for loop trips that
+- **Adder cells that overlap (2026-10-12, our decisions: a VM rule for loop trips that
   overlap, within the VM's design and for every program; a machine of 1,050,000 qubits; install).** This is
   the first figure here taken in a mode of the VM and not by its default rule.
   - What was charged in excess, ours. An adder cell (438,760 ns) holds its factory's workspace, 24,336
@@ -818,7 +818,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     the cells start every 288,510 ns, a cell without its wait for a state. The staged option `late-prep`
     prepares a fresh logical ancilla just before its first use: each cell requested the two |+> ancillas of
     its carry's CNOTs at its start and held them 297 and 399 µs, and holds them 119 and 120 µs now.
-  - Judged on parts first (owner, 2026-10-12): one operation with everything it reaches, cut from the
+  - Judged on parts first (2026-10-12): one operation with everything it reaches, cut from the
     listing and run alone in the VM, takes seconds and gives the whole run's figures for that operation.
     The cuts found, before any whole run: the overlap alone is refused on 1,048,000 qubits (1,049,613) and,
     in two steps, on 1,050,000 (1,051,486); the cause, the ancillas held from the cell's start; and that
@@ -833,8 +833,8 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     before was 4.8% over. Compiled for 1,048,000 qubits the same options give a prime of 29.46 s; its
     operations validate alone at the same peak and the whole program was not run on it.
 - **Lookup ANDs and release corrections that overlap, a factory's tiles counted once; the current point
-  (2026-10-13, owner decision: apply the correction of the factory contracts and let the lookups' ANDs
-  overlap; the release corrections under the owner's standing brief, not decided on their own).**
+  (2026-10-13, our decision: apply the correction of the factory contracts and let the lookups' ANDs
+  overlap; the release corrections under the standing brief, not decided on their own).**
   - What was charged in excess, ours, three times over. (1) The factory contracts gave the factory's whole
     footprint as workspace: the paper's 3 × 4 tiles (16,224 qubits) and, for the AutoCCZ contract, six more
     for the routing pairs (24,336). A listing requests the output blocks before the state and holds them,
@@ -848,7 +848,7 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
   - The correction (`8b6fdeb0`): a factory's workspace is its tiles without the tiles its output lands on,
     12,168 qubits for both contracts. The contracts' gates, decoders and classical data are still those of
     every tile, an over-count of ours that binds nothing. It is a reading of the paper's figure of the
-    factory's area, decided by the owner, not a measurement.
+    factory's area, our decision, not a measurement.
   - The staged option `wide-loops` raises the compiler's bound to 1,024 items. The ANDs then start every
     107,725 ns, two factories at a time.
   - The staged option `guard-windows` (compiler `923ab877`) gives a guarded block, for each block of qubits
@@ -866,6 +866,6 @@ Read from the current point's listing (`e6f8a2ca`) and VM verdict; details in
     1,054,000, 1,298 decoders at the peak, two factories at a time:
     [`../Inputs/Counterfactual_q1054k_guard_windows/`](../Inputs/Counterfactual_q1054k_guard_windows/README.md), the current point. One prime is 24,633,946,545 ns
     (29,028,089,395 before); a 6-bit lookup 34.9 ms (45.2 ms); the additions are as before.
-  - What it rests on: the mode's rule, as the entry above, and the owner's reading of the factory's area.
+  - What it rests on: the mode's rule, as the entry above, and our reading of the factory's area.
     The machine is 5.4% over the paper's one million qubits, where the point before was 5.0% over.
     `wide-loops` and `guard-windows` have no Lean statement.

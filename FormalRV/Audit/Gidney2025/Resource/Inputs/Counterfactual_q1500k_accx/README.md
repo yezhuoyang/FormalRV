@@ -1,6 +1,6 @@
 # Counterfactual machine: the paper machine with 1,500,000 qubits (AutoCCZ corrections, current point)
 
-This is the cold Gidney2025 program compiled from the committed `.qppm` after the owner's switch to AutoCCZ
+This is the cold Gidney2025 program compiled from the committed `.qppm` after the switch to AutoCCZ
 corrections (S-ACCX, 2026-10-09): each Toffoli window is one teleportation through a `|AutoCCZ>` state, whose
 fixups become readout bases chosen after the decode, the method the paper cites for correcting teleported
 Toffolis (l.1346). It replaces [`../Counterfactual_q1500k_parity/`](../Counterfactual_q1500k_parity/README.md)

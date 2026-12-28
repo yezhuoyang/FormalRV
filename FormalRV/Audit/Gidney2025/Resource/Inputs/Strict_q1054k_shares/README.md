@@ -8,7 +8,7 @@ below are on this folder's machine, the machine before the standard.
 
 **Result (2026-11-02, the instance of 20,980 primes).** The listing at the audit root,
 [`../../../Gidney2025.sysprog/`](../../../README.md), recompiled by the recipe below at the 2026-11-02 instance
-(feature G25 F02, owner's approval), meets its written program specification:
+(feature G25 F02), meets its written program specification:
 **586,232,220,930,274 ns = 6.785 days**, peak 1,053,667 qubits on 1,054,000, every gadget, maintenance
 and program contract checked (`vm_strict.json`, RESOURCE_VALIDATED, `require_specs: true`; on the VM of
 record, source sha1 `0a2ebfcc…`, 2,074 CPU-s and 5.9 GB, rerun 2026-11-09 at `closure/verify-mac` c1fc48bc3; the
@@ -80,7 +80,7 @@ The compile ran with `FORMALRV_HEAP_BUDGET_MB=1600` (on 2026-11-02: 280 s, 2.55 
   the program's contract; the VM checks each against its body. The program contract's `qubits` field is the
   compositional bound over called instances (288,807,644), above the machine; the VM's peak, 1,053,667, is
   checked against the machine's 1,054,000.
-- **Rounds inside a patch are unrouted** (owner decision 2026-10-04), decided per round helper on tiles
+- **Rounds inside a patch are unrouted** (our decision 2026-10-04), decided per round helper on tiles
   (`Sysc_expand.local_round`, commit `14263282`): the yoked block's inner phase is local, its outer phase is
   routed. The listing's check L2b did not prove that `gQftStage__Cold` names one block in its call of the inner
   helper (`(rv_database + base + k)/194*34969`), so the compile keeps the inner rounds routed, within the share

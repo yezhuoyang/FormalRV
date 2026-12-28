@@ -6,7 +6,7 @@ with the staged options `wide-loops` and `guard-windows` in addition and against
 
 This is [`../Counterfactual_q1048k_cell_decode/`](../Counterfactual_q1048k_cell_decode/README.md) compiled with
 two more options of the staged compiler, `memory-tails` and `late-prep`, for a machine of 1,050,000 qubits, and
-judged by the VM in its mode `--memory-tails` (owner decisions 2026-10-12: a VM rule for loop trips that
+judged by the VM in its mode `--memory-tails` (our decisions 2026-10-12: a VM rule for loop trips that
 overlap, within the VM's design and for every program; the machine of 1,050,000 qubits; installed the same day: this point
 was the current one until 2026-10-13). The program and its cold `.qec` are the same.
 - **What was charged in excess.** An adder cell (`gidneyInterior`, 438,760 ns) holds its factory's workspace,

@@ -5,7 +5,7 @@ runs the hot data blocks' rounds without routes (15.35 d on 1,055,000 qubits, pe
 folder's machine, with `qubits` raised, is that point's.
 
 This is [`../Counterfactual_q1051k_ws/`](../Counterfactual_q1051k_ws/README.md) with a decoder that decodes the
-syndrome while its rounds run, and whose latency grows with what it decodes (owner decision 2026-10-10).
+syndrome while its rounds run, and whose latency grows with what it decodes (our decision 2026-10-10).
 - **The machine** declares `decoder_latency_model: 10000 + 1000*n/624 ns` ([machine specification](../../../../../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)): a
   decoding job of `n` bits takes 10 µs plus its bits at the machine's 624 bits/µs decoder rate.
 - **The compile** adds the staged option `stream-decodes` (`docs/design/STREAMED_DECODE.md`): every decode of a

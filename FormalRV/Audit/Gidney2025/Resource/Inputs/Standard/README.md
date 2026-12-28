@@ -3,7 +3,7 @@
 [Resource findings](../../README.md) · [Cold QEC and the machine before](../Strict_q1054k_shares/README.md) · [System row](../../Reports/HierarchicalRuntime/Gidney2025.system.json)
 
 [`Gidney2025.machine`](Gidney2025.machine) (md5 `527e7d89cc87228d372cb76e805d47a7`) is the machine of the System
-row. It follows the standard the owner set on 10 November 2026 for the machines of all seven audits (ResourceVC,
+row. It follows the standard set on 10 November 2026 for the machines of all seven audits (ResourceVC,
 supplement table `tab:machine-standard`): a value the paper states comes first, then a value computed from the
 paper's numbers, then one shared value per hardware type; capacities are sized from the paper's board.
 

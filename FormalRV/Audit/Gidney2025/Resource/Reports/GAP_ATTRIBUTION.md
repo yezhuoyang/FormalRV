@@ -22,11 +22,11 @@ register's blocks (Lean repaired, `bdd1c8cc`).
 - **With the workspace charged** (section 3.3):
   [`Counterfactual_q1051k_ws`](../Inputs/Counterfactual_q1051k_ws/README.md), 19.05 d and 1,050,388 peak
   qubits. That is 5.0% over the paper's one million, and the excess is our hot-register layout.
-- **With streamed decodes** (owner decision; section 6):
+- **With streamed decodes** (our decision; section 6):
   [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), the same program and
   machine, with the decoder latency `10000 + 1000*n/624 ns` per job of 10 rounds. 16.11 d and 1,050,388
   peak qubits.
-- **With the hot data blocks' rounds proved local** (owner decision; section 6), the point is
+- **With the hot data blocks' rounds proved local** (our decision; section 6), the point is
   [`Counterfactual_q1055k_local`](../Inputs/Counterfactual_q1055k_local/README.md): those rounds request no
   route, which costs 3,826 qubits at the peak. **15.39 d and 1,054,214 peak qubits** on 1,055,000 qubits,
   5.4% over the paper's one million.
@@ -34,15 +34,15 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   window table, 21,696 primes where the instance had 21,640). That point is re-recorded on it:
   the same recipe gave 15.35 d before the repair, and the 0.04 d are the 56 more primes. Every other
   figure of this report, the decomposition below included, is of the program before the repair.
-- **With the logical-ancilla blocks' rounds proved local too** (2026-10-11, owner decision; sections 2.11
+- **With the logical-ancilla blocks' rounds proved local too** (2026-10-11, our decision; sections 2.11
   and 6), the point is [`Counterfactual_q1056k_ancilla_local`](../Inputs/Counterfactual_q1056k_ancilla_local/README.md): no round of the surface code requests a
   route, which costs 1,311 more qubits at the peak. **14.69 d and 1,055,525 peak qubits** on 1,056,000
   qubits, 5.6% over the paper's one million.
-- **With releases not moved late** (2026-10-12, owner decision), the point is
+- **With releases not moved late** (2026-10-12, our decision), the point is
   [`Counterfactual_q1048k_prompt_releases`](../Inputs/Counterfactual_q1048k_prompt_releases/README.md): the staged option `prompt-releases` leaves a factory's workspace
   release where the scheduler first put it, which takes 7,786 qubits off the peak. **14.68 d and 1,047,739
   peak qubits** on 1,048,000 qubits, 4.8% over the paper's one million. One prime is 58,470,463,800 ns.
-- **With dead blocks read out** (2026-10-12, owner decision), the point is
+- **With dead blocks read out** (2026-10-12, our decision), the point is
   [`Counterfactual_q1048k_reset_read`](../Inputs/Counterfactual_q1048k_reset_read/README.md): the lowering options `gadget-read` and `reset-read` replace the
   surgeries that measured a block released right after (the ancilla block of every fused CNOT and fan-out;
   the `H` and measurement of every measured uncomputation) by transversal readouts. **10.60 d and 1,047,739
@@ -54,7 +54,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   charges two overlapping trips twice a trip's peak, and one `|AutoCCZ>` request holds 29,961 qubits of the
   41,000 this machine has beyond its data), 40,082,623,168 ns; the current recipe on 1,088,000 qubits
   without the two options, 56,433,936,510 ns (−3.5% against 58,470,463,800).
-- **With record areas proved apart and the yoked round's heavy checks under one route** (2026-10-12, owner
+- **With record areas proved apart and the yoked round's heavy checks under one route** (2026-10-12, our
   decision), the point is [`Counterfactual_q1048k_heavy_route`](../Inputs/Counterfactual_q1048k_heavy_route/README.md): the staged options `frame-order`
   and `heavy-route` on the same `.qec` and machine. **8.46 d and 1,047,739 peak qubits** on 1,048,000
   qubits. One prime is 33,680,292,233 ns, 18 times the paper model's 1.832 s (23 times before): lookups
@@ -63,21 +63,21 @@ register's blocks (Lean repaired, `bdd1c8cc`).
   (compile only). Of a transfer's 1.21 ms, 0.52 ms are 44 rounds of the whole yoked block at
   11.8 µs and 0.57 ms the last decode window of its 35,399 syndrome bits a round through one 624 bits/µs
   decoder.
-- **With the cold merges on the inner check phase** (2026-10-12, owner decision), the point is
+- **With the cold merges on the inner check phase** (2026-10-12, our decision), the point is
   [`Counterfactual_q1048k_merge_phase`](../Inputs/Counterfactual_q1048k_merge_phase/README.md): the lowering option `merge-phase`, with which a merge with a yoked
   block extracts the block's every-round phase only, as the paper has the streaming "interleaved with the
   required yoke checks". **8.19 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime is
   32,619,908,537 ns, 18 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
   fix-ups reserved as taken 4.65 s, streaming between cold and hot storage 2.04 s (3.11 s before), phaseups
   1.83 s. Of a transfer's 0.79 ms, 0.11 ms are its 44 rounds and 0.57 ms the last decode window.
-- **With a yoked block decoded patch by patch** (2026-10-12, owner decision), the point is
+- **With a yoked block decoded patch by patch** (2026-10-12, our decision), the point is
   [`Counterfactual_q1048k_cell_decode`](../Inputs/Counterfactual_q1048k_cell_decode/README.md): the staged option `cell-decode`, with which the decode of a merge is
   one job per patch of the block (the patches derived from the code's declared checks), each stating the
   window of its own block's rounds. **7.83 d and 1,047,739 peak qubits** on 1,048,000 qubits. One prime
   is 31,192,693,745 ns, 17 times the paper model's 1.832 s: lookups 13.26 s, additions 9.92 s, measured
   fix-ups reserved as taken 4.65 s, phaseups 1.83 s, streaming between cold and hot storage 0.62 s (2.04 s
   before). Of a transfer's 0.24 ms, 0.11 ms are its 44 rounds and 0.02 ms the last decode window.
-- **With the adder's cells overlapping** (2026-10-12, owner decisions), the point is
+- **With the adder's cells overlapping** (2026-10-12, our decisions), the point is
   [`Counterfactual_q1050k_memory_tails`](../Inputs/Counterfactual_q1050k_memory_tails/README.md): the staged options `memory-tails` and `late-prep`, on 1,050,000
   qubits, judged in the VM's mode `--memory-tails` (a loop trip in flight is charged what it still holds).
   **7.29 d and 1,046,643 peak qubits.** One prime is 29,028,089,395 ns, 16 times the paper model's 1.832 s:
@@ -88,7 +88,7 @@ register's blocks (Lean repaired, `bdd1c8cc`).
 - **With the lookups' ANDs and release corrections overlapping and a factory's tiles counted once**
   (2026-10-13), the current point is [`Counterfactual_q1054k_guard_windows`](../Inputs/Counterfactual_q1054k_guard_windows/README.md): the staged options `wide-loops`
   and `guard-windows` and the factory contracts' workspace without the output's tiles, on 1,054,000 qubits,
-  judged in the VM's mode `--memory-tails`, with |Y+> states served by a factory contract (owner decision
+  judged in the VM's mode `--memory-tails`, with |Y+> states served by a factory contract (our decision
   2026-10-14). **6.65 d and 1,053,667 peak qubits**, all six factories in use at the peak. One prime is
   26,480,969,820 ns, 14 times the paper model's 1.832 s: lookups 10.14 s, additions 8.09 s, measured
   fix-ups reserved as taken 3.91 s, X readouts 1.86 s, phaseups 1.48 s, streaming between cold and hot
@@ -107,7 +107,7 @@ a counterfactual compile yet (section 6).
 
 | Quantity | Paper | Ours | Factor | Where the difference goes |
 |---|---|---|---:|---|
-| Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed-formalrv-cd)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
+| Toffolis per shot | 709,068,218 (l.1191 per factoring, ÷ 9.2 shots) | 806,994,122 | 1.14 | **Attributed**, exactly ([ledger, 2026-10-08](FAITHFULNESS_LEDGER.md#findings-added-2026-10-08-toffoli-count-attributed)): our actual prime set +4.0% (F); measured fix-ups charged as taken instead of at one half +8.9% (F, a bound over all records); one extra register bit and the readout additions +0.9% (A). |
 | Runtime per shot | 12.07 h (l.1215) | 682.12 h = 28.42 d | 56.5 | **Attributed by operation** (section 2): the paper's arithmetic −12%; prime set +4%; our operation counts +12%; the latency of each operation ×55. Inside one AND, the time is split into its waits and lattice-surgery steps. **At the current point (19.05 d)**, our decoder model, which charges a decode's whole input after its last round where the paper assumes a 10 µs reaction time, is 3.92 d (2.9, 6); merged surgery rounds change the runtime by under 0.6 d either way (2.9). **Streamed decodes** with a latency growing with the job (installed 2026-10-10): 16.11 d (6). **Data rounds without routes** (installed 2026-10-10): 15.35 d, at 3,826 more qubits (6); 15.39 d on the program repaired on 2026-10-11 (56 more primes). |
 | Physical qubits | 897,864 (l.1174) | 1,116,399 (peak) | 1.24 | **Attributed by region** (section 3): 380 more hot blocks +474,620 (A); cold storage −118,094 (A, partly an under-count of ours); a smaller compute region −124,498 (A); patch accounting −13,493 (A). **On the paper's 1,000,000-qubit machine** (installed 2026-10-10): with the phase gradient on the discrete-log blocks, 994,486 qubits and 18.86 d (3.4). **With the yoked outer-check workspace charged** (3.3): 1,050,388 qubits and 19.05 d, 5.0% over one million, the excess our hot registers. |
 | Logical qubits | 1,409 at the loop-4 peak; 1,537 with idle hot patches (l.1167, l.1173) | 1,791 declared, all live for the whole run | 1.27 | **Attributed by register** (section 4): every register keeps its own range, arithmetic registers take 3 blocks per bit, and the phase gradient and power-product workspace stay allocated. |
@@ -258,7 +258,7 @@ that construction and measured it. **It is not installed.**
 
 **What was built** (in the compiler since `bd1f014c`, both options off by default; every staged checker passing):
 - `prepare_qec --opt merge-windows`: a product group at the top of a unit body is measured by one surgery
-  window, the merged code's rounds (formalrv-17's generator: a part, or a bridged system over several
+  window, the merged code's rounds (from the generator: a part, or a bridged system over several
   blocks), certified by `Qec_surgery_certificate`. In this program: 70 windows of 7 shapes (the adder cells'
   state-consuming products, the Y-state synthesis items, the QFT stage); the 136 merges inside loops and
   guards stay serial.
@@ -496,7 +496,7 @@ from the cold accesses: their merged rounds run the larger block (2.8).
 **Result.** A variant of our program, compiled with one more opt-in compiler option, is validated by the
 installed VM `9dabe3ba` on the installed paper machine (`Inputs/Paper/paper.machine`, md5 `99fe35c6`: its
 own 1,000,000 qubits, and `factory_autoccz` the only contract of ours):
-1,629,848,364,870,939 ns = **18.86 d**, **994,486 peak qubits**. **Installed 2026-10-10** (owner decision):
+1,629,848,364,870,939 ns = **18.86 d**, **994,486 peak qubits**. **Installed 2026-10-10** (our decision):
 the specs and their Lean proofs in `bdd1c8cc`, the point in
 [`Inputs/PaperMachine_q1M`](../Inputs/PaperMachine_q1M/README.md) (listing `09d6efea`, the same verdict to the
 nanosecond and the qubit).
@@ -661,13 +661,13 @@ Measured 2026-10-10 against that point (19.05 d), staged compiler with the same 
 | merged surgery rounds | `merge-windows` and `layered-windows` (2.9) | RESOURCE_VALIDATED, 1,057,940 peak qubits | 19.64 d | +0.59 d | On our decoder model a window's outcome waits for its merged decode; the serial merge's does not. |
 | both | the two rows above together | RESOURCE_VALIDATED, 1,057,940 peak qubits | 15.05 d | −4.00 d (−21.0%) | Against the streaming decoder alone, the windows save 0.08 d (0.5%). |
 | streamed decodes, constant latency | `stream-decodes` with `decoder_latency_model: 10000 ns` (the compiler and VM of the decoder-latency change; [machine specification](../../../../../MachineSpectable.md#decoder-latency-as-a-function-of-the-input)): every syndrome decode is decoded while its rounds run, and reacts 10 µs after its last round, as the paper assumes | RESOURCE_VALIDATED on 1,051,000 qubits as compiled, 1,050,388 peak qubits, 689 decoders | 15.01 d | −4.04 d (−21.2%) | The bandwidth row above, now as a model rather than a scaled constant: per prime 59.93 s. |
-| streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (owner decision; [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), listing `ac2198b9`). |
+| streamed decodes, latency growing with the input | the same with `decoder_latency_model: 10000 + 1000*n/624 ns` and the machine's `decoder_window_rounds: 10`: each job of 10 rounds takes 10 µs plus its bits at 624 bits/µs, about 20 µs | RESOURCE_VALIDATED, 1,050,388 peak qubits, 1,107 decoders | 16.11 d | −2.94 d (−15.4%) | Per prime 64.30 s. Which latency function to install is the machine's statement, not the compiler's. **Installed 2026-10-10** (our decision; [`Counterfactual_q1051k_stream`](../Inputs/Counterfactual_q1051k_stream/README.md), listing `ac2198b9`). |
 
 Measured 2026-10-10 against the installed stream point (16.11 d, 1,050,388 qubits), the VM `bdc535d0`:
 
 | Run | Change | VM verdict | Runtime | Against 16.11 d | What it shows |
 |---|---|---|---:|---:|---|
-| data rounds without routes | the cold `.qec` made with `prepare_qec --opt family-extents` (`c2fe0a9d`: 26 gadgets gain `requires` conjuncts, nothing else changes); the round-block check then proves all 183 calls of the data round helper, so `keep-routes` names the logical-ancilla helper only (listing `6e1713a3`) | refused on 1,051,000 qubits: the peak is 1,054,214. RESOURCE_VALIDATED with the listing's machine line at 1,100,000: 1,054,214 peak qubits, 1,124 decoders | 15.35 d | −0.75 d (−4.7%) | **Ours (A): the proof gap is closed for data rounds, and using it is a choice.** **Installed 2026-10-10** (owner decision; [`Counterfactual_q1055k_local`](../Inputs/Counterfactual_q1055k_local/README.md)): compiled for 1,055,000 qubits the listing (`b93a846d`) is validated as compiled at 1,326,484,148,796,855 ns = 15.35 d and 1,054,214 peak qubits; one prime 61.29 s against 64.30 s. Re-recorded 2026-10-11 on the repaired program (listing `e6f8a2ca`): 1,329,916,489,866,629 ns = 15.39 d, the same peak, the same prime. Rounds that no longer queue for the routing service overlap more, so 3,826 more qubits are live at the peak. The logical-ancilla round helper still keeps its routes (46 of its calls are not proved, below), and the routing service stays saturated. |
+| data rounds without routes | the cold `.qec` made with `prepare_qec --opt family-extents` (`c2fe0a9d`: 26 gadgets gain `requires` conjuncts, nothing else changes); the round-block check then proves all 183 calls of the data round helper, so `keep-routes` names the logical-ancilla helper only (listing `6e1713a3`) | refused on 1,051,000 qubits: the peak is 1,054,214. RESOURCE_VALIDATED with the listing's machine line at 1,100,000: 1,054,214 peak qubits, 1,124 decoders | 15.35 d | −0.75 d (−4.7%) | **Ours (A): the proof gap is closed for data rounds, and using it is a choice.** **Installed 2026-10-10** (our decision; [`Counterfactual_q1055k_local`](../Inputs/Counterfactual_q1055k_local/README.md)): compiled for 1,055,000 qubits the listing (`b93a846d`) is validated as compiled at 1,326,484,148,796,855 ns = 15.35 d and 1,054,214 peak qubits; one prime 61.29 s against 64.30 s. Re-recorded 2026-10-11 on the repaired program (listing `e6f8a2ca`): 1,329,916,489,866,629 ns = 15.39 d, the same peak, the same prime. Rounds that no longer queue for the routing service overlap more, so 3,826 more qubits are live at the peak. The logical-ancilla round helper still keeps its routes (46 of its calls are not proved, below), and the routing service stays saturated. |
 
 What the round-block check still does not prove, all for the logical-ancilla round helper (every call it
 reads is printed with `SYSC_L2B_ALL=1`):

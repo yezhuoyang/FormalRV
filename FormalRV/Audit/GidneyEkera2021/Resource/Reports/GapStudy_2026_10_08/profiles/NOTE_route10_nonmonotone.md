@@ -24,4 +24,4 @@ Mechanism (corrected after `route_profile.py`; profiles in `hadamards_route_prof
 
 The figure stays an upper bound, so this is a precision issue, not a soundness one. But it inverts the sensitivity (faster routing gives a longer runtime), and it already binds at the 100 ns baseline. A time-resolved routing charge for pipelined trips should shorten the baseline too.
 
-Owner: compiler (formalrv-89). Until it changes, the report states route_10 as a property of the scheduler's model, not of the machine.
+Owner: compiler. Until it changes, the report states route_10 as a property of the scheduler's model, not of the machine.

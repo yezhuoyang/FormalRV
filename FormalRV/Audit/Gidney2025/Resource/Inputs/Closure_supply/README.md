@@ -2,11 +2,11 @@
 
 [Instance](../Instance/rsa2048.inputs) · [Feature closure](../../../../../../docs/maintenance/FEATURE_CLOSURE_2026-11-01.md) · [Factory supply rule](../../../../../../docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md)
 
-This is the strict point's machine ([`../Strict_q1054k_shares/local_q1054k.machine`](../Strict_q1054k_shares/README.md)) read under the factory supply rule (`qec_sys_staged --opt factory-supply`). Every per-tile service is raised to carry the always-on factories, the same construction as GidneyEkera2021's `Closure_supply` (owner decision, 2 November 2026).
+This is the strict point's machine ([`../Strict_q1054k_shares/local_q1054k.machine`](../Strict_q1054k_shares/README.md)) read under the factory supply rule (`qec_sys_staged --opt factory-supply`). Every per-tile service is raised to carry the always-on factories, the same construction as GidneyEkera2021's `Closure_supply` (our decision, 2 November 2026).
 
 **The supply.** The AutoCCZ contract gains `output_period: 150000 ns`, the factory's own latency (P = L), and `delivery: 100 ns`, one route at the machine's `route_latency_ns` (ours).
 - Its 6 factories are the paper's six magic state factories (main.tex l.1171), at the CCZ factory's latency: the paper's 114.7 rounds a CCZ state, rounded up to 150 rounds of 1 µs (l.1185–1189).
-- Every Toffoli of the program is an `|AutoCCZ>` request (owner decision 2026-10-09, S-ACCX). The stored listing requests `|AutoCCZ>` at 4 sites, `|Y+>` at 41 and `|T>` at 1. No request goes to `factory_ccz`.
+- Every Toffoli of the program is an `|AutoCCZ>` request (our decision 2026-10-09, S-ACCX). The stored listing requests `|AutoCCZ>` at 4 sites, `|Y+>` at 41 and `|T>` at 1. No request goes to `factory_ccz`.
 - So `factory_ccz` and `spec factory` (T and `|Y+>`, ours) keep the stored hold model.
 - Under the rule every factory of a supply contract is charged for the whole run, with one latency of warm-up. The VM refuses a listing whose requests need more than 6 states in any 150 µs.
 
@@ -34,4 +34,4 @@ The qubit count stays 1,054,000, the strict point's, factories included; nothing
 - The compile passes in 620 s at 5.0 GB, with a contract of 602,928,552,547,014 ns (6.978 d). The strict point without supply is 586,232,220,930,274 ns.
 - The VM (`4323ff7e`, `--require-specs`, 1,885 CPU-s, 5.9 GB) refuses the listing: `ERROR CAPACITY_NOT_ADMITTED`, a peak qubit reservation of 1,153,445 against the machine's 1,054,000.
 - Under the supply rule the 6 always-on AutoCCZ factories hold their workspace and finished state for the whole run (6 × 17,793 = 106,758 qubits). The strict point's 1,054,000 qubits were sized to the peak under the hold model.
-- So F27 has no VM figure at the paper point on this machine. A machine with more qubits would be one more assumption, which is the owner's decision.
+- So F27 has no VM figure at the paper point on this machine. A machine with more qubits would be one more assumption, which is our decision.

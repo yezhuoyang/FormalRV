@@ -7,7 +7,7 @@ logical operators, and `d = 20` rounds of its checks. The windows of the first t
 `m = 4` layers with `t = 5` parallel copies of each weight-2 edge, the paper's values for this code
 (`m = gamma_A`, `m t = d`). Thickening serves a window's fault distance only: what it measures, the checks of
 the chain on it and the VM's verdict do not depend on it. Fault tolerance is outside this study's question
-(owner, 2026-11-10: the correctness of the parallel surgery and its fit in the chain), so the
+(the correctness of the parallel surgery and its fit in the chain), so the
 [fourth section](#the-same-cuts-with-unthickened-windows) runs the same cuts with windows of one layer and one
 copy, and the [whole program](#the-whole-program-with-windows) is lowered, compiled and run through the VM that
 way.

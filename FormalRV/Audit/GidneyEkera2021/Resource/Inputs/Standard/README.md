@@ -3,7 +3,7 @@
 [Resource audit](../../README.md) · [Paper point](../../Reports/PaperPoint) · [System row](../../Reports/HierarchicalRuntime/GE2021.system.json)
 
 [`GE2021.machine`](GE2021.machine) (md5 `8c5bf90aae28743995d91a6e17c5f762`) is the machine of the paper point
-and of the System row. It follows the standard the owner set on 10 November 2026 for the machines of all
+and of the System row. It follows the standard set on 10 November 2026 for the machines of all
 seven audits (ResourceVC, supplement table `tab:machine-standard`): a value the paper states comes first,
 then a value computed from the paper's numbers, then one shared value per hardware type; capacities are
 sized from the paper's board.

@@ -15,7 +15,7 @@ The cold, fused Gidney2025 program on the paper's machine with one change: `qubi
   `compiler/_scratch/multi-target-merge-20261005/DESIGN.md`). At the recorded run, that pass was not installed in the committed compiler and its Lean proof had two open points:
   - The empty selection: a fused site whose table bits select no target.
   - The link of the fan-out leaf into the main soundness induction.
-  - The owner decided (2026-10-07) to close both with a guarded block and then recompile; that recompile
+  - We decided (2026-10-07) to close both with a guarded block and then recompile; that recompile
     replaces this point.
 - **Figures.** The VM ran in measured-services mode with abstract table arguments, so every figure is an
   upper bound over the listed table ranges, not the figure of one supplied table.

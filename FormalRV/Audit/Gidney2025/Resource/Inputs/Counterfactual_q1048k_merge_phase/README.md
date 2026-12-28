@@ -4,7 +4,7 @@ No longer the current point: [`../Counterfactual_q1048k_cell_decode/`](../Counte
 compiled with the staged option `cell-decode` in addition (7.83 d, the same peak).
 
 This is [`../Counterfactual_q1048k_heavy_route/`](../Counterfactual_q1048k_heavy_route/README.md) with the cold
-`.qec` lowered with one more option of `prepare_qec`, `merge-phase` (owner decision 2026-10-12, "take what is
+`.qec` lowered with one more option of `prepare_qec`, `merge-phase` (our decision 2026-10-12, "take what is
 consistent with the paper": this point was the current one until the same day). The program, the machine, the staged compiler and
 its option list are the same.
 - **What was charged in excess.** The yoked block declares two check phases: its 34,680 inner checks every

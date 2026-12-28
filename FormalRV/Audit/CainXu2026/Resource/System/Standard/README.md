@@ -4,7 +4,7 @@
 
 [`CainXu2026.machine`](CainXu2026.machine) (md5 `50e3c5dbbe9888076aba7e55125ff926`) and
 [`CainXu2026.sysspec`](CainXu2026.sysspec) (md5 `db53852b5e23d3a181aed923040b9f82`) are the machine and the
-system contracts of the installed listing `CainXu2026.sysprog/`. They follow the standard the owner set on
+system contracts of the installed listing `CainXu2026.sysprog/`. They follow the standard set on
 10 November 2026 for the machines of all seven audits (ResourceVC, supplement table `tab:machine-standard`):
 a value the paper states comes first, then a value computed from the paper's numbers, then one shared value
 per hardware type (neutral atoms: Zhou 2025's Table I); the decoder comes from the literature when the paper

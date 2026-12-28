@@ -2,7 +2,7 @@
 
 [Inputs](../README.md) · [Feature closure](../../../../../../docs/maintenance/FEATURE_CLOSURE_2026-11-01.md) · [Premise layer](../../../../../../docs/design/PREMISE_LAYER.md)
 
-The inventory for the per-paper gap attribution (owner decision, 3 November 2026; method in [#27](https://github.com/yezhuoyang/FormalRV/issues/27#issuecomment-6605721869)). It lists every claim the paper relies on, without demonstrating it, that bears on the runtime or the qubits. Line numbers are in arXiv:2504.08891v2's source (`Library/2504.08891/src`).
+The inventory for the per-paper gap attribution (our decision, 3 November 2026; method in [#27](https://github.com/yezhuoyang/FormalRV/issues/27#issuecomment-6605721869)). It lists every claim the paper relies on, without demonstrating it, that bears on the runtime or the qubits. Line numbers are in arXiv:2504.08891v2's source (`Library/2504.08891/src`).
 
 Each claim has one of four classes:
 - **(a)** already a value of [`monolithic.machine`](../monolithic.machine) or of [`Closure_services`](../Closure_services/);

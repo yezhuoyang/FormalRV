@@ -11,7 +11,7 @@ bindings and geometries the rows are stated over, and their register words. Gidn
 - [HoldCtrl](HoldCtrl.lean): an `X` gate on basis words (`x_gate_bits`, `x_gate_set`).
 - [MajChain](MajChain.lean): the parameter context `ChainCtx` of the majority chain and its register word
   (`ChainCtx.word`).
-- [MulAcc](MulAcc.lean): the geometries `MacGeom`, `MaclGeom` of `mulAcc` and `mulAccLow`.
+- [MulAcc](MulAcc.lean): the geometries `MacGeom`, `MaclGeom` of `mulAccConst` and `mulAccConstLow`.
 - [MulFromLow](MulFromLow.lean): the geometry `MflGeom`, bindings `mflBinds` and prepared word `mulPrepN` of
   `mulFromLowConst`.
 - [PrepConst](PrepConst.lean): the bit lemmas of the constant preparation (`xor_pow_lt`, `bitN_mul_bit`).

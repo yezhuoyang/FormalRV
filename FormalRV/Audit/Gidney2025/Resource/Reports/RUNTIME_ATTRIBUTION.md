@@ -49,16 +49,16 @@ records what the runs have established so far, so the attribution starts from me
   extension parameter, derived from the paper's board: 90 routing patches × 1352 qubits, reconnected
   once per µs.
 - **Classified (2026-10-04): the VM's bound, not the program and not the paper.**
-  - formalrv-45 counted the listing line by line: 22 route ops, each alone in its own loop, give a true
+  - A count of the listing line by line: 22 route ops, each alone in its own loop, give a true
     peak of about 12k qubits/µs.
   - The VM held a call's routing reservation over the call's whole span. A loop of 33 trips, each
     29.2 ms wide but routing only in its last 739 µs, was therefore charged 33 times.
-  - With the owner-approved service-busy windows (`docs/design/VM_GE2021_REFINEMENTS.md`,
+  - With the service-busy windows (`docs/design/VM_GE2021_REFINEMENTS.md`,
     "Service windows"), `gidneyCompare` alone charges 74,940 qubits/µs, which is admitted, and the
     full hot run passes line 35792.
   - The change is installed with the merged VM after the CainXu regression run.
 - **GE2021's refusal of the same class is a different VM over-count (corrected 2026-10-04).** An
-  earlier reading here called it real demand, and that reading was wrong. formalrv-71 showed that
+  earlier reading here called it real demand, and that reading was wrong. It was shown that
   the leaf's member loop is split at trip 1,024 by a quotient in its address. The two regions each
   charge their flat peak of 168 × 14,570 over their whole horizon, and they double-count at the seam.
   The real peak is 168 trips. A staircase charge for split regions is being prototyped.
@@ -170,7 +170,7 @@ Reproducing: the inputs, stages and commands are in [`../Inputs/Counterfactual_q
 
 - **Second source for the runtime.** The program's end computed directly from the listing's declared
   times at the same inputs is 5,455,734,410,801,514 ns. That equals the VM's runtime bound exactly
-  (formalrv-39's `fast_span.py`; a compiler report line `program end at the parameter point` follows).
+  (`fast_span.py`; a compiler report line `program end at the parameter point` follows).
 - **Routes are not independently checked.** The OCaml VM charges a `route` (bandwidth, latency, busy
   qubits), but it has no rule that a two-qubit gate between patches must have a completed route. For a
   paper-size listing that requirement is enforced only by the staged compiler's checkers (C4, L1, L2b);
@@ -225,7 +225,7 @@ Both delays are above the paper's assumed 10 µs.
 
 **What the figures are, and are not**
 
-- **Provisional.** The `.qec` comes from the uncommitted `fuse-fanout` pass. Its Lean proof does not cover the empty selection, and the fan-out leaf is not yet linked into the main soundness induction. The owner's decision of 2026-10-07 is a guarded block, then a recompile that replaces this result.
+- **Provisional.** The `.qec` comes from the uncommitted `fuse-fanout` pass. Its Lean proof does not cover the empty selection, and the fan-out leaf is not yet linked into the main soundness induction. Our decision of 2026-10-07 is a guarded block, then a recompile that replaces this result.
 - **Envelopes over the tables.** As in the previous section.
 - **Compiler checks.** All staged checkers passed with 0 not proved. C6 trips has 82 overlapping loops that it did not compare either way; the VM checked them.
 - **Not yet counted in this section.** The located noise term with these location counts, and the item-by-item attribution of the 57.17 days.
@@ -246,7 +246,7 @@ Reproducing: [`../Inputs/Counterfactual_q2M/README.md`](../Inputs/Counterfactual
   not attributed yet: either the VM over-approximating the guarded blocks, or a staged-compiler change between
   `c0eb276e` and `432e1c2d`.
 
-## Item-by-item attribution of the 57.17 days (2026-10-08, formalrv-cd)
+## Item-by-item attribution of the 57.17 days (2026-10-08)
 
 Listing: the fan8 point, `../Inputs/Counterfactual_q2M/Gidney2025.sysprog` (md5 `c10687d4`).
 

@@ -98,7 +98,7 @@ The report also derives [necessary service rates](Reports/GAP_AND_SENSITIVITY_20
 
 ## Reproduce and inspect
 
-[Saved machine, contracts and execution inputs](Inputs/RuntimeGap) · [Sensitivity report](Reports/SENSITIVITY_2026_10_15.md) · [VM admission record](Reports/VM_ADMISSION_RESULTS_2026_10_05.md) · [Exact historical recipe](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing)
+[Saved machine, contracts and execution inputs](Inputs/RuntimeGap) · [Sensitivity report](Reports/SENSITIVITY_2026_10_15.md) · [Exact historical recipe](Reports/GAP_AND_SENSITIVITY_2026_10_02.md#9-reproducing)
 
 From the repository root, after building the compiler:
 

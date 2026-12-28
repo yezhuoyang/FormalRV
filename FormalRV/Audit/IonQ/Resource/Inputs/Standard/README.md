@@ -10,7 +10,7 @@ is the run to repeat on a larger computer.
 ## The layout
 
 [`IonQ.layout`](IonQ.layout) (md5 `204e569c5d5d876abb561d421147cd5e`): the program's 1,506 wires on Q102 blocks `[[102, 22, 9]]`, the paper's lanes
-(owner decision D1 B, 24 November 2026, [design note](../../../../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md)):
+(our decision D1 B, 24 November 2026, [design note](../../../../../../docs/design/CAT_STATE_BLOCKS_PROPOSAL.md)):
 registers interleaved bit by bit, four bits of each of the five lane-L registers a block (20 logical qubits),
 the 21st and 22nd logical qubits of a block its holes, through which a product on three blocks is relayed.
 
@@ -33,7 +33,7 @@ Lane L is 65 blocks and lane H 9, with `F` and `I` 77 data blocks; the paper has
 | Field | Value | Source |
 |---|---:|---|
 | `gate1q_ns`, `gate2q_ns`, `measure_ns`, `reset_ns` | 200,000 ns | the paper: one parallel operation cycle (POC), `τ_POC = 200 µs` (Appendix "Architecture resource totals", "Runtime") |
-| `route_latency_ns` | 421,400 ns | computed (owner decision E, 16 November 2026): the seven transports of a Q102 syndrome-extraction cycle take 14.75 POC by the Walking Cat paper's transport rule, `14.75 · 200 µs / 7` |
+| `route_latency_ns` | 421,400 ns | computed (our decision E, 16 November 2026): the seven transports of a Q102 syndrome-extraction cycle take 14.75 POC by the Walking Cat paper's transport rule, `14.75 · 200 µs / 7` |
 | `magic_state_latency_ns`, `spec factory_ccz` latency | 111,150,000 ns | the paper: the Eastinthillation factory's average depth per accepted state, 555.75 POC (Table `tab:ccz-factory-summary`) |
 | `factories` | 4 | the paper: four factories for a continuous stream |
 | `spec factory_ccz` | 319 workspace qubits, 306 output qubits | the paper's footprint of one factory; the output is three Q102 port blocks (102 data qubits each), the compiler's port model, where the paper holds the state in one Q66 block. `gates`, `decoders` and bandwidths are ours (half its qubits, one decoder) |
@@ -94,7 +94,7 @@ The option list is the other audits' standard list with three changes: `frame-or
 C4c does not prove the order of 12 frames of the GCD's records), `normal-keys` is added (the schedule's keys
 `160 ∸ (2+q)` and `158 ∸ q` are one key only in normal form), and `wide-powers` keeps `2^256 − K` as written
 where a 64-bit fold would overflow. `premise=clifford_frame` charges each `frame clifford` statement (8,770
-of them) to the premise of the machine. `SYSC_C5=off` skips the allocation check C5 (owner, 2 December 2026, to
+of them) to the premise of the machine. `SYSC_C5=off` skips the allocation check C5 (2 December 2026, to
 be taken up again): C5 only reports, it refuses nothing, and on IonQ its prover ran for hours on one unit;
 the report then says the check was skipped. `SYSC_PROFILE=1` prints each phase's time; `SYSC_P5_STATS=1`
 prints a line for every unit of P5 and K5 and the sizes of the compiler's caches; `SYSC_P6_CACHE` lets a rerun
@@ -109,7 +109,7 @@ memos") on a 24 GB computer, with `SYSC_C5=off` and a heap budget of 11,000 MB: 
 `derive-contracts`) in 2,381 s, then the schedule (P6). P6 went through 50 of the 335 units within an 18 GB
 footprint, the largest kind among them: `iqPfStep` (140,858 operations) in 1,472 s, `iqHsDigit__d_v4` (348,412)
 in 3,472 s, `iqHsDigit__d_v6` and `__d_v10` in about 5,100 s each, the first two `iqLocalAdd` copies in 3,115 and
-4,144 s. The run was stopped there (owner, 3 December 2026), after 23,170 s of P6. Live data stays near 11.6 GB
+4,144 s. The run was stopped there (3 December 2026), after 23,170 s of P6. Live data stays near 11.6 GB
 between units, just above that budget, so the budget's full collections and compactions took 20,418 s of the
 run: on this computer P6 would take about a day more. A computer of 64 GB or more needs no budget. Before these
 changes the compile was stopped in P5, at 19.4 GB after two hours and at 22 GB after eleven. Watch the process's
@@ -130,7 +130,7 @@ that listing.
 
 ## What the run does not decide
 
-- The syndrome round is the compiler's generic one (owner decision D2 A): for Q102 18 layers of gates and one
+- The syndrome round is the compiler's generic one (our decision D2 A): for Q102 18 layers of gates and one
   route, 4.02 ms; the paper's cycle of 27 POC (5.4 ms) is reported, not checked.
 - A cat-state measurement runs the code's nine cycles (decision D3 A); the paper's mean of 5.46 cycles under its
   stopping rule is a premise of its average runtime, not of this listing.

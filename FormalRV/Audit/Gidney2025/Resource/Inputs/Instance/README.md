@@ -2,7 +2,7 @@
 
 ## 2026-11-02: 20,980 primes (feature G25 F02)
 
-`rsa2048.inputs` now holds a residue system of 20,980 primes, installed with the owner's approval of 2 November 2026 ("Approve all", feature closure round 5, `docs/maintenance/FEATURE_CLOSURE_2026-11-01.md`). The paper's set has 20,806 primes; the instance below this section had 21,696. md5 `713d6f4cdaa4c4ccb7c475c8e65d2632`. The instance of 2026-10-10 is kept, unchanged, as [`rsa2048_2026-10-10.inputs`](rsa2048_2026-10-10.inputs) (md5 `93f5c785d4855f9e91f16c7be37bebf7`), because the Gidney2025Fixed step `Gidney2025Fixed/Resource/Reports/Steps/1_s8_d27` was compiled and VM-checked on it; that step's `inputs.ref.json` now names that file.
+`rsa2048.inputs` now holds a residue system of 20,980 primes, installed on 2 November 2026 (feature closure round 5, `docs/maintenance/FEATURE_CLOSURE_2026-11-01.md`). The paper's set has 20,806 primes; the instance below this section had 21,696. md5 `713d6f4cdaa4c4ccb7c475c8e65d2632`. The instance of 2026-10-10 is kept, unchanged, as [`rsa2048_2026-10-10.inputs`](rsa2048_2026-10-10.inputs) (md5 `93f5c785d4855f9e91f16c7be37bebf7`), because the Gidney2025Fixed step `Gidney2025Fixed/Resource/Reports/Steps/1_s8_d27` was compiled and VM-checked on it; that step's `inputs.ref.json` now names that file.
 
 | Item | 2026-10-10 instance | 2026-11-02 instance |
 |---|---:|---:|
@@ -39,10 +39,10 @@ The repaired `main` `requires` (program text of this change) needs, at the point
 
 - `trunc = Mtrunc(modN, shT)` with `shT = len N − f = 2015` (the paper's t), so the accumulator is the paper's
   register modulo N≫t;
-- `modN^W1 ≤ resProd(P)` (L ≥ N^214, owner decision) and `2^f * bmodAbs(resProd(P), modN) < modN`
+- `modN^W1 ≤ resProd(P)` (L ≥ N^214, our decision) and `2^f * bmodAbs(resProd(P), modN) < modN`
   (Δ_N(L) < 2^-33, the paper's condition on the residue system);
-- `powMod(baseG, ehLogD, modN) * baseH % modN = 1`, so `baseH = g^-d` (owner decision);
-- `2^maskBits ≤ trunc ≤ 2^f`, with `maskBits = 28` (owner decision).
+- `powMod(baseG, ehLogD, modN) * baseH % modN = 1`, so `baseH = g^-d` (our decision);
+- `2^maskBits ≤ trunc ≤ 2^f`, with `maskBits = 28` (our decision).
 
 | Item | Previous instance | This instance |
 |---|---:|---:|

@@ -3,21 +3,21 @@
 [Inputs](../README.md) · [Paper point](../../Reports/PaperPoint/) · [System row](../../Reports/HierarchicalRuntime/Zhou2025.system.json)
 
 [`Zhou2025.machine`](Zhou2025.machine) (md5 `77d705ce93b229e0f112c69110b97f18`) is the machine of the paper point and of the
-System row, at Table II's point. It follows the standard the owner set on 10 November 2026 for the
+System row, at Table II's point. It follows the standard set on 10 November 2026 for the
 machines of all seven audits (ResourceVC, supplement table `tab:machine-standard`): a value the paper
 states comes first, then a value computed from the paper's numbers, then one shared value per hardware
 type; capacities are sized from the paper's board, one decoder per block and every check qubit busy,
 and raised to the program's peak where the board's value is below it.  The listing is compiled with
 `--opt classical-headroom=440000`, which plans 440,000 bits/µs of classical data below the capacity,
 because the compiler plans the classical step of `cPrepMasked` to the whole capacity and the root's
-whole-window sum lands about 430,000 bits/µs above whatever capacity it is given (owner, 15 November 2026).
+whole-window sum lands about 430,000 bits/µs above whatever capacity it is given (15 November 2026).
 
 The execution inputs are unchanged ([`paper.inputs`](../paper.inputs)). The fields that differ from
 [`paper.machine`](../paper.machine), the machine before the standard:
 
 | Field | Before | Standard | Source |
 |---|---:|---:|---|
-| `qubits` | 100,000,000 | 19,032,000 | the program's peak, in place of the paper's 19,000,000 atoms (Table II), which the listing exceeds by 0.17% (owner, 15 November 2026) |
+| `qubits` | 100,000,000 | 19,032,000 | the program's peak, in place of the paper's 19,000,000 atoms (Table II), which the listing exceeds by 0.17% (15 November 2026) |
 | `reset_ns` | 1,000 ns | 100,000 ns | computed: the 1 ms cycle less four 100 µs two-qubit gate layers and the 500 µs readout |
 | `decoder_latency_ns` | 1,000,000 ns | 500,000 ns | the paper's 500 µs decoding (Table I), the 1 ms reaction time less the 500 µs readout |
 | `decoders` | 100,000 | 19,444 | board, raised to the program's peak |

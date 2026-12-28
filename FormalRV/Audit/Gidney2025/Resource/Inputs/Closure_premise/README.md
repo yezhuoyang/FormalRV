@@ -4,7 +4,7 @@
 
 This is the strict point's machine ([`../Strict_q1054k_shares/local_q1054k.machine`](../Strict_q1054k_shares/README.md)) with three premises declared: `spec premise.bridged_measure` (item 4), `spec premise.addition` and `spec premise.lookup` (items 9 and 10, through the `call` kind). A figure compiled with `qec_sys_staged --opt premise=…` is conditional on each premise it uses. The audited figure is the one without it.
 
-This is a draft for figure A of the owner's gap attribution (3 November 2026). Nothing on this machine has been run at the paper point.
+This is a draft for figure A of the gap attribution (3 November 2026). Nothing on this machine has been run at the paper point.
 
 Line numbers are those of the paper's source, `Library/2505.15917/src/main.tex` (1,719 lines), checked on 3 November 2026.
 

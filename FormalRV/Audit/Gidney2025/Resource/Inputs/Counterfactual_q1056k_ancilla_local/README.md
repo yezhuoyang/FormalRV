@@ -5,7 +5,7 @@ No longer the current point: [`../Counterfactual_q1048k_prompt_releases/`](../Co
 
 This is [`../Counterfactual_q1055k_local/`](../Counterfactual_q1055k_local/README.md) with the extraction
 rounds of the logical-ancilla blocks also taken as local to their block, so their gates request no route
-(owner decision 2026-10-11: this point was the current one until 2026-10-12).
+(our decision 2026-10-11: this point was the current one until 2026-10-12).
 - **Why it was not so before.** A round on one planar patch needs no route (the staged option
   `local-rounds`) where the compiler's round-block check proves that the calling gadget holds the round's
   block as one encoded block until the round ends. The check did not prove 18 calls of the logical-ancilla

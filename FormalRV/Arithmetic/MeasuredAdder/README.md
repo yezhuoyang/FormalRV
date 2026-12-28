@@ -18,8 +18,6 @@ status are stated there.
 - [MeasuredAdderNoCarry.lean](MeasuredAdderNoCarry.lean)
 - [MeasuredAdderResource.lean](MeasuredAdderResource.lean)
 
-Related guides: [diagrams](diagrams/README.md).
-
 ## Circuit diagram
 
 ```mermaid

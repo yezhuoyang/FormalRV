@@ -2,7 +2,7 @@
 
 [Inputs](../RuntimeGap/execution.inputs) · [Feature closure](../../../../../../docs/maintenance/FEATURE_CLOSURE_2026-11-01.md) · [Factory supply rule](../../../../../../docs/design/VM_FRAME_TABLE_AND_FACTORY_SUPPLY.md)
 
-The [title machine](../RuntimeGap/paper_title.machine) read under the factory supply rule (`qec_sys_staged --opt factory-supply`), with every per-tile service raised to carry the always-on factories (owner decision, 2 November 2026).
+The [title machine](../RuntimeGap/paper_title.machine) read under the factory supply rule (`qec_sys_staged --opt factory-supply`), with every per-tile service raised to carry the always-on factories (our decision, 2 November 2026).
 
 **The supply.** The AutoCCZ contract gains `output_period: 135000 ns`, the factory's own latency (P = L), and `delivery: 100 ns`, one route at the machine's `route_latency_ns` (ours). Its 28 factories are the paper's CCZ factories, 14 per piece (main.tex l.799-800); the paper states no T factory count, so the T and CCZ contracts keep the stored hold model. Under the rule every factory of a supply contract is charged for the whole run, with one latency of warm-up, and the VM refuses a listing whose requests need more than 28 states in any 135 µs.
 

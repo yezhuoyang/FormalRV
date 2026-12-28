@@ -29,20 +29,20 @@ refusals come from VM abstractions, not from a capacity or dependence violation:
   `maskedPhaseParity` makes a choice on a truncated subtraction in two loop indices, which the VM
   does not split (NONUNIFORM_LOOP).
 
-Admission needs a trip-by-trip fallback in the VM (design doc §4.6c). formalrv-d5 judged the analogous
-fallback sound, but VM changes are frozen for now.
+Admission needs a trip-by-trip fallback in the VM (design doc §4.6c). The analogous
+fallback was judged sound; the VM does not have this one.
 
 ## Choices behind the figure
 
-- **Every two-qubit gate is routed** (owner decision, 2026-09-28). The route latency is a tunable
+- **Every two-qubit gate is routed** (our decision, 2026-09-28). The route latency is a tunable
   machine parameter; we use 100 ns. On the plain-CCZ configuration, 1,000 ns gave 246 d, 100 ns
   182 d, 10 ns 225 d and 1 ns 1,239 d. Below about 100 ns the machine's routing bandwidth
   (2.83 M qubits/µs) is the limit, because a route's demand is qubits ÷ latency.
 - **AutoCCZ states** (paper line 774), written by R1's `--opt autoccz` with general syntax only
-  (owner decision, 2026-09-29). They replace plain |CCZ⟩ states with up to three fix-up surgeries.
+  (our decision, 2026-09-29). They replace plain |CCZ⟩ states with up to three fix-up surgeries.
 - **Reaction time is derived, never assumed.** A decode is charged its input transfer at the decoder
   bandwidth, the 10 µs decoder latency, one decoder and queueing.
-- **Carried preconditions** (owner decision, 2026-09-30). `prepare_qec --requires` carries each
+- **Carried preconditions** (our decision, 2026-09-30). `prepare_qec --requires` carries each
   gadget's `.qppm` `requires` into its `.qec`, and the scheduler proves disjointness from them.
 - **R2 is a comparison only.** R2 reaches 17.54 d on the same machine with its local checks, which
   leave two-qubit gates unrouted. With AutoCCZ, R2 exceeds the paper machine's parallel gates,
@@ -72,7 +72,7 @@ Per lookup addition the gap is 4.08 s ÷ 37 ms ≈ 110×. It factors as follows.
 |---|---|---|
 | The paper asserts timings whose schedule it never constructs (below) | about 88× | **the paper** |
 | Our checker charges every cat-state layer the widest layer's period (the VM's `every_as_step` rule, design doc §4.6c). That costs 0.62 s per lookup addition; with the layers clocked it would be 0.06 s | about 1.18× | ours: the VM's conservative accounting (a sound fallback exists and is deferred) |
-| Our machine model's round is 1,175 ns, because every two-qubit gate is routed (owner decision); the paper's cycle is 1 µs | about 1.06× | ours: a modelling choice |
+| Our machine model's round is 1,175 ns, because every two-qubit gate is routed (our decision); the paper's cycle is 1 µs | about 1.06× | ours: a modelling choice |
 
 **Why the 88× is the paper's.** An audit compiles what the paper specifies and charges every
 operation; it does not owe the paper an optimal schedule. The paper's 37 ms (lines 870–875) rests on
@@ -121,7 +121,7 @@ that are not yet written. Each is too large for this round:
   structure without unrolling.
 - **Merged rounds.** This needs a new round template that C2 certifies.
 
-Ours to fix: the checker's cat-layer charge, through the VM fallback that formalrv-d5 judged sound,
+Ours to fix: the checker's cat-layer charge, through the VM fallback that was judged sound,
 with the VM currently frozen.
 
 ## History
@@ -152,7 +152,7 @@ The passes are described in `docs/design/QEC_TO_SYS_PASSES.md` §4.6 and §4.6a.
     `yield-decodes` fixes that, giving 9,746,040 ns against the 9,813,580 budget.
   - The checker's limit. The Python VM's 1 M-operation limit stopped `GE2021Readout` and
     `cPrepMasked`. With the limit raised, they pass.
-  - Fixture claims, corrected by their lane with the owner's approval. Five preparation fixtures'
+  - Fixture claims, corrected. Five preparation fixtures'
     `runtime_min` counted R2's encoder (ten two-qubit routes). A correct listing with fewer routes
     beat it. The floors are now a property of the program.
   - Not the compiler's: `cPrepConst`. The OCaml VM bounds the strided frame sites by their hull,
@@ -169,7 +169,7 @@ Inputs, in [`../Inputs/RuntimeGap`](../Inputs/RuntimeGap):
   unbounded (written by `make_staged_inputs.py`).
 - `execution.inputs` is the A.2 paper point (RSA-2048).
 
-Source. The one-zone, parity-unlookup `.qppm` is formalrv-3c's GE2021 source switch, which is staged
+Source. The one-zone, parity-unlookup `.qppm` is the GE2021 source switch, which is staged
 and not yet installed. Until it lands it is at `compiler/_scratch/onezone_parity/out/60_GE2021.qppm`.
 
 Steps (binaries from `compiler/_build/default/bin`):
@@ -186,6 +186,6 @@ Steps (binaries from `compiler/_build/default/bin`):
 4. VM: `resource_vm.exe OUT --json --validate-resources --inputs execution.inputs` with
    `FORMALRV_VM_ACTUAL_SERVICES=1 FORMALRV_VM_STRUCTURE_LIMIT=4000000000`.
 
-R2 (comparison only). The recipe is formalrv-d5's one-zone compile script
+R2 (comparison only). The recipe is the one-zone compile script
 (`compiler/_scratch/onezone_parity/grid/compile.py`) with `FORMALRV_STREAM_DECODE` removed. Evaluate
 its terms with `r2_span_terms.py` `LISTING execution.inputs GADGET`.

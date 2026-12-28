@@ -4,7 +4,7 @@ No longer the current point: [`../Counterfactual_q1048k_reset_read/`](../Counter
 `.qec` lowered with `gadget-read` and `reset-read` (10.60 d, the same peak).
 
 This is [`../Counterfactual_q1056k_ancilla_local/`](../Counterfactual_q1056k_ancilla_local/README.md) compiled
-with the staged option `prompt-releases`, on a machine of 8,000 fewer qubits (owner decision 2026-10-12: this
+with the staged option `prompt-releases`, on a machine of 8,000 fewer qubits (our decision 2026-10-12: this
 point was the current one until the same day).
 - **What was wrong.** The scheduler's late placement (`late-items`) moves every item that holds no ancillas of
   its own as late as the items after it allow, releases included. A release moved later frees nothing sooner

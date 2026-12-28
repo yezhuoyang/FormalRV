@@ -120,7 +120,7 @@ shared model: every patch, every cycle.
 
 ## Surgery model decision and first measurements (2026-09-25)
 
-Owner decision: keep the compiler's code-agnostic product measurement (one
+Our decision: keep the compiler's code-agnostic product measurement (one
 syndrome qubit, serial CNOT ladder) rather than adding seam-based lattice
 surgery. Overlap it with patch maintenance and schedule it concurrently where
 qubits allow. Any remaining slowdown is reported as a stated modeling
@@ -170,7 +170,7 @@ limitation.
 
 ### Local stabilizer checks (canonical opt-in `--local-checks`)
 
-Owner decision: checks of a planar nearest-neighbour code need no routed
+Our decision: checks of a planar nearest-neighbour code need no routed
 connection. Routing stays charged for surgery ladders and routed encoders.
 
 - **Round time:** with colored rounds, the d = 27 round drops from 8,420 ns
@@ -205,7 +205,7 @@ Results:
   CX. The paper's lattice-surgery CNOT needs no Y states: |+⟩ ancilla,
   Z_c Z_a, X_a X_t, then Z readout.
 - **Qualification:** the record-parity construct was agreed with the GE2021
-  proof session (formalrv-9b). It will be a separate gadget,
+  proof session. It will be a separate gadget,
   `maskedPhaseParity`, in the scratch candidate only, until the Lean support
   and re-proofs exist and after that session's step B.
 
@@ -227,7 +227,7 @@ Results:
 
 ### Lattice-surgery CX and CZ, and the local |Y+⟩ encoder (2026-09-25, scratch)
 
-Owner approval: add a `.qec` encoded |+⟩ preparation and an opt-in `.qppm` to
+Approved: add a `.qec` encoded |+⟩ preparation and an opt-in `.qppm` to
 `.qec` fusion of recognized CX into the lattice-surgery CNOT, each fused block
 verified as an exact channel. The `.prog` and `.qppm` stages are unchanged.
 All of this is in the scratch compiler (`compiler/_scratch/ge_perf_tree2`),
@@ -254,7 +254,7 @@ What was added:
   encoder for d = 27 has 1,066 CNOTs and 366 one-qubit gates. It was emitted
   one gate at a time with a 1.5 µs route before every CNOT, about 1.65 ms per
   preparation. The encoder acts inside one block, so, by the same reasoning as
-  the owner's local-checks decision, its CNOTs take no route. Its gates are
+  the local-checks decision, its CNOTs take no route. Its gates are
   grouped into 81 ASAP layers: a gate's layer is one more than the latest layer
   on its qubits, so each qubit keeps its gate order. The layered word is
   re-verified with `Css_prep.verify_y_plus` before emission.
@@ -342,9 +342,9 @@ Artifacts still in this configuration:
 
 ### Unlookup record parity (2026-09-25, scratch, not proof-covered)
 
-Owner approval: a minimal classical construct, a guard on the parity of
+Approved: a minimal classical construct, a guard on the parity of
 measurement records selected by a table mask, used so the unlookup applies one
-combined CZ pattern. Coordinated with the GE2021 proof session (formalrv-9b).
+combined CZ pattern. Coordinated with the GE2021 proof session.
 
 - **Construct.** `when ⊕ i < n . (c[e] ∧ P):` in `.prog`. The body runs iff
   the XOR over i < n of (record c[e] AND P) is 1. P is a classical predicate
@@ -367,12 +367,12 @@ combined CZ pattern. Coordinated with the GE2021 proof session (formalrv-9b).
   gadget, `maskedPhaseParity`. R1 cannot yet resolve a callee's read of records
   its caller wrote, so the scratch candidate places the grid inline. Resources
   are unaffected. Canonical adoption keeps the separate gadget as a condition
-  (formalrv-9b), preceded by R1 caller-record import, the ppmc/Lean `when ⊕`
+ , preceded by R1 caller-record import, the ppmc/Lean `when ⊕`
   guard and the `.qppm` `parity` step.
 - **Canonical status (2026-09-26).**
   - Implemented and tested: the canonical compiler (from `.prog` to SysProg,
     including the caller-record import) and the canonical OCaml VM.
-  - Parked by the owner: the GE2021 source edit and the Lean `Circ`
+  - Parked: the GE2021 source edit and the Lean `Circ`
     constructor. The constructor needs arms at 339 match sites in 87 files,
     for a gain of about 13% of a lookup-add step.
   - The parity unlookup therefore remains a scratch-only deviation that no
@@ -415,7 +415,7 @@ Full program (paper-shared machine; all earlier fixes; VM in measurement mode):
 
 ### Cat-state joint check and the lookup fan-out (2026-09-25, scratch)
 
-**Cat-state joint check** (`FORMALRV_CAT_CHECK=1`, the owner's
+**Cat-state joint check** (`FORMALRV_CAT_CHECK=1`, our
 "parallelize the generic rule").
 - A merge's joint check P ⊗ X_helper was one syndrome qubit with a serial
   controlled ladder over every support site.
@@ -434,7 +434,7 @@ Full program (paper-shared machine; all earlier fixes; VM in measurement mode):
 - Effect: 8.88×10¹⁷ → 7.56×10¹⁷ ns (1.17×). A merge round is dominated by
   its two 1.5 µs routes. The rule matters mainly for large products.
 
-**Lookup fan-out** (`FORMALRV_FUSE_FANOUT=1`, the owner-approved
+**Lookup fan-out** (`FORMALRV_FUSE_FANOUT=1`, the approved
 symbolic-arity product).
 - **Fusion.** R1 recognizes `for v: if P(v): <ppmc's CX(c, t(v))>`, where the
   control does not mention v and the target does, and emits one CNOT from c to
@@ -490,7 +490,7 @@ Full program (paper-shared machine, all earlier fixes; VM measurement mode):
 
 ### Toffolis by CCZ-state teleportation (2026-09-25, scratch)
 
-Owner decision: implement Toffolis the way the paper does, by teleporting CCZ
+Our decision: implement Toffolis the way the paper does, by teleporting CCZ
 states. The paper uses 28 CCZ factories feeding AutoCCZ states at a
 reaction-limited rate (main.tex l.773–804, about 3 billion CCZ states,
 l.894). Previously ppmc's lowering of each Toffoli became seven T injections,
@@ -788,7 +788,7 @@ Both runs are `RESOURCE_VALIDATED`, with peak 23,081,003 qubits.
 
 ### Merge model: rounds of the merged region (2026-09-26, scratch)
 
-The owner chose the merge model as the next item. The earlier decision stands:
+The earlier decision stands:
 keep the code-agnostic product measurement (one check qubit, cat-state ladder)
 and overlap it with patch maintenance.
 
@@ -892,8 +892,6 @@ during it (37.7 µs of 85). It is now done; see the next section.
 
 ### Idle patches maintained during the merge (2026-09-26, scratch; VM v36)
 
-The owner chose this as the next item.
-
 **Why not a guarded loop beside the merge.**
 - The VM summarises a loop's footprint as one affine hull. An idle-patch loop
   that skips the parents still has the parents inside its hull.
@@ -966,7 +964,7 @@ Beyond the merge itself:
 
 ### AutoCCZ Toffolis, just-in-time factory requests, grouped reads (2026-09-26, scratch; VM v37)
 
-The owner approved AutoCCZ states and asked that they fit the VM design: a
+AutoCCZ states are approved and must fit the VM design: a
 factory is a system call.
 
 **Why.**
@@ -1073,9 +1071,6 @@ against 5.11×10¹⁵.
 
 ### The system specification, and streamed decoding (2026-09-26, scratch; VM v38)
 
-The owner: the extension values "cannot be placeholders ... they are the key
-idea of our paper, and I expect to find gaps due to these system limits".
-
 **The rule.** The system is exactly the paper's own board, 226 × 63 = 14,238
 logical tiles (main.tex l.911), each running its d = 27 round every 1 µs cycle.
 Each extension capacity is what that steady state needs as the VM charges it.
@@ -1133,7 +1128,7 @@ streamed`).
     ensures clause) and unused afterwards, but stay allocated and maintained for
     the whole run;
   - 3,029 patches hold measured exponent bits (plan item 8).
-  These are source-layout choices (the runway switch, formalrv-9b, is changing
+  These are source-layout choices (the runway switch is changing
   the layout); the compiler reports them.
 - With streaming, the classical demand is 1,456 bits/µs per live block: the
   readouts alone.
@@ -1156,7 +1151,7 @@ contained; each is checked by simulating the emitted circuit.
   its distribution. Guard bodies that follow the reset must not name the reset
   wire; 8 name a wire not proved distinct and are kept as obligations, as the
   other fusions keep theirs.
-- **`reset P[block]`** is the owner-approved primitive (2026-09-26). It prepares
+- **`reset P[block]`** is the approved primitive (2026-09-26). It prepares
   the +1 eigenstate of logical P on a data block and discards the old state.
   R2 measures every physical qubit in P's basis, frames each on its own outcome,
   then re-encodes the block with d rounds (the same re-encode as the
@@ -1179,9 +1174,8 @@ spacelike MAJ sweep, and the double-access lookup. Design note:
 
 ### Background maintenance, decoder throughput and concurrent operations (2026-09-26, scratch; VM v39–v40)
 
-Owner decisions (2026-09-26): background maintenance; add `decoder_bandwidth`;
-the layout changes go to formalrv-9b (declined for their current switch because
-each reopens proved rows; recorded as follow-up requests in their handoff).
+Our decisions (2026-09-26): background maintenance; add `decoder_bandwidth`;
+the layout changes are follow-up work, because each reopens proved rows.
 
 **Background maintenance** (`FORMALRV_BACKGROUND`, VM v39).
 - Every live logical block runs its round every cycle as a background service,
@@ -1409,7 +1403,7 @@ list of callee names).
 Opt-in flags keep default compiler output byte-identical, so other papers'
 artifacts and Lean certificates are unaffected.
 
-## Overall per-run success probability (2026-09-29, formalrv-67)
+## Overall per-run success probability (2026-09-29)
 
 The paper's figure is a 31% retry risk, about 69% success per run. `anc/estimate_costs.py`, rerun at
 the RSA-2048 row (d₁ 15, d₂ 27, dev_off 4, windows 5/5, g_sep 1024), reproduces 31.0% and 5.05 h. It
@@ -1440,7 +1434,7 @@ post-processing failure.
   - Not yet attributable: the runtime gap itself is still open in this ledger. The location-based
     bound will replace this estimate.
 
-### Location bound status (2026-09-29, formalrv-67)
+### Location bound status (2026-09-29)
 
 - **The method** is in `docs/design/LOGICAL_NOISE_LOCATIONS.md`, with the Lean composition
   `LocationNoise.success_close`, the VM counters in fork `vm_bigint/v44loc` (merge with d5), and the
@@ -1452,6 +1446,6 @@ post-processing failure.
   - L ≤ 0.01 needs ε ≤ 4.8·10⁻¹⁵ per block-round.
 - **The whole program is not yet counted.**
   - The current staged listing (`sysc/papers/GE2021.synth.loose.sysprog`) runs past 24 GiB in v44
-    without finishing (formalrv-11, who will run the counting fork once it completes).
+    without finishing.
   - On `paper_system.machine` it is refused at `QUBIT_CAPACITY` (32,455,809 data qubits > 22,325,184), a
     known space finding.

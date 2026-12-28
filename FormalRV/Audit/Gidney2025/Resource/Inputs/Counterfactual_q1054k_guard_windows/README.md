@@ -4,7 +4,7 @@ The cold-storage program compiled for a machine of 1,054,000 qubits and judged b
 `--memory-tails`. This folder holds its listing `Gidney2025.sysprog/`, its machine, its cold `.qec` and its
 verdict. The listing was at the audit root until 2026-10-20, when the strict point
 ([`../Strict_q1054k_shares/`](../Strict_q1054k_shares/README.md), then 7.017 days, 6.785 days at the instance of
-2026-11-02, the System row of the runtime hierarchy) replaced it there (owner decision). Both its cold `.qec` and its listing are of the `.qppm` before
+2026-11-02, the System row of the runtime hierarchy) replaced it there (our decision). Both its cold `.qec` and its listing are of the `.qppm` before
 `S-ACCX-OPEN`, and its staged recipe below is refused by the compiler since `14263282`, which charges the
 yoked blocks' background rounds their classical data (931,480 bits/µs against the machine's 922,272).
 
@@ -56,15 +56,15 @@ the mode. The whole program's verdict is the one above.
 
 - **The VM's mode.** `--memory-tails`: a loop trip in flight is charged what it still holds
   (`docs/design/VM_PEAK_STAIRCASE.md` §9). The VM's default rule refuses this listing.
-- **Resource states are requests to factories** (owner decision 2026-10-14). A |Y+> state is a system call
+- **Resource states are requests to factories** (our decision 2026-10-14). A |Y+> state is a system call
   served by a factory contract, not a circuit the compiler builds; the machine declares no `factory_y`, so
   `spec factory` serves it (625 output qubits, 23 µs). A 32-bit X readout, for one, holds all six factories
   at its peak.
 - **The factory contracts' workspace** is the factory's tiles without the tiles its output lands on: 12,168
-  qubits for `factory_ccz` and `factory_autoccz` (owner decision 2026-10-13, a reading of the paper's 3 × 4
+  qubits for `factory_ccz` and `factory_autoccz` (our decision 2026-10-13, a reading of the paper's 3 × 4
   area as holding the factory's output until the state leaves it, l.1171, l.1186, l.1580). The contracts'
   `gates`, `decoders` and `classical_data_bandwidth` are those of every tile. The six tiles of the AutoCCZ
-  routing pairs are ours (owner decision 2026-10-09).
+  routing pairs are ours (our decision 2026-10-09).
 - **The machine.** `local_q1054k.machine`: 1,054,000 qubits, sized by the peak the VM measures; the compiler
   counts the ancillas a unit requests and not the maintenance of a held patch.
 - **Cold `.qec`.** `Gidney2025.qec/` here (joined LF md5 `c537e62f`): `prepare_qec` with the recipe of

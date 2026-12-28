@@ -44,7 +44,7 @@ Units are composed by per-record marks (commit `2da6c34c`): a unit waits only fo
   - its 2.29·10^10 step durations are 2.07 times the program's Toffolis, the remainder being the rest of its serial work ([the gap guide](../README.md));
   - 21.81 days × 154 × 235 × 2.07 ≈ 4,474 years.
 
-**Every Toffoli takes one `|CCZ>` state (2026-10-20).** The `.qppm` is compiled with `S-CCX-OPEN` ([`docs/design/CCZ_SELECTION_PASS.md`](../../../../../docs/design/CCZ_SELECTION_PASS.md) §8.16, owner decision): each of the coset preparations' 8.87 million Cuccaro `UMA`s, whose CX on the carry merged away the Toffoli window's closing quarter, takes one `|CCZ>` state where it was a seven-T body. The `.qppm` row falls from 566.68 days; the `.qec` row, whose lowering had fused those bodies, is unchanged.
+**Every Toffoli takes one `|CCZ>` state (2026-10-20).** The `.qppm` is compiled with `S-CCX-OPEN` ([`docs/design/CCZ_SELECTION_PASS.md`](../../../../../docs/design/CCZ_SELECTION_PASS.md) §8.16, our decision): each of the coset preparations' 8.87 million Cuccaro `UMA`s, whose CX on the carry merged away the Toffoli window's closing quarter, takes one `|CCZ>` state where it was a seven-T body. The `.qppm` row falls from 566.68 days; the `.qec` row, whose lowering had fused those bodies, is unchanged.
 
 ## Cost of the runs
 

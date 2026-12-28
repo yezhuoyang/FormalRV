@@ -3,7 +3,7 @@
 [Inputs](../README.md) · [Paper point](../../Reports/PaperPoint/) · [System row](../../Reports/HierarchicalRuntime/Jacinto2026.system.json)
 
 [`Jacinto2026.machine`](Jacinto2026.machine) (md5 `d7ffe18830dd9b1aff751ec1289cab60`) is the machine of the
-paper point and of the System row, at the paper's monolithic column. It follows the standard the owner set
+paper point and of the System row, at the paper's monolithic column. It follows the standard set
 on 10 November 2026 for the machines of all seven audits (ResourceVC, supplement table
 `tab:machine-standard`): a value the paper states comes first, then a value computed from the paper's
 numbers, then one shared value per hardware type; capacities are sized from the paper's board, one decoder

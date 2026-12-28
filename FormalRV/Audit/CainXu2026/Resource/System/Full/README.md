@@ -53,7 +53,7 @@ Stages are folders read through `scripts/program_sources.py`; joining or splitti
 stage header, does not reproduce the complete program. The system contracts hold one entry per lookup gadget
 (`decodedQROMSegCoh` and its five parts) with the same permissive budget line as the other gadgets.
 
-## Factory contracts (2026-10-07, owner decision: "as consistent as possible with the paper")
+## Factory contracts (2026-10-07, our decision: "as consistent as possible with the paper")
 
 `spec factory_ccz` follows the paper's time-efficient architecture (P = 1,160), re-derived here from its inputs:
 

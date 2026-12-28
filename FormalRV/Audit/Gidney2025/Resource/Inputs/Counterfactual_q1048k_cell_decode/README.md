@@ -5,7 +5,7 @@ options `memory-tails` and `late-prep` in addition, for 1,050,000 qubits, and ju
 `--memory-tails` (7.29 d, 1,046,643 peak qubits). This point is the last one judged by the VM's default rule.
 
 This is [`../Counterfactual_q1048k_merge_phase/`](../Counterfactual_q1048k_merge_phase/README.md) compiled with
-one more option of the staged compiler, `cell-decode` (owner decision 2026-10-12: decode a yoked block patch by
+one more option of the staged compiler, `cell-decode` (our decision 2026-10-12: decode a yoked block patch by
 patch, within the VM's design, consistent with the paper and as a general rule; this point was the current one until the same day).
 The program, its cold `.qec` and the machine are the same; only the decode jobs of the listing changed.
 - **What was charged in excess.** A merge's extraction is decoded block by block, each block one job. The

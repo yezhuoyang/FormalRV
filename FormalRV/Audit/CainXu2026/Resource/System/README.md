@@ -24,7 +24,7 @@ pointer files.
 
 **One address zone.** Every window of a multiply-add uses the same address zone at `addrZone`
 (`define zoneBase(addrZone, wExp, wMul, k) = addrZone`, and the eight zone expressions of `cxLaAt` are
-`addrZone`; owner decision 2026-10-12). `cxLaAt`'s specification assumes its zone zero and ensures it zero
+`addrZone`; our decision 2026-10-12). `cxLaAt`'s specification assumes its zone zero and ensures it zero
 again, so one zone serves every window. With a zone per window the VM had to cut the loop over the 418 windows
 wherever the zone changed LP24 block and walk the lookup's address copies again in each region (over 160
 hours in all). The layout still reserves `numWinMul·zoneStride` logical qubits for the zone, of which 84 are
@@ -58,7 +58,7 @@ read gadget does one thing. Without them the VM walks the transform's 89,940 rot
 hours). The ranges' cuts (1, 30, 31, 1476, 1506, 2026, 2056, 2057, 2956, 2986) are literals chosen at the paper
 point; a compile at another point prints other cuts.
 
-Two contracts are raised above the 4·10^18 ns (127 years) every other contract states (owner decision
+Two contracts are raised above the 4·10^18 ns (127 years) every other contract states (our decision
 2026-10-12): `cxModExp` 10^20 ns and `program` 1.01·10^20 ns, because the serial schedule's exponentiation takes
 more than 127 years.
 
