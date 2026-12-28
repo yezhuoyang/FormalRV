@@ -61,7 +61,7 @@ that axis and is **never dropped in a rename**.
 
 | Token | Meaning |
 |-------|---------|
-| **kernel-clean** | `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`; no `sorry`, no `native_decide`. Enforced by the `#verify_clean` gate (see `Verifier/`). |
+| **kernel-clean** | `#print axioms ⊆ {propext, Classical.choice, Quot.sound}`; no `sorry`, no `native_decide`. Enforced by the `#verify_clean` gate (see `Verifier/`) and, for every theorem of a target, by `scripts/lean_checks/CheckAxioms.lean`. |
 | **scratch-clean** / **Clean** | ancilla / scratch qubits provably returned to \|0…0⟩ (fully uncomputed), not just value-correct. `Clean*` files (Gidney2025) are the scratch-clean capstone family. |
 | **Capstone** | a top-level bundling theorem composing a subsystem's results into a headline claim. |
 | **Honest** | a count/bound taken on the real object with no proxy substitution or hidden assumption (e.g. `*HonestTCount`). |

@@ -36,7 +36,8 @@ edit one, bring the part you touch in line.
   file proves or defines, its main declarations in backquotes, and which module consumes them.
 - Every exported theorem has a docstring of one or two sentences stating it in words.
 - A check that must keep holding is a theorem or a `#guard`, not a comment. `#verify_clean <name>` records that
-  a result uses no `sorry` and only the standard axioms.
+  a result uses no `sorry` and only the standard axioms; `scripts/lean_checks/CheckAxioms.lean` checks the same
+  of every theorem of a build target.
 - Prefer one general lemma with instances over copies per paper or per example; `python3 scripts/check_duplication.py`
   fails on a new copy.
 
