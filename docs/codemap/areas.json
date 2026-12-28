@@ -2336,5 +2336,14 @@
     "add_here": "",
     "entry_points": "FormalRV/Examples/MeasureReset/README.md, FormalRV/Examples/MeasureReset/Proof.lean",
     "inventory": "examples"
+  },
+  {
+    "name": "Python package",
+    "paths": "python/",
+    "status": "active",
+    "level": "component",
+    "purpose": "The `formalrv` package for Python: one class for each language (Prog, Qppm, Qec, Sys) with one method per statement, which record source text; Document.compile runs the OCaml compiler and the resource VM as programs and returns every stage and the VM's verdict; Document.show draws a program with the website's drawing module (python/src/formalrv/diagram, a copy of the site's /diagram). Python decides nothing about a program: the compiler and the VM do.",
+    "add_here": "A statement of a language goes into that language's class (prog.py, qppm.py, qec.py, system.py); what several languages share goes into source.py, arithmetic and states into expr.py. No checker and no code definition is written in Python.",
+    "entry_points": "python/README.md, python/src/formalrv/__init__.py, python/tests"
   }
 ]

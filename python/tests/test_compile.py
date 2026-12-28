@@ -1,0 +1,49 @@
+"""The builders' programs through the compiler and the resource VM."""
+
+import pytest
+from programs import bell, deutsch_jozsa, joint_measurement, read_z, reset
+
+from formalrv import CompileError, Prog
+
+pytestmark = pytest.mark.usefixtures("toolchain")
+
+
+def test_reset_costs_what_the_example_states(machine):
+    done = reset().compile(machine)
+    assert (done.verdict.status, done.verdict.qubits) == ("RESOURCE_VALIDATED", 18)
+    assert done.verdict.seconds == pytest.approx(36875e-9)
+
+
+def test_parameters_are_set_by_the_point(machine):
+    prog, n, a = deutsch_jozsa()
+    small = prog.compile(machine, point={n: 2, a: 1}).verdict
+    large = prog.compile(machine, point={n: 4, a: 5}).verdict
+    assert small.valid and large.valid
+    assert small.qubits < large.qubits
+
+
+@pytest.mark.parametrize("program", [joint_measurement, read_z])
+def test_lower_layers_compile(program, machine):
+    assert program().compile(machine).verdict.valid
+
+
+def test_a_listing_is_replayed_as_written(machine):
+    verdict = bell(machine).compile(machine).verdict
+    assert verdict.valid and verdict.qubits == 2
+
+
+def test_without_a_machine_the_compilation_ends_at_codes():
+    done = reset().compile()
+    assert done.qec is not None and done.sys is None and done.verdict is None
+
+
+def test_the_compiler_is_the_checker():
+    prog = Prog()
+
+    @prog.program
+    def bad():
+        prog.wires(q=1)
+        prog.cx(0, 0)
+
+    with pytest.raises(CompileError):
+        prog.compile()

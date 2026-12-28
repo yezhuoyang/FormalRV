@@ -1,0 +1,69 @@
+"""`Prog`: algorithms written gate by gate (the `.prog` language).
+
+prog = Prog()
+
+@prog.gadget
+def maj(a, b, carry):
+    prog.wires(q=max_(a, b, carry) + 1)
+    prog.cx(carry, b)
+    prog.cx(carry, a)
+    prog.ccx(a, b, carry)
+"""
+
+from __future__ import annotations
+
+from .expr import Band, num
+from .source import Source, slot
+
+
+class Prog(Source):
+    """One `.prog` source file: quantum circuits on wires, with records and classical control."""
+
+    layer = "prog"
+    resources = (
+        "toffoli",
+        "t",
+        "clifford",
+        "rot",
+        "meas",
+        "depth",
+        "toffdepth",
+        "width",
+        "ops",
+        "qubits",
+    )
+
+    def x(self, wire) -> None:
+        """Flip `wire`."""
+        self._gate("X", wire)
+
+    def z(self, wire) -> None:
+        """Phase flip on `wire`."""
+        self._gate("Z", wire)
+
+    def h(self, wire) -> None:
+        """Hadamard on `wire`."""
+        self._gate("H", wire)
+
+    def rz(self, wire, k) -> None:
+        """The rotation `diag(1, exp(-2πi / 2^(k+1)))` on `wire`; `k` is an index, not an angle."""
+        self._gate("Rz", wire, k)
+
+    def cx(self, control, target) -> None:
+        """Flip `target` where `control` is 1."""
+        self._gate("CX", control, target)
+
+    def cz(self, a, b) -> None:
+        """Phase flip where `a` and `b` are both 1."""
+        self._gate("CZ", a, b)
+
+    def ccx(self, control1, control2, target) -> None:
+        """Flip `target` where both controls are 1."""
+        self._gate("CCX", control1, control2, target)
+
+    def _gate(self, name: str, *args) -> None:
+        self._say(f"{name}({', '.join(num(a).text for a in args)})")
+
+    def measure(self, wire, into: Band) -> None:
+        """Measure `wire` in the Z basis and write the outcome to the record slot `into`."""
+        self._say(f"measure {num(wire).text} ↦ {slot(into)}")
