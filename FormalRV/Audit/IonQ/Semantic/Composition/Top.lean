@@ -31,8 +31,6 @@ What it uses: the program's lowering (`Lower.prog_lower`, `c_eval_iqProgCom`), t
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 20000
-set_option maxHeartbeats 2000000
 
 namespace FormalRV.Audit.IonQ.Driver
 
@@ -71,7 +69,7 @@ theorem read_after_flip (dim q : Nat) (hq : q < dim) (ws : List Nat) (hdis : ∀
     (y : Nat) (ρ : DensityMat dim) :
     bandReadsProb dim ws y (c_eval (Com.embedU (BaseUCom.X q)) ρ) = bandReadsProb dim ws y ρ := by
   rw [← FormalRV.QParamSpec.BasisReadoutRecordFrame.bandReadsProb_xConj_eq dim ws y q hq hdis ρ]
-  congr 1
+  refine congrArg (bandReadsProb dim ws y) ?_
   show uc_eval (BaseUCom.X q) * ρ * (uc_eval (BaseUCom.X q))ᴴ = pad_u dim q σx * ρ * pad_u dim q σx
   rw [uc_eval_X_eq, pad_u_conjTranspose, σx_conjTranspose]
 
@@ -178,10 +176,8 @@ theorem iq_windows_success {Ω : Type*} [Fintype Ω] {δ : Type} [DecidableEq δ
     (fun ω ↦ by rw [← hNE]; exact hinj ω) (2 ^ iqCtl v) hz0
     (by rw [← hNE]; exact flag_canonical v (iqNE v)) hinit hcurve w hw0 hw1 p hp
   refine le_trans hmain (le_of_eq ?_)
-  refine Finset.sum_congr rfl fun ω _ ↦ ?_
-  congr 1
-  refine Finset.sum_congr rfl fun y _ ↦ ?_
-  congr 1
+  refine Finset.sum_congr rfl fun ω _ ↦ congrArg (w ω * ·) ?_
+  refine Finset.sum_congr rfl fun y _ ↦ congrArg Complex.re ?_
   rw [c_eval_iqProgCom, flag_flip (v "dim") (iqCtl v) hctl, read_after_flip (v "dim") (iqCtl v)
     hctl _ (fun w hw ↦ by
       obtain ⟨j, _, rfl⟩ := List.mem_map.mp hw

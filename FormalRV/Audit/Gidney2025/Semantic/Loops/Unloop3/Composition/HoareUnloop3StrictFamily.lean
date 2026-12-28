@@ -11,8 +11,6 @@ the strict comparison phase on a flag-corrected side (`strict_on_side`).
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -208,8 +206,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -420,8 +416,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -495,8 +489,15 @@ theorem s14Vented_eq :
       c_eval (.useq (lookupCmd v aenv (v "tOff") (v "cb")) (subCmd v))
         (superOf (v "dim") S a lab) i j *
         c14L v table r m (labelOf (v "dim") i) (labelOf (v "dim") j) := by
-  simp only [s14Vented, c14L, kL, initSign, s14g_eq]
-  split_ifs <;> ring
+  unfold s14Vented c14L
+  by_cases h : s14gL v r m (labelOf (v "dim") i) (v "cb" + v "rOff") =
+      s14gL v r m (labelOf (v "dim") j) (v "cb" + v "rOff")
+  · refine (if_pos h).trans ?_
+    rw [if_pos h]
+    simp only [kL, initSign]
+    ring
+  · refine (if_neg h).trans ?_
+    rw [if_neg h, mul_zero]
 
 theorem s15Vented_inl :
     s15Vented v aenv table S a lab (Sum.inl (m2, (r, m, i, j))) =
@@ -639,8 +640,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
@@ -1008,7 +1007,7 @@ theorem step_family :
     rw [c15L_congr v h aenv table q f g f' g' hf hg hf' hg' hff hgg,
       forgetRest_smul,
       forgetRest_smul]
-    congr 1
+    refine congrArg (c15L v aenv table q f' g' • ·) ?_
     apply forgetRest_outerOf_congr K hK
     · intro w hw hwK
       exact Ucongr q f f' hf hf' (fun w hw hr ↦ (hoff w hw hr).1) w hw
@@ -1100,8 +1099,6 @@ end FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareUnloop3StepCells
 

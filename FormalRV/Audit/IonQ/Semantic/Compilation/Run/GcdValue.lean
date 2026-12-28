@@ -787,12 +787,16 @@ theorem divAB_zmod {n kap tau nFix K pad tr u0 w0 x y nS : Nat} {c : ZMod (2 ^ n
       have hr := recStep_zmod (N := 2 ^ n - K) (hfit 0 (by omega)).1 (hfit 0 (by omega)).2
         hu0 hw0 (hnw 0 (by omega))
       simp only [recUW] at hr
-      rw [hu0z, hw0z, neg_zero, ite_self, add_zero, mul_comm (2 : ZMod (2 ^ n - K))] at hr
+      have hz (c : Prop) [Decidable c] : (if c then -(0 : ZMod (2 ^ n - K)) else 0) = 0 := by
+        split_ifs <;> simp
+      rw [hu0z, hw0z] at hr
+      replace hr := hr.trans (congrArg (HAdd.hAdd (2 * (x : ZMod (2 ^ n - K)))) (hz _))
+      rw [add_zero, mul_comm (2 : ZMod (2 ^ n - K))] at hr
       have hx := two_mul_cancel hp hr
-      show ABRel _ c (if recM n pad tr u0 w0 0 = true then (y, 0) else (0, y))
-        (recStep (gcdD n pad 0) (gcdT n pad tr 0) (u0, w0))
-      unfold recStep recM
-      simp only [recUW]
+      show ABRel _ c
+        (if gsM (gcdD n pad 0) (gcdT n pad tr 0) u0 w0 = true then (y, 0) else (0, y))
+        (if gsM (gcdD n pad 0) (gcdT n pad tr 0) u0 w0 = true then
+          (gsW (gcdD n pad 0) u0 w0, u0) else (u0, gsW (gcdD n pad 0) u0 w0))
       split_ifs
       · exact ⟨by rw [hx, hc], by rw [hu0z, mul_zero, Nat.cast_zero], hy, by omega⟩
       · exact ⟨by rw [hu0z, mul_zero, Nat.cast_zero], by rw [hx, hc], by omega, hy⟩
@@ -1645,7 +1649,11 @@ theorem mulAB_result {n kap tau nFix K pad tr u0 w0 x y nS : Nat} (hn : 1 ≤ n)
   have hr := recStep_zmod (N := 2 ^ n - K) (hfit 0 (by omega)).1 (hfit 0 (by omega)).2
     hu0 hw0 (hnw 0 (by omega))
   simp only [recUW] at hr e1 e2
-  rw [hu0z, hw0z, neg_zero, ite_self, add_zero, mul_comm (2 : ZMod (2 ^ n - K))] at hr
+  have hz (c : Prop) [Decidable c] : (if c then -(0 : ZMod (2 ^ n - K)) else 0) = 0 := by
+    split_ifs <;> simp
+  rw [hu0z, hw0z] at hr
+  replace hr := hr.trans (congrArg (HAdd.hAdd (2 * (x : ZMod (2 ^ n - K)))) (hz _))
+  rw [add_zero, mul_comm (2 : ZMod (2 ^ n - K))] at hr
   have hx := two_mul_cancel hp2 hr
   unfold recStep at e1 e2
   have hm0 : recM n pad tr u0 w0 0 = gsM (gcdD n pad 0) (gcdT n pad tr 0) u0 w0 := rfl

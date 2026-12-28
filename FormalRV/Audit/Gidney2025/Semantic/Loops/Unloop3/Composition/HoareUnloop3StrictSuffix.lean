@@ -368,7 +368,6 @@ theorem uncopied_congr (v : String → Nat) (h : Layout v) (f f' : Nat → Bool)
   have hpow := Nat.lt_two_pow_self (n := 2 * v "w3")
   have ctl (high : Bool) (i : Nat) (hi : i < v "w3") :
       HoareLoop3CopyContract.values v high "cBase" + 3 * i < v "cb" := by
-    simp only [Nat.add_mul, Nat.one_mul] at hd hr
     cases high <;> simp [HoareLoop3CopyContract.values] <;> nlinarith
   have tgt (high : Bool) (i : Nat) (hi : i < v "w3") :
       HoareLoop3CopyContract.values v high "tBase" + 1 * i < v "cb" := by

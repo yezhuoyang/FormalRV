@@ -879,11 +879,10 @@ theorem step_whole (lab0 : ι → Nat → Bool)
   have hstep : c_eval (strictStep v aenv tb) (superOf (v "dim") S a lab0) =
       c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
         (c_eval (step14Cmd v aenv) (superOf (v "dim") S a lab)))) := by
-    show c_eval (uncopyCmd v) (c_eval (suffixCmd v tb) (c_eval (condCmd v aenv)
-      (c_eval (step14Cmd v aenv) (c_eval (.useq (copyC v true) (copyC v false))
-        (superOf (v "dim") S a lab0))))) = _
-    rw [show c_eval (.useq (copyC v true) (copyC v false)) (superOf (v "dim") S a lab0) =
-      superOf (v "dim") S a (fun x ↦ HoareLoop3CoherentCopies.copied v (lab0 x)) from hcp, hlab]
+    rw [strictStep, c_eval_useq,
+      show c_eval (.useq (copyC v true) (copyC v false)) (superOf (v "dim") S a lab0) =
+        superOf (v "dim") S a (fun x ↦ HoareLoop3CoherentCopies.copied v (lab0 x)) from hcp,
+      hlab, c_eval_useq, c_eval_useq, c_eval_useq]
   rw [hstep]
   exact step_pure F c v h hv aenv ht S a lab table hpp hrec hin lookupRow subRow clean cAB
     hcAB hrAB callees lookupRow2 cmpRow mxRow2 tb htb copyRows hA hB htable sTab hfirst hsecond

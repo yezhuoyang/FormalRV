@@ -408,7 +408,6 @@ theorem complCVal_inj {n kap K T1 T2 : Nat} (hk : kap ≤ n) (h1 : T1 < 2 ^ n) (
   have hm2 := Nat.mod_lt (K + T2) (show 0 < 2 ^ kap by positivity)
   have hhi : T1 / 2 ^ kap = T2 / 2 ^ kap := by
     have e1 := congrArg (· / 2 ^ kap) h'
-    simp only at e1
     rwa [Nat.add_mul_div_left _ _ (by positivity), Nat.add_mul_div_left _ _ (by positivity),
       Nat.div_eq_of_lt hm1, Nat.div_eq_of_lt hm2, Nat.zero_add, Nat.zero_add] at e1
   have hlo : (K + T1) % 2 ^ kap = (K + T2) % 2 ^ kap := by rw [hhi] at h'; omega

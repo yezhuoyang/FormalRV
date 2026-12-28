@@ -296,7 +296,7 @@ theorem readout_classical_stage (F : Nat) (c : Ctx) (v : String → Nat) (h : La
       ∑ m, RecordPartition.branch (v "dim") (rec2 v) (v "ell" + 1) m (c_eval (mx2Cmd v) x) := by
     show evalLin (mx2Cmd v) x -
       (∑ m, selectLin (mx2Cmd v) (rec2 v) (v "ell" + 1) m) x = _
-    rw [LinearMap.coeFn_sum, Finset.sum_apply]
+    rw [LinearMap.coe_sum, Finset.sum_apply]
     rfl
   have stage := marginal_stage K [] hKdim (by simp) (ReadoutAdm v tbl)
     (readoutAdm_invariant v h tbl K hK) D (fun _ _ ↦ (0 : ℂ)) id

@@ -182,9 +182,9 @@ theorem window_elab_cost (f : Nat) (env lenv : VarEnv) (aenv : ArrEnv) (v : Stri
   have evm : (GExpr.var "m").eval E aenv = k := by rw [hE, var_self]; omega
   have hwin : zWidth.eval E aenv = min (v "wExp") (v "nA" + v "ehL" - k * v "wExp") := by
     simp only [zWidth, GExpr.eval_ifLt, GExpr.eval_sub, GExpr.eval_add, GExpr.eval_mul]
-    rw [ev "wExp" (by decide) (by decide), ev "nA" (by decide) (by decide),
+    simp only [ev "wExp" (by decide) (by decide), ev "nA" (by decide) (by decide),
       ev "ehL" (by decide) (by decide), evm]
-    split_ifs with h <;> omega
+    exact (min_def_lt _ _).symm
   set W6 := 6 * (v "wExp" + v "wMul") with hW6
   rw [show f + W6 + 33 = (f + W6 + 32) + 1 by omega, windowBody, FormalRV.QParam.elab_seq]
   refine cost_seq ?_ ?_

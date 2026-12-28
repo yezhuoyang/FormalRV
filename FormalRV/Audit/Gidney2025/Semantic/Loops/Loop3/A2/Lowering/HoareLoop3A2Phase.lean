@@ -53,13 +53,14 @@ theorem sum_value (F : Nat) (c : Ctx) (v : String → Nat)
       (F + 2 * v "w3" + anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 1)
       c addressExpr = (copied v (v "x") (v "y") (v "addr") : ℂ) := by
     convert hd using 1
-    congr 1
-    omega
+    · congr 1
+      omega
+    · rfl
   have hl := lookup_value (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1) (v "tOff")
     (copied v (v "x") (v "y") (v "addr")) (F + 2 * v "w3") c ht _ _ _ _
     (va _) (vw _) (vv _ "tOff") hd'
   exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "b")
-    (by convert hl using 1))
+    (by convert hl using 1; rfl))
     (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
 
 theorem phase_value (F : Nat) (c : Ctx) (v : String → Nat)

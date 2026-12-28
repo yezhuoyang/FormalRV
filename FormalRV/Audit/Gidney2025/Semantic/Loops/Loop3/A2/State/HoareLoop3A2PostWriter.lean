@@ -65,8 +65,7 @@ theorem end_value (F : Nat) (c : Ctx) (v : String → Nat)
     (valN_sub _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv "cb")
       (valN_pow _ _ _ _ _ 2 _ (evalF_lit_any _ _ _ _) va)) va (by omega))
     (evalF_mul_nat _ _ _ _ _ 3 _ (evalF_lit_any _ _ _ _) (vv "ell"))
-  convert he using 1
-  congr 1
+  refine he.trans (congrArg (Nat.cast : Nat → ℂ) ?_)
   unfold recordCount
   omega
 

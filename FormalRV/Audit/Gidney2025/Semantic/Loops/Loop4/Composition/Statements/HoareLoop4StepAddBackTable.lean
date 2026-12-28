@@ -10,8 +10,6 @@ lookup, subtraction, readout and add-back through their parsed assertions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop4StepCells
 
@@ -156,14 +154,11 @@ theorem addback_after_readout_mixture (F : Nat) (c : Ctx) (v : String → Nat) (
     have rlt : r < 2 := by
       change r < toN (SExpr.evalF ResourceProof.gDefs (F + 1) c (.lit 2)) at hrange
       rwa [valN_toN (evalF_lit_any ResourceProof.gDefs (F + 1) c 2)] at hrange
-    exact HoareModAddBackSource.at_from_child F _ _
+    have hchild := HoareModAddBackSource.at_from_child F _ _
       (HoareModAddBackDelta.reading_values c (addbackValues v) amp r hc) hr rlt hreq
       (callees ⟨r, rlt⟩ amp)
-  let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
-  let phase := fun i ↦ ReadoutGraphFamily.sign (v "f" + 1) readout.val
-    (ReadoutGraphValues.word (v "f" + 1) (beta (ReadoutGraphCaller.canonical rv (f i))))
-  let lab := fun i ↦ HoareXReadoutInstrument.branch (v "accBase") 3
-    (recordBase v + v "f") (v "f" + 1) readout.val (f i)
+    exact hchild
+  intro rv phase lab ik ok C
   have hg : HoareReadoutContracts.Geometry rv := by
     apply ReadoutGraphCells.absolute_geometry
     apply mx_geometry v h
@@ -179,22 +174,22 @@ theorem addback_after_readout_mixture (F : Nat) (c : Ctx) (v : String → Nat) (
         ((mem_zeroBandCells _ _ _).mpr ⟨v "f", by omega, rfl⟩)
       dsimp only at hf'
       omega
-  have ik_eq (amp : I → ℂ) :
-      (∑ i ∈ S, amp i • ReadoutGraphChannel.signedKet rv beta readout
-        (Pi.single (ReadoutGraphCaller.canonical rv (f i)) 1)) =
-        ∑ i ∈ S, (amp i * phase i) • f_to_vec (v "dim") (lab i) := by
-    simp_rw [ReadoutGraphCaller.signedKet_basis rv hg]
-    simp only [smul_smul]
-    rfl
+  have hik : ik = fun amp ↦ ∑ i ∈ S, (amp i * phase i) • f_to_vec (v "dim") (lab i) := by
+    funext amp
+    change (∑ i ∈ S, amp i • ReadoutGraphChannel.signedKet rv beta readout
+        (Pi.single (ReadoutGraphCaller.canonical rv (f i)) 1)) = _
+    refine Finset.sum_congr rfl (fun i _ ↦ ?_)
+    exact (congrArg (amp i • ·) (ReadoutGraphCaller.signedKet_basis rv hg _ _ _)).trans
+      (smul_smul _ _ _)
   have hh := HoareLoop3AddBackFamily.row_on_label_mixture F c (addbackValues v) hc
     (HoareLoop4AdderReadout.addback_layout v h.guard) hr S T p (fun j i ↦ a j i * phase i)
     (fun j i ↦ a' j i * phase i) lab b hb
     (fun i hi ↦ mx_addback_input v h (f i) (b i) readout.val
       (hw i hi) (hcarr i hi) (hflag i hi) (hz i hi)) rs hcover _ rows m
-  dsimp only
-  dsimp only [rv] at ik_eq
-  simp_rw [ik_eq]
-  rw [addback_eq]
+  have hC : C = HoareModAddBackPlacement.command (v "dim") (v "accBase") (v "f") (v "trunc")
+      (nextBase v) (v "f") := addback_eq v
+  clear_value ik C
+  subst hik hC
   exact hh
 
 #verify_clean addback_after_readout_mixture
@@ -204,8 +199,6 @@ end
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 open FormalRV.Framework FormalRV.Framework.BaseCom Matrix
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -308,8 +301,6 @@ end
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam Matrix
 open FormalRV.Shor.Program.GateLang
@@ -435,8 +426,6 @@ end
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 open FormalRV.Framework FormalRV.Framework.BaseCom FormalRV.QParam Matrix
 open FormalRV.Shor.Program.GateLang
@@ -483,8 +472,6 @@ end
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
@@ -537,21 +524,7 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
   have hL : ∀ p ∈ L, p.1 < v "dim" :=
     fit_app (fit_app (fit_app (carryZ_fit v h) (flagC_fit v h)) (recAB_fit v h))
       (recFix_fit v h)
-  let rv := ReadoutGraphSemantic.absoluteValues (mxVal v (recordBase v + v "f"))
-  let f := labelOf (v "dim")
-  let b := fun i ↦ bitWord (fun k ↦ f i (v "accBase" + (3 * k + 1))) (v "f" + 1)
-  let ik := fun i ↦ ReadoutGraphChannel.signedKet rv beta readout
-    (Pi.single (ReadoutGraphCaller.canonical rv (f i)) 1)
-  let phase := fun i ↦ ReadoutGraphFamily.sign (v "f" + 1) readout.val
-    (ReadoutGraphValues.word (v "f" + 1) (beta (ReadoutGraphCaller.canonical rv (f i))))
-  let lab := fun i ↦ HoareXReadoutInstrument.branch (v "accBase") 3
-    (recordBase v + v "f") (v "f" + 1) readout.val (f i)
-  let ok := fun i ↦ (phase i * (-1 : ℂ) ^ (m.val * wrap (v "f") (b i))) •
-    f_to_vec (v "dim") (label (v "accBase") (v "f")
-      (nextBase v) (v "f") (bitWord (lab i) (v "dim"))
-      (result (v "f") (v "trunc") (b i)) m.val)
-  let C : BaseCom (v "dim") := .useq (cxFCmd v) (.useq (condAddCmd v)
-    (.useq (hCmd v) (.useq (measCmd v) (fixCmd v))))
+  intro rv f b ik phase lab ok C
   have meets := ReadoutGraphSupport.meets_of_satCells_entry L hL rho hclean
   have pair (i j : Fin (2 ^ v "dim")) (hij : rho i j ≠ 0) :
       RecordPartition.ClassicalOn (v "dim") (fixSlot v) 1 (c_eval C (ik i * (ik j)ᴴ)) ∧
@@ -596,7 +569,38 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
       (fun _ ↦ Pi.single false 1) (fun _ ↦ Pi.single true 1) f' b'
       (fun z _ ↦ hb' z) (fun z _ ↦ hw z) (fun z _ ↦ carr z)
       (fun z _ ↦ flag0 z) (fun z _ ↦ rec0 z) beta readout rs hcover m
-    simpa [f', b', ik, ok, phase, lab, C, Fintype.sum_bool, Pi.single_apply] using! hp
+    have ket (g : Bool → Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ) (t : Bool) :
+        ∑ z, (Pi.single t 1 : Bool → ℂ) z • g z = g t := by
+      cases t <;> simp
+    have phased (g : Bool → Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ) (s w : Bool → ℂ) (t : Bool) :
+        ∑ z, ((Pi.single t 1 : Bool → ℂ) z * s z * w z) • g z = (s t * w t) • g t := by
+      cases t <;> simp
+    have hin := congrArg₂ (fun x y : Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ ↦ x * yᴴ)
+      (ket (fun z ↦ ReadoutGraphChannel.signedKet rv beta readout
+        (Pi.single (ReadoutGraphCaller.canonical rv (f' z)) 1)) false)
+      (ket (fun z ↦ ReadoutGraphChannel.signedKet rv beta readout
+        (Pi.single (ReadoutGraphCaller.canonical rv (f' z)) 1)) true)
+    have amplitude := phased
+      (fun z ↦ f_to_vec (v "dim") (label (v "accBase") (v "f")
+        (nextBase v) (v "f")
+        (bitWord (HoareXReadoutInstrument.branch (v "accBase") 3
+          (recordBase v + v "f") (v "f" + 1) readout.val (f' z)) (v "dim"))
+        (result (v "f") (v "trunc") (b' z)) m.val))
+      (fun z ↦ ReadoutGraphFamily.sign (v "f" + 1) readout.val
+        (ReadoutGraphValues.word (v "f" + 1)
+          (beta (ReadoutGraphCaller.canonical rv (f' z)))))
+      (fun z ↦ (-1 : ℂ) ^ (m.val * wrap (v "f") (b' z)))
+    have hout := congrArg₂ (fun x y : Matrix (Fin (2 ^ v "dim")) (Fin 1) ℂ ↦
+      forgetRest (v "dim") rs ((1 / 2 : ℂ) • (x * yᴴ))) (amplitude false) (amplitude true)
+    have one (u : DensityMat (v "dim")) :
+        ∑ _j ∈ ({()} : Finset Unit), (1 : ℂ) • u = u := by
+      rw [Finset.sum_singleton, one_smul]
+    have hsum := (one _).trans hin
+    exact ⟨(congrArg (fun s ↦ RecordPartition.ClassicalOn (v "dim") (fixSlot v) 1 (c_eval C s))
+        hsum).mp hp.1,
+      (congrArg (fun s ↦ forgetRest (v "dim") rs
+        (RecordPartition.branch (v "dim") (fixSlot v) 1 m (c_eval C s))) hsum).symm.trans
+          (hp.2.trans ((one _).trans hout))⟩
   let T := Finset.univ.filter
     (fun ij : Fin (2 ^ v "dim") × Fin (2 ^ v "dim") ↦ rho ij.1 ij.2 ≠ 0)
   have restrict (u : (Fin (2 ^ v "dim") × Fin (2 ^ v "dim")) → DensityMat (v "dim")) :
@@ -613,8 +617,15 @@ theorem addback_on_readout_matrix (F : Nat) (c : Ctx) (v : String → Nat) (h : 
     (fun ij hij sigma he ↦ by
       subst sigma
       exact pair ij.1 ij.2 (Finset.mem_filter.mp hij).2)
-  simp_rw [restrict] at hm
-  exact hm
+  have hin := restrict (fun ij ↦ ik ij.1 * (ik ij.2)ᴴ)
+  have hout := restrict
+    (fun ij ↦ forgetRest (v "dim") rs ((1 / 2 : ℂ) • (ok ij.1 * (ok ij.2)ᴴ)))
+  clear_value ik ok C
+  exact ⟨(congrArg (fun s ↦ RecordPartition.ClassicalOn (v "dim") (fixSlot v) 1 (c_eval C s))
+      hin).mp hm.1,
+    (congrArg (fun s ↦ forgetRest (v "dim") rs
+      (RecordPartition.branch (v "dim") (fixSlot v) 1 m (c_eval C s))) hin).symm.trans
+        (hm.2.trans hout)⟩
 
 #verify_clean addback_on_readout_matrix
 
@@ -623,8 +634,6 @@ end
 section
 
 set_option autoImplicit false
-set_option maxHeartbeats 2000000
-set_option maxRecDepth 16000
 
 open Matrix FormalRV.Framework FormalRV.Framework.BaseCom
 open FormalRV.QParamSpec.QParamSpec FormalRV.QParamSpec.QParamSpec.Meaning
