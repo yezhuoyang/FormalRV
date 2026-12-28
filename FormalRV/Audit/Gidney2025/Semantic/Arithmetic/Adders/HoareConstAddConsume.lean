@@ -95,7 +95,6 @@ theorem prepared_input (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag 
       hcan p hp)
   · have hp := hcan i hi
     rw [mem_indices] at hp
-    dsimp only
     rw [input_basis masked F _ dim off W cb d flag
       (contextI_values masked (ampCtx c g) dim off W cb d flag hvc (canon i)) h _ _ _
       (contextI_z _ _ _) (contextI_x _ _ _) (fun hm ↦ by subst hm; exact contextI_s _ _) hp.1,
@@ -120,7 +119,6 @@ theorem prepared_output (masked : Bool) (F : Nat) (c : Ctx) (dim off W cb d flag
       hcan p hp)
   · have hp := hcan i hi
     rw [mem_indices] at hp
-    dsimp only
     rw [output_basis masked F _ dim off W cb d flag
       (contextI_values masked (ampCtx c g) dim off W cb d flag hvc (canon i)) h _ _ _
       (contextI_z _ _ _) (contextI_x _ _ _) (fun hm ↦ by subst hm; exact contextI_s _ _) hp.1]

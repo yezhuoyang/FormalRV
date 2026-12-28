@@ -682,7 +682,6 @@ theorem step_prepared_input (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb : 
       (fun p hp ↦ step_amplitude_fiber c dim n S α canon hcan p hp)
   · have hp := hcan i hi
     rw [HoareUnloop2StepCoherent.mem_indices] at hp
-    dsimp only
     rw [HoareUnloop2StepCoherent.input_basis (F + 4) _ dim n cl modulus dlogBase cb
       (HoareUnloop2StepCoherent.contextI_values (ampCtx c g) dim n cl modulus dlogBase cb hvc
         (canon i)) h _ _ (HoareUnloop2StepCoherent.contextI_z _ _)
@@ -708,7 +707,6 @@ theorem step_prepared_output (F : Nat) (c : Ctx) (dim n cl modulus dlogBase cb :
       (fun p hp ↦ step_amplitude_fiber c dim n S α canon hcan p hp)
   · have hp := hcan i hi
     rw [HoareUnloop2StepCoherent.mem_indices] at hp
-    dsimp only
     rw [HoareUnloop2StepCoherent.output_basis F _ dim n cl modulus dlogBase cb
       (HoareUnloop2StepCoherent.contextI_values (ampCtx c g) dim n cl modulus dlogBase cb hvc
         (canon i)) h _ _ (HoareUnloop2StepCoherent.contextI_z _ _)

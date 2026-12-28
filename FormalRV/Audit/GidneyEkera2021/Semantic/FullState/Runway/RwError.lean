@@ -210,7 +210,6 @@ theorem support_symmDiffJ (T : Nat → Nat) {P G L cm N nW tSize wE W nM n J0 : 
             k) x.2 k nW tSize
         simp only [physT, stepT, rsStateN, hs1, hs2, eWin]))
     (fun k ↦ by
-      dsimp only
       by_cases hk : k < nM
       · rw [ite_eq_left hk]
         refine step_symmDiff S (idealT G cm P N r k) (idealT G cm P N r (k + 1))

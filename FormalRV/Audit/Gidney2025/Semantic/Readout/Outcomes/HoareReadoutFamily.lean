@@ -44,7 +44,10 @@ theorem chain_classical (dim base stride cb W : Nat) (hr : cb + W ≤ dim)
     (rho : DensityMat dim) :
     ClassicalOnWires dim (strideWires cb 1 W) (c_eval (mxChain dim base stride cb W) rho) := by
   induction W with
-  | zero => simp [strideWires, ClassicalOnWires, bandProj]
+  | zero =>
+    simp [strideWires, ClassicalOnWires, bandProj]
+    convert (one_mul _).symm
+    exact Nat.cast_one
   | succ W ih =>
     change ClassicalOnWires dim (strideWires cb 1 (W + 1))
       (c_eval (.useq (mxChain dim base stride cb W) (mxCell dim base stride cb W)) rho)

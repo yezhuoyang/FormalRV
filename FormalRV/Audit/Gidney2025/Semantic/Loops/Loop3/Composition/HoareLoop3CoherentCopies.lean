@@ -122,7 +122,7 @@ theorem copies (F : Nat) (c : Ctx) (v : String → Nat)
     (h true) S a f _ (rows true)
   change c_eval (command (values v true)) (superOf (v "dim") S a f) =
     superOf (v "dim") S a (fun x ↦ act v true (f x)) at hh
-  rw [c_eval_useq, hh]
+  refine (congrArg (c_eval (command (values v false))) hh).trans ?_
   exact HoareCascadeConsume.row_on_superposition F c (values v false)
     (h false) S a _ _ (rows false)
 

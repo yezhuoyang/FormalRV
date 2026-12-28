@@ -37,6 +37,8 @@ and this module's `mosca_bound` and `oracle_bound` are its numbers.
 -/
 
 set_option autoImplicit false
+-- this linter exceeds the recursion depth on the 256-bit group order
+set_option linter.constructorNameAsVariable false
 
 namespace FormalRV.Audit.IonQ.Resource.Logical
 

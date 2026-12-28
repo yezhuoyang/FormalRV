@@ -164,7 +164,7 @@ theorem rdRead_qpe (wE : GExpr) {xw rb nA s w : Nat} (hw : wE.eval env aenv = w)
     simp only [FormalRV.Symbolic.NExpr.eval] at h1 h3 h4 ⊢
     rw [h1, h3, h4]
   have hr' := fun i ↦ congrFun hr i
-  simp only at hr'
+  beta_reduce at hr'
   unfold qpeRead
   rw [hw, hq, hr, hd]
   simp only [hr']

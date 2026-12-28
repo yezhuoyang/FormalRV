@@ -54,7 +54,6 @@ theorem outer_app_value (u F : Nat) (c : Ctx) (U W B I X R : SExpr) (w wb i x : 
     simp only [outerArgs, List.map_cons, List.map_nil, hu, hw, hb, hi, hx, hr]
     rw [evalF_iteCmp_any, evalF_var_any, evalF_lit_any]
     norm_num [Ctx.lookupVar, cmpHolds, evalF_var_any]
-    rfl
   | succ u ih =>
     have hf : F + 2 * (u + 1) + wb + 5 = F + 2 * u + wb + 7 := by omega
     rw [hf] at hu hw hb hi hx hr

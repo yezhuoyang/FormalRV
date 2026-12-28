@@ -104,7 +104,6 @@ private theorem window_value (F : Nat) (c : Ctx) (args : List SExpr)
       simp [cmpHolds]
       norm_cast
     rw [hcmp]
-    dsimp only
     split <;> rename_i h
     · have h' := of_decide_eq_true h
       rw [ite_eq_left h']

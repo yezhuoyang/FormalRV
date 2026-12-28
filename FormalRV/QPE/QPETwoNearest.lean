@@ -27,8 +27,7 @@ namespace FormalRV.Framework
 theorem qpe_amp_add_mul_pow (m y j : Nat) (θ : ℝ) :
     qpe_amp m (y + j * 2 ^ m) θ = qpe_amp m y θ := by
   unfold qpe_amp
-  congr 1
-  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  refine congrArg _ (Finset.sum_congr rfl fun x _ ↦ ?_)
   have h2 : ((2 : ℂ) ^ m) ≠ 0 := pow_ne_zero _ two_ne_zero
   have e : 2 * (Real.pi : ℂ) * Complex.I * (x.val : ℂ) *
         ((θ : ℂ) - ((y + j * 2 ^ m : ℕ) : ℂ) / (2 ^ m : ℂ)) =
@@ -170,7 +169,8 @@ theorem cos_sq_two_nearest_high (τ : ℝ) (h : 3 / 10 < τ) (hτ1 : τ < 1 / 2)
   have hylo : 1.57075 * v ≤ y := by rw [hy]; nlinarith
   have hyhi : y ≤ 1.5708 * v := by rw [hy]; nlinarith
   have hy1 : y ≤ 1 := by linarith
-  have hsin := Real.sin_gt_sub_cube hy0 hy1
+  have hsin := Real.sin_gt_sub_cube hy0
+  have hy3 : 0 ≤ y ^ 3 := by positivity
   have hy2 : y ^ 2 ≤ 2.46742 * v ^ 2 := by nlinarith
   have hvsq : v ^ 2 ≤ 16 / 100 := by nlinarith
   have a0 : 0 ≤ 1 - 0.61686 * v ^ 2 := by linarith

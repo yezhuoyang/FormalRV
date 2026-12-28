@@ -420,11 +420,9 @@ theorem channel {ι : Type} (masked : Bool) (dim off W cb d flag : Nat)
   have hadd := addNoCarry_superposition dim off J cb (by omega) (by omega) S α
     (fun i ↦ prep masked off W d flag (labIn masked off W cb flag (z i) (s i) (x i)))
     (fun i hi j hj ↦ by
-      dsimp only
       rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), ite_eq_right (by omega)]
       unfold labIn; rw [ite_eq_left (by omega), ite_eq_right (by omega)])
     (fun i hi k hk ↦ by
-      dsimp only
       rw [prep_labIn masked dim off W cb flag d _ _ _ h (hs i hi), ite_eq_right (by omega)]
       unfold labIn
       rw [ite_eq_right (by omega), ite_eq_right (fun hm ↦ by have := (h.flag_geometry hm.1).2; omega),

@@ -104,7 +104,7 @@ theorem rw_prefix {dim bits cm N G pb wb acc add xw n ctrl : Nat}
   -- statement 2
   have s2 := p2.on_sum (Finset.range (2 ^ (P * cm))) (fun _ ↦ hadS (P * cm)) u1
     (fun j _ ↦ ⟨lt1 j, fix2 j⟩)
-  simp only [fix2] at s2
+  beta_reduce at s2
   -- statement 3
   have s3 := p3.on_sum (Finset.range (2 ^ (P * cm)) ×ˢ Finset.range (2 ^ (P * cm)))
     (fun _ ↦ hadS (P * cm) * hadS (P * cm)) u2 (fun p _ ↦ ⟨lt2 p, fix3 p⟩)

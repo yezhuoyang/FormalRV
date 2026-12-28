@@ -250,7 +250,8 @@ theorem LayeredPPM.trace_durations_positive (B : LayeredPPM) :
   simp only [LayeredPPM.trace, List.all_eq_true, List.mem_flatMap]
   rintro o ⟨⟨L, i⟩, -, hmem⟩
   obtain ⟨s, -, rfl⟩ := List.mem_map.1 hmem
-  simpa [occOf] using! B.hrounds
+  simp only [occOf]
+  exact decide_eq_true B.hrounds
 
 /-! ## §5. The negative result — and it is general, not one pair. -/
 

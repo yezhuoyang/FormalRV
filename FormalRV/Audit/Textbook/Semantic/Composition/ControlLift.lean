@@ -210,9 +210,9 @@ theorem relabels_control? {dim c : Nat} (hc : c < dim) :
         ⟨Shor.ProgramAdapters.CircPairRail.cifSem c g1, Shor.ProgramAdapters.CircPairRail.cifSem c g2,
          iha a' ha hwa g1 h1, ihb b' hb hwb g2 h2, fun f => ?_⟩
       simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
-      cases hf : f c with
-      | false => simp [hf]
-      | true => simp only [ite_true, hcomp f, hfix1 f, hf]
+      rcases Bool.eq_false_or_eq_true (f c) with hf | hf
+      · simp only [ite_true, hcomp f, hfix1 f, hf]
+      · simp [hf]
   | meas n a b _ _ => intro _ _ _ g hg; exact ((relabels_meas_iff n a b g).mp hg).elim
 
 /-- **A controlled program's outer relabelling.**  `Com.control? c C = some C'` lifts a
@@ -477,9 +477,9 @@ theorem ctrlRelabel_comp (c : Nat) (g1 g2 : (Nat → Bool) → (Nat → Bool))
     ∀ f, Shor.ProgramAdapters.CircPairRail.cifSem c g2 (Shor.ProgramAdapters.CircPairRail.cifSem c g1 f) = Shor.ProgramAdapters.CircPairRail.cifSem c (fun x => g2 (g1 x)) f := by
   intro f
   simp only [Shor.ProgramAdapters.CircPairRail.cifSem]
-  cases hf : f c with
-  | false => simp [hf]
-  | true => simp only [ite_true, hfix f, hf]
+  rcases Bool.eq_false_or_eq_true (f c) with hf | hf
+  · simp only [ite_true, hfix f, hf]
+  · simp [hf]
 
 private def badG1 : (Nat → Bool) → (Nat → Bool) := fun f => update f 0 false
 private def badG2 : (Nat → Bool) → (Nat → Bool) := fun f => update f 1 true

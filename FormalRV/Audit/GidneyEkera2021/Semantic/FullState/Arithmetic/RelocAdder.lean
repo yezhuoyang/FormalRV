@@ -89,8 +89,9 @@ theorem adder_parsedCall (F dim n accBase addBase : Nat) (c : Ctx)
         (fun g z ↦ addQ_value F _ (hc.word g z) z
           (by simp [ampCtx, Ctx.withVar, Ctx.lookupVar]))
         (fun a ↦ by rw [uchain_requires]; exact hreqs a) hrow₂
-      exact PairAction.seq (inp₂ := fun z ↦ chainN n accBase addBase (setRegN z (addBase + n) 1 0))
-        id h₁ h₂ (fun z hz ↦ hz)
+      -- `(e :)` elaborates `e` before the stated type is used
+      exact (PairAction.seq (inp₂ := fun z ↦ chainN n accBase addBase (setRegN z (addBase + n) 1 0))
+        id h₁ h₂ (fun z hz ↦ hz) :)
 
 /-- the `relocAdder` row's action, read from the row alone -/
 theorem adder_rowAction (F dim n accBase addBase : Nat) (c : Ctx)

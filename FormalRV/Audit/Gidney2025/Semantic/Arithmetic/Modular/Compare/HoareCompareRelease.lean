@@ -12,8 +12,6 @@ whose output differs (`output_differs`, `legacy_counterex`).
 -/
 
 set_option autoImplicit false
-set_option maxHeartbeats 1500000
-set_option maxRecDepth 16000
 
 namespace FormalRV.Audit.Gidney2025.HoareCompareRelease
 
@@ -105,12 +103,10 @@ theorem first_release_pair (a b r : Bool) :
     c_eval (maFirstRevComAt 11 0 10) (outerOf 11 (witness a r false) (witness b r false)) =
       (1 / 2 : ℂ) • outerOf 11 (witness a r false) (witness b r false) +
       (1 / 2 : ℂ) • outerOf 11 (witness a r true) (witness b r true) := by
-  simp only [maFirstRevComAt, Nat.zero_add, pow_zero, div_one]
-  change c_eval (relCom 11 0 1 2 10 lamCZ)
-    (c_eval (.embedU (BaseUCom.CNOT 2 3))
-      (c_eval (.embedU (BaseUCom.CNOT 2 4))
-        (outerOf 11 (witness a r false) (witness b r false)))) = _
-  rw [cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
+  rw [maFirstRevComAt, c_eval_useq,
+    c_eval_useq]
+  simp only [Nat.zero_add, pow_zero, div_one]
+  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
     cx_inert 11 2 3 (by decide) (by decide) (by decide) _ _ rfl rfl,
     andn_on_and 11 0 1 2 10 (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -124,11 +120,10 @@ theorem last_release_pair (a b : Bool) :
       (1 / 2 : ℂ) • outerOf 11 (witness a false false) (witness b false false) +
       ((if a = b then (1 : ℂ) else -1) * (1 / 2)) •
         outerOf 11 (witness a true false) (witness b true false) := by
-  simp only [maLastRevComAt, Nat.zero_add, pow_zero, div_one]
-  change c_eval (relCom 11 3 4 5 9 lamCZ)
-    (c_eval (.embedU (BaseUCom.CNOT 2 5))
-      (outerOf 11 (witness a false false) (witness b false false))) = _
-  rw [cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
+  rw [maLastRevComAt, c_eval_useq]
+  simp only [Nat.zero_add, pow_zero, div_one, Nat.sub_self, Nat.mul_zero, Nat.mul_one,
+    Nat.reduceAdd]
+  rw [show -Real.pi = lamCZ from rfl, cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
     andn_on_and 11 3 4 5 9 (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       _ _ rfl rfl (by simp [witness]) (by simp [witness])]
@@ -187,20 +182,18 @@ theorem legacy_pair (a b : Bool) :
   rw [HoareForwardSource.forward_command, witness_forward, witness_forward, one_smul] at hforward
   norm_num only [List.range_succ, List.range_zero, List.foldl_append, List.foldl_cons,
     List.foldl_nil, Nat.zero_add] at hforward
-  change c_eval (maRevCom 11 0 9)
-    (c_eval (.embedU (BaseUCom.CNOT 5 8))
-      (c_eval (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
-        (c_eval (.embedU (BaseUCom.CNOT 5 8))
-          (c_eval _ (outerOf 11 (witness a false false) (witness b false false)))))) = _
+  rw [legacyCommand, c_eval_useq,
+    c_eval_useq, c_eval_useq,
+    c_eval_useq]
   rw [hforward, cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
     embedU_Rz_pair 11 8 (by decide)]
   simp only [witness, show (8 : Nat) ≠ 3 by decide, show (8 : Nat) ≠ 9 by decide,
     show (8 : Nat) ≠ 10 by decide, ite_false, rzPhase, Bool.false_eq_true,
     star_one, mul_one, one_smul]
   rw [cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl]
-  change c_eval (maFirstRevComAt 11 0 10)
-    (c_eval (maLastRevComAt 11 0 1 9)
-      (outerOf 11 (witness a false false) (witness b false false))) = _
+  rw [maRevCom, c_eval_useq, c_eval_useq]
+  simp only [List.range_zero, List.foldl_nil, c_eval_skip, Nat.zero_add,
+    Nat.add_zero, Nat.reduceAdd]
   rw [last_release_pair, c_eval_add, c_eval_smul, c_eval_smul,
     first_release_pair, first_release_pair]
   simp only [smul_add, smul_smul]
@@ -213,8 +206,8 @@ noncomputable def forgetRecords : BaseCom 11 :=
 theorem forget_pair (a b r s : Bool) :
     c_eval forgetRecords (outerOf 11 (witness a r s) (witness b r s)) =
       outerOf 11 (witness a false false) (witness b false false) := by
-  change c_eval _ (c_eval _ (outerOf 11 (witness a r s) (witness b r s))) = _
-  rw [resetCell_pair 11 9 (by decide)]
+  rw [forgetRecords, c_eval_useq,
+    resetCell_pair 11 9 (by decide)]
   simp only [show witness a r s 9 = r from rfl, show witness b r s 9 = r from rfl,
     ite_true, one_smul]
   rw [(witness_update a r s).1, (witness_update b r s).1,
@@ -260,11 +253,9 @@ theorem input_physical : ValidState input := by
     by_cases h0 : i = 0
     · subst i
       norm_num [Matrix.add_apply, Matrix.smul_apply, basis_vector, Complex.normSq_apply]
-      decide
     by_cases h1 : i = 128
     · subst i
       norm_num [Matrix.add_apply, Matrix.smul_apply, basis_vector, Complex.normSq_apply]
-      exact h0
     have hv0 : i.val ≠ 0 := by intro he; exact h0 (Fin.ext he)
     have hv1 : i.val ≠ 128 := by intro he; exact h1 (Fin.ext he)
     norm_num [Matrix.add_apply, Matrix.smul_apply, basis_vector, Complex.normSq_apply,
@@ -326,12 +317,10 @@ theorem corrected_first_pair (a b r : Bool) :
     c_eval (compareCell 11 0 2 9 1) (outerOf 11 (witness a r false) (witness b r false)) =
       (1 / 2 : ℂ) • outerOf 11 (witness a r false) (witness b r false) +
       (1 / 2 : ℂ) • outerOf 11 (witness a r true) (witness b r true) := by
-  simp only [compareCell, pow_zero, div_one]
-  change c_eval (PPRelease.relCell 11 0 1 2 10 lamCZ)
-    (c_eval (.embedU (BaseUCom.CNOT 2 3))
-      (c_eval (.embedU (BaseUCom.CNOT 2 4))
-        (outerOf 11 (witness a r false) (witness b r false)))) = _
-  rw [cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
+  simp only [compareCell, pow_zero, div_one, Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd,
+    Nat.zero_add, one_ne_zero, ↓reduceIte]
+  rw [c_eval_useq, c_eval_useq, c_eval_useq, c_eval_skip, show -Real.pi = lamCZ from rfl,
+    cx_inert 11 2 4 (by decide) (by decide) (by decide) _ _ rfl rfl,
     cx_inert 11 2 3 (by decide) (by decide) (by decide) _ _ rfl rfl,
     FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair 11 0 1 2 10
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -343,11 +332,10 @@ theorem corrected_last_pair (a b : Bool) :
         (outerOf 11 (witness a false false) (witness b false false)) =
       (1 / 2 : ℂ) • outerOf 11 (witness a false false) (witness b false false) +
       (1 / 2 : ℂ) • outerOf 11 (witness a true false) (witness b true false) := by
-  simp only [compareCell, pow_zero, div_one]
-  change c_eval (PPRelease.relCell 11 3 4 5 9 lamCZ)
-    (c_eval (.embedU (BaseUCom.CNOT 2 5))
-      (outerOf 11 (witness a false false) (witness b false false))) = _
-  rw [cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
+  simp only [compareCell, pow_zero, div_one, Nat.reduceSub, Nat.reduceMul, Nat.reduceAdd,
+    Nat.zero_add, one_ne_zero, ↓reduceIte]
+  rw [c_eval_useq, c_eval_useq, c_eval_skip, show -Real.pi = lamCZ from rfl,
+    cx_inert 11 2 5 (by decide) (by decide) (by decide) _ _ rfl rfl,
     FormalRV.Audit.GidneyEkera2021.HoarePPReleaseCoh.release_cell_pair 11 3 4 5 9
       (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) (by decide) (by decide) _ _ rfl rfl
@@ -367,11 +355,10 @@ theorem corrected_pair (a b : Bool) :
   rw [HoareForwardSource.forward_command, witness_forward, witness_forward, one_smul] at hforward
   norm_num only [List.range_succ, List.range_zero, List.foldl_append, List.foldl_cons,
     List.foldl_nil, Nat.zero_add] at hforward
-  change c_eval (compareCell 11 0 2 9 1) (c_eval (compareCell 11 0 2 9 0)
-    (c_eval (.embedU (BaseUCom.CNOT 5 8))
-      (c_eval (.embedU (BaseUCom.Rz (-(Real.pi / (2 : ℝ) ^ (0 : Nat))) 8))
-        (c_eval (.embedU (BaseUCom.CNOT 5 8))
-          (c_eval _ (outerOf 11 (witness a false false) (witness b false false))))))) = _
+  rw [correctedCommand, c_eval_useq, c_eval_useq,
+    c_eval_useq, c_eval_useq,
+    c_eval_useq, c_eval_useq,
+    c_eval_skip]
   rw [hforward, cx_inert 11 5 8 (by decide) (by decide) (by decide) _ _ rfl rfl,
     embedU_Rz_pair 11 8 (by decide)]
   simp only [witness, show (8 : Nat) ≠ 3 by decide, show (8 : Nat) ≠ 9 by decide,

@@ -79,8 +79,9 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
       (F + 2 * v "w3" + anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 1)
       c addressExpr = (copied v (v "x") (v "y") (v "addr") : ℂ) := by
     convert hd using 1
-    congr 1
-    omega
+    · congr 1
+      omega
+    · rfl
   have hl := lookup_value (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1) (v "tOff")
     (copied v (v "x") (v "y") (v "addr")) (F + 2 * v "w3") c ht _ _ _ _
     (va _) (vw _) (vv _ "tOff") hd'
@@ -95,7 +96,10 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
           2 ^ (v "ell" + 1) : Nat) : ℂ) := by
     -- The lookup and its argument are evaluated at the same structural fuel.
     exact valN_mod _ _ _ _ _ _ _ (evalF_add_nat _ _ _ _ _ _ _ (vv _ "b")
-      (by convert hl using 1))
+      (by
+        rw [show fuel F v - 2 + 1 = F + 2 * v "w3" +
+          anfFuel (2 * v "w3") (v "ell" + 1) (2 ^ (2 * v "w3")) + 2 by unfold fuel; omega]
+        exact hl))
       (valN_pow _ _ _ _ _ _ _ (evalF_lit_any _ _ _ _) (vw _)) (Nat.two_pow_pos _)
   rw [hs']
   let sum := (v "b" + anfFoldN (arrAt aenv "Tanf") (2 * v "w3") (v "ell" + 1)
@@ -104,7 +108,8 @@ theorem result_value (F : Nat) (c : Ctx) (v : String → Nat)
   have he := HoareModAddBackSource.result_value (fuel F v - 2) (v "ell") (v "modulus") sum
     { c with vars := [("bits", (v "ell" : ℂ)), ("p", (v "modulus" : ℂ)),
       ("b", (sum : ℂ))] ++ c.vars } rfl rfl rfl
-  convert he using 1
+  refine he.trans ?_
+  symm
   unfold HoareLoop3Middle.result HoareLoop3LookupArithmetic.operand
   rw [HoareConstAddChain.xor_zero_mod, Nat.mod_eq_of_lt (WitnessTables.anfFoldN_lt _ _ _ _ _ _), Nat.add_comm]
 

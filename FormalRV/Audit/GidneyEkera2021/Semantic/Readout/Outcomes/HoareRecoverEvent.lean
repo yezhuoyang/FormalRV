@@ -193,7 +193,6 @@ theorem eventProb_eq_exponent_band_of_geometryRec (ρ : DensityMat dim) :
   convert hb.symm using 1
   apply Finset.sum_congr rfl
   intro i _
-  dsimp only
   congr 1
   apply propext
   have hl := bitWord_subwindow

@@ -195,6 +195,7 @@ theorem l2Fold_target_helper (dlogBase D cl modulus W x0 j : Nat)
   rw [hcomp, shiftMap_at, input_shiftAt,
     l2Base_fold_is_loop2StepNat_fold D cl modulus W x0 hcl hclD hW hmd (D - cl) (le_refl _),
     adder_input_apply, show (2 + 3 * j) % 3 = 2 from by omega]
+  rfl
 
 /-! ## §4 Controls -/
 

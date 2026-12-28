@@ -106,7 +106,7 @@ theorem probability_eq_records_of_top (F : Nat) (c : Ctx) (v : String → Nat)
   apply Finset.sum_congr rfl
   intro word _
   simp only [goodWord]
-  split_ifs <;> try rfl
+  refine if_congr Iff.rfl ?_ rfl
   congr 3
   simp [measurementBase, terminalValues, hbase]
 

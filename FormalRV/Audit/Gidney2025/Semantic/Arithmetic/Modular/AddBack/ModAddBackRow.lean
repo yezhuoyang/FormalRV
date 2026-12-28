@@ -170,15 +170,16 @@ theorem MxLC_modAddBack (dim J P CB : Nat)
         (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1)))
           (ncMap J (Gate.applyNat (prepareMaskedConstRead (J + 2) P (flagW (J + 1))) f)))
         (flagW (J + 1)) false) :=
-    MxLC_seq' (dim := dim) CB CB (J + 1) 1 (J + 2) _ _ _ _ (le_refl CB) rfl
+    -- `(e :)` elaborates `e` before the stated type is used: the maps come from the hypotheses
+    (MxLC_seq' (dim := dim) CB CB (J + 1) 1 (J + 2) _ _ _ _ (le_refl CB) rfl
       (MxLC_condAddPNC dim J P (flagW (J + 1)) CB hdim hcb (by omega) hflt hflw)
       (MxLC_release dim (flagW (J + 1)) (CB + (J + 1)) (by omega) (by omega) (by omega))
-      hFrCond (Frames_updateAt CB (flagW (J + 1)) false hflt)
-  exact MxLC_pure_seq (dim := dim) CB CB (J + 2) _ _
+      hFrCond (Frames_updateAt CB (flagW (J + 1)) false hflt) :)
+  exact (MxLC_pure_seq (dim := dim) CB CB (J + 2) _ _
     (cxA (3 * (J + 1) + 1) (flagW (J + 1))) _ (le_refl CB)
     (fun f => ma_cx_chan dim (3 * (J + 1) + 1) (flagW (J + 1)) hcxA hcxB hcxAB f)
     hMid
-    (Frames_applyNat_CX CB (3 * (J + 1) + 1) (flagW (J + 1)) (by omega) hflt)
+    (Frames_applyNat_CX CB (3 * (J + 1) + 1) (flagW (J + 1)) (by omega) hflt) :)
 
 /-! ## §4 The arithmetic — the data map is `modAddBackVal`
 

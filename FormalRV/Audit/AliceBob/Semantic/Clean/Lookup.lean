@@ -132,7 +132,8 @@ theorem scatterBand_clean (env : VarEnv) (o A M : Nat)
   all_goals (try simp only [List.nil_append] at *)
   all_goals first
     | le_tac
-    | exact CleanJ.H (by ev_simp; rw [hA]; know_tac) (by ev_simp; rw [hA]; know_tac)
+    | (simp only [hM]; first | done | exact Know.Le.refl _)
+    | (refine CleanJ.H ?_ ?_ <;> ev_simp <;> rw [hA] <;> know_tac)
 
 /-- The agreements a power product leaves: entry `B + 2^j` agrees with address wire `A + j` for
 `j < m`; elsewhere those of `P`. -/

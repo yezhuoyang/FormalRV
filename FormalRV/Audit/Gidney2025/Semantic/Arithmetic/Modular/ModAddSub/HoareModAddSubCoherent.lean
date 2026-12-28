@@ -212,10 +212,10 @@ theorem channel {ι : Type} (dim off bits cb : Nat) (h : LayoutAt dim off bits c
   have hadd := addNoCarry_superposition dim off J cb (by omega) (by omega) S α
     (fun i ↦ labIn off (J + 1 + 1) cb (z i) (a i) (b i))
     (fun i _ j hj ↦ by
-      dsimp only; unfold labIn
+      unfold labIn
       rw [ite_eq_left (by omega), ite_eq_right (by omega), ite_eq_right (by omega)])
     (fun i _ k hk ↦ by
-      dsimp only; unfold labIn
+      unfold labIn
       rw [ite_eq_right (by omega), ite_eq_left (by omega)])
   change c_eval (addNoCarryComAt dim off (J + 2) cb) _ = _
   rw [hadd]

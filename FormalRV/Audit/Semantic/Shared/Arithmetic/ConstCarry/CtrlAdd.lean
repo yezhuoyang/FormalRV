@@ -495,7 +495,6 @@ theorem ctrlAdd_mix (Ly : AddLay dim zB cB nL ctl r0) :
     (fun k hk F G hF hG ↦ by
       have e1 : nL - 1 - k = (nL - 2 - k) + 1 := by omega
       have e2 : nL - 1 - (k + 1) = nL - 2 - k := by omega
-      simp only []
       rw [e1, e2, revC_pair Ly (by omega) (by omega) (by omega) _ _
         (by rw [hoff F _ k (by omega) (by omega)]; exact hF.2 k (by omega))
         (by rw [hoff G _ k (by omega) (by omega)]; exact hG.2 k (by omega))

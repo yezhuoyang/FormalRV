@@ -174,12 +174,13 @@ scoped macro "callk_shift" : tactic => `(tactic| (
       preSwap, preSwapC, preRegSwap, preMCP] <;>
     simp))
 
-/-- Split the obligations: conjunctions, binders, leaf runs by the run and backend checks, and
-arithmetic by `omega`.  Call sites are left open. -/
+/-- Split the obligations: conjunctions, binders, a `decide p = true` by `p`, leaf runs by the run
+and backend checks, and arithmetic by `omega`.  Call sites are left open. -/
 scoped macro "obl" : tactic => `(tactic| (
   repeat' (first
     | (refine Or.inl ⟨?_, by decide⟩)
     | apply And.intro
+    | apply decide_eq_true
     | intro)
   all_goals (try omega)))
 

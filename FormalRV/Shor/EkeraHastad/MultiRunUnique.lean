@@ -283,11 +283,9 @@ theorem wrong_candidate_mass_le (ℓ m A d n : ℕ) (hd : d < 2 ^ m) :
       refine le_trans ?_ (Finset.single_le_sum (f := fun d'' ↦
         if ∀ i, Compatible ℓ m A d (f i) ∧ Compatible ℓ m A d'' (f i)
         then runWeight ℓ m d n f else 0) (fun _ _ ↦ by
-          dsimp only
           split_ifs
           · exact hw0 f
           · exact le_rfl) hd'mem)
-      dsimp only
       rw [ite_eq_left hall]
     · exact Finset.sum_nonneg fun _ _ ↦ by
         split_ifs

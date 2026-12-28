@@ -783,7 +783,6 @@ theorem cliffQft_app_value (F : Nat) (c : Ctx) (wE gE : SExpr) (wv gv : Nat)
       rw [Ctx.withVar]; rw [← hg']; simp [Ctx.lookupVar]
     have hkv : (c1.withVar "k" ((i : ℕ) : ℂ)).lookupVar "k" = ((i : ℕ) : ℂ) := by
       simp [Ctx.withVar, Ctx.lookupVar]
-    simp only [Finset.mem_range] at hi
     exact cliffGrad_app_value F _ _ _ _ gv wv i (by rw [evalF_var_any, hgv])
       (by rw [evalF_var_any, hwv]) (by rw [evalF_var_any, hkv]) (by omega) hg2 (by omega)
 

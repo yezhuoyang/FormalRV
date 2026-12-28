@@ -75,7 +75,7 @@ theorem toffL2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
     have hDW' : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
         ((i : ℕ) : ℂ)).lookupVar "DW" = ((Dv : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hDW]; simp [Ctx.lookupVar]
-    have hval : (fun k => (l2Trip Dv clv mdv k).toff) i = 2 * (Dv - 1 - i) - 1 := by
+    have hval : (l2Trip Dv clv mdv i).toff = 2 * (Dv - 1 - i) - 1 := by
       simp only [l2Trip, l2j, loop2StepCost]; omega
     rw [hval]
     exact evalF_sub_nat gDefs (F + 1) _ _ _ (2 * (Dv - 1 - i)) 1 (by omega)
@@ -108,7 +108,7 @@ theorem toffU2_app_value (F : Nat) (c : Ctx) (DE clE : SExpr) (Dv clv mdv : Nat)
     have hclW' : ((calleeCtx gDefs (F + 1) c d [DE, clE]).withVar "u"
         ((i : ℕ) : ℂ)).lookupVar "clW" = ((clv : ℕ) : ℂ) := by
       rw [Ctx.withVar]; rw [← hclW]; simp [Ctx.lookupVar]
-    have hval : (fun k => (u2Trip clv mdv k).toff) i = 2 * (clv + i) - 1 := by
+    have hval : (u2Trip clv mdv i).toff = 2 * (clv + i) - 1 := by
       simp only [u2Trip, u2j, loop2StepCost]; omega
     rw [hval]
     exact evalF_sub_nat gDefs (F + 1) _ _ _ (2 * (clv + i)) 1 (by omega)

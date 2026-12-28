@@ -58,7 +58,6 @@ theorem pyLoop1At_app_value (j F : Nat) (c : Ctx) (J P M D W I X Y : SExpr)
     simp only [args, List.map_cons, List.map_nil, hJ, hP, hM, hD, hW, hI, hX, hY]
     rw [evalF_iteCmp_any, evalF_var_any, evalF_lit_any]
     norm_num [Ctx.lookupVar, cmpHolds, evalF_var_any, windowSum, Nat.mod_eq_of_lt hx]
-    rfl
   | succ j ih =>
     rw [evalF_app_any gDefs (F + (j + 1) + w + 7) c "pyLoop1At" "pyLoop1At" _ _ loop_shape]
     simp only [args, List.map_cons, List.map_nil, hJ, hP, hM, hD, hW, hI, hX, hY]

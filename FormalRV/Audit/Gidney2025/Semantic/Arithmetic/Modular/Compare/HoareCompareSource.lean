@@ -70,7 +70,7 @@ theorem release_cell_lower (G dim off n cb k : Nat) (eenv lenv : VarEnv) (aenv :
       some (compareCell dim off n cb k) := by
   simp only [compareReleaseCirc, elab_seq, elab_ite, elab_H, elab_measure, elab_cif,
     elab_X, elab_ctrl, elab_Rz, elab_CX, elab_skip, GPred.eval, nexpr_eval]
-  split <;> split <;>
+  by_cases hk : k = 0 <;> by_cases hn : n - 1 - k = 0 <;>
     simp_all [Circ.toBaseCom, nexpr_eval, compareCell, PPRelease.relCell,
       BaseUCom.controlled_Rz]
 

@@ -428,7 +428,7 @@ theorem cB1_wideAt (m D x W : Nat) (hW : m + 3 ≤ W) :
     · rw [h3]
       simp [Nat.testBit_mod_two_pow, show k / 3 < W from by omega,
         show k / 3 < m + 3 from by omega]
-    · rw [h3]
+    · rw [h3]; rfl
   funext q
   by_cases hq : q < 3 * (m + 3)
   · rw [Cng_cB1 m D _ _ hagree q hq,
@@ -439,13 +439,13 @@ theorem cB1_wideAt (m D x W : Nat) (hW : m + 3 ≤ W) :
     · rw [h3]; simp
     · rw [h3, wideAdd_lowbit m D x (q / 3) (by omega)]
       simp [show q / 3 < m + 3 from by omega, show q / 3 < W from by omega]
-    · rw [h3]
+    · rw [h3]; rfl
   · rw [Frm_cB1 m D _ q (by omega), adder_input_apply, adder_input_apply]
     have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
-    · rw [h3]
+    · rw [h3]; rfl
     · rw [h3, wideAdd_highbit m D x (q / 3) (by omega)]
-    · rw [h3]
+    · rw [h3]; rfl
 
 /-- **The conditional adder, on a register of any width `W ≥ m+3`.**  Its flag
 `3*(m+2)+1` is target bit `m+2`, so the register must reach that cell — hence `m+3 ≤ W`, the same
@@ -470,7 +470,7 @@ theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
       · rw [h3]
         simp [Nat.testBit_mod_two_pow, show k / 3 < W from by omega,
           show k / 3 < m + 2 from by omega]
-      · rw [h3]
+      · rw [h3]; rfl
   funext q
   by_cases hq : q < 3 * m + 8
   · rw [Cng_cB2 m P _ _ hagree q hq,
@@ -489,13 +489,13 @@ theorem cB2_wideAt (m P Y W : Nat) (hW : m + 3 ≤ W) :
       · rw [h3, wideCond_lowbit m P Y (q / 3) (by omega)]
         simp [Nat.testBit_mod_two_pow, show q / 3 < W from by omega,
           show q / 3 < m + 2 from by omega]
-      · rw [h3]
+      · rw [h3]; rfl
   · rw [Frm_cB2 m P _ q (by omega), adder_input_apply, adder_input_apply]
     have h3 : q % 3 = 0 ∨ q % 3 = 1 ∨ q % 3 = 2 := by omega
     rcases h3 with h3 | h3 | h3
-    · rw [h3]
+    · rw [h3]; rfl
     · rw [h3, wideCond_highbit m P Y (q / 3) (by omega)]
-    · rw [h3]
+    · rw [h3]; rfl
 
 /-- the unit's own register — the instance both step rows use. -/
 theorem cB1_wide (m D x : Nat) :
@@ -532,7 +532,7 @@ theorem input_shiftAt (dlogBase W xv : Nat) :
     · rw [h3]
       have : ¬ (i / 3 < W) := fun hlt => hi ⟨i / 3, hlt, by omega⟩
       simp [this]
-    · rw [h3]
+    · rw [h3]; rfl
 
 /-- the unit's own cell count — the instance both step rows use. -/
 theorem input_shift (dlogBase m xv : Nat) :

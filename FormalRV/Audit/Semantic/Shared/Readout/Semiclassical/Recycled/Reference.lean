@@ -365,7 +365,6 @@ theorem ge_band_read {dimV xwV ctrlV : Nat} (regsF : (Nat × Nat) × Nat → Nat
         constructor
         · intro h
           have hq := fun q ↦ congrArg (fun z ↦ Nat.testBit z q) h
-          simp only at hq
           have e2 : a.2 = b.2 := by
             apply Nat.eq_of_testBit_eq
             intro i
