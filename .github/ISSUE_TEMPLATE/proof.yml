@@ -1,0 +1,18 @@
+name: Proof or premise
+description: Close a premise an audit names, prove a pass sound, or report a statement that says less than it claims.
+labels: ["proof"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Theorem or premise
+      description: Its name and file, or the README line that states the premise.
+    validations:
+      required: true
+  - type: textarea
+    id: statement
+    attributes:
+      label: Statement
+      description: The Lean statement you propose to prove, or the one you think is vacuous or mis-stated, and why.
+    validations:
+      required: true

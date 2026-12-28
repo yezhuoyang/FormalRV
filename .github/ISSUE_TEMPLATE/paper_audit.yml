@@ -1,0 +1,27 @@
+name: Paper audit
+description: Propose the audit of a published resource estimate, or report a problem in an existing one.
+labels: ["audit"]
+body:
+  - type: input
+    id: paper
+    attributes:
+      label: Paper
+      description: Authors, year and arXiv number.
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim
+      description: The qubit count and run time the paper states, with the section or table they come from.
+    validations:
+      required: true
+  - type: textarea
+    id: plan
+    attributes:
+      label: What you propose
+      description: >-
+        The program (algorithm, code family, machine), what you expect to be proved in Lean and what the VM
+        will check.  For an existing audit, the result you think is wrong and how you checked it.
+    validations:
+      required: true

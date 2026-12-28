@@ -59,7 +59,7 @@ and the [exercises](https://formalrv.org/exercises/) go through the same materia
 
 [Results](#results) · [Design](#design) · [One gadget through four layers](#one-gadget-through-four-layers) ·
 [Hoare logic in Lean](#hoare-logic-in-lean) · [Quick start](#quick-start) ·
-[Repository map](#repository-map) · [Paper audits](FormalRV/Audit/README.md)
+[Repository map](#repository-map) · [Contributing](#contributing) · [Paper audits](FormalRV/Audit/README.md)
 
 <p align="center">
   <img src="docs/readme-figures/pipeline.gif" width="880" alt="One gadget through FormalRV: its source and specification, the Hoare proof, logical measurements, lattice surgery, timed system calls, the VM's resource check, then the audited papers">
@@ -232,9 +232,13 @@ FormalRV.Targets.All` is what CI builds; the default `lake build` covers the cor
 | [`scripts/`](scripts/README.md) | Repository guards run by CI, generators and the code map |
 | [`docs/`](docs/README.md) | Design documents, reference, maintenance records, the code map and the [README figures](docs/readme-figures/README.md) |
 
-Before adding code, ask the [code map](docs/codemap/README.md) where it belongs
-(`python3 scripts/codemap/codemap.py where "<subject>"`) and follow the
-[conventions](docs/reference/CONVENTIONS.md) and [repository rules](AGENTS.md).
+## Contributing
+
+A change is accepted because it checks: the Lean kernel decides the proofs and the VM decides the schedules.
+[CONTRIBUTING.md](.github/CONTRIBUTING.md) says what to contribute, what must hold and which checks to run. A
+hole in a checker is reported as [SECURITY.md](.github/SECURITY.md) describes. Before adding code, ask the
+[code map](docs/codemap/README.md) where it belongs (`python3 scripts/codemap/codemap.py where "<subject>"`)
+and follow the [conventions](docs/reference/CONVENTIONS.md) and [repository rules](AGENTS.md).
 
 [MIT license](LICENSE). Built on [Mathlib](https://github.com/leanprover-community/mathlib4), with Shor
 foundations ported from [SQIR](https://github.com/inQWIRE/SQIR).

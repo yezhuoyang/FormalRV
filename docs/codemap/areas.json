@@ -955,11 +955,20 @@
   },
   {
     "name": "CI workflows",
-    "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml, .github/CODEOWNERS",
+    "paths": ".github/workflows/{lean_action_ci,ftq_vm_ci,ocaml_compiler_ci,docs}.yml",
     "status": "core",
     "purpose": "Lean build and Lean check scripts, the VM test suite, the OCaml compiler build and tests, the comparator run, and the documentation build.",
     "add_here": "",
     "entry_points": "scripts/generators/gen_docs.py (writes site/)",
+    "level": "component"
+  },
+  {
+    "name": "Community files (.github/)",
+    "paths": ".github/{CONTRIBUTING.md,SECURITY.md,CODEOWNERS,PULL_REQUEST_TEMPLATE.md}, .github/ISSUE_TEMPLATE/*.yml",
+    "status": "core",
+    "purpose": "What an outside contributor reads: CONTRIBUTING.md (what to contribute and the checks to run), SECURITY.md (a hole in the proof gate, the VM, a compiler or a stated result is reported privately through GitHub), CODEOWNERS (the trust base: the proof gate, the VM's hashed files, the toolchain and CI), the pull-request template and three issue forms (paper audit, proof or premise, bug).",
+    "add_here": "A rule for contributors is one line in CONTRIBUTING.md that links to the document that states it (docs/reference/CONVENTIONS.md, AGENTS.md, an audit README); do not restate the rule's text. A new path of the trust base is added to CODEOWNERS in the change that creates it.",
+    "entry_points": ".github/CONTRIBUTING.md",
     "level": "component"
   },
   {

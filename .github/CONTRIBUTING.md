@@ -1,0 +1,83 @@
+# Contributing to FormalRV
+
+[FormalRV](../README.md) · [Conventions](../docs/reference/CONVENTIONS.md) · [Code map](../docs/codemap/README.md) · [Repository rules](../AGENTS.md) · [Security](SECURITY.md)
+
+A change is accepted because it checks, not because of who wrote it. The Lean kernel decides whether a proof
+holds, the resource VM decides whether a schedule fits its machine, and CI runs both. The same rules hold for
+people and for AI agents; an agent also follows [AGENTS.md](../AGENTS.md).
+
+## What to contribute
+
+| Contribution | Where it starts |
+|---|---|
+| A paper audit: a published estimate as one program, compiled through the four layers and replayed by the VM | [Paper audits](../FormalRV/Audit/README.md), "Layout of an audit" |
+| A proof that closes a premise an audit names, or the soundness of a compiler pass | the audit's `README.md`; [Compile](../FormalRV/Compile/README.md), [Descent](../FormalRV/Descent/README.md) |
+| A compiler pass or optimisation, with the statement it preserves | [compiler/](../compiler/README.md) |
+| A program the VM or the proof gate accepts and should reject | [SECURITY.md](SECURITY.md) |
+| An example, a tutorial fix, documentation | [Examples](../FormalRV/Examples/README.md), [docs/](../docs/README.md) |
+
+Open an issue before a large change, so that the design is agreed before the proof is written.
+
+## Set up
+
+Lean as pinned in [lean-toolchain](../lean-toolchain); OCaml 5.3 with Dune 3, Zarith and Yojson; Python 3.10 or
+later for the repository scripts. From the repository root:
+
+```sh
+git lfs pull                 # the large audit listings
+lake exe cache get           # Mathlib build cache
+lake build                   # the core library
+lake build nexpr_canon       # the verified normaliser the compiler calls
+(cd compiler && dune build)  # the compiler
+```
+
+## Before you write
+
+1. Ask the code map where the subject lives: `python3 scripts/codemap/codemap.py where "<subject>"`. If a
+   component already covers it, extend that component. A general lemma goes in the module that defines its
+   constants.
+2. Read the [conventions](../docs/reference/CONVENTIONS.md): names, file layout, docstrings, comments.
+3. Keep one subject to a pull request.
+
+## What must hold
+
+- **No `sorry` and no new axiom.** A result is recorded with `#verify_clean <name>`
+  ([Verifier](../FormalRV/Verifier/README.md)), which fails the build unless the proof rests on `propext`,
+  `Classical.choice` and `Quot.sound` only. What a theorem assumes is written as a hypothesis in its statement.
+- **A number comes from a check.** A qubit count or a run time in a README or a report is the output of a Lean
+  theorem or of a stored VM verdict, with the command that reproduces it. A change that moves a number runs
+  the VM again.
+- **Checkers are OCaml.** Anything that judges a program or a result (VM rules, evaluators, guards) is OCaml
+  with dune tests, not Python.
+- **Program stages are generated.** A `.prog` file is authored; `.qppm`, `.qec` and `.sysprog` stages are
+  compiler output and are not edited by hand. No `#` comments in any of the four.
+- **Two VM files are pinned.** `ftq_vm/ocaml/resource_vm.ml` and `ftq_vm/ocaml/symsum.ml` are hashed into every
+  stored verdict. An edit to either one, even to a comment, needs every machine point to be run again, so it
+  is agreed in an issue first.
+
+## Checks to run
+
+| After a change to | Run |
+|---|---|
+| Lean | `lake build <module>`, or the target of the paper you touched: `lake build FormalRV.Targets.<Paper>` |
+| a Lean definition or lemma | `python3 scripts/check_duplication.py` (under a minute, no Lean build) |
+| imports across folders | `python3 scripts/checks/check_layering.py` |
+| the layout of an audit | `python3 scripts/check_audit_layout.py` |
+| the compiler | `dune build` and `dune test` in `compiler/` |
+| the VM | `dune runtest --root ftq_vm/ocaml` |
+
+CI runs all of these and builds `FormalRV.Targets.All`.
+
+## Pull requests
+
+- Branch from `main`. Stage files by path and read `git diff --cached --stat` before each commit: no scratch
+  files, logs or build output.
+- The first line of a commit message names the area and the change (`Compile/Passes/Link: the two meanings of
+  a .qppm program agree`). The body says why. History belongs there, not in comments.
+- Say in the description what the change proves or checks, and paste the output of the checks you ran.
+- A change to the trust base listed in [CODEOWNERS](CODEOWNERS) (the proof gate, the VM's pinned files, the
+  CI workflows and guards) is reviewed by a maintainer who did not write it.
+
+## Licence
+
+FormalRV is under the [MIT licence](../LICENSE). A contribution is offered under the same licence.
