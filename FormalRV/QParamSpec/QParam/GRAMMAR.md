@@ -48,8 +48,8 @@ round. Where rounding or truncation is meant, it is written.
 | `+` `-` `*` | ring operations; `-` is true subtraction | widest of the arguments |
 | `-e` | negation | as `e` |
 | `/` | exact division | ℝ or ℂ |
-| `//` | floor division, `⌊a/b⌋` | ℤ |
-| `%` | `a - b·(a//b)`, with the sign of `b` | ℤ |
+| `//` | floor division, `⌊a/b⌋`; 0 when `b = 0` | ℤ |
+| `%` | the remainder `r` with `0 ≤ r < abs(b)` and `b` dividing `a - r`; 0 when `b = 0` | ℤ |
 | `^` | power | widest of the arguments |
 | `>>` | `a >> k` is `a // 2^k` | ℤ |
 | `max(a, b)` `min(a, b)` | larger, smaller; `max(0, e)` where truncation at zero is meant | as the arguments |
