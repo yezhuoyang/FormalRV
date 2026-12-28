@@ -271,7 +271,9 @@ FormalRV.Targets.All` is what CI builds; the default `lake build` covers the cor
 
 A change is accepted because it checks: the Lean kernel decides the proofs and the VM decides the schedules.
 [CONTRIBUTING.md](.github/CONTRIBUTING.md) says what to contribute, what must hold and which checks to run. A
-hole in a checker is reported as [SECURITY.md](.github/SECURITY.md) describes. Before adding code, ask the
+hole in a checker is reported as [SECURITY.md](.github/SECURITY.md) describes. Everyone who takes part follows
+the [code of conduct](.github/CODE_OF_CONDUCT.md). What changed since the last revision a paper cites is in the
+[changelog](CHANGELOG.md). Before adding code, ask the
 [code map](docs/codemap/README.md) where it belongs (`python3 scripts/codemap/codemap.py where "<subject>"`)
 and follow the [conventions](docs/reference/CONVENTIONS.md) and [repository rules](AGENTS.md).
 

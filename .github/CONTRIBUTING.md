@@ -1,6 +1,6 @@
 # Contributing to FormalRV
 
-[FormalRV](../README.md) · [Conventions](../docs/reference/CONVENTIONS.md) · [Code map](../docs/codemap/README.md) · [Repository rules](../AGENTS.md) · [Security](SECURITY.md)
+[FormalRV](../README.md) · [Conventions](../docs/reference/CONVENTIONS.md) · [Code map](../docs/codemap/README.md) · [Repository rules](../AGENTS.md) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md)
 
 A change is accepted because it checks, not because of who wrote it. The Lean kernel decides whether a proof
 holds, the resource VM decides whether a schedule fits its machine, and CI runs both. The same rules hold for
@@ -74,6 +74,8 @@ CI runs all of these and builds `FormalRV.Targets.All`.
   files, logs or build output.
 - The first line of a commit message names the area and the change (`Compile/Passes/Link: the two meanings of
   a .qppm program agree`). The body says why. History belongs there, not in comments.
+- A change that a user notices (a renamed theorem or option, a new tool, a number) adds a line to
+  [CHANGELOG.md](../CHANGELOG.md) under "Unreleased".
 - Say in the description what the change proves or checks, and paste the output of the checks you ran.
 - A change to the trust base listed in [CODEOWNERS](CODEOWNERS) (the proof gate, the VM's pinned files, the
   CI workflows and guards) is reviewed by a maintainer who did not write it.

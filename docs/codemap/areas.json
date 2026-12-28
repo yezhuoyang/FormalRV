@@ -964,9 +964,9 @@
   },
   {
     "name": "Community files (.github/)",
-    "paths": ".github/{CONTRIBUTING.md,SECURITY.md,CODEOWNERS,PULL_REQUEST_TEMPLATE.md}, .github/ISSUE_TEMPLATE/*.yml",
+    "paths": ".github/{CONTRIBUTING.md,CODE_OF_CONDUCT.md,SECURITY.md,CODEOWNERS,PULL_REQUEST_TEMPLATE.md}, .github/ISSUE_TEMPLATE/*.yml, CHANGELOG.md",
     "status": "core",
-    "purpose": "What an outside contributor reads: CONTRIBUTING.md (what to contribute and the checks to run), SECURITY.md (a hole in the proof gate, the VM, a compiler or a stated result is reported privately through GitHub), CODEOWNERS (the trust base: the proof gate, the VM's hashed files, the toolchain and CI), the pull-request template and three issue forms (paper audit, proof or premise, bug).",
+    "purpose": "What an outside contributor reads: CONTRIBUTING.md (what to contribute and the checks to run), SECURITY.md (a hole in the proof gate, the VM, a compiler or a stated result is reported privately through GitHub), CODEOWNERS (the trust base: the proof gate, the VM's hashed files, the toolchain and CI), CODE_OF_CONDUCT.md, CHANGELOG.md (what a user notices, with every change of a published number), the pull-request template and three issue forms (paper audit, proof or premise, bug).",
     "add_here": "A rule for contributors is one line in CONTRIBUTING.md that links to the document that states it (docs/reference/CONVENTIONS.md, AGENTS.md, an audit README); do not restate the rule's text. A new path of the trust base is added to CODEOWNERS in the change that creates it.",
     "entry_points": ".github/CONTRIBUTING.md",
     "level": "component"

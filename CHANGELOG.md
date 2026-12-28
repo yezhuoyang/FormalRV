@@ -1,0 +1,56 @@
+# Changelog
+
+[FormalRV](README.md) · [Contributing](.github/CONTRIBUTING.md) · [Architecture](docs/reference/ARCHITECTURE.md)
+
+What changes for someone who uses FormalRV: names, languages, tools, and any published number. The reasons
+are in the commit messages. A change that moves a number says so in a section "Results".
+
+## Unreleased
+
+Changes since revision `93a7ef66f`, which the paper cites.
+
+### Results
+
+- No published number changes. The compiled listings, the stored VM verdicts and the statements of the
+  headline theorems are the same, up to the renamed namespaces below. Paths that named a personal checkout
+  in the stored reports are now relative to the repository.
+
+### Added
+
+- `formalrv` for Python: the four languages as Python classes, compilation, the VM's verdict, drawings of
+  every layer, and Lean theorems with the axioms they rest on ([python/](python/README.md)).
+- The command `formalrv` and the opam packages `formalrv` (the compiler) and `formalrv-vm` (the resource VM).
+- Notation for the Hoare logic in Lean: `{{ P }} C {{ Q }}`, commands in concrete syntax, one tactic for each
+  command form, and decorated programs ([QParamSpec/Hoare](FormalRV/QParamSpec/Hoare/README.md)).
+- `FormalRVChallenge`: 46 headline theorems restated in short files for `lake comparator`, which compares the
+  statements with the library's and checks the proofs a second time
+  ([FormalRVChallenge](FormalRVChallenge/README.md)).
+- `scripts/lean_checks/CheckAxioms.lean`: every theorem of the library rests on `propext`,
+  `Classical.choice` and `Quot.sound` only.
+- Import rules between the folders of the library, enforced by `compiler/tools/import_rules.ml`
+  ([Architecture](docs/reference/ARCHITECTURE.md)).
+- A theorem that the two meanings of a `.qppm` program, one used by each compiler, agree
+  ([Compile/Passes](FormalRV/Compile/Passes/README.md)).
+- Contributor guide, security policy, code of conduct, issue forms, citation data and a glossary.
+
+### Changed
+
+- Lean 4.29.1 → 4.37.1, with the matching Mathlib.
+- Namespaces follow the folders. The ones used most:
+
+  | Before | Now |
+  |---|---|
+  | `FormalRV.Framework` | `FormalRV.Core`, `FormalRV.PPM`, `FormalRV.QEC`, `FormalRV.QPE`, `FormalRV.QFT` |
+  | `FormalRV.QParamSpec.QParamSpec` | `FormalRV.QParamSpec` |
+  | `FormalRV.Shor.Program` | `FormalRV.QParam` |
+  | `FormalRV.Shor.WindowedCircuit` | `FormalRV.Arithmetic.Windowed` |
+  | `FormalRV.BQCode` | `FormalRV.PPM` |
+  | `FormalRV.QParamSpec.CorpusShor`, `FormalRV.Audit.Vanilla` | `FormalRV.Audit.Textbook` |
+  | `GERunway`, `GEFullStatePilot`, `GEWordContract` | `Runway`, `FullState`, `WordContract` under `FormalRV.Audit` |
+
+- Theorem names say what the theorem states. Long hand-written Lean files are split by subject.
+- A program that the compiler refuses gets a message that names the statement and the reason.
+
+### Removed
+
+- Unused lowering modules, records of superseded listings, and documents about finished work.
