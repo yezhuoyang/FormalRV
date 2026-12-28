@@ -172,7 +172,6 @@ theorem lab3_xW : xW (vbOf v ms) (piS v (piA v tanf f)) = x := by
   rw [vb_dlogLo, vb_ne v ms "w3" (by decide) (by decide)]
   apply FormalRV.QParamSpec.Hoare.bitWord_congr
   intro t ht
-  dsimp only
   rw [lab3_eq v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega),
     ite_eq_right (by push Not; intro k hk; omega), ite_eq_right (by push Not; intro k hk; omega)]
 
@@ -187,7 +186,6 @@ theorem lab3_rW : rW (vbOf v ms) (piS v (piA v tanf f)) = old := by
     FormalRV.QParamSpec.Hoare.bitWord_congr _ (fun t ↦ old.testBit t), HoareUnloop3StepCells.bitWord_testBit_mod,
     Nat.mod_eq_of_lt (by omega)]
   intro t ht
-  dsimp only
   rw [lab3_eq v ms tanf tb hN h hB L hT f x old hA0 hB0 hx hold hxw hres _ (by omega)]
   by_cases c1 : ∃ k < v "ell" + 1, v "resBase" + 1 + 3 * t = v "resBase" + 1 + 3 * k
   · rw [ite_eq_left c1]; congr 1; omega

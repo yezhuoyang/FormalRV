@@ -427,13 +427,13 @@ theorem card_E6 :
             (wrapVal P.nb P.kap 0 P.K r (a.1 - b.1).val) ∧
           wrapOk P.nb P.kap P.del 0 P.K (3 * b.1.val % (2 ^ P.nb - P.K))
             (wrapVal P.nb P.kap 0 P.K r (a.1 - b.1).val))) fun r _ h ↦ by
-        unfold E6 at h; simp only at h ⊢; rw [e1] at h; exact h.2).trans
+        unfold E6 at h; rw [e1] at h; exact h.2).trans
       ((card_shift_le (fun r ↦ AddOk P.nb P.kap P.K r (a.1 - b.1).val)
         (fun V ↦ ¬ (AddOk P.nb P.kap P.K (3 * b.1.val % (2 ^ P.nb - P.K)) V ∧
           wrapOk P.nb P.kap P.del 0 P.K (3 * b.1.val % (2 ^ P.nb - P.K)) V))
         (fun r ↦ wrapVal P.nb P.kap 0 P.K r (a.1 - b.1).val) (a.1 - b.1)
-        (fun r hr h ↦ by simp only; rw [wrap_val_eq hr _ h, ZMod.natCast_zmod_val])
-        (fun r hr h ↦ by simp only; rw [wrap_val_eq hr _ h]; exact ZMod.val_lt _)).trans ?_)
+        (fun r hr h ↦ by rw [wrap_val_eq hr _ h, ZMod.natCast_zmod_val])
+        (fun r hr h ↦ by rw [wrap_val_eq hr _ h]; exact ZMod.val_lt _)).trans ?_)
     have hw := card_not_wrapOk (w := P.nb) (t := 0) (kap := P.kap) (del := P.del) (K := P.K)
       (X := 3 * b.1.val % (2 ^ P.nb - P.K)) (N := 2 ^ P.nb - P.K)
       (by have := F.sq.dh; omega) (by have := F.sq.knd; omega)
@@ -476,7 +476,7 @@ theorem card_EQ :
               (wrapVal P.nb P.kap 0 P.K (3 * b.1.val % (2 ^ P.nb - P.K))
                 (wrapVal P.nb P.kap 0 P.K r (subVal P.nb P.kap P.K b.1.val a.1.val))) <
               2 ^ P.nb - P.K)) fun r _ h ↦ by
-        unfold EQ at h; simp only at h ⊢; exact ⟨⟨h.2.2.2.1, h.2.2.2.2.1⟩, h.2.2.2.2.2⟩).trans
+        unfold EQ at h; exact ⟨⟨h.2.2.2.1, h.2.2.2.2.1⟩, h.2.2.2.2.2⟩).trans
       ((card_shift_le (fun r ↦ AddOk P.nb P.kap P.K r (subVal P.nb P.kap P.K b.1.val a.1.val) ∧
           AddOk P.nb P.kap P.K (3 * b.1.val % (2 ^ P.nb - P.K))
             (wrapVal P.nb P.kap 0 P.K r (subVal P.nb P.kap P.K b.1.val a.1.val)))
@@ -489,8 +489,8 @@ theorem card_EQ :
         (fun r ↦ wrapVal P.nb P.kap 0 P.K (3 * b.1.val % (2 ^ P.nb - P.K))
           (wrapVal P.nb P.kap 0 P.K r (subVal P.nb P.kap P.K b.1.val a.1.val))) (a.1 + 2 * b.1)
         (fun r hr h ↦ by
-          simp only; rw [x3_eq F.Kk hr c1 h.1 h.2, ZMod.natCast_zmod_val]; ring)
-        (fun r hr h ↦ by simp only; rw [x3_eq F.Kk hr c1 h.1 h.2]; exact ZMod.val_lt _)).trans
+          rw [x3_eq F.Kk hr c1 h.1 h.2, ZMod.natCast_zmod_val]; ring)
+        (fun r hr h ↦ by rw [x3_eq F.Kk hr c1 h.1 h.2]; exact ZMod.val_lt _)).trans
         (card_not_squareSub F.sq (F.hg _ hL)))
   · refine (card_le_card (t := ∅) fun r hr ↦ ?_).trans (by simp)
     simp only [mem_filter] at hr

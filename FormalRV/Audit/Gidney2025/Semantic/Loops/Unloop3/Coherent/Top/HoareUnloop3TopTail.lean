@@ -122,7 +122,7 @@ theorem mz_pair (F : Nat) (v : String → Nat) (h : TopLayout v) (f g : Nat → 
     simp (config := { zeta := false }) only [forgetRest_nil] at h1
     have single (x : Nat) (hx : x < 2 ^ V "dim") : vIn (Pi.single x 1) =
         f_to_vec (V "dim") (lin V 0 x) := by
-      simp only [vIn, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+      simp only [vIn, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
         LinearMap.proj_apply]
       rw [Finset.sum_eq_single x]
       · simp
@@ -233,7 +233,7 @@ theorem tail_pair (f g : Nat → Bool) (d d' : Nat) (hf : TailIn T v f d) (hg : 
         outerOf (v "dim") (pl (cp (brX v m f))) (pl (cp (brX v m g))) := by
     rw [cx_pair F c v hgeo]
     have e := pp_pair v hP _ _ (hppZ f d m hf) (hppZ g d' m hg)
-    rw [c_eval_useq] at e
+    replace e := (c_eval_useq _ _ _).symm.trans e
     rw [e]
     have hg3 := (HoareUnloop3TopCells.pow3 (v "w3") lay.w_pos).2.2
     unfold HoareUnloop3TopLowering.ventCmd HoareUnloop3StepLowering.phaseCom

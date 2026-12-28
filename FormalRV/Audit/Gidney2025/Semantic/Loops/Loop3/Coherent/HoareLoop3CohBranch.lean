@@ -42,7 +42,9 @@ theorem keyBranch_apply {dim : Nat} (ws : List Nat) (hws : ∀ w ∈ ws, w < dim
   simp only [keyBranch, FormalRV.QParamSpec.BasisReadoutEvent.bandProj_eq_diagonal dim _ _ hws,
     Matrix.diagonal_conjTranspose, Matrix.diagonal_mul, Matrix.mul_diagonal, Pi.star_apply,
     labelOf]
-  split_ifs <;> simp
+  by_cases hi : ∀ p ∈ ws.zipIdx, nat_to_funbool dim i p.1 = m.testBit p.2 <;>
+    by_cases hj : ∀ p ∈ ws.zipIdx, nat_to_funbool dim j p.1 = m.testBit p.2 <;>
+    simp +contextual only [hi, hj, implies_true, ite_true, ite_false, star_one, star_zero]
 
 theorem keyL_congr (ws : List Nat) (f f' : Nat → Bool) (h : ∀ q ∈ ws, f q = f' q) :
     keyL ws f = keyL ws f' := by
@@ -306,7 +308,6 @@ theorem keyL_append (W N : List Nat) (f : Nat → Bool) :
       _ ≤ 2 ^ W.length * 2 ^ N.length := Nat.mul_le_mul_left _ h2
   apply (FormalRV.QParamSpec.Hoare.bitWord_eq_iff _ _ _ hlt).mpr
   intro j hj
-  dsimp only
   rw [List.length_append] at hj
   rw [Nat.add_comm, Nat.testBit_two_pow_mul_add _ h1]
   by_cases hjw : j < W.length

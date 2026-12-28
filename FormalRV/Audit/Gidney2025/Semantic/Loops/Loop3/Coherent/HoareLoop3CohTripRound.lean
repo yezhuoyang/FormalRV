@@ -446,7 +446,6 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
         (fun i hi ↦ by omega))
     (fun k hk f _ ↦ keyL_branch _ _ _ _ _ (by rw [hNlen] at hk; exact hk) f)
     (fun k f f' _ _ hag w hw hwB ↦ by
-      dsimp only
       by_cases hr : ∃ i < v "ell" + 1, w = HoareLoop3RoundCalls.recordBase v (u + 2) + i
       · obtain ⟨i, hi, rfl⟩ := hr
         rw [HoareXReadoutInstrument.branch_record _ _ _ _ _ _ i hi,
@@ -462,7 +461,6 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
         HoareXReadoutInstrument.branch_off _ _ _ _ _ _ _ hd hr]
       exact hag w hw hwB)
     (fun k f f' _ _ hag ↦ by
-      dsimp only
       unfold mxPhi HoareXReadoutInstrument.phase
       congr 1
       refine Finset.prod_congr rfl (fun b hb ↦ ?_)
@@ -487,7 +485,6 @@ theorem round_stage (u : Nat) (hu : u < v "W3a" - 2) (B : List Nat)
     rw [mul_assoc, hlenT, amp_mx T v u m x.2 _ (by rw [← hlen2]; exact hm)
       (fun b hb ↦ labSw_rail F c v hv h aenv ht T hT hold u _ x.1 x.2 hu b hb)]
   · unfold tripLab
-    dsimp only
     rw [mx_label F c v hv h aenv ht T hT hold u (m % 2 ^ (recW v u (v "W3b")).length)
       (m / 2 ^ (recW v u (v "W3b")).length) x.1 x.2 hu (Nat.mod_lt _ (Nat.two_pow_pos _)) q,
       Nat.mod_add_div]

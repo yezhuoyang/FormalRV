@@ -275,7 +275,8 @@ theorem lane_cores (j : Nat) (hj : j < L.v "W1") (B : List Nat)
         · rw [ite_eq_right h', ite_eq_right (by omega)]
     rw [L.laneCores_succ]
     refine ⟨h1, ?_⟩
-    rw [forgetRest_perm (L.v "dim") hP1, forgetRest_perm (L.v "dim") hP1, h2, hupd]
+    refine ((forgetRest_perm (L.v "dim") hP1 _).trans h2).trans ?_
+    rw [forgetRest_perm (L.v "dim") hP1, hupd]
 
 end Cores
 

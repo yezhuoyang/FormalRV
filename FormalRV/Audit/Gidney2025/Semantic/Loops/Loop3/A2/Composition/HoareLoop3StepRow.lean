@@ -18,8 +18,6 @@ its proved parsed row. The inline ANF table and the record-controlled `Z` vent a
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 4000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3StepCells
 
@@ -184,7 +182,7 @@ theorem row_at (Q : Nat) (aenv : ArrEnv) (cs : Ctx) (vs : String → Nat)
         intro i hi
         exact HoareLoop3A2Admission.copied_address F cc vm hvm h p hp i hi
       rw [core_rail1 vm g aenv _ (hin p hp), hca, hr1, word_eq]
-    congr 2
+    refine congrArg (fun rho ↦ forgetRest (vm "dim") (band vm) ((1 / 2 : ℂ) • rho)) ?_
     rw [FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun p hp ↦ ?amp)]
     · apply HoareCascadeConsume.superOf_congr_on
       intro p hp q _

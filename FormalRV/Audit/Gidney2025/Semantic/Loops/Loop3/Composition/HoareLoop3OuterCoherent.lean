@@ -15,8 +15,6 @@ rebuilt through parsed pre/postconditions.
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 3000000
 
 namespace FormalRV.Audit.Gidney2025.HoareLoop3RoundCompose
 
@@ -198,7 +196,9 @@ theorem exact_input (T : Tables) (Q : Nat) (c : Ctx) (v : String → Nat) {I : T
     (S : Finset I) (x : I → Nat) (a : I → ℂ) (f : I → Nat → Bool) :
     invariant T Q c v S x a f 0 (superOf (v "dim") S a f) := by
   constructor
-  · simp [ClassicalOnWires, records, bandProj]
+  · change superOf (v "dim") S a f = ∑ m : Fin 1, bandProj (v "dim") [] (Nat.testBit m.val) *
+      superOf (v "dim") S a f * (bandProj (v "dim") [] (Nat.testBit m.val)).conjTranspose
+    simp [bandProj]
   · intro m
     simp [records, scratch, familyState, weight, evolve, RecordPackedSequence.branch, bandProj]
 

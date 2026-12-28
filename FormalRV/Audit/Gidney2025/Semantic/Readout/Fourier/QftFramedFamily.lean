@@ -119,7 +119,6 @@ theorem reindex_core (Q : Inst) (u m s x z : Nat) (A : ℂ) :
     rw [kickWord_congr Q s m u x hsm]
     have e := shift_sum (Qr Q s) (-(P (Qr Q s) u x : ℤ)) (kickWord (Qr Q s) u x)
       (A * nrm (Qr Q s) u) (fun k ↦ f_to_vec Q.dim (labZ (Qr Q m) z u u x k))
-    simp only at e
     have hl : ∀ k : Nat, A * amp (Qr Q s) u x k =
         ω (Qr Q s) (-(P (Qr Q s) u x : ℤ) - k) * (A * nrm (Qr Q s) u) := by
       intro k; unfold amp; ring

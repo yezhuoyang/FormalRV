@@ -10,8 +10,6 @@ residue `l3Old(W3a-2-u)`) is trip `u`'s round `assumes` label at `z` with the ro
 -/
 
 set_option autoImplicit false
-set_option maxRecDepth 16000
-set_option maxHeartbeats 8000000
 set_option linter.unusedSimpArgs false
 set_option linter.unusedSectionVars false
 
@@ -160,6 +158,29 @@ end geo
 
 /-! ### The labels meet -/
 
+/-- Trip `u`'s round `assumes` label below its records, wire by wire, in the rounds' values. -/
+theorem inIn_trip_ite (T : Tables) (v : String → Nat) (u z d q : Nat) :
+    inIn T (trip v u) z d q =
+      if q = slotA v then false
+      else if v "cb" + u * (2 * v "W3b" * bandWidth v) ≤ q ∧
+          q < v "cb" + u * (2 * v "W3b" * bandWidth v) + 2 * v "W3b" * bandWidth v then false
+      else if q = flag v then false
+      else if v "helpBase" + 2 ≤ q ∧ q < v "helpBase" + 2 + 3 * (v "ell" + 1) ∧
+          (q - (v "helpBase" + 2)) % 3 = 0 then false
+      else if v "helpBase" + 1 ≤ q ∧ q < v "helpBase" + 1 + 3 * (v "ell" + 1) ∧
+          (q - (v "helpBase" + 1)) % 3 = 0 then false
+      else if v "helpBase" ≤ q ∧ q < v "helpBase" + 3 * (v "ell" + 1) ∧
+          (q - v "helpBase") % 3 = 0 then false
+      else if v "ppBase" ≤ q ∧ q < v "ppBase" + 2 ^ (2 * v "w3") then false
+      else if v "addrBase" ≤ q ∧ q < v "addrBase" + 2 * v "w3" then false
+      else if v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
+          (q - (v "resBase" + 1)) % 3 = 0 then
+        (oldN T (v "w3") (v "i") d (v "W3a" - 2 - u)).testBit ((q - (v "resBase" + 1)) / 3)
+      else if v "dlogBase" + 1 ≤ q ∧ q < v "dlogBase" + 1 + 3 * (v "W3a" * v "w3") ∧
+          (q - (v "dlogBase" + 1)) % 3 = 0 then d.testBit ((q - (v "dlogBase" + 1)) / 3)
+      else if 0 ≤ q ∧ q < 0 + v "dim" then z.testBit (q - 0) else false :=
+  inIn_ite T (trip v u) z d q
+
 section meet
 variable (T : Tables) (v : String → Nat) (u : Nat) (g : RdGeo (trip v u))
   (hun : u < v "W3a" - 2) (hreg : v "cb" + allW v ≤ v "recBase")
@@ -188,10 +209,8 @@ theorem meet_in (z d q : Nat) (hq : q < v "dim") :
   push Not at hrec
   rw [rsIn, lab_off0 v u g _ q hrec]
   show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) (zClr v z) d) q
-  rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_ite, rsInIn_ite, Nat.sub_zero,
+  rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_trip_ite, rsInIn_ite, Nat.sub_zero,
     zClr_testBit v z q hq]
-  simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase, rt_addrBase,
-    rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
   by_cases hr : v "resBase" + 1 ≤ q ∧ q < v "resBase" + 1 + 3 * RWn v ∧
       (q - (v "resBase" + 1)) % 3 = 0
   · rw [ite_eq_left hr]

@@ -289,13 +289,13 @@ theorem step_classical (f g : Nat → Bool) (hf : Meets (stepCells V) f)
     have hc := (classicalOnWires_stride (V "dim") (V "rslot") 1 _).mpr hpost.1
     simp only [LinearMap.zero_apply]
     change c_eval _ _ - (∑ m : Fin (2 ^ ws.length), branchLin (V "dim") ws m.val) _ = 0
-    rw [LinearMap.coeFn_sum, Finset.sum_apply]
+    rw [LinearMap.coe_sum, Finset.sum_apply]
     change _ - ∑ m : Fin (2 ^ ws.length), keyBranch (V "dim") ws m.val _ = 0
     rw [sub_eq_zero]
     exact hc)
   simp only [LinearMap.zero_apply] at hp
   change c_eval _ _ - (∑ m : Fin (2 ^ ws.length), branchLin (V "dim") ws m.val) _ = 0 at hp
-  rw [LinearMap.coeFn_sum, Finset.sum_apply, sub_eq_zero] at hp
+  rw [LinearMap.coe_sum, Finset.sum_apply, sub_eq_zero] at hp
   exact hp
 
 /-- The step's branch rows at an admitted pair, its local record band forgotten. -/

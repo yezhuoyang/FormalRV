@@ -129,7 +129,6 @@ theorem rs_bands :
     simp only [hsp, Bool.false_eq_true, ite_false, zero_add]
     apply List.map_congr_left
     intro t _
-    dsimp only
     have hwt := bind_values ck v hw "t" t
     have vt (s : String) (hs : s ≠ "t") (fl : Nat) :
         SExpr.evalF l3Defs fl (ck.withVar "t" (t : ℂ)) (.var s) = (v s : ℂ) := by

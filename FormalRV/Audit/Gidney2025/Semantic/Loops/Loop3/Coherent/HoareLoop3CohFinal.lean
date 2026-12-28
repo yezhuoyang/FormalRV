@@ -116,7 +116,7 @@ theorem mz_pair_gen (F : Nat) (c0 : Ctx) (V : String → Nat) (hvm : HoareMzFram
     simp (config := { zeta := false }) only [forgetRest_nil] at h1
     have single (x : Nat) (hx : x < 2 ^ V "dim") : vIn (Pi.single x 1) =
         f_to_vec (V "dim") (lin V 0 x) := by
-      simp only [vIn, LinearMap.coeFn_sum, Finset.sum_apply, LinearMap.smulRight_apply,
+      simp only [vIn, LinearMap.coe_sum, Finset.sum_apply, LinearMap.smulRight_apply,
         LinearMap.proj_apply]
       rw [Finset.sum_eq_single x]
       · simp

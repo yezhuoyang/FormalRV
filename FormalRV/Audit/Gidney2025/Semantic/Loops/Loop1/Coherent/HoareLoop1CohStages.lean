@@ -374,7 +374,6 @@ theorem vent_family (aenv : ArrEnv) (m : Nat) {ι : Type} (S : Finset ι) (β : 
         (zRow v j aenv n) (zph v (arrAt aenv "Tanf") j n) (zRow_pair v aenv G j n)
         (m.testBit n) (fun x hx ↦ hF x hx n (by omega))]
     refine FormalRV.Shor.ProgramAdapters.CircPairRail.superOf_congr_amp _ _ _ _ _ (fun x _ ↦ ?_)
-    dsimp only
     rw [Finset.prod_range_succ, mul_assoc]
 
 /-- a readout record word's bits -/

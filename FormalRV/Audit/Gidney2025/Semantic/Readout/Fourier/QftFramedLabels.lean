@@ -291,7 +291,6 @@ theorem stage_labZ (Q : Inst) (G : Geo Q) (u : Nat) (hu : u < Q.w) (z x k : Nat)
     (fun h ↦ hC _ h rfl)).write_all (spectW Q) (fun s hs ↦ hs) z.testBit
     (update (lab Q u u ((if hi then 2 ^ (Q.w - 1 - u) else 0) + x) k) (dataW Q u)
       (Q.r.testBit u))
-  simp only at h1 h2
   rw [h1, h2, stage_lab Q G u hu x k hx hi]
 
 #verify_clean trip_labZ

@@ -277,7 +277,6 @@ theorem tripsL : ∀ k, k ≤ v "W4" →
       rw [hres, hacc]
       apply lab0_sp_eq
       intro _
-      dsimp only
       rw [testBit_bitWord _ _ _ hw, testBit_bitWord _ _ _ hw]
       exact hag w hw hwr
     have rows : ∀ u u', Adm u → Adm u' →

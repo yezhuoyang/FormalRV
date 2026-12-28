@@ -280,9 +280,7 @@ theorem rounds_family (hn : 0 < v "W3a" - 2) (a : Nat × Nat → ℂ) :
         rw [he] at this
         omega
       show _ = writeBits (recWires (trip v u)) (v "rec") (inIn T (trip v u) _ d) q
-      rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_ite]
-      simp only [HoareUnloop3RoundsLowering.trip_cb, HoareUnloop3RoundsLowering.trip_u2, rt_w3, rt_W3a, rt_W3b, rt_ell, rt_dlogBase, rt_resBase,
-        rt_addrBase, rt_ppBase, rt_helpBase, rt_dim, rt_i, HoareUnloop3RoundsCells.bandWidth_trip, rt_slotA, rt_flag, rt_RWn]
+      rw [rt_recWires, lab_off0 v u g _ q hrec, inIn_trip_ite]
       have hRW := RWn_ge v
       simp (disch := omega) only [ite_eq_left, ite_eq_right, ite_true, ite_false, ite_self, Nat.sub_zero]
       rw [hzq]
