@@ -6,7 +6,7 @@
    capacity is stricter than the VM: `routes`, when declared, bounds the number
    of route operations in flight.  Two optional fields are carried but not
    scheduled on: `classical_memory` is an admission capacity that only the
-   resource VM checks (owner decision 2026-10-02), so a schedule admitted here
+   resource VM checks, so a schedule admitted here
    can still be refused there on classical memory; `decoder_window_rounds` only
    sizes the printed `buffer_bits` of `spec maintenance`.  Every other authored
    field is used by the schedule. *)
@@ -146,7 +146,7 @@ let premise (m : t) (name : string) : Premise_decl.t =
   | Some p -> p
   | None -> refuse "`premise=%s` names no `spec premise.%s` of the machine file" name name
 
-(* ---- the service model ---- *)
+(* The service model *)
 
 (* The six VM services, then the stricter route count. *)
 let n_services = 7

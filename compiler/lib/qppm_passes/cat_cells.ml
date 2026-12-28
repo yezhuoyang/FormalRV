@@ -62,7 +62,7 @@ let status =
   "`cat-cells`: Toffoli and Clifford templates selected again in the cat form by a .qppm rewrite, no Lean \
    pass; its AND cell assumes each Toffoli's target is |0>, not checked; not verified end to end"
 
-(* ── Statements and their text. ───────────────────────────────────────────── *)
+(* Statements and their text. *)
 
 let rec stmts (p : ast) : ast list =
   match p with Nop -> [] | App (a, b) -> stmts a @ stmts b | x -> [ x ]
@@ -79,7 +79,7 @@ let rec split_at k l =
   | [] -> None
   | x :: t -> Option.map (fun (a, b) -> (x :: a, b)) (split_at (k - 1) t)
 
-(* ── 1. Templates: P6 inverted. ───────────────────────────────────────────── *)
+(* 1. Templates: P6 inverted. *)
 
 let plain (kind : pkind) (f : pfactor) : gexpr option =
   if f.kind = kind && f.reg = Q && f.sel = None then Some f.qubit else None
@@ -152,7 +152,7 @@ let rec read (norm : gexpr -> gexpr) (unit_ : string) (l : ast list) : tmpl_ir =
   in
   go [] [] l
 
-(* ── 2. Rotations: P5 inverted. ───────────────────────────────────────────── *)
+(* 2. Rotations: P5 inverted. *)
 
 (* An injection's rotation, spelled so that no CCZ window takes it (`Pass_select.match_ccz` compares with
    the dictionary's `Lit 3`): the standard form selected it by itself, and so does the cat form. *)
@@ -174,7 +174,7 @@ let rotations (template : tmpl) : rot_sym list * Ppmc.dwires =
 (* A rotation as it is read back from its template: what P6 prints of it. *)
 let printed (r : rot_sym) : rot_sym list = fst (rotations (select r))
 
-(* ── 3. M-CxPCx on merged rotations. ──────────────────────────────────────── *)
+(* 3. M-CxPCx on merged rotations. *)
 
 let rec strip_prefix (prefix : 'a list) (l : 'a list) : 'a list option =
   match prefix, l with
@@ -209,7 +209,7 @@ let conjugate (count : int ref) (rs : rot_sym list) : rot_sym list =
   in
   go rs
 
-(* ── 4. The cat form. ─────────────────────────────────────────────────────── *)
+(* 4. The cat form. *)
 
 let rec blocks (p : 'l Pass_ir.prog) : 'l list =
   List.concat_map (function

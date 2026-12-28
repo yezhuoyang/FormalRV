@@ -161,7 +161,7 @@ let signature s =
     t_anc=List.assoc "ancilla" canonical} in
   totals,(if trim args = "" then [] else List.map formal (P.split_top ',' args))
 
-(* ---- high-rate surgery (Qec_ast.surgery_decl and the surgery statements) ---- *)
+(* High-rate surgery (Qec_ast.surgery_decl and the surgery statements) *)
 let nat s = match int_of_string_opt (trim s) with Some n when n>=0 -> n
   | _ -> bad ("expected a natural number, got `" ^ s ^ "`")
 let pletter c = match c with 'X' -> Qppm_ast.X | 'Y' -> Qppm_ast.Y | 'Z' -> Qppm_ast.Z

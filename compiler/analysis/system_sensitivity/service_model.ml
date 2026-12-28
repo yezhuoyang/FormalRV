@@ -104,7 +104,7 @@ let x_values ~reference ~latency ~selected =
    The paper gives approximately 4 log2(n) layers but not their widths or a
    controlled QCLA circuit. The profile below is explicitly reconstructed
    from Draper et al., Library/quant-ph.0406142/source/log-adder.tex:395-447,
-   647-655, with P(t+1)||G(t) and inverse-P(t+1)||C(t). It is NOT a trace
+   647-655, with P(t+1)||G(t) and inverse-P(t+1)||C(t). It is not a trace
    supplied by Cain-Xu. The same-profile controlled case is a declared
    author-contract approximation; the masked case is a separate refinement. *)
 module Cain_xu_replay = struct

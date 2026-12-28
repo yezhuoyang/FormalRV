@@ -16,8 +16,9 @@
    code's free-orbit count), alone or with Z, X or Y on one port block `LogicalAncilla[p(v)][l]` (p affine and
    increasing, l literal: the adder's CCZ teleports), is cut, per data block, into the trips whose labels form
    complete whole orbits (Surgery_windows.windows ~complete:true, a contiguous trip range), each measured by one
-   window in trip order; the trips before, between and after keep the serial loop. X products were serial until
-   2026-10-09 (owner decision A5, lifted: compile as the paper assumes, with parallel ZX layers). A later group that reads the merge's outcome band (its last two record bits) is cut at the same points and
+   window in trip order; the trips before, between and after keep the serial loop. X products are windowed
+   as Z products are (compiled as the paper assumes, with parallel ZX layers). A later group that reads
+   the merge's outcome band (its last two record bits) is cut at the same points and
    reads the window's one-bit record instead; a merge whose record band is read in any other way stays serial.
 
    A window needs more classical records than the serial merges it replaces (each port part reads out its own
@@ -145,7 +146,7 @@ let affine ~range v e =
           | Some e0, Some e1 -> let a = if hi - lo >= 2 then e1 - e0 else 0 in Some (a, e0 - a * lo)
           | _ -> None
 
-(* ── two trips on one operand ─────────────────────────────────────────────────────────────────────────── *)
+(* Two trips on one operand *)
 
 let floor_div a b = let q = a / b and r = a mod b in if r <> 0 && (r < 0) <> (b < 0) then q - 1 else q
 let ceil_div a b = - (floor_div (- a) b)
@@ -184,7 +185,7 @@ let conflict (a1, b1) (a2, b2) lo hi =
           else if num mod den <> 0 then true
           else let t0 = num / den in not (tlo = thi && tlo = t0)
 
-(* ── statements: bands, operands, substitution ────────────────────────────────────────────────────────── *)
+(* Statements: bands, operands, substitution *)
 
 type reg = RAnc | RSyn | RC | RLanc
 
@@ -442,7 +443,7 @@ let rec magic_chunks size (p : prog) : prog = match p with
        | _ -> ForRange (v, lo, hi, magic_chunks size b))
   | p -> p
 
-(* ── `masked-fixups`: a guarded fix-up as products under a selector ──────────────────────────────────── *)
+(* `masked-fixups`: a guarded fix-up as products under a selector *)
 
 (* `when S: B` in a loop, where B allocates fresh blocks, prepares them, measures products and updates frames
    (R1's fix-up of a Toffoli, `lower_fused`: a block x in |+>, M(P1 Z_x), M(X_x P2), M(Z_x), frames), becomes
@@ -513,7 +514,7 @@ let masked_fixups ?(only : int list option) (p : prog) : prog * int =
   let q = go p in
   (q, !met)
 
-(* ── groups and independence ───────────────────────────────────────────────────────────────────────────── *)
+(* Groups and independence *)
 
 (* a group: its statements and, for a product group, the merge's target, block and extraction rounds *)
 type group = { items : prog list; merge : (ltarget * merged_blk * idx) option }
@@ -603,7 +604,7 @@ let independence ~wire v lo hi (items : prog list) : string option =
 
 let independent ~wire v lo hi items = independence ~wire v lo hi items = None
 
-(* ── `commuting-groups`: a loop whose trips share an operand ───────────────────────────────────────────── *)
+(* `commuting-groups`: a loop whose trips share an operand *)
 
 (* What a group does to a data wire, as far as two trips of the loop are concerned: a Pauli letter (of a measured
    product or of a frame; None for anything else) on the one wire `a v + b` of its trip, or on wires of an interval
@@ -741,7 +742,7 @@ let commuting_segments ~wire v lo hi (gs : group list) : (group list, string) re
            | [ g ] -> g
            | l -> { items = List.concat_map (fun (g : group) -> g.items) l; merge = None }) segs))
 
-(* ── `data-first`: the order of the groups of one trip ─────────────────────────────────────────────────── *)
+(* `data-first`: the order of the groups of one trip *)
 
 (* What a group does in its own trip: the bands it writes and the ones it only reads, each `P v + [l, h)` as its
    pitch and offsets, and its acts.  An act is on the wires or blocks `a v + b .. + width` of a family, on one
@@ -880,7 +881,7 @@ let data_first ~wire v lo hi (gs : group list) : group list =
 (* FORMALRV_WINDOW_LOG=1: why a loop with a Z product on the data gets no window *)
 let diag = Sys.getenv_opt "FORMALRV_WINDOW_LOG" <> None
 
-(* ── shapes and the pass's state ──────────────────────────────────────────────────────────────────────── *)
+(* Shapes and the pass's state *)
 
 (* a window shape: its declarations, system name, ancilla (parts and bridges) and merged rows of one round *)
 type shape = { decls : surgery_decl list; sys : string; anc : int; rows : int }
@@ -1132,7 +1133,7 @@ let wire_of env (f : lfactor) : idx option =
 (* the outcome band of a merge: its last two record bits *)
 let outcome (m : merged_blk) = { lo = fold_ (Sub (m.mout.hi, Lit 2)); hi = m.mout.hi }
 
-(* ── phase 1: the plan of a loop ──────────────────────────────────────────────────────────────────────── *)
+(* Phase 1: the plan of a loop *)
 
 (* A windowed merge's records move: its outcome band `P v + [out, out + 2)` over the trips of window w becomes the
    window's bit `c[c0 + v - r1]`. A read anywhere in the unit must be that outcome band in a loop over the same
@@ -1328,7 +1329,7 @@ let read_ok (mv : moved) ((b : band), binders) =
    | Some (x, _), Some (_, y) -> y < mv.pitch * mv.lo + mv.ml || x >= mv.pitch * (mv.hi - 1) + mv.mh
    | _ -> false)
 
-(* ── phase 2: the rewrite ────────────────────────────────────────────────────────────────────────────── *)
+(* Phase 2: the rewrite *)
 
 (* the tail cursor of a unit: physical ancilla, syndrome and record bits, LogicalAncilla blocks *)
 type cursor = { mutable phys : int; mutable syn : int; mutable recs : int; mutable logi : int }
@@ -1693,7 +1694,7 @@ let emit ?(joint : win -> prog option = fun _ -> None) ?(joined = false) ?(moved
     (* The window of each interval, written alone: the staged compiler places the statements of a unit as soon
        as their blocks are free, so the readouts of different blocks run together.  As the trips of loops over
        stretches of repeating blocks they run together too (with `parity-hulls`) in a quarter fewer statements,
-       but a layer of 120 Toffolis was 445.8 ms for 435.3 ms. *)
+       but a layer of 120 Toffolis then takes 445.8 ms instead of 435.3 ms. *)
     seq (List.init nint (fun iv ->
         let n = len iv in
         let shp = readout_shape env pr.dfac.lkind n in
@@ -2016,7 +2017,7 @@ let emit ?(joint : win -> prog option = fun _ -> None) ?(joined = false) ?(moved
   (match outs_band with Some o -> mv.segs <- [ (lo, hi - 1, o.lo, 1) ] | None -> ());
   out
 
-(* ── `joint-windows`: two loops of a unit side by side ────────────────────────────────────────────────── *)
+(* `joint-windows`: two loops of a unit side by side *)
 
 (* Two consecutive windowed loops of a unit that share nothing (no data wire, no fresh block, no band) are the
    same program in any order that keeps each loop's own order.  They are written piece by piece, side by side, and
@@ -2386,7 +2387,7 @@ and unit_body env (cur : cursor) (body : prog) : (prog * cursor) option =
   end
 
 
-(* ── merge-group mode (`merge-windows`) ──────────────────────────────────────────────────────────────── *)
+(* Merge-group mode (`merge-windows`) *)
 
 (* With `merge-windows` (off by default) and a data code without a declared symmetry, a product group at the top of
    a unit body (no enclosing loop or guard) is measured by one surgery window when every factor is a literal X or Z
@@ -2644,7 +2645,7 @@ let native_graph_lowerer ~catalog:(codes,declarations) lower =
     lowered,[Printf.sprintf "native graph readouts: %d source measurements, %d exact residue arms, %d fixed singleton sites; native allocation, result bindings and source loops retained"
        (Hashtbl.length sites) !arms (Hashtbl.length fixed)]
 
-(* ── the pass over a file ─────────────────────────────────────────────────────────────────────────────── *)
+(* The pass over a file *)
 
 (* every call passes rv_database through (the callee's own formal) or 0, and the program passes 0 *)
 let db_zero (file : qec_file) : bool =

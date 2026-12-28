@@ -5,7 +5,7 @@
      call g(ē) @ shift(e)   ⟶  embed e (call g(ē) @ id)              [D-Place]
 
    Every other constructor is a congruence.  Each rule preserves `Instrument.eval` exactly
-   (Lean: `FormalRV/Compile/Passes/Desugar.lean`).  A literal `if` is NOT folded here: R1
+   (Lean: `FormalRV/Compile/Passes/Desugar.lean`).  A literal `if` is not folded here: R1
    folds it during lowering, and the unselected arm still contributes source write effects
    to an enclosing loop's entry, so erasing it early would change what loop entry forgets. *)
 

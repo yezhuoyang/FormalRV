@@ -23,7 +23,7 @@ let minus a b = plus a (scale Z.minus_one b)
    cannot: d >= 0 holds when d - h >= 0 does (d = (d - h) + h).  Hypotheses combine with
    multiplicity, so the search is a bounded walk over subtractions that remove a negative atom
    of d, memoized on the remaining form.  Nothing is assumed beyond the stated facts, and
-   with [hyps = []] the result is exactly what it was. *)
+   with [hyps = []] the result is that of the naturals alone. *)
 (* Hypotheses a monus makes explicit.  `l <= Sub (b, c)` with `l >= 1` (a literal summand) means
    the monus is positive, so it is the difference: `l + c <= b`.  `Sub (b, c) <= 0` means
    `b <= c`.  Applied to a fixed point (nested monus) in a few rounds. *)
@@ -147,7 +147,7 @@ let le_core ?(hyps=[]) ?(wide=false) left right =
     if hyps=[] then nonnegative goal else search goal
   with Exit | Refused _ -> false
 
-(* -- Path-sensitive conditionals -------------------------------------------------------
+(* Path-sensitive conditionals.
    `IfLt (a, b, x, y)` is `if a < b then x else y`.  A goal or hypothesis that mentions one is
    proved by cases on its condition, each case adding the branch condition as a fact: on the
    then-branch `a + 1 <= b`, on the else-branch `b <= a`, with the conditional replaced by the

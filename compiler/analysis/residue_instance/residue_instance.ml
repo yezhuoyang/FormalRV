@@ -14,12 +14,12 @@
    Above the prime set, the scalar inputs are the `requires`' tight solutions: the
    classical-bit count `cb`, `recBase`, `recTop`, `trunc = N >> shT` and the table bounds.
 
-   The installed instance (20,980 primes, `Resource/Inputs/Instance/rsa2048.inputs`, 2026-11-02)
+   The installed instance (20,980 primes, `Resource/Inputs/Instance/rsa2048.inputs`)
    is `gen_residue_instance`'s output; `residue_instance_cases` checks that these formulas give
-   its scalar inputs exactly, and that its primes pass the checks below. The instance of
-   2026-10-10 (21,696 primes, `rsa2048_2026-10-10.inputs`) was computed outside the repository. *)
+   its scalar inputs exactly, and that its primes pass the checks below. The instance
+   `rsa2048_2026-10-10.inputs` (21,696 primes) was computed outside the repository. *)
 
-(* ---- the parameter point --------------------------------------------- *)
+(* The parameter point *)
 
 type point = {
   m : int; mx : int; my : int;
@@ -105,7 +105,7 @@ let point_errors p =
       && p.off_l4 + p.big_w4 * 2 * pow2 p.w4 <= p.prime_stride ] in
   List.filter_map (fun (label, ok) -> if ok then None else Some label) checks
 
-(* ---- primes and their Lucas certificates ------------------------------ *)
+(* Primes and their Lucas certificates *)
 
 let lucas_bound = 823 * 823
 
@@ -161,7 +161,7 @@ let candidates p =
   done;
   !out
 
-(* ---- the window products ---------------------------------------------- *)
+(* The window products *)
 
 (* winProd(w1, mx, j, a) of `Gidney2025.prog`: bit b of the window address a selects
    g^(2^(j*w1+b)) below mx and h^(2^(j*w1+b-mx)) from mx up to m. Row j is its 2^w1 values. *)
@@ -200,7 +200,7 @@ let window_failures rows cands =
     rows;
   Hashtbl.fold (fun p () acc -> p :: acc) bad [] |> List.sort compare
 
-(* ---- the residue system ------------------------------------------------ *)
+(* The residue system *)
 
 let product cs = List.fold_left (fun acc c -> Z.mul acc (Z.of_int c.p)) Z.one cs
 
@@ -269,7 +269,7 @@ let search_swap ~n ~f ~worker ~workers ~seed ~progress ~lmod ~outs ~ins =
   done;
   !found
 
-(* ---- the inputs file ------------------------------------------------- *)
+(* The inputs file *)
 
 let int_list l = "[" ^ String.concat "," (List.map string_of_int l) ^ "]"
 

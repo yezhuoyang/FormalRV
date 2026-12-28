@@ -54,7 +54,7 @@ let pick ?(max_d = 201) (m : model) ~(runtime_ns : int) ~(qubits : int) ~(at : i
       ; fails_needed = fails m ~runtime_ns ~qubits ~at needed; fixed = needed = at })
     (go 3)
 
-(* --- the machine at another distance ------------------------------------------------------- *)
+(* The machine at another distance *)
 
 (* `key: N ns` (or `total`, `bits/us`) occurrences of a field, rewritten by `f`. *)
 let rewrite_field (key : string) (f : int -> int) (text : string) : string =
@@ -112,7 +112,7 @@ let scale_machine ?(cultivated = []) ~(d0 : int) ~(d : int) (text : string) : st
           | _ -> go current (line :: acc) rest in
   String.concat "\n" (go None [] lines)
 
-(* --- the VM verdict's two figures ---------------------------------------------------------- *)
+(* The VM verdict's two figures *)
 
 (* The integer after `"key":` in a JSON text, the VM's own output; no other JSON is read. *)
 let json_int (key : string) (text : string) : int option =

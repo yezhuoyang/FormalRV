@@ -62,7 +62,7 @@ let trigger_name = function
   | Busy k -> "busy " ^ kind_name k | Before k -> "before " ^ kind_name k | After k -> "after " ^ kind_name k
   | Spectator (k, r) -> "spectator " ^ kind_name k ^ " " ^ relation_name r
 
-(* ── Expressions ── *)
+(* Expressions *)
 
 let trim = String.trim
 
@@ -162,7 +162,7 @@ let parse_duration line (s : string) : expr =
        | None -> parse_expr line s)
   | None -> parse_expr line s
 
-(* ── Rules ── *)
+(* Rules *)
 
 let starts_with p s = String.length s >= String.length p && String.sub s 0 (String.length p) = p
 let after p s = trim (String.sub s (String.length p) (String.length s - String.length p))
@@ -355,7 +355,7 @@ let parse (text : string) : t =
 
 let read (path : string) : t = parse (Artifact_io.read_file path)
 
-(* ── Evaluation against a machine ── *)
+(* Evaluation against a machine *)
 
 type bound = {
   profile : t;

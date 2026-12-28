@@ -124,7 +124,7 @@ let check ~vm ~out ~err ~complain ?(actual = fun _ -> ()) ?(extra = []) ?(texts 
         let got = shown (field verdict (String.split_on_char '.' path)) in
         if got <> want then complain (Printf.sprintf "%s is %s, expected %s" path got want)) (List.concat_map expand (words expect))
 
-(* ---- case files ---- *)
+(* Case files *)
 
 type base = Inline of string array | Committed of string
 

@@ -1,14 +1,12 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   THE .qppm AST.  Mirrors FormalRV/QParamPPM/Ast.lean's `QParamPPMAST`.
+(* The .qppm AST.  Mirrors FormalRV/QParamPPM/Ast.lean's `QParamPPMAST`.
 
    Seventeen constructors. Rule table R1 (rules1.ml) must have a row for every one of
    them or a named refusal — a catch-all is what lets a new constructor lower to
-   `skip`, costing nothing, the day it is added.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   `skip`, costing nothing, the day it is added. *)
 
 open Gexpr
 
-(* ── §1.  Leaves. ─────────────────────────────────────────────────────────── *)
+(* §1.  Leaves. *)
 
 type pkind = X | Y | Z
 
@@ -16,7 +14,7 @@ let pkind_pretty = function X -> "X" | Y -> "Y" | Z -> "Z"
 
 (** Which register a Pauli factor's index lives in.
     `anc` is a different register, not a convention on `q`.  A T-injection's
-      joint measurement names a data qubit and a resource qubit in ONE product,
+      joint measurement names a data qubit and a resource qubit in one product,
       and only an `anc` site survives a call's `@ shift` unmoved. *)
 type preg = Q | Anc
 
@@ -25,7 +23,7 @@ type preg = Q | Anc
    names a register the reader cannot find in any artifact is worse than terse. *)
 let preg_pretty = function Q -> "data" | Anc -> "ancilla"
 
-(** A classical site.  `c` is the SOURCE PROGRAM's record register; `m` is PPM's
+(** A classical site.  `c` is the source program's record register; `m` is PPM's
     own outcome register.  The two are not interchangeable. *)
 type creg = C | M
 
@@ -58,7 +56,7 @@ let map_pretty = function
   | MapId -> "id"
   | MapShift e -> "shift(" ^ (try pp (of_gexpr e) with Refused _ -> "?") ^ ")"
 
-(* ── §2.  The seventeen constructors. ──────────────────────────────────────── *)
+(* §2.  The seventeen constructors. *)
 
 type ast =
   (* structure *)
@@ -91,10 +89,10 @@ type ast =
   (* frame *)
   | FrameP of pfactor list
   | FrameC of pfactor list
-  (* circuit leaves — REFUSED by R1.16, see rules1.ml *)
+  (* circuit leaves — refused by R1.16, see rules1.ml *)
   | Gate of gate
   | Rot of rot_sym
-  (* A negated record guard — `when !m[k]:` (user decision 2026-10-06, for the
+  (* A negated record guard — `when !m[k]:` (for the
      |AutoCCZ> delayed choice).  Appended at the end, as in the Lean AST. *)
   | CondNot of csite * ast
 
@@ -104,7 +102,7 @@ let rec seq_all = function
   | [ p ] -> p
   | p :: ps -> App (p, seq_all ps)
 
-(* ── §3.  The file. ───────────────────────────────────────────────────────── *)
+(* §3.  The file. *)
 
 type gadget = { gname : string; gparams : string list; gbody : ast }
 
@@ -123,12 +121,12 @@ type qppm_file =
      included.  `code <Name> d=<d>` then resolves here before the registry
      (`Code.resolve`).  Empty for a source that names a registry code. *)
   ; codes_decl : Code.block list
-  (* The witness POINT the SSA/resource checks ground at, declared by the source
+  (* The witness point the SSA/resource checks ground at, declared by the source
      itself: `witness m=4, bits=3, N=3, a=2, ainv=2, rec=19`.  Same principle as
-     `code_decl` - the SOURCE knows its own legal parameter setting, the driver
+     `code_decl` - the source knows its own legal parameter setting, the driver
      does not.  `None` means the driver's default list applies.
      A witness that violates the block's own `requires` grounds the check at a
-     point the spec excludes; the driver's global default did exactly that for
+     point the spec excludes; the driver's global default does exactly that for
      Shor (`2N <= 2^bits` reads `10 <= 8`). *)
   ; witness_decl : (string * int) list option }
 
@@ -148,9 +146,9 @@ let duplicate_gadget (gadgets : gadget list) : string option =
     if Hashtbl.mem seen g.gname then Some g.gname
     else (Hashtbl.add seen g.gname (); None)) gadgets
 
-(* ── §4.  Census — used by the driver's report, and by the anti-vacuity
+(* §4.  Census — used by the driver's report, and by the anti-vacuity
    guards.  A count is not a proof, but a count that moves when the compiler
-   changes is how a silent drop becomes visible. ──────────────────────────── *)
+   changes is how a silent drop becomes visible. *)
 
 type census =
   { c_nop : int; c_app : int; c_for : int; c_forh : int; c_fordown : int
@@ -198,9 +196,8 @@ let census_pretty (c : census) : string =
     c.c_call c.c_measp c.c_meas c.c_prep c.c_ppmrot c.c_framep c.c_framec
     c.c_gate c.c_rot
 
-(** Rewrite EVERY expression of a body with [f] — the simplification pass the emitter runs
-    before it prints anything (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md, owner ruling
-    2026-09-21: "add a simplification pass before it emits any symbolic expression").
+(** Rewrite every expression of a body with [f] — the simplification pass the emitter runs
+    before it prints anything (docs/design/SYMBOLIC_ARITHMETIC_PLAN.md).
     Loop binders, register names and predicates keep their structure; only the expressions
     inside them change, and [f] is value-preserving (`canon_eval`). *)
 let rec map_exprs (f : gexpr -> gexpr) (p : ast) : ast =

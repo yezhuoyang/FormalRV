@@ -40,7 +40,7 @@ let fresh ctx stem = ctx.counter <- ctx.counter + 1; Printf.sprintf "%s%d" stem 
 let sum_counter = ref 0
 let fresh_sum stem = incr sum_counter; Printf.sprintf "%s%d" stem !sum_counter
 
-(* ---- the listing's sites and bands ---- *)
+(* The listing's sites and bands *)
 
 let site : qubit -> S.site = function
   | QD e -> S.site_at S.RData e
@@ -86,7 +86,7 @@ let run_sites (qs : qubit list) : S.site list =
         | r -> go (List.rev r :: acc) [ q ] rest) in
   List.concat_map block_sites (go [] [] qs)
 
-(* ---- durations and service demands (the VM's model) ---- *)
+(* Durations and service demands (the VM's model) *)
 
 let lit (e : idx) = match fold e with Lit n -> Some n | _ -> None
 
@@ -158,7 +158,7 @@ let maintenance_decoding (m : M.t) ~(checks : int) ~(round : int) : int * int =
    (P3) and of what `reserve-maintenance` reserves: gates, classical and ancilla rates from the
    round helper's measured peaks (`checks` syndrome bits per `round` at least), the decoders
    (1, or the derived count).  The routing of a round whose gates are routed is charged only
-   when the contract declares it (`maintenance_routing`; INTERFACE_maintenance.md): today's
+   when the contract declares it (`maintenance_routing`; INTERFACE_maintenance.md): the
    contract does not, and a listing with routed rounds is then not admissible in background. *)
 let maintenance_routing = ref false
 let maintenance_services (m : M.t) ~(checks : int) ~(round : int) (peaks : int array) : int array =
@@ -176,7 +176,7 @@ type facts =
   ; demand : int array option         (* None when symbolic *)
   ; live : idx }                      (* change of live ancilla qubits at its start *)
 
-(* Optimization `stream-decodes` (off by default; owner decision 2026-10-10, with
+(* Optimization `stream-decodes` (off by default; with
    `decoder_latency_model`): a decode of a literal syndrome band over literal rounds is the VM's
    streamed decode (docs/design/STREAMED_DECODE.md): the decoder takes the syndrome while the rounds
    run, so after the last round it takes the latency of its last job (Sysc_machine.streamed_decode),
@@ -333,8 +333,8 @@ let facts (ctx : ctx) (o : op) : facts =
 (* The listing's operation at time `at`. *)
 let ledger_space = "frame ledger"
 (* A table update's targets must be live at the update (the VM's USE_BEFORE_ALLOCATION, USE_AFTER_RELEASE): an update
-   reads the target's liveness, a request or release of the block writes it, so a release no longer moves ahead of
-   an update of its qubits.  Gates do not touch this space, so surgeries still do not wait for updates. *)
+   reads the target's liveness, a request or release of the block writes it, so a release does not move ahead
+   of an update of its qubits.  Gates do not touch this space, so surgeries still do not wait for updates. *)
 let target_space (s : string) = "frame target " ^ s
 
 let emit (o : op) (f : facts) (at : idx) : S.prog =
@@ -369,7 +369,7 @@ let emit (o : op) (f : facts) (at : idx) : S.prog =
     | Req _ | Rel _ -> assert false in
   S.Op op
 
-(* ---- dependences ---- *)
+(* Dependences *)
 
 type access = { space : string; sp : Sysc_lin.span; write : bool }
 
@@ -592,7 +592,7 @@ let record (a : access) (finish : int) =
       st.long <- (lo, lo + n, (if a.write then finish else 0), (if a.write then 0 else finish)) :: st.long
   | None -> if a.write then st.whole_w <- max st.whole_w finish else st.whole_r <- max st.whole_r finish
 
-(* ---- services ---- *)
+(* Services *)
 
 (* The load of each service as a step function: breakpoint -> load from there to
    the next breakpoint (0 before the first). *)
@@ -627,7 +627,7 @@ let fits (cap : int array) (d : int array) (t : int) (dur : int) : int option =
 (* The share of every service a unit schedules against.  With `recursion-share`, a self-recursive
    unit with k self calls per step gets 1/k: the VM times the k sequential child calls of a step
    with a symbolic rank by intervals, so their windows overlap and it charges their peaks together
-   (2026-09-30: `GADGET_PROFILE_NOT_ADMITTED`, exactly twice one leaf's routing).  The calls are
+   (`GADGET_PROFILE_NOT_ADMITTED`, exactly twice one leaf's routing).  The calls are
    sequential, so the share only serves that check. *)
 let recursion_share = ref false
 let cap_share = ref 1
@@ -648,9 +648,9 @@ let share_budget (name : string) (budget : int option) : int option =
 
 (* Optimization `reserve-maintenance` (background maintenance; design 4.6a, F42): the VM charges
    every maintained block its `spec maintenance` load, for the data register over the whole
-   program and for a `patch` request while it is live.  P6 chose pitches against the whole
-   machine and against trip peaks without those loads, so a loop packed to the limit was over
-   it by the VM's count.  With the option:
+   program and for a `patch` request while it is live.  Without the option P6 chooses pitches
+   against the whole machine and against trip peaks without those loads, so a loop packed to
+   the limit is over it by the VM's count.  With the option:
    - `background_reserve`: the data register's load at the parameter point, taken off every
      capacity a unit is scheduled and checked against;
    - `patch_maintenance` (the block size and the load of one block): added, in `superposed`, to
@@ -658,9 +658,9 @@ let share_budget (name : string) (budget : int option) : int option =
      released in the segment). *)
 let patch_maintenance : (int * int array) option ref = ref None
 (* Option `patch-loads` (with `reserve-maintenance`): the list scheduler charges a `patch` request's
-   maintenance from its request to its release as well.  Only C6 and `superposed` counted it, so a
-   unit placed in its own segment could hold more patches than the machine maintains, and holding
-   back more of a service changed nothing (Pinnacle's `jonesFourT`: five |Y+> patches at once with a
+   maintenance from its request to its release as well.  Without it only C6 and `superposed` count
+   it, so a unit placed in its own segment can hold more patches than the machine maintains, and
+   holding back more of a service changes nothing (Pinnacle's `jonesFourT`: five |Y+> patches at once with a
    factory's four decoders, against 8 decoders left by the 158 maintained blocks).  A request starts
    only where its load fits from then on; its release gives the load back. *)
 let patch_loads = ref false
@@ -672,7 +672,7 @@ let patches_in_printed : (string, unit) Hashtbl.t = Hashtbl.create 16
 (* ... and what such a unit's printed contract adds over that sweep: its blocks' load, where the sum fits the
    machine less the background reserve (Sysc's `services` prints exactly this).  A caller's sweep with its patches
    charges a callee its contract, as the VM does: charged its sweep alone, GidneyEkera2021's `unaryQROMSegCoh__r7`
-   printed 2,727 decoders over a call of r6, whose contract is 2,767 (VM: 2,782). *)
+   prints 2,727 decoders over a call of r6, whose contract is 2,767 (VM: 2,782). *)
 let patch_extra : (string, int array) Hashtbl.t = Hashtbl.create 16
 let patch_combined : int array = Array.make M.n_services 0
 let patch_tight_ok = ref true
@@ -698,7 +698,7 @@ let round_contract : int array option ref = ref None
    qubits/us of routing (K bits/us of classical data) as well as the machine.  The VM charges every
    maintained block its contracts' services for the whole run, so B blocks hold at most B * K.
    Without them a background round is scheduled against the whole machine, and B blocks need B
-   times its peak: Gidney2025's seven yoked blocks under `derive-contracts` needed 1,260,140 of the
+   times its peak: Gidney2025's seven yoked blocks under `derive-contracts` need 1,260,140 of the
    machine's 121,680 qubits/us of routing, and with their inner rounds unrouted their checks'
    measurements at once 7 x 59,080 bits/us of classical data.  The helper's printed contract and
    the body the VM measures are the capped schedule. *)
@@ -857,7 +857,7 @@ let rec only_frames : prog -> bool = function
    until its release either way. A loop of measurements only (a block's rest of readout, one loop per run
    of qubits, Sysc_expand.rest_of_block) stays too. A round helper's or a merge round unit's own check
    measurements still move: their place is the round's layout, which the calls' overlap depends on
-   (Zhou2025's merged rounds lost their overlap, 1.2 to 1.5 ms a round, when they stayed). *)
+   (Zhou2025's merged rounds lose their overlap, 1.2 to 1.5 ms a round, when they stay). *)
 let early_readouts = ref false
 let rec measures_only : S.prog -> bool = function
   | S.Op o -> (match o.S.kind with S.Measure _ -> true | _ -> false)
@@ -868,15 +868,15 @@ let rec measures_only : S.prog -> bool = function
 (* `prompt-releases` (with `late-items`): a release stays where the list scheduler placed it,
    after the last use of its ancillas.  A release that moves later frees nothing sooner and
    lets nothing else start sooner: it only keeps its ancillas live, and counted in the unit's
-   peak, for longer.  Gidney2025's adder cell held its factory's workspace (24,336 qubits) to
+   peak, for longer.  Otherwise Gidney2025's adder cell holds its factory's workspace (24,336 qubits) to
    the cell's end, 490 us, where the state is delivered after 150 us. *)
 let prompt_releases = ref false
 (* Optimization `late-prep` (off unless named; with `late-items`).  The list scheduler starts an
-   item as early as its inputs allow, and the late pass moved only items that hold no ancillas
-   of their own.  The preparation of a fresh logical ancilla (its patch's request, its encoder
-   and its first rounds, which hold the rounds' measure qubits) therefore ran when its unit
-   started, and the patch then waited, maintained, for its first use: in Gidney2025's adder
-   cell both |Y+> patches of the carry's CNOTs were held from the cell's start, 150 us before
+   item as early as its inputs allow, and without this option the late pass moves only items
+   that hold no ancillas of their own.  The preparation of a fresh logical ancilla (its patch's
+   request, its encoder and its first rounds, which hold the rounds' measure qubits) then runs
+   when its unit starts, and the patch waits, maintained, for its first use: in Gidney2025's adder
+   cell both |Y+> patches of the carry's CNOTs are held from the cell's start, 150 us before
    the cell's magic state arrives, for 297 and 399 us.  With this option the late pass also
    moves the rounds that follow a preparation (the loop `Sysc_expand.reencode` writes, known by
    its binder) when the block is no data block, to the latest start before the first later
@@ -918,7 +918,7 @@ let note_symbolic (o : op) =
   | Rotate _ -> mark [ 1; 2; 3 ]
   | _ -> mark [ 0; 1; 2; 3; 4; 5; 6 ]
 
-(* ---- derived contracts (optimization `derive-contracts`) ----
+(* Derived contracts (optimization `derive-contracts`)
 
    Off by default; with it off nothing below is written or read.  With it on, a second set of
    tables is filled while a unit is scheduled, and no scheduling decision reads them:
@@ -977,7 +977,7 @@ let reset_segment () =
   Array.iteri (fun i _ -> profile.(i) <- IM.empty) profile;
   live_profile := IM.empty
 
-(* ---- C6: capacity of a placed segment (design 4.6, contract rule 3) ----
+(* C6: capacity of a placed segment (design 4.6, contract rule 3)
 
    Independent of the placement above: from the placed operations alone
    (start, duration, demand), the load of every service at every operation's
@@ -1032,7 +1032,7 @@ let c6_segment (cap : int array) ~(budget : (int * int) option)
            refuse "C6: %d live ancillas at t=%d exceed the budget %d" (l0 + live t) t b) deltas);
   incr c6_checked
 
-(* ---- units ---- *)
+(* Units *)
 
 let items = Sysc_ir.items
 
@@ -1042,7 +1042,7 @@ let profiling = Sys.getenv_opt "SYSC_PROFILE" = Some "1"
 let prof_times : (string, float ref) Hashtbl.t = Hashtbl.create 16
 (* SYSC_PROFILE_LIVE=N (with SYSC_PROFILE=1): every N seconds, the current unit's times so far and
    the categories open at that moment, outermost first, so a unit that runs for hours shows where it
-   is (Pinnacle's entry contract ran 7 hours in P6 with nothing printed) *)
+   is (Pinnacle's entry contract runs 7 hours in P6) *)
 let prof_live = match Sys.getenv_opt "SYSC_PROFILE_LIVE" with
   | Some s -> (match float_of_string_opt s with Some x when x > 0. -> Some x | _ -> None) | None -> None
 let prof_open : string list ref = ref []
@@ -1117,11 +1117,11 @@ let prof_count (cat : string) =
 (* `List.mem v (expr_vars e)` (v free in e: a sum's binder hides its body's occurrences), answered by a walk
    that stops at the first occurrence.  A placed packed loop is emitted by rewriting every index of its listing
    that reads its start; the listing is read again at every placement, and building each index's variable list
-   was 105 of the 106 s that emission took in a CainXu unit (282 placements, 564,208 indices).  Those indices
+   would be 105 of the 106 s of emission in a CainXu unit (282 placements, 564,208 indices).  Those indices
    are small (at most 99 nodes, 6 on average) and every placement's start is a fresh variable, so they are
    walked directly; an index of more than `occurs_budget` nodes is walked with a memo per variable that reads
-   each shared node once (physical identity).  A memo for every index cost 14 of the 15 s emission still took:
-   similar indices hash alike, and chains of thousands of entries were scanned. *)
+   each shared node once (physical identity).  A memo for every index would cost 14 of the 15 s of emission:
+   similar indices hash alike, and chains of thousands of entries are scanned. *)
 let occurs_budget = 256
 let occurs (v : string) (e : idx) : bool =
   let budget = ref occurs_budget in
@@ -1176,7 +1176,7 @@ let clean (e : idx) : idx = prof "clean" (fun () ->
     | Some r -> prof_count "clean memo hits"; r
     | None ->
         let r = raw () in
-        (* 50,000 entries: a clock's normal form is kilobytes, and 200,000 held a gigabyte (IonQ's P6) *)
+        (* 50,000 entries: a clock's normal form is kilobytes, and 200,000 hold a gigabyte (IonQ's P6) *)
         if Hashtbl.length clean_memo > 50_000 then Hashtbl.reset clean_memo;
         Hashtbl.replace clean_memo key r; r
   end)
@@ -1195,7 +1195,7 @@ let exact_ranks : string list ref = ref []
    Applied before the presences are bounded.
    `min-arms` (off by default; finding F41): when X is y − x, the pair is the minimum of x and y
    (P holds exactly when y is the larger), so it is at most x, P's own arm.  Charging the
-   maximum gave a call `cxCascade(min(w, m − j w))` the span of m − j w qubits at every trip. *)
+   maximum gives a call `cxCascade(min(w, m − j w))` the span of m − j w qubits at every trip. *)
 let min_arms = ref false
 let exclusive_max (e : idx) : idx =
   let pres = function
@@ -1238,13 +1238,14 @@ let exclusive_max (e : idx) : idx =
 
 (* `bit-slots` (off unless named): in a span, a bit of a parameter table (`T[e] / c % 2`: the trip count of a
    frame update or of a gate under a table bit) is charged as set, and where a span falls with it as clear.  A
-   span then reads no table: a loop over a table's bits has a period where `trip-clocks` gave it a step, and
+   span then reads no table: a loop over a table's bits has a period where `trip-clocks` gives it a step, and
    the units above it have spans and time stamps without the table.  The VM, given a table by its bounds
    only, charges a trip count that reads it at its maximum and fixes a step's table bits one value at a
-   time, at most 64 combinations; it refuses a table read in a period or in a time stamp.  In a small
-   exponentiation (words of 16 bits, their write a loop over the addresses at each literal bit) the loop
-   over the steps of a multiplication had the table bits of a whole lookup in its step, and the VM refused
-   it; a loop over the bits of a word, the bit's position in an exponent, was never clocked.  `bits_up` is an
+   time, at most 64 combinations; it refuses a table read in a period or in a time stamp.  Without the
+   option, in a small exponentiation (words of 16 bits, their write a loop over the addresses at each
+   literal bit) the loop over the steps of a multiplication has the table bits of a whole lookup in its
+   step, and the VM refuses it; a loop over the bits of a word, the bit's position in an exponent, is
+   never clocked.  `bits_up` is an
    upper bound and `bits_down` a lower one: sums and products of naturals grow with their parts, a truncated
    subtraction falls with its right part, a quotient grows with its numerator. *)
 let bit_slots = ref false
@@ -1308,7 +1309,7 @@ let callee_span ctx name args = prof "callee_span" @@ fun () ->
       if List.length fs <> List.length args then refuse "call `%s`: arity" name;
       span_bound (subst_idx (List.combine fs args) sp)
 
-(* ---- call footprints (optimization `pack-calls`, design 4.6a) ----
+(* Call footprints (optimization `pack-calls`, design 4.6a)
 
    Off by default.  A call is placed inside a segment, like an operation, when the VM's
    judgement of overlapping calls can be met from facts P6 already has:
@@ -1340,7 +1341,7 @@ let actual_services = ref false
    decoder's, since a longer input phase (`input_ns`) is charged its bits over that phase.
    A plain decode whose rate, with the largest classical demand of any later item in its
    segment, exceeds the capacity takes an input phase sized to what that item leaves, so
-   the item may run beside it (a decode between two extraction rounds no longer holds
+   the item may run beside it (a decode between two extraction rounds does not hold
    the next round back).  A later plain decode does not count, since it yields in turn;
    the last decode of a segment keeps its plain form. *)
 let yield_decodes = ref false
@@ -1393,9 +1394,10 @@ let rec ledger_lead (body : prog) : int =
     | (For (_, _, _, b) as it) :: rest when writes_ledger it -> go (n + 1 + ledger_lead b) rest
     | _ -> n in
   go 0 (List.filter (fun q -> q <> Skip) (items body))
-(* ... and the span of a `case` whose arms neither provably bounds.  The ledger's ns make arms that were equal
-   differ by a few ns (one arm 2^kL trips of 2^kH, the other 2^kH of 2^kL), and the sum of the arms doubled the case.
-   Atoms denote naturals, so the coefficient-wise maximum of the arms' sums of atoms bounds both arms. *)
+(* ... and the span of a `case` whose arms neither provably bounds.  The ledger's ns make arms otherwise
+   equal differ by a few ns (one arm 2^kL trips of 2^kH, the other 2^kH of 2^kL), and the sum of the arms
+   doubles the case.  Atoms denote naturals, so the coefficient-wise maximum of the arms' sums of atoms
+   bounds both arms. *)
 let case_max (a : idx) (b : idx) : idx =
   let rec summands k e acc = match e with
     | Add (x, y) -> summands k x (summands k y acc)
@@ -1437,7 +1439,7 @@ let unit_live_peak : int option ref = ref (Some 0)
 let unit_peak_exact = ref true
 let peak_exact : (string, bool) Hashtbl.t = Hashtbl.create 64
 (* Option `bounded-peaks`: a request of symbolic size does not make the live count unknown.  The
-   unit counts its literal requests as before and records the symbolic sizes; its peak is then
+   unit counts its literal requests and records the symbolic sizes; its peak is then
    the expression `literal peak + the sum of those sizes` in its formals (every symbolic request
    taken as held at the literal peak: an upper bound), and a caller reads it at the call's
    arguments (`peak_at`).  The unit's own live-budget refusals see only the literal count; the
@@ -1499,7 +1501,7 @@ let fine_limit = 256
    each step's hull over an inner loop has that shape), is hulled over a loop to [low of the base,
    high of `e`): every trip's accesses lie in [b, e), none when e <= b.  Bounded as one expression,
    `b + (e - b)` takes the base's high plus `e`'s high less the base's low: gLoop2Step's last data
-   entry, `b = X + 3*((n - 1) - (n - 2)) + 4` and `e = X + 3*(n - 1) + 5` over 12 trips, was
+   entry, `b = X + 3*((n - 1) - (n - 2)) + 4` and `e = X + 3*(n - 1) + 5` over 12 trips, is
    40 + 98 - 4 = 134 blocks for a step that writes 98, wider than a lane's 105 *)
 let split_hulls = ref false
 
@@ -1521,7 +1523,7 @@ let hull_over (v : string) (lo : idx) (hi : idx) (f : fp) : fp option =
     | Some (l, _), Some (_, h) ->
         (* the length exactly simplified: `(14s + 393) - (14s + 379)` is 14.  Left as a monus,
            an enclosing loop's hull bounds its two sides apart (interval arithmetic), and a
-           band of 27 * 14 bits was hulled to 742 *)
+           band of 27 * 14 bits is hulled to 742 *)
         Some { f with fbase = fold l; flen = clean (Sub (h, l)) }
     | _ -> None
 
@@ -1718,7 +1720,7 @@ let rec summarize_node ?(fr = no_frame) ?(table = footprints) (formals : (string
    replaced) a statement read again is answered by the footprint already summarized.  Kept for
    the statements a caller names and the items of a sequence it names, while one unit is
    scheduled.  P6 performance: in the CainXu2026 fan ladders (one `case` of 1,480 alternatives
-   of ~1,700 gates) the unit's footprint summarized the whole body a second time. *)
+   of ~1,700 gates) the unit's footprint would summarize the whole body a second time. *)
 module PhysProg = Hashtbl.Make (struct
   type t = prog
   let equal = ( == )
@@ -1800,9 +1802,9 @@ let item_lead (it : item) : int = match it with
 (* `stream-decodes` with `derive-contracts` (QEC_TO_SYS_PASSES.md F82).  A streamed decode holds
    its decoders from its window's start, before the item that issues it (`fits_lead`), and the VM
    charges every hold at once; a unit's printed peaks are otherwise the largest of its statements',
-   each scheduled apart, so a window that opens before its statement missed what the statements
+   each scheduled apart, so a window that opens before its statement misses what the statements
    before it still hold (GE2021's `cPrepMasked`: 2,087 cell decodes whose windows open over the
-   batch decode before them, printed 2,088 decoders where the VM measures 2,089).  [holds]: the
+   batch decode before them, 2,088 decoders so printed where the VM measures 2,089).  [holds]: the
    printed decoders of what is placed, over [h_from, h_to) of the unit's time, latest first. *)
 type hold = { h_from : idx; h_to : idx; h_dec : int }
 let holds : hold list ref = ref []
@@ -2200,7 +2202,7 @@ let declared_step ctx (v : string) (body : prog) : idx option =
   | _ -> None
 
 
-(* ---- loop pipelining (optimization `pipeline-loops`, design 4.6a) ----
+(* Loop pipelining (optimization `pipeline-loops`, design 4.6a)
 
    Off by default.  By default a loop's period is its body's span, so trips never overlap.
    With this pass, a loop whose body schedules as one segment (no barrier; every time a
@@ -2217,7 +2219,7 @@ let declared_step ctx (v : string) (body : prog) : idx option =
 
    The loop lasts (n-1)*P + S for n >= 1 trips of span S.  The VM checks overlapping trips
    itself (LOOP_RECORD_NOT_READY, LOOP_BORROW_OVERLAP, LOOP_PRIVATE_ALIAS). *)
-(* ---- call port windows (with `pack-calls` and `pipeline-loops`) ----
+(* Call port windows (with `pack-calls` and `pipeline-loops`)
 
    While a unit is scheduled, every item of its top level is logged with its accesses and
    its interval (segment items at their placed times; a barrier, from the footprint of its
@@ -2243,15 +2245,15 @@ let windows : (string, (int * int) array) Hashtbl.t = Hashtbl.create 16
    overlap.
    That holds for an access whose signature is some entry's.  One that matches no entry of its
    space, or whose length is symbolic, widens every entry of its space: which cells it touches is
-   not known here, and a window must fail wide (review 2026-10-13: a parity family's read carried
-   its binder in its signature where its entry is the hull over the binder, matched nothing, and
-   its entry's window ended at the last other access of those records).
+   not known here, and a window must fail wide (a parity family's read carries its binder in its
+   signature where its entry is the hull over the binder, and matches nothing: unwidened, its
+   entry's window would end at the last other access of those records).
    [opens]: accesses that open their entries with the unit and close nothing, a guard's read of its
    selector.  An entry they meet opens at 0 and ends where the log ends it; one that nothing else
    meets keeps the whole span.  The selector is not a logged interval: the listing has no statement
    for it at the guard, the VM reads it where the body's first statement starts, which the late
    pass may have moved after the guard's start, so a window closed at the guard's start would let
-   a later trip rewrite the selector before that read (second review, 2026-10-13). *)
+   a later trip rewrite the selector before that read. *)
 let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log : (access list * int * int) list)
     : (int * int) array =
   let entries = Array.of_list (List.map (fun f -> (f, Sysc_lin.span_of f.fbase f.flen)) fps) in
@@ -2271,22 +2273,23 @@ let entry_windows ?(opens : access list = []) (fps : fp list) (span : int) (log 
   List.iter (fun x -> meet x (fun i -> win.(i) <- (0, snd win.(i)))) opens;
   win
 
-(* ---- guard windows (`guard-windows`, off unless named; with `pack-loops` and `pipeline-loops`) ----
+(* Guard windows (`guard-windows`, off unless named; with `pack-loops` and `pipeline-loops`)
 
-   A packed guard is one item of its segment, and the pipeliner took it as touching every entry
-   of its footprint from its start to its end.  Two trips whose guards meet on one block then ran
-   a whole guard apart, however short the time each spends on that block (Gidney2025's power
-   product release: a guarded CZ of 138 us that holds the shared address block for its last 65).
+   A packed guard is one item of its segment, and without the option the pipeliner takes it as
+   touching every entry of its footprint from its start to its end.  Two trips whose guards meet
+   on one block then run a whole guard apart, however short the time each spends on that block
+   (Gidney2025's power product release: a guarded CZ of 138 us that holds the shared address block for
+   its last 65).
    With the option a packed guard gets what a packed call has: while its body is scheduled, the
    items of the body's top level are logged with their accesses and intervals (a barrier from the
    footprint of its source statement, over its whole span), and each entry of the guard's
    footprint gets its window, relative to the guard's start, when every logged time is a literal
    offset from it.  Only the loop pipeliner reads the windows; the order of two trips on a common
-   cell is checked on the listing, operation by operation, as before (C6 trips).
+   cell is checked on the listing, operation by operation (C6 trips).
    `gwin_depth`: the value of `win_depth` at which the body's items are logged (-1: no guard is
    being packed). *)
 let guard_windows = ref false
-(* `guard-cuts` (feature closure, C-react, 2 November 2026): a guard on one record band (the parity of its
+(* `guard-cuts` (feature closure, C-react): a guard on one record band (the parity of its
    bits) is never packed as a segment item; it is a barrier, so nothing of its unit overlaps it: everything before it has finished
    when it starts and everything after it starts when it has finished.  A reactive run that skips it
    (the VM's `--reactive-uniform`, docs/design/VM_REACTIVE_EXPECTED_TIME.md) then starts what follows
@@ -2298,7 +2301,7 @@ let one_band_guard (bs : band list) = match bs with
 (* `case-windows`: a `case`, or a presence loop, of a span that is a number is a segment item like a
    packed guard: its footprint the union of its arms', its span the longest arm's, each footprint
    entry used only in the window its arms use it.  Without it a `case` is a barrier, so trips whose
-   arms touch different blocks ran one after another.  Whether two arms of two trips may overlap
+   arms touch different blocks run one after another.  Whether two arms of two trips may overlap
    stays the prover's and the VM's question.  (A span that is not a number: `shape-copies`.) *)
 let case_windows = ref false
 (* `call-windows`: a packed call's accesses are placed at their windows (`windows`, a callee's
@@ -2349,7 +2352,7 @@ let rec vars_outside_pow (e : idx) : string list =
 
    With all trips at once the load at every instant is n times one trip's, at most B times its
    peak, which fits every service and the budget by B's definition; trips touch disjoint cells
-   by the `all_free` proof (the same proof today's overlapping trips rest on).  The minimum is
+   by the `all_free` proof (the same proof overlapping trips rest on).  The minimum is
    written `x - (x - 1)` (x = N - B), not as a presence `1 - (1 - x)`, so that a span bound
    keeps it exact instead of bounding it by 1.
 
@@ -2452,7 +2455,7 @@ let independent_trips = ref false
 let trips_cap = ref max_int
 let trip_conditions : string list ref = ref []
 
-(* ---- loops inside segments (optimization `pack-loops`, design 4.6a) ----
+(* Loops inside segments (optimization `pack-loops`, design 4.6a)
 
    Off by default.  A loop is a barrier unless it can be placed as one segment item, as a
    packed call is: its trip count is a literal, its body is scheduled once from a symbolic
@@ -2782,7 +2785,7 @@ let conflict ?(member_a = fun _ -> false) ?(member_b = fun _ -> false) (a : acce
     x.space = y.space && (x.write || y.write) && Sysc_lin.may_overlap x.sp y.sp
     && not (member_a i && member_b j)) bi) ai
 
-(* ---- conflicts of many items at once ----
+(* Conflicts of many items at once
 
    `conflict_matrix` answers `conflict` for every pair of two item lists together, without
    comparing every access of one with every access of the other.  `Sysc_lin.may_overlap` is
@@ -2966,7 +2969,7 @@ let conflict_matrix ?(member_a = fun _ _ -> false) ?(member_b = fun _ _ -> false
     end) spaces;
   res
 
-(* ---- the least start of a later conflicting item ----
+(* The least start of a later conflicting item
 
    The late placement asks, for an item i, the least start of an item j > i with
    `conflict acc_i acc_j`.  `Late_index` holds the items already passed (each with its final
@@ -3140,7 +3143,7 @@ let request_holds ~(block : int) ~(load : int array) (span : int) (xs : (item * 
     : (int * int * int array * int) list * bool * int =
   let symbolic = ref false and open_blocks = ref 0 in
   (* each release's base folded once: the times of the releases of each base, in the order of
-     [xs] (a scan of [xs] per request, folding at every comparison, was quadratic per segment) *)
+     [xs] (a scan of [xs] per request, folding at every comparison, is quadratic per segment) *)
   let releases = release_times xs in
   let held = List.filter_map (fun (it, t) -> match it with
     | SOp (ReqA (base, n, true), _) ->
@@ -3227,8 +3230,8 @@ let binders_in_scope : idx list ref = ref []
    derived once on the way in, in the outermost scope where its bounds and premise are proved; the
    scopes inside keep its facts (they are in force there) and do not derive it again under their
    richer facts.  Sound (each fact is the clause at a valid assignment); a form it would linearize
-   further inside stays the outer one.  Pinnacle's pnReverseStep (74 clauses) derived every
-   instance again at every nested scope: most of its 3 hours of P6. *)
+   further inside stays the outer one.  Without it Pinnacle's pnReverseStep (74 clauses) derives
+   every instance again at every nested scope: most of its 3 hours of P6. *)
 let reuse_instances = ref false
 let instantiated : (int * idx list, unit) Hashtbl.t = Hashtbl.create 64
 
@@ -3256,8 +3259,8 @@ type piped = { pitch : int; free : bool; most : int }
    pair, so its work grows with the square of this number; a body above it keeps one trip after
    another.  Optimization `wide-loops` (off unless named) raises it from 256 to 1,024: the AND of
    Gidney2025's power product is 496 items (a magic state, three merges with their rounds and
-   decodes, the corrections), and its trips, which wait 150 us each for a state of their own, ran
-   one after another. *)
+   decodes, the corrections), and its trips, which wait 150 us each for a state of their own,
+   otherwise run one after another. *)
 let wide_loops = ref false
 let pipeline_items () = if !wide_loops then 1024 else 256
 
@@ -3295,8 +3298,8 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
     (* Trips at every distance at once: the index advanced by 1 + e, e a fresh natural.  A
        pair of items proved apart there is apart at every literal distance d >= 1 (the
        instance e = d - 1, whose facts are an instance of these), so `need d` examines only
-       the other pairs: one pass over all pairs instead of one per distance (a fused family
-       loop of 200 items spent hours here, F56). *)
+       the other pairs: one pass over all pairs instead of one per distance (at one per distance
+       a fused family loop of 200 items spends hours here, F56). *)
     let book0 x = x.p_dur = 0 && (match x.p_item with SCall _ | SLoop _ -> true | _ -> false) in
     (* A packed guard is the read of its selector and then its body (`selector_reads`): against
        an earlier trip it starts at its read.  Otherwise a guard that conflicts with the
@@ -3313,7 +3316,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
        let sh = prof "pipeline all_free shifted" (fun () -> Array.map (fun x -> item_accesses ctx ~shift:at_any x.p_item) arr) in
        (* every pair at once: `conflict ~member_a:(member i) ~member_b:(member j)` of the base
           trip's item i and the shifted trip's item j, a bookkeeping entry on either side
-          meeting nothing (the hours of F56/F62 were these pairs, each access against each) *)
+          meeting nothing (F56/F62: these pairs, each access against each, cost hours) *)
        let skip i = book0 arr.(i) in
        prof "pipeline all_free matrix" @@ fun () ->
        conflict_matrix ~member_a:member ~member_b:member ~skip_a:skip ~skip_b:skip base_acc sh)) in
@@ -3330,7 +3333,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
       | None -> prof "pipeline need" @@ fun () ->
           with_more_facts ~terms:[ fold (Add (lo, w)); fold (Add (Add (lo, w), Lit d)) ] (exists_at (Lit d)) @@ fun () ->
           (* each item's accesses at the base trip and at trip + d, read only for the items of a
-             suspect pair (F56: reading every item at every distance was the cost) *)
+             suspect pair (F56: reading every item at every distance is the cost) *)
           let base_c = Array.make (Array.length arr) None and sh_c = Array.make (Array.length arr) None in
           let lazy_get cache shift i = match cache.(i) with
             | Some a -> a
@@ -3406,7 +3409,7 @@ let pipeline ctx ~(budget : int option) (v : string) (lo : idx) (hi : idx) (seg 
             end in
           (* The pairs in decreasing order of x's end less y's start, read off the items sorted by
              end and by start through a heap of one entry per item (the list of every pair, sorted,
-             was 56 n^2 bytes and its sorted copy as many again: IonQ's loop bodies of thousands of
+             is 56 n^2 bytes and its sorted copy as many again: IonQ's loop bodies of thousands of
              items).  A pair's need is at most its value, so m is the most of the needs in any
              order, and once the largest value left is at most m no pair can raise it. *)
           let n = Array.length arr in
@@ -3846,9 +3849,9 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
       let added before now = let rec go l k = if l == before then k else match l with
         | _ :: r -> go r (k + 1) | [] -> k in go now 0 in
       (* A packed guard starts no earlier than the read of its selector ends (`selector_reads`),
-         and the late placement below keeps the read before it.  Without this the body started
-         when the selector's cells were decoded, without the read's time, and the late placement
-         moved the read to the segment's end (F67).  Reads of one selector do not wait for one
+         and the late placement below keeps the read before it.  Without this the body starts
+         when the selector's cells are decoded, without the read's time, and the late placement
+         moves the read to the segment's end (F67).  Reads of one selector do not wait for one
          another, so guards on one selector still run side by side. *)
       let op_arr = Array.of_list ops in
       let sel_read, sel_guard = selector_reads (Array.map Option.some op_arr) in
@@ -5014,7 +5017,7 @@ let rec schedule ctx ~(budget : int option) ~(live0 : int option) (base : idx) (
              (* an unpacked call holds its private ancillas over its window: within the unit's
                 live budget like a request (F50).  The callee's measured live peak only: the width of
                 the addresses it opens (`private_bound`'s other bound) counts single-assignment
-                names, not qubits held at once, and refused a correct program (F58).  Not
+                names, not qubits held at once, and would refuse a correct program (F58).  Not
                 compared when the peak or the live count is not a number (a symbolic count, a
                 self call). *)
              (* `bounded-peaks`: a callee whose peak expression is not a number at the arguments
@@ -5310,12 +5313,11 @@ let unit_ ctx ~(budget : int option) (u : unit_) : S.prog * idx =
 (* Every counter, table and memo of this module, as a fresh process has them.  A compile pass starts
    from these (Sysc.compile_shared calls every module's `reset`), so a pass's output does not depend
    on a pass before it: the second pass of `local-rounds` is the compile that `keep-routes` names. *)
-(* ---- P6 checkpoints (SYSC_P6_CACHE, Sysc.compile_shared) ----
+(* P6 checkpoints (SYSC_P6_CACHE, Sysc.compile_shared).
    What scheduling a unit leaves for the units after it and for the later phases: its scheduled
    body and span, its entries in the per-unit tables, the two name counters and the trip
    conditions.  A unit restored from a checkpoint puts them back as scheduling it would have; K6
-   is run again on it.  A long compile killed in P6 then loses only the unit it was in (Pinnacle's
-   System compile lost 18 hours to a time cap 7 hours into its entry contract). *)
+   is run again on it.  A long compile killed in P6 then loses only the unit it was in. *)
 type unit_checkpoint =
   { ck_name : string; ck_body : S.prog; ck_span : idx
   ; ck_spans : idx option; ck_formals : string list option

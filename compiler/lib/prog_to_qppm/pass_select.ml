@@ -1,7 +1,6 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   pass_select.ml — P5, instruction selection:  rotation IR -> template IR.
+(* pass_select.ml — P5, instruction selection:  rotation IR -> template IR.
 
-   Judgement  ⊢ r ⇒S t,  decided by the rotation's depth VALUE (not constructor:
+   Judgement  ⊢ r ⇒S t,  decided by the rotation's depth value (not constructor:
    `rzRotSym` builds `k+1`, so a Clifford can arrive as an `Add`):
 
      [S-Phase]   e = 0                 ⊢ (s,e,P) ⇒S Phase        exp(∓iπP) = −I, global
@@ -10,15 +9,14 @@
      [S-T]       e = 3                 ⊢ (s,e,P) ⇒S Inject       |T⟩ injection + S repair
      [S-Synth]   e ≥ 4, or not closed  ⊢ (s,e,P) ⇒S Synth        opaque, error synthEps[e]
 
-   A template names no resource site.  Its DEMAND (how many ancilla sites and
+   A template names no resource site.  Its demand (how many ancilla sites and
    outcome records one instance consumes) is a function of the template alone —
    that is what makes the allocator (P6) independent of rotations.
 
    Semantic contract (per template, independent of placement): on fresh, clean
      resource sites, the instantiated template realises its rotation up to junk
      on those sites — exactly for Phase/Frame/Quarter/Inject, within synthEps[e]
-     for Synth.  Lean: `GenericQuarterCapsule`, `GenericTCapsule`, `Synthesis`.
-   ──────────────────────────────────────────────────────────────────────────── *)
+     for Synth.  Lean: `GenericQuarterCapsule`, `GenericTCapsule`, `Synthesis`. *)
 
 open Gexpr
 open Prog
@@ -72,7 +70,7 @@ let rec_demand : tmpl -> int = function
   | AndTel _ -> 24
   | _ -> 0
 
-(* ── The optional window rule S-CCZ (docs/design/CCZ_SELECTION_PASS.md). ──────
+(* The optional window rule S-CCZ (docs/design/CCZ_SELECTION_PASS.md).
 
      ccz ∈ opts     d ⊢ a≠b, a≠c, b≠c     d ⊢ rs ⇒S* ts
      ────────────────────────────────────────────────────── [S-CCZ]
@@ -104,7 +102,7 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
       | _ -> None)
   | _ -> None
 
-(* -- The optional window rule S-CCX (user decision 2026-10-06): the whole Toffoli through one
+(* The optional window rule S-CCX: the whole Toffoli through one
    plain |CCZ>, the target coupled through X_t (R1's `lower_ccz ~toffoli:true` form).
 
      d |- a<>b, a<>c, b<>c     d |- rs =>S* ts
@@ -120,10 +118,10 @@ let match_ccz (dist : Ppmc.dwires) (rs : rot_sym list) :
 
      d |- Q(Z_t) Q(X_t) Z_t ccz(a,b,t) Q(X_t) Q(Z_t) ++ rs =>S* AutoCcx(a,b,t) :: ts   [S-ACCX]
 
-   Which of the two fires is ONE option, the Toffoli form (user decision 2026-10-06): `TofOff`
+   Which of the two fires is one option, the Toffoli form: `TofOff`
    (neither), `TofPlain` (S-CCX) or `TofAuto` (S-ACCX).
 
-   `TofAutoOpen` and `TofPlainOpen` are S-ACCX and S-CCX that also take the OPEN window, whose
+   `TofAutoOpen` and `TofPlainOpen` are S-ACCX and S-CCX that also take the open window, whose
    closing Q(Z_t) P4 merged into a later rotation on t (a CX(t, u) after the Toffoli starts with
    Q(-Z_t), which cancels it).  The template realises the whole window, so the rule gives Q(-Z_t)
    back to the run; Q(Z_t) Q(-Z_t) is the identity (Lean `idealRotations_unQuarterZ`):
@@ -261,7 +259,7 @@ let rec run (p : Pass_dict.rot_ir) : tmpl_ir =
   | Pass_ir.Ite (c, x, y) :: rest -> Pass_ir.Ite (c, run x, run y) :: run rest
   | Pass_ir.Call (n, a, m) :: rest -> Pass_ir.Call (n, a, m) :: run rest
 
-(* ── Printing ─────────────────────────────────────────────────────────────── *)
+(* Printing *)
 
 let tmpl_pretty : tmpl -> string = function
   | Phase -> "phase"

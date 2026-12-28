@@ -4,7 +4,7 @@
    (repeatable), `r1_corpus_oracle --opt NAME`.  Each has one cell here; R1 and the pass modules read
    the cell, never the environment.
 
-   The environment variable that selected a pass before 2026-09-28 still selects it, so scripts that
+   Where a pass has an environment variable, the variable still selects it, so scripts that
    set it keep working while they move to `--opt`.  It is a deprecated alias: `aliases_in_use` names
    the ones set, and `prepare_qec` reports them.
 

@@ -33,7 +33,7 @@ let release_name = "powerProductRelease"
 let product_name = "powerProduct"
 let pending_name n = n ^ "__pending"
 
-(* ── The release gadget's shape. ─────────────────────────────────────────────────── *)
+(* The release gadget's shape. *)
 
 type shape =
   { k : string; addr : string; pp : string
@@ -77,7 +77,7 @@ let shape_of (g : gadget) : (shape * ast) option =
         (strip [] None (Phase_grid.list_of wire))
   | _ -> None
 
-(* ── The X-factor check. ─────────────────────────────────────────────────────────── *)
+(* The X-factor check. *)
 
 type range = int * int option
 
@@ -229,7 +229,7 @@ let frame_values (file : qppm_file) (point : (string * int) list) : gadget -> (s
         if List.mem name g.gparams && not (passes g name) then None else Some (name, value)) point in
     through @ List.filter (fun (f, _) -> not (List.mem_assoc f through)) (known g)
 
-(* ── The rewrite. ────────────────────────────────────────────────────────────────── *)
+(* The rewrite. *)
 
 type exported = { callee : string; args : gexpr list; kk : gexpr; aa : gexpr; ppp : gexpr; slot_of : gexpr -> gexpr }
 

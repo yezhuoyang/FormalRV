@@ -24,7 +24,7 @@ let ok = function Ok x -> x | Error m -> refuse "%s" m
 (* A multi-code file (YOKED_COLD_STORAGE_PROPOSAL.md, P2-sys): one typed family per code region,
    each block of its family's code.  A1 for every declared code is `Qec_families.admit`'s; the
    other invariants are the validators R2 applies to a mapped file. *)
-(* `magic_in` header clauses (prefetch-magic, owner decision 2026-10-07): every call of a gadget
+(* `magic_in` header clauses (prefetch-magic): every call of a gadget
    that receives a delivered magic state must deliver it, in one of the shapes the authoritative
    check `Qec_magic_in.validate` accepts.  P2 lowers a clause (Sysc_expand
    `magic_inputs`) for the straight-line and passed-on shapes; a loop that delivers the next trip's

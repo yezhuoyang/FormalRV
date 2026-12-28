@@ -54,7 +54,7 @@ let membership (g : group) (p : A.ps) : membership =
 (** The bits of a string lie in the group's row space: an element up to a phase. *)
 let member_up_to_phase (g : group) (p : A.ps) : bool = first_bit g.nq (reduce g p) = None
 
-(* ── One representative. ──────────────────────────────────────────────────── *)
+(* One representative. *)
 
 (** A row of a `cat` declaration: the logical product (letters on logical indices of the block) and
     the physical representative that measures it. *)
@@ -107,7 +107,7 @@ let check_disjoint (reps : Code.oper list) : (unit, string) result =
   in
   go 0 reps
 
-(* ── A table of named representatives without a declared basis. ───────────── *)
+(* A table of named representatives without a declared basis. *)
 
 (** A row of such a table: a Pauli word on the [k] logical qubits (letter i on logical qubit i, `I`
     absent) and a Pauli word on the [n] data qubits. *)

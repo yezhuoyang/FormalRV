@@ -47,11 +47,11 @@ let sum_limit = 65536
 
 type env = (string * itv) list
 
-(* ---- a sum met again ----
+(* A sum met again
 
    A sum of a known trip count is evaluated term by term, and a span or a time of a listing nests
    them.  GidneyEkera2021's inverse QFT runs for a sum of 2.5 million terms, each two sums over the
-   steps of a word; one evaluation took 33 s, and the contract derivation made eight (the span at
+   steps of a word; one evaluation takes 33 s, and the contract derivation makes eight (the span at
    the call, the times of the statements after it, the gadget's runtime and window, the program's
    runtime, the root's services).
 
@@ -65,7 +65,7 @@ type env = (string * itv) list
 
    The memo is open only where the listing's tables no longer change (a term reads them): the
    contract derivation.  Two sums alike in syntax are one.  A sum keeps at most `sum_memo_limit`
-   values; past that it is evaluated as before.  SYSC_BOX_CHECK=1: a sum met again is evaluated
+   values; past that it is evaluated anew.  SYSC_BOX_CHECK=1: a sum met again is evaluated
    again and the two compared. *)
 let sum_memo_limit = 65536
 
@@ -222,7 +222,7 @@ let node (ev : idx -> itv) (sub : env -> idx -> itv) (env : env) (e : idx) : itv
    directly.  A larger one is evaluated with a memo by node, so a shared subterm is read once (the
    tree of a clock can be exponential in its DAG).  The interval is a function of the environment and
    the expression, so both give the same answer.  A memo for every evaluation, and one more for
-   every term of a sum, was most of C1's time on GidneyEkera2021 (402 GB allocated by `C1 qubits`). *)
+   every term of a sum, would be most of C1's time on GidneyEkera2021 (402 GB allocated by `C1 qubits`). *)
 exception Too_large
 let eval_budget = 128
 
@@ -284,7 +284,7 @@ let eval_in (memo : shared) (env : env) (e : idx) : itv =
 (* the upper end, when there is one *)
 let upper (env : env) (e : idx) : int option = snd (eval env e)
 
-(* ---- the boxes ---- *)
+(* The boxes *)
 
 (* A unit called at few distinct argument tuples keeps each of them (an instance: an interval
    per formal, a point when the argument is a number); a bound of an expression of the formals

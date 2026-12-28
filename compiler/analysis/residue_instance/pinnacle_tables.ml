@@ -22,7 +22,7 @@ open Residue_instance
 
 let fail fmt = Printf.ksprintf (fun s -> invalid_arg ("pinnacle tables: " ^ s)) fmt
 
-(* ---- the parameter point ----------------------------------------------- *)
+(* The parameter point *)
 
 type point = {
   primes : int;                    (* P *)
@@ -64,7 +64,7 @@ let layout_errors (p : point) =
 (* T's extent: every prime's stride and the tail's L1 *)
 let extent (p : point) = p.primes * p.stride + p.off_l1 + p.big_w1 * pow2 p.w1
 
-(* ---- the instance -------------------------------------------------------- *)
+(* The instance *)
 
 type instance = { n : Z.t; g : Z.t; h : Z.t; ps : int array; gs : int array }
 
@@ -96,7 +96,7 @@ let instance_md5 (inst : instance) =
       String.concat "," (Array.to_list (Array.map string_of_int inst.ps));
       String.concat "," (Array.to_list (Array.map string_of_int inst.gs)) ]))
 
-(* ---- words --------------------------------------------------------------- *)
+(* Words *)
 
 let popcount (x : int) =
   let rec go x acc = if x = 0 then acc else go (x land (x - 1)) (acc + 1) in
@@ -124,7 +124,7 @@ let powmod b e md =
     else go (b * b mod md) (e lsr 1) (if e land 1 = 1 then acc * b mod md else acc) in
   go (b mod md) e (1 mod md)
 
-(* ---- the lookup values ----------------------------------------------------- *)
+(* The lookup values *)
 
 let l3a ~w3 ~p ~g ~j ~k a =
   ((a land (pow2 w3 - 1)) * pow2 (k * w3) mod p * powmod g ((a lsr w3) * pow2 (j * w3)) p) mod p
@@ -234,7 +234,7 @@ let prime_chunk (p : point) (st : state) (i : int) : chunk =
   end;
   { words; blocks = List.rev !blocks }
 
-(* ---- the certificate ------------------------------------------------------- *)
+(* The certificate *)
 
 (* The set bits of a chunk per class, and the class's word and bit counts. *)
 let chunk_counts (c : chunk) =
@@ -290,7 +290,7 @@ let certificate_lines (p : point) (c : certificate) =
         "set." ^ name, string_of_int totals.(k);
         "counts." ^ name, int_list (Array.to_list c.counts.(k)) ]) classes)
 
-(* ---- the concrete slice of a small point --------------------------------- *)
+(* The concrete slice of a small point *)
 
 (* T[lo, hi) as one list, its words' set-bit counts (`Tpop`) and, per word, its set bits'
    positions from the top bit down, padded with 0 to the width w (`Tpos`, entry e*w + t). *)

@@ -155,7 +155,7 @@ let () =
   let explicit_caller={global_caller with dbody=CForRange("global_n",Lit 0,Lit 2,
     CCall("explicit_inner",[v "global_n"],MGen(Mul(v idx_var,Lit 2))))} in
   ignore(Map_inline.apply {global_file with fgadgets=[explicit_caller;explicit_inner]});
-  (* Negative control: the production fallback formerly treating a non-affine
+  (* Negative control: a fallback that treats a non-affine
      index expression as an offset cannot pass this source-event comparison. *)
   let bad={original with fgadgets=[{(List.hd original.fgadgets) with
     dbody=CCall("inner",[v "n";v "rec"],MGen(Add(v idx_var,v "a")))};

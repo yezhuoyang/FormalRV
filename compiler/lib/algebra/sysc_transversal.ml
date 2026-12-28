@@ -268,7 +268,7 @@ let realise (code : Code.block) (gate : string) : (realisation, string) result =
 let admits (code : Code.block) (gate : string) : (unit, string) result =
   Result.map (fun _ -> ()) (realise code gate)
 
-(* ---- a block and a logical product of a block of another code ----
+(* A block and a logical product of a block of another code
 
    `transversal CX F[e] X[G[b][j1]] ..` and `transversal CX Z[G[b][j1]] .. F[e]`
    (docs/design/COVER_ACCESS_PROPOSAL.md, A).  The cover F[e] is a block of a code with one logical
@@ -392,7 +392,7 @@ let realise_cover (cover : Code.block) (data : Code.block) (letter : Code.pauli)
       let r = try certify_cover cover data letter labels with Invalid_argument m -> Error m in
       Hashtbl.replace cover_memo key r; r
 
-(* ---- a block laid over the union of rows ----
+(* A block laid over the union of rows
 
    `transversal CX F[e] PROD v from lo to hi if mask . X[G[b][j(v)]]`
    (docs/design/COVER_ACCESS_PROPOSAL.md, D).  With q_0 < q_1 < .. the union of the supports of the

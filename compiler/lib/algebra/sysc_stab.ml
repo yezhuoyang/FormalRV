@@ -5,7 +5,7 @@
    random measurement outcome a fresh variable and every deterministic outcome
    an affine form in earlier ones, so a single run covers every branch. *)
 
-(* ---- affine forms: constant bit xor a set of variables ---- *)
+(* Affine forms: constant bit xor a set of variables *)
 
 type aff = { c : bool; vs : int list }   (* vs sorted, distinct *)
 
@@ -22,7 +22,7 @@ let aff_pretty a =
   | false, [] -> "0" | true, [] -> "1"
   | false, _ -> String.concat "+" t | true, _ -> "1+" ^ String.concat "+" t
 
-(* ---- bit rows ---- *)
+(* Bit rows *)
 
 type row = { x : Bytes.t; z : Bytes.t; mutable s : aff }
 
@@ -85,7 +85,7 @@ let rowmul (_n : int) (h : row) (i : row) =
   h.s <- (if e = 2 then aflip s else s);
   xor_into h.x i.x; xor_into h.z i.z
 
-(* ---- the tableau: rows 0..n-1 destabilizers, n..2n-1 stabilizers ---- *)
+(* The tableau: rows 0..n-1 destabilizers, n..2n-1 stabilizers *)
 
 type t = { n : int; rows : row array; mutable next_var : int }
 
@@ -270,7 +270,7 @@ let sign_of (t : t) ?(negative = false) (sites : (int * Code.pauli) list) : aff 
     else None
   end
 
-(* ---- a finished tableau read by qubit ----
+(* A finished tableau read by qubit
 
    The template checker compares a finished simulation with its specification stabilizer by
    stabilizer (`Sysc_templates.against`): hundreds of thousands of `sign_of` queries in a CainXu2026
@@ -332,7 +332,7 @@ let sign_of_cols (t : t) (c : cols) ?(negative = false) (sites : (int * Code.pau
     end
   end
 
-(* ---- conditional Paulis (docs/design/STIM_LER_EXPORT.md, section 6) ----
+(* Conditional Paulis (docs/design/STIM_LER_EXPORT.md, section 6)
 
    [apply_pauli_if t q letter a] applies the Pauli [letter] on qubit [q] when the affine form [a] is 1:
    every row that anticommutes with it has its sign xored with [a].  A reset is a Z measurement

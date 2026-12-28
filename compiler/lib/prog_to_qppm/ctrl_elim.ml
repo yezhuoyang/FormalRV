@@ -1,11 +1,10 @@
 (** Control elimination — the OCaml port of [FormalRV/Descent/CtrlGadget.lean].
 
-    [!!!] why this file exists.  [Pass_dict.run] refuses [CCtrl] over anything
+    Why this file exists.  [Pass_dict.run] refuses [CCtrl] over anything
       but [Rz] ("a quantum control over anything but `Rz` has no PPM image"), and
-      that refusal was correct but terminal: [Shor.prog:139] wraps its whole
-      modexp stage in [ctrl j:], so `qppmc progc Shor` refused, and the
-      [Shor.qppm] on disk could not have been produced by this compiler.  It was
-      produced by the Lean emitter, which owns this pass.  This module is the same
+      that refusal is correct but terminal: [Shor.prog:139] wraps its whole
+      modexp stage in [ctrl j:], so without this pass `qppmc progc Shor` is refused.
+      The Lean emitter has this pass.  This module is the same
       pass, so the OCaml compiler can produce the artifact itself.
 
     Nothing in the four languages is touched.  This is a [circ -> circ] rewrite
@@ -13,16 +12,16 @@
       [Sys_ast] are read, never changed.  The output is ordinary QParam: gates,
       calls and gadget definitions the existing emitter already accepts.  A
       controlled twin is a call to [!ctl!g], exactly as a reversed call is a call
-      to [!rev!g] ([Prog.rev_prefix]) — the direction rides on the NAME.
+      to [!rev!g] ([Prog.rev_prefix]) — the direction rides on the name.
 
-    The invariant is [ctrl_ppm_ready], NOT "control-free".  [ctrl _ (Rz _ _)] is a
+    The invariant is [ctrl_ppm_ready], not "control-free".  [ctrl _ (Rz _ _)] is a
       controlled phase and is a PPM primitive (three Z-rotations, no ancilla, no
       Toffoli), so it is deliberately left standing. *)
 
 open Gexpr
 open Prog
 
-(* ── §1.  NAMES.  [!ctl!g] is the controlled twin of [g]. ─────────────────── *)
+(* §1.  Names.  [!ctl!g] is the controlled twin of [g]. *)
 
 let ctl_prefix = "!ctl!"
 let ctl_name (n : string) : string = ctl_prefix ^ n
@@ -36,7 +35,7 @@ let cw_param = "__cw"
 
 let anc_param = "__anc"
 
-(* ── §2.  The slot table. ──────────────────────────────────────────────────
+(* §2.  The slot table.
 
    It cannot be a formula off the declared widths, and `FormalRV/Descent/CtrlGadget.lean` says
      why: a `.prog`'s `[q: …]` is a conservative bound and the bounds do not nest —
@@ -59,7 +58,7 @@ let slots (n : string) : ctl_slots =
     ever one layer to serve. *)
 let outer_anc : gexpr = Add (Add (Var "m", Mul (Lit 4, bits_e)), Lit 7)
 
-(* ── §3.  The gate spellings the controlled Hadamard needs. ────────────────
+(* §3.  The gate spellings the controlled Hadamard needs.
 
    `Rz q k` is the *negative* standard rotation (`Circ` in `FormalRV/QParam/GateLang/CircAndGadgets.lean`): it puts
      `exp(-i·π/2^k)` on |1>, so `Rz q 0` is `Z`, `Rz q 1` is `S†`, `Rz q 2` is `T†`.
@@ -85,7 +84,7 @@ let ry_neg_c (q : gexpr) : circ =
 let ctrl_h (cw : gexpr) (q : gexpr) : circ =
   CSeq (CSeq (ry_neg_c q, CCtrl (cw, CRz (q, Lit 0))), ry_pos_c q)
 
-(* ── §4.  Map recognisers. ────────────────────────────────────────────────── *)
+(* §4.  Map recognisers. *)
 
 let is_id (m : mapx) : bool = m = map_id
 
@@ -100,7 +99,7 @@ let shift_offset_of (m : mapx) : gexpr option =
   | MGen (Add (e, Var v)) -> if v = idx_var then Some e else None
   | _ -> None
 
-(* ── §5.  The body rule — `ctrlOneG`. ─────────────────────────────────────── *)
+(* §5.  The body rule — `ctrlOneG`. *)
 
 let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
   match c with
@@ -124,7 +123,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
       match ctrl_one anc cw b with Some b' -> Some (CForRangeH (v, lo, hi, b')) | None -> None)
   | CForRangeDown (v, hi, b) -> (
       match ctrl_one anc cw b with Some b' -> Some (CForRangeDown (v, hi, b')) | None -> None)
-  (* Cite the twin.  `cw`/`anc` are appended as wire arguments in the CALLEE's own
+  (* Cite the twin.  `cw`/`anc` are appended as wire arguments in the callee's own
      frame, so an identity placement passes them straight through. *)
   | CCall (n, args, m) ->
       if is_id m then Some (CCall (ctl_name n, args @ [ cw; anc ], m))
@@ -151,7 +150,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
                ( CCXg (cw, Add (o, s.cw)),
                  CEmbed (o, CCall (ctl_name n, args @ [ s.cw; s.anc ], m)) ),
              CCXg (cw, Add (o, s.cw)) ))
-  (* A controlled phase is already A PPM primitive — not eliminated. *)
+  (* A controlled phase is already a PPM primitive — not eliminated. *)
   | CRz (q, k) -> Some (CCtrl (cw, CRz (q, k)))
   (* Controlled Hadamard, via the conjugation that turns it into a controlled phase. *)
   | CH q -> Some (ctrl_h cw q)
@@ -160,7 +159,7 @@ let rec ctrl_one (anc : gexpr) (cw : gexpr) (c : circ) : circ option =
      refused because nesting is peeled bottom-up before this function sees it. *)
   | CMeasure _ | CCif _ | CCifPar _ | CCtrl _ | CEmbed _ -> None
 
-(* ── §6.  Structural predicates. ──────────────────────────────────────────── *)
+(* §6.  Structural predicates. *)
 
 let rec has_ctrl (c : circ) : bool =
   match c with
@@ -200,7 +199,7 @@ let rec ctrl_callees (c : circ) : string list =
   | CForRange (_, _, _, b) | CForRangeH (_, _, _, b) | CForRangeDown (_, _, b) -> ctrl_callees b
   | _ -> []
 
-(* ── §7.  Twinning and its closure. ───────────────────────────────────────── *)
+(* §7.  Twinning and its closure. *)
 
 let twin (d : gadget_decl) : gadget_decl option =
   match ctrl_one (Var anc_param) (Var cw_param) d.dbody with
@@ -219,10 +218,10 @@ let twin (d : gadget_decl) : gadget_decl option =
       calls itself under a control has no finite twin closure, and a partial
       environment would emit calls to twins that do not exist.
 
-    The recursion walks [d.dbody], NOT [t.dbody].  [twin] rewrites every call in
+    The recursion walks [d.dbody], not [t.dbody].  [twin] rewrites every call in
       [d] to a call of the twin, so [called_names t.dbody] is a list of already
       prefixed names; recursing on those asks for the twin of [!ctl!leaf] and finds
-      nothing.  This one token is what made the Lean closure fail for Shor. *)
+      nothing, and the closure then fails for Shor. *)
 let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) :
     gadget_decl list option =
   match names with
@@ -239,7 +238,7 @@ let rec ctl_close (genv : gadget_decl list) (fuel : int) (names : string list) :
             | None -> None
             | Some t -> ctl_close (t :: genv) (fuel - 1) (called_names d.dbody @ ns)))
 
-(* ── §8.  The top-level pass — `elimCtrlG`. ───────────────────────────────── *)
+(* §8.  The top-level pass — `elimCtrlG`. *)
 
 let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   match c with
@@ -272,13 +271,13 @@ let rec elim_ctrl_g (anc : gexpr) (c : circ) : circ option =
   | CEmbed (o, b) -> if ctrl_ppm_ready b then Some (CEmbed (o, b)) else None
   | leaf -> Some leaf
 
-(* ── §9.  The driver, over a whole parsed `.prog`. ────────────────────────── *)
+(* §9.  The driver, over a whole parsed `.prog`. *)
 
 exception Refuse of string
 
 (** Eliminate every eliminable control in the file's programs, and append the
     controlled twins the rewrite cites.  A file with no control comes back
-    UNCHANGED and byte-identical, so the other 20 corpus units are untouched. *)
+    unchanged and byte-identical, so the other 20 corpus units are untouched. *)
 let descend (f : prog_file) : prog_file =
   let needs = List.exists (fun (d : prog_decl) -> has_ctrl d.pbody) f.fprograms in
   if not needs then f

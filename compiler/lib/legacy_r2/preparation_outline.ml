@@ -94,7 +94,7 @@ let difference actual local =
       IndexNodes.add removed expression result;result in
   match remove_whole actual with Some _ as result->result | None->
   (* Keep multiplicities compressed when the same additive child is shared.
-     This is exactly the old whole-term cancellation, without materializing
+     This is exactly whole-term cancellation, without materializing
      one list entry per occurrence in the expanded expression tree. *)
   let memo=IndexNodes.create 64 and ids=FoldMemo.create 64 and atoms=Hashtbl.create 64 in
   let atom term = match FoldMemo.find_opt ids term with

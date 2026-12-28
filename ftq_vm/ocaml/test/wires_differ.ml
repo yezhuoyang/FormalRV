@@ -32,8 +32,8 @@
    Some items put an operand out of its register exactly when the two wires are the same: a
    summary used for such a call would hide the refusal the oracle gives.
 
-   The first version of the rule passed all of the above and was broken by an independent review
-   (2026-10-13) with shapes this test did not build. They are built now:
+   A rule can pass all of the above and still be wrong on the following shapes, which the test
+   also builds:
    - the second wire is no parameter (it is a loop bound of its own), so the form stands on a
      parameter and a number: the rule does not apply, and a trip that "may run" must not be
      charged in place of the refusal;
@@ -211,7 +211,7 @@ let make st k : case =
     | _ -> let n = 2 + int 3 and m = 2 + int 3 in Grid (n, m, int (top - n + 1), int (top - m + 1))) in
   { pieces; outer; program; explicit; limit }
 
-(* ---- running the VM ---- *)
+(* Running the VM *)
 
 let switch = "FORMALRV_VM_NO_WIRES_DIFFER"
 let environment extra =

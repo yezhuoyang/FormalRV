@@ -1,4 +1,4 @@
-(* Admission of high-rate surgery stated at the .qec layer (owner decisions 2026-10-06).
+(* Admission of high-rate surgery stated at the .qec layer.
 
    This is the certificate the generator is checked against; it never trusts the generator.  For the ideal
    circuit (fault tolerance is out of scope) it checks, per `part` against its declared code:
@@ -56,7 +56,7 @@ let acc_report what =
     Hashtbl.reset acc_tbl
   end
 
-(* ---- one part against its code ---- *)
+(* One part against its code *)
 type part_view = {
   part : surgery_part; code : Code.block; gives : (int * ps) list;
   nq : int;                               (* data qubits + part ancilla: the width of the strings below *)
@@ -426,7 +426,7 @@ let select_graph_protocol ?(syms=[]) ~codes ~parts ~(system : surgery_system) ~c
        | _ -> bad ())
   | _ -> bad ()
 
-(* ---- systems and statements ---- *)
+(* Systems and statements *)
 (* echelon bases over GF(2): [add] keeps a vector if it is independent, [reduce] clears every pivot *)
 let first_one v = let rec go i = if i >= 8 * Bytes.length v then None else if get v i then Some i else go (i + 1) in go 0
 let echelon () =

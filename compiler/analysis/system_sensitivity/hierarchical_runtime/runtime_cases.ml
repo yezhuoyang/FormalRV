@@ -189,8 +189,8 @@ let () =
   (* Past the shared memo's budget the tables of the deepest calls go first: a
      call repeated around many distinct inner calls whose entries fill the memo
      is still found again (the textbook program's 4,096 multiplications, each
-     around 10^4 inner calls). Restarting every table dropped the repeated
-     call's entry each time it was added, and every call was walked anew. *)
+     around 10^4 inner calls). Restarting every table would drop the repeated
+     call's entry each time it is added, and every call would be walked anew. *)
   let lp=Longest_path.create `Generate in
   let inner=List.init 60 (fun k -> Layer_walk.Plan_shared (k+1,charge (unit lp [ev "g" [|0;1|]] [5]))) in
   let outer=Layer_walk.Plan_shared (1000,seq inner) in
@@ -286,8 +286,8 @@ let () =
     let r=Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~point:[]
       ~arrays:(fun _ _ -> None) ~unknown_tables:[] {file with body=surgery} in
     check (Printf.sprintf "a native surgery is timed as a merge: 210 (got %d)" r.ticks) (r.ticks=210);
-    (* A guard on a decoded band over a unit that writes a piece of that band (review,
-       2026-12-05): the guard reads CRec[0, 2), and a parity under it, beside the call that
+    (* A guard on a decoded band over a unit that writes a piece of that band:
+       the guard reads CRec[0, 2), and a parity under it, beside the call that
        makes the guard an envelope, writes CRec[1, 3) at no time, at the guard's latest
        write, so the marks tie. A band read and a band write are never one record, so
        only their intervals tell; the guard rule refuses it. *)
@@ -405,7 +405,7 @@ let () =
     check "the covered row keys the unit"
       (keys ["for 0 <= i < 2:";"  lay(0, i, 0, 0, 0, 0, 0, Data, Aux, LogicalAncilla)"]=2);
 
-    (* ---- The cut of a stage into units changes nothing (QEC) ----
+    (* The cut of a stage into units changes nothing (QEC).
        [cuts gadgets body]: the stage walked with every gadget a unit, and with each of the
        gadgets of [timed] a unit and the others walked through their loops and calls. *)
     let header name formals = Printf.sprintf
@@ -478,7 +478,7 @@ let () =
     (* the plan made first, on the first trip's placement, leaves its instance behind *)
     check "a loop whose cell is read after it: one form, a placement a trip"
       (let forms,placements=units (looped tail) in forms=1 && placements >= 4);
-    (* ---- `walk wide-inputs`: a family selected by host-input source cells (`mask=input`)
+    (* `walk wide-inputs`: a family selected by host-input source cells (`mask=input`)
        reads every source cell at once. [lookup a cb]: an entry merge whose members are
        selected by the cells c[cb], c[cb+1] (table T unavailable: both members taken), on
        logical ancilla a. *)
@@ -535,7 +535,7 @@ let () =
     let n',_=wi_cmp "overlapping bands, unrolled" wi_unrolled in
     check "wide-inputs: exact looped and unrolled agree" (n=n');
     check "wide-inputs: the timed unit, exact and wide" (let a,b=wi_cmp ~timed:["t"] "overlapping bands, t timed" wi_looped in a=n && b >= a);
-    (* ---- REVIEW round 2 (hrs-review-20261204) ---- *)
+    (* Review cases, round 2 *)
     let r2_wide ?(timed=[]) file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let r2_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
@@ -657,7 +657,7 @@ let () =
       (List.init 4 (fun i -> Printf.sprintf "t(%d, %s)" (i*3+7) rest)) in
     same "a wide parity in every trip of a loop on cells that move with its trips" (wide_walk unrolled_wide) [wide_walk looped_wide];
     check "a loop with a wide parity in every trip: one form, the placement of its first trip" (wide_units looped_wide=(1,1));
-    (* ---- REVIEW (hrs-review-20261204): try to break the relocated-loop / Program_all join ---- *)
+    (* Review cases: attempts to break the relocated-loop / Program_all join *)
     let rv_wide file = (Layer_runtime.qec ~lp:(Longest_path.create `Generate) ~services ~timed:[] ~wide_parity:2
       ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] file).ticks in
     let rv_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
@@ -675,7 +675,7 @@ let () =
         "narrow_unrolled",(fun () -> walk (rv_unr ?tr n head tail));
         "wide_looped",(fun () -> rv_wide (rv_loop ?tr n head tail));
         "narrow_looped",(fun () -> walk (rv_loop ?tr n head tail))] in
-    (* T1: a wide parity BEFORE the loop that reads a cell stored late: each trip's store
+    (* T1: a wide parity before the loop that reads a cell stored late: each trip's store
        must wait for the parity's read (write after read). *)
     let late = ["extract Data[1][0] rounds=300 using ancilla[5,6) -> syndrome[200,500)";"decode rounds=300 syndrome[200,500)";
       "measure X[Data[1][0]] -> c[40,43)";"decode rounds=1 c[40,43)";"source c[2] <- c[40,43)";
@@ -745,7 +745,7 @@ let () =
       (walk (rv_unr ~tr:trip2 40 [] (rv_par 40 200))) [rv_wide (rv_unr ~tr:trip2 40 [] (rv_par 40 200));rv_wide (rv_loop ~tr:trip2 40 [] (rv_par 40 200))];
     same "T10: the same with the trip a shared call" (rv_wide_t ~timed:["t"] (rv_mid_unr 40 (rv_par 4 200)))
       [rv_wide_t ~timed:["t"] (rv_mid_loop 40 (rv_par 4 200));rv_wide_t ~timed:["t"] (rv_mid_same 40 (rv_par 4 200))];
-    (* ---- REVIEW round 4 (hrs-review-20261204): `walk marks` with `walk wide-parities` ---- *)
+    (* Review cases, round 4: `walk marks` with `walk wide-parities` *)
     let r4_qec ?(timed=[]) ?(decompose=[]) ?(shared_calls=false) ~marks ~wide file =
       let lp=Longest_path.create `Generate in
       lp.marks_key <- marks;
@@ -870,7 +870,7 @@ let () =
     check (Printf.sprintf "an unavailable formal of a walked gadget reserves at every call: 10 (got %d)" (reserved ["mid"]))
       (reserved ["mid"]=10) in
 
-  (* ---- The cut changes nothing at the measurement layer ---- *)
+  (* The cut changes nothing at the measurement layer *)
   let () =
     let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
       "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
@@ -936,7 +936,7 @@ let () =
     and written = tree @ v @ program (List.concat (List.init 2 (fun i ->
       Printf.sprintf "v(%d) @ id()" i :: List.init 2 (fun j -> Printf.sprintf "tree(2, %d) @ id()" (7+3*j+6*i))))) in
     same "PPM: a tree of calls in a nest whose outer trips differ" (walk written) [walk lookups];
-    (* ---- REVIEW round 3 (hrs-review-20261204): the PPM layer ---- *)
+    (* Review cases, round 3: the PPM layer *)
     let r3_try f = try string_of_int (f ()) with e -> "EXN " ^ Printexc.to_string e in
     let r3_wide ?(timed=[]) ?(decompose=[]) lines = (Layer_runtime.qppm ~lp:(Longest_path.create `Generate) ~services ~timed ~decompose
       ~wide_parity:2 ~point:[] ~arrays:(fun _ _ -> None) ~unknown_tables:[] (Qppm_parse.parse_file (String.concat "\n" (lines @ [""])))).ticks in
@@ -1074,12 +1074,12 @@ let () =
     check (Printf.sprintf "PPM: a lookup whose outcomes each lie on one side of its calls of itself: 81 a unit, 86 walked (got %d and %d)"
       (walk look) (walk ~decompose:["look"] look)) (walk look=81 && walk ~decompose:["look"] look=86) in
 
-  (* ---- `walk one-record <root>`: the source cells named under the calls of a gadget
+  (* `walk one-record <root>`: the source cells named under the calls of a gadget
      are one record. The merged walk is at least the true longest path (the program as
      one unit, cells exact) and at least the exact walk of the same cut; a program that
      names a merged cell outside the subtree is refused at planning, and a merge that
      leaves one gadget of the subtree out falls below the true longest path (so the
-     first check catches it). ---- *)
+     first check catches it). *)
   let () =
     let services=Runtime_spec.parse_services (String.concat "\n" ["services s";"tick 1 ns";
       "service joint_pauli_product_measurement 3 ns";"service single_qubit_measurement 1 ns";
@@ -1150,7 +1150,7 @@ let () =
     check (Printf.sprintf "one-record: a looped root, a cell past its span accepted, at least the true longest path (%d >= %d)" wm wt) (wm >= wt);
     by_check "a cell inside a looped root's span that no trip names" (fun () ->
       walk ~decompose:["top"] ~one_record:"wl" (wstage ["measure Z q[2] -> c[1001]"]));
-    (* A guard on the one record over a unit that writes it (review, 2026-12-05): a(41)
+    (* A guard on the one record over a unit that writes it: a(41)
        writes c[42] under `when c[42]`; the exact walk refuses it by its write marks, and
        with the merge the guard's latest write is the one record's, the end of the loop,
        onto which the zero-duration parity is raised, so the marks tie. The rule by record
@@ -1171,10 +1171,10 @@ let () =
     check (Printf.sprintf "one-record: left to the write marks, the guard falls below the true longest path (%d < %d)" marks_only bt)
       (marks_only < bt);
     Printf.printf "ONE-RECORD guard: true %d, left to the marks %d\n%!" bt marks_only;
-    (* The guard rule holds in every walk, with no option (review, 2026-12-05): r(40)
+    (* The guard rule holds in every walk, with no option: r(40)
        calls a(41) under `when c[42]`, and a's zero-duration parity writes c[42] at the
-       guard's latest write, so the write marks tie and the walk took it before the
-       rule. The rule refuses it; turned off, the walk accepts it. *)
+       guard's latest write, so the write marks tie.
+       The rule refuses it; turned off, the walk accepts it. *)
     let by_rule ?(names="") name f = match f () with
       | v -> check (Printf.sprintf "the guard rule refuses %s: accepted (%d)" name v) false
       | exception Invalid_argument m ->
@@ -1203,7 +1203,7 @@ let () =
       (fun () -> walk ~decompose:["top";"r"] over);
     let ooff=walk ~decompose:["top";"r"] ~guard_rule:false over in
     Printf.printf "GUARD-RULE overlap: true %d, without the rule %d\n%!" ot ooff;
-    (* The review's case of overlap (run_overlap.qppm): `when m[0]` reads the run [0, 1),
+    (* A case of overlap (run_overlap.qppm): `when m[0]` reads the run [0, 1),
        and the unit under it writes m[0] in its run [0, 2); one unit takes 23, and the
        cut walk without the rule takes 22, below it. *)
     let rover = ["gadget z():";"  frame X q[3]";"gadget w():";"  measure Z q[0] -> m[0]";"  when m[0]:";
@@ -1231,8 +1231,8 @@ let () =
       truth exact merged mid merged_unit broken m2 t2
       (walk ~decompose:["top";"r"] ~one_record:"r" ~one_record_keep_cut:true s) exact in
 
-  (* ---- The cut changes nothing at the program layer: a Toffoli of a timed macro takes
-     10, nothing else takes time ---- *)
+  (* The cut changes nothing at the program layer: a Toffoli of a timed macro takes
+     10, nothing else takes time *)
   let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let walk macros lines =
@@ -1260,10 +1260,10 @@ let () =
         @ program ["all() @ id()"]);
       walk ["t"] (t @ program ["t(0) @ id()";"measure (2) ↦ c[5]";"when c[5]:";"  t(3) @ id()"])] in
 
-  (* ---- `walk wide-parities` at the program layer: a parity guard over more than
+  (* `walk wide-parities` at the program layer: a parity guard over more than
      [wide_parity] records reads every program record (Program_all) instead of each. A
      Toffoli of a timed macro takes 10. Wide against the records read one by one (the exact
-     longest path) where the parity reads every record stored, looped against written out. ---- *)
+     longest path) where the parity reads every record stored, looped against written out. *)
   let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in
@@ -1350,7 +1350,7 @@ let () =
       [[],["p";"s"],unrolled ~g:(g_p 40) 40 [] par;[],["p";"s"],looped ~g:(g_p 40) 40 [] par;[],["h";"p";"s"],looped ~g:(g_h @ g_p 4) 24 late [];
        [],["s"],t3 lp3 16;[],["p";"s";"w"],t11;["mid"],["p";"s";"w"],t13;["mid"],m,t13b] in
 
-  (* ---- REVIEW round 5 (hrs-review-20261204): the prog layer ---- *)
+  (* Review cases, round 5: the prog layer *)
   let () =
     let services=Runtime_spec.parse_services "services s\ntick 1 ns\nservice tof 10 ns\n" in
     let parse lines = Prog.parse_file (String.concat "\n" (("map id()(i) = i" :: "" :: lines) @ [""])) in

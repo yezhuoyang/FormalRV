@@ -148,7 +148,7 @@ and recast_write holder from p =
     | x -> x in
   go p
 
-(* ── With `pending-release`: nothing of the lookup's release stays in place. ──────── *)
+(* With `pending-release`: nothing of the lookup's release stays in place. *)
 
 let pending_of_release = release_name ^ "__pending"
 

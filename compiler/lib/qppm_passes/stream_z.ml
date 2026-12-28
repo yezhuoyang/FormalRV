@@ -23,7 +23,7 @@
 
    Two kinds of read.
 
-   1. A WINDOW of leaves.  Within one statement sequence (a loop body, a branch, a conditional
+   1. A window of leaves.  Within one statement sequence (a loop body, a branch, a conditional
       body, a body), never across control flow, a window is a maximal run of consecutive leaves
         - each a measurement (`MeasP`, `Meas`), a frame (`FrameP`), a rotation (`PpmRot`), a magic
           preparation (`PrepMagic`) or a `when` of such leaves,
@@ -32,7 +32,7 @@
       trimmed to start and end at a leaf that touches c.  The leaves between split and erase use
       the scratch wire slo, the first wire of the scratch range.
 
-   2. A CALL `g(args) @ id()` whose data wires straddle a cold family and one hot family, where
+   2. A call `g(args) @ id()` whose data wires straddle a cold family and one hot family, where
       every cold wire is used only as Z, from one access pattern (one wire expression, at most one
       loop binder, strictly increasing in it), and every access of the callee is `base + offset`
       for exactly one of g's base formals: a formal that occurs in g's body only as the additive
@@ -168,7 +168,7 @@ let rec pp (e : gexpr) : string =
        | Sum _ -> "<sum>"
        | _ -> "<expression>")
 
-(* ── Statements and their data factors. ──────────────────────────────────── *)
+(* Statements and their data factors. *)
 
 let rec pure = function
   | Nop | MeasP _ | Meas _ | FrameP _ | PpmRot _ | PrepMagic _ -> true
@@ -215,7 +215,7 @@ let rec iter_exprs (f : gexpr -> unit) (p : ast) : unit =
   | Gate (GateCCX (a, b, c)) -> f a; f b; f c
   | Rot r -> f r.rexp; List.iter factor r.raxis
 
-(* ── Accesses: what a body does to the data wires. ───────────────────────── *)
+(* Accesses: what a body does to the data wires. *)
 
 type access = { wire : gexpr; binders : (string * gexpr * gexpr) list; kind : pkind }
 
@@ -337,7 +337,7 @@ let rec base_only sm stack name p : bool =
         r
       end
 
-(* ── The scratch range and the pass state. ───────────────────────────────── *)
+(* The scratch range and the pass state. *)
 
 type scratch = { sfam : Code_layout.family; slo : gexpr; shi : gexpr; mutable checked : bool }
 
@@ -380,7 +380,7 @@ let family_of st binders wire =
         | exception Refused m -> Error m in
       Hashtbl.add st.memo key r; r
 
-(* ── Facts the compiler cannot prove are carried as `requires`. ──────────── *)
+(* Facts the compiler cannot prove are carried as `requires`. *)
 
 (* The clause "for every trip of the enclosing loops, a <= b". *)
 let le_clause (loops : loop list) a b =
@@ -417,7 +417,7 @@ let check_scratch st ~home (s : scratch) =
     need st ~home [] (Add (s.slo, Lit 1)) s.shi
   end
 
-(* ── Windows of leaves. ──────────────────────────────────────────────────── *)
+(* Windows of leaves. *)
 
 type touch =
   { cold : (string * gexpr) list     (* cold family, wire expression: the distinct ones *)
@@ -477,7 +477,7 @@ let loop_problem (loops : loop list) =
           | None -> go (l.v :: seen) rest in
   go [] outer_first
 
-(* ── Calls. ──────────────────────────────────────────────────────────────── *)
+(* Calls. *)
 
 type call_result =
   | Not_a_candidate
@@ -541,7 +541,7 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
   else
   let what = Printf.sprintf "%s%s: call `%s`" where (pp_loops loops) g.gname in
   match
-    (* ---- the checks; each failure keeps the call ---- *)
+    (* The checks; each failure keeps the call *)
     let hot_fams = List.sort_uniq compare (List.map (fun (_, _, c) -> match c with
       | Ok n -> n | Error m -> stop "a wire of the callee is not placed in one family: %s" m) others) in
     let hot_fam = match hot_fams with [ f ] -> f
@@ -651,7 +651,7 @@ let call_window st ~home ~mode where loops (g : gadget) args : call_result =
           ignore hot_fam;
           Rewritten ([ splits; Call (g.gname, args', MapShift delta); erases ], line)
 
-(* ── General-basis move (extends P4; docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5). ───────────
+(* General-basis move (extends P4; docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5).
 
    A cold logical c that is used in arbitrary bases (X, Y, Z, a rotation, a measurement) by a span of
    statements of one sequence is moved to a hot scratch wire h, the span runs on h, and c comes back
@@ -792,7 +792,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
     | Ok _ -> `Hot
     | Error _ -> `Unknown in
   (* the candidate cold wires: a non-Z use of a binder-free cold wire *)
-  (* only a CALL that uses the wire in a non-Z basis starts a move: a leaf reading it as X or Y beside
+  (* only a call that uses the wire in a non-Z basis starts a move: a leaf reading it as X or Y beside
      hot operands keeps its own handling (the window pass, which refuses it) *)
   let rec has_call = function
     | Call _ -> true
@@ -927,7 +927,7 @@ let move_sequence ~mode st ~home where loops (stmts : ast array) : ast array * b
                    with Stop why -> keep why))) !keys in
   (!result, progressed)
 
-(* ── The scan. ───────────────────────────────────────────────────────────── *)
+(* The scan. *)
 
 (* [scan ~mode st home where loops body] returns the body with its reads rewritten when [mode] is
    [None]; with [Some reason] every candidate is reported and kept, for that reason. *)
@@ -1067,7 +1067,7 @@ and sequence ~mode st ~home where loops body : ast =
   close ();
   if not !changed then body else seq_all (List.rev !out)
 
-(* ── The scratch range must be untouched by the source. ──────────────────── *)
+(* The scratch range must be untouched by the source. *)
 
 (* Disjointness of a wire term from a scratch range: the term lies wholly below or above it. *)
 let disjoint (s : scratch) (t : Code_layout.term) =
@@ -1116,7 +1116,7 @@ let scratch_untouched sm (file : qppm_file) (s : scratch) : (unit, string) resul
            | None -> Ok ()
            | Some why -> Error why)
 
-(* ── The pass. ───────────────────────────────────────────────────────────── *)
+(* The pass. *)
 
 let empty_report () =
   { rewritten = 0; calls = 0; kept = 0; records = []; obligations = []; log = [] }

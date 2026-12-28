@@ -5,8 +5,8 @@
    the index substituted, when n = 1 (always: one copy, nothing grows), or when 1 < n <= 8,
    the body is at most 64 statements and defines no group (so no group is defined twice).
    A loop of more trips stays a loop even when its copies would be few statements: unrolled,
-   its trips join their segment, and a segment over the pipeliner's item limit is no longer
-   pipelined (GE2021's phase-up, 2026-10-01).  A loop of 0 trips is dropped.  P6 schedules every loop as a barrier; an
+   its trips join their segment, and a segment over the pipeliner's item limit is not
+   pipelined (GE2021's phase-up).  A loop of 0 trips is dropped.  P6 schedules every loop as a barrier; an
    unrolled body joins its segment, where the list scheduler overlaps independent work.
    C2 has already checked the templates; substitution does not change a template. *)
 
@@ -118,7 +118,7 @@ let rec subst_prog (sub : (string * idx) list) (p : prog) : prog =
 (* Rename quantum and record groups (`Def`/`IDef` names and their uses).  A use is also a
    group's base address `rv_base_g` in any index: a call argument (a round helper's frame, a
    ladder's check qubit), a loop bound, a selector.  Renaming the definitions and qubits
-   without the bases left a peeled call naming the other copy's group (Gidney2025 with
+   without the bases leaves a peeled call naming the other copy's group (Gidney2025 with
    `peel-first`, refused by C4; design doc F26).
    A caller's new name is the old one and a suffix that starts with `#`: `Sysc_ir.group_origin`
    reads the old name back from it. *)
@@ -260,9 +260,9 @@ let scaled_presences = ref false
    counts arm 1 by the presence and arm 0 by its complement.  None when a dispatch is on
    anything else.  `presence-split` must keep it: compared before and after at sampled
    valuations (Sysc_prove.sample_violation, both ways), a translation check beside the proofs.
-   Literal counts are added as they meet: a chain of one `+ 1` per operation (a whole-block
-   readout, one measurement per qubit of the block) was thousands deep in Gidney2025's program
-   unit, and comparing two such chains held P presence-split for hours. *)
+   Literal counts are added as they meet: otherwise a chain of one `+ 1` per operation (a
+   whole-block readout, one measurement per qubit of the block) is thousands deep in Gidney2025's
+   program unit, and comparing two such chains holds P presence-split for hours. *)
 let census (p : prog) : (string * idx) list option =
   let depth = ref 0 in
   let add acc (k, e) = match List.assoc_opt k acc with
@@ -300,8 +300,8 @@ let same_census (a : prog) (b : prog) : bool =
         Sysc_prove.sample_violation x y = None && Sysc_prove.sample_violation y x = None) keys
   | _ -> false
 
-(* ---- presences that read an index: their breakpoints, and what a range of the index decides
-   (`presence-split`, and L2's demand, `split_sums`) ---- *)
+(* Presences that read an index: their breakpoints, and what a range of the index decides
+   (`presence-split`, and L2's demand, `split_sums`) *)
 
 (* e = c*v + k with c and k free of v, c >= 1 under the unit's preconditions and c not 1 (the
    scaled index of a window loop's partial last window, min(c, a - c*v)) *)
@@ -726,7 +726,7 @@ let cut_inner ~(tag : string) (v : string) (lo : idx) (hi : idx) (d : int) (body
     then rename_groups (fun g -> if defines_group g body then g ^ tag else g) near_body else near_body in
   (For (v, lo, far_hi, body), For (v, Lit 0, Lit d, near_body))
 
-(* `distance-loops`, the depth form (2026-10-18).  A loop whose trips call word walks at its own
+(* `distance-loops`, the depth form.  A loop whose trips call word walks at its own
    index plus a literal,
 
      for lo <= v < hi:  B(v)          with a walk called at `v + c`
@@ -884,7 +884,7 @@ and cut_by_distance callee (t : string) (olo : idx) (ohi : idx) (obody : prog) :
      for 0 <= v < min(hi, b1) ; for min(hi, b1) <= v < min(hi, b2) ; ... ; for min(hi, bn) <= v < hi
 
    The ranges are consecutive and end at hi whatever hi is (min(hi, b) is nondecreasing in b and
-   at most hi), so the trips and their order are the original's at EVERY valuation: the cut
+   at most hi), so the trips and their order are the original's at every valuation: the cut
    points decide only the cost.  They are chosen where the callee changes its form with the
    argument (`distance-loops` gives a callee two outer loops of which one runs, by how far the
    trip is into its window; a wire pair that straddles two code blocks), so that a reader of the
@@ -1159,7 +1159,7 @@ let regime_points (callee : string -> (string list * prog) option) (env : string
                  index to its last: no two of its trips are alike, so a reader walks them one by
                  one whether they are printed as one range or as many, and every printed range is
                  a pair of address frames more for the allocation check to separate (126 ranges of
-                 CainXu2026's transform: that check alone ran for over 12 minutes).  A turn is
+                 CainXu2026's transform: that check alone runs for over 12 minutes).  A turn is
                  always a cut: on a range across it a reader would charge both of the callee's
                  loops at every trip. *)
               let points = ref [] in

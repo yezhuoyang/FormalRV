@@ -1,9 +1,9 @@
-(* The factory rate check (FACTORY_RATE, 2026-11-01): does production keep up with a listing's magic demand?
+(* The factory rate check (FACTORY_RATE): does production keep up with a listing's magic demand?
 
    The VM charges a `request_magic` for its hold on one factory slot.  A listing compiled against buffered factories
    (the latencies of `Sysc_machine` set near zero, so a state is on hand when asked for) keeps that check but
-   no longer holds a factory for the time a state takes, so nothing in it bounds the rate.  This evaluator reads the
-   listing and the machine with the true latencies:
+   does not hold a factory for the time a state takes, so nothing in it bounds the rate.  This evaluator
+   reads the listing and the machine with the true latencies:
    - a request of kind k weighs L_k, the factory time it costs (`latency` of its contract);
    - a loop of n >= 2 trips with pitch P sustains (the most a trip weighs) / P;
    - loops and calls overlapping in a unit add;

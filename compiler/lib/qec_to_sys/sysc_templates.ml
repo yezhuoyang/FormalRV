@@ -64,7 +64,7 @@ type sim = { t : T.t; data : string list; outs : (string, T.aff) Hashtbl.t }
    input data (and so get a Choi reference); every other qubit starts in |0>. *)
 (* Classical control in a simulated fragment (`product-ladders`, S1 phase 2a):
    - a source record cell (`src:` key) that no operation wrote reads `source key`, a value of
-     the instance (the host input it stands for); without `source` it is refused as before;
+     the instance (the host input it stands for); without `source` it is refused;
    - an operation whose environment binds `?g` to k runs under guard k of `guards`: its bands,
      one bit each, must hold constant values when the operation is reached (records computed
      from source cells and constants), and it runs only when all are 1 (all 0 when `negated k`).
@@ -106,7 +106,7 @@ let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -
     ?(negated : int -> bool = fun _ -> false) ?(recycle = false)
     (ops : (op * (string * int) list) list) : plan =
   (* each operand's key, computed once (a data key normalizes a symbolic address: computed per pass and per
-     operand, it was most of an LP24 merge's check) *)
+     operand, it would be most of an LP24 merge's check) *)
   let ops_a = Array.of_list ops in
   let op_keys = Array.map (fun (o, env) -> List.map (fun q -> (q, key env q)) (op_qubits o)) ops_a in
   (* `is_data` once per key (it is read per operand below) *)
@@ -115,7 +115,7 @@ let prepare ~(key : (string * int) list -> qubit -> string) ~(is_data : string -
     fun k -> match Hashtbl.find_opt seen k with
       | Some b -> b
       | None -> let b = is_data k in Hashtbl.replace seen k b; b in
-  (* the keys in first-use order; a table for membership (a list scan per operand was
+  (* the keys in first-use order; a table for membership (a list scan per operand is
      quadratic in the fragment's size) *)
   let plus = List.map (fun q -> key [] q) plus in
   let keys = ref [] and seen = Hashtbl.create 1024 in
@@ -313,7 +313,7 @@ let against ~(what : string) (sim : sim) (obs : (string * Code.pauli) list) (neg
             what (T.aff_pretty s) (T.aff_pretty expect)
   done
 
-(* ---- round helpers ---- *)
+(* Round helpers *)
 
 (* `contact-rounds`: a variant's body less its contacts, which must be its first operations, exactly the
    registry's (each from cat qubit kbase + j onto site i), with no other operation on a cat qubit: then each
@@ -445,7 +445,7 @@ let rec check_helper (code : Code.block) (u : unit_) : int =
       (List.map (fun (i, p) -> (site i, p)) h.Code.sites) h.Code.negative out) chunks;
   List.length chunks
 
-(* ---- merges ---- *)
+(* Merges *)
 
 let rec partitions = function
   | [] -> [ [] ]
@@ -652,7 +652,7 @@ let run_merge (j : merge_job) : float * float =
   end else against ~what:j.mj_what sim obs negative outcome;
   (t1 -. t0, Unix.gettimeofday () -. t1)
 
-(* ---- family merges and cat checks, as emitted ----
+(* Family merges and cat checks, as emitted
 
    The certificate of a family merge (above) is built at one member.  Here the statements P2
    emits for the merge itself (the rounds with their family loops, the cat preparation and
@@ -867,7 +867,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
       let unevaluated = ref 0 in
       (* every instance is prepared here, in order (its names evaluated: Sysc_lin and Gexpr share memo tables); the
          simulations and comparisons then run in parallel (Work_pool) and are counted in that order.  The first
-         instance that fails ends the preparation, as it ended the check. *)
+         instance that fails ends the preparation, as it ends the check. *)
       let t_prep = ref 0.0 and items = ref [] and stopped = ref false in
       Hashtbl.iter (fun (size, masks, partition) (assign, mode) ->
         if not !stopped then begin
@@ -890,7 +890,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
         let close_sym sub e = fold (resolve (fold (subst_idx sub e))) in
         (* an index whose names all have literal values is evaluated directly (the same natural
            as substituting and folding; a name without a value, a table maximum or an overflow
-           takes the symbolic path, which refuses as before) *)
+           takes the symbolic path, which refuses) *)
         let close sub e =
           match (try Some (idx_eval (fun x -> match List.assoc_opt x sub with
                              | Some (Lit k) -> k
@@ -1104,7 +1104,7 @@ let family_instances (code : Code.block) (c : Sysc_expand.merge_cert) : int =
                        :: !obligations;
       !checked
 
-(* ---- representative helpers ----
+(* Representative helpers
 
    Alternative j of a ladder helper must be, exactly, the controlled Pauli of the
    declared row K[j] from the check qubit `cq`: one CNOT/CY/CZ per site of the row (X/Y/Z)
@@ -1167,7 +1167,7 @@ let block_offset ~(port : bool) (what : string) (q : qubit) : int =
       | [ ("dbase", 1) ], c -> c
       | _ -> mismatch "%s: target `%s` is not dbase + a literal site" what (pp e)
 
-(* ---- fan-out ladders: the arm rule (C2 and L1) ----
+(* Fan-out ladders: the arm rule (C2 and L1)
 
    An arm of a `fanLadder` helper, as its operations in order, over the controls cq (`FCq`)
    and the workspace cells cw + i (`FCw i`).  The walk keeps, per control x, the bit s(x):
@@ -1337,7 +1337,7 @@ let check_fan_callers (u : unit_) : unit =
     let unnamed where e = match named e with
       | [] -> () | g :: _ -> mismatch "%s: the fan workspace %s is named in %s" what g where in
     (* the place is printed only for a refusal: printing every operation of a unit for each of
-       its indices took 50 minutes on a large program (F56) *)
+       its indices takes 50 minutes on a large program (F56) *)
     let unnamed_at (where : unit -> string) e = match named e with
       | [] -> () | g :: _ -> mismatch "%s: the fan workspace %s is named in %s" what g (where ()) in
     let defined : (string, idx) Hashtbl.t = Hashtbl.create 8 in
@@ -1375,7 +1375,7 @@ let check_fan_callers (u : unit_) : unit =
     go u.ubody
   end
 
-(* ---- the pass ---- *)
+(* The pass *)
 
 type report = { helper_checks : int; merges : int; merge_cases : int; family_cases : int; unverified : string list
               ; side_conditions : string list
@@ -1393,7 +1393,7 @@ let under_unit_facts (unit_name : string) (k : unit -> 'a) : 'a =
 (* Every merge, its shape checked once (`shape_memo`): the identifications of each new shape are prepared in
    order, under the unit's facts; their simulations and comparisons run in parallel (Work_pool); the results are
    read in order.  The first merge whose preparation fails ends the preparation, and the check fails at the first
-   failure in that order, as the sequential check did. *)
+   failure in that order, as a sequential check would. *)
 let check_merges (code : Code.block) (certs : Sysc_expand.merge_cert list) : int =
   let pending = Hashtbl.create 16 and items = ref [] and stopped = ref false in
   List.iter (fun (c : Sysc_expand.merge_cert) ->
@@ -1560,7 +1560,7 @@ let check_masked_window (guards : (int * band) list) (body : prog) (c : Sysc_exp
 
 let window_rows = ref 0
 
-(* ---- `extractors`: the round units and the merges of Sysc_expand's section "the canonical extractor" ----
+(* `extractors`: the round units and the merges of Sysc_expand's section "the canonical extractor"
 
    A round unit (Sysc_expand.ext_cert).  Every guard of its body is one two-qubit gate under one of the unit's
    guard cells.  At a valuation of the cells the body with its guards decided is a window's layered round unit, and

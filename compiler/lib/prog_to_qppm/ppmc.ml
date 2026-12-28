@@ -1,5 +1,4 @@
-(* ────────────────────────────────────────────────────────────────────────────
-   ppmc.ml — **`.prog` → `.qppm`, in OCaml.**
+(* ppmc.ml — **`.prog` → `.qppm`, in OCaml.**
 
    Mirrors  FormalRV/Descent/CoherentPPM.lean   (the rules and the emitter)
             FormalRV/QParamPPM/Pauli/PauliAlgebra.lean (the commutation decision)
@@ -13,7 +12,7 @@
    `decide`s against it), so a one-character difference is a different program
    and every theorem about it is about something else.
 
-   Therefore every "OBVIOUS IMPROVEMENT" here is a bug.  The site counter is
+   Therefore every "obvious improvement" here is a bug.  The site counter is
    threaded exactly as the Lean emitter threads it, the Clifford merge stops at
    exactly the same undecidable pairs, and the resource count folds in exactly
    the same places.  Where this file is faster it is because OCaml is compiled
@@ -21,21 +20,20 @@
 
    What this does not do.  It does not run the control pre-pass
    (`elimCtrlG`/`ctlClose`, `Audit/Textbook/CtrlDescend.lean`), which the two
-   Shor units need and whose slot table is a hand-validated INPUT rather than a
+   Shor units need and whose slot table is a hand-validated input rather than a
    derivation.  Those two refuse here, by name, rather than emitting something
-   plausible.
-   ──────────────────────────────────────────────────────────────────────────── *)
+   plausible. *)
 
 open Gexpr
 open Prog
 open Qppm_ast
 
-(* ── §1.  The four leaf recipes, as symbolic rotations. ───────────────────── *)
+(* §1.  The four leaf recipes, as symbolic rotations. *)
 
 let zq q : pfactor = { qubit = q; kind = Z; reg = Q; sel = None }
 let xq q : pfactor = { qubit = q; kind = X; reg = Q; sel = None }
 
-(** `Rz q k` — ONE `Z[q]` rotation at depth `k+1`, sign NEGATIVE. *)
+(** `Rz q k` — one `Z[q]` rotation at depth `k+1`, sign negative. *)
 let rz_rot_sym q k : rot_sym = { rneg = true; rexp = Add (k, Lit 1); raxis = [ zq q ] }
 
 (** `ctrl a (Rz b k)` — the coherent controlled phase, three `Z`-type rotations
@@ -69,16 +67,16 @@ let ccz_rots_sym a b c : rot_sym list =
   ; { rneg = true; rexp = Lit 3; raxis = [ zq b; zq c ] }
   ; { rneg = false; rexp = Lit 3; raxis = [ zq a; zq b; zq c ] } ]
 
-(* ── §2.  The commutation decision — `PauliAlgebra`, three-valued. ────────── *)
+(* §2.  The commutation decision — `PauliAlgebra`, three-valued. *)
 
 type dwires = (gexpr * gexpr) list
 
 let known_distinct (d : dwires) (a : gexpr) (b : gexpr) : bool =
   List.exists (fun (x, y) -> (x = a && y = b) || (x = b && y = a)) d
 
-(** THE `distinct` arm is consulted **last**, so a caller cannot use it to
+(** The `distinct` arm is consulted **last**, so a caller cannot use it to
     contradict arithmetic: two closed expressions that evaluate equal are the
-    SAME wire even if a caller listed them as distinct. *)
+    same wire even if a caller listed them as distinct. *)
 let same_wire_d (d : dwires) (a : pfactor) (b : pfactor) : bool option =
   if a.reg <> b.reg then Some false
   else if a.qubit = b.qubit then Some true
@@ -110,7 +108,7 @@ let commutes_d (d : dwires) (p : pfactor list) (q : pfactor list) : bool option 
     anticommute, and this decision spends `true` on authorising a reorder. *)
 let commutes_d_exact (d : dwires) p q : bool = commutes_d d p q = Some true
 
-(* ── §3.  The Clifford merge — `RotMerge`. ───────────────────────────────── *)
+(* §3.  The Clifford merge — `RotMerge`. *)
 
 let mergeable_at (d : int) (r : rot_sym) : bool =
   closed_e r.rexp && eval0 r.rexp = d && d >= 1
@@ -130,7 +128,7 @@ let rec find_partner (dist : dwires) (r : rot_sym) (l : rot_sym list) :
         | None -> None
       else None
 
-(** Same sign ⇒ ONE rotation at depth `d-1`.  Opposite signs ⇒ BOTH vanish. *)
+(** Same sign ⇒ one rotation at depth `d-1`.  Opposite signs ⇒ both vanish. *)
 let rec merge_rots_aux (dist : dwires) (d : int) (fuel : int) (rs : rot_sym list) : rot_sym list =
   if fuel <= 0 then rs
   else
@@ -154,17 +152,17 @@ let merge_rots_at_depth dist d rs = merge_rots_aux dist d (List.length rs) rs
 let merge_cliffords (dist : dwires) (rs : rot_sym list) : rot_sym list =
   merge_rots_at_depth dist 1 (merge_rots_at_depth dist 2 rs)
 
-(* ── §4.  ROTATION → PPM. ─────────────────────────────────────────────────── *)
+(* §4.  Rotation → PPM. *)
 
 (** **A measurement record is a resource, and it is SSA like every other one.**
 
-    These indices were literal.  `rotToPPM` called `quarterRot site 0 1` at
-      EVERY site and `injectTRot` named `m[0]` … `m[5]` at every site, so a gadget
-      with three rotations wrote `m[0]` three times and `m[1]` three times — six
-      writes into two slots, inside ONE gadget, before a call or a loop is
+    The indices are relative to a threaded cursor, not literal.  With literal indices
+      (`quarterRot site 0 1` and `m[0]` … `m[5]` of `injectTRot` at every site) a gadget
+      with three rotations writes `m[0]` three times and `m[1]` three times — six
+      writes into two slots, inside one gadget, before a call or a loop is
       involved (`primer.qppm`'s `probe`).  Under the canonical record
       implementation a later write XORs into a wire the earlier one already set,
-      so every `when m[0]` below the second rotation guards on a PARITY of two
+      so every `when m[0]` below the second rotation guards on a parity of two
       outcomes, and the corrections it gates are applied on the wrong branch.
 
     The cursor is threaded exactly as the ancilla cursor is — through runs,
@@ -229,7 +227,7 @@ let cz_quarters (s : gexpr) (k : gexpr) (u : gexpr) (v : gexpr) : ast =
     ; quarter_rot (at 1) (rec_ 2) { rneg = true; rexp = Lit 2; raxis = [ zq v ] }
     ; quarter_rot (at 2) (rec_ 4) { rneg = false; rexp = Lit 2; raxis = [ zq u; zq v ] } ]
 
-(** `CCZ(a, b, c)` by teleportation through one `|CCZ⟩` STATE (rule S-CCZ,
+(** `CCZ(a, b, c)` by teleportation through one `|CCZ⟩` state (rule S-CCZ,
     docs/design/CCZ_SELECTION_PASS.md).  The state occupies the three sites `s, s+1, s+2`.
     With `m_i` the outcome of `Z_qi Z_anc_i` and `x_i` that of `X_anc_i`, the data receives
     `CCZ · CZ(b,c)^m1 · CZ(a,c)^m2 · CZ(a,b)^m3 · Z_a^(x1 ⊕ m2·m3) · Z_b^(x2 ⊕ m1·m3) ·
@@ -277,7 +275,7 @@ let fix_quarters (s : gexpr) (k : gexpr) (u : pfactor) (v : pfactor) : ast =
       ; quarter_rot (at 1) (rec_ 2) { rneg = true; rexp = Lit 2; raxis = [ v ] }
       ; quarter_rot (at 2) (rec_ 4) { rneg = false; rexp = Lit 2; raxis = [ u; v ] } ]
 
-(** CCX(a, b, t) through one plain |CCZ> STATE (rule S-CCX; R1's `lower_ccz ~toffoli:true`):
+(** CCX(a, b, t) through one plain |CCZ> state (rule S-CCX; R1's `lower_ccz ~toffoli:true`):
     the CCZ teleportation conjugated by H on the target, so the target couples through
     M(X_t Z_z), its frames are X_t, and the fix-ups CZ(b,t), CZ(a,t) become CNOT(b,t),
     CNOT(a,t).  12 sites and 24 records, as `ccz_tel`.  Lean: `Allocation.ccxTelAt`,
@@ -307,7 +305,7 @@ let ccx_tel (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast =
     ; Cond (m 0, Cond (m 2, FrameP [ fb ]))
     ; Cond (m 1, Cond (m 2, FrameP [ fa ])) ]
 
-(** CCX(a, b, t) through one |AutoCCZ> STATE (rule S-ACCX; R1's `lower_autoccz ~toffoli:true`,
+(** CCX(a, b, t) through one |AutoCCZ> state (rule S-ACCX; R1's `lower_autoccz ~toffoli:true`,
     Gidney & Fowler 2019).  Nine sites: the CCZ state x y z at s, s+1, s+2 and one routing pair
     per possible CZ fix-up, (s+3, s+4) for (b,t), (s+5, s+6) for (a,t), (s+7, s+8) for (a,b),
     each prepared as CZ|++> and CNOT-linked from its two state qubits.  The target couples
@@ -366,7 +364,7 @@ let auto_ccx (s : gexpr) (mb : gexpr) (a : gexpr) (b : gexpr) (t : gexpr) : ast 
     readouts and two conditional CNOTs.  It is the Toffoli of a machine that measures no product
     with an X letter beside a Z letter, such as the cat-qubit architectures of arXiv:2610.37839,
     whose cell applies a Hadamard to a leg of the magic state and lets that leg become the output.
-    It is not A CCX on a target in another state: the template reads t in X before it writes it.
+    It is not a CCX on a target in another state: the template reads t in X before it writes it.
 
     Twelve sites: the CCZ state x y z at s, s+1, s+2, |Y+> at s+3, s+4, s+5, and three per
     fix-up.  Twenty-four records:
@@ -431,7 +429,7 @@ let ppm_rot_synth (r : rot_sym) : ast =
 
 (** The exponent is tested by value, not by constructor: `rzRotSym` builds
     `exp = k+1`, so a Clifford arrives as an `.add`, not a `.lit`.  Matching the
-    constructor misclassified 495 of the corpus's rotations. *)
+    constructor misclassifies 495 of the corpus's rotations. *)
 let rot_to_ppm (site : gexpr) (mb : gexpr) (r : rot_sym) : ast =
   if closed_e r.rexp then
     match eval0 r.rexp with
@@ -447,7 +445,7 @@ let rot_to_ppm (site : gexpr) (mb : gexpr) (r : rot_sym) : ast =
 let rot_anc_slots (r : rot_sym) : int =
   if closed_e r.rexp then match eval0 r.rexp with 2 -> 1 | 3 -> 3 | _ -> 0 else 0
 
-(** The RECORD slots one rotation consumes — the companion of [rot_anc_slots].
+(** The record slots one rotation consumes — the companion of [rot_anc_slots].
     A π/4 writes two; a π/8 writes two plus two per S-correction it may run. *)
 let rot_rec_slots (r : rot_sym) : int =
   if closed_e r.rexp then
@@ -467,8 +465,8 @@ let rots_to_ppm_from (base : gexpr) (mbase : gexpr) (rs : rot_sym list) : ast * 
   in
   (seq_all blocks, used, mused)
 
-(* ── §5.  Leaf tables shared by the passes (`Pass_dict`, `Pass_alloc`).  The
-   traversal itself is `Passes.to_ppm`. ─────────────────────────────────────── *)
+(* §5.  Leaf tables shared by the passes (`Pass_dict`, `Pass_alloc`).  The
+   traversal itself is `Passes.to_ppm`. *)
 
 (** `.app` that does not manufacture `Nop` noise. *)
 let app_s a b = match (a, b) with Nop, b -> b | a, Nop -> a | a, b -> App (a, b)
@@ -503,19 +501,18 @@ let to_map_expr : mapx -> map_expr = function
   | MGen e -> MapShift e
   | MTable _ -> MapId
 
-(* ── §6.  The resource count — `countsWith`, with a memo. ─────────────────── *)
+(* §6.  The resource count — `countsWith`, with a memo. *)
 
 (** **`ceil` — whether this count is the number or a ceiling over it.**
-                                                                 [2026-09-04]
-    THE `bound:` label was chosen from the call graph, not from the counting rule:
-    `progc.ml` said `exact` for any unit that is not recursive.  But three arms of
-    this very walk return a ceiling — `Ite` sums BOTH branches, `Cond` charges a
-    guarded body unconditionally, and a binder-dependent loop column closes at its
-    dominating endpoint — and a fourth returns an undercount (a call whose callee
-    is not in the memo).  `PauliCond` therefore declared `frame: n, bound:
-    exact` for a body that runs one frame update per SET BIT of `cst`: at
-    `n=4, cst=0` it runs zero and claimed exactly four.
-    The label now follows the rule that produced the number.  Every constructor
+
+    The `bound:` label follows the counting rule that produced the number, not the call
+    graph.  Three arms of this very walk return a ceiling — `Ite` sums both branches,
+    `Cond` charges a guarded body unconditionally, and a binder-dependent loop column
+    closes at its dominating endpoint — and a fourth returns an undercount (a call whose
+    callee is not in the memo).  A label read off the call graph (`exact` for any unit
+    that is not recursive) makes `PauliCond` declare `frame: n, bound: exact` for a body
+    that runs one frame update per set bit of `cst`: at `n=4, cst=0` it runs zero and
+    claims exactly four.  Every constructor
       that cannot be exact says so here, and the flag rides through `add`, `scale`,
       `fold` and `subst` so a caller inherits its callee's honesty. *)
 type counts =
@@ -554,7 +551,7 @@ let subst_counts (s : (string * gexpr) list) a =
 
 (** A memo table, not a re-expansion.  Counting a call by walking the callee
     again at every site is exponential in the call graph — `Grover` at fuel 24
-    did not finish in ten minutes.  Each gadget is counted once, in its own
+    does not finish in ten minutes.  Each gadget is counted once, in its own
     parameters; a call then just substitutes. *)
 type memo = (string * (string list * counts)) list
 
@@ -569,7 +566,7 @@ let rec counts_with (m : memo) (p : ast) : counts =
   | PpmRot r -> { zero_counts with magic_t = r.pmagic; synth_eps = Arr ("synthEps", r.pexp) }
   | App (a, b) -> add_counts (counts_with m a) (counts_with m b)
   (* An `Embed` is a placement wrapper and is not a ceiling — it shifts wires
-     and changes no count.  It shared this arm with `Cond`, which is one. *)
+     and changes no count.  `Cond`, which is one, has its own arm. *)
   | Embed (_, b) -> counts_with m b
   (* A guarded body is charged unconditionally.  Whether the outcome fires is a
      run-time fact; the declaration must cover the branch that does.  A ceiling. *)
@@ -578,27 +575,27 @@ let rec counts_with (m : memo) (p : ast) : counts =
   (* A branch is the **sum**, not the max: this is a resource ceiling. *)
   | Ite (_, x, y) -> { (add_counts (counts_with m x) (counts_with m y)) with ceil = true }
   (* **`trips * body` requires a body count that does not mention the binder.**
-     It did not.  `Gidney2025`'s `gLoop1` declared `magicT` as
-     `W1*((w1-1)*((2^i-1)*7)+(D-1)*14)` — the `i` came from the inner
-     power-product loop and was then captured by the specification's prime-index
+     Scaled as it stands, `Gidney2025`'s `gLoop1` declares `magicT` as
+     `W1*((w1-1)*((2^i-1)*7)+(D-1)*14)` — the `i` comes from the inner
+     power-product loop and is then captured by the specification's prime-index
      quantifier, so at `W1=1, w1=m=3, D=2, i=0` the declaration reads 14 T states
-     for a body whose `powerProduct(3)` alone burns 28.  The law that was applied
+     for a body whose `powerProduct(3)` alone burns 28.  The product law
      is only valid for a binder-free body; where the body varies, `Σ` is the
      answer and this index language cannot write one.
      So the body is bounded over its binder first (`Prog.bound_over_e`, the
        same rule the two lower layers use for a per-trip width) and the ceiling
        is what gets scaled.  A resource column is a ceiling already — `Ite` is
        summed here, not maxed — so over-declaring is the direction this column
-       is allowed to move in.  A body no endpoint dominates is REFUSED by name
+       is allowed to move in.  A body no endpoint dominates is refused by name
        rather than priced with the binder still loose inside it. *)
   | ForRange (_, lo, hi, b) as p -> loop_counts m p lo hi b
   | ForRangeH (_, lo, hi, b) as p -> loop_counts m p lo hi b
   | ForRangeDown (_, hi, b) as p -> loop_counts m p (Lit 0) hi b
-  (* **A reversed call is charged its callee's cost.**          [2026-09-04]
+  (* **A reversed call is charged its callee's cost.**
 
-     The lookup used the raw name and `!rev!g` is in no memo, so the miss arm
-       charged the uncompute half of every compute/uncompute pair zero.
-       `GroverLegacy`'s `mcz` declared `magicT: 7+(n-2-1)*7` — the cost of ONE
+     `!rev!g` is in no memo, so a lookup by the raw name alone takes the miss arm
+       and charges the uncompute half of every compute/uncompute pair zero.
+       `GroverLegacy`'s `mcz` then declares `magicT: 7+(n-2-1)*7` — the cost of one
        direction — for a body that runs `andChain` forwards and backwards: at
        `n=3, anc=3` that is 7 declared against 14 spent, and 14 against 28 for the
        one-iteration program.  An undercount, which is the forbidden direction for
@@ -611,7 +608,7 @@ let rec counts_with (m : memo) (p : ast) : counts =
        proves the magic column of that separately (`CallInv.lean`,
        "REVERSAL IS T-COUNT NEUTRAL"); the other three are neutral because
        nothing in them can see a sign.
-     The miss arm still scores zero, and that is now the only way to score zero
+     The miss arm scores zero, and that is the only way to score zero
        — an undeclared callee or an arity mismatch.  `Progc` marks a unit whose
        count took this arm as a bound rather than `exact` (see `counts.ceil`). *)
   | Call (nm, args, _) -> (
@@ -650,7 +647,7 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
           (* The binder is alpha-renamed to the reserved prefix.  `Qppm_parse`
              refuses `rv_` in source, so no formal a caller substitutes can ever
              carry this name and `subst_counts` at a call site cannot capture it —
-             which is precisely how `i` and `s` came to be read as the
+             a captured `i` or `s` is read as the
              specification's own prime index.
              And the range is normalised to `[0, hi-lo)` here, because that is the
                range the surface form `\xce\xa3 v < e . body` denotes.  The shift rides
@@ -670,19 +667,19 @@ and loop_counts (m : memo) (p : ast) (lo : gexpr) (hi : gexpr) (b : ast) : count
      PauliCond, whose `Lit 1` body never reaches `bound_over_e` at all. *)
   { meas; frame; magic_t; synth_eps; ceil = c.ceil || b1 || b2 || b3 || b4 }
 
-(* ── §7.  The printer — `Render.lean`, line for line. ──────────────────── *)
+(* §7.  The printer — `Render.lean`, line for line. *)
 
 let kind_letter = function X -> "X" | Y -> "Y" | Z -> "Z"
 
 (** **The register names are pinned here, not borrowed from `Qppm_ast`.**
 
 `Render.lean` prints `PReg.pretty` (`q`/`anc`) and `CReg.pretty` (`c`/`m`), and those spellings
-are part of the `.qppm` GRAMMAR — the reader dispatches on them.  `Qppm_ast.preg_pretty` serves the
+are part of the `.qppm` grammar — the reader dispatches on them.  `Qppm_ast.preg_pretty` serves the
 `.qec` lane's reports, where the names are that lane's to choose.
 
-They were the same strings, so sharing looked free.  It was not: mid-session another change made
-`preg_pretty` read `data`/`ancilla`, this renderer followed it silently, and the emitted
-`DJ.qppm` became unreadable by its own parser (`line 14: expected `prepare |T> -> anc[e]``).
+Sharing one table is not free even where the strings agree: when `preg_pretty` reads
+`data`/`ancilla`, a renderer that shares it follows silently, and the emitted
+`DJ.qppm` is unreadable by its own parser (`line 14: expected `prepare |T> -> anc[e]``).
 A printer whose output is a proof input must not share a table with a printer whose output is a
 human report. *)
 let preg_str = function Q -> "q" | Anc -> "anc"
@@ -732,13 +729,13 @@ let rec render_body (i : int) (p : ast) : string list =
       [ ind i ^ "parity " ^ csite_pretty dst ^ " <- \xe2\x8a\x95 " ^ v ^ " < " ^ pretty n
         ^ " . (" ^ csite_pretty src ^ " \xe2\x88\xa7 " ^ pred_of p ^ ")" ]
   | FrameP pf -> [ ind i ^ "frame " ^ axis_of pf ]
-  (* [!] `Qppm_ast.FrameC` carries no angle and `Render.frameC` prints one, so this
+  (* `Qppm_ast.FrameC` carries no angle and `Render.frameC` prints one, so this
      arm cannot be rendered faithfully.  `rotToPPM` never emits a `FrameC`, so it
      is unreachable -- and refusing is the only honest thing to do with an arm
      whose text would be a guess.  Printing `frame(pi/2^2)` would be a lie that
      round-trips. *)
   | FrameC _ -> raise (Refuse "`frameC` has no faithful surface here (it carries no angle)")
-  (* [!!] `anc[`, NOT `ancilla[` -- the same pin as `preg_str`, and it was renamed here too.
+  (* `anc[`, not `ancilla[` -- the same pin as `preg_str`.
      `Render.lean` writes `"prepare " ++ sp.pretty ++ " -> anc[" ++ d.pretty ++ "]"`, and the
      reader dispatches on that literal. *)
   | PrepMagic (sp, d) -> [ ind i ^ "prepare " ^ species_pretty sp ^ " -> anc[" ^ pretty d ^ "]" ]
@@ -747,11 +744,11 @@ let rec render_body (i : int) (p : ast) : string list =
         ^ axis_of r.paxis ^ " with " ^ pretty r.pmagic ^ " magic states" ^ " anc["
         ^ pretty r.anc_lo ^ "," ^ pretty r.anc_hi ^ ")" ^ " c[" ^ pretty r.c_lo ^ ","
         ^ pretty r.c_hi ^ ")" ]
-  (* [!] one keyword at every layer.  `!rev!g` is the AST convention - the
-     direction rides on the NAME because a name survives substitution,
+  (* One keyword at every layer.  `!rev!g` is the AST convention - the
+     direction rides on the name because a name survives substitution,
      placement, `peval` and fuel exhaustion - but it has no business in an
      artifact a person reads, and `.prog` already has the word: `uncompute`.
-     `.qppm`, `.qec` and `.sysprog` now all spell it that way (`Qec_ast.call_pretty`
+     `.qppm`, `.qec` and `.sysprog` all spell it that way (`Qec_ast.call_pretty`
      is the same rule one layer down). *)
   | Call (nm, args, m) ->
       let argtxt = String.concat ", " (List.map pretty args) in
@@ -764,7 +761,7 @@ let rec render_body (i : int) (p : ast) : string list =
   | App (a, b) -> render_body i a @ render_body i b
   | Cond (c, b) -> (ind i ^ "when " ^ csite_pretty c ^ ":") :: render_body (i + 2) b
   | CondNot (c, b) -> (ind i ^ "when !" ^ csite_pretty c ^ ":") :: render_body (i + 2) b
-  (* A placed block is not artifact syntax (owner, 2026-09-21; `Parser.lean` refuses it).
+  (* A placed block is not artifact syntax (`Parser.lean` refuses it).
      A placement rides on the instruction: an embedded call takes the offset into its own
      map, and anything else under an `Embed` is refused rather than printed as a block. *)
   | Embed (off, Call (nm, args, MapId)) -> render_body i (Call (nm, args, MapShift off))

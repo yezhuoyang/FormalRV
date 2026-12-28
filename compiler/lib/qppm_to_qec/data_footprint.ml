@@ -8,9 +8,9 @@
    caller's binders eliminated.  A direct self-call at offset 0 with its own formals adds
    nothing; any other recursion through a footprint is not bounded here.
 
-   PLACEMENT.  Without a shifted call a gadget keeps the global layout: its wires are
+   Placement.  Without a shifted call a gadget keeps the global layout: its wires are
    absolute and each operand chooses its family on its own (`Code_layout.resolve`), exactly
-   as before.  A gadget called at a nonzero offset δ is PLACED in one family F: its body
+   as before.  A gadget called at a nonzero offset δ is placed in one family F: its body
    reads its data wires as `rv_database + w`, and every operand maps by F's own map
    (`Code_layout.place`).  A call site in a context that keeps the global layout is
    admitted iff δ + footprint provably lies inside F; a call site inside a gadget placed
@@ -150,7 +150,7 @@ let rec footprint ?(stack = []) (tb : table) (name : string) : footprint =
    | _ -> Hashtbl.replace tb.memo name result);
   result
 
-(* The callee's term at the site with the site's binders NOT eliminated. *)
+(* The callee's term at the site with the site's binders not eliminated. *)
 let instantiate_raw ~formals ~actuals ~off (t : Code_layout.term) =
   let env = List.combine formals actuals in
   let sub e = fold (subst_idx env e) in

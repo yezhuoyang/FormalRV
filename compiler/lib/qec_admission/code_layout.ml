@@ -1,10 +1,10 @@
 (* Fixed logical-wire assignments are compilation inputs, not new PPM operations.
 
-   A layout line is `FAMILY CODE d=D wires=[LO,HI)`.  Each endpoint is an integer, as before,
+   A layout line is `FAMILY CODE d=D wires=[LO,HI)`.  Each endpoint is an integer
    or an expression over the program's declared parameters in the system resource grammar
    (`Resource_expr`: + - * / % ^ and parentheses), e.g. `Cold Yoked d=12 wires=[expBase, top)`
-   (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2).  An all-integer layout takes exactly the
-   path it took before symbolic endpoints existed.
+   (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md §3 P2).  An all-integer layout is handled exactly
+   as if every endpoint had to be an integer.
 
    Two attributes may follow the range (docs/design/CAT_STATE_BLOCKS_PROPOSAL.md, "Lanes"):
    `per=N`, the family's wires a block (the code's k unless given), on logical qubits 0 .. N - 1;
@@ -71,7 +71,7 @@ let holes fs name =
 let codes fs = List.sort_uniq (fun a b -> compare a.Code.name b.Code.name)
   (List.map (fun f -> f.code) fs)
 
-(* ── Obligations a symbolic layout leaves to the program's `requires` ─────────────────
+(* Obligations a symbolic layout leaves to the program's `requires`.
    A fact `Nat_inequality` cannot prove from the naturals alone (a family is nonempty, a
    QEC block index is below its family's symbolic count) is not refused: it is recorded
    here and reported with the compiler's other layout obligations. *)
@@ -93,7 +93,7 @@ let carry (home : string option) (c : Requires.clause) =
   | _ -> if not (List.mem text !unreadable) then unreadable := !unreadable @ [ text ]
 let reset_obligations () = obligations := []; carried := []; unreadable := []
 
-(* ── Facts the family decision may use: the `requires` conjuncts ───────────────────────────
+(* Facts the family decision may use: the `requires` conjuncts.
    A symbolic wire's family can follow only from what the program states (`expBase + m <=
    dlogBase`, ...).  The layout analysis therefore reads the unconditional single-comparison
    conjuncts of the relevant `requires` as hypotheses `a <= b` of `Nat_inequality.le`:
@@ -255,11 +255,11 @@ let rec free_vars acc = function
 (** The `requires` source of a program: [specs] are the `spec NAME` preconditions by name
     ("program" for the body), [params] the program's declared parameters, [formals_of g] gadget
     g's source formals.  A gadget's facts are its own `requires` and those conjuncts of the
-    PROGRAM's `requires` whose free names are all program parameters: no gadget formal (a formal
-    that shadows a parameter's name counts as a formal) and no local.  Owner decision 2026-10-03.
+    program's `requires` whose free names are all program parameters: no gadget formal (a formal
+    that shadows a parameter's name counts as a formal) and no local.
     Soundness.  Such a conjunct is an invariant of the globals under the program's `requires`,
     which every gadget runs under; a conjunct that mentions a formal or a local is a fact about
-    one call's values and is NOT exported.  The facts only steer the compiler's untrusted choice
+    one call's values and is not exported.  The facts only steer the compiler's untrusted choice
     of family: Lean L4 (`famsB`) re-checks membership at each parameter point, where the
     program's `requires` is a hypothesis.  [bind] fixes `--specialize` scalars. *)
 let requires_hook ?(gadget_bind = fun (_ : string) -> ([] : (string * idx) list)) ~(params : string list) ~(formals_of : string -> string list)
@@ -271,7 +271,7 @@ let requires_hook ?(gadget_bind = fun (_ : string) -> ([] : (string * idx) list)
     @ List.concat_map atom_vars c.Requires.premise @ List.concat_map atom_vars c.Requires.disj in
   (* Binding the scalars folds each conjunct's constants, and a conjunct over a huge literal (a
      2048-bit modulus, a power of it) leaves the native integers: `Gexpr` refuses it by name
-     (`natural index multiplication overflow`).  Such a conjunct is DROPPED, one at a time: a
+     (`natural index multiplication overflow`).  Such a conjunct is dropped, one at a time: a
      weaker precondition is always sound, and one conjunct's overflow must not cost the others. *)
   let subst_each env (r : Requires.t) : Requires.t =
     List.concat_map (fun c -> try Requires.subst env [ c ] with Refused _ -> []) r in
@@ -447,7 +447,7 @@ let validate_width ?(params=[]) fs width =
   | Some e, None when (try same (of_gexpr e) last with Refused _ -> false) -> ()
   | _ -> bad "layout: program logical width must equal the fixed mapping's complete wire range"
 
-(* ── Symbolic extremes, binder by binder ────────────────────────────────────────────────
+(* Symbolic extremes, binder by binder
 
    A [term] bounds a wire expression over its enclosing loop binders: every value the
    expression takes while it runs lies in [tlo, thi].  [thi] may name fresh variables
@@ -518,7 +518,7 @@ let place f wire =
   let r=fold(Mod(local,Lit f.per)) in
   block_name f,fold(Div(local,Lit f.per)),(if slot f = 0 then r else fold(Add(Lit (slot f),r)))
 
-(* -- Path-sensitive family membership ------------------------------------------------------
+(* Path-sensitive family membership.
    `term_of` bounds a wire binder by binder, each binder's extreme taken on its own, so it loses
    the correlation between loop variables (`96 + 6*j + z` with `z < min(6, m - 6*j)` reaches 6*j at
    its largest j and z at its largest trip) and refuses a bound with a conditional.  Here the

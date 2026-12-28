@@ -51,7 +51,7 @@ let attempt f = match f () with
   | exception (R.Refuse1 _ as e) -> Error e
   | exception (Gexpr.Refused _ as e) -> Error e
 
-(* ── Records ─────────────────────────────────────────────────────────────────────────────── *)
+(* Records *)
 
 (** R-Measure's binding: the slot now holds leaf [l]'s value (R1 [bind_slot]).  A slot that
     does not convert binds nothing; S7 raises its refusal where R1 binds. *)
@@ -240,7 +240,7 @@ let lift_exports ?unsupported ?(last = false) (st : state) (sub : state) l v lo 
       fresh
     @ st.exports
 
-(* ── Ports ───────────────────────────────────────────────────────────────────────────────── *)
+(* Ports *)
 
 (** R1 [lift_loop_anc]: a loop's or branch's preparations leave it as barriers. *)
 let lift_ports ?entry (st : state) (sub : state) lo hi =
@@ -303,7 +303,7 @@ let operand (st : state) : V.operand -> L.operand = function
 
 let operands (st : state) ops = List.map (operand st) ops
 
-(* ── Loops, branches, guards ─────────────────────────────────────────────────────────────── *)
+(* Loops, branches, guards *)
 
 (** R1 [loop_entry]: a trip may find a record or port the previous trip overwrote, so every
     binding the body may write escapes. *)
@@ -340,7 +340,7 @@ let guarded (st : state) (body : unit -> 'a) : 'a =
     | L.UncertainPort _ -> port) st.ports;
   result
 
-(* ── Calls ───────────────────────────────────────────────────────────────────────────────── *)
+(* Calls *)
 
 (** A callee export in the caller's names, through call [k] (R1's call arm): the binder
     renamed, the source index instantiated at the actuals, the definition routed through [k]. *)
@@ -405,7 +405,7 @@ let call (st : state) ~(find : string -> callee option) ~(declared : string list
            know better."
           name
 
-(* ── Complementary arms ─────────────────────────────────────────────────────────────────── *)
+(* Complementary arms *)
 
 let consumed = "consumed by a destructive readout"
 
@@ -428,7 +428,7 @@ let arm (st : state) ~(pos : bool) (s : Qppm_ast.csite) (k : unit -> 'a) : 'a =
       | p -> p) st.ports @ hidden;
   result
 
-(* ── The walk ────────────────────────────────────────────────────────────────────────────── *)
+(* The walk *)
 
 let rec resolve (st : state) ~find ~declared (p : V.prog) : L.prog =
   let go st p = resolve st ~find ~declared p in

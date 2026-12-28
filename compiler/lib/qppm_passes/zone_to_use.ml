@@ -1,7 +1,7 @@
-(* `zone-to-use` (.qppm -> .qppm, optional, with --point; CainXu2026 F22, owner decision 2026-11-02): an address
+(* `zone-to-use` (.qppm -> .qppm, optional, with --point; CainXu2026 F22): an address
    zone that every window shares, sized to one window's zone.
 
-   CainXu2026's lookup windows share one address zone (owner decision 2026-10-12: `define zoneBase(addrZone, wExp,
+   CainXu2026's lookup windows share one address zone (`define zoneBase(addrZone, wExp,
    wMul, k) = addrZone`), but its specifications still reserve a zone per window, `numWinMul*zoneStride(wExp, wMul)`
    logical qubits (35,112 at the paper point, of which 84 are used).  This pass reads the reservation as the one zone
    it is:
@@ -9,7 +9,7 @@
    - shared.  The program defines `zoneBase` as its first parameter (no window reads its own zone) and reserves the
      zone as `M*zoneStride(args)`, both evaluated at the point; the register of the base parameter whose width there
      is M strides (a name that ends in `Zone`) is the zone.  Anything else is left as it was.
-   - USED.  Every wire the program touches in the zone (`Compact_layout.footprint`, an interval over-approximation
+   - used.  Every wire the program touches in the zone (`Compact_layout.footprint`, an interval over-approximation
      over the whole body, a loop of at most `unroll` trips at numeric bounds walked trip by trip so a level index is
      a number where its inner range reads it) lies in its first stride.  FORMALRV_ZONE_TRACE=1 prints every address
      that reaches past it.

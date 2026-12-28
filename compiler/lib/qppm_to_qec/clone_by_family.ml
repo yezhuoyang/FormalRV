@@ -1,4 +1,4 @@
-(* Cloning by family (owner decision 2026-10-04; docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5).
+(* Cloning by family (docs/design/YOKED_COLD_STORAGE_PROPOSAL.md section 5).
 
    A gadget placed in a family is family-monomorphic (`Data_footprint`): its operands name that
    family.  A gadget that two families need (a shared adder called on a register in Hot1 and on one
@@ -12,7 +12,7 @@
    families is cloned in turn (a fixed point, each round placing the gadgets by `Data_footprint.assign`).
 
    When.  Only a gadget `assign` refuses, or leaves Global although its operands cannot place themselves,
-   AND whose call sites lie in two or more families, is cloned.
+   and whose call sites lie in two or more families, is cloned.
    A gadget with one family, or whose operands each place themselves (a Global gadget), is untouched,
    and a program without such a gadget comes back physically unchanged: the output is byte-identical
    to what it was.  A call site whose footprint straddles two families has no family; it keeps the
@@ -78,7 +78,7 @@ let rewrite_body pick (body : ast) : ast =
     | _ -> p in
   walk (Lit 0) [] body
 
-(* -- Synthesized rotations under a layout (2026-10-04) ----------------------------------------
+(* Synthesized rotations under a layout
 
    `--opt synth-rotations` adds one item gadget per (axis shape, item code) (`Rotation_synthesis`),
    whose wire formals w0.. are the axis' wires.  Nothing in the program calls an item: the staged

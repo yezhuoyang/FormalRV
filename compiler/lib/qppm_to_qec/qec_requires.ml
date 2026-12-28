@@ -1,5 +1,5 @@
-(* Carry each `.qppm` gadget spec's `requires` into the lowered `.qec` gadget of the same name
-   (owner decision 2026-09-30).  The lowering keeps a gadget's source formals first and in
+(* Carry each `.qppm` gadget spec's `requires` into the lowered `.qec` gadget of the same name.
+   The lowering keeps a gadget's source formals first and in
    order (renaming one that shadows a program parameter, `addBase` -> `qecParam30`, and
    appending its frame formals), so the precondition is renamed by position.  A derived
    gadget (the spacelike trips) inherits its source's precondition in `Spacelike_pass`. *)

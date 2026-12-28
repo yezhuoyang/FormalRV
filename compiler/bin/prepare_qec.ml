@@ -18,7 +18,7 @@ let () = try
   let entry_contract=ref false in
   let closed_program=ref false in
   let point_path=ref None in
-  (* Retired 2026-09-28 (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
+  (* Retired options (docs/design/QPPM_TO_QEC_PASSES.md §8.8, Q3): the source record
      register reads every record whose latest writer a static lookup cannot name, soundly and
      without a candidate bound or an assumed contract. *)
   let retired option = failwith (option ^
@@ -57,7 +57,7 @@ let () = try
         options rest
     | _ -> usage () in
   options arguments;
-  (* The environment variables that selected passes before `--opt` still do, for now. *)
+  (* An environment variable of a pass still selects it, as a deprecated alias of `--opt`. *)
   List.iter (fun (o : Optional_passes.t) -> Printf.eprintf
     "%s=1 is deprecated: it selects the optional pass %s; use --opt %s\n%!" o.alias o.name o.name)
     (Optional_passes.aliases_in_use ());

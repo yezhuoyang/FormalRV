@@ -174,7 +174,7 @@ let sweep (evs : event list) : int * int * (string * int) list =
       let l = l + e.change in (l, max m l)) (0, 0) evs in
   (peak, net, Hashtbl.fold (fun k v acc -> (k, v) :: acc) lends [])
 
-(* ---- what the walk does not read ---- *)
+(* What the walk does not read *)
 
 (* The walk below (`events`) reads when a statement runs and how long, how many qubits it
    requests or releases, how wide a workspace is, how many trips a loop makes and which arm a
@@ -243,7 +243,7 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
   go [ body ];
   List.map (fun f -> not (Hashtbl.mem read f)) names
 
-(* ---- instances that differ only in addresses ---- *)
+(* Instances that differ only in addresses *)
 
 (* A round helper is called at thousands of addresses (GidneyEkera2021: its two at 59,824 boxes,
    5,360 statements each), and every walk of it finds the same numbers.
@@ -255,7 +255,7 @@ let unread (c : ctx) ~(terms : bool) ?(also : idx list = []) (names : string lis
 let address_formals (c : ctx) (g : S.gadget) : bool list =
   unread c ~terms:true ~also:[ g.S.gspan ] g.S.gformals g.S.gbody
 
-(* ---- trips that differ only in addresses ---- *)
+(* Trips that differ only in addresses *)
 
 (* A loop of few trips is walked trip by trip, and most such loops repeat one body at a stride of
    addresses (GidneyEkera2021's unary lookup: 27 trips of 90 statements, twenty times, at each of
@@ -509,11 +509,11 @@ and held_at (c : ctx) (g : S.gadget) (box : B.itv list) : held =
                  (match r with Ok w -> Printf.sprintf "peak %d, net %d" w.peak w.net | Error m -> "no bound of " ^ m)
                  k.peak k.net)
            | None, _ -> ());
-          (* a walk with no bound is not shared: each such instance is walked, as before *)
+          (* a walk with no bound is not shared: each such instance is walked *)
           (match key, r with Some k, Ok r -> Hashtbl.replace c.shared k r | _ -> ());
           (match r with Ok r -> r | Error m -> raise (Unknown m))
 
-(* ---- lent sites ---- *)
+(* Lent sites *)
 
 (* The measure of a union of ranges [lo, hi). *)
 let union (ranges : (int * int) list) : int =
@@ -553,7 +553,7 @@ let lent_entries (fps : Sysc_schedule.fp list) : Sysc_schedule.fp list * Sysc_sc
    List.filter (fun (x : Sysc_schedule.fp) ->
      x.Sysc_schedule.fspace = "ancilla" && not x.Sysc_schedule.fopen && not (own x) && not (within x)) fps)
 
-(* ---- the contracts ---- *)
+(* The contracts *)
 
 type bound =
   { qubits : (int, string) result        (* the bound, or why there is none *)
@@ -712,7 +712,7 @@ let check ~(called : (string * string) list) ~(from_program : string list) (prin
       let best, bq = List.fold_left (fun (n, m) (a, v) -> if v > m then (a, v) else (n, m)) ("", -1) known in
       if bq < q then Some (best, bq, callee, q) else None) printed
 
-(* ---- the root's services ---- *)
+(* The root's services *)
 
 (* The most of each service the program's own statements hold at once, as the VM charges
    them: a call holds its callee's printed services over the callee's printed window, an
