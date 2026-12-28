@@ -37,12 +37,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v5
-      # The QEC demand layer imports nothing from System, Shor or Audit; the Contract levels L0 to
-      # L6 have no upward import, and L0 to L2 import nothing outside Contract. The script first
-      # tests its rules on inputs that must fail.
-      - name: Layering check (QEC boundary + Contract hierarchy levels)
+      # The import rules of docs/reference/ARCHITECTURE.md. The program first tests its rules on
+      # inputs that must fail.
+      - name: Import rules
         if: ${{ !cancelled() }}
-        run: python3 scripts/checks/check_layering.py
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ocaml-nox
+          ocaml compiler/tools/import_rules.ml
       # Every module under FormalRV/System/ belongs to the system model or has a row with a reason in
       # system_ledger.tsv, so a second model of a quantity cannot appear without notice.
       - name: System ledger (audited closure vs superseded models)

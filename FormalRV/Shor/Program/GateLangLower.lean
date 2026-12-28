@@ -124,9 +124,8 @@ noncomputable def Circ.toBaseCom (aenv : ArrEnv) (dim : Nat) :
   -- The emitted term is definitionally `FormalRV.Framework.BaseUCom.controlled_Rz`
   -- (`controlled_Rz` in `FormalRV/QPE/QPE.lean`) at the same arguments, so the link to the proved
   -- controlled-phase theory is `rfl` in any module that can see both.  It is
-  -- written out rather than imported because this module sits in the frozen
-  -- program layer (check_layering R8) with a 4-module import closure, and QPE is
-  -- neither `Core/*` nor part of that layer.
+  -- written out rather than imported because this module belongs to the program
+  -- layer, which imports only `Core` and itself.
   | .ctrl q (.Rz t k), env, off =>
       let lam : ℝ := -(Real.pi / (2 : ℝ) ^ (k.eval env aenv))
       let cq := off + q.eval env aenv

@@ -22,8 +22,7 @@ under a quantum control, which the lowering refuses (`comReady_not_sound`). `com
 therefore not be used to justify a total lowering. A total wrapper such as
 `(c.toBaseCom aenv dim env 0).getD Com.cskip` would turn a failed lowering into a true theorem about
 the identity, so statements here are about `Circ.toBaseCom … = some …`. `GateLangLower` is in the
-frozen program layer, which by rule R8 of `check_layering.py` imports no proof module, and
-`#verify_clean` lives in `FormalRV.Verifier.ProofGate`.
+program layer, which imports no proof module.
 -/
 
 namespace FormalRV.Shor.ProgramAdapters.CircBaseComBridge

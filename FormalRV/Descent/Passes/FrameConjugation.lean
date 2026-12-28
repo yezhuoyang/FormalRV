@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.Complex.Trigonometric
+import Mathlib.LinearAlgebra.Matrix.ConjTranspose
 
 /-!
 # The Clifford-frame rules of Pauli-based computation, as matrix identities

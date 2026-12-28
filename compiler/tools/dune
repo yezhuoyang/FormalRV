@@ -28,6 +28,11 @@
  (link_flags (:include stack_flags.sexp))
  (libraries formalrv_compile unix threads.posix))
 
+; The import rules of the Lean library; CI runs the source file with `ocaml`.
+(executable
+ (name import_rules)
+ (modules import_rules))
+
 (rule
  (target stack_flags.sexp)
  (enabled_if (= %{os_type} Win32))

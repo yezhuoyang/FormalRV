@@ -51,7 +51,7 @@ Concurrency caps, factory pools and batch supply are not layer assumptions; the 
 | `Runtime/FactorySupply.lean` | The supply lemma of the VM's factory rule (`ready_by_request`, `period_needed`) and the consumed-batch bound (`consumed_batch_ready`) |
 
 A counter module imports only `Core`, other `Resource` modules and the leaf IR it counts (rule R3 of
-`scripts/checks/check_layering.py`). Count theorems of particular gadgets live with the gadgets, for example
+`compiler/tools/import_rules.ml`). Count theorems of particular gadgets live with the gadgets, for example
 `QEC/Circuit/ExtractionCount.lean`.
 
 ## Entry points
@@ -70,7 +70,7 @@ A counter module imports only `Core`, other `Resource` modules and the leaf IR i
 ```sh
 lake build FormalRV.Resource.Interface FormalRV.Resource.ControlCount FormalRV.Resource.QECCircuitCount FormalRV.Resource.PPMCount FormalRV.Resource.RotationCount
 lake build FormalRV.Resource.Runtime.Regressions FormalRV.Resource.Runtime.WrittenSpec FormalRV.Resource.Runtime.FactorySupply
-python3 scripts/checks/check_layering.py
+ocaml compiler/tools/import_rules.ml
 cd compiler && dune test analysis/system_sensitivity/hierarchical_runtime
 ```
 

@@ -30,7 +30,7 @@ disjointness at every parameter (§3) makes "two logical qubits never collide" a
 program rather than about a numeral. The claim is exactly that this is a well-formed, indexed,
 system-level program whose loop structure is textbook Shor's. No `Represents`-style theorem links
 it to a source-layer Shor program. The layering guard does not forbid that link: rule R2 of
-`scripts/checks/check_layering.py` forbids QEC modules only from importing `FormalRV.Shor.` and
+`compiler/tools/import_rules.ml` forbids QEC modules only from importing `FormalRV.Shor.` and
 `FormalRV.Audit.`.
 
 Sections: §1 register plan, §2 program, §3 indices reach the wires and the bands are disjoint, §3b

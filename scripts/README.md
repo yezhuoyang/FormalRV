@@ -28,7 +28,6 @@ files than [`docs/design/python_budget.txt`](../docs/design/python_budget.txt), 
 | Script | Workflow job | Check |
 |---|---|---|
 | `check_duplication.py` | `duplication-guards` | Every duplication ratchet, about 20 s, no Lean build: `checks/check_one_syntax_per_layer.py`, `checks/check_one_grammar.py`, `checks/check_semantics_rails.py`, `checks/check_one_semantics.py`, `checks/check_spec_one_home.py`, `check_duplicate_theorems.py --check` and `codemap/codemap.py outside`. A guard fails on a new copy and on a baseline entry that is gone; `checks/ratchet.py` is their shared code, the baselines sit beside them |
-| `checks/check_layering.py` | `text-guards` | Import boundaries: `QEC` imports no `System`, `Shor` or `Audit` (R1, R2); `Resource` imports only leaf IRs (R3); the contract tiers (R10, R11, see [Contract](../FormalRV/Contract/README.md)) |
 | `checks/check_system_ledger.py` | `text-guards` | Every module under `FormalRV/System/` is in the audited closure or on `checks/system_ledger.tsv` |
 | `checks/check_prog_sole_source.py` | `text-guards` | The parametric programs are defined only by their `.prog` files, never by a Lean term |
 | `checks/ProbeG25OnePrimeAdmissible.py --top` | `text-guards` | The anti-vacuity witness of `spec gidney2025` satisfies every conjunct of its block |
@@ -79,6 +78,5 @@ that only elaborates; each file's header gives its exact command.
 
 ```sh
 python3 scripts/check_duplication.py
-python3 scripts/checks/check_layering.py
 python3 scripts/machine_admission/tests/test_admission.py
 ```

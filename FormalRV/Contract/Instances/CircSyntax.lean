@@ -23,7 +23,7 @@ and `CircIR.lean` imports it.
 
 `FormalRV/Contract/README.md` places the syntactic columns (layout, space, cost) below the semantic
 instances, so a layout or cost certificate must be provable without importing the `Circ` semantics;
-`scripts/checks/check_layering.py` rule R10 rejects the upward import otherwise. The rule for this
+rule R10 of `compiler/tools/import_rules.ml` rejects the upward import otherwise. The rule for this
 tier is mechanical: a declaration belongs here iff its statement mentions neither `Interp`, nor a
 state space, nor `Circ.applyNat` or `Circ.denote`. In particular `Additive` is stated over `SeqOp`
 rather than `Sequential`, which is what makes the cost column expressible here.

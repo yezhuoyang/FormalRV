@@ -17,7 +17,7 @@ program still needs: a realization of every measured target.
 
 Each algorithm qubit is a logical qubit of the code and each `measure P` of the program is realized
 by a surgery gadget. The statements are parametric rather than about a fixed program because
-`FormalRV/QEC/` may not import `FormalRV.Shor.*` (rule R2 of `scripts/checks/check_layering.py`)
+`FormalRV/QEC/` may not import `FormalRV.Shor.*` (rule R2 of `compiler/tools/import_rules.ml`)
 and because the gadget library is data: a Shor program, a larger code or a wider batch is a
 different input, not a different proof. Hooking up an actual program needs two pieces of data that
 this module neither provides nor assumes: the encoding of the program's Pauli-product targets as

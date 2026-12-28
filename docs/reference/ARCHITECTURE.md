@@ -38,20 +38,23 @@ them for a single lemma module: `Arithmetic` uses the basis-state lemmas of `QPa
 
 ## Import rules
 
-`python3 scripts/checks/check_layering.py` checks them and runs in CI. The first group fails the build. The
-second group is printed.
+`ocaml compiler/tools/import_rules.ml` checks them in a few seconds and runs in CI. It needs OCaml 4.14 or later
+and no build.
 
-| Rule | Statement | |
-|---|---|---|
-| R1 | `QEC` does not import `System`: the demand of a program is independent of the hardware that serves it | enforced |
-| R2 | `QEC` does not import `Shor` or `Audit` | enforced |
-| R3 | `Resource` imports only `Core` and the syntax of the languages it counts, never a gadget or a proof | enforced |
-| R10 | in `Contract` and `Shor/ProgramAdapters` no module imports a module of a higher tier (obligation, transfer, syntax, semantics, translation, certificate, composition) | enforced |
-| R11 | the three lowest tiers import nothing outside their subject: an obligation imports no FormalRV module at all | enforced |
-| R4 | a paper audit does not import another paper's audit | printed |
-| R5 | `Arithmetic` does not import `Shor` or `Audit`, and `Core` imports only `Core` | printed |
-| R6 | no module imports all of Mathlib | printed |
+| Rule | Statement |
+|---|---|
+| R1 | `QEC` does not import `System`: the demand of a program is independent of the hardware that serves it |
+| R2 | `QEC` does not import `Shor` or `Audit` |
+| R3 | `Resource` imports only `Core` and the syntax of the languages it counts, never a gadget or a proof |
+| R10 | in `Contract` and `Shor/ProgramAdapters` no module imports a module of a higher tier (obligation, transfer, syntax, semantics, translation, certificate, composition) |
+| R11 | the three lowest tiers import nothing outside their subject: an obligation imports no FormalRV module at all |
+| R4 | a paper's audit is imported only by an audit that builds on it, by `Audit/Semantic/CrossPaper` and by `Targets` |
+| R5 | `Arithmetic` does not import `Audit`, and `Core` imports only `Core` and the proof gate |
+| R6 | no module imports all of Mathlib |
 
+An audit builds on another when its program or machine contains the other paper's: Alice&Bob and Pinnacle on
+Gidney2025; Beverland2022, CainXu2026, Jacinto2026, Zhou2025 and the textbook study on GidneyEkera2021; and each
+study `X…Fixed` on `X`. The table is `builds_on` in the guard.
 Statements that compare papers live in `Audit/Semantic/CrossPaper`, and gadgets that several papers use in
 `Audit/SharedGadgets`.
 

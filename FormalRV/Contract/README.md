@@ -55,12 +55,12 @@ named for what it must know:
 Rule R10: no import goes up a tier. Rule R11, on direct imports: an `OBLIGATION` module imports nothing from
 `FormalRV`, a `TRANSFER` module only the obligations, a `SYNTAX` module only IR syntax and the proof gate. A
 certificate's tier is set by the obligation it discharges, not by the gadget it is about, so a layout proof
-needs no semantics. `scripts/checks/check_layering.py` assigns the tiers by module-name pattern and checks
-both rules in CI; its known exceptions are listed in the script with their repair.
+needs no semantics. [`compiler/tools/import_rules.ml`](../../compiler/tools/import_rules.ml) assigns the tiers by
+module name and checks both rules in CI.
 
 ## Check
 
 ```sh
 lake build FormalRV.Contract.Instances.CircIR
-python3 scripts/checks/check_layering.py
+ocaml compiler/tools/import_rules.ml
 ```

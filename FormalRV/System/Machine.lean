@@ -16,7 +16,7 @@ presets are `ge2021_d27`, GE2021 at distance 27 sized for its own workload, and 
 ## Placement
 
 The record lives in `FormalRV/System/`, above the QEC kernel, because
-`scripts/checks/check_layering.py` rule R1 forbids `FormalRV/QEC/**` from importing
+rule R1 of `compiler/tools/import_rules.ml` forbids `FormalRV/QEC/**` from importing
 `FormalRV.System.*`. The kernel `FormalRV/QEC/Kernel/` holds the program (parametric syntax,
 compiler, resource walks, disciplines) and stays machine-agnostic; `FormalRV/System/` holds the
 machine (geometry, clocks, services, factory bank, feasibility) and imports the kernel.

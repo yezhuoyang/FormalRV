@@ -61,7 +61,7 @@ lake build nexpr_canon       # the verified normaliser the compiler calls
 |---|---|
 | Lean | `lake build <module>`, or the target of the paper you touched: `lake build FormalRV.Targets.<Paper>` |
 | a Lean definition or lemma | `python3 scripts/check_duplication.py` (under a minute, no Lean build) |
-| imports across folders | `python3 scripts/checks/check_layering.py` |
+| imports across folders | `ocaml compiler/tools/import_rules.ml` |
 | the layout of an audit | `python3 scripts/check_audit_layout.py` |
 | the compiler | `dune build` and `dune test` in `compiler/` |
 | the VM | `dune runtest --root ftq_vm/ocaml` |
